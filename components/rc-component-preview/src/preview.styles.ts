@@ -13,7 +13,19 @@ export const cardStyle = css`
     transition: ${token.root.transition};
     @media (prefers-reduced-motion: reduce) { transition: none; }
 
-    /* The container is passive; its toolbar owns interactive state feedback. */
+    /* Keep the buttons in tab order. A mouse click alone should not pin the toolbar. */
+    @media (hover: hover) and (pointer: fine) {
+        &:not(:hover) > div > [data-preview-actions]:not(:has(:focus-visible)) {
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+        &:not(:hover) > div > [data-preview-actions]:not(:has(:focus-visible)) {
+            translate: ${token.meta.actions.translate};
+            transition: ${token.meta.actions.exit.transition};
+        }
+    }
     @media (forced-colors: active) {
         border-color: CanvasText;
     }
@@ -49,29 +61,26 @@ export const metaInfoStyle = css`
     display: flex;
     flex-direction: column;
     gap: ${token.meta.info.gap};
-    padding: 16px 20px;
+    padding: ${token.meta.info.padding};
     background-color: ${token.meta.info['background-color']};
     min-width: 0;
     border-bottom: 1px ${token.meta.info.divider['border-style']} ${token.meta['border-color']};
 `;
 
-export const metaTitleRowStyle = css`
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 4px;
-
-    &::after {
-        content: '';
-        flex: 1 1 auto;
-        height: 0;
-        border-top: 1px ${token.meta.info.divider['border-style']} ${token.meta['border-color']};
+export const stageWithActionsStyle = css`
+    && {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 1fr auto;
+        row-gap: ${token.meta.info.gap};
+        padding-block-end: ${token.meta.info.gap};
     }
 `;
 
 export const metaTitleStyle = css`
     min-width: 0;
     overflow-wrap: anywhere;
+    text-wrap: balance;
     color: ${token.meta.title.color};
     font-size: ${token.meta.title['font-size']};
     font-weight: ${token.meta.title['font-weight']};
@@ -80,6 +89,7 @@ export const metaTitleStyle = css`
 `;
 
 export const metaDescStyle = css`
+    overflow-wrap: anywhere;
     color: ${token.meta.desc.color};
     font-size: ${token.meta.desc['font-size']};
     line-height: ${token.meta.desc['line-height']};
@@ -112,26 +122,70 @@ export const metaDescStyle = css`
 `;
 
 export const metaActionsStyle = css`
+    box-sizing: border-box;
     display: flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    justify-self: center;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: center;
     gap: ${token.meta.actions.gap};
     padding: ${token.meta.actions.padding};
     background-color: ${token.meta.actions['background-color']};
-    border-top: 1px ${token.meta.actions['border-style']} ${token.meta['border-color']};
+    border: 1px ${token.meta.actions['border-style']} ${token.card['border-color']};
+    border-radius: ${token.meta.actions['border-radius']};
+    box-shadow: ${token.card['box-shadow']};
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+        &:not(:has(:focus-visible)) { transition: ${token.meta.actions.transition}; }
+    }
 
     & > :is(button, a) {
         min-width: ${token.meta.actions['min-width']};
         min-height: ${token.meta.actions['min-height']};
     }
 
-    @media (max-width: 520px) {
-        justify-content: stretch;
-        flex-wrap: wrap;
+    @media (pointer: coarse) {
+        & > :is(button, a) {
+            min-width: ${token.meta.actions.touch['min-width']};
+            min-height: ${token.meta.actions.touch['min-height']};
+        }
     }
 `;
 
+export const copyStatusStyle = css`
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+`;
+
 export const sourceFrameStyle = css`
+    color-scheme: light;
+    /* Keep existing source palette overrides scoped to this preview. */
+    --code-highlight-light-foreground-color: ${token.source.syntax.light.foreground.color};
+    --code-highlight-light-keyword-color: ${token.source.syntax.light.keyword.color};
+    --code-highlight-light-string-color: ${token.source.syntax.light.string.color};
+    --code-highlight-light-comment-color: ${token.source.syntax.light.comment.color};
+    --code-highlight-light-function-color: ${token.source.syntax.light.function.color};
+    --code-highlight-light-number-color: ${token.source.syntax.light.number.color};
+    --code-highlight-light-tag-color: ${token.source.syntax.light.tag.color};
+    --code-highlight-light-control-color: ${token.source.syntax.light.control.color};
+    --code-highlight-light-variable-color: ${token.source.syntax.light.variable.color};
+    --code-highlight-light-type-color: ${token.source.syntax.light.type.color};
+    --code-highlight-light-attribute-color: ${token.source.syntax.light.attribute.color};
+    --code-highlight-dark-foreground-color: ${token.source.syntax.dark.foreground.color};
+    --code-highlight-dark-keyword-color: ${token.source.syntax.dark.keyword.color};
+    --code-highlight-dark-string-color: ${token.source.syntax.dark.string.color};
+    --code-highlight-dark-comment-color: ${token.source.syntax.dark.comment.color};
+    --code-highlight-dark-function-color: ${token.source.syntax.dark.function.color};
+    --code-highlight-dark-number-color: ${token.source.syntax.dark.number.color};
+    --code-highlight-dark-tag-color: ${token.source.syntax.dark.tag.color};
+    --code-highlight-dark-control-color: ${token.source.syntax.dark.control.color};
+    --code-highlight-dark-variable-color: ${token.source.syntax.dark.variable.color};
+    --code-highlight-dark-type-color: ${token.source.syntax.dark.type.color};
+    --code-highlight-dark-attribute-color: ${token.source.syntax.dark.attribute.color};
     position: relative;
     display: grid;
     grid-template-rows: 0fr;
@@ -147,10 +201,11 @@ export const sourceFrameExpandedStyle = css`
 
 export const sourceFrameDarkStyle = css`
     && {
+        color-scheme: dark;
         background-color: ${token.source.dark['background-color']};
         ${vars['source.outline-color-focus']}: ${token.source.dark['outline-color-focus']};
     }
-    && .linenumber { color: ${token.source.dark.gutter.color} !important; }
+    && .linenumber { color: ${token.source.dark.gutter.color}; }
 `;
 
 export const sourceClipStyle = css`
@@ -160,7 +215,12 @@ export const sourceClipStyle = css`
 
 export const sourceScrollStyle = css`
     box-sizing: border-box;
-    padding: 1rem;
+    display: flex;
+    align-items: flex-start;
+    padding: ${token.source['padding-block']} 1rem;
+    color: light-dark(${token.source.syntax.light.foreground.color}, ${token.source.syntax.dark.foreground.color});
+    font: ${token.source['font-size']}/${token.source['line-height']} ${token.source['font-family']};
+    font-variant-ligatures: none;
     border-top: 1px solid ${token.source['border-color']};
     min-width: 0;
     max-width: 100%;
@@ -190,20 +250,27 @@ export const sourceScrollStyle = css`
         background-color: ${token.source.scrollbar['color-hover']};
     }
 
-    pre {
-        margin: 0 !important;
-        background: transparent !important;
-        font-variant-ligatures: contextual !important;
-        font-feature-settings: 'liga' 1, 'calt' 1 !important;
+    /* The single focusable region scrolls the gutter and code together. */
+    && > pre {
+        flex: none;
+        max-inline-size: none;
+        margin: 0;
+        padding: 0;
+        overflow: visible;
+        background: transparent;
+        font: inherit;
+        tab-size: ${token.source['tab-size']};
     }
+    && > pre > code { font: inherit; }
 
     .linenumber {
-        display: inline-block !important;
-        min-width: ${token.source.gutter['min-width']} !important;
-        padding-right: ${token.source.gutter['padding-right']} !important;
-        margin-right: ${token.source.gutter['margin-right']} !important;
-        text-align: right !important;
-        color: ${token.source.gutter.color} !important;
+        white-space: pre;
+        flex: none;
+        min-width: ${token.source.gutter['min-width']};
+        padding-right: ${token.source.gutter['padding-right']};
+        margin-right: ${token.source.gutter['margin-right']};
+        text-align: right;
+        color: ${token.source.gutter.color};
         user-select: none;
         font-variant-numeric: tabular-nums;
     }
@@ -211,6 +278,7 @@ export const sourceScrollStyle = css`
 
 export const sourceLoadingStyle = css`
     display: grid;
+    width: 100%;
     min-height: 7rem;
     place-items: center;
     color: ${token.source.gutter.color};

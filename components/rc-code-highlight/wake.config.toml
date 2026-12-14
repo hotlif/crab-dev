@@ -1,0 +1,26 @@
+[docs]
+source_dir = "docs"
+title = "CodeHighlight 代码高亮"
+description = "只读展示 TSX AOT DOM 源码"
+locale = "zh-CN"
+theme_css = "docs/theme.css"
+preview = "docs/preview.tsx"
+
+[test]
+environment = "dom"
+include = ["src/**/*.test.{ts,tsx}"]
+exclude = ["src/__tests__/browser/**"]
+timeout_ms = 5000
+leaks = "error"
+
+[test.dom]
+cleanup = true
+test_id_attribute = "data-testid"
+
+[test.network]
+mode = "deny"
+allow_hosts = []
+
+[test.coverage]
+enabled = true
+reporters = ["text", "lcov"]

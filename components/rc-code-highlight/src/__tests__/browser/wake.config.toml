@@ -1,0 +1,16 @@
+[test]
+environment = "browser"
+include = ["codeHighlight.test.tsx"]
+timeout_ms = 15000
+leaks = "error"
+
+[test.dom]
+cleanup = true
+
+[test.network]
+mode = "deny"
+allow_hosts = []
+
+[test.coverage]
+enabled = true
+reporters = ["text", "lcov"]

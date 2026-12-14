@@ -1,0 +1,61 @@
+{
+    "name": "@crab-dev/rc-code-highlight",
+    "description": "只读的 TSX AOT DOM 代码高亮组件",
+    "packageManager": "yarn@4.18.0",
+    "type": "module",
+    "version": "0.0.0",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/hotlif/crab-dev.git",
+        "directory": "components/rc-code-highlight"
+    },
+    "scripts": {
+        "start": "yarn build:library && yarn generate:docgen && wake docs dev . --mode components",
+        "build:library": "yarn generate:token && wake library build . && node --experimental-strip-types scripts/styles.mjs",
+        "generate:docgen": "wake library docgen .",
+        "generate:token": "wake library token .",
+        "test": "wake test --serial --coverage",
+        "test:browser": "yarn --cwd ../.. build:library --filter=@crab-dev/rc-code-highlight --filter=@crab-dev/rc-theme && node ../../scripts/prepare-published-css.mjs && yarn test --root src/__tests__/browser",
+        "check": "node ../../scripts/check-package.mjs",
+        "typecheck": "node ../../scripts/typecheck.mjs",
+        "lint": "wake lint --format human --root ../.. components/rc-code-highlight/src components/rc-code-highlight/docs --env browser --max-warnings 0 && wake lint --format human --root ../.. components/rc-code-highlight/scripts --env node --max-warnings 0"
+    },
+    "files": [
+        "esm",
+        "cjs",
+        "css",
+        "declarations"
+    ],
+    "types": "declarations/index.d.ts",
+    "main": "cjs/index.cjs",
+    "module": "esm/index.mjs",
+    "exports": {
+        ".": {
+            "types": "./declarations/index.d.ts",
+            "import": "./esm/index.mjs",
+            "require": "./cjs/index.cjs"
+        },
+        "./css/index.css": "./css/index.css",
+        "./package.json": "./package.json"
+    },
+    "devDependencies": {
+        "@crab-dev/aot-dom": "0.2.0",
+        "@crab-dev/css": "0.2.0",
+        "@crab-dev/rc-token-semantic": "workspace:^",
+        "@crab-dev/standards-typescript-preset": "workspace:^",
+        "@crab-dev/wake": "0.2.0",
+        "@types/node": "^26.6.6",
+        "typescript": "7.0.2"
+    },
+    "engines": {
+        "node": ">=22"
+    },
+    "crab": {
+        "requiredChecks": [
+            "test:browser"
+        ]
+    },
+    "peerDependencies": {
+        "@crab-dev/aot-dom": "^0.2.0"
+    }
+}

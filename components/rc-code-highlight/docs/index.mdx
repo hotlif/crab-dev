@@ -1,0 +1,28 @@
++++
+title = "CodeHighlight 代码高亮"
+description = "展示 TSX AOT DOM 源码，区分类型、绑定、标签和事件"
+kind = "component"
+status = "experimental"
++++
+
+# CodeHighlight 代码高亮
+
+将原始字符串传给 `code`。组件保留缩进与换行，使用 `pre` 和 `code` 展示可选取的文本。原生属性和 `ref` 传给外层 `pre`。
+
+[打开组件工作台](/components/rc-code-highlight/workbench/)
+
+## 代码演示
+
+<Demos glob="./demos/*.demo.tsx" columns={1} />
+
+## API
+
+<API source="../src/types.ts" symbol="CodeHighlightProps" component="CodeHighlight" />
+
+接入文档时，可用包内的 `isCodeHighlightLanguage(language)` 判断代码块是否适用。它接受 `tsx-aot-dom`、`aot-dom`、`tsx`、`jsx`、`ts`、`js`、`typescript` 和 `javascript`，忽略大小写。
+
+## 使用注意事项
+
+只支持 `tsx-aot-dom`，无需设置语言。组件识别常用的 AOT DOM 调用、事件属性、类型与 JSX 表达式。词法规则不解析作用域，别名、重名标识符和有歧义的语法可能着色不准确。源码不会作为 HTML 执行。
+
+独立使用时加载 `@crab-dev/rc-code-highlight/css/index.css`。明暗配色跟随最近的 CSS `color-scheme`，参考 VS Code 的 Light+ 和 Dark+。例如，`const` 和 `return` 使用不同颜色，`<Card>` 与 `<div>` 分别按组件和原生标签着色。聚焦代码块后，可用左右方向键阅读超出宽度的长行。

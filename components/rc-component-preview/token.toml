@@ -28,22 +28,27 @@ stage.min-height = "160px"
 stage.background-color     = "$ref(color.surface.raised)"
 
 
-# ─── 中间信息栏（title + description + 按钮，上下两行） ──────────────────────
+# ─── 预览标题与说明 ──────────────────────────────────────────────────────────
 
 meta.border-color           = "$ref(color.border.default)"
 
-# 上行：信息区（白底，标题横跨虚线居中）
-meta.info.padding           = "0 20px 16px"
+meta.info.padding           = "10px 16px 12px"
 meta.info.background-color  = "$ref(color.surface.raised)"
 meta.info.divider.border-style = "solid"
 meta.title.padding          = "0 12px"
 # 标题 chip 距顶部虚线的垂直位置修正
 meta.title.top              = "24px"
 
-# 下行：操作区（右对齐 + 图标加文字）
-meta.actions.padding        = "10px 14px"
-meta.actions.background-color = "$ref(color.workspace.toolbar)"
+# 预览底部居中的图标操作
+meta.actions.padding        = "2px 6px"
+meta.actions.background-color = "$ref(color.surface.content)"
 meta.actions.border-style   = "solid"
+meta.actions.border-radius  = "24px"
+meta.actions.translate      = "0 6px"
+meta.actions.transition     = "opacity $ref(motion.fade) 35ms, translate $ref(motion.spatial.default) 35ms"
+meta.actions.exit.transition = "opacity $ref(motion.spatial.fast), translate $ref(motion.spatial.fast)"
+meta.actions.touch.min-width = "$ref(size.touch-target)"
+meta.actions.touch.min-height = "$ref(size.touch-target)"
 
 meta.title.color          = "$ref(color.text.primary)"
 meta.title.font-size      = "15px"
@@ -104,6 +109,10 @@ source.syntax.light.string.color = "$ref(color.code.light.string)"
 source.syntax.light.number.color = "$ref(color.code.light.number)"
 source.syntax.light.function.color = "$ref(color.code.light.function)"
 source.syntax.light.tag.color = "$ref(color.code.light.tag)"
+source.syntax.light.control.color = "$ref(color.code.light.control)"
+source.syntax.light.variable.color = "$ref(color.code.light.variable)"
+source.syntax.light.type.color = "$ref(color.code.light.type)"
+source.syntax.light.attribute.color = "$ref(color.code.light.attribute)"
 source.syntax.dark.foreground.color = "$ref(color.code.dark.foreground)"
 source.syntax.dark.comment.color = "$ref(color.code.dark.comment)"
 source.syntax.dark.keyword.color = "$ref(color.code.dark.keyword)"
@@ -111,6 +120,10 @@ source.syntax.dark.string.color = "$ref(color.code.dark.string)"
 source.syntax.dark.number.color = "$ref(color.code.dark.number)"
 source.syntax.dark.function.color = "$ref(color.code.dark.function)"
 source.syntax.dark.tag.color = "$ref(color.code.dark.tag)"
+source.syntax.dark.control.color = "$ref(color.code.dark.control)"
+source.syntax.dark.variable.color = "$ref(color.code.dark.variable)"
+source.syntax.dark.type.color = "$ref(color.code.dark.type)"
+source.syntax.dark.attribute.color = "$ref(color.code.dark.attribute)"
 source.padding-block         = "16px"
 source.font-size             = "13px"
 source.font-family           = "ui-monospace, 'SFMono-Regular', 'Menlo', 'Cascadia Code', 'Fira Code', monospace"

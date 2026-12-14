@@ -1,34 +1,31 @@
 import { cx } from '@crab-dev/css';
-import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
+import { bind, mergeProps, useCell, useEffect, useId } from '@crab-dev/aot-dom';
 import Button from '@crab-dev/rc-button';
 import { useLocale } from '@crab-dev/rc-config-provider';
-import type { FC, HTMLAttributes, ReactNode } from 'react';
-import ReactMarkdown from 'react-markdown';
+import type { Child, ComponentProps } from '@crab-dev/aot-dom';
+import { Description, safeURL } from './description.js';
+import { loadSource } from './source-loader.js';
 import { CheckIcon, CodeIcon, CopyIcon, ExternalLinkIcon, EyeIcon } from './icons.js';
-import { cardStyle, stageStyle, stageContentStyle, stageCompactStyle, stageSpaciousStyle, metaInfoStyle, metaTitleRowStyle, metaTitleStyle, metaDescStyle, metaActionsStyle, sourceFrameStyle, sourceFrameExpandedStyle, sourceFrameDarkStyle, sourceClipStyle, sourceScrollStyle, sourceLoadingStyle, sourceLoadingDarkStyle } from "./preview.styles.js";
-const SourceCode = lazy(() => import('./sourceCode.js').then((module) => ({
-    default: module.SourceCode,
-})));
-
+import { cardStyle, stageStyle, stageContentStyle, stageCompactStyle, stageSpaciousStyle, metaInfoStyle, stageWithActionsStyle, metaTitleStyle, metaDescStyle, metaActionsStyle, copyStatusStyle, sourceFrameStyle, sourceFrameExpandedStyle, sourceFrameDarkStyle, sourceClipStyle, sourceScrollStyle, sourceLoadingStyle, sourceLoadingDarkStyle } from "./preview.styles.js";
 export type PreviewDensity = 'compact' | 'regular' | 'spacious';
 export type PreviewCodeTheme = 'light' | 'dark';
 
-export interface PreviewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
-    /** 中间信息栏的标题；可以是文本或自定义节点 */
-    title?: ReactNode;
+export interface PreviewProps extends Omit<ComponentProps<'article'>, 'title'> {
+    /** 预览顶部的标题，支持文本或自定义节点。 */
+    title?: Child;
     /**
      * 描述内容（标题下方一行）。
      * - 传入 string 时按 Markdown 内联语法渲染；
-     * - 传入 ReactNode 时原样渲染。
+     * - 传入 Child 时原样渲染。
      */
-    description?: ReactNode;
-    /** 附加预览操作，显示在复制和源码按钮之前。 */
-    actions?: ReactNode;
+    description?: Child;
+    /** 预览底部的附加操作，排在内置图标按钮之前。 */
+    actions?: Child;
     /** 在新窗口打开的 URL；为空时隐藏外链按钮 */
     path?: string;
     /** 展示在源码区的代码字符串；为空时隐藏「源码」按钮 */
     sourceCode?: string;
-    /** 源码语言，默认 tsx */
+    /** 源码语言，默认 tsx。TSX、JSX、TypeScript、JavaScript 和 AOT DOM 使用同一分词器，其他语言按纯文本展示。 */
     language?: string;
     /** 源码高亮主题，默认 light */
     codeTheme?: PreviewCodeTheme;
@@ -56,196 +53,149 @@ const writeToClipboard = async (code: string): Promise<boolean> => {
     }
 };
 
-const Preview: FC<PreviewProps> = ({
-    actions,
-    title,
-    description,
-    children,
-    sourceCode,
-    path,
-    language = 'tsx',
-    codeTheme = 'light',
-    density = 'regular',
-    defaultExpanded = false,
-    onOpenExternal,
-    onCopyCode,
-    className,
-    ...restProps
-}) => {
-    const { locale } = useLocale();
-    const copy = locale === 'en-US'
-        ? { actions: 'Preview actions', copyCode: 'Copy code', copied: 'Copied', copy: 'Copy', hideSource: 'Hide source', showSource: 'Show source', collapse: 'Collapse', source: 'Source', sourceRegion: 'Example source', open: 'Open in new window', window: 'New window', loading: 'Loading syntax highlighting…' }
-        : { actions: '预览操作', copyCode: '复制代码', copied: '已复制', copy: '复制', hideSource: '收起源码', showSource: '查看源码', collapse: '收起', source: '源码', sourceRegion: '示例源码', open: '在新窗口打开', window: '新窗口', loading: '正在加载源码高亮…' };
-    const hasSource = typeof sourceCode === 'string' && sourceCode.length > 0;
-    const hasPath = typeof path === 'string' && path.length > 0;
-    const hasDescription =
-        description != null && (typeof description !== 'string' || description.length > 0);
-    const hasInfo = title != null || hasDescription;
+interface SourceProps {
+    readonly preview: PreviewProps;
+    readonly loading: () => string;
+}
 
-    const [expanded, setExpanded] = useState(defaultExpanded && hasSource);
-    // Load the highlighter on first expansion; retain it through the closing transition.
-    const [sourceMounted, setSourceMounted] = useState(defaultExpanded && hasSource);
-    const sourceId = useId();
-    const [copied, setCopied] = useState(false);
-    const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
+function AsyncSource({ preview, loading }: SourceProps) {
+    const [module, setModule] = useCell<Awaited<ReturnType<typeof loadSource>> | null | undefined>(undefined);
     useEffect(() => {
-        return () => {
-            if (copyTimerRef.current != null) {
-                clearTimeout(copyTimerRef.current);
-                copyTimerRef.current = null;
-            }
-        };
+        let active = true;
+        void loadSource().then(loaded => {
+            if (active) setModule(loaded);
+        }, () => {
+            if (active) setModule(null);
+        });
+        return () => { active = false; };
     }, []);
 
-    const flashCopied = () => {
-        setCopied(true);
-        if (copyTimerRef.current != null) clearTimeout(copyTimerRef.current);
-        copyTimerRef.current = setTimeout(() => {
-            setCopied(false);
-            copyTimerRef.current = null;
-        }, COPY_FEEDBACK_MS);
-    };
+    return <>{bind(() => {
+        const loaded = module();
+        if (loaded === undefined) return <div role="status" className={bind(() => cx(
+            sourceLoadingStyle, preview.codeTheme === 'dark' && sourceLoadingDarkStyle,
+        ))}>{loading}</div>;
+        if (!loaded) return <pre><code data-source-language={bind(() => preview.language ?? 'tsx')}>{() => preview.sourceCode}</code></pre>;
+        const { SourceCode } = loaded;
+        return <SourceCode sourceCode={bind(() => preview.sourceCode ?? '')}
+            language={bind(() => preview.language ?? 'tsx')} />;
+    }, () => [module()])}</>;
+}
+
+function Preview(props: PreviewProps) {
+    const config = useLocale();
+    const copy = () => config.locale === 'en-US'
+        ? { actions: 'Preview actions', copyCode: 'Copy code', copied: 'Copied', hideSource: 'Hide source', showSource: 'Show source', sourceRegion: 'Example source', open: 'Open in new window', loading: 'Loading syntax highlighting…' }
+        : { actions: '预览操作', copyCode: '复制代码', copied: '已复制', hideSource: '收起源码', showSource: '查看源码', sourceRegion: '示例源码', open: '在新窗口打开', loading: '正在加载源码高亮…' };
+    const native = mergeProps(() => {
+        const {
+            actions: _actions, title: _title, description: _description, children: _children, sourceCode: _source,
+            path: _path, language: _language, codeTheme: _codeTheme, density: _density, defaultExpanded: _expanded,
+            onOpenExternal: _open, onCopyCode: _copy, className: _class, ...attributes
+        } = props;
+        return attributes;
+    });
+    const hasSource = () => Boolean(props.sourceCode);
+    const hasPath = () => Boolean(props.path && (props.onOpenExternal || safeURL(props.path)));
+    const hasDescription = () => props.description != null && props.description !== '';
+    const hasActions = () => props.actions != null || hasSource() || hasPath();
+    const initiallyOpen = Boolean(props.defaultExpanded && hasSource());
+    const [expanded, setExpanded] = useCell(initiallyOpen);
+    const [sourceMounted, setSourceMounted] = useCell(initiallyOpen);
+    const [copied, setCopied] = useCell(false);
+    const sourceId = useId();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let active = true;
+    useEffect(() => () => {
+        active = false;
+        if (timer != null) clearTimeout(timer);
+    }, []);
 
     const handleCopy = async () => {
-        if (!hasSource) return;
-        if (onCopyCode) {
-            try {
-                await onCopyCode(sourceCode);
-                flashCopied();
-            } catch {
-                /* 由调用方负责错误反馈 */
-            }
+        const source = props.sourceCode;
+        if (!source) return;
+        try {
+            if (props.onCopyCode) await props.onCopyCode(source);
+            else if (!await writeToClipboard(source)) return;
+        } catch {
+            // The caller can report its own clipboard error without a false success.
             return;
         }
-        const ok = await writeToClipboard(sourceCode);
-        if (ok) flashCopied();
+        if (!active || source !== props.sourceCode) return;
+        setCopied(true);
+        if (timer != null) clearTimeout(timer);
+        timer = setTimeout(() => setCopied(false), COPY_FEEDBACK_MS);
     };
 
     const handleToggle = () => {
-        if (!hasSource) return;
         setSourceMounted(true);
-        setExpanded((v) => !v);
+        setExpanded(value => !value);
     };
 
     const handleOpen = () => {
-        if (!hasPath) return;
-        if (onOpenExternal) {
-            onOpenExternal(path);
-            return;
-        }
-        if (typeof window !== 'undefined') {
-            window.open(path, '_blank', 'noopener,noreferrer');
-        }
+        const path = props.path;
+        if (!path) return;
+        if (props.onOpenExternal) props.onOpenExternal(path);
+        else if (typeof window !== 'undefined' && safeURL(path)) window.open(path, '_blank', 'noopener,noreferrer');
     };
 
+    const sourceLabel = () => expanded() ? copy().hideSource : copy().showSource;
+    const hasHeader = () => props.title != null || hasDescription();
+    const actions = () => hasActions() && (
+        <div className={metaActionsStyle} data-preview-actions="" role="group" aria-label={bind(() => copy().actions)}>
+            {() => props.actions}
+            {bind(() => hasSource() && <>
+                <Button appearance="text" size="xs" type="button"
+                    icon={() => copied() ? <CheckIcon /> : <CopyIcon />}
+                    onClick={handleCopy} aria-label={bind(() => copy().copyCode)}
+                    title={bind(() => copied() ? copy().copied : copy().copyCode)} />
+                <span className={copyStatusStyle} aria-live="polite">{() => copied() ? copy().copied : ''}</span>
+                <Button appearance="text" size="xs" type="button" isSelected={bind(expanded)}
+                    icon={() => expanded() ? <EyeIcon /> : <CodeIcon />} onClick={handleToggle}
+                    aria-expanded={bind(expanded)} aria-controls={sourceId}
+                    aria-label={bind(sourceLabel)} title={bind(sourceLabel)} />
+            </>, () => [hasSource()])}
+            {bind(() => hasPath() && (
+                <Button appearance="text" size="xs" type="button" icon={<ExternalLinkIcon />}
+                    onClick={handleOpen} aria-label={bind(() => copy().open)} title={bind(() => copy().open)} />
+            ), () => [hasPath()])}
+        </div>
+    );
+
     return (
-        <article className={cx.call(undefined, cardStyle, className)} {...restProps}>
-            {hasInfo && (
-                <div className={metaInfoStyle}>
-                    {title != null && (
-                        <div className={metaTitleRowStyle}>
-                            <span className={metaTitleStyle}>{title}</span>
-                        </div>
-                    )}
-                    {hasDescription && (
-                        <div className={metaDescStyle}>
-                            {typeof description === 'string'
-                                ? <ReactMarkdown>{description}</ReactMarkdown>
-                                : description}
-                        </div>
-                    )}
-                </div>
-            )}
-
-            <div
-                className={cx.call(undefined, stageStyle,
-                    density === 'compact' && stageCompactStyle,
-                    density === 'spacious' && stageSpaciousStyle,
-                )}
-            >
-                <div className={stageContentStyle}>{children}</div>
+        <article {...native} className={bind(() => cx(cardStyle, props.className))}>
+            {bind(() => hasHeader() && (
+                <header className={metaInfoStyle}>
+                    {() => props.title != null && <span className={metaTitleStyle}>{props.title}</span>}
+                    {() => hasDescription() && <div className={metaDescStyle}>
+                        {typeof props.description === 'string' ? <Description text={props.description} /> : props.description}
+                    </div>}
+                </header>
+            ), () => [hasHeader()])}
+            <div className={bind(() => cx(stageStyle,
+                props.density === 'compact' && stageCompactStyle,
+                props.density === 'spacious' && stageSpaciousStyle,
+                hasActions() && stageWithActionsStyle,
+            ))}>
+                <div className={stageContentStyle}>{() => props.children}</div>
+                {bind(actions, () => [hasActions()])}
             </div>
-
-            {(actions != null || hasSource || hasPath) && (
-                <div className={metaActionsStyle} role="group" aria-label={copy.actions}>
-                    {actions}
-                    {hasSource && (
-                        <Button
-                            appearance="text"
-                            size="xs"
-                            type="button"
-                            icon={copied ? <CheckIcon /> : <CopyIcon />}
-                            onClick={handleCopy}
-                            aria-label={copy.copyCode}
-                            aria-live="polite"
-                        >
-                            {copied ? copy.copied : copy.copy}
-                        </Button>
-                    )}
-                    {hasSource && (
-                        <Button
-                            appearance="text"
-                            size="xs"
-                            isSelected={expanded}
-                            type="button"
-                            icon={expanded ? <EyeIcon /> : <CodeIcon />}
-                            onClick={handleToggle}
-                            aria-expanded={expanded}
-                            aria-controls={sourceId}
-                            aria-label={expanded ? copy.hideSource : copy.showSource}
-                        >
-                            {expanded ? copy.collapse : copy.source}
-                        </Button>
-                    )}
-                    {hasPath && (
-                        <Button
-                            appearance="text"
-                            size="xs"
-                            type="button"
-                            icon={<ExternalLinkIcon />}
-                            onClick={handleOpen}
-                            aria-label={copy.open}
-                        >
-                            {copy.window}
-                        </Button>
-                    )}
-                </div>
-            )}
-
-            {hasSource && (
-                <div
-                    id={sourceId}
-                    className={cx.call(undefined, sourceFrameStyle,
-                        codeTheme === 'dark' && sourceFrameDarkStyle,
-                        expanded && sourceFrameExpandedStyle,
-                    )}
-                    aria-hidden={!expanded}
-                    inert={!expanded}
-                >
+            {bind(() => hasSource() && (
+                <div id={sourceId} className={bind(() => cx(sourceFrameStyle,
+                    props.codeTheme === 'dark' && sourceFrameDarkStyle,
+                    expanded() && sourceFrameExpandedStyle,
+                ))} aria-hidden={bind(() => !expanded())} inert={bind(() => !expanded())}>
                     <div className={sourceClipStyle}>
-                        {sourceMounted && (
-                            <div className={sourceScrollStyle} tabIndex={0} role="region" aria-label={copy.sourceRegion} dir="ltr">
-                                <Suspense
-                                    fallback={(
-                                        <div className={cx.call(undefined, sourceLoadingStyle, codeTheme === 'dark' && sourceLoadingDarkStyle)} role="status">
-                                            {copy.loading}
-                                        </div>
-                                    )}
-                                >
-                                    <SourceCode
-                                        sourceCode={sourceCode ?? ''}
-                                        language={language}
-                                        codeTheme={codeTheme}
-                                    />
-                                </Suspense>
+                        {bind(() => sourceMounted() && (
+                            <div className={sourceScrollStyle} tabIndex={0} role="region" aria-label={bind(() => copy().sourceRegion)} dir="ltr">
+                                <AsyncSource preview={props} loading={() => copy().loading} />
                             </div>
-                        )}
+                        ), () => [sourceMounted()])}
                     </div>
                 </div>
-            )}
+            ), () => [hasSource()])}
         </article>
     );
-};
+}
 
 export default Preview;

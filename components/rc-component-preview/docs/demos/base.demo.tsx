@@ -5,10 +5,9 @@ export const meta = {
 
 import Button from '@crab-dev/rc-button';
 import { css } from '@crab-dev/css';
-import Preview from '../../src/preview.js';
-import token from '../../src/token.js';
+import Preview, { TokenVars } from '@crab-dev/rc-component-preview';
 
-const layoutStyle = css`display: grid; gap: ${token.stage.padding};`;
+const layoutStyle = css`display: grid; gap: var(${TokenVars['stage.padding']}, 1rem);`;
 
 const sourceCode = `import Button from '@crab-dev/rc-button';
 

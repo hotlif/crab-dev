@@ -1,4 +1,4 @@
-import type { SVGProps } from 'react';
+import type { SVGProps } from '@crab-dev/aot-dom';
 
 const baseProps: SVGProps<SVGSVGElement> = {
     xmlns: 'http://www.w3.org/2000/svg',

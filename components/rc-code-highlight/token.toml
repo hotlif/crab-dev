@@ -1,0 +1,37 @@
+[build]
+output = "./src/token.ts"
+prefix = "code-highlight"
+imports = ["@crab-dev/rc-token-semantic"]
+
+[token]
+root.padding = "$ref(space.section-gap)"
+root.border-radius = "$ref(radius.md)"
+root.font-size = "$ref(typography.body.font-size)"
+root.line-height = "$ref(typography.body.line-height)"
+root.font-family = "ui-monospace, 'Cascadia Code', Consolas, monospace"
+
+light.foreground.color = "$ref(color.code.light.foreground)"
+light.surface.color = "$ref(color.code.light.background)"
+light.comment.color = "$ref(color.code.light.comment)"
+light.keyword.color = "$ref(color.code.light.keyword)"
+light.string.color = "$ref(color.code.light.string)"
+light.number.color = "$ref(color.code.light.number)"
+light.function.color = "$ref(color.code.light.function)"
+light.tag.color = "$ref(color.code.light.tag)"
+light.control.color = "$ref(color.code.light.control)"
+light.variable.color = "$ref(color.code.light.variable)"
+light.type.color = "$ref(color.code.light.type)"
+light.attribute.color = "$ref(color.code.light.attribute)"
+
+dark.foreground.color = "$ref(color.code.dark.foreground)"
+dark.surface.color = "$ref(color.code.dark.background)"
+dark.comment.color = "$ref(color.code.dark.comment)"
+dark.keyword.color = "$ref(color.code.dark.keyword)"
+dark.string.color = "$ref(color.code.dark.string)"
+dark.number.color = "$ref(color.code.dark.number)"
+dark.function.color = "$ref(color.code.dark.function)"
+dark.tag.color = "$ref(color.code.dark.tag)"
+dark.control.color = "$ref(color.code.dark.control)"
+dark.variable.color = "$ref(color.code.dark.variable)"
+dark.type.color = "$ref(color.code.dark.type)"
+dark.attribute.color = "$ref(color.code.dark.attribute)"

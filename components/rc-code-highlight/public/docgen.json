@@ -1,0 +1,1 @@
+{"./src/codeHighlight.tsx":[{"description":"","methods":[],"displayName":"CodeHighlight","props":{"code":{"required":true,"tsType":{"name":"string"},"description":"要原样展示的 TSX AOT DOM 源码。"}},"composes":["ComponentProps"]}]}

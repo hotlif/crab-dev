@@ -1,5 +1,5 @@
 import { test, expect, configurations, openDemo, readVisualSpec, settleFiniteAnimations } from '../../../test/visual/component-fixture.mjs';
-import { sourceToggle, sourceLoading, highlightedSource } from './preview-visual-support.mjs';
+import { sourceToggle, revealActions, sourceLoading, highlightedSource } from './preview-visual-support.mjs';
 
 // Loading output is observed naturally, including any future continuous
 // indicator. It never enters a static pixel baseline or stops an animation.
@@ -21,6 +21,7 @@ for (const config of configurations) for (const density of spec.densities) {
         const hold = async route => { requests.push(route.request().url()); await pending; await route.continue(); };
         await page.route(pattern, hold);
         try {
+            await revealActions(scene);
             await sourceToggle(scene).click();
             await expect(sourceToggle(scene)).toHaveAttribute('aria-expanded', 'true');
             await expect(sourceLoading(scene)).toBeVisible();
