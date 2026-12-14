@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it, mock, clock, act, fireEvent, render, screen } from "@crab-dev/wake/test/react";
+import { afterEach, describe, expect, it, mock, clock, fireEvent, render, renderComponent, screen } from "@crab-dev/wake/test/dom";
 import SplitPane from '../splitPane.js';
 import ConfigProvider from '@crab-dev/rc-config-provider';
+import { flushSync, type JSX } from "@crab-dev/aot-dom";
 afterEach(() => {
     window.localStorage.clear();
 });
@@ -16,32 +17,61 @@ async function renderPane(props: Partial<Parameters<typeof SplitPane>[0]> = {}) 
 }
 /** Wake fast DOM 中显式派发带 pointerId 的 PointerEvent。 */
 async function pointerDown(target: Element, clientX: number, clientY = 0) {
-    await act(() => {
-        target.dispatchEvent(Object.assign(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX, clientY }), { pointerId: 1 }));
-    });
+    target.dispatchEvent(Object.assign(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX, clientY }), { pointerId: 1 }));
+    flushSync();
 }
 async function firePointer(type: 'pointermove' | 'pointerup', clientX = 0, clientY = 0) {
-    await act(() => {
-        window.dispatchEvent(Object.assign(new Event(type), { clientX, clientY }));
-    });
+    window.dispatchEvent(Object.assign(new Event(type), { clientX, clientY }));
+    flushSync();
 }
 describe('SplitPane', () => {
+    it('RTL 下左右方向键和拖拽按物理方向移动，切回 LTR 保留尺寸', async () => {
+        const Fixture = ({ direction }: { direction: 'ltr' | 'rtl' }) => <ConfigProvider direction={direction}>
+            <SplitPane defaultSize={180}><div>A</div><div>B</div></SplitPane>
+        </ConfigProvider>;
+        const view = await renderComponent(Fixture, { direction: 'rtl' });
+        const separator = screen.getByRole('separator');
+        await fireEvent.keyDown(separator, { key: 'ArrowLeft' });
+        expect(separator.getAttribute('aria-valuenow')).toBe('196');
+        await pointerDown(separator, 100);
+        await firePointer('pointermove', 112);
+        await firePointer('pointerup');
+        expect(separator.getAttribute('aria-valuenow')).toBe('184');
+        await view.updateProps({ direction: 'ltr' });
+        await fireEvent.keyDown(separator, { key: 'ArrowLeft' });
+        expect(separator.getAttribute('aria-valuenow')).toBe('168');
+    });
     it('语言切换更新分隔条名称并保留已调整尺寸，自定义名称优先', async () => {
-        const view = await render(<ConfigProvider locale="en-US">
-            <SplitPane defaultSize={280}><div>A</div><div>B</div></SplitPane>
-        </ConfigProvider>);
+        function LocalizedPane(props: { locale: 'en-US' | 'zh-CN'; label?: string }) {
+            return (
+                <ConfigProvider locale={props.locale}>
+                    <SplitPane defaultSize={280} aria-label={props.label}><div>A</div><div>B</div></SplitPane>
+                </ConfigProvider>
+            );
+        }
+        const view = await renderComponent(LocalizedPane, { locale: 'en-US' });
         const separator = screen.getByRole('separator', { name: 'Resize panels' });
         await fireEvent.keyDown(separator, { key: 'ArrowRight' });
         expect(separator.getAttribute('aria-valuenow')).toBe('296');
-        await view.rerender(<ConfigProvider locale="zh-CN">
-            <SplitPane defaultSize={280}><div>A</div><div>B</div></SplitPane>
-        </ConfigProvider>);
+        await view.updateProps({ locale: 'zh-CN' });
         expect(screen.getByRole('separator', { name: '调整面板大小' })).toBe(separator);
         expect(separator.getAttribute('aria-valuenow')).toBe('296');
-        await view.rerender(<ConfigProvider locale="en-US">
-            <SplitPane defaultSize={280} aria-label="项目侧栏宽度"><div>A</div><div>B</div></SplitPane>
-        </ConfigProvider>);
+        await view.updateProps({ locale: 'en-US', label: '项目侧栏宽度' });
         expect(screen.getByRole('separator', { name: '项目侧栏宽度' })).toBe(separator);
+    });
+    it('受控尺寸、方向和主面板可原位切换，保留分隔条节点', async () => {
+        const children: [JSX.Element, JSX.Element] = [<div key="a">A</div>, <div key="b">B</div>];
+        const view = await renderComponent(SplitPane, { defaultSize: 280, size: 220, children });
+        const separator = screen.getByRole('separator');
+        const first = separator.previousElementSibling as HTMLElement;
+        const second = separator.nextElementSibling as HTMLElement;
+        expect(first.style.width).toBe('220px');
+        await view.updateProps({ defaultSize: 280, size: 310, children, primary: 'second', direction: 'vertical' });
+        expect(screen.getByRole('separator')).toBe(separator);
+        expect(first.style.width).toBe('');
+        expect(second.style.height).toBe('310px');
+        expect(separator.getAttribute('aria-valuenow')).toBe('310');
+        expect(separator.getAttribute('aria-orientation')).toBe('horizontal');
     });
     it('主面板按 defaultSize 定宽，另一侧 flex 填充', async () => {
         const { firstPane, secondPane } = await renderPane();
@@ -101,7 +131,8 @@ describe('SplitPane', () => {
         try {
             const first = await renderPane({ persistKey: 'sp-test' });
             await fireEvent.keyDown(first.separator, { key: 'ArrowRight' });
-            await act(async () => { await clock.advanceBy(400); });
+            await clock.advanceBy(400);
+            flushSync();
             expect(window.localStorage.getItem('sp-test')).toBe('296');
             await first.unmount();
             const second = await renderPane({ persistKey: 'sp-test' });

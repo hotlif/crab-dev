@@ -1,6 +1,6 @@
-import type { ComponentPropsWithRef, CSSProperties, Key, ReactNode } from 'react';
+import type { ComponentProps, CSSProperties, Key, Child } from '@crab-dev/aot-dom';
 
-type DivProps = Omit<ComponentPropsWithRef<'div'>, 'children'>;
+type DivProps = Omit<ComponentProps<'div'>, 'children' | 'style'> & { style?: CSSProperties };
 
 /** 用原生 Flexbox 排列直接传入的子元素。 */
 export interface FlexLayoutProps extends DivProps {
@@ -15,7 +15,7 @@ export interface FlexLayoutProps extends DivProps {
     /** 项目间距。数值单位为 px，也可传入 CSS gap 值。 */
     gap?: CSSProperties['gap'];
     /** 保留原有 DOM 层级的布局内容。 */
-    children?: ReactNode;
+    children?: Child;
     /** 普通布局直接接收 children。 */
     virtual?: never;
 }
@@ -33,7 +33,7 @@ export interface FlexVirtualOptions {
     /** 返回项目的稳定业务标识。 */
     getItemKey: (index: number) => Key;
     /** 渲染指定索引的项目，仅访问当前窗口。 */
-    renderItem: (index: number) => ReactNode;
+    renderItem: (index: number) => Child;
 }
 
 /** 纵向滚动的等高集合，需要有明确高度的容器。 */

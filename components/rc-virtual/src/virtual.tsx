@@ -1,10 +1,10 @@
-import { Component, useEffect, useEffectEvent, useRef, useState, useLayoutEffect, useImperativeHandle, useMemo } from "react";
-import type { HTMLAttributes, ReactNode, RefObject } from "react";
+import { bind, useBeforeUpdate, useCell, useRef, useLayoutEffect, useImperativeHandle } from "@crab-dev/aot-dom";
+import type { HTMLAttributes, Child, Ref } from "@crab-dev/aot-dom";
 import { cx } from "@crab-dev/css";
 
 import { containerStyle, gridStyle, scrollPositionHintStyle } from "./style/grid.style.js";
 
-import useVirtualItemRange, { getVirtualItemEnd, getVirtualItemIndex, getVirtualItemSize, getVirtualItemStart } from "./hooks/useVirtualItemRange.js";
+import { useVirtualRangeReader, getVirtualItemEnd, getVirtualItemIndex, getVirtualItemSize, getVirtualItemStart } from "./hooks/useVirtualItemRange.js";
 import ScrollBar from "./scrollbar.js";
 import { getScrollWindow } from "./scrollWindow.js";
 import type { VirtualAxis } from "./types.js";
@@ -28,39 +28,44 @@ export interface VirtualHandle {
     };
 }
 
-export interface VirtualProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+interface VirtualViewportProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
     /** 每列宽度数组，或等宽列的 { count, itemSize, gap? } 配置，单位为 px */
-    gridTemplateColumns: VirtualAxis
+    gridTemplateColumns: VirtualAxis;
     /** 每行高度数组，或等高行的 { count, itemSize, gap? } 配置，单位为 px */
-    gridTemplateRows: VirtualAxis
+    gridTemplateRows: VirtualAxis;
     /** 可视区域宽度，单位为 px */
-    viewportWidth: number,
+    viewportWidth: number;
     /** 可视区域高度，单位为 px */
-    viewportHeight: number,
+    viewportHeight: number;
     /** 允许在视口内使用浏览器原生纵向滚动（包括触屏平移），仍通过 Virtual 滚动条显示位置。 */
-    nativeVerticalScroll?: boolean,
+    nativeVerticalScroll?: boolean;
+    /** 为大步滚轮输入启用短缓动。默认关闭，系统要求减少动态效果时直接滚动。 */
+    smoothWheel?: boolean;
     /**
      * 可视区顶部被常驻（sticky）内容占据的高度，单位为 px。
      * 例如表格在滚动容器内渲染的固定表头 / 过滤栏：它们占用可视区却不在 gridTemplateRows 中，
      * 因此需要计入纵向滚动总高度，否则末尾内容会被裁切且无法滚动到底。
      */
-    reservedTopHeight?: number,
+    reservedTopHeight?: number;
     /**
      * 可视区底部被常驻（sticky）内容占据的高度，单位为 px。
      * 例如表格底部固定的汇总 / 合计行：它贴在可视区底部却不在 gridTemplateRows 中，
      * 因此需要计入纵向滚动总高度，否则末尾数据行会被汇总行遮挡且无法滚动出来。
      */
-    reservedBottomHeight?: number,
+    reservedBottomHeight?: number;
     /** 可视范围上下额外渲染的行数，默认 0 */
-    overscanRowCount?: number,
+    overscanRowCount?: number;
     /** 可视范围左右额外渲染的列数，默认 0 */
-    overscanColumnCount?: number,
-    /** 渲染回调，根据当前可见的行列范围返回对应的 ReactNode */
-    renderRows: (rowRange: [number, number], columnRange: [number, number]) => ReactNode,
+    overscanColumnCount?: number;
     /** 组件实例引用，可通过 scrollToCell 和 getScrollCellPosition 编程式控制滚动 */
-    gridRef?: RefObject<VirtualHandle | null>
+    gridRef?: Ref<VirtualHandle | null>;
     /** 实际逻辑滚动位置变化，包含滚轮、滚动条、原生聚焦滚动、命令式定位及尺寸收缩。 */
     onScrollPositionChange?: (position: { left: number; top: number }) => void;
+}
+
+export interface VirtualProps extends VirtualViewportProps {
+    /** 根据当前可见的行列范围返回窗口内容。 */
+    renderRows: (rowRange: [number, number], columnRange: [number, number]) => Child;
 }
 
 export interface VirtualPadding {
@@ -70,16 +75,33 @@ export interface VirtualPadding {
     right: number;
 }
 
-export interface VirtualWindowProps extends Omit<VirtualProps, "renderRows"> {
+export interface VirtualWindowProps extends VirtualViewportProps {
     /** Render the window and apply the supplied spacer sizes to its elements. */
-    renderWindow: (rowRange: [number, number], columnRange: [number, number], padding: VirtualPadding) => ReactNode;
+    renderWindow: (rowRange: [number, number], columnRange: [number, number], padding: VirtualPadding) => Child;
 }
 
-type VirtualRenderProps = (VirtualProps & { renderWindow?: never }) | (VirtualWindowProps & { renderRows?: never });
+type VirtualRenderProps = VirtualViewportProps & (
+    | { renderRows: VirtualProps["renderRows"]; renderWindow?: never }
+    | { renderWindow: VirtualWindowProps["renderWindow"]; renderRows?: never }
+);
 
 interface ScrollPosition {
     left: number;
     top: number;
+}
+
+interface WheelMotion {
+    from: ScrollPosition;
+    to: ScrollPosition;
+    start: number;
+}
+
+const WHEEL_DURATION = 140;
+
+// 同向输入累积到目标，反向输入忽略尚未走完的距离。
+function wheelTarget(current: number, target: number, delta: number, maximum: number) {
+    const base = (target - current) * delta < 0 ? current : target;
+    return Math.max(0, Math.min(base + delta, maximum));
 }
 
 interface ScrollLayout {
@@ -101,31 +123,7 @@ interface PreparedColumnScroll extends ScrollPosition {
     layout: ScrollLayout;
 }
 
-interface WindowContentProps {
-    children: ReactNode;
-    renderWindow?: VirtualWindowProps["renderWindow"];
-    prepareScroll: () => PreparedColumnScroll | null;
-    rememberScroll: (position: PreparedColumnScroll) => void;
-}
-
-// The snapshot phase is React's commit hook before host nodes are changed. It lets
-// horizontal jumps use the existing scroll extent without forcing layout of new cells.
-class WindowContent extends Component<WindowContentProps, Record<string, never>, PreparedColumnScroll | null> {
-    getSnapshotBeforeUpdate(previous: WindowContentProps): PreparedColumnScroll | null {
-        const { children, renderWindow, prepareScroll } = this.props;
-        if (!renderWindow || renderWindow !== previous.renderWindow || children === previous.children) return null;
-        return prepareScroll();
-    }
-
-    componentDidUpdate(_previous: WindowContentProps, _state: unknown, prepared: PreparedColumnScroll | null): void {
-        if (prepared) this.props.rememberScroll(prepared);
-    }
-
-    render(): ReactNode {
-        return this.props.children;
-    }
-}
-
+/** 根据视口和滚动位置，仅挂载可见行列及指定数量的预加载项。 */
 const Virtual = ({
     className,
     style,
@@ -136,6 +134,7 @@ const Virtual = ({
     viewportWidth,
     viewportHeight,
     nativeVerticalScroll = false,
+    smoothWheel = false,
     reservedTopHeight = 0,
     reservedBottomHeight = 0,
     overscanRowCount = 0,
@@ -144,61 +143,101 @@ const Virtual = ({
     onScrollPositionChange,
     ...restProps
 }: VirtualRenderProps) => {
-    const [currentScrollPositionTop, setCurrentScrollPositionTop] = useState<number>(0);
-    const [currentScrollPositionLeft, setCurrentScrollPositionLeft] = useState<number>(0);
-    const [columnWindowAnchor, setColumnWindowAnchor] = useState(0);
-    const retainColumns = renderWindow != null && Number.isFinite(overscanColumnCount) && overscanColumnCount >= 1;
+    const [currentScrollPositionTop, setCurrentScrollPositionTop] = useCell<number>(0);
+    const [currentScrollPositionLeft, setCurrentScrollPositionLeft] = useCell<number>(0);
+    const [columnWindowAnchor, setColumnWindowAnchor] = useCell(0);
+    const retainColumns = () => renderWindow != null && Number.isFinite(overscanColumnCount) && overscanColumnCount >= 1;
 
     const divGridRef = useRef<HTMLDivElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
-    // 可变实例状态 ref（滚动事件帧合并）：在同一动画帧累积高频 wheel 增量，避免每个事件都触发 React 渲染。
+    // 可变实例状态 ref（滚动事件帧合并）：在同一动画帧累积高频 wheel 增量，避免每个事件都触发窗口更新。
     const pendingScrollPositionRef = useRef<ScrollPosition | null>(null);
+    // 缓动目标独立于已提交的逻辑坐标，避免把未走完的位移当作原生滚动。
+    const wheelMotionRef = useRef<WheelMotion | null>(null);
     // 可变实例状态 ref（动画帧句柄）：用于保证最多只排队一个提交，并在卸载时取消。
     const scrollAnimationFrameRef = useRef<number | null>(null);
-    // 可变实例状态（滚动目标）：在 React 提交前累积增量，避免从受浏览器限制的 DOM 坐标反推逻辑位置。
+    // 可变实例状态（滚动目标）：在 DOM 提交前累积增量，避免从受浏览器限制的 DOM 坐标反推逻辑位置。
     const logicalScrollRef = useRef({
         left: 0, top: 0, maxLeft: 0, maxTop: 0, domLeft: 0, domTop: 0, prepared: false, horizontalInput: false,
     });
-    // The last committed window is safe to move within until React mounts its replacement.
+    // The last committed window is safe to move within until the new range is mounted.
     const scrollLayoutRef = useRef<ScrollLayout | null>(null);
 
-    let {
-        columnRange,
-        rowRange,
-        columnMetrics,
-        rowMetrics,
-        effectiveScrollPositionTop,
-        effectiveScrollPositionLeft
-    } = useVirtualItemRange({
-        viewportHeight,
-        viewportWidth,
-        currentScrollPositionTop,
-        currentScrollPositionLeft,
-        gridTemplateColumns,
-        gridTemplateRows,
-        reservedTopHeight,
-        reservedBottomHeight,
-        overscanRowCount,
-        overscanColumnCount,
-        columnWindowAnchor: retainColumns ? columnWindowAnchor : undefined,
+    const range = useVirtualRangeReader({
+        get viewportHeight() { return viewportHeight; },
+        get viewportWidth() { return viewportWidth; },
+        get currentScrollPositionTop() { return currentScrollPositionTop(); },
+        get currentScrollPositionLeft() { return currentScrollPositionLeft(); },
+        get gridTemplateColumns() { return gridTemplateColumns; },
+        get gridTemplateRows() { return gridTemplateRows; },
+        get reservedTopHeight() { return reservedTopHeight; },
+        get reservedBottomHeight() { return reservedBottomHeight; },
+        get overscanRowCount() { return overscanRowCount; },
+        get overscanColumnCount() { return overscanColumnCount; },
+        get columnWindowAnchor() { return retainColumns() ? columnWindowAnchor() : undefined; },
     });
 
-    const totalWidth = columnMetrics.totalSize;
-    const notifyPosition = useEffectEvent(() => onScrollPositionChange?.({ left: effectiveScrollPositionLeft, top: effectiveScrollPositionTop }));
-    useLayoutEffect(() => { notifyPosition(); }, [effectiveScrollPositionLeft, effectiveScrollPositionTop]);
-    // 计入顶部 / 底部常驻内容（如固定表头、固定汇总行）高度：它们在滚动容器内占位但不属于行，
-    // 否则当行总高略小于可视高度、却被表头挤出可视区时，末尾内容无法滚动到底；
-    // 或底部固定汇总行遮挡最后一行数据时，该行无法滚动出来。
-    const totalHeight = rowMetrics.totalSize + reservedTopHeight + reservedBottomHeight;
+    const geometry = bind(() => {
+        const current = range();
+        const { rowMetrics, columnMetrics, rowRange, columnRange, effectiveScrollPositionTop, effectiveScrollPositionLeft } = current;
+        const totalWidth = columnMetrics.totalSize;
+        // 常驻表头和汇总行占用滚动范围，但并不属于数据行。
+        const totalHeight = rowMetrics.totalSize + reservedTopHeight + reservedBottomHeight;
+        const rowStartPosition = getVirtualItemStart(rowMetrics, rowRange[0]);
+        const rowEndPosition = getVirtualItemEnd(rowMetrics, rowRange[1]);
+        const columnStartPosition = getVirtualItemStart(columnMetrics, columnRange[0]);
+        const columnEndPosition = getVirtualItemEnd(columnMetrics, columnRange[1]);
+        const rowWindow = getScrollWindow(rowStartPosition, rowEndPosition, rowMetrics.totalSize, effectiveScrollPositionTop);
+        const columnWindow = getScrollWindow(columnStartPosition, columnEndPosition, totalWidth, effectiveScrollPositionLeft);
+        const nativeWidth = columnEndPosition - columnWindow.origin + columnWindow.paddingEnd;
+        const maxMountedTop = rowEndPosition === rowMetrics.totalSize ? Math.max(0, totalHeight - viewportHeight) : rowEndPosition - viewportHeight;
+        const isShowScrollBarsY = totalHeight > viewportHeight;
+        const isShowScrollBarsX = totalWidth > viewportWidth;
+        return {
+            ...current, totalWidth, totalHeight, rowStartPosition, columnStartPosition, columnEndPosition,
+            rowWindow, columnWindow, nativeWidth, maxMountedTop, isShowScrollBarsX, isShowScrollBarsY,
+            rowStart: isShowScrollBarsY ? rowRange[0] : 0,
+            rowEnd: isShowScrollBarsY ? rowRange[1] : rowMetrics.count - 1,
+            columnStart: isShowScrollBarsX ? columnRange[0] : 0,
+            columnEnd: isShowScrollBarsX ? columnRange[1] : columnMetrics.count - 1,
+        };
+    }, () => [range()]);
 
-    const rowStartPosition = getVirtualItemStart(rowMetrics, rowRange[0]);
-    const rowEndPosition = getVirtualItemEnd(rowMetrics, rowRange[1]);
-    const columnStartPosition = getVirtualItemStart(columnMetrics, columnRange[0]);
-    const columnEndPosition = getVirtualItemEnd(columnMetrics, columnRange[1]);
-    const rowWindow = getScrollWindow(rowStartPosition, rowEndPosition, rowMetrics.totalSize, effectiveScrollPositionTop);
-    const columnWindow = getScrollWindow(columnStartPosition, columnEndPosition, totalWidth, effectiveScrollPositionLeft);
-    const nativeWidth = columnEndPosition - columnWindow.origin + columnWindow.paddingEnd;
-    const maxMountedTop = rowEndPosition === rowMetrics.totalSize ? Math.max(0, totalHeight - viewportHeight) : rowEndPosition - viewportHeight;
+    const content = bind(() => {
+        const { rowStart, rowEnd, columnStart, columnEnd, rowWindow, columnWindow } = geometry();
+        return renderWindow
+            ? renderWindow([rowStart, rowEnd], [columnStart, columnEnd], {
+                top: rowWindow.paddingStart, bottom: rowWindow.paddingEnd,
+                left: columnWindow.paddingStart, right: columnWindow.paddingEnd,
+            })
+            : renderRows?.([rowStart, rowEnd], [columnStart, columnEnd]);
+    }, () => {
+        // 行列范围未变时，滚动位置变化不应重新调用昂贵的渲染函数。
+        const { rowStart, rowEnd, columnStart, columnEnd, rowWindow, columnWindow, rowMetrics, columnMetrics } = geometry();
+        return [renderWindow, renderRows, rowStart, rowEnd, columnStart, columnEnd,
+            rowWindow.paddingStart, rowWindow.paddingEnd, columnWindow.paddingStart, columnWindow.paddingEnd,
+            rowMetrics, columnMetrics, viewportWidth, viewportHeight, reservedTopHeight, reservedBottomHeight];
+    });
+
+    // 在旧窗口仍可滚动时完成跨列跳转；新单元格自动聚焦时以浏览器的坐标为准。
+    let lastRenderer: VirtualWindowProps["renderWindow"] | undefined;
+    let lastContent: Child;
+    let snapshot: PreparedColumnScroll | null = null;
+    useBeforeUpdate(() => {
+        snapshot = renderWindow && lastRenderer === renderWindow && geometry().isShowScrollBarsX && content() !== lastContent
+            ? prepareColumnScroll() : null;
+    });
+    useLayoutEffect(() => {
+        if (snapshot) rememberColumnScroll(snapshot);
+        snapshot = null;
+        lastRenderer = geometry().isShowScrollBarsX ? renderWindow : undefined;
+        lastContent = content();
+    });
+
+    useLayoutEffect(() => {
+        const { effectiveScrollPositionLeft: left, effectiveScrollPositionTop: top } = geometry();
+        onScrollPositionChange?.({ left, top });
+    }, () => [geometry().effectiveScrollPositionLeft, geometry().effectiveScrollPositionTop]);
 
     useLayoutEffect(() => {
         const container = containerRef.current;
@@ -209,20 +248,26 @@ const Virtual = ({
         container.style.height = `${viewportHeight}px`;
         grid.style.width = `${viewportWidth}px`;
         grid.style.height = `${viewportHeight}px`;
-    }, [viewportWidth, viewportHeight, style]);
+    }, () => [viewportWidth, viewportHeight, style]);
 
     useLayoutEffect(() => {
         const container = containerRef.current;
         if (!container || renderWindow) return;
+        const { rowWindow, columnWindow } = geometry();
         container.style.setProperty("--crab-rc-virtual-top-padding-height", `${rowWindow.paddingStart}px`);
         container.style.setProperty("--crab-rc-virtual-bottom-padding-height", `${rowWindow.paddingEnd}px`);
         container.style.setProperty("--crab-rc-virtual-left-padding-width", `${columnWindow.paddingStart}px`);
         container.style.setProperty("--crab-rc-virtual-right-padding-width", `${columnWindow.paddingEnd}px`);
-    }, [rowWindow.paddingStart, rowWindow.paddingEnd, columnWindow.paddingStart, columnWindow.paddingEnd, renderWindow, style]);
+    }, () => {
+        const { rowWindow, columnWindow } = geometry();
+        return [rowWindow.paddingStart, rowWindow.paddingEnd, columnWindow.paddingStart, columnWindow.paddingEnd, renderWindow, style];
+    });
 
     useLayoutEffect(() => {
         const logical = logicalScrollRef.current;
         const layout = scrollLayoutRef.current;
+        const { effectiveScrollPositionLeft, effectiveScrollPositionTop, columnWindow, rowWindow,
+            totalWidth, totalHeight, columnStartPosition, rowStartPosition, columnEndPosition, maxMountedTop, nativeWidth } = geometry();
         const prepared = logical.prepared && layout != null
             && logical.left === effectiveScrollPositionLeft && logical.top === effectiveScrollPositionTop
             && layout.leftOrigin === columnWindow.origin && layout.topOrigin === rowWindow.origin
@@ -232,6 +277,15 @@ const Virtual = ({
         logical.top = effectiveScrollPositionTop;
         logical.maxLeft = Math.max(0, totalWidth - viewportWidth);
         logical.maxTop = Math.max(0, totalHeight - viewportHeight);
+        const motion = wheelMotionRef.current;
+        if (motion && (motion.to.left > logical.maxLeft || motion.to.top > logical.maxTop)) {
+            // 内容收缩后只保留仍可达的目标，恢复高度时不再追赶旧位置。
+            const left = Math.min(motion.to.left, logical.maxLeft);
+            const top = Math.min(motion.to.top, logical.maxTop);
+            wheelMotionRef.current = left === logical.left && top === logical.top ? null : {
+                from: { left: logical.left, top: logical.top }, to: { left, top }, start: performance.now(),
+            };
+        }
         logical.prepared = false;
         logical.horizontalInput = false;
         scrollLayoutRef.current = {
@@ -239,17 +293,17 @@ const Virtual = ({
             minLeft: columnStartPosition, minTop: rowStartPosition,
             maxLeft: columnEndPosition === totalWidth ? logical.maxLeft : columnEndPosition - viewportWidth,
             maxTop: maxMountedTop,
-            viewportWidth, viewportHeight, totalWidth, totalHeight, nativeWidth, retainColumns,
+            viewportWidth, viewportHeight, totalWidth, totalHeight, nativeWidth, retainColumns: retainColumns(),
         };
-        if (currentScrollPositionTop !== effectiveScrollPositionTop) {
+        if (currentScrollPositionTop() !== effectiveScrollPositionTop) {
             setCurrentScrollPositionTop(effectiveScrollPositionTop);
         }
-        if (currentScrollPositionLeft !== effectiveScrollPositionLeft) {
+        if (currentScrollPositionLeft() !== effectiveScrollPositionLeft) {
             setCurrentScrollPositionLeft(effectiveScrollPositionLeft);
         }
 
         // Jumps outside the previous window, resize and recentering need the new layout.
-        // Scrolling inside it already moved the DOM before React changed the spacers.
+        // Scrolling inside it already moved the DOM before the spacers changed.
         const grid = divGridRef.current;
         if (!prepared && grid) {
             if (grid.scrollTop !== rowWindow.position) grid.scrollTop = rowWindow.position;
@@ -257,54 +311,11 @@ const Virtual = ({
             logical.domLeft = grid.scrollLeft;
             logical.domTop = grid.scrollTop;
         }
-    }, [
-        currentScrollPositionTop,
-        currentScrollPositionLeft,
-        effectiveScrollPositionTop,
-        effectiveScrollPositionLeft,
-        viewportHeight,
-        viewportWidth,
-        totalHeight,
-        totalWidth,
-        columnStartPosition,
-        columnEndPosition,
-        rowStartPosition,
-        maxMountedTop,
-        rowWindow.origin,
-        columnWindow.origin,
-        rowWindow.position,
-        columnWindow.position,
-        nativeWidth,
-        retainColumns,
-    ]);
-
-    const isShowScrollBarsY = totalHeight > viewportHeight;
-    const isShowScrollBarsX = totalWidth > viewportWidth;
-
-    if (!isShowScrollBarsY) {
-        rowRange = [0, rowMetrics.count - 1];
-    }
-
-    if (!isShowScrollBarsX) {
-        columnRange = [0, columnMetrics.count - 1];
-    }
-
-    const [rowStart, rowEnd] = rowRange;
-    const [columnStart, columnEnd] = columnRange;
-    // 例外 3：调用方渲染回调可能很昂贵，且编译器无法推断纯度；按范围值缓存，保留尺寸和回调更新。
-    const content = useMemo(
-        () => renderWindow
-            ? renderWindow([rowStart, rowEnd], [columnStart, columnEnd], {
-                top: rowWindow.paddingStart, bottom: rowWindow.paddingEnd,
-                left: columnWindow.paddingStart, right: columnWindow.paddingEnd,
-            })
-            : renderRows?.([rowStart, rowEnd], [columnStart, columnEnd]),
-        [renderWindow, renderRows, rowStart, rowEnd, columnStart, columnEnd,
-            rowWindow.paddingStart, rowWindow.paddingEnd, columnWindow.paddingStart, columnWindow.paddingEnd,
-            rowMetrics, columnMetrics, viewportWidth, viewportHeight, reservedTopHeight, reservedBottomHeight],
-    );
+    }, () => [geometry(), retainColumns()]);
 
     const prepareColumnScroll = (): PreparedColumnScroll | null => {
+        const { effectiveScrollPositionLeft, effectiveScrollPositionTop, columnWindow, rowWindow,
+            totalWidth, totalHeight, rowStartPosition, maxMountedTop, nativeWidth } = geometry();
         const grid = divGridRef.current;
         const layout = scrollLayoutRef.current;
         const logical = logicalScrollRef.current;
@@ -335,7 +346,7 @@ const Virtual = ({
         const logical = logicalScrollRef.current;
         logical.domLeft = position.left;
         logical.domTop = position.top;
-        logical.prepared = Math.abs(position.left - columnWindow.position) < 1;
+        logical.prepared = Math.abs(position.left - geometry().columnWindow.position) < 1;
     };
 
     const applyScrollTarget = (left: number, top: number, fromInput = false) => {
@@ -370,7 +381,10 @@ const Virtual = ({
         setCurrentScrollPositionTop(top);
     };
 
+    const stopWheelMotion = () => { wheelMotionRef.current = null; };
+
     const setScrollPosition = (position: Partial<ScrollPosition>) => {
+        stopWheelMotion();
         const logical = logicalScrollRef.current;
         const pending = pendingScrollPositionRef.current;
         const grid = divGridRef.current;
@@ -396,6 +410,8 @@ const Virtual = ({
             if (nextLeft !== undefined || nextTop !== undefined) setScrollPosition({ left: nextLeft, top: nextTop });
         },
         scrollToCell: (position) => {
+            const { rowMetrics, columnMetrics, effectiveScrollPositionTop, effectiveScrollPositionLeft, totalHeight, totalWidth } = geometry();
+            stopWheelMotion();
             if (position.rowIndex != null) {
                 const topOffset = position.topOffset ?? 0;
                 // toTop：目标行在数据行坐标系中的偏移（不含 sticky header）
@@ -436,6 +452,7 @@ const Virtual = ({
             }
         },
         getScrollCellPosition: () => {
+            const { rowMetrics, columnMetrics, effectiveScrollPositionTop, effectiveScrollPositionLeft } = geometry();
             return {
                 columnIndex: getVirtualItemIndex(columnMetrics, effectiveScrollPositionLeft),
                 rowIndex: getVirtualItemIndex(rowMetrics, effectiveScrollPositionTop)
@@ -443,10 +460,13 @@ const Virtual = ({
         }
     }));
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const grid = divGridRef.current;
         /* istanbul ignore else -- ref is always populated after mount */
         if (grid) {
+            const reducedMotion = smoothWheel
+                ? grid.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")
+                : undefined;
             const requestScrollFrame = (callback: (timestamp: number) => void) => {
                 if (typeof globalThis.requestAnimationFrame === "function") {
                     return globalThis.requestAnimationFrame(callback);
@@ -467,6 +487,8 @@ const Virtual = ({
                 const domTop = grid.scrollTop;
                 const deltaLeft = domLeft - logical.domLeft;
                 const deltaTop = domTop - logical.domTop;
+                const moved = deltaLeft !== 0 || deltaTop !== 0;
+                if (moved) stopWheelMotion();
                 // 消费局部 DOM 的相对位移。聚焦、scrollIntoView 和待提交 wheel
                 // 可以在同一帧发生；立即记住已读坐标，避免后续 scroll 重复计入。
                 logical.domLeft = domLeft;
@@ -474,17 +496,32 @@ const Virtual = ({
                 return {
                     left: Math.max(0, Math.min((pending?.left ?? logical.left) + deltaLeft, logical.maxLeft)),
                     top: Math.max(0, Math.min((pending?.top ?? logical.top) + deltaTop, logical.maxTop)),
-                    moved: deltaLeft !== 0 || deltaTop !== 0,
+                    moved,
                 };
             };
-            const commitPendingScrollPosition = () => {
+            const commitPendingScrollPosition = (timestamp: number) => {
                 scrollAnimationFrameRef.current = null;
-                if (!pendingScrollPositionRef.current || !divGridRef.current) {
+                if ((!pendingScrollPositionRef.current && !wheelMotionRef.current) || !divGridRef.current) {
                     return;
                 }
                 // 浏览器 scroll 事件可能晚于这一帧，再读取一次避免丢失其位移。
                 const pendingPosition = readScrollPosition();
                 pendingScrollPositionRef.current = null;
+                const motion = wheelMotionRef.current;
+                if (motion) {
+                    const elapsed = Math.max(0, timestamp - motion.start);
+                    if (!reducedMotion?.matches && elapsed < WHEEL_DURATION) {
+                        const remaining = (1 - elapsed / WHEEL_DURATION) ** 3;
+                        const { from, to } = motion;
+                        applyScrollTarget(to.left + (from.left - to.left) * remaining,
+                            to.top + (from.top - to.top) * remaining, true);
+                        schedulePendingScrollPosition();
+                        return;
+                    }
+                    wheelMotionRef.current = null;
+                    applyScrollTarget(motion.to.left, motion.to.top, true);
+                    return;
+                }
                 applyScrollTarget(pendingPosition.left, pendingPosition.top, true);
             };
             const schedulePendingScrollPosition = () => {
@@ -518,14 +555,11 @@ const Virtual = ({
                 }
                 return delta;
             };
+            let lastFineInput = -Infinity;
             const onWheel = (e: globalThis.WheelEvent) => {
                 // Canvas 等子节点可能取消浏览器默认动作，Virtual 仍需消费滚轮增量。
                 const logicalPosition = logicalScrollRef.current;
                 const nativePosition = readScrollPosition();
-                const baseLeft = nativePosition.left;
-                const baseTop = nativePosition.top;
-                let newScrollLeft = baseLeft;
-                let newScrollTop = baseTop;
                 const pageDelta = e.deltaMode === globalThis.WheelEvent.DOM_DELTA_PAGE;
                 const normalizedDeltaX = normalizeWheelDelta(e.deltaX, e.deltaMode, pageDelta ? grid.clientWidth : 0);
                 const normalizedDeltaY = normalizeWheelDelta(e.deltaY, e.deltaMode, pageDelta ? grid.clientHeight : 0);
@@ -533,20 +567,30 @@ const Virtual = ({
                     ? normalizedDeltaY
                     : normalizedDeltaX;
                 const verticalDelta = e.shiftKey ? 0 : normalizedDeltaY;
+                const now = smoothWheel ? performance.now() : 0;
+                // 触控板通常以小步起滚，随后连续输入的像素增量也直接跟随。
+                const fineInput = smoothWheel && e.deltaMode === 0 && (Math.max(Math.abs(horizontalDelta), Math.abs(verticalDelta)) < 32
+                    || now - lastFineInput < 48);
+                if (fineInput) lastFineInput = now;
+                const animate = smoothWheel && !fineInput && !reducedMotion?.matches;
+                const target = wheelMotionRef.current?.to ?? nativePosition;
 
-                newScrollLeft += horizontalDelta;
-                newScrollTop += verticalDelta;
-
-                newScrollLeft = Math.max(0, Math.min(newScrollLeft, logicalPosition.maxLeft));
-                newScrollTop = Math.max(0, Math.min(newScrollTop, logicalPosition.maxTop));
-                const handled = newScrollLeft !== baseLeft || newScrollTop !== baseTop;
-                if (handled) e.preventDefault();
+                const to = {
+                    left: wheelTarget(nativePosition.left, target.left, horizontalDelta, logicalPosition.maxLeft),
+                    top: wheelTarget(nativePosition.top, target.top, verticalDelta, logicalPosition.maxTop),
+                };
+                const handled = to.left !== target.left || to.top !== target.top;
+                // 已瞄准边界但尚未抵达时，重复滚轮不应提前滚动外层页面，也不重启动画。
+                if (handled || (target.left - nativePosition.left) * horizontalDelta > 0
+                    || (target.top - nativePosition.top) * verticalDelta > 0) e.preventDefault();
                 if (!handled && !nativePosition.moved) return;
 
-                pendingScrollPositionRef.current = {
-                    left: newScrollLeft,
-                    top: newScrollTop
-                };
+                if (animate && handled) {
+                    wheelMotionRef.current = { from: nativePosition, to, start: now };
+                } else {
+                    wheelMotionRef.current = null;
+                    pendingScrollPositionRef.current = to;
+                }
                 schedulePendingScrollPosition();
             };
             grid.addEventListener("wheel", onWheel, {
@@ -554,7 +598,7 @@ const Virtual = ({
             });
             grid.addEventListener("scroll", onNativeScroll);
             return () => {
-                // StrictMode 清理 effect 前可能已清空 ref，必须从绑定时的节点移除监听。
+                // 卸载时可能已清空 ref，必须从绑定时的节点移除监听。
                 grid.removeEventListener("wheel", onWheel);
                 grid.removeEventListener("scroll", onNativeScroll);
                 if (scrollAnimationFrameRef.current != null && scrollAnimationFrameRef.current !== -1) {
@@ -562,11 +606,18 @@ const Virtual = ({
                 }
                 scrollAnimationFrameRef.current = null;
                 pendingScrollPositionRef.current = null;
+                wheelMotionRef.current = null;
             };
         }
-    }, []);
+    }, () => [smoothWheel]);
 
 
+    const scrollMetrics = {
+        get currentScrollPositionLeft() { return geometry().effectiveScrollPositionLeft; },
+        get currentScrollPositionTop() { return geometry().effectiveScrollPositionTop; },
+        get totalWidth() { return geometry().totalWidth; },
+        get totalHeight() { return geometry().totalHeight; },
+    };
     return (
         <div
             className={cx.call(undefined,
@@ -574,29 +625,21 @@ const Virtual = ({
                 containerStyle
             )}
             ref={containerRef}
+            onPointerDownCapture={smoothWheel ? stopWheelMotion : undefined}
             style={style}
         >
             <div
-                className={cx.call(undefined, gridStyle, renderWindow && isShowScrollBarsX && scrollPositionHintStyle)}
+                className={cx.call(undefined, gridStyle, renderWindow && geometry().isShowScrollBarsX && scrollPositionHintStyle)}
                 ref={divGridRef}
                 data-crab-native-vertical-scroll={nativeVerticalScroll || undefined}
                 {...restProps}
             >
-                <WindowContent
-                    renderWindow={isShowScrollBarsX ? renderWindow : undefined}
-                    prepareScroll={prepareColumnScroll}
-                    rememberScroll={rememberColumnScroll}
-                >
-                    {content}
-                </WindowContent>
+                {content}
             </div>
             {
-                isShowScrollBarsX ? (
-                    <ScrollBar
-                        currentScrollPositionLeft={effectiveScrollPositionLeft}
-                        currentScrollPositionTop={effectiveScrollPositionTop}
-                        totalWidth={totalWidth}
-                        totalHeight={totalHeight}
+                () => geometry().isShowScrollBarsX ? (
+                    <ScrollBar key="x"
+                        {...scrollMetrics}
                         viewportWidth={viewportWidth}
                         viewportHeight={viewportHeight}
                         direction="x"
@@ -608,12 +651,9 @@ const Virtual = ({
             }
 
             {
-                isShowScrollBarsY ? (
-                    <ScrollBar
-                        currentScrollPositionLeft={effectiveScrollPositionLeft}
-                        currentScrollPositionTop={effectiveScrollPositionTop}
-                        totalWidth={totalWidth}
-                        totalHeight={totalHeight}
+                () => geometry().isShowScrollBarsY ? (
+                    <ScrollBar key="y"
+                        {...scrollMetrics}
                         viewportWidth={viewportWidth}
                         viewportHeight={viewportHeight}
                         direction="y"

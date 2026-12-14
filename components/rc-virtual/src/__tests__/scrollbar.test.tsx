@@ -1,5 +1,5 @@
-import { createRef } from "react";
-import { afterEach, beforeEach, describe, expect, fireEvent, it, mock, render, renderHook } from "@crab-dev/wake/test/react";
+
+import { afterEach, beforeEach, describe, expect, fireEvent, it, mock, render, renderHook } from "@crab-dev/wake/test/dom";
 import type { MockFunction } from "@crab-dev/wake/test";
 
 import ScrollBar, { useScrollbar } from "../scrollbar.js";
@@ -46,9 +46,7 @@ if (globalThis.HTMLElement.prototype.releasePointerCapture == null) {
     globalThis.HTMLElement.prototype.releasePointerCapture = () => {};
 }
 
-(
-    globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }
-).IS_REACT_ACT_ENVIRONMENT = true;
+
 
 describe("ScrollBar", () => {
     beforeEach(() => {
@@ -280,10 +278,10 @@ describe("ScrollBar", () => {
     });
 
     it("should expose scrollbar methods via ref", async () => {
-        const scrollbarRef = createRef<{
+        const scrollbarRef = ({ current: null as {
             isOutOfBounds: (left: number, top: number) => [boolean, boolean],
             getEndCoordinate: () => number
-        }>();
+        } | null });
 
         await render(
             <ScrollBar
@@ -305,10 +303,10 @@ describe("ScrollBar", () => {
     });
 
     it("should expose y-axis isOutOfBounds and end coordinate via ref", async () => {
-        const scrollbarRef = createRef<{
+        const scrollbarRef = ({ current: null as {
             isOutOfBounds: (left: number, top: number) => [boolean, boolean],
             getEndCoordinate: () => number
-        }>();
+        } | null });
 
         await render(
             <ScrollBar
@@ -330,14 +328,14 @@ describe("ScrollBar", () => {
     });
 
     it("should return zero end coordinate when content is not scrollable", async () => {
-        const xScrollbarRef = createRef<{
+        const xScrollbarRef = ({ current: null as {
             isOutOfBounds: (left: number, top: number) => [boolean, boolean],
             getEndCoordinate: () => number
-        }>();
-        const yScrollbarRef = createRef<{
+        } | null });
+        const yScrollbarRef = ({ current: null as {
             isOutOfBounds: (left: number, top: number) => [boolean, boolean],
             getEndCoordinate: () => number
-        }>();
+        } | null });
 
         await render(
             <>
@@ -400,10 +398,10 @@ describe("ScrollBar", () => {
     });
 
     it("should clear scrollbar ref on unmount", async () => {
-        const scrollbarRef = createRef<{
+        const scrollbarRef = ({ current: null as {
             isOutOfBounds: (left: number, top: number) => [boolean, boolean],
             getEndCoordinate: () => number
-        }>();
+        } | null });
 
         const { unmount } = await render(
             <ScrollBar

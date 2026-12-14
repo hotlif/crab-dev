@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactElement } from 'react';
+import type { Child, HTMLAttributes } from '@crab-dev/aot-dom';
 
 export interface MasonryProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
     /**
@@ -21,5 +21,5 @@ export interface MasonryProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chil
     /**
      * 瀑布流子项
      */
-    children?: ReactElement | ReactElement[];
+    children?: Child;
 }

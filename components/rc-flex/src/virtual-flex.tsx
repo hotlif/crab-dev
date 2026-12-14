@@ -1,7 +1,7 @@
 import { css } from '@crab-dev/css';
 import AutoSizer from '@crab-dev/rc-auto-sizer';
 import Virtual, { type VirtualHandle } from '@crab-dev/rc-virtual';
-import { useRef, type CSSProperties, type KeyboardEvent, type ReactElement } from 'react';
+import { useRef, type CSSProperties, type DOMEvent, type Mountable, type Child } from '@crab-dev/aot-dom';
 import type { FlexVirtualOptions, FlexVirtualProps } from './types.js';
 
 const windowStyle = css`
@@ -30,10 +30,10 @@ interface WindowStyle extends CSSProperties {
 }
 
 function renderVisibleRows([firstRow, lastRow]: [number, number], columns: number, options: FlexVirtualOptions) {
-    const rows: ReactElement[] = [];
+    const rows: Child[] = [];
     // Group by the calculated row so subpixel rounding cannot move a card into another virtual row.
     for (let row = firstRow; row <= lastRow; row++) {
-        const items: ReactElement[] = [];
+        const items: Mountable[] = [];
         const end = Math.min(options.itemCount, (row + 1) * columns);
         for (let index = row * columns; index < end; index++) {
             items.push(
@@ -53,17 +53,15 @@ export default function VirtualFlex({
     const gridRef = useRef<VirtualHandle>(null);
     // 最近提交的逻辑坐标可能超过浏览器原生滚动上限，键盘翻页从该位置继续。
     const scrollTop = useRef(0);
-    const { itemCount, itemHeight, itemWidth, overscan = 2 } = virtual;
-    const count = Number.isSafeInteger(itemCount) && itemCount > 0 ? itemCount : 0;
-    const spacing = Number.isFinite(gap) && gap > 0 ? gap : 0;
+    const spacing = () => Number.isFinite(gap) && gap > 0 ? gap : 0;
 
-    function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    function handleKeyDown(event: DOMEvent<HTMLDivElement, KeyboardEvent>) {
         onKeyDown?.(event);
         if (event.defaultPrevented || event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) return;
 
         const position = scrollTop.current;
         const page = event.currentTarget.clientHeight;
-        const stride = itemHeight + spacing;
+        const stride = virtual.itemHeight + spacing();
         let top: number;
         switch (event.key) {
             case 'Home': top = 0; break;
@@ -84,17 +82,18 @@ export default function VirtualFlex({
         <div {...rest} role="list" tabIndex={tabIndex} onKeyDown={handleKeyDown}>
             <AutoSizer>
                 {({ width, height }) => {
-                    if (!count || width <= 0 || height <= 0 || !Number.isFinite(itemHeight) || itemHeight <= 0) return null;
+                    const { itemCount: count, itemHeight, itemWidth, overscan = 2 } = virtual;
+                    if (!Number.isSafeInteger(count) || count <= 0 || width <= 0 || height <= 0 || !Number.isFinite(itemHeight) || itemHeight <= 0) return null;
 
                     const cardWidth = itemWidth != null && Number.isFinite(itemWidth) && itemWidth > 0
                         ? Math.min(width, itemWidth) : width;
-                    const columns = Math.max(1, Math.floor((width + spacing) / (cardWidth + spacing)));
+                    const columns = Math.max(1, Math.floor((width + spacing()) / (cardWidth + spacing())));
                     return (
-                        <Virtual
+                        <Virtual key="grid"
                             viewportWidth={width}
                             viewportHeight={height}
                             gridTemplateColumns={{ count: 1, itemSize: width }}
-                            gridTemplateRows={{ count: Math.ceil(count / columns), itemSize: itemHeight, gap: spacing }}
+                            gridTemplateRows={{ count: Math.ceil(count / columns), itemSize: itemHeight, gap: spacing() }}
                             overscanRowCount={overscan}
                             gridRef={gridRef}
                             nativeVerticalScroll
@@ -104,12 +103,13 @@ export default function VirtualFlex({
                                 const style: WindowStyle = {
                                     '--crab-rc-flex-item-width': `${cardWidth}px`,
                                     '--crab-rc-flex-item-height': `${itemHeight}px`,
-                                    '--crab-rc-flex-gap': `${spacing}px`,
+                                    '--crab-rc-flex-gap': `${spacing()}px`,
                                     '--crab-rc-flex-justify': justify ?? 'normal',
-                                    paddingTop: padding.top,
-                                    paddingBottom: padding.bottom,
+                                    paddingTop: padding.top + "px",
+                                    paddingBottom: padding.bottom + "px",
                                 };
-                                return <div className={windowStyle} style={style}>{renderVisibleRows(rowRange, columns, virtual)}</div>;
+                                const rows = renderVisibleRows(rowRange, columns, virtual);
+                                return <div key="window" className={windowStyle} style={style}>{rows}</div>;
                             }}
                         />
                     );

@@ -1,11 +1,10 @@
-import { beforeEach, describe, expect, it, mock, act, render, screen } from "@crab-dev/wake/test/react";
+import { beforeEach, describe, expect, it, mock, render, screen } from "@crab-dev/wake/test/dom";
 import AutoSizer from "../auto-sizer.js";
 import type { Size } from "../types.js";
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+import { flushSync } from "@crab-dev/aot-dom";
+
 type ResizeObserverCb = (entries: ResizeObserverEntry[], observer: ResizeObserver) => void;
-// ResizeObserver 在 jsdom 中未实现，需手动 mock
+// 注入可控的 ResizeObserver，避免依赖真实布局
 let resizeCallback: ResizeObserverCb;
 const mockObserve = mock.fn();
 const mockDisconnect = mock.fn();
@@ -26,9 +25,8 @@ beforeEach(() => {
 });
 /** 触发 ResizeObserver 回调，模拟容器尺寸变化 */
 const triggerResize = async (width: number, height: number) => {
-    await act(() => {
-        resizeCallback([{ contentRect: { width, height } } as ResizeObserverEntry], {} as ResizeObserver);
-    });
+    resizeCallback([{ contentRect: { width, height } } as ResizeObserverEntry], {} as ResizeObserver);
+    flushSync();
 };
 describe("AutoSizer", () => {
     it("以 defaultWidth / defaultHeight 作为初始尺寸渲染", async () => {
@@ -48,7 +46,7 @@ describe("AutoSizer", () => {
         await triggerResize(800, 600);
         expect(sizes[sizes.length - 1]).toEqual({ width: 800, height: 600 });
     });
-    it("尺寸未变化时不触发额外重渲染", async () => {
+    it("尺寸未变化时不重复执行子渲染函数", async () => {
         const renderCount = { current: 0 };
         await render(<AutoSizer>
             {() => {

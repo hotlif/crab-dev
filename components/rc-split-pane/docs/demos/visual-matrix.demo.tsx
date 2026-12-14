@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import token from '@crab-dev/rc-token-semantic';
 import SplitPane from '@crab-dev/rc-split-pane';
@@ -32,7 +32,7 @@ export default function VisualMatrixDemo() {
         <>
             <label>
                 验收状态{' '}
-                <select aria-label="验收状态" value={mode} onChange={(event) => setMode(event.target.value)}>
+                <select aria-label="验收状态" value={mode} onChange={(event) => setMode(event.currentTarget.value)}>
                     <option value="horizontal">水平</option>
                     <option value="vertical">垂直</option>
                     <option value="disabled">禁用</option>

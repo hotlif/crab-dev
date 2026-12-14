@@ -1,22 +1,23 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, render } from '@crab-dev/wake/test/react';
+import { renderComponent } from "@crab-dev/wake/test/dom";
 import ConfigProvider, { type ConfigDensity } from '@crab-dev/rc-config-provider';
 // Layout-only exception: use the published renderer and extracted CSS so an
 // absent positioning origin or an incorrect RTL transform cannot pass a mock.
 import Masonry from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
 type Direction = 'ltr' | 'rtl';
 const heights = [30, 70, 50, 80, 20, 40, 10];
 
 async function settleLayout(): Promise<void> {
-    await act(async () => {
+    await (async () => {
         await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
         for (const animation of document.getAnimations()) {
             if (animation.effect?.getComputedTiming().iterations !== Infinity) animation.finish();
         }
         await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-    });
+    })(); flushSync();
 }
 
 function getRoot(container: HTMLElement): HTMLElement {
@@ -40,21 +41,21 @@ function assertContained(root: HTMLElement): DOMRect[] {
 }
 
 describe('Masonry published CSS logical positioning', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             for (const direction of ['ltr', 'rtl'] as const) {
                 it(`${designSystem}/${colorMode}/${direction}: uses live density for both axes, with explicit gutter taking precedence`, async () => {
-                    const fixture = (density: ConfigDensity, gutter?: number) => <>
+                    const Fixture = (props: { density: ConfigDensity; gutter?: number }) => <>
                         <style>{compiledCss}</style>
                         <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction} density="comfortable">
-                            <ConfigProvider density={density}>
-                                <Masonry columns={3} sequential gutter={gutter} style={{ width: 330 }} data-testid="masonry-geometry">
-                                    {[30, 70, 50, 80].map((height, index) => <div key={index} style={{ height }}>Item {index + 1}</div>)}
+                            <ConfigProvider density={props.density}>
+                                <Masonry columns={3} sequential gutter={props.gutter} style={{ width: '330px' }} data-testid="masonry-geometry">
+                                    {[30, 70, 50, 80].map((height, index) => <div key={index} style={{ height: `${height}px` }}>Item {index + 1}</div>)}
                                 </Masonry>
                             </ConfigProvider>
                         </ConfigProvider>
                     </>;
-                    const view = await render(fixture('standard'));
+                    const view = await renderComponent(Fixture, { density: 'standard' });
                     const root = getRoot(view.container);
                     const children = Array.from(root.children);
                     const assertGap = (gap: number) => {
@@ -66,19 +67,19 @@ describe('Masonry published CSS logical positioning', () => {
                         children.forEach((child, index) => expect(root.children[index]).toBe(child));
                     };
                     for (const [density, gap] of [['compact', 6], ['standard', 8], ['comfortable', 12]] as const) {
-                        await view.rerender(fixture(density));
+                        await view.updateProps({ density });
                         await settleLayout();
                         expect(Number.parseFloat(getComputedStyle(root).columnGap)).toBe(gap);
                         assertGap(gap);
                     }
                     for (const gutter of [0, 17]) {
                         for (const density of ['compact', 'comfortable'] as const) {
-                            await view.rerender(fixture(density, gutter));
+                            await view.updateProps({ density, gutter });
                             await settleLayout();
                             assertGap(gutter);
                         }
                     }
-                    await view.rerender(fixture('standard'));
+                    await view.updateProps({ density: 'standard' });
                     await settleLayout();
                     assertGap(8);
                 });
@@ -89,22 +90,22 @@ describe('Masonry published CSS logical positioning', () => {
     for (const sequential of [false, true]) {
         for (const inherited of [false, true]) {
             it(`mirrors every column and preserves unequal row heights (sequential=${sequential}, inherited=${inherited})`, async () => {
-                const fixture = (direction: Direction) => <>
+                const Fixture = (props: { direction: Direction }) => <>
                     <style>{compiledCss}</style>
-                    <div dir={inherited ? direction : undefined}>
-                        <Masonry columns={3} gutter={15} sequential={sequential} dir={inherited ? undefined : direction}
-                            style={{ width: 330 }} data-testid="masonry-geometry">
-                            {heights.map((height, index) => <div key={index} style={{ height }}>Item {index + 1}</div>)}
+                    <div dir={inherited ? props.direction : undefined}>
+                        <Masonry columns={3} gutter={15} sequential={sequential} dir={inherited ? undefined : props.direction}
+                            style={{ width: '330px' }} data-testid="masonry-geometry">
+                            {heights.map((height, index) => <div key={index} style={{ height: `${height}px` }}>Item {index + 1}</div>)}
                         </Masonry>
                     </div>
                 </>;
-                const view = await render(fixture('ltr'));
+                const view = await renderComponent(Fixture, { direction: 'ltr' });
                 const root = getRoot(view.container);
                 const initialNodes = Array.from(root.children);
                 const columns = sequential ? [0, 1, 2, 0, 1, 2, 0] : [0, 1, 2, 0, 2, 1, 2];
                 const tops = sequential ? [0, 0, 0, 45, 85, 65, 140] : [0, 0, 0, 45, 65, 85, 100];
                 for (const direction of ['ltr', 'rtl', 'ltr'] as const) {
-                    await view.rerender(fixture(direction));
+                    await view.updateProps({ direction });
                     await settleLayout();
                     const rects = assertContained(root);
                     const bounds = root.getBoundingClientRect();
@@ -123,15 +124,15 @@ describe('Masonry published CSS logical positioning', () => {
     }
 
     it('reflows changed columns, explicit gaps and independently resized children in RTL', async () => {
-        const fixture = (columns: number, gap: number, firstHeight: number) => <>
+        const Fixture = (props: { columns: number; gap: number; firstHeight: number }) => <>
             <style>{compiledCss}</style>
-            <Masonry columns={columns} gutter={gap} sequential dir="rtl" style={{ width: 330 }} data-testid="masonry-geometry">
-                <div style={{ height: firstHeight }}>First</div>
-                <div style={{ height: 60 }}>Second</div>
-                <div style={{ height: 20 }}>Third</div>
+            <Masonry columns={props.columns} gutter={props.gap} sequential dir="rtl" style={{ width: '330px' }} data-testid="masonry-geometry">
+                <div style={{ height: `${props.firstHeight}px` }}>First</div>
+                <div style={{ height: '60px' }}>Second</div>
+                <div style={{ height: '20px' }}>Third</div>
             </Masonry>
         </>;
-        const view = await render(fixture(2, 10, 40));
+        const view = await renderComponent(Fixture, { columns: 2, gap: 10, firstHeight: 40 });
         const root = getRoot(view.container);
         await settleLayout();
         let rects = assertContained(root);
@@ -139,13 +140,13 @@ describe('Masonry published CSS logical positioning', () => {
         expect(rects[2].top - rects[0].top).toBe(50);
         expect(root.getBoundingClientRect().height).toBe(70);
 
-        await view.rerender(fixture(2, 10, 80));
+        await view.updateProps({ columns: 2, gap: 10, firstHeight: 80 });
         await settleLayout();
         rects = assertContained(root);
         expect(rects[2].top - rects[0].top).toBe(90);
         expect(root.getBoundingClientRect().height).toBe(110);
 
-        await view.rerender(fixture(3, 0, 80));
+        await view.updateProps({ columns: 3, gap: 0, firstHeight: 80 });
         await settleLayout();
         rects = assertContained(root);
         expect(rects.map(rect => rect.width)).toEqual([110, 110, 110]);

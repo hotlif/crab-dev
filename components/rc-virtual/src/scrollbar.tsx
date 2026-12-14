@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useRef, type PointerEvent } from "react";
+import { useLayoutEffect, type Ref, useRef, type DOMEvent } from "@crab-dev/aot-dom";
 import { cx } from "@crab-dev/css";
 
 import { containerStyle, thumbStyle, xContainerStyle, xThumbStyle, yContainerStyle, yThumbStyle } from "./style/scrollbar.style";
@@ -23,7 +23,7 @@ export const useScrollbar = () => {
 
 interface ScrollBarProps {
 
-	scrollbar?: RefObject<ScrollbarInstantiate | null>
+	scrollbar?: Ref<ScrollbarInstantiate | null>
 
 	/**
 	 * 窗口宽度
@@ -120,7 +120,7 @@ const ScrollBar = ({
 
     const thumbMousePointer = useRef<number>(0);
 
-    const stopDragging = (e: PointerEvent<HTMLDivElement>) => {
+    const stopDragging = (e: DOMEvent<HTMLDivElement, PointerEvent>) => {
         if (activePointerId.current !== e.pointerId) {
             return;
         }
@@ -155,7 +155,7 @@ const ScrollBar = ({
         }
     };
 
-    const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const onPointerMove = (e: DOMEvent<HTMLDivElement, PointerEvent>) => {
         if (!isDragStart.current || activePointerId.current !== e.pointerId || !trackPositionRef.current) {
             return;
         }
@@ -190,7 +190,7 @@ const ScrollBar = ({
         }
     };
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         return () => {
             if (animationFrameRef.current != null && animationFrameRef.current !== -1) {
                 if (typeof globalThis.cancelAnimationFrame === "function") {
@@ -205,9 +205,9 @@ const ScrollBar = ({
                 scrollbar.current = null;
             }
         };
-    }, [scrollbar]);
+    }, () => [scrollbar]);
 
-    const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    const onPointerDown = (e: DOMEvent<HTMLDivElement, PointerEvent>) => {
         if (e.button !== 0) {
             return;
         }
@@ -250,7 +250,7 @@ const ScrollBar = ({
             >
                 <div
                     style={{
-                        width: thumbWidth,
+                        width: `${thumbWidth}px`,
                         left: 0,
                         transform: `translate3d(${thumbLeft}px, 0, 0)`,
                         touchAction: "none",
@@ -282,8 +282,8 @@ const ScrollBar = ({
                 <div
                     className={cx.call(undefined, thumbStyle, yThumbStyle)}
                     style={{
-                        height: thumbHeight,
-                        top: thumbTop,
+                        height: `${thumbHeight}px`,
+                        top: `${thumbTop}px`,
                         touchAction: "none"
                     }}
                     onPointerDown={onPointerDown}

@@ -6,7 +6,7 @@ export const meta = {
 
 import { cx } from "@crab-dev/css";
 import { itemStyle, heightStyles, controlStyle } from "../demo-style.js";
-import { useState } from "react";
+import { useState } from '@crab-dev/aot-dom';
 import Masonry from "../../src/index.js";
 
 const items = [
@@ -29,7 +29,7 @@ const ColumnsDemo = () => {
             <div className={controlStyle}>
                 <Select label="列数" value={String(columns)}
                     options={[2, 3, 4, 5].map((count) => ({ label: `${count} 列`, value: String(count) }))}
-                    onValueChange={(value) => { if (value) setColumns(Number(value)); }} />
+                    onValueChange={(value: string | null | undefined) => { if (value) setColumns(Number(value)); }} />
             </div>
             <Masonry columns={columns} gutter={12}>
                 {items.map((item, i) => (

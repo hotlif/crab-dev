@@ -2,7 +2,7 @@ export const meta = {
     title: "基础示例",
     description: "虚拟滚动组件的基础使用示例",
 };
-import { type ReactNode } from "react"
+import { type Child } from "@crab-dev/aot-dom"
 import RcVirtual from "../../src/index.js";
 import { css } from "@crab-dev/css";
 import token from '@crab-dev/rc-token-semantic';
@@ -88,7 +88,7 @@ const SimpleDemo = () => {
             gridTemplateColumns={gridTemplateColumns}
             gridTemplateRows={{ count: mockData.length, itemSize: ROW_HEIGHT }}
             renderRows={(rowRange, columnRange) => {
-                const rows: ReactNode[] = [
+                const rows: Child[] = [
                     <div
                         key="virtual-top-padding"
                         className={css`
@@ -102,14 +102,14 @@ const SimpleDemo = () => {
 
                 for (let rowIndex = rowRange[0]; rowIndex <= rowRange[1]; rowIndex += 1) {
                     const node = mockData[rowIndex];
-                    const cells: ReactNode[] = [];
+                    const cells: Child[] = [];
                     for (let colIndex = columnRange[0]; colIndex <= columnRange[1]; colIndex += 1) {
                         const keys = Object.keys(node) as (keyof typeof node)[];
                         cells.push(
                             <div
                                 key={`cell-${rowIndex}-${colIndex}`}
                                 className={cellStyle}
-                                style={{ width: gridTemplateColumns[colIndex] }}
+                                style={{ width: `${gridTemplateColumns[colIndex]}px` }}
                             >
                                 {node[keys[colIndex]]}
                             </div>
@@ -127,8 +127,8 @@ const SimpleDemo = () => {
                                 line-height: ${token.typography.body['line-height']};
 							`}
                             style={{
-                                height: ROW_HEIGHT,
-                                width: totalWidth,
+                                height: `${ROW_HEIGHT}px`,
+                                width: `${totalWidth}px`,
                             }}
                         >
                             {paddingLeft}

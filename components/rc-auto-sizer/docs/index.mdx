@@ -17,9 +17,13 @@ status = "experimental"
 - 需要在容器大小变化时自动重新布局（响应式窗口调整、面板拖拽等场景）。
 - 希望组件与具体容器尺寸解耦，只接收数值而非自行测量 DOM。
 
+## 测量时机
+
+首次挂载使用 `defaultWidth` 和 `defaultHeight`。随后 AutoSizer 从 `ResizeObserver` 读取内容区尺寸，按像素四舍五入。禁用测量的轴保留默认值。只有最终尺寸变化才会更新子内容并通知 `onResize`，卸载时断开观察。
+
 ## 代码演示
 
-<Demos glob="./demos/*.demo.tsx" columns={2} />
+<Demos glob="./demos/*.demo.tsx" columns={1} />
 
 ## API
 

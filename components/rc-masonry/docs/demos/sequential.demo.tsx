@@ -6,7 +6,7 @@ export const meta = {
 
 import { cx } from "@crab-dev/css";
 import { itemStyle, heightStyles, controlStyle } from "../demo-style.js";
-import { useState } from "react";
+import { useState } from '@crab-dev/aot-dom';
 import Masonry from "../../src/index.js";
 
 const items = [

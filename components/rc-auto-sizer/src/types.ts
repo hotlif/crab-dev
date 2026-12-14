@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type ReactNode } from "react";
+import type { HTMLAttributes, Child } from "@crab-dev/aot-dom";
 
 /** 容器的宽高尺寸，单位为 px（整数） */
 export interface Size {
@@ -8,19 +8,18 @@ export interface Size {
     height: number;
 }
 
-export interface AutoSizerProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+export interface AutoSizerProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "onResize"> {
     /**
      * 渲染函数，接收当前容器的 { width, height }，返回需要渲染的内容。
-     * 用法与 react-virtualized-auto-sizer 保持一致。
      */
-    children: (size: Size) => ReactNode;
+    children: (size: Size) => Child;
     /**
-     * SSR 或首帧渲染时的默认宽度，ResizeObserver 触发后自动替换。
+     * 首帧渲染时的默认宽度，ResizeObserver 触发后自动替换。
      * @default 0
      */
     defaultWidth?: number;
     /**
-     * SSR 或首帧渲染时的默认高度，ResizeObserver 触发后自动替换。
+     * 首帧渲染时的默认高度，ResizeObserver 触发后自动替换。
      * @default 0
      */
     defaultHeight?: number;

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import { css, cx } from '@crab-dev/css';
 import token from '@crab-dev/rc-token-semantic';
 import Masonry from '@crab-dev/rc-masonry';
@@ -49,7 +49,7 @@ export default function VisualMatrixDemo() {
         <>
             <label>
                 验收状态{' '}
-                <select aria-label="验收状态" value={mode} onChange={(event) => setMode(event.target.value)}>
+                <select aria-label="验收状态" value={mode} onChange={(event) => setMode(event.currentTarget.value)}>
                     <option value="default">最短列</option>
                     <option value="sequential">按顺序</option>
                     <option value="inserted">新增内容</option>

@@ -1,8 +1,7 @@
 import { cx } from '@crab-dev/css';
-import { useEffect, useRef } from 'react';
-import type { FC, KeyboardEvent, CSSProperties } from 'react';
+import { bind, useEffect, type CSSProperties } from '@crab-dev/aot-dom';
 import { useDragResize, useEventCallback } from '@crab-dev/rc-hooks';
-import { useLocale } from '@crab-dev/rc-config-provider';
+import { useConfig, useLocale } from '@crab-dev/rc-config-provider';
 import type { SplitPaneProps } from './types.js';
 import { rootStyle, rootVerticalStyle, paneStyle, primaryPaneStyle, flexPaneStyle, separatorStyle, separatorHorizontalStyle, separatorVerticalStyle, separatorDisabledStyle } from "./splitPane.styles.js";
 /** 读取记住的尺寸；无记录 / 脏数据 / 存储不可用（隐私模式等）一律返回 null */
@@ -30,69 +29,58 @@ function readPersisted(key: string | undefined): number | null {
  * - 拖拽机制来自 `@crab-dev/rc-hooks` 的 `useDragResize`（window 级监听、
  *   全局 user-select/cursor 锁、min/max 夹取）。
  */
-const SplitPane: FC<SplitPaneProps> = ({
-    children,
-    direction = 'horizontal',
-    primary = 'first',
-    size,
-    defaultSize,
-    min = 0,
-    max,
-    step = 16,
-    onSizeChange,
-    persistKey,
-    disabled = false,
-    'aria-label': ariaLabel,
-    className,
-    style,
-    ref,
-}) => {
+const SplitPane = (props: SplitPaneProps) => {
     const { messages } = useLocale();
-    const horizontal = direction === 'horizontal';
+    const config = useConfig();
+    const horizontal = props.direction !== 'vertical';
+    const primaryFirst = props.primary !== 'second';
+    const growsForward = primaryFirst !== (horizontal && config.direction === 'rtl');
+    const min = props.min ?? 0;
+    const step = props.step ?? 16;
 
     // persistKey 的恢复值只在首次挂载读一次：之后它是「输出」而非「输入」，
     // 跟着 size 变化重读会造成自激
-    const initialSizeRef = useRef<number | null>(null);
-    initialSizeRef.current ??= readPersisted(persistKey) ?? defaultSize;
+    const initialSize = readPersisted(props.persistKey) ?? props.defaultSize;
 
     const { size: currentSize, dragging, setSize, handleProps } = useDragResize({
-        size,
-        defaultSize: initialSizeRef.current,
-        min,
-        max,
-        axis: horizontal ? 'x' : 'y',
+        get size() { return props.size; },
+        defaultSize: initialSize,
+        get min() { return min; },
+        get max() { return props.max; },
+        get axis() { return horizontal ? 'x' as const : 'y' as const; },
         // 主面板在分隔条的哪一侧决定拖拽方向与尺寸增减的映射
-        edge: primary === 'first' ? 'end' : 'start',
-        onChange: onSizeChange,
+        get edge() { return growsForward ? 'end' as const : 'start' as const; },
+        get onChange() { return props.onSizeChange; },
     });
 
     // 复位目标是 prop 的 defaultSize 而非恢复值：双击语义是「回到设计默认」，
     // 不是「回到上次记住的位置」
-    const resetToDefault = useEventCallback(() => setSize(defaultSize));
+    const resetToDefault = useEventCallback(() => setSize(props.defaultSize));
 
     // 拖拽结束 / 键盘调整后记住尺寸；防抖合并拖拽过程的高频变化
     useEffect(() => {
-        if (persistKey === undefined || dragging) {
+        const key = props.persistKey;
+        if (key === undefined || dragging) {
             return;
         }
         const timer = window.setTimeout(() => {
             try {
-                window.localStorage.setItem(persistKey, String(currentSize));
+                window.localStorage.setItem(key, String(currentSize));
             } catch {
                 // 配额耗尽 / 隐私模式：记不住可以接受，绝不报错
             }
         }, 300);
         return () => window.clearTimeout(timer);
-    }, [persistKey, currentSize, dragging]);
+    });
 
-    const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-        if (disabled) {
+    const onKeyDown = (event: KeyboardEvent) => {
+        if (props.disabled) {
             return;
         }
         const grow = horizontal ? 'ArrowRight' : 'ArrowDown';
         const shrink = horizontal ? 'ArrowLeft' : 'ArrowUp';
         // primary=second 时分隔条向正方向移动意味着主面板变小，方向感反转
-        const sign = primary === 'first' ? 1 : -1;
+        const sign = growsForward ? 1 : -1;
         switch (event.key) {
             case grow:
                 setSize(currentSize + sign * step);
@@ -104,10 +92,10 @@ const SplitPane: FC<SplitPaneProps> = ({
                 setSize(min);
                 break;
             case 'End':
-                if (max === undefined) {
+                if (props.max === undefined) {
                     return;
                 }
-                setSize(max);
+                setSize(props.max);
                 break;
             case 'Enter':
                 resetToDefault();
@@ -118,41 +106,41 @@ const SplitPane: FC<SplitPaneProps> = ({
         event.preventDefault();
     };
 
-    const primarySizeStyle: CSSProperties = horizontal
-        ? { width: currentSize }
-        : { height: currentSize };
+    const primarySizeStyle = bind<CSSProperties>(() => horizontal
+        ? { width: `${currentSize}px` }
+        : { height: `${currentSize}px` }, () => [horizontal, currentSize]);
 
     return (
-        <div ref={ref} className={cx.call(undefined, rootStyle, !horizontal && rootVerticalStyle, className)} style={style}>
+        <div ref={props.ref} className={cx.call(undefined, rootStyle, !horizontal && rootVerticalStyle, props.className)} style={props.style}>
             <div
-                className={cx.call(undefined, paneStyle, primary === 'first' ? primaryPaneStyle : flexPaneStyle)}
-                style={primary === 'first' ? primarySizeStyle : undefined}
+                className={cx.call(undefined, paneStyle, primaryFirst ? primaryPaneStyle : flexPaneStyle)}
+                style={primaryFirst ? primarySizeStyle() : undefined}
             >
-                {children[0]}
+                {props.children[0]}
             </div>
             <div
                 role="separator"
                 aria-orientation={horizontal ? 'vertical' : 'horizontal'}
-                aria-label={ariaLabel ?? messages.splitPane.resize}
+                aria-label={props['aria-label'] ?? messages.splitPane.resize}
                 aria-valuenow={Math.round(currentSize)}
                 aria-valuemin={Math.round(min)}
-                aria-valuemax={max !== undefined ? Math.round(max) : undefined}
-                aria-disabled={disabled || undefined}
-                tabIndex={disabled ? undefined : 0}
+                aria-valuemax={props.max !== undefined ? Math.round(props.max) : undefined}
+                aria-disabled={props.disabled || undefined}
+                tabIndex={props.disabled ? undefined : 0}
                 data-dragging={dragging ? '' : undefined}
                 className={cx.call(undefined, separatorStyle,
                     horizontal ? separatorHorizontalStyle : separatorVerticalStyle,
-                    disabled && separatorDisabledStyle,
+                    props.disabled && separatorDisabledStyle,
                 )}
-                onPointerDown={disabled ? undefined : handleProps.onPointerDown}
-                onDoubleClick={disabled ? undefined : resetToDefault}
+                onPointerDown={props.disabled ? undefined : handleProps.onPointerDown}
+                onDoubleClick={props.disabled ? undefined : resetToDefault}
                 onKeyDown={onKeyDown}
             />
             <div
-                className={cx.call(undefined, paneStyle, primary === 'second' ? primaryPaneStyle : flexPaneStyle)}
-                style={primary === 'second' ? primarySizeStyle : undefined}
+                className={cx.call(undefined, paneStyle, !primaryFirst ? primaryPaneStyle : flexPaneStyle)}
+                style={!primaryFirst ? primarySizeStyle() : undefined}
             >
-                {children[1]}
+                {props.children[1]}
             </div>
         </div>
     );

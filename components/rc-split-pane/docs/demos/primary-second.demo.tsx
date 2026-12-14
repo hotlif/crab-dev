@@ -4,17 +4,20 @@ export const meta = {
 };
 
 import { cx } from '@crab-dev/css';
-import { frameStyle, paneStyle, sidebarStyle } from '../demo-style.js';
+import { useDemoBounds, frameStyle, paneStyle, sidebarStyle } from '../demo-style.js';
 import SplitPane from '../../src/index.js';
 
 
-const PrimarySecondDemo = () => (
-    <div className={frameStyle}>
-        <SplitPane primary="second" defaultSize={220} min={160} max={400}>
-            <div className={paneStyle}>内容区 flex 填充</div>
-            <div className={cx(paneStyle, sidebarStyle)}>右侧栏（220px 起）</div>
-        </SplitPane>
-    </div>
-);
+const PrimarySecondDemo = () => {
+    const bounds = useDemoBounds(160, 400);
+    return (
+        <div ref={bounds.frame} className={frameStyle}>
+            <SplitPane primary="second" defaultSize={220} min={bounds.min} max={bounds.max}>
+                <div className={paneStyle}>内容区</div>
+                <div className={cx(paneStyle, sidebarStyle)}>属性栏</div>
+            </SplitPane>
+        </div>
+    );
+};
 
 export default PrimarySecondDemo;

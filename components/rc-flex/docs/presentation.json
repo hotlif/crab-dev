@@ -1,9 +1,13 @@
 {
-    "heroDemo": "virtual-cards.demo.tsx",
+    "heroDemo": "basic.demo.tsx",
     "groups": [
         {
-            "title": "普通布局",
-            "demos": ["wrap.demo.tsx"]
+            "title": "基础布局",
+            "demos": ["basic.demo.tsx", "align.demo.tsx", "gap.demo.tsx", "wrap.demo.tsx"]
+        },
+        {
+            "title": "组合布局",
+            "demos": ["combination.demo.tsx"]
         },
         {
             "title": "虚拟滚动",

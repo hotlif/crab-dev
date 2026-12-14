@@ -1,8 +1,8 @@
-import { createRef, StrictMode } from "react";
-import { act, fireEvent, render, screen } from "@crab-dev/wake/test/react";
+import { fireEvent, render, renderComponent, screen } from "@crab-dev/wake/test/dom";
 import { afterEach, beforeEach, describe, expect, it, mock, type MockFunction } from "@crab-dev/wake/test";
 
 import Virtual, { type VirtualHandle } from "../virtual.js";
+import { flushSync } from "@crab-dev/aot-dom";
 
 const firePointerEvent = (
     target: HTMLElement,
@@ -46,9 +46,7 @@ if (globalThis.HTMLElement.prototype.releasePointerCapture == null) {
     globalThis.HTMLElement.prototype.releasePointerCapture = () => {};
 }
 
-(
-    globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }
-).IS_REACT_ACT_ENVIRONMENT = true;
+
 
 describe("Virtual", () => {
     beforeEach(() => {
@@ -80,11 +78,15 @@ describe("Virtual", () => {
         expect(screen.getByTestId("content")).toBeTruthy();
     });
 
-    it("applies each wheel delta once after StrictMode remounts effects", async () => {
-        const gridRef = createRef<VirtualHandle>();
-        const { container } = await render(
-            <StrictMode><Virtual {...createProps()} gridRef={gridRef} /></StrictMode>,
-        );
+    it("applies each wheel delta once after unmount and mount", async () => {
+        const gridRef = ({ current: null as VirtualHandle | null });
+        const first = await render(<Virtual {...createProps()} gridRef={gridRef} />);
+        const oldGrid = first.container.firstElementChild!.firstElementChild!;
+        await first.unmount();
+        expect(gridRef.current).toBeNull();
+        const { container } = await render(<Virtual {...createProps()} gridRef={gridRef} />);
+        await fireEvent(oldGrid, new WheelEvent("wheel", { deltaY: 50, cancelable: true }));
+        expect(gridRef.current?.getScrollCellPosition().rowIndex).toBe(0);
         const grid = container.firstElementChild?.firstElementChild;
         if (!grid) throw new Error("Missing grid");
         await fireEvent(grid, new WheelEvent("wheel", { deltaY: 50, cancelable: true }));
@@ -92,14 +94,14 @@ describe("Virtual", () => {
     });
 
     it("synchronizes native scroll once and ignores nested or unchanged scroll events", async () => {
-        const gridRef = createRef<VirtualHandle>();
+        const gridRef = ({ current: null as VirtualHandle | null });
         const onScrollPositionChange = mock.fn();
         const { container } = await render(
-            <StrictMode><Virtual {...createProps()} gridRef={gridRef} onScrollPositionChange={onScrollPositionChange} /></StrictMode>,
+            <Virtual {...createProps()} gridRef={gridRef} onScrollPositionChange={onScrollPositionChange} />,
         );
         const grid = container.firstElementChild?.firstElementChild as HTMLElement;
         const callsBefore = onScrollPositionChange.calls.calls.length;
-        await act(async () => {
+        flushSync(() => {
             grid.scrollLeft = 100;
             grid.scrollTop = 75;
             grid.dispatchEvent(new Event("scroll"));
@@ -120,12 +122,12 @@ describe("Virtual", () => {
                 scheduledCallbacks.push(callback);
                 return scheduledCallbacks.length;
             });
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const onScrollPositionChange = mock.fn();
             const { container } = await render(<Virtual {...createProps()} gridRef={gridRef} onScrollPositionChange={onScrollPositionChange} />);
             const grid = container.firstElementChild?.firstElementChild as HTMLElement;
             const callsBefore = onScrollPositionChange.calls.calls.length;
-            await act(async () => {
+            flushSync(() => {
                 grid.dispatchEvent(new WheelEvent("wheel", { deltaX: 20, deltaY: 25, cancelable: true }));
                 grid.scrollLeft = 30;
                 grid.scrollTop = 40;
@@ -152,12 +154,12 @@ describe("Virtual", () => {
                     scheduledCallbacks.push(callback);
                     return scheduledCallbacks.length;
                 });
-                const gridRef = createRef<VirtualHandle>();
+                const gridRef = ({ current: null as VirtualHandle | null });
                 const onScrollPositionChange = mock.fn();
                 const { container } = await render(<Virtual {...createProps()} gridRef={gridRef} onScrollPositionChange={onScrollPositionChange} />);
                 const grid = container.firstElementChild?.firstElementChild as HTMLElement;
                 const callsBefore = onScrollPositionChange.calls.calls.length;
-                await act(async () => {
+                flushSync(() => {
                     if (input === "native") {
                         grid.scrollLeft = 30;
                         grid.scrollTop = 40;
@@ -172,22 +174,22 @@ describe("Virtual", () => {
                 expect(grid.scrollTop).toBe(expected.top);
                 expect(onScrollPositionChange).toHaveBeenCalledWith(expected);
                 expect(onScrollPositionChange.calls.calls.length).toBe(callsBefore + 1);
-                await act(async () => scheduledCallbacks[0]!(performance.now()));
+                flushSync(() => scheduledCallbacks[0]!(performance.now()));
                 expect(onScrollPositionChange.calls.calls.length).toBe(callsBefore + 1);
             });
         }
     }
 
     it("reports logical pixel positions for scrolling, clamping and resizing", async () => {
-        const gridRef = createRef<VirtualHandle>(), onScrollPositionChange = mock.fn();
+        const gridRef = ({ current: null as VirtualHandle | null }), onScrollPositionChange = mock.fn();
         const props = createProps();
-        const view = await render(<Virtual {...props} gridRef={gridRef} onScrollPositionChange={onScrollPositionChange} />);
+        const view = await renderComponent(Virtual, { ...props, gridRef, onScrollPositionChange });
         expect(onScrollPositionChange).toHaveBeenCalledWith({ left: 0, top: 0 });
-        await act(async () => gridRef.current?.scrollTo({ left: 30, top: 75 }));
+        flushSync(() => gridRef.current?.scrollTo({ left: 30, top: 75 }));
         expect(onScrollPositionChange).toHaveBeenCalledWith({ left: 30, top: 75 });
-        await act(async () => gridRef.current?.scrollTo({ top: 1000 }));
+        flushSync(() => gridRef.current?.scrollTo({ top: 1000 }));
         expect(onScrollPositionChange).toHaveBeenCalledWith({ left: 30, top: 100 });
-        await view.rerender(<Virtual {...props} gridRef={gridRef} onScrollPositionChange={onScrollPositionChange} viewportHeight={400} />);
+        await view.updateProps({ ...props, gridRef, onScrollPositionChange, viewportHeight: 400 });
         expect(onScrollPositionChange).toHaveBeenCalledWith({ left: 30, top: 0 });
         const grid = view.container.firstElementChild!.firstElementChild!;
         await fireEvent(grid, new WheelEvent("wheel", { deltaX: 10, cancelable: true }));
@@ -196,7 +198,7 @@ describe("Virtual", () => {
 
     it("reuses content within the same range and refreshes changed ranges, sizes and callbacks", async () => {
         const props = createProps({ viewportHeight: 60, viewportWidth: 160 });
-        const { container, rerender } = await render(<Virtual {...props} />);
+        const { container, updateProps } = await renderComponent(Virtual, { ...props });
         const grid = container.firstElementChild?.firstElementChild;
         if (!grid) throw new Error("Missing grid");
         const initialCalls = props.renderRows.calls.calls.length;
@@ -207,22 +209,20 @@ describe("Virtual", () => {
 
         await fireEvent(grid, new WheelEvent("wheel", { deltaY: 45, cancelable: true }));
         expect(props.renderRows.calls.calls.length).toBe(initialCalls + 1);
-        await rerender(<Virtual {...props} gridTemplateRows={[50, 51, 50, 50, 50, 50]} />);
+        await updateProps({ ...props, gridTemplateRows: [50, 51, 50, 50, 50, 50] });
         expect(props.renderRows.calls.calls.length).toBe(initialCalls + 2);
 
         const nextRender = mock.fn(() => <div data-testid="updated">updated data</div>);
-        await rerender(<Virtual {...props} renderRows={nextRender} />);
+        await updateProps({ ...props, renderRows: nextRender });
         expect(nextRender).toHaveBeenCalledTimes(1);
         expect(screen.getByTestId("updated").textContent).toBe("updated data");
     });
 
     it("keeps uniform-axis scrolling logical and clamps after the count shrinks", async () => {
-        const gridRef = createRef<VirtualHandle>();
+        const gridRef = ({ current: null as VirtualHandle | null });
         const props = createProps({ viewportHeight: 400, viewportWidth: 300 });
-        const { container, rerender } = await render(
-            <Virtual {...props} gridRef={gridRef} gridTemplateRows={{ count: 1_000_000, itemSize: 40 }} />,
-        );
-        await act(async () => gridRef.current?.scrollToCell({ rowIndex: 999_999 }));
+        const { container, updateProps } = await renderComponent(Virtual, { ...props, gridRef, gridTemplateRows: { count: 1_000_000, itemSize: 40 } });
+        flushSync(() => gridRef.current?.scrollToCell({ rowIndex: 999_999 }));
         expect(gridRef.current?.getScrollCellPosition().rowIndex).toBe(999_990);
         const grid = container.firstElementChild?.firstElementChild;
         if (!grid) throw new Error("Missing grid");
@@ -232,7 +232,7 @@ describe("Virtual", () => {
         (grid as HTMLElement).scrollTop -= 40;
         await fireEvent(grid, new WheelEvent("wheel", { deltaY: -40, cancelable: true }));
         expect(gridRef.current?.getScrollCellPosition().rowIndex).toBe(999_987);
-        await rerender(<Virtual {...props} gridRef={gridRef} gridTemplateRows={{ count: 20, itemSize: 40 }} />);
+        await updateProps({ ...props, gridRef, gridTemplateRows: { count: 20, itemSize: 40 } });
         expect(gridRef.current?.getScrollCellPosition().rowIndex).toBe(10);
         expect((grid as HTMLElement).scrollTop).toBe(400);
     });
@@ -286,14 +286,14 @@ describe("Virtual", () => {
         });
 
         it("should update top padding after scrolling down", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps({
                 gridTemplateRows: [50, 50, 50, 50, 50, 50, 50, 50, 50, 50], // total 500
                 viewportHeight: 150,
             });
             const { container } = await render(<Virtual {...props} gridRef={gridRef} />);
 
-            await act(async () => {
+            flushSync(() => {
                 gridRef.current!.scrollToCell({ rowIndex: 4 });
             });
 
@@ -303,14 +303,14 @@ describe("Virtual", () => {
         });
 
         it("should update left padding after scrolling right", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps({
                 gridTemplateColumns: [100, 100, 100, 100, 100], // total 500
                 viewportWidth: 200,
             });
             const { container } = await render(<Virtual {...props} gridRef={gridRef} />);
 
-            await act(async () => {
+            flushSync(() => {
                 gridRef.current!.scrollToCell({ columnIndex: 2 });
             });
 
@@ -417,11 +417,11 @@ describe("Virtual", () => {
 
     describe("scrollToCell", () => {
         it("should scroll to a specific row", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps();
             await render(<Virtual {...props} gridRef={gridRef} />);
 
-            await act(async () => {
+            flushSync(() => {
                 // rowIndex=4 is fully outside the 200px viewport (y=200-250); triggers a minimal scroll
                 gridRef.current!.scrollToCell({ rowIndex: 4 });
             });
@@ -433,11 +433,11 @@ describe("Virtual", () => {
         });
 
         it("should scroll to a specific column", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps();
             await render(<Virtual {...props} gridRef={gridRef} />);
 
-            await act(async () => {
+            flushSync(() => {
                 // columnIndex=2 is fully outside the 200px viewport (x=200-300); triggers a minimal scroll
                 gridRef.current!.scrollToCell({ columnIndex: 2 });
             });
@@ -448,15 +448,15 @@ describe("Virtual", () => {
         });
 
         it("should scroll to row 0 when rowIndex is 0", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps();
             await render(<Virtual {...props} gridRef={gridRef} />);
 
-            await act(async () => {
+            flushSync(() => {
                 // rowIndex=4 is outside the viewport, so it triggers a real scroll
                 gridRef.current!.scrollToCell({ rowIndex: 4 });
             });
-            await act(async () => {
+            flushSync(() => {
                 gridRef.current!.scrollToCell({ rowIndex: 0 });
             });
 
@@ -466,14 +466,14 @@ describe("Virtual", () => {
         });
 
         it("should scroll to column 0 when columnIndex is 0", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps();
             await render(<Virtual {...props} gridRef={gridRef} />);
 
-            await act(async () => {
+            flushSync(() => {
                 gridRef.current!.scrollToCell({ columnIndex: 1 });
             });
-            await act(async () => {
+            flushSync(() => {
                 gridRef.current!.scrollToCell({ columnIndex: 0 });
             });
 
@@ -483,11 +483,11 @@ describe("Virtual", () => {
         });
 
         it("should scroll to 0 for negative rowIndex", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps();
             await render(<Virtual {...props} gridRef={gridRef} />);
 
-            await act(async () => {
+            flushSync(() => {
                 gridRef.current!.scrollToCell({ rowIndex: -1 });
             });
 
@@ -497,11 +497,11 @@ describe("Virtual", () => {
         });
 
         it("should scroll to 0 for negative columnIndex", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps();
             await render(<Virtual {...props} gridRef={gridRef} />);
 
-            await act(async () => {
+            flushSync(() => {
                 gridRef.current!.scrollToCell({ columnIndex: -1 });
             });
 
@@ -511,11 +511,11 @@ describe("Virtual", () => {
         });
 
         it("should clamp row scroll when near the end of content", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps();
             await render(<Virtual {...props} gridRef={gridRef} />);
 
-            await act(async () => {
+            flushSync(() => {
                 gridRef.current!.scrollToCell({ rowIndex: 5 }); // last row
             });
 
@@ -526,11 +526,11 @@ describe("Virtual", () => {
         });
 
         it("should clamp column scroll when near the end of content", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps();
             await render(<Virtual {...props} gridRef={gridRef} />);
 
-            await act(async () => {
+            flushSync(() => {
                 gridRef.current!.scrollToCell({ columnIndex: 2 }); // last column
             });
 
@@ -541,11 +541,11 @@ describe("Virtual", () => {
         });
 
         it("should scroll to both row and column simultaneously", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps();
             await render(<Virtual {...props} gridRef={gridRef} />);
 
-            await act(async () => {
+            flushSync(() => {
                 // row 4 (y=200-250) and col 2 (x=200-300) are both outside the 200×200 viewport
                 gridRef.current!.scrollToCell({ rowIndex: 4, columnIndex: 2 });
             });
@@ -557,11 +557,11 @@ describe("Virtual", () => {
         });
 
         it("should handle scrollToCell with only rowIndex (no column change)", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps();
             await render(<Virtual {...props} gridRef={gridRef} />);
 
-            await act(async () => {
+            flushSync(() => {
                 gridRef.current!.scrollToCell({ rowIndex: 3 });
             });
 
@@ -570,11 +570,11 @@ describe("Virtual", () => {
         });
 
         it("should handle scrollToCell with only columnIndex (no row change)", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps();
             await render(<Virtual {...props} gridRef={gridRef} />);
 
-            await act(async () => {
+            flushSync(() => {
                 gridRef.current!.scrollToCell({ columnIndex: 1 });
             });
 
@@ -585,7 +585,7 @@ describe("Virtual", () => {
 
     describe("getScrollCellPosition", () => {
         it("should return { rowIndex: 0, columnIndex: 0 } at initial position", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps();
             await render(<Virtual {...props} gridRef={gridRef} />);
 
@@ -594,11 +594,11 @@ describe("Virtual", () => {
         });
 
         it("should return correct row after scrollToCell", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps();
             await render(<Virtual {...props} gridRef={gridRef} />);
 
-            await act(async () => {
+            flushSync(() => {
                 // rowIndex=4 is outside the viewport, triggers scroll to scrollTop=50
                 gridRef.current!.scrollToCell({ rowIndex: 4 });
             });
@@ -609,14 +609,14 @@ describe("Virtual", () => {
         });
 
         it("should return correct column after scrollToCell", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps({
                 gridTemplateColumns: [100, 100, 100, 100], // total 400
                 viewportWidth: 200,
             });
             await render(<Virtual {...props} gridRef={gridRef} />);
 
-            await act(async () => {
+            flushSync(() => {
                 // columnIndex=2 is outside the 200px viewport (x=200-300), triggers scroll to scrollLeft=100
                 gridRef.current!.scrollToCell({ columnIndex: 2 });
             });
@@ -627,21 +627,21 @@ describe("Virtual", () => {
         });
 
         it("should track position after multiple scrollToCell calls", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps({
                 gridTemplateRows: [50, 50, 50, 50, 50, 50, 50, 50, 50, 50], // total 500
                 viewportHeight: 150,
             });
             await render(<Virtual {...props} gridRef={gridRef} />);
 
-            await act(async () => {
+            flushSync(() => {
                 // rowIndex=4 is outside the 150px viewport (y=200-250), triggers scroll to scrollTop=100 → rowIndex=2
                 gridRef.current!.scrollToCell({ rowIndex: 4 });
             });
             const pos1 = gridRef.current!.getScrollCellPosition();
             expect(pos1.rowIndex).toBeGreaterThanOrEqual(2);
 
-            await act(async () => {
+            flushSync(() => {
                 gridRef.current!.scrollToCell({ rowIndex: 7 });
             });
             const pos2 = gridRef.current!.getScrollCellPosition();
@@ -698,7 +698,7 @@ describe("Virtual", () => {
             const gridDiv = outerDiv.firstElementChild as HTMLDivElement;
             const callsBefore = props.renderRows.calls.calls.length;
 
-            await act(async () => {
+            flushSync(() => {
                 for (let index = 0; index < 3; index += 1) {
                     gridDiv.dispatchEvent(new WheelEvent("wheel", {
                         deltaY: 10,
@@ -711,7 +711,7 @@ describe("Virtual", () => {
             expect(requestAnimationFrameMock).toHaveBeenCalledTimes(1);
             expect(props.renderRows.calls.calls.length).toBe(callsBefore);
 
-            await act(async () => {
+            flushSync(() => {
                 scheduledCallbacks[0]!(performance.now());
             });
 
@@ -727,7 +727,7 @@ describe("Virtual", () => {
 
             const callCountBefore = props.renderRows.calls.calls.length;
 
-            await act(async () => {
+            flushSync(() => {
                 gridDiv.dispatchEvent(new WheelEvent("wheel", {
                     deltaY: 100,
                     bubbles: true,
@@ -746,7 +746,7 @@ describe("Virtual", () => {
 
             const callCountBefore = props.renderRows.calls.calls.length;
 
-            await act(async () => {
+            flushSync(() => {
                 gridDiv.dispatchEvent(new WheelEvent("wheel", {
                     deltaY: 100,
                     shiftKey: true,
@@ -780,7 +780,7 @@ describe("Virtual", () => {
             const outerDiv = container.firstElementChild as HTMLDivElement;
             const gridDiv = outerDiv.firstElementChild as HTMLDivElement;
 
-            await act(async () => {
+            flushSync(() => {
                 gridDiv.dispatchEvent(new WheelEvent("wheel", {
                     deltaY: -100,
                     shiftKey: true,
@@ -800,7 +800,7 @@ describe("Virtual", () => {
             const outerDiv = container.firstElementChild as HTMLDivElement;
             const gridDiv = outerDiv.firstElementChild as HTMLDivElement;
 
-            await act(async () => {
+            flushSync(() => {
                 gridDiv.dispatchEvent(new WheelEvent("wheel", {
                     deltaY: 100,
                     bubbles: true,
@@ -850,7 +850,7 @@ describe("Virtual", () => {
             const outerDiv = container.firstElementChild as HTMLDivElement;
             const gridDiv = outerDiv.firstElementChild as HTMLDivElement;
 
-            await act(async () => {
+            flushSync(() => {
                 // shift+wheel → horizontal scroll, delta=100 > 20px scrollable → clamp to right
                 gridDiv.dispatchEvent(new WheelEvent("wheel", {
                     deltaY: 100,
@@ -873,14 +873,14 @@ describe("Virtual", () => {
 
             const callsBefore = props.renderRows.calls.calls.length;
 
-            await act(async () => {
+            flushSync(() => {
                 gridDiv.dispatchEvent(new WheelEvent("wheel", {
                     deltaY: 0,
                     bubbles: true,
                     cancelable: true,
                 }));
             });
-            await act(async () => {
+            flushSync(() => {
                 gridDiv.dispatchEvent(new WheelEvent("wheel", {
                     deltaY: 0,
                     shiftKey: true,
@@ -905,7 +905,7 @@ describe("Virtual", () => {
             const gridDiv = outerDiv.firstElementChild as HTMLDivElement;
 
             // Establish that wheel events work before unmount
-            await act(async () => {
+            flushSync(() => {
                 gridDiv.dispatchEvent(new WheelEvent("wheel", {
                     deltaY: 100,
                     bubbles: true,
@@ -916,12 +916,12 @@ describe("Virtual", () => {
             const callsBeforeUnmount = props.renderRows.calls.calls.length;
 
             // Unmount cleans up the wheel listener (covers the useEffect cleanup branch)
-            await act(async () => {
+            await (async () => {
                 await unmount();
-            });
+            })(); flushSync();
 
             // After unmount, wheel events on the detached node should not cause further renders
-            await act(async () => {
+            flushSync(() => {
                 gridDiv.dispatchEvent(new WheelEvent("wheel", {
                     deltaY: 100,
                     bubbles: true,
@@ -944,18 +944,18 @@ describe("Virtual", () => {
 
             const callCountBefore = props.renderRows.calls.calls.length;
 
-            await act(async () => {
+            await (async () => {
                 await firePointerEvent(yThumb, "pointerdown", { button: 0, clientY: 5, pointerId: 1 });
-            });
-            await act(async () => {
+            })(); flushSync();
+            await (async () => {
                 await firePointerEvent(yThumb, "pointermove", { clientY: 30, pointerId: 1 });
-            });
+            })(); flushSync();
 
             expect(props.renderRows.calls.calls.length).toBeGreaterThan(callCountBefore);
 
-            await act(async () => {
+            await (async () => {
                 await firePointerEvent(yThumb, "pointerup", { pointerId: 1 });
-            });
+            })(); flushSync();
         });
 
         it("should update scroll position when x-scrollbar thumb is dragged", async () => {
@@ -968,35 +968,35 @@ describe("Virtual", () => {
 
             const callCountBefore = props.renderRows.calls.calls.length;
 
-            await act(async () => {
+            await (async () => {
                 await firePointerEvent(xThumb, "pointerdown", { button: 0, clientX: 5, pointerId: 1 });
-            });
-            await act(async () => {
+            })(); flushSync();
+            await (async () => {
                 await firePointerEvent(xThumb, "pointermove", { clientX: 30, pointerId: 1 });
-            });
+            })(); flushSync();
 
             expect(props.renderRows.calls.calls.length).toBeGreaterThan(callCountBefore);
 
-            await act(async () => {
+            await (async () => {
                 await firePointerEvent(xThumb, "pointerup", { pointerId: 1 });
-            });
+            })(); flushSync();
         });
     });
 
     describe("edge cases", () => {
         it("should restore the preserved scroll position after a hidden viewport becomes visible", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps({
                 gridTemplateColumns: Array.from({ length: 20 }, () => 50),
                 gridTemplateRows: Array.from({ length: 50 }, () => 20),
                 viewportWidth: 200,
                 viewportHeight: 100,
             });
-            const { container, rerender } = await render(<Virtual {...props} gridRef={gridRef} />);
+            const { container, updateProps } = await renderComponent(Virtual, { ...props, gridRef });
             const outerDiv = container.firstElementChild as HTMLDivElement;
             const gridDiv = outerDiv.firstElementChild as HTMLDivElement;
 
-            await act(async () => {
+            flushSync(() => {
                 gridRef.current!.scrollToCell({ rowIndex: 30, columnIndex: 10 });
             });
             const preservedScrollTop = gridDiv.scrollTop;
@@ -1004,21 +1004,14 @@ describe("Virtual", () => {
             expect(preservedScrollTop).toBeGreaterThan(0);
             expect(preservedScrollLeft).toBeGreaterThan(0);
 
-            await rerender(
-                <Virtual
-                    {...props}
-                    viewportWidth={0}
-                    viewportHeight={0}
-                    gridRef={gridRef}
-                />
-            );
+            await updateProps({ ...props, viewportWidth: 0, viewportHeight: 0, gridRef });
 
             // display:none may reset the browser-owned DOM scroll coordinates while
-            // the mounted Virtual instance still preserves its React scroll state.
+            // the mounted Virtual instance still preserves its logical scroll state.
             gridDiv.scrollTop = 0;
             gridDiv.scrollLeft = 0;
 
-            await rerender(<Virtual {...props} gridRef={gridRef} />);
+            await updateProps({ ...props, gridRef });
 
             expect(gridDiv.scrollTop).toBe(preservedScrollTop);
             expect(gridDiv.scrollLeft).toBe(preservedScrollLeft);
@@ -1029,29 +1022,22 @@ describe("Virtual", () => {
         });
 
         it("should clamp preserved scroll positions when content or viewport dimensions change", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps({
                 gridTemplateColumns: Array.from({ length: 20 }, () => 50),
                 gridTemplateRows: Array.from({ length: 50 }, () => 20),
                 viewportWidth: 200,
                 viewportHeight: 100,
             });
-            const { container, rerender } = await render(<Virtual {...props} gridRef={gridRef} />);
+            const { container, updateProps } = await renderComponent(Virtual, { ...props, gridRef });
             const outerDiv = container.firstElementChild as HTMLDivElement;
             const gridDiv = outerDiv.firstElementChild as HTMLDivElement;
 
-            await act(async () => {
+            flushSync(() => {
                 gridRef.current!.scrollToCell({ rowIndex: 49, columnIndex: 19 });
             });
 
-            await rerender(
-                <Virtual
-                    {...props}
-                    gridTemplateColumns={Array.from({ length: 6 }, () => 50)}
-                    gridTemplateRows={Array.from({ length: 10 }, () => 20)}
-                    gridRef={gridRef}
-                />
-            );
+            await updateProps({ ...props, gridTemplateColumns: Array.from({ length: 6 }, () => 50), gridTemplateRows: Array.from({ length: 10 }, () => 20), gridRef });
 
             expect(gridDiv.scrollTop).toBe(100);
             expect(gridDiv.scrollLeft).toBe(100);
@@ -1060,16 +1046,7 @@ describe("Virtual", () => {
                 columnIndex: 2,
             });
 
-            await rerender(
-                <Virtual
-                    {...props}
-                    gridTemplateColumns={[50, 50]}
-                    gridTemplateRows={[20, 20]}
-                    viewportWidth={400}
-                    viewportHeight={300}
-                    gridRef={gridRef}
-                />
-            );
+            await updateProps({ ...props, gridTemplateColumns: [50, 50], gridTemplateRows: [20, 20], viewportWidth: 400, viewportHeight: 300, gridRef });
 
             expect(gridDiv.scrollTop).toBe(0);
             expect(gridDiv.scrollLeft).toBe(0);
@@ -1155,7 +1132,7 @@ describe("Virtual", () => {
         });
 
         it("should handle scrollToCell on a large grid", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const rows = Array.from({ length: 10000 }, () => 30);
             const cols = Array.from({ length: 100 }, () => 80);
             const props = createProps({
@@ -1166,7 +1143,7 @@ describe("Virtual", () => {
             });
             await render(<Virtual {...props} gridRef={gridRef} />);
 
-            await act(async () => {
+            flushSync(() => {
                 gridRef.current!.scrollToCell({ rowIndex: 5000, columnIndex: 50 });
             });
 
@@ -1176,7 +1153,7 @@ describe("Virtual", () => {
         });
 
         it("should not rescan stable templates during scrolling", async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             let rowReads = 0;
             let columnReads = 0;
             const trackReads = (sizes: number[], onRead: () => void) => new Proxy(sizes, {
@@ -1203,7 +1180,7 @@ describe("Virtual", () => {
             const rowReadsAfterMount = rowReads;
             const columnReadsAfterMount = columnReads;
 
-            await act(async () => {
+            flushSync(() => {
                 gridRef.current!.scrollToCell({ rowIndex: 5000, columnIndex: 500 });
             });
             gridRef.current!.getScrollCellPosition();

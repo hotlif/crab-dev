@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@crab-dev/wake/test";
-import { renderHook } from "@crab-dev/wake/test/react";
+import { renderHook } from "@crab-dev/wake/test/dom";
 import useVirtualItemRange, { createVirtualAxisMetrics, getVirtualItemEnd, getVirtualItemIndex, getVirtualItemSize, getVirtualItemStart } from "../../hooks/useVirtualItemRange.js";
 
 const renderVirtualItemRange = async (params: Parameters<typeof useVirtualItemRange>[0]) => {
@@ -10,12 +10,12 @@ const renderVirtualItemRange = async (params: Parameters<typeof useVirtualItemRa
 describe('useVirtualItemRange', () => {
     it('handles billion-item uniform axes without allocating per-item metrics', async () => {
         const { result, rerender } = await renderHook(
-            ({ count, itemSize }: { count: number; itemSize: number }) => useVirtualItemRange({
+            (props: { count: number; itemSize: number }) => useVirtualItemRange({
                 viewportHeight: 400,
                 viewportWidth: 300,
                 currentScrollPositionTop: 39_999_999_600,
                 currentScrollPositionLeft: 0,
-                gridTemplateRows: { count, itemSize },
+                get gridTemplateRows() { return { count: props.count, itemSize: props.itemSize }; },
                 gridTemplateColumns: { count: 1, itemSize: 300 },
             }),
             { initialProps: { count: 1_000_000_000, itemSize: 40 } },
@@ -57,13 +57,13 @@ describe('useVirtualItemRange', () => {
 
     it('updates row and column ranges at item starts and when only the gap changes', async () => {
         const { result, rerender } = await renderHook(
-            ({ gap }: { gap: number }) => useVirtualItemRange({
+            (props: { gap: number }) => useVirtualItemRange({
                 viewportHeight: 8,
                 viewportWidth: 8,
                 currentScrollPositionTop: 40,
                 currentScrollPositionLeft: 48,
-                gridTemplateRows: { count: 10, itemSize: 40, gap },
-                gridTemplateColumns: { count: 10, itemSize: 40, gap },
+                get gridTemplateRows() { return { count: 10, itemSize: 40, gap: props.gap }; },
+                get gridTemplateColumns() { return { count: 10, itemSize: 40, gap: props.gap }; },
             }),
             { initialProps: { gap: 8 } },
         );
@@ -324,11 +324,11 @@ describe('useVirtualItemRange', () => {
         const gridTemplateColumns = Array.from({ length: 1000 }, () => 40);
         const gridTemplateRows = Array.from({ length: 100000 }, () => 20);
         const { result, rerender } = await renderHook(
-            ({ top, left }: { top: number; left: number }) => useVirtualItemRange({
+            (props: { top: number; left: number }) => useVirtualItemRange({
                 viewportHeight: 500,
                 viewportWidth: 500,
-                currentScrollPositionTop: top,
-                currentScrollPositionLeft: left,
+                get currentScrollPositionTop() { return props.top; },
+                get currentScrollPositionLeft() { return props.left; },
                 gridTemplateColumns,
                 gridTemplateRows,
             }),
@@ -349,13 +349,13 @@ describe('useVirtualItemRange', () => {
         const gridTemplateColumns = [50, 50];
         const gridTemplateRows = [20, 20, 20];
         const { result, rerender } = await renderHook(
-            ({ rows }: { rows: number[] }) => useVirtualItemRange({
+            (props: { rows: number[] }) => useVirtualItemRange({
                 viewportHeight: 40,
                 viewportWidth: 50,
                 currentScrollPositionTop: 0,
                 currentScrollPositionLeft: 0,
                 gridTemplateColumns,
-                gridTemplateRows: rows,
+                get gridTemplateRows() { return props.rows; },
             }),
             { initialProps: { rows: gridTemplateRows } }
         );

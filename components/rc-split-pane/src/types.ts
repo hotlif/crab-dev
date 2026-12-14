@@ -1,9 +1,9 @@
-import type { CSSProperties, ReactNode, Ref } from 'react';
+import type { CSSProperties, Child, RefTarget } from '@crab-dev/aot-dom';
 
 export interface SplitPaneProps {
 
     /** 恰好两个面板：`[第一个, 第二个]`（horizontal 为左右，vertical 为上下） */
-    children: [ReactNode, ReactNode];
+    children: [Child, Child];
 
     /**
      * 分栏方向：`horizontal` 左右分栏（拖动调宽）；`vertical` 上下分栏（拖动调高）
@@ -55,5 +55,5 @@ export interface SplitPaneProps {
 
     className?: string;
     style?: CSSProperties;
-    ref?: Ref<HTMLDivElement>;
+    ref?: RefTarget<HTMLDivElement>;
 }

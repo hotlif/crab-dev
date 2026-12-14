@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import type { VirtualAxis } from "../types.js";
 
 interface VirtualItemParamType {
@@ -237,38 +236,39 @@ export const getVirtualItemSize = (metrics: VirtualAxisMetrics, index: number) =
     return metrics.uniformSize ?? getVirtualItemEnd(metrics, index) - getVirtualItemStart(metrics, index);
 };
 
-const useAxisMetrics = (template: VirtualAxis) => {
-    "use no memo";
-    const sizes = Array.isArray(template) ? template : null;
-    const count = Array.isArray(template) ? 0 : template.count;
-    const itemSize = Array.isArray(template) ? 0 : template.itemSize;
-    const gap = Array.isArray(template) ? 0 : template.gap ?? 0;
-    // 例外 3：前缀和是昂贵派生数据；固定尺寸按数值缓存，避免内联配置对象导致重建。
-    return useMemo(() => createVirtualAxisMetrics(sizes ?? { count, itemSize, gap }), [sizes, count, itemSize, gap]);
-};
+// 按数组引用或等高配置的数值缓存前缀和，滚动时只执行范围查找。
+function useAxisMetrics(template: () => VirtualAxis) {
+    let previous: VirtualAxis | undefined;
+    let metrics: VirtualAxisMetrics | undefined;
+    return () => {
+        const axis = template();
+        if (metrics && previous && (axis === previous || (
+            !Array.isArray(axis) && !Array.isArray(previous) && axis.count === previous.count
+            && axis.itemSize === previous.itemSize && (axis.gap ?? 0) === (previous.gap ?? 0)
+        ))) return metrics;
+        previous = axis;
+        metrics = createVirtualAxisMetrics(axis);
+        return metrics;
+    };
+}
 
-/**
- * 获取当前虚拟滚动的可见数据的范围
- *
- * 尺寸指标仅在模板数组引用变化时重建；滚动位置变化时仅执行二分查找。
- */
-const useVirtualItemRange = ({
+export function useVirtualRangeReader(options: VirtualItemParamType) {
+    const columns = useAxisMetrics(() => options.gridTemplateColumns);
+    const rows = useAxisMetrics(() => options.gridTemplateRows);
+    return () => computeRange(options, columns(), rows());
+}
+
+function computeRange({
     viewportHeight,
     viewportWidth,
     currentScrollPositionTop,
     currentScrollPositionLeft,
-    gridTemplateColumns,
-    gridTemplateRows,
     reservedTopHeight = 0,
     reservedBottomHeight = 0,
     overscanRowCount = 0,
     overscanColumnCount = 0,
     columnWindowAnchor,
-}: VirtualItemParamType) => {
-    "use no memo";
-    const columnMetrics = useAxisMetrics(gridTemplateColumns);
-    const rowMetrics = useAxisMetrics(gridTemplateRows);
-
+}: VirtualItemParamType, columnMetrics: VirtualAxisMetrics, rowMetrics: VirtualAxisMetrics) {
     const effectiveScrollPositionLeft = clampScrollPosition(
         currentScrollPositionLeft,
         columnMetrics.totalSize,
@@ -315,6 +315,17 @@ const useVirtualItemRange = ({
         effectiveScrollPositionTop,
         effectiveScrollPositionLeft
     };
-};
+}
 
-export default useVirtualItemRange;
+/** 公开字段按需读取，已返回的行列区间和尺寸指标保持快照语义。 */
+export default function useVirtualItemRange(options: VirtualItemParamType) {
+    const read = useVirtualRangeReader(options);
+    return {
+        get rowRange() { return read().rowRange; },
+        get columnRange() { return read().columnRange; },
+        get rowMetrics() { return read().rowMetrics; },
+        get columnMetrics() { return read().columnMetrics; },
+        get effectiveScrollPositionTop() { return read().effectiveScrollPositionTop; },
+        get effectiveScrollPositionLeft() { return read().effectiveScrollPositionLeft; },
+    };
+}

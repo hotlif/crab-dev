@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from '@crab-dev/wake/test';
-import { act, render } from '@crab-dev/wake/test/react';
+import { render, renderComponent } from "@crab-dev/wake/test/dom";
 import Masonry from '../masonry.js';
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+import { flushSync } from "@crab-dev/aot-dom";
+
+const observed = new Set<Element>();
 let resizeCallbacks: Array<(...args: unknown[]) => void> = [];
 class MockResizeObserver {
     callback: (...args: unknown[]) => void;
@@ -11,47 +11,47 @@ class MockResizeObserver {
         this.callback = callback;
         resizeCallbacks.push(callback);
     }
-    observe() { }
-    unobserve() { }
-    disconnect() { }
+    entries = new Set<Element>();
+    observe(node: Element) { this.entries.add(node); observed.add(node); }
+    unobserve(node: Element) { this.entries.delete(node); observed.delete(node); }
+    disconnect() { for (const node of this.entries) this.unobserve(node); }
 }
 globalThis.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver;
 describe('Masonry', () => {
     beforeEach(() => {
         resizeCallbacks = [];
+        observed.clear();
     });
     it('默认间距消费 CSS 令牌求值并响应覆写，显式 gutter=0 保持无间距', async () => {
         const content = [<div key="a">A</div>, <div key="b">B</div>];
-        const view = await render(<Masonry sequential style={{ columnGap: '12px' }}>{content}</Masonry>);
-        await act(async () => {
-            resizeCallbacks[0]([{ contentRect: { width: 212 } }]);
-        });
+        const view = await renderComponent(Masonry, { sequential: true, style: { columnGap: '12px' }, children: content });
+        resizeCallbacks[0]([{ contentRect: { width: 212 } }]);
+        flushSync();
         const root = view.container.firstElementChild as HTMLElement;
         const second = root.children[1] as HTMLElement;
         expect(second.style.width).toBe('100px');
         expect(second.style.getPropertyValue('--masonry-inline-offset')).toBe('112px');
         expect(second.style.getPropertyValue('--masonry-block-offset')).toBe('0px');
-        await act(async () => {
-            root.style.columnGap = '20px';
-            await Promise.resolve();
-        });
+        root.style.columnGap = '20px';
+        await Promise.resolve();
+        flushSync();
         expect(second.style.width).toBe('96px');
         expect(second.style.getPropertyValue('--masonry-inline-offset')).toBe('116px');
-        await view.rerender(<Masonry sequential gutter={0} style={{ columnGap: '20px' }}>{content}</Masonry>);
+        await view.updateProps({ sequential: true, gutter: 0, style: { columnGap: '20px' }, children: content });
         expect(second.style.width).toBe('106px');
         expect(second.style.getPropertyValue('--masonry-inline-offset')).toBe('106px');
     });
     it.each([false, true])('三列非等高内容在方向切换后保留列分配与逻辑位移（sequential=%s）', async (sequential) => {
         const heights = [30, 70, 50, 80, 20, 40, 10];
         const content = heights.map((_height, index) => <div key={index}>Item {index + 1}</div>);
-        const fixture = (direction: 'ltr' | 'rtl') => (
-            <div dir={direction}>
+        const Fixture = (props: { direction: 'ltr' | 'rtl' }) => (
+            <div dir={props.direction}>
                 <Masonry columns={3} gutter={15} sequential={sequential} data-testid="geometry">
                     {content}
                 </Masonry>
             </div>
         );
-        const view = await render(fixture('ltr'));
+        const view = await renderComponent(Fixture, { direction: 'ltr' });
         const root = view.container.querySelector<HTMLElement>('[data-testid="geometry"]');
         if (!root) throw new Error('Missing masonry geometry fixture');
         const wrappers = Array.from(root.children) as HTMLElement[];
@@ -59,9 +59,8 @@ describe('Masonry', () => {
         wrappers.forEach((wrapper, index) => {
             Object.defineProperty(wrapper, 'offsetHeight', { configurable: true, value: heights[index] });
         });
-        await act(async () => {
-            resizeCallbacks[0]([{ contentRect: { width: 330 } }]);
-        });
+        resizeCallbacks[0]([{ contentRect: { width: 330 } }]);
+        flushSync();
 
         const expectedInlineOffsets = sequential
             ? ['0px', '115px', '230px', '0px', '115px', '230px', '0px']
@@ -84,11 +83,28 @@ describe('Masonry', () => {
         };
         assertLogicalGeometry();
         for (const direction of ['rtl', 'ltr'] as const) {
-            await view.rerender(fixture(direction));
+            await view.updateProps({ direction });
             expect(root.parentElement?.getAttribute('dir')).toBe(direction);
             assertLogicalGeometry();
         }
         // 本测试不证明 CSS 镜像或边界可见性；真实 ESM/CSS 浏览器检查另验子项矩形不溢出。
+    });
+    it('重排保留子项和外层节点，只停止观察已移除的元素', async () => {
+        const a = <div key="a">A</div>;
+        const b = <div key="b">B</div>;
+        const view = await renderComponent(Masonry, { children: [a, b], gutter: 0 });
+        const root = view.container.firstElementChild as HTMLElement;
+        const [first, second] = Array.from(root.children);
+        const inner = second.firstElementChild;
+        expect(observed.has(first)).toBe(true);
+        await view.updateProps({ children: [b, a], gutter: 0 });
+        expect(root.children[0]).toBe(second);
+        expect(second.firstElementChild).toBe(inner);
+        await view.updateProps({ children: [b], gutter: 0 });
+        expect(observed.has(first)).toBe(false);
+        expect(observed.has(second)).toBe(true);
+        await view.unmount();
+        expect(observed.size).toBe(0);
     });
     it('renders without crashing when no children provided', async () => {
         const { container } = await render(<Masonry />);

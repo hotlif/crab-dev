@@ -1,9 +1,9 @@
-import { createRef, StrictMode } from "react";
 import { describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, render } from "@crab-dev/wake/test/react";
+import { render } from "@crab-dev/wake/test/dom";
 import Virtual, { type VirtualHandle, type VirtualProps } from "../../virtual.js";
 import type { VirtualAxis } from "../../types.js";
 import docsMotionCss from "../../../.fixtures/docs-motion.json";
+import { flushSync } from "@crab-dev/aot-dom";
 
 const COUNT = 1_000_000;
 const HEIGHT = 400;
@@ -15,9 +15,9 @@ async function mountGrid(
     rows: VirtualAxis = new Array<number>(COUNT).fill(rowHeight),
     options: Pick<VirtualProps, "onScrollPositionChange" | "nativeVerticalScroll"> = {},
 ) {
-    const gridRef = createRef<VirtualHandle>();
+    const gridRef = ({ current: null as VirtualHandle | null });
     const { container } = await render(
-        <StrictMode>
+        <>
             <style>{`
                 [data-virtual-browser-test] { overflow: hidden; overflow-anchor: none; position: relative; }
                 .virtual-test-top { height: var(--crab-rc-virtual-top-padding-height); }
@@ -51,7 +51,7 @@ async function mountGrid(
                     </>
                 )}
             />
-        </StrictMode>
+        </>
     );
     const grid = container.querySelector<HTMLElement>("[data-virtual-browser-test]");
     if (!grid) throw new Error("Missing grid");
@@ -59,17 +59,17 @@ async function mountGrid(
 }
 
 async function wheel(grid: HTMLElement, deltaY: number, deltaX = 0) {
-    await act(async () => {
+    await (async () => {
         grid.dispatchEvent(new WheelEvent("wheel", { deltaY, deltaX, bubbles: true, cancelable: true }));
         await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-    });
+    })(); flushSync();
 }
 
 describe("Million-row browser layout", () => {
     it("positions a wide horizontal wheel step before replacing the mounted columns", async () => {
-        const gridRef = createRef<VirtualHandle>();
+        const gridRef = ({ current: null as VirtualHandle | null });
         const { container } = await render(
-            <StrictMode>
+            <>
                 <style>{`
                     [data-window-scroll] { overflow: hidden; overflow-anchor: none; white-space: nowrap; }
                     [data-window-scroll] > div { display: inline-block; height: 40px; vertical-align: top; }
@@ -84,15 +84,15 @@ describe("Million-row browser layout", () => {
                     overscanColumnCount={1}
                     renderWindow={(_, [start, end], padding) => (
                         <>
-                            <div style={{ width: padding.left }} />
+                            <div style={{ width: `${padding.left}px` }} />
                             {Array.from({ length: end - start + 1 }, (_, offset) => (
-                                <div key={start + offset} data-window-column={start + offset} style={{ width: 120 }} />
+                                <div key={start + offset} data-window-column={start + offset} style={{ width: "120px" }} />
                             ))}
-                            <div style={{ width: padding.right }} />
+                            <div style={{ width: `${padding.right}px` }} />
                         </>
                     )}
                 />
-            </StrictMode>,
+            </>,
         );
         const grid = container.querySelector<HTMLElement>("[data-window-scroll]");
         const { get, set } = Object.getOwnPropertyDescriptor(Element.prototype, "scrollLeft") ?? {};
@@ -128,10 +128,10 @@ describe("Million-row browser layout", () => {
 
     for (const trigger of ["focus", "scrollIntoView"] as const) {
         it(`synchronizes native ${trigger} scrolling with the rendered columns and thumb`, async () => {
-            const gridRef = createRef<VirtualHandle>();
+            const gridRef = ({ current: null as VirtualHandle | null });
             const onScrollPositionChange = mock.fn();
             const { container } = await render(
-                <StrictMode>
+                <>
                     <style>{`
                         [data-native-scroll-test] { overflow: hidden; overflow-anchor: none; position: relative; white-space: nowrap; }
                         .native-test-left, .native-test-right, [data-native-column] { display: inline-block; height: 40px; vertical-align: top; }
@@ -148,31 +148,29 @@ describe("Million-row browser layout", () => {
                         viewportHeight={40}
                         overscanColumnCount={4}
                         onScrollPositionChange={onScrollPositionChange}
-                        renderRows={(_, [start, end]) => (
-                            <>
-                                <div className="native-test-left" />
-                                {Array.from({ length: end - start + 1 }, (_, offset) => (
-                                    <div key={start + offset} data-native-column={start + offset}>
-                                        <button type="button">Column {start + offset}</button>
-                                    </div>
-                                ))}
-                                <div className="native-test-right" />
-                            </>
-                        )}
+                        renderRows={(_, [start, end]) => [
+                            <div key="leading" className="native-test-left" />,
+                            ...Array.from({ length: end - start + 1 }, (_, offset) => (
+                                <div key={start + offset} data-native-column={start + offset}>
+                                    <button key="action" type="button">Column {start + offset}</button>
+                                </div>
+                            )),
+                            <div key="trailing" className="native-test-right" />,
+                        ]}
                     />
-                </StrictMode>,
+                </>,
             );
             const grid = container.querySelector<HTMLElement>("[data-native-scroll-test]");
             const target = grid?.querySelector<HTMLButtonElement>('[data-native-column="5"] button');
             if (!grid || !target) throw new Error("Missing offscreen mounted button");
             let nativeLeft = 0;
-            await act(async () => {
+            await (async () => {
                 if (trigger === "focus") target.focus();
                 else target.scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" });
                 nativeLeft = grid.scrollLeft;
                 // Real browser-generated scroll, without dispatching a synthetic event.
                 await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-            });
+            })(); flushSync();
             expect(nativeLeft).toBeGreaterThan(0);
             expect(gridRef.current?.getScrollCellPosition().columnIndex).toBe(Math.floor(nativeLeft / 120));
             expect(onScrollPositionChange).toHaveBeenCalledWith({ left: nativeLeft, top: 0 });
@@ -185,9 +183,9 @@ describe("Million-row browser layout", () => {
             expect(columns[columns.length - 1].getBoundingClientRect().right).toBeGreaterThanOrEqual(grid.getBoundingClientRect().right);
             if (trigger === "focus") expect(document.activeElement).toBe(target);
             const settledCalls = onScrollPositionChange.calls.calls.length;
-            await act(async () => {
+            await (async () => {
                 await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-            });
+            })(); flushSync();
             expect(onScrollPositionChange.calls.calls.length).toBe(settledCalls);
         });
     }
@@ -196,12 +194,12 @@ describe("Million-row browser layout", () => {
         const { grid, gridRef } = await mountGrid(40, 0, 0, { count: COUNT, itemSize: 40 }, { nativeVerticalScroll: true });
         expect(grid.hasAttribute("data-crab-native-vertical-scroll")).toBe(true);
         expect(grid.parentElement?.hasAttribute("data-crab-native-vertical-scroll")).toBe(false);
-        await act(async () => gridRef.current?.scrollTo({ top: 20_000_000 }));
+        flushSync(() => gridRef.current?.scrollTo({ top: 20_000_000 }));
         const before = gridRef.current?.getScrollCellPosition().rowIndex ?? 0;
-        await act(async () => {
+        await (async () => {
             grid.scrollBy({ top: 80, behavior: "instant" });
             await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-        });
+        })(); flushSync();
         expect(gridRef.current?.getScrollCellPosition().rowIndex).toBe(before + 2);
         expect(grid.scrollTop).toBeLessThan(2_000_000);
         await wheel(grid, 40);
@@ -223,15 +221,15 @@ describe("Million-row browser layout", () => {
         thumb.setPointerCapture = () => {};
         thumb.releasePointerCapture = () => {};
         const trackTop = track.getBoundingClientRect().top;
-        await act(async () => {
+        flushSync(() => {
             thumb.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, button: 0, clientY: thumb.getBoundingClientRect().top + 2, bubbles: true }));
         });
 
         for (const position of [126, 190, 260, 330, 280, 190, 80, 0]) {
-            await act(async () => {
+            await (async () => {
                 thumb.dispatchEvent(new PointerEvent("pointermove", { pointerId: 1, clientY: trackTop + 2 + position, bubbles: true }));
                 await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-            });
+            })(); flushSync();
             // Assert immediately after each commit, while still dragging. An
             // extra animation frame or pointerup would hide the blank viewport.
             const rows = grid.querySelectorAll("[data-row]");
@@ -241,25 +239,25 @@ describe("Million-row browser layout", () => {
             expect(grid.querySelector(".virtual-test-top")?.getAnimations().length).toBe(0);
             expect(thumb.getAnimations().length).toBe(0);
         }
-        await act(async () => {
+        flushSync(() => {
             thumb.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, bubbles: true }));
         });
     });
 
     it("keeps medium-row geometry stable after browser layout and subsequent wheel frames", async () => {
         const { grid, gridRef } = await mountGrid(56, 0, 0, { count: COUNT, itemSize: 56 });
-        await act(async () => gridRef.current?.scrollToCell({ rowIndex: 499_999 }));
+        flushSync(() => gridRef.current?.scrollToCell({ rowIndex: 499_999 }));
         // 浏览器滚动锚定发生在提交后的布局阶段，不能只检查同步 act 的结果。
-        await act(async () => {
+        await (async () => {
             await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-        });
+        })(); flushSync();
         const bounds = grid.getBoundingClientRect();
         expect(grid.querySelector('[data-row="499999"]')?.getBoundingClientRect().bottom).toBeCloseTo(bounds.bottom, 1);
         const before = gridRef.current?.getScrollCellPosition().rowIndex ?? 0;
         await wheel(grid, 56);
-        await act(async () => {
+        await (async () => {
             await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-        });
+        })(); flushSync();
         expect(gridRef.current?.getScrollCellPosition().rowIndex).toBe(before + 1);
         const first = grid.querySelector(`[data-row="${before + 1}"]`);
         expect(first?.getBoundingClientRect().top).toBeLessThanOrEqual(bounds.top);
@@ -301,7 +299,7 @@ describe("Million-row browser layout", () => {
     it("preserves variable row geometry across the spacer boundary and at the end", async () => {
         const heights = Array.from({ length: COUNT }, (_, index) => index % 2 === 0 ? 32 : 48);
         const { grid, gridRef } = await mountGrid(40, 0, 0, heights);
-        await act(async () => gridRef.current?.scrollToCell({ rowIndex: 25_012 }));
+        flushSync(() => gridRef.current?.scrollToCell({ rowIndex: 25_012 }));
         for (const delta of [48, 32, -32, -48, 40_000_000]) {
             await wheel(grid, delta);
             const index = gridRef.current?.getScrollCellPosition().rowIndex ?? 0;
@@ -316,7 +314,7 @@ describe("Million-row browser layout", () => {
     });
 
     it("keeps million-column positioning and wheel deltas in the same logical axis", async () => {
-        const gridRef = createRef<VirtualHandle>();
+        const gridRef = ({ current: null as VirtualHandle | null });
         const { container } = await render(
             <>
                 <style>{`
@@ -347,18 +345,18 @@ describe("Million-row browser layout", () => {
         );
         const grid = container.querySelector<HTMLElement>("[data-horizontal-test]");
         if (!grid) throw new Error("Missing grid");
-        await act(async () => gridRef.current?.scrollToCell({ columnIndex: COUNT - 1 }));
+        flushSync(() => gridRef.current?.scrollToCell({ columnIndex: COUNT - 1 }));
         expect(grid.querySelector('[data-column="999999"]')?.getBoundingClientRect().right).toBeCloseTo(grid.getBoundingClientRect().right, 1);
         expect(grid.scrollWidth).toBeLessThan(2_001_000);
         await wheel(grid, 0, -120);
         expect(gridRef.current?.getScrollCellPosition().columnIndex).toBe(COUNT - 4);
-        await act(async () => gridRef.current?.scrollToCell({ columnIndex: 0 }));
+        flushSync(() => gridRef.current?.scrollToCell({ columnIndex: 0 }));
         expect(grid.scrollLeft).toBe(0);
     });
 
     it("supports the constant-space axis through scrolling and scrollbar dragging", async () => {
         const { grid, gridRef } = await mountGrid(40, 0, 0, { count: COUNT, itemSize: 40 });
-        await act(async () => gridRef.current?.scrollToCell({ rowIndex: 750_000 }));
+        flushSync(() => gridRef.current?.scrollToCell({ rowIndex: 750_000 }));
         expect(gridRef.current?.getScrollCellPosition().rowIndex).toBe(749_991);
         await wheel(grid, 40);
         expect(gridRef.current?.getScrollCellPosition().rowIndex).toBe(749_992);
@@ -371,12 +369,12 @@ describe("Million-row browser layout", () => {
         thumb.releasePointerCapture = () => {};
         const trackTop = track.getBoundingClientRect().top;
         const thumbTop = thumb.getBoundingClientRect().top;
-        await act(async () => {
+        await (async () => {
             thumb.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, button: 0, clientY: thumbTop + 2, bubbles: true }));
             thumb.dispatchEvent(new PointerEvent("pointermove", { pointerId: 1, clientY: trackTop + HEIGHT, bubbles: true }));
             await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
             thumb.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, bubbles: true }));
-        });
+        })(); flushSync();
         expect(gridRef.current?.getScrollCellPosition().rowIndex).toBe(COUNT - 10);
         const last = grid.querySelector('[data-row="999999"]');
         expect(last?.getBoundingClientRect().bottom).toBeCloseTo(grid.getBoundingClientRect().bottom, 1);
@@ -386,7 +384,7 @@ describe("Million-row browser layout", () => {
 
     it("positions the last spaced row flush with the viewport after a deep jump", async () => {
         const { gridRef, grid } = await mountGrid(40, 0, 0, { count: COUNT, itemSize: 40, gap: 8 });
-        await act(async () => gridRef.current?.scrollToCell({ rowIndex: COUNT - 1 }));
+        flushSync(() => gridRef.current?.scrollToCell({ rowIndex: COUNT - 1 }));
         const last = grid.querySelector<HTMLElement>('[data-row="999999"]');
         const previous = grid.querySelector<HTMLElement>('[data-row="999998"]');
         if (!last || !previous) throw new Error("Missing final rows");
@@ -398,7 +396,7 @@ describe("Million-row browser layout", () => {
     for (const rowHeight of [24, 32, 40, 48, 52]) {
         it(`keeps the last ${rowHeight}px row visible and wheel movement continuous`, async () => {
             const { grid, gridRef } = await mountGrid(rowHeight);
-            await act(async () => gridRef.current?.scrollToCell({ rowIndex: COUNT - 1 }));
+            flushSync(() => gridRef.current?.scrollToCell({ rowIndex: COUNT - 1 }));
             const last = grid.querySelector<HTMLElement>('[data-row="999999"]');
             if (!last) throw new Error("Last row was not rendered");
             const bounds = grid.getBoundingClientRect();
@@ -409,7 +407,7 @@ describe("Million-row browser layout", () => {
             expect(gridRef.current?.getScrollCellPosition().rowIndex).toBe(Math.floor((COUNT * rowHeight - HEIGHT) / rowHeight) - 1);
             await wheel(grid, rowHeight * 10);
             expect(gridRef.current?.getScrollCellPosition().rowIndex).toBe(Math.floor((COUNT * rowHeight - HEIGHT) / rowHeight));
-            await act(async () => gridRef.current?.scrollToCell({ rowIndex: 0 }));
+            flushSync(() => gridRef.current?.scrollToCell({ rowIndex: 0 }));
             expect(grid.scrollTop).toBe(0);
             expect(gridRef.current?.getScrollCellPosition().rowIndex).toBe(0);
         });
@@ -417,7 +415,7 @@ describe("Million-row browser layout", () => {
 
     it("preserves sticky header and footer space at the end of a million rows", async () => {
         const { grid, gridRef } = await mountGrid(40, 52, 44);
-        await act(async () => gridRef.current?.scrollToCell({ rowIndex: COUNT - 1, topOffset: 52 }));
+        flushSync(() => gridRef.current?.scrollToCell({ rowIndex: COUNT - 1, topOffset: 52 }));
         expect(grid.querySelector('[data-row="999999"]')?.getBoundingClientRect().bottom).toBeCloseTo(grid.getBoundingClientRect().bottom - 44, 1);
         await wheel(grid, COUNT * 40);
         const last = grid.querySelector<HTMLElement>('[data-row="999999"]');

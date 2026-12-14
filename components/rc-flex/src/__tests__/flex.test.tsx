@@ -1,10 +1,11 @@
-import { createRef } from 'react';
+
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, render } from '@crab-dev/wake/test/react';
+import { render, renderComponent } from "@crab-dev/wake/test/dom";
 // CSS extraction happens in the library build. Use its matching renderer and
 // styles so that gaps, scrolling, and wrapping are checked by the layout engine.
 import Flex from '../../esm/index.mjs';
 import compiledCss from '../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
 const styles = <style>{compiledCss}</style>;
 const itemKey = (index: number) => `record-${index}`;
@@ -15,10 +16,10 @@ function nextFrame() {
 }
 
 async function settleSize() {
-    await act(async () => {
+    await (async () => {
         await nextFrame();
         await nextFrame();
-    });
+    })(); flushSync();
 }
 
 function listItem(root: HTMLElement, position: number): HTMLElement {
@@ -29,12 +30,12 @@ function listItem(root: HTMLElement, position: number): HTMLElement {
 
 describe('Flex layout', () => {
     it('lays out direct children and forwards native div properties and its ref', async () => {
-        const ref = createRef<HTMLDivElement>();
+        const ref = ({ current: null as HTMLDivElement | null });
         const clicked = mock.fn();
         const view = await render(<>
             {styles}
             <Flex ref={ref} aria-label="Actions" className="toolbar" direction="column" align="center"
-                justify="space-between" wrap="wrap" gap="1em" style={{ fontSize: 12 }} onClick={clicked}>
+                justify="space-between" wrap="wrap" gap="1em" style={{ fontSize: '12px' }} onClick={clicked}>
                 <button type="button">Start</button><button type="button">Finish</button>
             </Flex>
         </>);
@@ -46,18 +47,18 @@ describe('Flex layout', () => {
         const css = getComputedStyle(root);
         expect([css.display, css.flexDirection, css.alignItems, css.justifyContent, css.flexWrap, css.gap])
             .toEqual(['flex', 'column', 'center', 'space-between', 'wrap', '12px']);
-        await act(async () => root.click());
+        await (async () => root.click())(); flushSync();
         expect(clicked).toHaveBeenCalledTimes(1);
     });
 
     it('renders a bounded window, reaches the final record, and clamps after the data shrinks', async () => {
         const renderItem = mock.fn(itemText);
-        const fixture = (itemCount: number) => <>
+        const Fixture = ({ itemCount }: { itemCount: number }) => <>
             {styles}
-            <Flex data-testid="viewport" gap={8} style={{ width: 300, height: 160 }}
+            <Flex data-testid="viewport" gap={8} style={{ width: '300px', height: '160px' }}
                 virtual={{ itemCount, itemHeight: 32, overscan: 2, getItemKey: itemKey, renderItem }} />
         </>;
-        const view = await render(fixture(1_000_000));
+        const view = await renderComponent(Fixture, { itemCount: 1_000_000 });
         await settleSize();
         const root = view.container.querySelector<HTMLElement>('[data-testid="viewport"]');
         if (!root) throw new Error('Missing Flex viewport');
@@ -73,17 +74,17 @@ describe('Flex layout', () => {
         if (!scroller) throw new Error('Missing native scrolling surface');
         const css = getComputedStyle(scroller);
         expect([css.overflowX, css.overflowY, css.scrollbarWidth]).toEqual(['hidden', 'auto', 'none']);
-        await act(async () => {
+        await (async () => {
             scroller.scrollBy({ top: 400, behavior: 'instant' });
             await nextFrame();
             await nextFrame();
-        });
+        })(); flushSync();
         const middle = listItem(root, 11);
         expect(middle.getBoundingClientRect().top).toBeCloseTo(root.getBoundingClientRect().top, 1);
-        await act(async () => {
+        await (async () => {
             middle.dispatchEvent(new WheelEvent('wheel', { deltaY: 40_000_000, bubbles: true, cancelable: true }));
             await nextFrame();
-        });
+        })(); flushSync();
         const last = listItem(root, 1_000_000);
         expect(last.textContent).toBe('Record 999999');
         expect(last.getBoundingClientRect().bottom).toBeCloseTo(root.getBoundingClientRect().bottom, 1);
@@ -91,53 +92,55 @@ describe('Flex layout', () => {
         expect(root.querySelectorAll('[role="listitem"]').length).toBeLessThan(10);
         expect(renderItem.calls.calls.length).toBeLessThan(50);
 
-        await view.rerender(fixture(2));
+        await view.updateProps({ itemCount: 2 });
         await settleSize();
         expect(root.querySelectorAll('[role="listitem"]')).toHaveLength(2);
         expect(listItem(root, 1).getBoundingClientRect().top).toBe(root.getBoundingClientRect().top);
         expect(listItem(root, 2).getAttribute('aria-setsize')).toBe('2');
-        await view.rerender(fixture(0));
+        await view.updateProps({ itemCount: 0 });
         expect(root.querySelectorAll('[role="listitem"]')).toHaveLength(0);
     });
 
     it('rewraps fixed-width cards at the exact gap threshold and fits a card into a narrower viewport', async () => {
-        const fixture = (width: number) => <>
+        const Fixture = ({ width }: { width: number }) => <>
             {styles}
-            <Flex dir="rtl" gap={8} style={{ width, height: 120 }}
+            <Flex dir="rtl" gap={8} style={{ width: `${width}px`, height: '120px' }}
                 virtual={{ itemCount: 9, itemWidth: 80, itemHeight: 32, overscan: 0, getItemKey: itemKey, renderItem: itemText }} />
         </>;
-        const view = await render(fixture(256));
+        const view = await renderComponent(Fixture, { width: 256 });
         await settleSize();
         const rect = (position: number) => listItem(view.container, position).getBoundingClientRect();
         expect(rect(1).left - rect(2).right).toBe(8);
         expect(rect(1).top).toBe(rect(3).top);
         expect(rect(4).top - rect(1).bottom).toBe(8);
         expect(rect(3).width).toBe(80);
-        await view.rerender(fixture(255));
+        await view.updateProps({ width: 255 });
         await settleSize();
         expect(rect(3).top - rect(1).bottom).toBe(8);
         expect(view.container.querySelectorAll('[role="listitem"]')).toHaveLength(6);
-        await view.rerender(fixture(64));
+        await view.updateProps({ width: 64 });
         await settleSize();
         expect(rect(1).width).toBe(64);
         expect(rect(2).top - rect(1).bottom).toBe(8);
         expect(view.container.querySelectorAll('[role="listitem"]')).toHaveLength(3);
 
-        await view.rerender(<>
+        await view.unmount();
+        const fractional = await render(<>
             {styles}
-            <Flex style={{ width: 100, height: 64 }}
+            <Flex style={{ width: '100px', height: '64px' }}
                 virtual={{ itemCount: 12, itemWidth: 25.001, itemHeight: 32, overscan: 0, getItemKey: itemKey, renderItem: itemText }} />
         </>);
         await settleSize();
-        expect(rect(3).top).toBe(rect(1).top);
-        expect(rect(4).top).toBe(rect(1).bottom);
-        expect(view.container.querySelectorAll('[role="listitem"]')).toHaveLength(6);
+        const card = (index: number) => listItem(fractional.container, index).getBoundingClientRect();
+        expect(card(3).top).toBe(card(1).top);
+        expect(card(4).top).toBe(card(1).bottom);
+        expect(fractional.container.querySelectorAll('[role="listitem"]')).toHaveLength(6);
     });
 
     it('handles End and Home on the focused list while leaving descendant keystrokes available', async () => {
         const view = await render(<>
             {styles}
-            <Flex aria-label="Records" style={{ width: 300, height: 120 }}
+            <Flex aria-label="Records" style={{ width: '300px', height: '120px' }}
                 virtual={{ itemCount: 1000, itemHeight: 40, getItemKey: itemKey, renderItem: index => <button type="button">{index}</button> }} />
         </>);
         await settleSize();
@@ -145,46 +148,46 @@ describe('Flex layout', () => {
         if (!root) throw new Error('Missing Flex list');
         expect(root.tabIndex).toBe(0);
         expect(root.getAttribute('aria-label')).toBe('Records');
-        await act(async () => {
+        await (async () => {
             root.focus();
             root.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
-        });
+        })(); flushSync();
         expect(document.activeElement).toBe(root);
         const button = listItem(root, 1000).querySelector('button');
         if (!button) throw new Error('Missing last button');
         const childKey = new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true });
-        await act(async () => {
+        await (async () => {
             button.focus();
             button.dispatchEvent(childKey);
             await nextFrame();
-        });
+        })(); flushSync();
         expect(childKey.defaultPrevented).toBe(false);
         expect(document.activeElement).toBe(button);
         expect(listItem(root, 1000).contains(button)).toBe(true);
-        await act(async () => {
+        await (async () => {
             root.focus();
             root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }));
-        });
+        })(); flushSync();
         expect(listItem(root, 1).textContent).toBe('0');
     });
 
     it('preserves focused records by their data keys when visible items change order', async () => {
-        const fixture = (ids: string[]) => <>
+        const Fixture = ({ ids }: { ids: string[] }) => <>
             {styles}
-            <Flex style={{ width: 240, height: 96 }} virtual={{
+            <Flex style={{ width: '240px', height: '96px' }} virtual={{
                 itemCount: ids.length, itemHeight: 32, getItemKey: index => ids[index],
-                renderItem: index => <input aria-label={ids[index]} defaultValue={ids[index]} />,
+                renderItem: index => <input key={ids[index]} aria-label={ids[index]} defaultValue={ids[index]} />,
             }} />
         </>;
-        const view = await render(fixture(['a', 'b', 'c']));
+        const view = await renderComponent(Fixture, { ids: ['a', 'b', 'c'] });
         await settleSize();
         const input = listItem(view.container, 2).querySelector('input');
         if (!input) throw new Error('Missing editable record');
-        await act(async () => {
+        await (async () => {
             input.focus();
             input.value = 'draft';
-        });
-        await view.rerender(fixture(['a', 'c', 'b']));
+        })(); flushSync();
+        await view.updateProps({ ids: ['a', 'c', 'b'] });
         expect(listItem(view.container, 3).querySelector('input')).toBe(input);
         expect(document.activeElement).toBe(input);
         expect(input.value).toBe('draft');

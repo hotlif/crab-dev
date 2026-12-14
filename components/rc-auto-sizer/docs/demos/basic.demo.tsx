@@ -6,10 +6,11 @@ import AutoSizer from "../../src/index.js";
 import { css } from "@crab-dev/css";
 
 const wrapperStyle = css`
+    box-sizing: border-box;
     width: 100%;
-    height: 300px;
-    border: 1px dashed oklch(70% 0 0);
-    border-radius: 4px;
+    height: 180px;
+    border: 1px dashed var(--token-semantic-color-border-default, currentColor);
+    border-radius: var(--token-semantic-shape-control, 8px);
     overflow: hidden;
 `;
 
@@ -17,9 +18,9 @@ const contentStyle = css`
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: oklch(97% 0 0);
+    background-color: var(--token-semantic-color-surface-low, transparent);
     font-size: 14px;
-    color: oklch(45% 0 0);
+    color: var(--token-semantic-color-text-primary, inherit);
     font-variant-numeric: tabular-nums;
 `;
 
@@ -30,7 +31,7 @@ export default function BasicDemo() {
                 {({ width, height }) => (
                     <div
                         className={contentStyle}
-                        style={{ width, height }}
+                        style={{ width: `${width}px`, height: `${height}px` }}
                     >
                         {`容器尺寸：${width} × ${height} px`}
                     </div>

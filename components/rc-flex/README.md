@@ -1,6 +1,6 @@
 # @crab-dev/rc-flex
 
-Flex 排列一组 React 子元素。展示大量等高条目时，传入 `virtual` 配置即可按可见行渲染。
+Flex 排列一组 AOT DOM 子元素。展示大量等高条目时，传入 `virtual` 配置即可按可见行渲染。
 
 Wake 会按模块加载静态样式。使用其他构建器时，在应用样式入口引入 Flex 的 CSS。虚拟模式还需加载 AutoSizer 和 Virtual 的 CSS。在严格 Yarn PnP 项目中，把下列样式所属的包声明在应用依赖中。
 

@@ -7,9 +7,8 @@ include = ["virtual.test.tsx"]
 timeout_ms = 15000
 leaks = "error"
 
-[test.react]
+[test.dom]
 cleanup = true
-act_warnings = "error"
 
 [test.coverage]
 enabled = true

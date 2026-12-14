@@ -1,3 +1,5 @@
+import { useRef } from '@crab-dev/aot-dom';
+import { useSize } from '@crab-dev/rc-hooks';
 import { css } from '@crab-dev/css';
 import token from '@crab-dev/rc-token-semantic';
 
@@ -20,3 +22,11 @@ export const paneStyle = css`
 `;
 export const sidebarStyle = css`background: ${token.color.workspace.sidebar};`;
 export const consoleStyle = css`background: ${token.color.background.inverse}; color: ${token.color.text.inverse};`;
+
+// Keep space for the touch separator and a readable secondary pane.
+export function useDemoBounds(min: number, max: number) {
+    const frame = useRef<HTMLDivElement>(null);
+    const size = useSize(frame);
+    const upper = () => Math.min(max, Math.max(0, (size()?.width ?? 640) - 120));
+    return { frame, get min() { return Math.min(min, Math.round(upper() * 0.6)); }, get max() { return upper(); } };
+}
