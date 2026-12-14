@@ -2,7 +2,7 @@ export const meta = {
     title: "受控模式",
     description: "通过 value 与 onValueChange 完全托管页码状态",
 };
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import Pagination from "../../src/index.js";
 

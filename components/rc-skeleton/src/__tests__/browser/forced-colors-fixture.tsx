@@ -1,24 +1,23 @@
-import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { mount } from "@crab-dev/aot-dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
-import type { CSSProperties } from 'react';
+import type { CSSProperties } from "@crab-dev/aot-dom";
 import Skeleton, { TokenVars } from '../../../esm/index.mjs';
 import { matchingPixels, screenshotPixels } from '../../../../../test/forced-color-pixels.mjs';
 
 const params = new URLSearchParams(location.search);
-const designSystem = params.get('designSystem') as 'md3' | 'macos' | 'shadcn';
+const designSystem = params.get('designSystem') as 'crab';
 const colorMode = params.get('colorMode') as 'light' | 'dark';
-if (!['md3', 'macos', 'shadcn'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw Error('Invalid Skeleton fixture configuration');
+if (!['crab'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw Error('Invalid Skeleton fixture configuration');
 const host = document.getElementById('root');
 if (!host) throw Error('Missing Skeleton fixture host');
-const root = createRoot(host);
+
 const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
 function check(condition: unknown, message: string): asserts condition { if (!condition) throw Error(message); }
 function scene() {
     return <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 240px)', gap: 48, padding: 48 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 240px)', gap: '48px', padding: '48px' }}>
             {(['pulse', 'wave', 'static'] as const).map(mode => <section key={mode} data-mode={mode}
-                style={{ display: 'grid', gap: 24, width: 240, [TokenVars['root.background-color']]: 'rgb(13, 47, 91)' } as CSSProperties}>
+                style={{ display: 'grid', gap: '24px', width: '240px', [TokenVars['root.background-color']]: 'rgb(13, 47, 91)' } as CSSProperties}>
                 <Skeleton data-shape="text" rows={3} active={mode !== 'static'} animation={mode === 'wave' ? 'wave' : 'pulse'} />
                 <Skeleton data-shape="circle" variant="circle" width={48} active={mode !== 'static'} animation={mode === 'wave' ? 'wave' : 'pulse'} />
                 <Skeleton data-shape="rect" variant="rect" width={120} height={48} active={mode !== 'static'} animation={mode === 'wave' ? 'wave' : 'pulse'} />
@@ -47,7 +46,7 @@ function snapshot() {
 }
 async function prepare() {
     check(matchMedia('(forced-colors: active)').matches, 'Actual forced-colors media is required');
-    flushSync(() => root.render(scene()));
+    mount(host!, scene());
     await frame(); await frame();
     const result = snapshot();
     check(result.subjects.length === 15, 'All pulse/wave/static text rows, circles and rectangles must exist');

@@ -45,7 +45,7 @@ const CustomDemo = () => {
             <div className={cardStyle}>
                 <Empty
                     preset="search"
-                    title="没有找到「React」"
+                    title="没有找到「Wake」"
                     description={null}
                 />
             </div>

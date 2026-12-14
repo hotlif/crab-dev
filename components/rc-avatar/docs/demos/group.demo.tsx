@@ -4,9 +4,9 @@ export const meta = {
 };
 
 import { css } from "@crab-dev/css";
-import { useRef, useState } from "react";
+import { useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
-import Avatar, { AvatarGroup } from "@crab-dev/rc-avatar";
+import { AvatarGroup } from "@crab-dev/rc-avatar";
 
 const wrapStyle = css`
     display: flex;
@@ -41,24 +41,26 @@ const GroupDemo = () => {
         <div className={wrapStyle}>
             <section className={sectionStyle}>
                 <span className={labelStyle}>基础：叠放 & 悬停抬起</span>
-                <AvatarGroup>
-                    <Avatar variant="primary" aria-label="Chen Di">CD</Avatar>
-                    <Avatar variant="success" aria-label="Ouyang Ping">OP</Avatar>
-                    <Avatar variant="warning" aria-label="Li Ming">LM</Avatar>
-                    <Avatar variant="error" aria-label="Xia Zhe">XZ</Avatar>
-                </AvatarGroup>
+                <AvatarGroup items={[
+                    { variant: "primary", "aria-label": "Chen Di", children: "CD" },
+                    { variant: "success", "aria-label": "Ouyang Ping", children: "OP" },
+                    { variant: "warning", "aria-label": "Li Ming", children: "LM" },
+                    { variant: "error", "aria-label": "Xia Zhe", children: "XZ" },
+                ]} />
             </section>
 
             <section className={sectionStyle}>
                 <span className={labelStyle}>折叠：max={3}，第 4 人起折为 +N</span>
-                <AvatarGroup max={3}>
-                    <Avatar variant="primary" aria-label="Alice">A</Avatar>
-                    <Avatar variant="success" aria-label="Bob">B</Avatar>
-                    <Avatar variant="warning" aria-label="Carol">C</Avatar>
-                    <Avatar variant="error" aria-label="Dan">D</Avatar>
-                    <Avatar aria-label="Eve">E</Avatar>
-                    <Avatar variant="primary" aria-label="Finn">F</Avatar>
-                </AvatarGroup>
+                <AvatarGroup max={3}
+                    items={[
+                        { variant: "primary", "aria-label": "Alice", children: "A" },
+                        { variant: "success", "aria-label": "Bob", children: "B" },
+                        { variant: "warning", "aria-label": "Carol", children: "C" },
+                        { variant: "error", "aria-label": "Dan", children: "D" },
+                        { "aria-label": "Eve", children: "E" },
+                        { variant: "primary", "aria-label": "Finn", children: "F" },
+                    ]}
+                />
             </section>
 
             <section className={sectionStyle}>
@@ -69,14 +71,15 @@ const GroupDemo = () => {
                         setExpanded(true);
                         toggleButtonRef.current?.focus();
                     }}
-                >
-                    <Avatar variant="primary" aria-label="Alice">A</Avatar>
-                    <Avatar variant="success" aria-label="Bob">B</Avatar>
-                    <Avatar variant="warning" aria-label="Carol">C</Avatar>
-                    <Avatar variant="error" aria-label="Dan">D</Avatar>
-                    <Avatar aria-label="Eve">E</Avatar>
-                    <Avatar variant="primary" aria-label="Finn">F</Avatar>
-                </AvatarGroup>
+                    items={[
+                        { variant: "primary", "aria-label": "Alice", children: "A" },
+                        { variant: "success", "aria-label": "Bob", children: "B" },
+                        { variant: "warning", "aria-label": "Carol", children: "C" },
+                        { variant: "error", "aria-label": "Dan", children: "D" },
+                        { "aria-label": "Eve", children: "E" },
+                        { variant: "primary", "aria-label": "Finn", children: "F" },
+                    ]}
+                />
                 <div className={toolbarStyle}>
                     <Button
                         ref={toggleButtonRef}
@@ -91,17 +94,17 @@ const GroupDemo = () => {
             <section className={sectionStyle}>
                 <span className={labelStyle}>自定义重叠与形状</span>
                 <div className={toolbarStyle} data-avatar-group-toolbar>
-                    <AvatarGroup shape="square" size="small" max={3} spacing={-6}>
-                        <Avatar aria-label="SQ">sq</Avatar>
-                        <Avatar variant="primary" aria-label="AR">ar</Avatar>
-                        <Avatar variant="success" aria-label="E1">e1</Avatar>
-                        <Avatar variant="warning" aria-label="E2">e2</Avatar>
-                    </AvatarGroup>
-                    <AvatarGroup size="large" spacing={-14}>
-                        <Avatar variant="primary" aria-label="K">K</Avatar>
-                        <Avatar variant="success" aria-label="L">L</Avatar>
-                        <Avatar variant="warning" aria-label="M">M</Avatar>
-                    </AvatarGroup>
+                    <AvatarGroup shape="square" size="small" max={3} spacing={-6} items={[
+                        { "aria-label": "SQ", children: "sq" },
+                        { variant: "primary", "aria-label": "AR", children: "ar" },
+                        { variant: "success", "aria-label": "E1", children: "e1" },
+                        { variant: "warning", "aria-label": "E2", children: "e2" },
+                    ]} />
+                    <AvatarGroup size="large" spacing={-14} items={[
+                        { variant: "primary", "aria-label": "K", children: "K" },
+                        { variant: "success", "aria-label": "L", children: "L" },
+                        { variant: "warning", "aria-label": "M", children: "M" },
+                    ]} />
                 </div>
             </section>
 
@@ -110,12 +113,13 @@ const GroupDemo = () => {
                 <AvatarGroup
                     max={2}
                     renderExtra={(hidden) => `还有 ${hidden} 位`}
-                >
-                    <Avatar variant="primary" aria-label="A">A</Avatar>
-                    <Avatar variant="success" aria-label="B">B</Avatar>
-                    <Avatar variant="warning" aria-label="C">C</Avatar>
-                    <Avatar variant="error" aria-label="D">D</Avatar>
-                </AvatarGroup>
+                    items={[
+                        { variant: "primary", "aria-label": "A", children: "A" },
+                        { variant: "success", "aria-label": "B", children: "B" },
+                        { variant: "warning", "aria-label": "C", children: "C" },
+                        { variant: "error", "aria-label": "D", children: "D" },
+                    ]}
+                />
             </section>
         </div>
     );

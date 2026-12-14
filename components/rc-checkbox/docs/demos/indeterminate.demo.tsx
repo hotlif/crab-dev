@@ -3,7 +3,7 @@ export const meta = {
     description: "使用 `indeterminate` 属性表示半选状态, 常用于全选/全不选场景",
 };
 
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Checkbox, { CheckboxGroup } from "../../src/index.js";
 
 const options = ["苹果", "香蕉", "橘子"];

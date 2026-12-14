@@ -1,18 +1,10 @@
-import { beforeAll, beforeEach, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, render, screen } from "@crab-dev/wake/test/react";
-import { useRef } from "react";
-let Notification: (typeof import("../notification.js"))["default"];
-let useNotification: (typeof import("../hooks/useNotification.js"))["default"];
-beforeAll(async () => {
-    const notificationModule = await mock.import<typeof import("../notification.js")>("../notification.js");
-    const useNotificationModule = await mock.import<typeof import("../hooks/useNotification.js")>("../hooks/useNotification.js");
-    Notification = notificationModule.default;
-    useNotification = useNotificationModule.default;
-});
+import { flushSync } from "@crab-dev/aot-dom";
+import { beforeEach, describe, expect, it, mock } from "@crab-dev/wake/test";
+import { render, renderComponent, screen } from "@crab-dev/wake/test/dom";
+import { useRef } from "@crab-dev/aot-dom";
+import Notification from "../notification.js";
+import useNotification from "../hooks/useNotification.js";
 import type { Direction } from "../types.js";
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
 beforeEach(() => {
     Object.defineProperty(HTMLElement.prototype, "showPopover", {
         configurable: true,
@@ -23,12 +15,12 @@ beforeEach(() => {
 // ─── Notification component ───────────────────────────────────────────────────
 describe("Notification", () => {
     it('updates countdown timing through canonical progress variables', async () => {
-        const { container, rerender } = await render(<Notification open onOpenChange={() => {}} duration={5000} remaining={2000} paused>Timing</Notification>);
+        const { container, updateProps } = await renderComponent(Notification, { open: true, duration: 5000, remaining: 2000, paused: true, children: "Timing" });
         const progress = container.querySelector<HTMLElement>('[data-paused]');
         expect(progress?.style.getPropertyValue('--notification-progress-animation-duration')).toBe('5000ms');
         expect(progress?.style.getPropertyValue('--notification-progress-animation-delay')).toBe('-3000ms');
         expect(progress?.getAttribute('data-paused')).toBe('true');
-        await rerender(<Notification open onOpenChange={() => {}} duration={6000} remaining={6000}>Timing</Notification>);
+        await updateProps({ open: true, duration: 6000, remaining: 6000, children: "Timing" });
         const resumed = container.querySelector<HTMLElement>('[data-paused]');
         expect(resumed?.style.getPropertyValue('--notification-progress-animation-duration')).toBe('6000ms');
         expect(resumed?.style.getPropertyValue('--notification-progress-animation-delay')).toBe('0ms');
@@ -58,7 +50,7 @@ describe("Notification", () => {
                 Content
         </Notification>);
         const closeButton = container.querySelector("svg")?.parentElement as HTMLElement;
-        await act(() => {
+        flushSync(() => {
             closeButton.click();
         });
         expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: 'close-button' }));
@@ -132,7 +124,7 @@ describe("useNotification", () => {
     });
     it("open() renders a notification with the provided title and description", async () => {
         const { container, unmount } = await render(<NotificationHost title="My Toast" description="My Description"/>);
-        await act(() => {
+        flushSync(() => {
             screen.getByTestId("open-btn").click();
         });
         expect(container.textContent).toContain("My Toast");
@@ -157,13 +149,13 @@ describe("useNotification", () => {
             </>);
         };
         const { container, unmount } = await render(<Host />);
-        await act(() => {
+        flushSync(() => {
             screen.getByTestId("open-btn").click();
         });
-        await act(() => {
+        flushSync(() => {
             screen.getByTestId("open-btn").click();
         });
-        await act(() => {
+        flushSync(() => {
             screen.getByTestId("open-btn").click();
         });
         expect(container.textContent).toContain("Toast 1");
@@ -173,14 +165,15 @@ describe("useNotification", () => {
     });
     it("clicking the notification close button removes it from the DOM", async () => {
         const { container, unmount } = await render(<NotificationHost title="Removable" description="Desc"/>);
-        await act(() => {
+        flushSync(() => {
             screen.getByTestId("open-btn").click();
         });
         expect(container.textContent).toContain("Removable");
         const closeButton = container.querySelector("svg")?.parentElement as HTMLElement;
-        await act(() => {
+        flushSync(() => {
             closeButton.click();
         });
+        flushSync();
         expect(container.textContent).not.toContain("Removable");
         await unmount();
     });
@@ -203,17 +196,17 @@ describe("useNotification", () => {
             </>);
         };
         const { container, unmount } = await render(<Host />);
-        await act(() => {
+        flushSync(() => {
             screen.getByTestId("open-btn").click();
         });
-        await act(() => {
+        flushSync(() => {
             screen.getByTestId("open-btn").click();
         });
-        await act(() => {
+        flushSync(() => {
             screen.getByTestId("open-btn").click();
         });
         // 4th notification pushes the first one out of the visible window
-        await act(() => {
+        flushSync(() => {
             screen.getByTestId("open-btn").click();
         });
         expect(container.textContent).not.toContain("Item 1");
@@ -226,35 +219,24 @@ describe("useNotification", () => {
         "top", "topLeft", "topRight", "bottom", "bottomLeft", "bottomRight",
     ])("supports direction '%s'", async (direction) => {
         const { container, unmount } = await render(<NotificationHost title={`Toast-${direction}`} description="" direction={direction}/>);
-        await act(() => {
+        flushSync(() => {
             screen.getByTestId("open-btn").click();
         });
         expect(container.textContent).toContain(`Toast-${direction}`);
         await unmount();
     });
     it("instance.close() removes a specific notification by id", async () => {
-        const Host = () => {
+        let api!: ReturnType<typeof useNotification>[0];
+        function Host() {
             const [instance, content] = useNotification();
-            return (<>
-                <button data-testid="open-btn" onClick={() => instance.open({ title: "Targeted", description: "Will be closed" })}>
-                        Open
-                </button>
-                {content}
-            </>);
-        };
+            api = instance;
+            return content;
+        }
         const { container, unmount } = await render(<Host />);
-        await act(() => {
-            screen.getByTestId("open-btn").click();
-        });
+        const handle = flushSync(() => api.open({ title: "Targeted", description: "Will be closed" }));
         expect(container.textContent).toContain("Targeted");
-        // Close by calling instance.close with the rendered item's id.
-        // Since crypto.randomUUID is called internally we trigger close via the
-        // component's own close button, which exercises the same code path as
-        // instance.close(id).
-        const closeButton = container.querySelector("svg")?.parentElement as HTMLElement;
-        await act(() => {
-            closeButton.click();
-        });
+        flushSync(() => api.close(handle.id));
+        flushSync();
         expect(container.textContent).not.toContain("Targeted");
         await unmount();
     });
@@ -264,7 +246,7 @@ describe('Notification open ownership', () => {
     it('closes an uncontrolled initial notification without a callback', async () => {
         const view = await render(<Notification defaultOpen title="Initial notification">Content</Notification>);
         const button = screen.getByRole('button', { name: '关闭通知' });
-        await act(() => button.click());
+        flushSync(() => button.click());
         expect(view.container.querySelector('[data-state="open"]')).toBeNull();
     });
 });

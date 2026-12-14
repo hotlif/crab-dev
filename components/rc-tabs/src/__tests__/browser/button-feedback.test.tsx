@@ -1,12 +1,13 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, render } from '@crab-dev/wake/test/react';
+import { render } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Tabs from '../../../esm/index.mjs';
 import token from '../../token.js';
 import compiledCss from '../../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
 describe('Tabs close action compiled CSS contract', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`keeps ${designSystem}/${colorMode} neutral close feedback and its own focus ring`, async () => {
                 const close = mock.fn();
@@ -29,7 +30,7 @@ describe('Tabs close action compiled CSS contract', () => {
                     expect(getComputedStyle(button).backgroundColor).toBe('rgba(0, 0, 0, 0)');
                     const initial = button.getBoundingClientRect();
                     // tabIndex=-1 is intentional; this proves focus CSS, not Tab reachability.
-                    await act(async () => { button.focus(); });
+                    flushSync(() => { button.focus(); });
                     expect(document.activeElement).toBe(button);
                     expect(button.matches(':focus-visible')).toBe(true);
                     expect(getComputedStyle(button).backgroundColor).toBe(expected.backgroundColor);

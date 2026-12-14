@@ -7,15 +7,6 @@ imports = [
 
 [token]
 
-# macOS Tahoe control roles; project Web adaptation.
-macos.checkable.border-radius = "$ref(shape.button)"
-macos.checkable.background-color = "$ref(color.surface.content)"
-macos.checkable.background-color-hover = "$ref(color.background.hover-subtle)"
-macos.checkable.color-selected = "$ref(color.text.on-brand)"
-macos.checkable.background-color-selected = "$ref(color.brand.primary)"
-macos.checkable.box-shadow = "$ref(material.control-shadow)"
-
-
 # ─── 通用 ────────────────────────────────────────────────────────────────────
 root.transition = "background-color $ref(motion.interaction), border-color $ref(motion.interaction), color $ref(motion.interaction)"
 
@@ -53,17 +44,17 @@ primary.border-color       = "$ref(color.brand.primary)"
 # ─── Success — 成功标签 ──────────────────────────────────────────────────────
 success.color              = "$ref(color.feedback.success.text)"
 success.background-color   = "$ref(color.feedback.success.background)"
-success.border-color       = "$ref(color.feedback.success.border)"
+success.border-color       = "color-mix(in oklab, $ref(color.feedback.success.border) 32%, $ref(color.border.subtle))"
 
 # ─── Warning — 警告标签 ──────────────────────────────────────────────────────
 warning.color              = "$ref(color.feedback.warning.text)"
 warning.background-color   = "$ref(color.feedback.warning.background)"
-warning.border-color       = "$ref(color.feedback.warning.border)"
+warning.border-color       = "color-mix(in oklab, $ref(color.feedback.warning.border) 32%, $ref(color.border.subtle))"
 
 # ─── Error — 错误标签 ────────────────────────────────────────────────────────
 root.color-error            = "$ref(color.feedback.error.text)"
 root.background-color-error = "$ref(color.feedback.error.background)"
-root.border-color-error     = "$ref(color.feedback.error.border)"
+root.border-color-error     = "color-mix(in oklab, $ref(color.feedback.error.border) 32%, $ref(color.border.subtle))"
 
 # ─── 关闭按钮 ────────────────────────────────────────────────────────────────
 close.width = "14px"

@@ -1,11 +1,9 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
-import { createRef } from 'react';
+import { fireEvent, render, renderComponent } from "@crab-dev/wake/test/dom";
+
 import Segmented from '../segmented.js';
 import type { SegmentedProps } from '../types.js';
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+
 const OPTIONS = [
     { label: '日', value: 'day' },
     { label: '周', value: 'week' },
@@ -60,25 +58,19 @@ describe('Segmented', () => {
     it('calls onValueChange with the option value on selection', async () => {
         const onValueChange = mock.fn();
         const { inputs } = await renderSegmented({ onValueChange });
-        await act(async () => {
-            await fireEvent.click(inputs[2]);
-        });
+        await fireEvent.click(inputs[2]);
         expect(onValueChange).toHaveBeenCalledWith('month', expect.objectContaining({ reason: expect.any(String) }));
     });
     it('updates selection in uncontrolled mode', async () => {
         const { inputs } = await renderSegmented();
-        await act(async () => {
-            await fireEvent.click(inputs[1]);
-        });
+        await fireEvent.click(inputs[1]);
         expect(inputs[1].checked).toBe(true);
         expect(inputs[0].checked).toBe(false);
     });
     it('does not switch a controlled value without a matching prop update', async () => {
         const onValueChange = mock.fn();
         const { inputs } = await renderSegmented({ value: 'day', onValueChange });
-        await act(async () => {
-            await fireEvent.click(inputs[2]);
-        });
+        await fireEvent.click(inputs[2]);
         expect(onValueChange).toHaveBeenCalledWith('month', expect.objectContaining({ reason: expect.any(String) }));
         expect(inputs[0].checked).toBe(true);
         expect(inputs[2].checked).toBe(false);
@@ -112,9 +104,7 @@ describe('Segmented', () => {
                 { label: '周', value: 'week', disabled: true },
             ],
         });
-        await act(async () => {
-            await fireEvent.click(inputs[1]);
-        });
+        await fireEvent.click(inputs[1]);
         expect(onValueChange).not.toHaveBeenCalled();
     });
     it('groups all radios under the same name', async () => {
@@ -170,11 +160,23 @@ describe('Segmented', () => {
         expect(icon?.getAttribute('data-visible')).toBe('true');
         await fireEvent.click(inputs[0]);
         expect(check?.getAttribute('data-visible')).toBe('true');
-        expect(icon?.getAttribute('data-visible')).toBe('false');
+        expect(icon?.getAttribute('data-visible')).toBe('true');
         expect(label.querySelector('[data-segment-graphic="check"]')).toBe(check);
         expect(label.querySelector('[data-segment-graphic="option"]')).toBe(icon);
         expect(label.querySelector('[data-option-icon]')).toBe(copy);
         expect(container.querySelector('input')).toBe(inputs[0]);
+    });
+    it('updates selected, disabled and label without replacing a focused option', async () => {
+        const view = await renderComponent(Segmented, { options: OPTIONS, value: 'day' });
+        const input = view.container.querySelectorAll('input')[1];
+        input.focus();
+        const options = [{ ...OPTIONS[0], disabled: true }, { ...OPTIONS[1], label: 'Week' }];
+        await view.updateProps({ options, value: 'week' });
+        expect(view.container.querySelectorAll('input')[1]).toBe(input);
+        expect(document.activeElement).toBe(input);
+        expect(input.checked).toBe(true);
+        expect(input.closest('label')?.textContent).toContain('Week');
+        expect(view.container.querySelector('input')?.disabled).toBe(true);
     });
     it('forwards className to the root', async () => {
         const { container } = await renderSegmented({ className: 'custom-seg' });
@@ -182,7 +184,7 @@ describe('Segmented', () => {
         expect(root?.className).toContain('custom-seg');
     });
     it('forwards a ref to the root element', async () => {
-        const ref = createRef<HTMLDivElement>();
+        const ref = ({ current: null as HTMLDivElement | null });
         await render(<Segmented options={OPTIONS} ref={ref}/>);
         expect(ref.current).toBeInstanceOf(HTMLElement);
         expect(ref.current?.getAttribute('role')).toBe('radiogroup');
@@ -203,7 +205,7 @@ describe('Segmented', () => {
         expect(container.querySelector('[data-testid="grid-icon"]')).toBeTruthy();
         expect(container.querySelector('label svg path')).toBeTruthy();
     });
-    it('preserves React ref cleanup', async () => {
+    it('runs the ref cleanup on unmount', async () => {
         const cleanup = mock.fn();
         const ref = () => cleanup;
         const { unmount } = await render(<Segmented options={OPTIONS} ref={ref} />);

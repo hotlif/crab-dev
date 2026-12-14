@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from '@crab-dev/aot-dom';
 import { useMediaQuery } from '@crab-dev/rc-hooks';
 
 /** Animate between label bounds, including the current position of an interrupted move. */
-export function useTabIndicator(activeKey: string, enabled: boolean) {
+export function useTabIndicator(activeKey: () => string, enabled: () => boolean) {
     const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
     // Mutable DOM and animation handles are only read in effects and ref callbacks.
     const indicators = useRef(new Map<string, HTMLSpanElement>());
@@ -10,15 +10,15 @@ export function useTabIndicator(activeKey: string, enabled: boolean) {
     const running = useRef<Animation | null>(null);
 
     useLayoutEffect(() => {
-        const next = enabled ? indicators.current.get(activeKey) ?? null : null;
+        const next = enabled() ? indicators.current.get(activeKey()) ?? null : null;
         const from = previous.current;
-        if (from === next && !reducedMotion) return;
+        if (from === next && !reducedMotion()) return;
         // Measure before cancelling: an interrupted indicator may be between tabs.
         const fromRect = from?.isConnected ? from.getBoundingClientRect() : null;
         running.current?.cancel();
         running.current = null;
         previous.current = next;
-        if (!next || !fromRect || reducedMotion || typeof next.animate !== 'function') return;
+        if (!next || !fromRect || reducedMotion() || typeof next.animate !== 'function') return;
         const toRect = next.getBoundingClientRect();
         if (fromRect.width <= 0 || toRect.width <= 0) return;
 
@@ -31,7 +31,7 @@ export function useTabIndicator(activeKey: string, enabled: boolean) {
             { transform: `translateX(${fromRect.left - toRect.left}px) scaleX(${fromRect.width / toRect.width})` },
             { transform: 'none' },
         ], { duration, easing: style.transitionTimingFunction });
-    }, [activeKey, enabled, reducedMotion]);
+    }, () => [activeKey(), enabled(), reducedMotion()]);
 
     useLayoutEffect(() => () => {
         running.current?.cancel();

@@ -1,10 +1,9 @@
-import { describe, expect, it, mock, fireEvent, render, screen } from "@crab-dev/wake/test/react";
-import { useState } from 'react';
+import { describe, expect, it, mock, fireEvent, render, screen } from "@crab-dev/wake/test/dom";
+import { useState } from "@crab-dev/aot-dom";
 import Tabs from '../tabs.js';
 import type { TabsItem } from '../types.js';
-(globalThis as unknown as {
-    IS_REACT_ACT_ENVIRONMENT: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+import { renderComponent } from "@crab-dev/wake/test/dom";
+
 const baseItems: TabsItem[] = [
     { key: 'one', label: 'One', children: <p>Panel One</p> },
     { key: 'two', label: 'Two', children: <p>Panel Two</p> },
@@ -139,11 +138,11 @@ describe('Tabs', () => {
         expect(onTabClose).toHaveBeenCalled();
     });
     it('hides inactive panels by default and destroys them when destroyInactiveTabPane=true', async () => {
-        const { rerender } = await render(<Tabs items={baseItems}/>);
+        const { updateProps } = await renderComponent(Tabs, { items: baseItems });
         // Default: all panels exist, inactive are hidden
         const panels = screen.getAllByRole('tabpanel', { hidden: true });
         expect(panels).toHaveLength(4);
-        await rerender(<Tabs items={baseItems} destroyInactiveTabPane/>);
+        await updateProps({ items: baseItems, destroyInactiveTabPane: true });
         const visiblePanels = screen.getAllByRole('tabpanel');
         expect(visiblePanels).toHaveLength(1);
         expect(visiblePanels[0]!.textContent).toBe('Panel One');
@@ -152,7 +151,7 @@ describe('Tabs', () => {
     for (const destroy of [false, true]) it(`preserves editor drafts only when inactive panels are retained (${destroy})`, async () => {
         function Editor() {
             const [value, setValue] = useState('saved parameter');
-            return <input aria-label="Equipment draft" value={value} onChange={event => setValue(event.currentTarget.value)} />;
+            return <input aria-label="Equipment draft" value={value} onInput={event => setValue(event.currentTarget.value)} />;
         }
         await render(<Tabs destroyInactiveTabPane={destroy} items={[
             { key: 'equipment', label: 'Equipment', children: <Editor /> },
@@ -171,20 +170,35 @@ describe('Tabs', () => {
         expect(restored === input).toBe(!destroy);
     });
     it('renders tabBarExtraContent as right shorthand and as object', async () => {
-        const { rerender } = await render(<Tabs items={baseItems} tabBarExtraContent={<span>extra-right</span>}/>);
+        const { updateProps } = await renderComponent(Tabs, { items: baseItems, tabBarExtraContent: <span>extra-right</span> });
         expect(screen.getByText('extra-right')).toBeTruthy();
-        await rerender(<Tabs items={baseItems} tabBarExtraContent={{
+        await updateProps({ items: baseItems, tabBarExtraContent: {
             left: <span>extra-left</span>,
             right: <span>extra-right-2</span>,
-        }}/>);
+        } });
         expect(screen.getByText('extra-left')).toBeTruthy();
         expect(screen.getByText('extra-right-2')).toBeTruthy();
     });
     it('renders card and pill type tabs', async () => {
-        const { rerender } = await render(<Tabs items={baseItems} type="card"/>);
+        const { updateProps } = await renderComponent(Tabs, { items: baseItems, type: "card" });
         expect(screen.getByRole('tab', { name: 'One' }).getAttribute('aria-selected')).toBe('true');
-        await rerender(<Tabs items={baseItems} type="pill"/>);
+        await updateProps({ items: baseItems, type: "pill" });
         expect(screen.getByRole('tab', { name: 'One' }).getAttribute('aria-selected')).toBe('true');
+    });
+    it('retains a focused tab and updates its label, panel and action', async () => {
+        const oldAction = mock.fn();
+        const newAction = mock.fn();
+        const view = await renderComponent(Tabs, { items: baseItems, value: 'one', onValueChange: oldAction });
+        const tab = screen.getByRole('tab', { name: 'Two' });
+        tab.focus();
+        const items = baseItems.map(item => item.key === 'two' ? { ...item, label: 'Updated', children: 'New content' } : item);
+        await view.updateProps({ items, value: 'two', onValueChange: newAction });
+        expect(screen.getByRole('tab', { name: 'Updated' })).toBe(tab);
+        expect(document.activeElement).toBe(tab);
+        expect(screen.getByRole('tabpanel').textContent).toBe('New content');
+        await fireEvent.click(screen.getByRole('tab', { name: 'One' }));
+        expect(newAction).toHaveBeenCalledWith('one', expect.objectContaining({ reason: 'pointer' }));
+        expect(oldAction).not.toHaveBeenCalled();
     });
     it('applies centered layout', async () => {
         await render(<Tabs items={baseItems} centered/>);

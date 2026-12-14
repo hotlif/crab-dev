@@ -3,7 +3,7 @@ export const meta = {
     description: "连续发送通知，观察缩放、表面色和阴影的层级。点击前层的关闭按钮，后层会平滑接替；此示例需手动关闭。",
 };
 
-import { useRef, useState } from "react";
+import { useRef, useState } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
 import Button from "@crab-dev/rc-button";

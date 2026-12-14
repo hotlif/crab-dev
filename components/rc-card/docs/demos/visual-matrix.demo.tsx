@@ -1,7 +1,7 @@
 import { css } from '@crab-dev/css';
 import ConfigProvider, { useConfig } from '@crab-dev/rc-config-provider';
 import token from '@crab-dev/rc-token-semantic';
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import Card from '@crab-dev/rc-card';
 
 
@@ -37,11 +37,11 @@ export default function VisualMatrixDemo() {
             
         </div>
         <label><input type="checkbox" aria-label="长文本" checked={longContent} onChange={event => setLongContent(event.currentTarget.checked)} />长文本</label>
-        <label>配置切换草稿<input data-theme-draft aria-label="配置切换草稿" value={draft} onChange={event => setDraft(event.currentTarget.value)} /></label>
+        <label>配置切换草稿<input data-theme-draft aria-label="配置切换草稿" value={draft} onInput={event => setDraft(event.currentTarget.value)} /></label>
         <ConfigProvider size={size === 'small' || size === 'large' ? size : 'medium'} density={density}>
             <section className={frameStyle} aria-label="Card visual matrix" data-visual-frame>
                 <div className={sceneStyle} data-visual-scene data-size={size} data-density={density} data-state={state}>
-                    <Card data-visual-target size={size as 'small' | 'medium' | 'large'} title={<span data-theme-title>{copy('季度运营报告', 'Quarterly report')}</span>} variant={state === 'elevated' || state === 'outlined' || state === 'filled' ? state : undefined} hoverable clickable disabled={state === 'disabled'} loading={state === 'loading'} onClick={() => setCount(count + 1)}>
+                    <Card compound data-visual-target size={size as 'small' | 'medium' | 'large'} title={<span data-theme-title>{copy('季度运营报告', 'Quarterly report')}</span>} variant={state === 'elevated' || state === 'outlined' || state === 'filled' ? state : undefined} hoverable clickable disabled={state === 'disabled'} loading={state === 'loading'} onClick={() => setCount(count + 1)}>
                         <Card.Body data-theme-body>
                             <p>{copy('保留项目说明、操作与草稿，便于连续处理数据。', 'Keep context, actions and drafts available while processing data.')}</p>
                             <Card.Meta title={<span data-theme-meta-title>{copy('项目负责人', 'Project owner')}</span>} description={<span data-theme-meta-description>{copy('保留说明与次要信息的可读层次。', 'Keep supporting details readable.')}</span>} />

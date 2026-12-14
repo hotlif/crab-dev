@@ -1,16 +1,15 @@
-import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { mount } from '@crab-dev/aot-dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Switch from '../../../esm/index.mjs';
 import { colorChannels, matchingPixels, screenshotPixels } from '../../../../../test/forced-color-pixels.mjs';
 
 const params = new URLSearchParams(location.search);
-const designSystem = params.get('designSystem') as 'md3' | 'macos' | 'shadcn';
+const designSystem = params.get('designSystem') as 'crab';
 const colorMode = params.get('colorMode') as 'light' | 'dark';
-if (!['md3', 'macos', 'shadcn'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw new Error('Invalid forced-color fixture configuration');
+if (!['crab'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw new Error('Invalid forced-color fixture configuration');
 const host = document.getElementById('root');
 if (!host) throw new Error('Missing fixture host');
-const root = createRoot(host);
+const container = host;
 const directions = ['ltr', 'rtl'] as const;
 const focusDirection = colorMode === 'light' ? 'ltr' : 'rtl';
 const cases = directions.flatMap(direction => [false, true].flatMap(disabled => [false, true].map(checked => ({
@@ -49,19 +48,19 @@ function snapshot() {
             stateLayer: getComputedStyle(track, '::after').content })) };
 }
 async function prepare() {
-    flushSync(() => root.render(<ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-        <main style={{ height: 720, background: 'Canvas', color: 'CanvasText' }}>
+    mount(container, <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
+        <main style={{ height: '720px', background: 'Canvas', color: 'CanvasText' }}>
             <span data-system="unchecked" style={{ color: 'CanvasText', background: 'Canvas', forcedColorAdjust: 'none' }} />
             <span data-system="checked" style={{ color: 'HighlightText', background: 'Highlight', forcedColorAdjust: 'none' }} />
             <span data-system="disabled" style={{ color: 'GrayText', background: 'Canvas', forcedColorAdjust: 'none' }} />
             {cases.map((item, index) => <ConfigProvider key={item.id} direction={item.direction}>
-                <div style={{ position: 'absolute', left: index === 8 ? 80 : 80 + Math.floor(index / 4) * 600,
-                    top: index === 8 ? 520 : 50 + (index % 4) * 100, width: 400 }}>
+                <div style={{ position: 'absolute', left: (index === 8 ? 80 : 80 + Math.floor(index / 4) * 600) + 'px',
+                    top: (index === 8 ? 520 : 50 + (index % 4) * 100) + 'px', width: '400px' }}>
                     <Switch data-switch-case={item.id} checked={item.checked} disabled={item.disabled}>{item.id}</Switch>
                 </div>
             </ConfigProvider>)}
         </main>
-    </ConfigProvider>));
+    </ConfigProvider>);
     await document.fonts.ready;
     // Request the browser's visible-focus mode, independent of its last-input
     // heuristic. This is native DOM focus, not trusted Tab or pointer hover.

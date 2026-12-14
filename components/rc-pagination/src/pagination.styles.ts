@@ -14,16 +14,32 @@ export const rootStyle = css`
     color: ${token.item.color};
     line-height: 1;
     @media (pointer: coarse) {
-        & > ul button, & > span > input {
+        & > div button, & > span > input {
             min-width: ${token.interaction.touch['min-width']};
             min-height: ${token.interaction.touch['min-height']};
         }
     }
 `;
 
+export const railStyle = css`
+    display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
+    /* The horizontal scrollbar belongs below the buttons on classic desktops. */
+    align-items: flex-start;
+    gap: ${token.root.gap};
+    & > button { flex: none; }
+`;
+
 export const listStyle = css`
     display: inline-flex;
-    flex-wrap: wrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    & > li { flex: none; }
+    & > li > button:focus-visible {
+        outline-offset: calc(-1 * ${token.root['outline-width-focus']});
+    }
     min-width: 0;
     max-width: 100%;
     align-items: center;

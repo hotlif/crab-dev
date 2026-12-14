@@ -2,7 +2,7 @@ import { css } from '@crab-dev/css';
 import Breadcrumbs from '@crab-dev/rc-breadcrumbs';
 import { useConfig } from '@crab-dev/rc-config-provider';
 import token from '@crab-dev/rc-token-semantic';
-import { useId, useState } from 'react';
+import { useId, useState } from '@crab-dev/aot-dom';
 
 export const meta = { title: '路径导航状态矩阵', description: '链接、动作、当前位置、禁用、折叠与长路径保持独立语义。' };
 const frame = css`display: grid; gap: ${token.space['group-gap']}; padding: ${token.space['group-gap']}; background: ${token.color.background.surface}; color: ${token.color.text.primary}; min-width: 0;`;

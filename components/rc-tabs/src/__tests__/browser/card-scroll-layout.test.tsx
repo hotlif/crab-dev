@@ -1,8 +1,9 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, render, userEvent } from '@crab-dev/wake/test/react';
+import { render, userEvent } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Tabs from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
 const items = Array.from({ length: 8 }, (_, index) => ({
     key: String(index), label: `Document ${index + 1}`, children: `Panel ${index + 1}`,
@@ -19,7 +20,7 @@ function expectVerticalFit(bar: HTMLDivElement, tab: HTMLButtonElement) {
 }
 
 describe('Published card tabs retain their top edge during native scrolling', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             for (const direction of ['ltr', 'rtl'] as const) {
                 for (const size of ['small', 'medium', 'large'] as const) {
@@ -27,7 +28,7 @@ describe('Published card tabs retain their top edge during native scrolling', ()
                         const view = await render(<ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction}>
                             <style>{compiledCss}</style>
                             {/* Only host width is constrained; all tab layout comes from published CSS. */}
-                            <div data-tabs-host="" style={{ inlineSize: 180 }}>
+                            <div data-tabs-host="" style={{ inlineSize: '180px' }}>
                                 <button data-before-tabs="">Before</button>
                                 <Tabs type="card" size={size} defaultValue="0" items={items} />
                             </div>
@@ -40,14 +41,14 @@ describe('Published card tabs retain their top edge during native scrolling', ()
                         if (!bar || !before || !host || !first || !last) throw new Error('Missing published card tab fixture');
                         try {
                             expect(bar.scrollWidth).toBeGreaterThan(bar.clientWidth);
-                            await act(() => { first.scrollIntoView({ block: 'center', inline: 'nearest' }); });
+                            flushSync(() => { first.scrollIntoView({ block: 'center', inline: 'nearest' }); });
                             expectVerticalFit(bar, first);
                             const user = userEvent.setup();
-                            await act(() => { before.focus(); });
-                            await act(() => user.tab());
+                            flushSync(() => { before.focus(); });
+                            await user.tab();
                             expect(document.activeElement).toBe(first);
                             expectVerticalFit(bar, first);
-                            await act(() => user.keyboard('{End}'));
+                            await user.keyboard('{End}');
                             expect(document.activeElement).toBe(last);
                             expect(last.getAttribute('aria-selected')).toBe('true');
                             expect(Math.abs(bar.scrollLeft)).toBeGreaterThan(0);
@@ -55,15 +56,15 @@ describe('Published card tabs retain their top edge during native scrolling', ()
                             const end = last.getBoundingClientRect(), bounds = bar.getBoundingClientRect();
                             expect(end.left).toBeGreaterThanOrEqual(bounds.left - 0.01);
                             expect(end.right).toBeLessThanOrEqual(bounds.right + 0.01);
-                            await act(() => user.keyboard('{Home}'));
+                            await user.keyboard('{Home}');
                             expect(document.activeElement).toBe(first);
                             expect(first.getAttribute('aria-selected')).toBe('true');
                             expectVerticalFit(bar, first);
-                            await act(() => user.keyboard(direction === 'rtl' ? '{ArrowLeft}' : '{ArrowRight}'));
+                            await user.keyboard(direction === 'rtl' ? '{ArrowLeft}' : '{ArrowRight}');
                             expect(document.activeElement).toBe(tabs[1]);
                             expect(tabs[1]?.getAttribute('aria-selected')).toBe('true');
                             expectVerticalFit(bar, tabs[1]!);
-                            await act(() => { host.style.inlineSize = '1100px'; });
+                            flushSync(() => { host.style.inlineSize = '1100px'; });
                             // The reserved edge must not create a phantom scrollbar
                             // when every tab fits in the host's actual layout.
                             expect(bar.scrollWidth).toBe(bar.clientWidth);

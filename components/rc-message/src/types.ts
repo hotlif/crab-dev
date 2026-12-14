@@ -1,8 +1,8 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { ComponentProps, Child } from '@crab-dev/aot-dom';
 
 export type MessageType = 'success' | 'info' | 'warning' | 'error' | 'loading';
 
-export interface MessageProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'content'> {
+export interface MessageProps extends Omit<ComponentProps<'div'>, 'children' | 'content'> {
     open?: boolean;
     onExitComplete?: () => void;
     stack?: number;
@@ -14,22 +14,22 @@ export interface MessageProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chil
     /** 消息类型 */
     type?: MessageType;
     /** 消息内容 */
-    content: ReactNode;
+    content: Child;
     /** 倒计时动画长度；自动关闭由 useMessage 管理，独立组件通过 open 控制。 */
     duration?: number;
     /** 自定义图标 */
-    icon?: ReactNode;
+    icon?: Child;
 }
 
 export interface MessageOpenParam {
     /** 消息类型 */
     type?: MessageType;
     /** 消息内容 */
-    content: ReactNode;
+    content: Child;
     /** 自动关闭延时，单位毫秒 */
     duration?: number;
     /** 自定义图标 */
-    icon?: ReactNode;
+    icon?: Child;
     /** 关闭时的回调 */
     onClose?: () => void;
     /** 相同键的未关闭消息共用句柄，更新显示次数并保留剩余时长。 */
@@ -55,18 +55,18 @@ export interface MessageInstance {
     open: (param: MessageOpenParam) => MessageHandle;
     close: (id: string) => void;
     update: (id: string, patch: MessageUpdate) => void;
-    success: (content: ReactNode, duration?: number) => MessageHandle;
-    error: (content: ReactNode, duration?: number) => MessageHandle;
-    warning: (content: ReactNode, duration?: number) => MessageHandle;
-    info: (content: ReactNode, duration?: number) => MessageHandle;
-    loading: (content: ReactNode, duration?: number) => MessageHandle;
+    success: (content: Child, duration?: number) => MessageHandle;
+    error: (content: Child, duration?: number) => MessageHandle;
+    warning: (content: Child, duration?: number) => MessageHandle;
+    info: (content: Child, duration?: number) => MessageHandle;
+    loading: (content: Child, duration?: number) => MessageHandle;
 }
 
 export interface MessageItemData {
     id: string;
     type: MessageType;
-    content: ReactNode;
-    icon?: ReactNode;
+    content: Child;
+    icon?: Child;
     duration: number;
     remaining: number;
     paused: boolean;

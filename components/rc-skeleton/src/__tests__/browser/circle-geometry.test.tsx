@@ -1,16 +1,16 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, render } from '@crab-dev/wake/test/react';
+import { render, renderComponent } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
-import type { CSSProperties } from 'react';
+import type { CSSProperties } from "@crab-dev/aot-dom";
 import Skeleton, { TokenVars } from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
 
-const settle = () => act(async () => {
+const settle = async () => {
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-});
+};
 
 describe('published circular Skeleton geometry', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         it(`uses one axis to size a circle and preserves two explicit axes (${designSystem})`, async () => {
             const cases = [
                 { id: 'width', width: 56, expected: [56, 56] },
@@ -23,7 +23,7 @@ describe('published circular Skeleton geometry', () => {
                 <style>{compiledCss}</style>
                 <ConfigProvider designSystem={designSystem}>
                     {(['circle', 'avatar'] as const).flatMap(variant => cases.map(item =>
-                        <div key={`${variant}-${item.id}`} style={{ width: 200, height: 200 }}>
+                        <div key={`${variant}-${item.id}`} style={{ width: '200px', height: '200px' }}>
                             <Skeleton variant={variant} active={false} width={item.width} height={item.height}
                                 data-testid={`${variant}-${item.id}`} />
                         </div>))}
@@ -43,11 +43,11 @@ describe('published circular Skeleton geometry', () => {
 });
 
 describe('ordinary Skeleton scoped fill stays independent of forced-color adaptation', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`retains caller fill and removes the placeholder when content loads (${designSystem}/${colorMode})`, async () => {
                 expect(matchMedia('(forced-colors: none)').matches).toBe(true);
-                const fixture = (loading: boolean) => <>
+                const Fixture = ({ loading }: { loading: boolean }) => <>
                     <style>{compiledCss}</style>
                     <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
                         <div style={{ [TokenVars['root.background-color']]: 'rgb(13, 47, 91)' } as CSSProperties}>
@@ -57,7 +57,7 @@ describe('ordinary Skeleton scoped fill stays independent of forced-color adapta
                         </div>
                     </ConfigProvider>
                 </>;
-                const view = await render(fixture(true));
+                const view = await renderComponent(Fixture, { loading: true });
                 await settle();
                 const node = view.container.querySelector<HTMLElement>('[data-scoped]');
                 if (!node) throw Error('Missing published scoped Skeleton');
@@ -65,7 +65,7 @@ describe('ordinary Skeleton scoped fill stays independent of forced-color adapta
                 expect(getComputedStyle(node).outlineStyle).toBe('none');
                 expect(node.getBoundingClientRect().width).toBe(120);
                 expect(node.getBoundingClientRect().height).toBe(48);
-                await view.rerender(fixture(false));
+                await view.updateProps({ loading: false });
                 expect(view.container.querySelector('[data-scoped]')).toBeNull();
                 const loaded = view.container.querySelector<HTMLElement>('[data-loaded]');
                 if (!loaded) throw Error('Missing real content');

@@ -1,10 +1,9 @@
-import { describe, expect, it, mock, fireEvent, render, screen } from "@crab-dev/wake/test/react";
+import { describe, expect, it, mock, fireEvent, render, screen } from "@crab-dev/wake/test/dom";
 import CheckableTag from '../checkable-tag.js';
 import Tag from '../tag.js';
 import type { CheckableTagProps, TagProps } from '../types.js';
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+import { renderComponent } from "@crab-dev/wake/test/dom";
+
 const renderTag = async (props: Partial<TagProps> = {}) => {
     const renderResult = await render(<Tag {...props}>Tag Text</Tag>);
     const tag = renderResult.container.firstElementChild as HTMLSpanElement;
@@ -31,9 +30,9 @@ describe('Tag', () => {
         expect(container.querySelector('[data-testid="tag-icon"]')).toBeTruthy();
     });
     it('renders close icon only when closable is true', async () => {
-        const { rerender } = await render(<Tag>Tag Text</Tag>);
+        const { updateProps } = await renderComponent(Tag, { children: "Tag Text" });
         expect(screen.queryByRole('button', { name: '关闭' })).toBeNull();
-        await rerender(<Tag closable>Tag Text</Tag>);
+        await updateProps({ closable: true, children: "Tag Text" });
         expect(screen.getByRole('button', { name: '关闭' })).toBeTruthy();
     });
     it('calls onClose when close icon is clicked', async () => {
@@ -80,7 +79,7 @@ describe('Tag', () => {
             className: 'custom-tag',
             style: { color: 'red' },
             'data-test-id': 'tag-1',
-        } as Record<string, unknown>);
+        });
         expect(tag.className).toContain('custom-tag');
         expect(tag.style.color).toBe('red');
         expect(tag.getAttribute('data-test-id')).toBe('tag-1');
@@ -123,6 +122,22 @@ const renderCheckableTag = async (props: Partial<CheckableTagProps> = {}) => {
     };
 };
 describe('CheckableTag', () => {
+    it('preserves the focused tag while the owner accepts a change and replaces its callback', async () => {
+        const first = mock.fn();
+        const next = mock.fn();
+        const view = await renderComponent(CheckableTag, { checked: false, children: 'First', onCheckedChange: first });
+        const tag = screen.getByRole('checkbox');
+        tag.focus();
+        await fireEvent.click(tag);
+        expect(tag.getAttribute('aria-checked')).toBe('false');
+        await view.updateProps({ checked: true, children: 'Next', onCheckedChange: next });
+        expect(screen.getByRole('checkbox', { name: 'Next' })).toBe(tag);
+        expect(document.activeElement).toBe(tag);
+        expect(tag.getAttribute('aria-checked')).toBe('true');
+        await fireEvent.keyDown(tag, { key: 'Enter' });
+        expect(first).toHaveBeenCalledTimes(1);
+        expect(next).toHaveBeenCalledWith(false, expect.objectContaining({ reason: 'toggle' }));
+    });
     it('renders with checked state', async () => {
         const { tag } = await renderCheckableTag({ checked: true });
         expect(tag.getAttribute('aria-checked')).toBe('true');

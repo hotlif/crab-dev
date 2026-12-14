@@ -7,20 +7,14 @@ imports = [
 
 [token]
 
-# macOS Tahoe control roles; project Web adaptation.
-macos.control.background-image = "linear-gradient(180deg, color-mix(in srgb, $ref(color.surface.content) 18%, transparent), transparent 65%)"
-macos.control.box-shadow = "$ref(material.control-shadow)"
-macos.control.box-shadow-active = "inset 0 1px 2px color-mix(in srgb, $ref(color.text.primary) 20%, transparent)"
 
 root.outline-color-focus = "$ref(color.focus.ring)"
 root.outline-width-focus = "2px"
 root.outline-offset-focus = "2px"
-# MD3 separates the visual box, state layer and touch target.
 root.touch.min-width = "$ref(size.selection-target)"
 root.touch.min-height = "$ref(size.selection-target)"
 root.line-height = "$ref(typography.body.medium.line-height)"
 root.font-family = "$ref(typography.body.font-family)"
-# MD3 disabled container / label opacity; scoped to Checkbox.
 root.opacity-disabled = "$ref(opacity.disabled)"
 
 # ─── 通用 ────────────────────────────────────────────────────────────────────

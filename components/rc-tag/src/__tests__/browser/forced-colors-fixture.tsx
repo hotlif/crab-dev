@@ -1,17 +1,17 @@
-import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { mount } from "@crab-dev/aot-dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Tag, { CheckableTag } from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
 import { colorChannels, matchingPixels, screenshotPixels } from '../../../../../test/forced-color-pixels.mjs';
 
 const params = new URLSearchParams(location.search);
-const designSystem = params.get('designSystem') as 'md3' | 'macos' | 'shadcn';
+const designSystem = params.get('designSystem') as 'crab';
 const colorMode = params.get('colorMode') as 'light' | 'dark';
-if (!['md3', 'macos', 'shadcn'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw new Error('Invalid forced-color fixture configuration');
+if (!['crab'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw new Error('Invalid forced-color fixture configuration');
 const host = document.getElementById('root');
 if (!host) throw new Error('Missing fixture host');
-const root = createRoot(host);
+const container = host;
+let dispose: (() => void) | undefined;
 const states = [{ checked: true, disabled: false }, { checked: false, disabled: false },
     { checked: true, disabled: true }, { checked: false, disabled: true }];
 const ordinaryLabels = ['已选择：Books / Movies', '默认标签 30', '自定义标签 30', '显式配色 30'];
@@ -78,13 +78,14 @@ function snapshot() {
             borderColor: getComputedStyle(tag).borderTopColor, forcedColorAdjust: getComputedStyle(tag).forcedColorAdjust })), closeSnapshot()] };
 }
 async function prepare() {
-    flushSync(() => root.render(<ConfigProvider designSystem={designSystem} colorMode={colorMode}>
+    dispose?.();
+    dispose = mount(container, <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
         <style>{compiledCss}</style>
         <span data-reference="canvas" style={{ color: 'CanvasText', backgroundColor: 'Canvas', forcedColorAdjust: 'none' }} />
         <span data-reference="button" style={{ color: 'ButtonText', backgroundColor: 'ButtonFace', forcedColorAdjust: 'none' }} />
         <span data-reference="focus" style={{ color: 'Highlight', backgroundColor: 'HighlightText', forcedColorAdjust: 'none' }} />
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 32, padding: 48 }}>
-            <div style={{ display: 'flex', gap: 32 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '32px', padding: '48px' }}>
+            <div style={{ display: 'flex', gap: '32px' }}>
                 {states.map((state, index) => <CheckableTag key={index} {...state} data-tag={index}>30</CheckableTag>)}
             </div>
             <Tag data-tag="4" color="primary">{ordinaryLabels[0]}</Tag>
@@ -92,7 +93,7 @@ async function prepare() {
             <Tag data-tag="6" color="#1677ff" closable closeAriaLabel="移除自定义标签">{ordinaryLabels[2]}</Tag>
             <Tag data-tag="7" color="#722ed1" style={{ color: 'ivory' }} bordered={false}>{ordinaryLabels[3]}</Tag>
         </div>
-    </ConfigProvider>));
+    </ConfigProvider>);
     await document.fonts.ready;
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     if (!matchMedia('(forced-colors: active)').matches || tags().length !== 8) throw new Error('Actual checkable and ordinary forced-color tags required');
@@ -102,7 +103,7 @@ async function prepare() {
         if (colorChannels(style.color).slice(0, 3).every((channel, position) => channel === colorChannels(style.backgroundColor)[position])) throw new Error('Tag text has no contrast against its system surface');
         if (index < states.length) {
             if (tag.getAttribute('aria-checked') !== String(states[index]!.checked)) throw new Error('Tag selection lost');
-            const expectsCheckmark = designSystem !== 'macos' && states[index]!.checked;
+            const expectsCheckmark = states[index]!.checked;
             if (Boolean(tag.querySelector('[data-role="selected-icon"]')) !== expectsCheckmark) throw new Error('Selection symbol does not match the design system');
             // Mac toggle buttons keep their symbol stable. Their selected bezel
             // must still expose the actual system foreground/fill pair.

@@ -1,18 +1,11 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { fireEvent, render, screen } from '@crab-dev/wake/test/react';
+import { fireEvent, renderComponent, render, screen } from "@crab-dev/wake/test/dom";
 import ConfigProvider, { type ConfigLocale } from '@crab-dev/rc-config-provider';
-import Avatar from '../avatar.js';
 import AvatarGroup from '../avatar-group.js';
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+
 describe('AvatarGroup', () => {
     it('renders all avatars when count is within max', async () => {
-        await render(<AvatarGroup>
-            <Avatar>A</Avatar>
-            <Avatar>B</Avatar>
-            <Avatar>C</Avatar>
-        </AvatarGroup>);
+        await render(<AvatarGroup items={[{ children: "A" }, { children: "B" }, { children: "C" }]} />);
         expect(screen.getByText('A')).toBeTruthy();
         expect(screen.getByText('B')).toBeTruthy();
         expect(screen.getByText('C')).toBeTruthy();
@@ -20,12 +13,7 @@ describe('AvatarGroup', () => {
         expect(screen.queryByLabelText('另外 1 个头像')).toBeNull();
     });
     it('renders +N badge on last visible avatar when children exceed max', async () => {
-        await render(<AvatarGroup max={2}>
-            <Avatar>A</Avatar>
-            <Avatar>B</Avatar>
-            <Avatar>C</Avatar>
-            <Avatar>D</Avatar>
-        </AvatarGroup>);
+        await render(<AvatarGroup max={2} items={[{ children: "A" }, { children: "B" }, { children: "C" }, { children: "D" }]} />);
         expect(screen.getByText('A')).toBeTruthy();
         expect(screen.getByText('B')).toBeTruthy();
         // C and D are hidden (not rendered)
@@ -36,24 +24,31 @@ describe('AvatarGroup', () => {
         expect(indicator).toBeTruthy();
         expect(indicator.textContent).toBe('+2');
     });
+    it('retains each keyed member when the order changes', async () => {
+        const first = { key: 'a', children: 'A', onClick: mock.fn() };
+        const second = { key: 'b', children: 'B' };
+        const view = await renderComponent(AvatarGroup, { items: [first, second] });
+        const action = screen.getByRole('button', { name: 'A' });
+        await view.updateProps({ items: [second, first] });
+        expect(view.container.textContent).toBe('BA');
+        expect(screen.getByRole('button', { name: 'A' })).toBe(action);
+        await fireEvent.click(action);
+        expect(first.onClick).toHaveBeenCalledTimes(1);
+    });
     it('passes down size to children', async () => {
-        const { container } = await render(<AvatarGroup size="large">
-            <Avatar>X</Avatar>
-        </AvatarGroup>);
+        const { container } = await render(<AvatarGroup size="large" items={[{ children: "X" }]} />);
         expect(container.querySelector('span[class]')).toBeTruthy();
     });
     it('does not override child size when explicitly set', async () => {
-        await render(<AvatarGroup size="large">
-            <Avatar size="small">X</Avatar>
-        </AvatarGroup>);
+        await render(<AvatarGroup size="large" items={[{ size: "small", children: "X" }]} />);
         expect(screen.getByText('X')).toBeTruthy();
     });
     it('preserves the last child class and inline style when its counter appears or disappears', async () => {
-        const view = (max: number | undefined) => <AvatarGroup size="small" shape="circle" max={max}>
-            <Avatar data-testid="custom-avatar" size={44} shape="square" className="consumer-avatar" style={{ borderRadius: 7, boxShadow: '0 0 0 3px red' }}>A</Avatar>
-            <Avatar>B</Avatar>
-        </AvatarGroup>;
-        const { rerender } = await render(view(1));
+        const Fixture = (props: { max: number | undefined }) => <AvatarGroup size="small" shape="circle" max={props.max} items={[
+            { "data-testid": "custom-avatar", size: 44, shape: "square", className: "consumer-avatar", style: { borderRadius: "7px", boxShadow: '0 0 0 3px red' }, children: "A" },
+            { children: "B" },
+        ]} />;
+        const { updateProps } = await renderComponent(Fixture, { max: 1 });
         const avatar = screen.getByTestId('custom-avatar');
         expect(avatar.classList.contains('consumer-avatar')).toBe(true);
         expect(avatar.style.width).toBe('44px');
@@ -61,50 +56,32 @@ describe('AvatarGroup', () => {
         expect(avatar.style.boxShadow).toBe('0 0 0 3px red');
         const consumerStyle = avatar.getAttribute('style');
         for (const max of [undefined, 1]) {
-            await rerender(view(max));
+            await updateProps({ max });
             const current = screen.getByTestId('custom-avatar');
             expect(current.classList.contains('consumer-avatar')).toBe(true);
             expect(current.getAttribute('style')).toBe(consumerStyle);
         }
     });
     it('renders no badge when max equals child count', async () => {
-        await render(<AvatarGroup max={3}>
-            <Avatar>A</Avatar>
-            <Avatar>B</Avatar>
-            <Avatar>C</Avatar>
-        </AvatarGroup>);
+        await render(<AvatarGroup max={3} items={[{ children: "A" }, { children: "B" }, { children: "C" }]} />);
         expect(screen.queryByLabelText('另外 0 个头像')).toBeNull();
         expect(screen.queryByRole('status')).toBeNull();
     });
     it('renders no badge when max is undefined', async () => {
-        await render(<AvatarGroup>
-            <Avatar>A</Avatar>
-            <Avatar>B</Avatar>
-        </AvatarGroup>);
+        await render(<AvatarGroup items={[{ children: "A" }, { children: "B" }]} />);
         expect(screen.queryByRole('status')).toBeNull();
     });
     it('renders overflow badge on last avatar for number size', async () => {
-        await render(<AvatarGroup size={60} max={1}>
-            <Avatar>A</Avatar>
-            <Avatar>B</Avatar>
-        </AvatarGroup>);
+        await render(<AvatarGroup size={60} max={1} items={[{ children: "A" }, { children: "B" }]} />);
         // Badge indicator is present; sizing is now controlled by Badge, not the slot
         expect(screen.getByLabelText('另外 1 个头像')).toBeTruthy();
     });
     it('renders overflow badge with shape="square"', async () => {
-        await render(<AvatarGroup shape="square" max={1}>
-            <Avatar>A</Avatar>
-            <Avatar>B</Avatar>
-        </AvatarGroup>);
+        await render(<AvatarGroup shape="square" max={1} items={[{ children: "A" }, { children: "B" }]} />);
         expect(screen.getByLabelText('另外 1 个头像')).toBeTruthy();
     });
     it('stacks visible avatars with descending z-index so the first sits on top', async () => {
-        const { container } = await render(<AvatarGroup max={3}>
-            <Avatar>A</Avatar>
-            <Avatar>B</Avatar>
-            <Avatar>C</Avatar>
-            <Avatar>D</Avatar>
-        </AvatarGroup>);
+        const { container } = await render(<AvatarGroup max={3} items={[{ children: "A" }, { children: "B" }, { children: "C" }, { children: "D" }]} />);
         const items = Array.from(container.querySelectorAll<HTMLElement>('div > span')).slice(0, 3);
         expect(items).toHaveLength(3);
         expect(items[0].style.zIndex).toBe('3');
@@ -112,34 +89,24 @@ describe('AvatarGroup', () => {
         expect(items[2].style.zIndex).toBe('1');
     });
     it('applies spacing prop as CSS custom property', async () => {
-        const { container, rerender } = await render(<AvatarGroup spacing={-12}>
-            <Avatar>A</Avatar>
-            <Avatar>B</Avatar>
-        </AvatarGroup>);
+        const items = [{ children: "A" }, { children: "B" }];
+        const { container, updateProps } = await renderComponent(AvatarGroup, { spacing: -12, items });
         const group = container.firstElementChild as HTMLElement;
         expect(group.style.getPropertyValue('--avatar-group-margin')).toBe('-12px');
-        await rerender(<AvatarGroup spacing="-0.5rem"><Avatar>A</Avatar><Avatar>B</Avatar></AvatarGroup>);
+        await updateProps({ spacing: "-0.5rem", items });
         expect(group.style.getPropertyValue('--avatar-group-margin')).toBe('-0.5rem');
-        await rerender(<AvatarGroup><Avatar>A</Avatar><Avatar>B</Avatar></AvatarGroup>);
+        await updateProps({ items });
         expect(group.style.getPropertyValue('--avatar-group-margin')).toBe('');
     });
     it('badge indicator carries the default Chinese overflow title', async () => {
-        await render(<AvatarGroup max={1}>
-            <Avatar>A</Avatar>
-            <Avatar>B</Avatar>
-            <Avatar>C</Avatar>
-        </AvatarGroup>);
+        await render(<AvatarGroup max={1} items={[{ children: "A" }, { children: "B" }, { children: "C" }]} />);
         const indicator = screen.getByLabelText('另外 2 个头像');
         expect(indicator.getAttribute('title')).toBe('另外 2 个头像');
     });
     it('keeps overflow and avatar actions independent without nested buttons', async () => {
         const handleClick = mock.fn();
         const avatarClick = mock.fn();
-        const { container } = await render(<AvatarGroup max={1} onExtraClick={handleClick}>
-            <Avatar onClick={avatarClick}>A</Avatar>
-            <Avatar>B</Avatar>
-            <Avatar>C</Avatar>
-        </AvatarGroup>);
+        const { container } = await render(<AvatarGroup max={1} onExtraClick={handleClick} items={[{ onClick: avatarClick, children: "A" }, { children: "B" }, { children: "C" }]} />);
         const button = screen.getByRole('button', { name: '另外 2 个头像' });
         expect(button.tagName).toBe('BUTTON');
         expect(container.querySelector('button button')).toBeNull();
@@ -150,11 +117,7 @@ describe('AvatarGroup', () => {
         expect(handleClick).toHaveBeenCalledTimes(1);
     });
     it('supports custom renderExtra as Badge count content', async () => {
-        await render(<AvatarGroup max={1} renderExtra={(hidden) => `and ${hidden} more`}>
-            <Avatar>A</Avatar>
-            <Avatar>B</Avatar>
-            <Avatar>C</Avatar>
-        </AvatarGroup>);
+        await render(<AvatarGroup max={1} renderExtra={(hidden) => `and ${hidden} more`} items={[{ children: "A" }, { children: "B" }, { children: "C" }]} />);
         // Custom visible content does not replace the localized overflow title.
         const indicator = screen.getByLabelText('另外 2 个头像');
         expect(indicator.textContent).toBe('and 2 more');
@@ -164,14 +127,10 @@ describe('AvatarGroup', () => {
         it(`updates the ${interactive ? 'action name' : 'badge title'} when locale changes without replacing avatars or actions`, async () => {
             const avatarClick = mock.fn();
             const extraClick = mock.fn();
-            const view = (locale: ConfigLocale) => <ConfigProvider locale={locale} direction="rtl">
-                <AvatarGroup max={1} onExtraClick={interactive ? extraClick : undefined}>
-                    <Avatar onClick={avatarClick}>A</Avatar>
-                    <Avatar>B</Avatar>
-                    <Avatar>C</Avatar>
-                </AvatarGroup>
+            const Fixture = (props: { locale: ConfigLocale }) => <ConfigProvider locale={props.locale} direction="rtl">
+                <AvatarGroup max={1} onExtraClick={interactive ? extraClick : undefined} items={[{ onClick: avatarClick, children: "A" }, { children: "B" }, { children: "C" }]} />
             </ConfigProvider>;
-            const { rerender } = await render(view('zh-CN'));
+            const { updateProps } = await renderComponent(Fixture, { locale: 'zh-CN' });
             const avatar = screen.getByRole('button', { name: 'A' });
             const extra = screen.getByLabelText('另外 2 个头像');
             const count = extra.querySelector('bdi');
@@ -180,7 +139,7 @@ describe('AvatarGroup', () => {
             await fireEvent.click(avatar);
             if (interactive) await fireEvent.click(extra);
 
-            await rerender(view('en-US'));
+            await updateProps({ locale: 'en-US' });
             expect(screen.getByRole('button', { name: 'A' })).toBe(avatar);
             expect(screen.getByLabelText('2 more avatars')).toBe(extra);
             expect(extra.querySelector('bdi')).toBe(count);
@@ -192,17 +151,14 @@ describe('AvatarGroup', () => {
             expect(avatarClick).toHaveBeenCalledTimes(2);
             expect(extraClick).toHaveBeenCalledTimes(interactive ? 2 : 0);
 
-            await rerender(view('zh-CN'));
+            await updateProps({ locale: 'zh-CN' });
             expect(screen.getByLabelText('另外 2 个头像')).toBe(extra);
             expect(screen.getByRole('button', { name: 'A' })).toBe(avatar);
         });
     }
     it('uses singular English for one hidden avatar and preserves custom RTL content', async () => {
         await render(<ConfigProvider locale="en-US" direction="rtl">
-            <AvatarGroup max={1} renderExtra={() => <span dir="rtl">مزيد</span>}>
-                <Avatar>A</Avatar>
-                <Avatar>B</Avatar>
-            </AvatarGroup>
+            <AvatarGroup max={1} renderExtra={() => <span dir="rtl">مزيد</span>} items={[{ children: "A" }, { children: "B" }]} />
         </ConfigProvider>);
         const indicator = screen.getByLabelText('1 more avatar');
         expect(indicator.getAttribute('title')).toBe('1 more avatar');
@@ -211,7 +167,7 @@ describe('AvatarGroup', () => {
     });
     it('keeps a standalone summary for max=0, including custom content and the full hidden list', async () => {
         const { rerender } = await render(<ConfigProvider direction="rtl">
-            <AvatarGroup max={0}><Avatar>A</Avatar><Avatar>B</Avatar></AvatarGroup>
+            <AvatarGroup max={0} items={[{ children: "A" }, { children: "B" }]} />
         </ConfigProvider>);
         const indicator = screen.getByRole('status', { name: '另外 2 个头像' });
         expect(indicator.getAttribute('title')).toBe('另外 2 个头像');
@@ -222,23 +178,19 @@ describe('AvatarGroup', () => {
         expect(screen.queryByRole('button')).toBeNull();
 
         await rerender(<ConfigProvider direction="rtl">
-            <AvatarGroup max={0} renderExtra={(count, hidden) => <span>{count}: {hidden.map(avatar => avatar.props.children).join(', ')}</span>}>
-                <Avatar>A</Avatar><Avatar>B</Avatar>
-            </AvatarGroup>
+            <AvatarGroup max={0} renderExtra={(count, hidden) => <span>{count}: {hidden.map(avatar => avatar.children).join(', ')}</span>} items={[{ children: "A" }, { children: "B" }]} />
         </ConfigProvider>);
         const custom = screen.getByRole('status', { name: '另外 2 个头像' });
         expect(custom.textContent).toBe('2: A, B');
         expect(custom.querySelector('bdi')).toBeNull();
-        await rerender(<AvatarGroup max={0} />);
+        await rerender(<AvatarGroup max={0} items={[]} />);
         expect(screen.queryByRole('status')).toBeNull();
     });
     it('keeps max=0 overflow actions independent when members become visible', async () => {
         const avatarClick = mock.fn();
         const extraClick = mock.fn();
-        const view = (max: number) => <AvatarGroup max={max} onExtraClick={extraClick}>
-            <Avatar onClick={avatarClick}>A</Avatar><Avatar>B</Avatar>
-        </AvatarGroup>;
-        const { container, rerender } = await render(view(0));
+        const Fixture = (props: { max: number }) => <AvatarGroup max={props.max} onExtraClick={extraClick} items={[{ onClick: avatarClick, children: "A" }, { children: "B" }]} />;
+        const { container, updateProps } = await renderComponent(Fixture, { max: 0 });
         const extra = screen.getByRole('button', { name: '另外 2 个头像' });
         expect(extra.querySelector('bdi')?.textContent).toBe('+2');
         expect(screen.queryByRole('status')).toBeNull();
@@ -247,7 +199,7 @@ describe('AvatarGroup', () => {
         expect(extraClick).toHaveBeenCalledTimes(1);
         expect(avatarClick).not.toHaveBeenCalled();
 
-        await rerender(view(1));
+        await updateProps({ max: 1 });
         expect(container.querySelector('button button')).toBeNull();
         await fireEvent.click(screen.getByRole('button', { name: 'A' }));
         expect(avatarClick).toHaveBeenCalledTimes(1);

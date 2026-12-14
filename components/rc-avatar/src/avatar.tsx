@@ -1,8 +1,7 @@
-import { useComponentSize } from '@crab-dev/rc-config-provider';
+import { useConfig } from '@crab-dev/rc-config-provider';
 import { cx } from '@crab-dev/css';
 import Button from '@crab-dev/rc-button';
-import { useEffect, useState } from 'react';
-import type { CSSProperties, FC, ReactNode, SyntheticEvent } from 'react';
+import { bind, useCell, useEffect, type Child, type DOMEvent } from '@crab-dev/aot-dom';
 import type { AvatarFit, AvatarProps, AvatarShape, AvatarSize, AvatarVariant } from './types.js';
 import { baseStyle, disabledStyle, interactiveStyle, actionStyle, borderedStyle, noBorderStyle, circleStyle, squareStyle, sizeSmallStyle, sizeMiddleStyle, sizeLargeStyle, variantDefaultStyle, variantPrimaryStyle, variantSuccessStyle, variantWarningStyle, variantErrorStyle, forcedFallbackStyle, forcedPrimaryStyle, imageStyle, fitCoverStyle, fitContainStyle, fitFillStyle, fitNoneStyle, fitScaleDownStyle, contentStyle, iconWrapStyle, iconSmallStyle, iconMiddleStyle, iconLargeStyle } from "./avatar.styles.js";
 const shapeStyleMap: Record<AvatarShape, string> = {
@@ -38,7 +37,7 @@ const iconSizeStyleMap: Record<AvatarSize, string> = {
     large: iconLargeStyle,
 };
 
-const hasRenderableNode = (node: ReactNode): boolean => {
+const hasRenderableNode = (node: Child): boolean => {
     return node !== undefined && node !== null && node !== false;
 };
 
@@ -50,143 +49,79 @@ const DefaultAvatarIcon = () => {
     );
 };
 
-const Avatar: FC<AvatarProps> = ({
-    shape = 'circle',
-    size: sizeProp,
-    variant = 'default',
-    src,
-    srcSet,
-    alt,
-    fit = 'cover',
-    bordered = false,
-    disabled = false,
-    icon,
-    onError,
-    crossOrigin,
-    loading,
-    referrerPolicy,
-    className,
-    style,
-    children,
-    onClick,
-    role,
-    tabIndex,
-    'aria-label': ariaLabel,
-    ...restProps
-}) => {
-    const size = useComponentSize(sizeProp);
-    const [isImageError, setIsImageError] = useState(false);
-
+function Avatar({
+    shape = 'circle', size: sizeProp, variant = 'default', src, srcSet, alt, fit = 'cover',
+    bordered = false, disabled = false, icon, onError, crossOrigin, loading, referrerPolicy,
+    className, style, children, onClick, role, tabIndex, ...restProps
+}: AvatarProps): Child {
+    const config = useConfig();
+    const size = () => sizeProp ?? config.size;
+    const [failedSource, setFailedSource] = useCell<string>();
     useEffect(() => {
-        setIsImageError(false);
-    }, [src]);
+        if (failedSource() !== src) setFailedSource(undefined);
+    });
+    const showImage = () => Boolean(src) && src !== failedSource();
+    const action = () => onClick !== undefined || role === 'button';
+    const iconOnly = () => !showImage() && !hasRenderableNode(children);
+    const accessibleName = () => restProps['aria-label'] ?? (!showImage() ? alt : undefined) ?? (iconOnly() ? 'avatar' : undefined);
 
-    const hasSrc = typeof src === 'string' && src.length > 0;
-    const showImage = hasSrc && !isImageError;
-    const hasChildren = hasRenderableNode(children);
-    const hasCustomIcon = hasRenderableNode(icon);
-
-    const handleImageError = (event: SyntheticEvent<HTMLImageElement, Event>) => {
-        const shouldFallback = onError?.(event);
-
-        if (shouldFallback !== false) {
-            setIsImageError(true);
-        }
-    };
-
-    const isAction = onClick !== undefined || role === 'button';
-    const isInteractive = isAction || tabIndex !== undefined;
-    const isVisualOnlyFallback = !showImage && !hasChildren;
-    const resolvedRole = isVisualOnlyFallback ? (role ?? 'img') : role;
-    const resolvedAriaLabel =
-        ariaLabel
-        ?? (!showImage ? alt : undefined)
-        ?? (isVisualOnlyFallback ? 'avatar' : undefined);
-
-    const isNumberSize = typeof size === 'number';
-    const mergedStyle: CSSProperties = {
-        ...(isNumberSize ? { width: size, height: size, fontSize: Math.round(size * 0.375) } : {}),
-        ...style,
-    };
-
-    const renderFallbackContent = () => {
-        if (hasChildren) {
-            return <span className={contentStyle}>{children}</span>;
-        }
-
-        const iconClass = cx(
-            contentStyle,
-            iconWrapStyle,
-            isNumberSize ? undefined : iconSizeStyleMap[size as AvatarSize],
-        );
-        const iconStyle = isNumberSize
-            ? { fontSize: Math.round((size as number) * 0.45) }
-            : undefined;
-
-        return (
-            <span className={iconClass} style={iconStyle} aria-hidden="true">
-                {hasCustomIcon ? icon : <DefaultAvatarIcon />}
-            </span>
-        );
-    };
-
-    const avatar = (
-        <span
-            {...(isAction ? {} : restProps)}
-            role={isAction ? undefined : resolvedRole}
-            tabIndex={isAction ? undefined : tabIndex}
-            aria-label={isAction ? undefined : resolvedAriaLabel}
-            aria-disabled={!isAction && disabled ? 'true' : undefined}
-            data-disabled={!isAction && disabled ? '' : undefined}
-            className={cx(
-                baseStyle,
-                disabledStyle,
-                shapeStyleMap[shape],
-                isNumberSize ? undefined : sizeStyleMap[size as AvatarSize],
-                variantStyleMap[variant],
-                bordered ? borderedStyle : noBorderStyle,
-                isInteractive && !isAction && interactiveStyle,
-                !showImage && (variant === 'primary' ? forcedPrimaryStyle : forcedFallbackStyle),
-                className,
-            )}
-            style={mergedStyle}
-        >
-            {showImage ? (
-                <img
-                    src={src}
-                    srcSet={srcSet}
-                    alt={alt ?? ''}
-                    draggable={false}
-                    crossOrigin={crossOrigin}
-                    loading={loading}
-                    referrerPolicy={referrerPolicy}
-                    className={cx(imageStyle, fitStyleMap[fit])}
-                    onError={handleImageError}
-                />
-            ) : (
-                renderFallbackContent()
-            )}
+    function handleImageError(event: DOMEvent<HTMLImageElement>) {
+        if (onError?.(event) !== false) setFailedSource(src);
+    }
+    const image = (
+        <img src={src} srcSet={srcSet} alt={alt ?? ''} draggable={false} crossOrigin={crossOrigin}
+            loading={loading} referrerPolicy={referrerPolicy} className={cx(imageStyle, fitStyleMap[fit])}
+            onError={handleImageError} />
+    );
+    const label = <span className={contentStyle}>{children}</span>;
+    const glyph = (
+        <span className={bind(() => {
+            const current = size();
+            return cx(contentStyle, iconWrapStyle, typeof current !== 'number' && iconSizeStyleMap[current]);
+        })} style={bind(() => {
+            const current = size();
+            return typeof current === 'number' ? { fontSize: `${Math.round(current * 0.45)}px` } : undefined;
+        })} aria-hidden="true">
+            {hasRenderableNode(icon) ? icon : <DefaultAvatarIcon />}
         </span>
     );
 
-    if (!isAction) return avatar;
-
-    return (
-        <Button
-            {...restProps}
-            type="button"
-            appearance="text"
-            shape={shape === 'circle' ? 'circle' : 'square'}
-            role={role}
-            tabIndex={disabled ? -1 : tabIndex}
-            aria-label={resolvedAriaLabel ?? alt}
-            disabled={disabled}
-            onClick={onClick}
-            className={actionStyle}
+    const avatar = (
+        <span
+            {...(action() ? {} : restProps)}
+            role={bind(() => action() ? undefined : role ?? (iconOnly() ? 'img' : undefined))}
+            tabIndex={bind(() => action() ? undefined : tabIndex)}
+            aria-label={bind(() => action() ? undefined : accessibleName())}
+            aria-disabled={bind(() => !action() && disabled ? 'true' : undefined)}
+            data-disabled={bind(() => !action() && disabled ? '' : undefined)}
+            className={bind(() => {
+                const current = size();
+                return cx(
+                    baseStyle, disabledStyle, shapeStyleMap[shape],
+                    typeof current !== 'number' && sizeStyleMap[current], variantStyleMap[variant],
+                    bordered ? borderedStyle : noBorderStyle,
+                    tabIndex !== undefined && !action() && interactiveStyle,
+                    !showImage() && (variant === 'primary' ? forcedPrimaryStyle : forcedFallbackStyle), className,
+                );
+            })}
+            style={bind(() => {
+                const current = size();
+                return typeof current === 'number' ? {
+                    width: `${current}px`, height: `${current}px`, fontSize: `${Math.round(current * 0.375)}px`, ...style,
+                } : style;
+            })}
         >
+            {() => showImage() ? image : hasRenderableNode(children) ? label : glyph}
+        </span>
+    );
+    const button = (
+        <Button {...restProps} type="button" appearance="text" shape={shape === 'circle' ? 'circle' : 'square'}
+            role={role} tabIndex={disabled ? -1 : tabIndex} aria-label={bind(() => accessibleName() ?? alt)}
+            disabled={disabled} onClick={onClick} className={actionStyle}>
             {avatar}
         </Button>
     );
-};
+    return () => action() ? button : avatar;
+}
 
 export default Avatar;

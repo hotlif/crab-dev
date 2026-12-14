@@ -2,9 +2,8 @@ import { useControllableValue, type ControlledValueProps } from '@crab-dev/rc-ho
 import { isVerticalWheelStep } from '@crab-dev/rc-hooks/internal';
 import { useConfig } from '@crab-dev/rc-config-provider';
 import { css, cx } from "@crab-dev/css";
-import { type HTMLAttributes, type FC, type PointerEvent, type KeyboardEvent, useRef, useState, useEffect, useEffectEvent, useLayoutEffect } from "react";
+import { type HTMLAttributes, type Component, type DOMEvent, useRef, useState, useEffect, useEvent, useLayoutEffect } from "@crab-dev/aot-dom";
 import token, { vars } from "./token.js";
-import { macosSliderHandleStyle, macosSliderStyle } from './slider.designs.js';
 
 interface BaseSliderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue'> {
     /** 轨道尺寸，默认 xs；各设计主题使用独立的轨道与手柄比例。 */
@@ -18,7 +17,7 @@ interface BaseSliderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultV
 
 export interface SliderChangeDetails {
     reason: 'pointer' | 'keyboard' | 'wheel';
-    event?: PointerEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement> | WheelEvent;
+    event?: DOMEvent<HTMLDivElement, PointerEvent> | DOMEvent<HTMLDivElement, KeyboardEvent> | WheelEvent;
 }
 export type SliderProps = BaseSliderProps & ControlledValueProps<number, SliderChangeDetails>;
 
@@ -56,7 +55,7 @@ const xlStyle = css`
 `;
 const sizeStyles = { xs: xsStyle, s: sStyle, m: mStyle, l: lStyle, xl: xlStyle };
 
-const Slider: FC<SliderProps> = ({
+const Slider: Component<SliderProps> = ({
     className,
     min = 0,
     max = 100,
@@ -68,46 +67,51 @@ const Slider: FC<SliderProps> = ({
     disabled = false,
     onKeyDown,
     tabIndex,
+    'aria-disabled': ariaDisabled,
     ...restProps
-}) => {
+}: SliderProps) => {
     const config = useConfig();
-    const [value, setValue] = useControllableValue<number, [SliderChangeDetails]>({ value: valueProp, defaultValue, onValueChange });
-    const size = sizeProp ?? (config.size === 'large' ? 's' : 'xs');
+    const [value, setValue] = useControllableValue<number, [SliderChangeDetails]>({
+        get value() { return valueProp; },
+        defaultValue,
+        onValueChange: (next, details) => onValueChange?.(next, details),
+    });
+    const size = () => sizeProp ?? (config.size === 'large' ? 's' : 'xs');
     // Mutable instance state: DOM geometry and CSS variables are updated after commit.
     const containerRef = useRef<HTMLDivElement>(null);
     const [isDragging, setIsDragging] = useState(false);
-    const precision = Math.max(getPrecision(step), getPrecision(min), getPrecision(max));
-    const factor = Math.pow(10, precision);
-    const unavailable = disabled || restProps['aria-disabled'] === true || restProps['aria-disabled'] === 'true' || max <= min;
-    const boundedValue = Math.max(min, Math.min(max, value));
-    const percent = max > min ? ((boundedValue - min) / (max - min)) * 100 : 0;
+    const scale = () => 10 ** Math.max(getPrecision(step), getPrecision(min), getPrecision(max));
+    const unavailable = () => disabled || ariaDisabled === true || ariaDisabled === 'true' || max <= min;
+    const boundedValue = () => Math.max(min, Math.min(max, value));
+    const percent = () => max > min ? ((boundedValue() - min) / (max - min)) * 100 : 0;
     useLayoutEffect(() => {
-        containerRef.current?.style.setProperty('--slider-position', `${percent.toFixed(4)}%`);
-    }, [percent]);
+        containerRef.current?.style.setProperty('--slider-position', `${percent().toFixed(4)}%`);
+    }, () => [percent()]);
 
-    const updateValue = (clientX: number, event: PointerEvent<HTMLDivElement>) => {
-        if (unavailable || !containerRef.current) return;
+    const updateValue = (clientX: number, event: DOMEvent<HTMLDivElement, PointerEvent>) => {
+        if (unavailable() || !containerRef.current) return;
         const rect = containerRef.current.getBoundingClientRect();
         if (rect.width <= 0) return;
         let newPercent = (clientX - rect.left) / rect.width;
         if (getComputedStyle(containerRef.current).direction === 'rtl') newPercent = 1 - newPercent;
         newPercent = Math.max(0, Math.min(1, newPercent));
-        let intMin = Math.round(min * factor);
-        let intMax = Math.round(max * factor);
-        let intStep = Math.round(step * factor);
+        const factor = scale();
+        const intMin = Math.round(min * factor);
+        const intMax = Math.round(max * factor);
+        const intStep = Math.round(step * factor);
         let intRawValue = Math.round((newPercent * (max - min) + min) * factor);
         if (step > 0) {
             intRawValue = intMin + Math.round((intRawValue - intMin) / intStep) * intStep;
         }
-        let intFinalValue = Math.max(intMin, Math.min(intMax, intRawValue));
+        const intFinalValue = Math.max(intMin, Math.min(intMax, intRawValue));
         const finalValue = intFinalValue / factor;
         if (finalValue !== value) {
             setValue(finalValue, { reason: 'pointer', event });
         }
     };
 
-    const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
-        if (unavailable || e.button !== 0) return;
+    const handlePointerDown = (e: DOMEvent<HTMLDivElement, PointerEvent>) => {
+        if (unavailable() || e.button !== 0) return;
         e.preventDefault();
         e.currentTarget.focus();
         setIsDragging(true);
@@ -115,27 +119,28 @@ const Slider: FC<SliderProps> = ({
         e.currentTarget.setPointerCapture(e.pointerId);
     };
 
-    const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const handlePointerMove = (e: DOMEvent<HTMLDivElement, PointerEvent>) => {
         if (isDragging) {
             updateValue(e.clientX, e);
         }
     };
 
-    const handlePointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    const handlePointerUp = (e: DOMEvent<HTMLDivElement, PointerEvent>) => {
         if (isDragging) {
             setIsDragging(false);
             e.currentTarget.releasePointerCapture(e.pointerId);
         }
     };
 
-    const handleWheel = useEffectEvent((e: WheelEvent) => {
-        if (unavailable || !isVerticalWheelStep(e)) return;
+    const handleWheel = useEvent((e: WheelEvent) => {
+        if (unavailable() || !isVerticalWheelStep(e)) return;
         e.preventDefault();
         const direction = e.deltaY < 0 ? 1 : -1;
-        let intValue = Math.round(value * factor);
-        let intStep = Math.round(step * factor);
-        let intMin = Math.round(min * factor);
-        let intMax = Math.round(max * factor);
+        const factor = scale();
+        const intValue = Math.round(value * factor);
+        const intStep = Math.round(step * factor);
+        const intMin = Math.round(min * factor);
+        const intMax = Math.round(max * factor);
         const newIntValue = intValue + direction * intStep;
         const intFinalValue = Math.max(intMin, Math.min(intMax, newIntValue));
         const finalValue = intFinalValue / factor;
@@ -162,17 +167,19 @@ const Slider: FC<SliderProps> = ({
             aria-valuemax={max}
             aria-valuenow={boundedValue}
             aria-orientation="horizontal"
-            aria-disabled={unavailable || undefined}
-            tabIndex={unavailable ? -1 : tabIndex ?? 0}
+            aria-disabled={() => unavailable() || undefined}
+            tabIndex={() => unavailable() ? -1 : tabIndex ?? 0}
             onKeyDown={event => {
                 onKeyDown?.(event);
-                if (event.defaultPrevented || unavailable) return;
+                if (event.defaultPrevented || unavailable()) return;
+                const current = boundedValue();
+                const factor = scale();
                 const increment = step > 0 ? step : 1;
                 const inlineIncrement = getComputedStyle(event.currentTarget).direction === 'rtl' ? -increment : increment;
                 const targets: Readonly<Record<string, number>> = {
-                    ArrowRight: boundedValue + inlineIncrement, ArrowUp: boundedValue + increment,
-                    ArrowLeft: boundedValue - inlineIncrement, ArrowDown: boundedValue - increment,
-                    Home: min, End: max, PageUp: boundedValue + increment * 10, PageDown: boundedValue - increment * 10,
+                    ArrowRight: current + inlineIncrement, ArrowUp: current + increment,
+                    ArrowLeft: current - inlineIncrement, ArrowDown: current - increment,
+                    Home: min, End: max, PageUp: current + increment * 10, PageDown: current - increment * 10,
                 };
                 const target = targets[event.key];
                 if (target === undefined) return;
@@ -180,7 +187,7 @@ const Slider: FC<SliderProps> = ({
                 const next = Math.max(min, Math.min(max, Math.round(target * factor) / factor));
                 if (next !== value) setValue(next, { reason: 'keyboard', event });
             }}
-            className={cx("slider", css`
+            className={() => cx("slider", css`
                 position: relative;
                 width: 100%;
                 user-select: none;
@@ -230,7 +237,7 @@ const Slider: FC<SliderProps> = ({
                         }
                     }
                 }
-            `, sizeStyles[size], config.designSystem === 'macos' ? macosSliderStyle : null, className)}
+            `, sizeStyles[size()], className)}
             ref={containerRef}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
@@ -263,7 +270,7 @@ const Slider: FC<SliderProps> = ({
                 `}
             />
 
-            {boundedValue < max && <span aria-hidden="true" data-slot="slider-stop" className={css`
+            {() => boundedValue() < max && <span key="stop" aria-hidden="true" data-slot="slider-stop" className={css`
                 position: absolute;
                 inset-inline-end: 0;
                 width: ${token.stop.width};
@@ -310,9 +317,8 @@ const Slider: FC<SliderProps> = ({
                 />
                 <div
                     data-slot="slider-handle"
-                    data-slider-design={config.designSystem === 'macos' ? 'macos' : undefined}
                     data-is-dragging={isDragging}
-                    className={cx(config.designSystem === 'macos' ? macosSliderHandleStyle : null, css`
+                    className={() => css`
                         position: relative;
                         box-sizing: border-box;
                         border-radius: ${token.thumb['border-radius']};
@@ -327,7 +333,7 @@ const Slider: FC<SliderProps> = ({
                         &[data-is-dragging="true"] {
                             width: ${token.thumb['width-active']};
                         }
-                    `)}
+                    `}
                 />
             </div>
         </div>

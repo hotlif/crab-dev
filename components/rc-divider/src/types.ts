@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode, Ref } from 'react';
+import type { CSSProperties, HTMLAttributes, Child, RefTarget } from '@crab-dev/aot-dom';
 
 /**
  * 方向。
@@ -27,7 +27,8 @@ export type DividerTextAlign = 'start' | 'center' | 'end';
  * 可辨识联合, 把非法组合挡在编译期。两者分离是有意为之：Wake docgen 无法从顶层联合中
  * 提取属性表, 若实现签名直接用联合, 文档站的 API 说明会整列丢空。
  */
-export interface DividerOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+export interface DividerOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'style'> {
+    style?: CSSProperties;
     /**
      * 方向, 默认 horizontal
      */
@@ -52,7 +53,7 @@ export interface DividerOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
     /**
      * 嵌在线中的文字, 兼作分节小标题。仅横向分割线支持
      */
-    children?: ReactNode;
+    children?: Child;
 
     /**
      * 文字落点, 默认 center。仅在传入 children 时有效
@@ -72,7 +73,7 @@ export interface DividerOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
     /**
      * 根节点 ref
      */
-    ref?: Ref<HTMLDivElement>;
+    ref?: RefTarget<HTMLDivElement>;
 }
 
 type DividerSharedProps = Omit<
@@ -99,7 +100,7 @@ export interface DividerLineProps extends DividerSharedProps {
  */
 export interface DividerWithTextProps extends DividerSharedProps {
     direction?: 'horizontal';
-    children: ReactNode;
+    children: Child;
     textAlign?: DividerTextAlign;
     textOffset?: number | string;
     plain?: boolean;

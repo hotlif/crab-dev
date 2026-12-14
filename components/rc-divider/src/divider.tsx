@@ -1,5 +1,5 @@
 import { cx } from '@crab-dev/css';
-import { type CSSProperties, useId } from 'react';
+import { bind, type CSSProperties, useId } from '@crab-dev/aot-dom';
 import type { DividerOwnProps, DividerSpacing, DividerVariant } from './types.js';
 import { baseStyle, variantDashedStyle, variantDottedStyle, lineStyle, spacingNoneStyle, spacingSmallStyle, spacingLargeStyle, horizontalStyle, verticalStyle, withTextStyle, textAlignStartStyle, textAlignEndStyle, textPlainStyle, textStyle } from "./divider.styles.js";
 /* ────────────────────────────────── 辅助 ────────────────────────────────── */
@@ -62,7 +62,7 @@ const Divider = ({
     ...restProps
 }: DividerOwnProps) => {
     const textId = useId();
-    const sharedClassNames = cx(baseStyle, variantStyleOf(variant), spacingStyleOf(spacing));
+    const sharedClassNames = bind(() => cx(baseStyle, variantStyleOf(variant), spacingStyleOf(spacing)), () => [variant, spacing]);
 
     // 竖线不承载文字：即便消费方绕过类型硬塞 children, 也不会误渲染成横向文字线
     const hasText =
@@ -71,14 +71,13 @@ const Divider = ({
         children !== null &&
         children !== false;
 
-    if (hasText) {
+    const isVertical = direction === 'vertical';
+    const offsetVars = bind(() => {
         const offset = toCssLength(textOffset);
-        // 内联 style 仅用于注入 CSS 自定义属性, 样式值本身仍来自令牌（同 rc-skeleton / rc-segmented）
-        const offsetVars =
-            offset === undefined
-                ? style
-                : ({ ...style, ['--rc-divider-text-offset' as never]: offset } as CSSProperties);
+        return offset === undefined ? style : ({ ...style, '--rc-divider-text-offset': offset } as CSSProperties);
+    }, () => [style, textOffset]);
 
+    if (hasText) {
         return (
             <div
                 {...restProps}
@@ -88,14 +87,14 @@ const Divider = ({
                 // 用 aria-labelledby 指回文字, 让读屏播报"XX 分隔线"而不是一句空洞的"分隔线"。
                 aria-labelledby={textId}
                 className={cx(
-                    sharedClassNames,
+                    sharedClassNames(),
                     withTextStyle,
                     textAlign === 'start' && textAlignStartStyle,
                     textAlign === 'end' && textAlignEndStyle,
                     plain && textPlainStyle,
                     className,
                 )}
-                style={offsetVars}
+                style={offsetVars()}
             >
                 <DividerLine />
                 <span id={textId} className={textStyle}>
@@ -106,8 +105,6 @@ const Divider = ({
         );
     }
 
-    const isVertical = direction === 'vertical';
-
     return (
         <div
             {...restProps}
@@ -117,7 +114,7 @@ const Divider = ({
             aria-hidden={decorative || undefined}
             // separator 的隐含方向是 horizontal, 故仅竖线需要显式声明。
             aria-orientation={!decorative && isVertical ? 'vertical' : undefined}
-            className={cx(sharedClassNames, isVertical ? verticalStyle : horizontalStyle, className)}
+            className={cx(sharedClassNames(), isVertical ? verticalStyle : horizontalStyle, className)}
             style={style}
         >
             <DividerLine vertical={isVertical} />

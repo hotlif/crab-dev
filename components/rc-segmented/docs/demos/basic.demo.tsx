@@ -7,13 +7,13 @@ import Segmented from '../../src/index.js';
 
 const BasicDemo = () => {
     return (
-        <Segmented
-            options={[
+        <div>
+            <Segmented aria-label="统计周期" options={[
                 { label: '日', value: 'day' },
                 { label: '周', value: 'week' },
                 { label: '月', value: 'month' },
-            ]}
-        />
+            ]} />
+        </div>
     );
 };
 

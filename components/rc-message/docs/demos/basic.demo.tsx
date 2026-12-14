@@ -21,20 +21,20 @@ const BasicDemo = () => {
                     flex-wrap: wrap;
                 `}
             >
-                <Button onClick={() => { message.success("操作成功"); }}>
-                    Success
+                <Button onClick={() => { message.success("修改已保存"); }}>
+                    保存成功
                 </Button>
-                <Button onClick={() => { message.error("操作失败"); }}>
-                    Error
+                <Button onClick={() => { message.error("同步失败，请检查网络后重试"); }}>
+                    同步失败
                 </Button>
-                <Button onClick={() => { message.warning("警告信息"); }}>
-                    Warning
+                <Button onClick={() => { message.warning("空间不足，请先清理文件"); }}>
+                    空间不足
                 </Button>
-                <Button onClick={() => { message.info("提示信息"); }}>
-                    Info
+                <Button onClick={() => { message.info("已切换到只读模式"); }}>
+                    只读提示
                 </Button>
-                <Button onClick={() => { message.loading("加载中..."); }}>
-                    Loading
+                <Button onClick={() => { message.loading("正在生成预览…", 1800); }}>
+                    加载预览
                 </Button>
             </div>
         </div>

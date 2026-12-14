@@ -3,7 +3,7 @@ export const meta = {
     description: "传入 value 与 onValueChange 由外部状态托管选中值。原始值可作为 options 简写。",
 };
 
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import Segmented, { type SegmentedValue } from '../../src/index.js';
 
 const ControlledDemo = () => {

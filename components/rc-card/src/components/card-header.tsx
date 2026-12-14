@@ -1,5 +1,5 @@
 import { cx } from '@crab-dev/css';
-import { use, type MouseEvent } from 'react';
+import { bind, useContext } from '@crab-dev/aot-dom';
 import { headerStyle, titleStyle, extraStyle } from './card-header.styles.js';
 import { CardContext } from '../context.js';
 import type { CardHeaderProps } from '../types.js';
@@ -10,22 +10,19 @@ import type { CardHeaderProps } from '../types.js';
 
 
 const CardHeader = ({ title, extra, className, ref, ...restProps }: CardHeaderProps) => {
-    const { clickable } = use(CardContext);
+    const context = useContext(CardContext);
 
     // 整卡可点击时, extra 内操作（按钮 / 链接）的点击不得冒泡触发整卡 onClick。
     // 卡片根节点仅响应自身焦点的按键；内部控件保留原生键盘行为。
-    const stopBubble = clickable
-        ? (e: MouseEvent<HTMLDivElement>) => e.stopPropagation()
-        : undefined;
+    const stopBubble = (event: MouseEvent) => {
+        if (context.clickable) event.stopPropagation();
+    };
 
+    const actions = <div className={extraStyle} onClick={stopBubble}>{extra}</div>;
     return (
         <div {...restProps} ref={ref} data-card-header="" className={cx(headerStyle, className)}>
             {title != null && <div className={titleStyle}>{title}</div>}
-            {extra != null && (
-                <div className={extraStyle} onClick={stopBubble}>
-                    {extra}
-                </div>
-            )}
+            {bind(() => extra != null && actions, () => [extra != null])}
         </div>
     );
 };

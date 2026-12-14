@@ -1,9 +1,7 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { fireEvent, render, screen, userEvent } from '@crab-dev/wake/test/react';
+import { fireEvent, renderComponent, render, screen, userEvent } from "@crab-dev/wake/test/dom";
 import Avatar from '../avatar.js';
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+
 describe('Avatar', () => {
     it('provides a focusable native button for clickable avatars', async () => {
         const user = userEvent.setup();
@@ -95,12 +93,12 @@ describe('Avatar', () => {
         expect(root.getAttribute('aria-disabled')).toBeNull();
     });
     it('resets image error state when src changes', async () => {
-        const { container, rerender } = await render(<Avatar src="https://example.com/bad.png" alt="Reset Test"/>);
+        const { container, updateProps } = await renderComponent(Avatar, { src: "https://example.com/bad.png", alt: "Reset Test" });
         const image = screen.getByAltText('Reset Test');
         await fireEvent(image, new Event("error", { bubbles: false }));
         expect(container.querySelector('img')).toBeNull();
-        await rerender(<Avatar src="https://example.com/good.png" alt="Reset Test"/>);
-        expect(container.querySelector('img')).toBeTruthy();
+        await updateProps({ src: "https://example.com/good.png", alt: "Reset Test" });
+        expect(container.querySelector('img')?.getAttribute('src')).toBe('https://example.com/good.png');
     });
     it('uses alt as aria-label when image fails and no aria-label given', async () => {
         const { container } = await render(<Avatar src="https://example.com/bad.png" alt="Alt Label"/>);

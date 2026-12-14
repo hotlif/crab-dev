@@ -1,11 +1,10 @@
 import { describe, expect, it, mock } from "@crab-dev/wake/test";
-import { fireEvent, render, act, userEvent } from "@crab-dev/wake/test/react";
+import { fireEvent, render, userEvent } from "@crab-dev/wake/test/dom";
 import Radio from '../radio.js';
 import RadioGroup from '../radio-group.js';
 import type { RadioProps } from '../types.js';
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+import { renderComponent } from "@crab-dev/wake/test/dom";
+
 const renderRadio = async (props: Partial<RadioProps> = {}) => {
     const { checked, defaultChecked, onCheckedChange = () => {}, ...restProps } = props;
     const stateProps = checked === undefined ? { defaultChecked, onCheckedChange } : { checked, onCheckedChange };
@@ -42,9 +41,7 @@ describe('Radio', () => {
     it('calls onCheckedChange when clicked', async () => {
         const onCheckedChange = mock.fn();
         const { input } = await renderRadio({ onCheckedChange });
-        await act(async () => {
-            await fireEvent.click(input);
-        });
+        await fireEvent.click(input);
         expect(onCheckedChange).toHaveBeenCalledTimes(1);
         expect(onCheckedChange).toHaveBeenCalledWith(true, expect.objectContaining({ reason: 'toggle' }));
     });
@@ -77,7 +74,7 @@ describe('Radio', () => {
     });
     it.each<NonNullable<RadioProps['size']>>(['small', 'medium', 'large'])(
         'keeps the same indicator across selection changes at size %s', async (size) => {
-            const view = await render(<Radio size={size} checked={false}>Choice</Radio>);
+            const view = await renderComponent(Radio, { size, checked: false, children: "Choice" });
             const label = view.container.querySelector('label')!;
             const control = view.container.querySelector('[data-radio-part="control"]')!;
             const box = view.container.querySelector('[data-radio-part="box"]')!;
@@ -86,7 +83,7 @@ describe('Radio', () => {
             expect(control.getAttribute('aria-hidden')).toBe('true');
             expect(label.getAttribute('data-state')).toBe('unchecked');
             for (const checked of [true, false, true]) {
-                await view.rerender(<Radio size={size} checked={checked}>Choice</Radio>);
+                await view.updateProps({ size, checked, children: "Choice" });
                 expect(view.container.querySelector('[data-radio-part="control"]')).toBe(control);
                 expect(view.container.querySelector('[data-radio-part="box"]')).toBe(box);
                 expect(view.container.querySelector('[data-radio-part="dot"]')).toBe(dot);
@@ -132,6 +129,18 @@ describe('RadioGroup', () => {
         expect(group?.getAttribute('aria-label')).toBe('Frequency');
         expect(group?.getAttribute('aria-describedby')).toBe('frequency-help');
     });
+    it('restores the selected native radio until the owner accepts the request', async () => {
+        const children = [<Radio key="a" value="a">A</Radio>, <Radio key="b" value="b">B</Radio>];
+        const view = await renderComponent(RadioGroup, { value: 'a', children });
+        const inputs = Array.from(view.container.querySelectorAll('input'));
+        await fireEvent.click(inputs[1]);
+        expect(inputs.map(input => input.checked)).toEqual([true, false]);
+        inputs[1].focus();
+        await view.updateProps({ value: 'b', children });
+        expect(view.container.querySelectorAll('input')[1]).toBe(inputs[1]);
+        expect(document.activeElement).toBe(inputs[1]);
+        expect(inputs.map(input => input.checked)).toEqual([false, true]);
+    });
     it('renders with role="radiogroup"', async () => {
         const { container } = await render(<RadioGroup>
             <Radio value="a">A</Radio>
@@ -155,9 +164,7 @@ describe('RadioGroup', () => {
             <Radio value="b">B</Radio>
         </RadioGroup>);
         const inputs = Array.from(container.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
-        await act(async () => {
-            await fireEvent.click(inputs[1]);
-        });
+        await fireEvent.click(inputs[1]);
         expect(onCheckedChange).toHaveBeenCalledWith('b', expect.objectContaining({ reason: expect.any(String) }));
     });
     it('supports defaultValue (uncontrolled)', async () => {

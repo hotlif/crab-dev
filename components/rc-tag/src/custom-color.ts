@@ -1,3 +1,6 @@
+import type { CSSProperties } from '@crab-dev/aot-dom';
+import token from './token.js';
+
 /** Pick a foreground only when the complete sRGB background is known without a DOM. */
 export function getOpaqueHexForeground(value: string): 'black' | 'white' | undefined {
     const match = /^#([\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i.exec(value.trim());
@@ -21,4 +24,14 @@ export function getOpaqueHexForeground(value: string): 'black' | 'white' | undef
     // These are mathematical contrast endpoints for caller-provided colors,
     // not theme palette roles. No CSS variable, alpha backdrop or DOM is guessed.
     return blackContrast >= whiteContrast ? 'black' : 'white';
+}
+
+/** Compute the declarations before applying them through the browser CSSOM. */
+export function customTagStyle(color: string, bordered: boolean, style?: CSSProperties): CSSProperties {
+    return {
+        color: getOpaqueHexForeground(color) ?? token.primary.color,
+        backgroundColor: color,
+        borderColor: bordered ? color : 'transparent',
+        ...style,
+    };
 }

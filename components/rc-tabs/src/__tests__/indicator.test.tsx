@@ -1,6 +1,8 @@
 import { beforeAll, afterAll, beforeEach, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
+import { fireEvent, render, screen } from "@crab-dev/wake/test/dom";
 import Tabs from '../tabs.js';
+import { flushSync } from "@crab-dev/aot-dom";
+import { renderComponent } from "@crab-dev/wake/test/dom";
 
 let reduced = false;
 const listeners = new Set<(event: { matches: boolean }) => void>();
@@ -56,14 +58,14 @@ describe('Tabs indicator motion', () => {
     });
 
     it('supports reversed physical positions, controlled selection and variant changes', async () => {
-        const view = await render(<Tabs items={items} value="One" dir="rtl" />);
+        const view = await renderComponent(Tabs, { items, value: "One", dir: "rtl" });
         indicator('One', 170, 30);
         const second = indicator('Two', 80, 60);
-        await view.rerender(<Tabs items={items} value="Two" dir="rtl" />);
+        await view.updateProps({ items, value: "Two", dir: "rtl" });
         expect(second.animate.calls.calls[0][0]).toEqual([
             { transform: 'translateX(90px) scaleX(0.5)' }, { transform: 'none' },
         ]);
-        await view.rerender(<Tabs items={items} value="Two" type="pill" />);
+        await view.updateProps({ items, value: "Two", type: "pill" });
         expect(second.cancel).toHaveBeenCalledTimes(1);
         expect(screen.getByRole('tab', { name: 'Two' }).getAttribute('aria-selected')).toBe('true');
     });
@@ -74,7 +76,7 @@ describe('Tabs indicator motion', () => {
         const second = indicator('Two', 80, 60);
         const third = indicator('Three', 170, 30);
         await fireEvent.click(screen.getByRole('tab', { name: 'Two' }));
-        await act(() => {
+        flushSync(() => {
             reduced = true;
             [...listeners].forEach(listener => listener({ matches: true }));
         });

@@ -1,19 +1,19 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
+import { fireEvent, renderComponent } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 // Layout-only exception: use published ESM and extracted application CSS, not
 // the DOM suite's css() mock or a replacement for the component's spacing.
 import Segmented from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
 
-const settleLayout = () => act(async () => {
+const settleLayout = async () => {
     await document.fonts.ready;
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     // This suite measures final geometry; natural playback is checked separately.
     for (const animation of document.getAnimations()) {
         if (animation.effect?.getTiming().iterations !== Infinity) animation.finish();
     }
-});
+};
 
 function group(container: HTMLElement): HTMLElement {
     const root = container.querySelector<HTMLElement>('[role="radiogroup"]');
@@ -49,28 +49,25 @@ function expectCenteredLabels(root: HTMLElement, requireCompleteText: boolean) {
         const centerDelta = (textBounds.left + textBounds.right - segmentBounds.left - segmentBounds.right) / 2;
         expect(Math.abs(centerDelta)).toBeLessThanOrEqual(0.75);
         const indicator = segment.querySelector<HTMLElement>('[data-selection-indicator]');
-        if (indicator && getComputedStyle(indicator).display !== 'none') {
-            const bounds = indicator.getBoundingClientRect();
-            expect(bounds.right <= textBounds.left || bounds.left >= textBounds.right).toBe(true);
-        }
+        expect(indicator?.getBoundingClientRect().width ?? 0).toBe(0);
     }
 }
 
 describe('Segmented real CSS text layout', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             for (const direction of ['ltr', 'rtl'] as const) {
                 for (const size of ['small', 'medium', 'large'] as const) {
                     it(`centers text in every selection state (${designSystem}/${colorMode}/${direction}/${size})`, async () => {
-                        const fixture = (block: boolean, width = 320) => <>
+                        const Fixture = ({ block, width = 320 }: { block: boolean; width?: number }) => <>
                             <style>{compiledCss}</style>
                             <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction}>
-                                <div style={{ width }}>
+                                <div style={() => ({ width: width + "px" })}>
                                     <Segmented block={block} size={size} options={['日', '周', '月', '年']} />
                                 </div>
                             </ConfigProvider>
                         </>;
-                        const view = await render(fixture(false));
+                        const view = await renderComponent(Fixture, { block: false });
                         await settleLayout();
                         const root = group(view.container);
                         const before = dimensions(root);
@@ -84,23 +81,43 @@ describe('Segmented real CSS text layout', () => {
                             expectCenteredLabels(root, true);
                         }
 
-                        await view.rerender(fixture(true));
+                        await view.updateProps({ block: true });
                         await settleLayout();
                         expect(group(view.container).getBoundingClientRect().width).toBeCloseTo(320, 1);
                         expectCenteredLabels(group(view.container), true);
 
-                        // Keep the exact constrained width from the reported case.
-                        // At 240px even one selected CJK glyph may be ellipsized;
-                        // the contract keeps equal segments and readable indicators
-                        // rather than silently changing padding or hiding selection.
-                        await view.rerender(fixture(true, 240));
+                        await view.updateProps({ block: true, width: 240 });
                         await settleLayout();
                         expect(group(view.container).getBoundingClientRect().width).toBeCloseTo(240, 1);
-                        expectCenteredLabels(group(view.container), false);
+                        expectCenteredLabels(group(view.container), true);
                         expect(document.documentElement.scrollWidth).toBe(document.documentElement.clientWidth);
                     });
                 }
             }
         }
+    }
+});
+
+it('separates the dark track from black and gives short text room at both ends', async () => {
+    const Fixture = () => <>
+        <style>{compiledCss}</style>
+        <ConfigProvider colorMode="dark">
+            <Segmented size="small" options={['概览', '活动']} />
+        </ConfigProvider>
+    </>;
+    const view = await renderComponent(Fixture, {});
+    await settleLayout();
+    const root = group(view.container);
+    const ctx = document.createElement('canvas').getContext('2d')!;
+    ctx.fillStyle = getComputedStyle(root).backgroundColor;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    expect(r).toBeGreaterThanOrEqual(12);
+    expect(g).toBe(r);
+    expect(b).toBe(r);
+    for (const segment of root.querySelectorAll('label')) {
+        const text = segment.querySelector('[data-segment-label]')!.getBoundingClientRect();
+        const box = segment.getBoundingClientRect();
+        expect(Math.min(text.left - box.left, box.right - text.right)).toBeGreaterThanOrEqual(12);
     }
 });

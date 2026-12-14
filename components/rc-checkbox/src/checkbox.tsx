@@ -1,9 +1,8 @@
-import { useComponentSize, useConfig } from '@crab-dev/rc-config-provider';
+import { useConfig } from '@crab-dev/rc-config-provider';
 import { css, cx } from '@crab-dev/css';
-import { useRef, useEffect, type FC, type ChangeEvent } from 'react';
+import { useRef, useLayoutEffect, type Component, type DOMEvent } from '@crab-dev/aot-dom';
 import { useControllableValue } from '@crab-dev/rc-hooks';
 import token from './token.js';
-import { macosCheckboxStyle } from './checkbox.designs.js';
 import type { CheckboxProps } from './types.js';
 import { useCheckboxGroup } from './context.js';
 import { wrapperStyle, hiddenInputStyle, controlStyle, boxStyle, iconStyle, checkIconStyle, indeterminateIconStyle, labelStyle } from "./checkbox.styles.js";
@@ -40,7 +39,7 @@ const sizeStyles = {
     },
 };
 
-const Checkbox: FC<CheckboxProps> = ({
+const Checkbox: Component<CheckboxProps> = ({
     checked: checkedProp,
     defaultChecked = false,
     indeterminate = false,
@@ -52,40 +51,40 @@ const Checkbox: FC<CheckboxProps> = ({
     children,
     className,
     ...restProps
-}) => {
+}: CheckboxProps) => {
     // DOM instance used to synchronize the native mixed state after commits.
     const inputRef = useRef<HTMLInputElement>(null);
-    const { designSystem } = useConfig();
+    const config = useConfig();
     const group = useCheckboxGroup();
-    const size = useComponentSize(sizeProp ?? group?.size);
-    const sizeStyle = sizeStyles[size];
-    const isInGroup = group !== null && value !== undefined;
+    const size = () => sizeProp ?? group?.size ?? config.size;
+    const sizeStyle = () => sizeStyles[size()];
 
     const [standaloneChecked, setStandaloneChecked] = useControllableValue<
         boolean,
-        [ChangeEvent<HTMLInputElement>]
+        [DOMEvent<HTMLInputElement>]
     >({
-        value: checkedProp,
+        get value() { return checkedProp; },
         defaultValue: defaultChecked,
         onValueChange: (next, event) => onCheckedChange?.(next, { reason: 'toggle', event }),
     });
 
-    const checked = isInGroup ? group.value.includes(value) : standaloneChecked;
-    const disabled = Boolean(disabledProp || group?.disabled);
-    const state = indeterminate ? 'indeterminate' : checked ? 'checked' : 'unchecked';
+    const checked = () => group !== null && value !== undefined ? group.value.includes(value) : standaloneChecked;
+    const disabled = () => Boolean(disabledProp || group?.disabled);
+    const state = () => indeterminate ? 'indeterminate' : checked() ? 'checked' : 'unchecked';
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (inputRef.current) inputRef.current.indeterminate = indeterminate;
-    }, [indeterminate, checked]);
+    }, () => [indeterminate, checked()]);
 
-    const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const handleChange = (event: DOMEvent<HTMLInputElement>) => {
         onChange?.(event);
-        if (isInGroup) {
+        if (group !== null && value !== undefined) {
             group.toggleValue(value, event);
-            onCheckedChange?.(event.target.checked, { reason: 'toggle', event: event });
+            onCheckedChange?.(event.currentTarget.checked, { reason: 'toggle', event });
         } else {
-            setStandaloneChecked(event.target.checked, event);
+            setStandaloneChecked(event.currentTarget.checked, event);
         }
+        event.currentTarget.checked = checked();
         // Native activation clears mixed before change fires. Restore the
         // committed state if the owner leaves the selection partially checked.
         event.currentTarget.indeterminate = event.currentTarget.getAttribute('aria-checked') === 'mixed';
@@ -93,9 +92,9 @@ const Checkbox: FC<CheckboxProps> = ({
 
     return (
         <label
-            className={cx(wrapperStyle, designSystem === 'macos' && macosCheckboxStyle, sizeStyle.wrapper, className)}
+            className={() => cx(wrapperStyle, sizeStyle().wrapper, className)}
             data-state={state}
-            data-disabled={disabled ? '' : undefined}
+            data-disabled={() => disabled() ? '' : undefined}
         >
             <input
                 {...restProps}
@@ -103,15 +102,15 @@ const Checkbox: FC<CheckboxProps> = ({
                 type="checkbox"
                 className={hiddenInputStyle}
                 checked={checked}
-                aria-checked={indeterminate ? 'mixed' : checked}
+                aria-checked={() => indeterminate ? 'mixed' : checked()}
                 disabled={disabled}
                 onChange={handleChange}
                 value={value}
             />
             <span className={controlStyle} aria-hidden="true" data-checkbox-part="control">
-                <span className={cx(boxStyle, sizeStyle.box)} data-checkbox-part="box">
+                <span className={() => cx(boxStyle, sizeStyle().box)} data-checkbox-part="box">
                     <svg
-                        className={cx(iconStyle, checkIconStyle, sizeStyle.icon)}
+                        className={() => cx(iconStyle, checkIconStyle, sizeStyle().icon)}
                         data-checkbox-part="checkmark"
                         aria-hidden="true"
                         focusable="false"
@@ -123,7 +122,7 @@ const Checkbox: FC<CheckboxProps> = ({
                     >
                         <polyline points="3.5 9 7 12.5 14.5 5" />
                     </svg>
-                    <span className={cx(iconStyle, indeterminateIconStyle, sizeStyle.indeterminate)} data-checkbox-part="indeterminate" />
+                    <span className={() => cx(iconStyle, indeterminateIconStyle, sizeStyle().indeterminate)} data-checkbox-part="indeterminate" />
                 </span>
             </span>
             {children !== undefined && <span className={labelStyle}>{children}</span>}

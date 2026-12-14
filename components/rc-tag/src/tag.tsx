@@ -1,10 +1,9 @@
 import Button from '@crab-dev/rc-button';
-import { useLocale } from '@crab-dev/rc-config-provider';
-import { useComponentSize } from '@crab-dev/rc-config-provider';
+import { useConfig, useLocale } from '@crab-dev/rc-config-provider';
 import { css, cx } from '@crab-dev/css';
-import type { CSSProperties, FC } from 'react';
+import type { Component } from '@crab-dev/aot-dom';
 import token from './token.js';
-import { getOpaqueHexForeground } from './custom-color.js';
+import { customTagStyle } from './custom-color.js';
 import type { PresetTagColor, TagProps } from './types.js';
 import { baseStyle, closeButtonStyle, noBorderStyle, primaryColorStyle, primaryBorderStyle, successColorStyle, successBorderStyle, warningColorStyle, warningBorderStyle, errorColorStyle, errorBorderStyle, defaultColorStyle, defaultBorderStyle } from "./tag.styles.js";
 const colorStyleMap = {
@@ -19,7 +18,7 @@ const isPresetTagColor = (value: string): value is PresetTagColor => {
     return value in colorStyleMap;
 };
 
-const Tag: FC<TagProps> = ({
+const Tag: Component<TagProps> = ({
     color = 'default',
     size: sizeProp,
     bordered = true,
@@ -32,28 +31,17 @@ const Tag: FC<TagProps> = ({
     onClose,
     style,
     ...restProps
-}) => {
-    const size = useComponentSize(sizeProp);
-    const { messages } = useLocale();
+}: TagProps) => {
+    const config = useConfig();
+    const size = () => sizeProp ?? config.size;
+    const locale = useLocale();
     const getColorStyle = () => {
         const styles = isPresetTagColor(color) ? colorStyleMap[color] : colorStyleMap.default;
         return cx(styles.base, bordered ? styles.border : noBorderStyle);
     };
 
-    const getCustomColorStyle = (): CSSProperties | undefined => {
-        if (isPresetTagColor(color)) {
-            return undefined;
-        }
-
-        return {
-            color: getOpaqueHexForeground(color) ?? token.primary.color,
-            backgroundColor: color,
-            borderColor: bordered ? color : 'transparent',
-        };
-    };
-
     const getSizeStyle = () => {
-        if (size === 'large') {
+        if (size() === 'large') {
             return css`
                 --tag-close-available-size: calc(${token.size.large.height} - 2px);
                 font-size: ${token.size.large['font-size']};
@@ -62,7 +50,7 @@ const Tag: FC<TagProps> = ({
                 border-radius: ${token.size.large['border-radius']};
                 gap: ${token.size.large.gap};
             `;
-        } else if (size === 'small') {
+        } else if (size() === 'small') {
             return css`
                 --tag-close-available-size: calc(${token.size.small.height} - 2px);
                 font-size: ${token.size.small['font-size']};
@@ -83,70 +71,62 @@ const Tag: FC<TagProps> = ({
         }
     };
 
-    const renderIcon = () => {
-        if (!icon) return null;
-        return (
-            <span
-                className={css`
-                    display: inline-flex;
-                    align-items: center;
-                    > svg { width: 1em; height: 1em; }
-                `}
-            >
-                {icon}
-            </span>
-        );
+    const leadingIcon = (
+        <span
+            className={css`
+                display: inline-flex;
+                align-items: center;
+                > svg { width: 1em; height: 1em; }
+            `}
+        >
+            {() => icon}
+        </span>
+    );
+    const defaultCloseIcon = (
+        <svg
+            viewBox="0 0 1024 1024"
+            focusable="false"
+            width={token.close.width}
+            height={token.close.width}
+            fill="currentColor"
+            aria-hidden="true"
+        >
+            <path d="M563.8 512l262.5-312.9c4.4-5.2 0.7-13.1-6.1-13.1h-79.8c-4.7 0-9.2 2.1-12.3 5.7L512 442.2 295.9 191.7c-3-3.6-7.5-5.7-12.3-5.7H203.8c-6.8 0-10.5 7.9-6.1 13.1L460.2 512 197.7 824.9c-4.4 5.2-0.7 13.1 6.1 13.1h79.8c4.7 0 9.2-2.1 12.3-5.7L512 581.8l216.1 250.5c3 3.6 7.5 5.7 12.3 5.7h79.8c6.8 0 10.5-7.9 6.1-13.1L563.8 512z" />
+        </svg>
+    );
+    const closeAttrs = {
+        get 'aria-label'() { return closeAriaLabel ?? locale.messages.common.close; },
     };
-
-    const renderCloseIcon = () => {
-        if (!closable || closeIcon === false) return null;
-
-        const iconNode = closeIcon ?? (
-            <svg
-                viewBox="0 0 1024 1024"
-                focusable="false"
-                width={token.close.width}
-                height={token.close.width}
-                fill="currentColor"
-                aria-hidden="true"
-            >
-                <path d="M563.8 512l262.5-312.9c4.4-5.2 0.7-13.1-6.1-13.1h-79.8c-4.7 0-9.2 2.1-12.3 5.7L512 442.2 295.9 191.7c-3-3.6-7.5-5.7-12.3-5.7H203.8c-6.8 0-10.5 7.9-6.1 13.1L460.2 512 197.7 824.9c-4.4 5.2-0.7 13.1 6.1 13.1h79.8c4.7 0 9.2-2.1 12.3-5.7L512 581.8l216.1 250.5c3 3.6 7.5 5.7 12.3 5.7h79.8c6.8 0 10.5-7.9 6.1-13.1L563.8 512z" />
-            </svg>
-        );
-
-        return (
-            <Button
-                type="button"
-                appearance="text"
-                size="xs"
-                aria-label={closeAriaLabel ?? messages.common.close}
-                className={closeButtonStyle}
-                onClick={(e) => {
-                    e.stopPropagation();
-                    onClose?.(e);
-                }}
-            >
-                {iconNode}
-            </Button>
-        );
-    };
-
-    const customColorStyle = getCustomColorStyle();
+    const closeButton = (
+        <Button
+            {...closeAttrs}
+            type="button"
+            appearance="text"
+            size="xs"
+            className={closeButtonStyle}
+            onClick={(e) => {
+                e.stopPropagation();
+                onClose?.(e);
+            }}
+        >
+            {() => closeIcon ?? defaultCloseIcon}
+        </Button>
+    );
 
     return (
         <span
             {...restProps}
-            style={customColorStyle ? { ...customColorStyle, ...style } : style}
-            className={cx(
+            style={() => isPresetTagColor(color) ? style : customTagStyle(color, bordered, style)}
+            className={() => cx(
                 baseStyle,
                 getColorStyle(),
                 getSizeStyle(),
                 className,
             )}
         >
-            {renderIcon()}
+            {() => icon ? leadingIcon : null}
             <span>{children}</span>
-            {renderCloseIcon()}
+            {() => closable && closeIcon !== false ? closeButton : null}
         </span>
     );
 };

@@ -31,13 +31,13 @@ export const vars = defineTokens({
 
 const token = defineTokens({
     'root': {
-        'background-color': `var(${vars['root.background-color']}, var(--token-semantic-color-background-hover-subtle, color-mix(in oklch, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695)) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), var(--token-global-material-neutral-98, oklch(0.98379491 0.01284496 321.893957)))))`
+        'background-color': `var(${vars['root.background-color']}, var(--token-semantic-color-background-hover-subtle, color-mix(in oklch, var(--token-global-ink-10, oklch(0.232 0.016 208)) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), var(--token-global-ink-98, oklch(0.994 0.001 208)))))`
     },
     'wave': {
-        'background-color': `var(${vars['wave.background-color']}, var(--token-semantic-color-background-active-subtle, color-mix(in oklch, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695)) calc(var(--token-semantic-state-opacity-pressed, var(--token-global-opacity-12, 0.12)) * 100%), var(--token-global-material-neutral-98, oklch(0.98379491 0.01284496 321.893957)))))`
+        'background-color': `var(${vars['wave.background-color']}, var(--token-semantic-color-background-active-subtle, color-mix(in oklch, var(--token-global-ink-10, oklch(0.232 0.016 208)) calc(var(--token-semantic-state-opacity-pressed, var(--token-global-opacity-12, 0.12)) * 100%), var(--token-global-ink-98, oklch(0.994 0.001 208)))))`
     },
     'item': {
-        'border-radius': `var(${vars['item.border-radius']}, var(--token-semantic-shape-control, var(--token-global-radius-2, 4px)))`
+        'border-radius': `var(${vars['item.border-radius']}, var(--token-semantic-shape-control, var(--token-global-radius-4, 8px)))`
     },
     'text': {
         'border-radius': `var(${vars['text.border-radius']}, var(--token-semantic-radius-sm, var(--token-global-radius-2, 4px)))`,

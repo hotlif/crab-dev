@@ -1,11 +1,10 @@
 import Button from '@crab-dev/rc-button';
-import { useComponentSize, useLocale, useConfig } from '@crab-dev/rc-config-provider';
+import { useLocale, useConfig } from '@crab-dev/rc-config-provider';
 import { css, cx } from '@crab-dev/css';
-import { useId, useLayoutEffect, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from '@crab-dev/aot-dom';
+import type { DOMEvent, Child } from '@crab-dev/aot-dom';
 import { useControllableValue } from '@crab-dev/rc-hooks';
 import token from './token.js';
-import { macosTabStyle, macosBarStyle } from './tabs.designs.js';
 import { useTabIndicator } from './useTabIndicator.js';
 import type { TabsBarExtraContent, TabsItem, TabsProps, TabsSize, TabsChangeDetails } from './types.js';
 import { rootStyle, barWrapperStyle, barStyle, barListStyle, barLineStyle, itemLineStyle, barCenteredStyle, itemBaseStyle, itemSmallStyle, itemMediumStyle, itemLargeStyle, itemIconStyle, itemActiveStyle, itemDisabledStyle, itemCardStyle, itemCardActiveStyle, itemPillStyle, itemPillActiveStyle, indicatorLabelStyle, indicatorStyle, tabItemWrapperStyle, closeSpaceStyle, closeButtonStyle, extraStyle, contentStyle } from "./tabs.styles.js";
@@ -31,7 +30,7 @@ const itemSizeStyleOf = (size: TabsSize) => {
 };
 
 const isBarExtraContentObject = (
-    value: ReactNode | TabsBarExtraContent | undefined,
+    value: Child | TabsBarExtraContent | undefined,
 ): value is TabsBarExtraContent => {
     return (
         typeof value === 'object'
@@ -42,10 +41,10 @@ const isBarExtraContentObject = (
     );
 };
 
-const resolveBarExtraContent = (value: ReactNode | TabsBarExtraContent | undefined): TabsBarExtraContent => {
+const resolveBarExtraContent = (value: Child | TabsBarExtraContent | undefined): TabsBarExtraContent => {
     if (value == null || value === false) return {};
     if (isBarExtraContentObject(value)) return value;
-    return { right: value as ReactNode };
+    return { right: value as Child };
 };
 
 const findEnabledKey = (items: TabsItem[], startIndex: number, step: 1 | -1): string | null => {
@@ -99,12 +98,10 @@ const Tabs = ({
     className,
     ...restProps
 }: TabsProps) => {
-    const { designSystem } = useConfig();
-    const configuredSize = useComponentSize(sizeProp);
-    const { messages } = useLocale();
-    const size = configuredSize;
-    const reactId = useId();
-    const tabsIdPrefix = `rc-tabs-${reactId.replace(/:/g, '')}`;
+    const config = useConfig();
+    const locale = useLocale();
+    const size = () => sizeProp ?? config.size;
+    const tabsIdPrefix = 'rc-tabs-' + useId();
     const getTabId = (index: number) => `${tabsIdPrefix}-tab-${index}`;
     const getPanelId = (index: number) => `${tabsIdPrefix}-panel-${index}`;
     const firstEnabledItem = items.find(item => !item.disabled);
@@ -115,11 +112,11 @@ const Tabs = ({
         ?? '';
 
     const [activeKey, setActiveKey] = useControllableValue<string, [TabsChangeDetails]>({
-        value: activeKeyProp,
+        get value() { return activeKeyProp; },
         defaultValue: resolvedDefault,
-        onValueChange,
+        onValueChange: (next, details) => onValueChange?.(next, details),
     });
-    const registerIndicator = useTabIndicator(activeKey, type === 'line');
+    const registerIndicator = useTabIndicator(() => activeKey, () => type === 'line');
 
     // Mutable DOM registry for keyboard focus; it never participates in rendering.
     const tabRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
@@ -150,7 +147,7 @@ const Tabs = ({
         const nextTab = nextKey ? tabRefs.current.get(nextKey) : undefined;
         nextTab?.focus({ preventScroll: true });
         revealTab(barRef.current, nextTab);
-    }, [closeAttempt, items]);
+    }, () => [closeAttempt, items]);
 
     useLayoutEffect(() => {
         if (!items.some(item => item.key === activeKey)) return;
@@ -161,17 +158,17 @@ const Tabs = ({
         if (barRef.current) observer.observe(barRef.current);
         if (listRef.current) observer.observe(listRef.current);
         return () => observer.disconnect();
-    }, [activeKey, items]);
+    }, () => [activeKey, items]);
 
     const activateKey = (nextKey: string, details: TabsChangeDetails) => setActiveKey(nextKey, details);
 
-    const handleTabClick = (item: TabsItem, event: ReactMouseEvent<HTMLButtonElement>) => {
+    const handleTabClick = (item: TabsItem, event: DOMEvent<HTMLButtonElement, MouseEvent>) => {
         if (item.disabled || item.key === activeKey) return;
         activateKey(item.key, { reason: 'pointer', event });
     };
 
     const handleTabKeyDown = (
-        event: ReactKeyboardEvent<HTMLButtonElement>,
+        event: DOMEvent<HTMLButtonElement, KeyboardEvent>,
         item: TabsItem,
         index: number,
     ) => {
@@ -236,7 +233,7 @@ const Tabs = ({
                     onTabClose(item.key, event);
                 } finally {
                     // Explicit blur/focus during the callback belongs to the caller.
-                    // React's own removal blur is allowed once the source disconnects.
+                    // Removing the source itself also blurs it.
                     if (source.isConnected && owner.activeElement !== source) request.moved = true;
                 }
             } else {
@@ -246,7 +243,7 @@ const Tabs = ({
     };
 
     const handleCloseClick = (
-        event: ReactMouseEvent<HTMLElement>,
+        event: DOMEvent<HTMLElement, MouseEvent>,
         item: TabsItem,
     ) => {
         event.stopPropagation();
@@ -254,7 +251,7 @@ const Tabs = ({
         onTabClose?.(item.key, event);
     };
 
-    const extraContent = resolveBarExtraContent(tabBarExtraContent);
+    const extraContent = () => resolveBarExtraContent(tabBarExtraContent);
 
     const registerTabRef = (key: string) => (node: HTMLButtonElement | null) => {
         if (node) {
@@ -263,9 +260,7 @@ const Tabs = ({
         }
     };
 
-    const itemSizeStyle = itemSizeStyleOf(size);
-
-    const getTypeItemStyles = (item: TabsItem, isActive: boolean): string => {
+    const getTypeItemStyles = (isActive: boolean): string => {
         if (type === 'card') {
             return cx.call(undefined, itemCardStyle, isActive ? itemCardActiveStyle : '');
         }
@@ -275,107 +270,94 @@ const Tabs = ({
         return itemLineStyle;
     };
 
-    const activeItemIndex = items.findIndex(item => item.key === activeKey);
-    const activeItem = activeItemIndex >= 0 ? items[activeItemIndex] : null;
+    // Keep the same button, focus and indicator as labels and indices change.
+    function Tab(entry: { item: TabsItem; index: number }) {
+        const selected = () => entry.item.key === activeKey;
+        const closable = () => entry.item.closable && !entry.item.disabled;
+        const tabRef = registerTabRef(entry.item.key);
+        const indicatorRef = registerIndicator(entry.item.key);
+        const indicator = <span ref={indicatorRef} className={indicatorStyle} aria-hidden="true" />;
+        const icon = <span className={itemIconStyle} aria-hidden="true">{() => entry.item.icon}</span>;
+        const spacer = <span className={closeSpaceStyle} aria-hidden="true" />;
+        const closeAttrs = {
+            get 'aria-label'() { return locale.messages.tabs.closeTab; },
+            get 'aria-controls'() { return getPanelId(entry.index); },
+            get className() { return cx(closeButtonStyle, closePositionStyles[size()]); },
+        };
+        const closeButton = (
+            <Button
+                {...closeAttrs}
+                type="button"
+                appearance="text"
+                size="xs"
+                tabIndex={-1}
+                onClick={event => handleCloseClick(event, entry.item)}
+                icon={<CloseIcon />}
+            />
+        );
+        return (
+            <div role="presentation" className={tabItemWrapperStyle}>
+                <button
+                    type="button"
+                    ref={tabRef}
+                    id={() => getTabId(entry.index)}
+                    role="tab"
+                    aria-selected={selected}
+                    aria-controls={() => getPanelId(entry.index)}
+                    aria-disabled={() => entry.item.disabled || undefined}
+                    tabIndex={() => selected() ? 0 : -1}
+                    disabled={() => entry.item.disabled}
+                    className={() => cx(
+                        itemBaseStyle, itemSizeStyleOf(size()),
+                        selected() && itemActiveStyle,
+                        entry.item.disabled && itemDisabledStyle,
+                        getTypeItemStyles(selected()),
+                        entry.item.className,
+                    )}
+                    style={() => entry.item.style}
+                    onClick={event => handleTabClick(entry.item, event)}
+                    onKeyDown={event => handleTabKeyDown(event, entry.item, entry.index)}
+                >
+                    {() => entry.item.icon == null ? null : icon}
+                    <span className={() => type === 'line' ? indicatorLabelStyle : undefined}>
+                        {() => entry.item.label}
+                        {() => type === 'line' ? indicator : null}
+                    </span>
+                    {() => closable() ? spacer : null}
+                </button>
+                {() => closable() ? closeButton : null}
+            </div>
+        );
+    }
+
+    const extraLeft = <div className={extraStyle}>{() => extraContent().left}</div>;
+    const extraRight = <div className={extraStyle}>{() => extraContent().right}</div>;
+    const panels = () => items.flatMap((item, index) => {
+        const selected = activeKey === item.key;
+        if (destroyInactiveTabPane && !selected) return [];
+        return [<div key={item.key} id={getPanelId(index)} role="tabpanel"
+            aria-labelledby={getTabId(index)} hidden={!selected}>
+            {item.children}
+        </div>];
+    });
 
     return (
-        <div {...restProps} className={cx.call(undefined, rootStyle, className)}>
+        <div {...restProps} className={() => cx(rootStyle, className)}>
             <div className={barWrapperStyle}>
-                {extraContent.left != null ? (
-                    <div className={extraStyle}>{extraContent.left}</div>
-                ) : null}
+                {() => extraContent().left == null ? null : extraLeft}
                 <div
                     ref={barRef}
-                    className={cx.call(undefined, barStyle, designSystem === 'macos' ? macosBarStyle : type === 'line' ? barLineStyle : '')}
+                    className={() => cx(barStyle, type === 'line' ? barLineStyle : '')}
                     role="tablist"
                     aria-orientation="horizontal"
                 >
-                    <div ref={listRef} className={cx.call(undefined, barListStyle, centered ? barCenteredStyle : '')}>
-                        {items.map((item, index) => {
-                            const isActive = item.key === activeKey;
-
-                            return (
-                                <div key={item.key} role="presentation" className={tabItemWrapperStyle}>
-                                    <button
-                                        type="button"
-                                        ref={registerTabRef(item.key)}
-                                        id={getTabId(index)}
-                                        role="tab"
-                                        aria-selected={isActive}
-                                        aria-controls={getPanelId(index)}
-                                        aria-disabled={item.disabled || undefined}
-                                        tabIndex={isActive ? 0 : -1}
-                                        disabled={item.disabled}
-                                        className={cx.call(undefined, itemBaseStyle,
-                                            itemSizeStyle,
-                                            isActive ? itemActiveStyle : '',
-                                            item.disabled ? itemDisabledStyle : '',
-                                            getTypeItemStyles(item, isActive),
-                                            designSystem === 'macos' && macosTabStyle,
-                                            item.className,
-                                        )}
-                                        style={item.style}
-                                        onClick={(event) => handleTabClick(item, event)}
-                                        onKeyDown={(event) => handleTabKeyDown(event, item, index)}
-                                    >
-                                        {item.icon != null ? <span className={itemIconStyle} aria-hidden="true">{item.icon}</span> : null}
-                                        <span className={type === 'line' ? indicatorLabelStyle : undefined}>
-                                            {item.label}
-                                            {type === 'line' && <span ref={registerIndicator(item.key)} className={indicatorStyle} aria-hidden="true" />}
-                                        </span>
-                                        {item.closable && !item.disabled ? <span className={closeSpaceStyle} aria-hidden="true" /> : null}
-                                    </button>
-                                    {item.closable && !item.disabled ? (
-                                        <Button
-                                            type="button"
-                                            appearance="text"
-                                            size="xs"
-                                            tabIndex={-1}
-                                            aria-label={messages.tabs.closeTab}
-                                            aria-controls={getPanelId(index)}
-                                            className={cx(closeButtonStyle, closePositionStyles[size])}
-                                            onClick={(event) => handleCloseClick(event, item)}
-                                            icon={<CloseIcon />}
-                                        />
-                                    ) : null}
-                                </div>
-                            );
-                        })}
+                    <div ref={listRef} className={() => cx(barListStyle, centered && barCenteredStyle)}>
+                        {() => items.map((item, index) => <Tab key={item.key} item={item} index={index} />)}
                     </div>
                 </div>
-                {extraContent.right != null ? (
-                    <div className={extraStyle}>{extraContent.right}</div>
-                ) : null}
+                {() => extraContent().right == null ? null : extraRight}
             </div>
-            <div className={contentStyle}>
-                {destroyInactiveTabPane
-                    ? activeItem != null
-                        ? (
-                            <div
-                                key={activeItem.key}
-                                id={getPanelId(activeItemIndex)}
-                                role="tabpanel"
-                                aria-labelledby={getTabId(activeItemIndex)}
-                            >
-                                {activeItem.children}
-                            </div>
-                        )
-                        : null
-                    : items.map((item, index) => {
-                        const isActive = item.key === activeKey;
-                        return (
-                            <div
-                                key={item.key}
-                                id={getPanelId(index)}
-                                role="tabpanel"
-                                aria-labelledby={getTabId(index)}
-                                hidden={!isActive}
-                            >
-                                {item.children}
-                            </div>
-                        );
-                    })}
-            </div>
+            <div className={contentStyle}>{panels}</div>
         </div>
     );
 };

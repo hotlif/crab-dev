@@ -7,7 +7,7 @@ import { css } from '@crab-dev/css';
 import Button from '@crab-dev/rc-button';
 import Tag from '@crab-dev/rc-tag';
 import token from '@crab-dev/rc-token-semantic';
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import Card from '../../src/index.js';
 
 const cardStyle = css`max-width: calc(${token.size[64]} * 5 + ${token.size[20]});`;
@@ -20,7 +20,7 @@ const coverArtStyle = css`
 const CompositionDemo = () => {
     const [message, setMessage] = useState('请选择确认或取消。');
     return (
-        <Card hoverable className={cardStyle}>
+        <Card compound hoverable className={cardStyle}>
             <Card.Header title="自由拼装模式" extra={<Tag color="primary">Beta</Tag>} />
             <Card.Body>
                 结构子组件可任意排布，这里把封面放在了正文与操作区之间。

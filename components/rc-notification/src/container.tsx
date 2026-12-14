@@ -3,8 +3,8 @@ import { ConfigBoundary, type ConfigBoundaryProps } from '@crab-dev/rc-config-pr
 import {
     useEffect,
     useRef,
-} from "react";
-import type { FC } from "react";
+    type Component,
+} from "@crab-dev/aot-dom";
 
 import token from "./token.js";
 import { type Direction } from "./types.js";
@@ -59,7 +59,7 @@ const getDirectionStyle = (direction: ContainerProps["direction"]) => {
     }
 }
 
-const Container: FC<ContainerProps> = ({
+const Container: Component<ContainerProps> = ({
     children,
     offset: _offset,
     direction = "topRight",

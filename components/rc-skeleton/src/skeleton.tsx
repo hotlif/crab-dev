@@ -1,5 +1,5 @@
-import { useComponentSize } from '@crab-dev/rc-config-provider';
-import type { CSSProperties, FC } from "react";
+import { useConfig } from '@crab-dev/rc-config-provider';
+import { bind, type Child, type CSSProperties } from "@crab-dev/aot-dom";
 import { cx } from "@crab-dev/css";
 import type { SkeletonAnimation, SkeletonProps, SkeletonSize, SkeletonVariant } from "./types.js";
 import { baseStyle, groupStyle, variantTextStyle, variantRectStyle, variantCircleStyle, variantButtonStyle, variantAvatarStyle, variantImageStyle, sizeSmallTextStyle, sizeMediumTextStyle, sizeLargeTextStyle, lastTextRowStyle, roundStyle, pulseStyle, waveStyle, staticStyle, forcedColorStyle } from "./skeleton.styles.js";
@@ -40,92 +40,46 @@ const getAnimationStyle = (active: boolean, animation: SkeletonAnimation): strin
  * - `animation` 决定动效（pulse 透明度脉动 / wave 渐变扫过）
  * - `loading=false` 时渲染真实 `children`
  */
-const Skeleton: FC<SkeletonProps> = ({
-    variant = "text",
-    size: sizeProp,
-    width,
-    height,
-    rows = 1,
-    round = false,
-    active = true,
-    animation = "pulse",
-    loading = true,
-    className,
-    style,
-    children,
-    ...restProps
-}) => {
-    const configuredSize = useComponentSize(sizeProp);
-    const size = configuredSize === 'medium' ? 'medium' : configuredSize;
-    if (!loading) {
-        return <>{children}</>;
-    }
-
-    const widthValue = toCssLength(width);
-    const heightValue = toCssLength(height);
-    const circular = variant === 'circle' || variant === 'avatar';
-    // A definite fallback on both axes defeats aspect-ratio. Keep the omitted
-    // axis automatic when one explicit dimension controls a circular shape.
-    const resolvedWidth = widthValue ?? (circular && heightValue !== undefined ? 'auto' : undefined);
-    const resolvedHeight = heightValue ?? (circular && widthValue !== undefined ? 'auto' : undefined);
-
-    const dimensionVars = (extraWidth?: string): CSSProperties => ({
-        ...(extraWidth !== undefined ? { ["--rc-skeleton-w" as string]: extraWidth } : resolvedWidth !== undefined ? { ["--rc-skeleton-w" as string]: resolvedWidth } : {}),
-        ...(resolvedHeight !== undefined ? { ["--rc-skeleton-h" as string]: resolvedHeight } : {}),
-        ...style,
+function Skeleton({
+    variant = "text", size, width, height, rows = 1, round = false, active = true,
+    animation = "pulse", loading = true, className, style, children, ...restProps
+}: SkeletonProps): Child {
+    const config = useConfig();
+    const dimensions = bind((): CSSProperties => {
+        const w = toCssLength(width);
+        const h = toCssLength(height);
+        // Let aspect-ratio resolve the missing axis of a circular placeholder.
+        const circular = variant === "circle" || variant === "avatar";
+        return {
+            "--rc-skeleton-w": w ?? (circular && h !== undefined ? "auto" : undefined),
+            "--rc-skeleton-h": h ?? (circular && w !== undefined ? "auto" : undefined),
+            ...style,
+        };
     });
-
-    const variantStyle = getVariantStyle(variant);
-    const animationStyle = getAnimationStyle(active, animation);
-    const roundClass = round ? roundStyle : "";
-
-    if (variant === "text") {
-        const sizeStyle = getTextSizeStyle(size);
-        const effectiveRows = Math.max(1, Math.floor(rows));
-        return (
-            <div
-                className={cx(groupStyle, className)}
-                role="status"
-                aria-live="polite"
-                aria-busy="true"
-                {...restProps}
-            >
-                {Array.from({ length: effectiveRows }, (_, index) => {
-                    const isLast = index === effectiveRows - 1 && effectiveRows > 1;
-                    const perRowWidth = isLast ? undefined : widthValue;
-                    return (
-                        <span
-                            key={index}
-                            className={cx(
-                                baseStyle,
-                                variantTextStyle,
-                                sizeStyle,
-                                roundClass,
-                                animationStyle,
-                                isLast && lastTextRowStyle,
-                                forcedColorStyle,
-                            )}
-                            style={dimensionVars(perRowWidth)}
-                            aria-hidden="true"
-                        />
-                    );
-                })}
-            </div>
-        );
-    }
-
-    return (
-        <span
-            className={cx(baseStyle, variantStyle, roundClass, animationStyle, forcedColorStyle, className)}
-            style={dimensionVars()}
-            role="status"
-            aria-live="polite"
-            aria-busy="true"
-            aria-hidden="true"
-            {...restProps}
+    const text = (
+        <div className={cx(groupStyle, className)} role="status" aria-live="polite" aria-busy="true" {...restProps}>
+            {() => {
+                const length = Math.max(1, Math.floor(rows));
+                return Array.from({ length }, (_, index) => (
+                    <span key={index}
+                        className={cx(baseStyle, variantTextStyle, getTextSizeStyle(size ?? config.size),
+                            round && roundStyle, getAnimationStyle(active, animation),
+                            index === length - 1 && length > 1 && lastTextRowStyle, forcedColorStyle)}
+                        style={dimensions} aria-hidden="true"
+                    />
+                ));
+            }}
+        </div>
+    );
+    const block = (
+        <span className={cx(baseStyle, getVariantStyle(variant), round && roundStyle,
+            getAnimationStyle(active, animation), forcedColorStyle, className)}
+            style={dimensions} role="status" aria-live="polite"
+            aria-busy="true" aria-hidden="true" {...restProps}
         />
     );
-};
+    return () => !loading ? children : variant === "text" ? text : block;
+}
 
 export default Skeleton;
 

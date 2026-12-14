@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import Breadcrumbs, { type BreadcrumbsItem } from '../../src/index.js';
 
 export const meta = {

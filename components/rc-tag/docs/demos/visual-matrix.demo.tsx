@@ -2,7 +2,7 @@ import { css } from '@crab-dev/css';
 import Tag, { CheckableTag } from '@crab-dev/rc-tag';
 import { useConfig } from '@crab-dev/rc-config-provider';
 import token from '@crab-dev/rc-token-semantic';
-import { useId, useState } from 'react';
+import { useId, useState } from '@crab-dev/aot-dom';
 
 export const meta = { title: '标签与筛选状态矩阵', description: '状态标签、可关闭标签和可选择筛选共用语义角色，保留各自的真实交互。' };
 const frame = css`display: grid; gap: ${token.space['group-gap']}; padding: ${token.space['group-gap']}; background: ${token.color.background.surface}; color: ${token.color.text.primary}; min-width: 0;`;

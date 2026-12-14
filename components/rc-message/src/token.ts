@@ -40,38 +40,38 @@ const token = defineTokens({
         'border-color': `var(${vars['root.border-color']}, var(--token-semantic-feedback-toast-border, transparent))`,
         'font-size': `var(${vars['root.font-size']}, var(--token-semantic-typography-body-medium-font-size, var(--token-global-font-size-sm, 14px)))`,
         'line-height': `var(${vars['root.line-height']}, var(--token-semantic-typography-body-medium-line-height, var(--token-global-line-height-14-20, 1.4285714285714286)))`,
-        'background-color': `var(${vars['root.background-color']}, var(--token-semantic-feedback-toast-background, var(--token-semantic-color-background-inverse, var(--token-global-material-neutral-20, oklch(0.31065597 0.01134802 308.055889)))))`,
-        'box-shadow': `var(${vars['root.box-shadow']}, var(--token-semantic-shadow-overlay, var(--token-global-shadow-material-3, 0 1px 3px 0 oklch(0 0 0 / 0.3), 0 4px 8px 3px oklch(0 0 0 / 0.15))))`
+        'background-color': `var(${vars['root.background-color']}, var(--token-semantic-feedback-toast-background, var(--token-semantic-color-background-inverse, var(--token-global-ink-20, oklch(0.303 0.016 208)))))`,
+        'box-shadow': `var(${vars['root.box-shadow']}, var(--token-semantic-shadow-overlay, var(--token-global-shadow-lg, 0 0 0 1px oklch(0 0 0 / 0.03), 0 4px 8px -2px oklch(0 0 0 / 0.06), 0 12px 20px -4px oklch(0 0 0 / 0.08))))`
     },
     'icon': {
         'width': `var(${vars['icon.width']}, 18px)`,
         'margin-right': `var(${vars['icon.margin-right']}, var(--token-semantic-space-component-gap, var(--token-global-space-2, 8px)))`,
-        'color-error': `var(${vars['icon.color-error']}, var(--token-semantic-feedback-toast-foreground, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090)))))`
+        'color-error': `var(${vars['icon.color-error']}, var(--token-semantic-feedback-toast-foreground, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208)))))`
     },
     'success': {
         'icon': {
-            'color': `var(${vars['success.icon.color']}, var(--token-semantic-feedback-toast-foreground, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090)))))`
+            'color': `var(${vars['success.icon.color']}, var(--token-semantic-feedback-toast-foreground, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208)))))`
         }
     },
     'warning': {
         'icon': {
-            'color': `var(${vars['warning.icon.color']}, var(--token-semantic-feedback-toast-foreground, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090)))))`
+            'color': `var(${vars['warning.icon.color']}, var(--token-semantic-feedback-toast-foreground, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208)))))`
         }
     },
     'info': {
         'icon': {
-            'color': `var(${vars['info.icon.color']}, var(--token-semantic-feedback-toast-foreground, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090)))))`
+            'color': `var(${vars['info.icon.color']}, var(--token-semantic-feedback-toast-foreground, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208)))))`
         }
     },
     'text': {
-        'color': `var(${vars['text.color']}, var(--token-semantic-feedback-toast-foreground, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090)))))`
+        'color': `var(${vars['text.color']}, var(--token-semantic-feedback-toast-foreground, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208)))))`
     },
     'progress': {
         'start': {
-            'color': `var(${vars['progress.start.color']}, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))))`
+            'color': `var(${vars['progress.start.color']}, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))`
         },
         'end': {
-            'color': `var(${vars['progress.end.color']}, var(--token-semantic-color-brand-primary-hover, var(--token-global-purple-30, oklch(0.41029262 0.13369038 292.705951))))`
+            'color': `var(${vars['progress.end.color']}, var(--token-semantic-color-brand-primary-hover, var(--token-global-tide-30, oklch(0.400 0.064 177))))`
         },
         'height': `var(${vars['progress.height']}, 3px)`,
         'animation-duration': `var(${vars['progress.animation-duration']}, 0ms)`,
@@ -79,10 +79,10 @@ const token = defineTokens({
     },
     'motion': {
         'interaction': {
-            'transition': `var(${vars['motion.interaction.transition']}, var(--token-semantic-motion-interaction, var(--token-global-duration-150, 150ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`
+            'transition': `var(${vars['motion.interaction.transition']}, var(--token-semantic-motion-interaction, var(--token-global-duration-fast, 100ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`
         },
         'spatial': {
-            'transition': `var(${vars['motion.spatial.transition']}, var(--token-semantic-motion-spatial-fast, var(--token-global-duration-350, 350ms) var(--token-global-easing-expressive-spatial-fast, cubic-bezier(0.42, 1.67, 0.21, 0.90))))`
+            'transition': `var(${vars['motion.spatial.transition']}, var(--token-semantic-motion-spatial-fast, var(--token-global-duration-150, 150ms) var(--token-global-easing-out, cubic-bezier(0, 0, 0.2, 1))))`
         },
         'exit': {
             'transition': `var(${vars['motion.exit.transition']}, var(--token-semantic-motion-layout, var(--token-global-duration-normal, 200ms) var(--token-global-easing-out, cubic-bezier(0, 0, 0.2, 1))))`

@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 // Compile the byte-identical public example using Wake's public library API.
-// It shares published React/component entries with the browser renderer; Crab
+// It shares published AOT DOM/component entries with the browser renderer; Crab
 // CSS from the example is appended to the dependency CSS already collected.
 const require = createRequire(import.meta.url);
 const wake = require('@crab-dev/wake');
@@ -16,7 +16,7 @@ await writeFile(new URL('package.json', fixture), JSON.stringify({ ...manifest,
     name: '@crab-dev/avatar-group-demo-check', private: true,
     dependencies: { ...manifest.dependencies, '@crab-dev/rc-avatar': 'workspace:^' },
 }));
-await writeFile(new URL('tsconfig.json', fixture), JSON.stringify({ extends: '@crab-dev/standards-typescript-preset/tsconfig.browser.react.json' }));
+await writeFile(new URL('tsconfig.json', fixture), JSON.stringify({ extends: '@crab-dev/standards-typescript-preset/tsconfig.browser.aot-dom.json' }));
 await writeFile(new URL('src/index.ts', fixture), "export { default } from './demos/group.demo.js';\n");
 const source = new URL('../docs/demos/group.demo.tsx', import.meta.url);
 const copied = new URL('src/demos/group.demo.tsx', fixture);

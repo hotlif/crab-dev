@@ -1,8 +1,9 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { render } from '@crab-dev/wake/test/react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { render } from "@crab-dev/wake/test/dom";
+import { customTagStyle } from '../custom-color.js';
 import { getOpaqueHexForeground } from '../custom-color.js';
 import Tag from '../tag.js';
+import { renderComponent } from "@crab-dev/wake/test/dom";
 
 describe('opaque custom Tag colors', () => {
     it('chooses readable endpoints for the captured examples and gray boundary', () => {
@@ -38,23 +39,23 @@ describe('opaque custom Tag colors', () => {
     });
 
     it('renders the derived foreground while preserving caller overrides', async () => {
-        const { container, rerender } = await render(<Tag color="#722ed1">Purple</Tag>);
+        const { container, updateProps } = await renderComponent(Tag, { color: "#722ed1", children: "Purple" });
         const tag = container.firstElementChild as HTMLSpanElement;
         expect(tag.style.color).toBe('white');
         expect(tag.style.backgroundColor).toBe('#722ed1');
 
-        await rerender(<Tag color="#1677ff">Blue</Tag>);
+        await updateProps({ color: "#1677ff", children: "Blue" });
         expect(tag.style.color).toBe('black');
         expect(tag.style.backgroundColor).toBe('#1677ff');
 
-        await rerender(<Tag color="#1677ff" style={{ color: 'navy' }}>Explicit</Tag>);
+        await updateProps({ color: "#1677ff", style: { color: 'navy' }, children: "Explicit" });
         expect(tag.style.color).toBe('navy');
 
-        await rerender(<Tag color="var(--tag-background)" style={{ color: 'ivory' }}>CSS pair</Tag>);
+        await updateProps({ color: "var(--tag-background)", style: { color: 'ivory' }, children: "CSS pair" });
         expect(tag.style.color).toBe('ivory');
         expect(tag.style.backgroundColor).toBe('var(--tag-background)');
 
-        await rerender(<Tag color="#1238" style={{ color: 'white' }} bordered={false}>Alpha pair</Tag>);
+        await updateProps({ color: "#1238", style: { color: 'white' }, bordered: false, children: "Alpha pair" });
         expect(tag.style.color).toBe('white');
         // Environment boundary: Wake 0.1.45 DOM retains the variable border
         // even on a component-free span after assigning transparent. SSR below
@@ -65,19 +66,19 @@ describe('opaque custom Tag colors', () => {
         expect(tag.textContent).toBe('Alpha pair');
     });
 
-    it('serializes custom border declarations without relying on the DOM CSS parser', () => {
-        const variable = renderToStaticMarkup(<Tag color="var(--tag-background)" style={{ color: 'ivory' }}>CSS pair</Tag>);
-        expect(variable).toContain('color:ivory');
-        expect(variable).toContain('background-color:var(--tag-background)');
-        expect(variable).toContain('border-color:var(--tag-background)');
+    it('derives custom border declarations without relying on the DOM CSS parser', () => {
+        const variable = customTagStyle('var(--tag-background)', true, { color: 'ivory' });
+        expect(variable.color).toBe('ivory');
+        expect(variable.backgroundColor).toBe('var(--tag-background)');
+        expect(variable.borderColor).toBe('var(--tag-background)');
 
-        const alpha = renderToStaticMarkup(<Tag color="#1238" style={{ color: 'white' }} bordered={false}>Alpha pair</Tag>);
-        expect(alpha).toContain('color:white');
-        expect(alpha).toContain('background-color:#1238');
-        expect(alpha).toContain('border-color:transparent');
+        const alpha = customTagStyle('#1238', false, { color: 'white' });
+        expect(alpha.color).toBe('white');
+        expect(alpha.backgroundColor).toBe('#1238');
+        expect(alpha.borderColor).toBe('transparent');
 
-        const explicit = renderToStaticMarkup(<Tag color="#1238" style={{ color: 'white', borderColor: 'navy' }} bordered={false}>Explicit border</Tag>);
-        expect(explicit).toContain('border-color:navy');
+        const explicit = customTagStyle('#1238', false, { color: 'white', borderColor: 'navy' });
+        expect(explicit.borderColor).toBe('navy');
     });
 
     it('keeps preset colors under the design token contract', async () => {

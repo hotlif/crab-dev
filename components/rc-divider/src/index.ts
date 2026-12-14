@@ -1,4 +1,4 @@
-import { createElement, type ReactElement } from 'react';
+import type { Component } from '@crab-dev/aot-dom';
 
 import DividerImpl from './divider.js';
 import type { DividerProps } from './types.js';
@@ -10,9 +10,7 @@ import type { DividerProps } from './types.js';
  * 实现侧保持扁平签名, 是为了让 Wake docgen 能提取出完整的 API 属性表——
  * 顶层联合会让文档站的说明与类型整列丢空。
  */
-function Divider(props: DividerProps): ReactElement {
-    return createElement(DividerImpl, props);
-}
+const Divider: Component<DividerProps> = DividerImpl;
 
 export type {
     DividerDirection,

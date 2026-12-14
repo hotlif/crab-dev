@@ -1,11 +1,11 @@
-import { useComponentSize, useLocale } from '@crab-dev/rc-config-provider';
+import { useConfig, useLocale } from '@crab-dev/rc-config-provider';
 import { cx } from '@crab-dev/css';
-import { Children, cloneElement, isValidElement } from 'react';
-import type { CSSProperties, FC, ReactElement, ReactNode } from 'react';
+import { bind } from '@crab-dev/aot-dom';
+import Avatar from './avatar.js';
 import Badge from '@crab-dev/rc-badge';
 import Button from '@crab-dev/rc-button';
 import { vars } from './token.js';
-import type { AvatarGroupProps, AvatarProps, AvatarShape, AvatarSize } from './types.js';
+import type { AvatarGroupProps, AvatarShape, AvatarSize } from './types.js';
 import { groupStyle, overflowIndicatorStyle, itemBaseStyle, itemWithCounterStyle, counterAvatarRingStyle, itemCircleStyle, itemSquareStyle, extraActionStyle } from "./avatar-group.styles.js";
 const itemShapeStyleMap: Record<AvatarShape, string> = {
     circle: itemCircleStyle,
@@ -28,108 +28,63 @@ const resolveBadgeSize = (size: AvatarSize | number): 'default' | 'small' => {
     return size === 'small' ? 'small' : 'default';
 };
 
-const AvatarGroup: FC<AvatarGroupProps> = ({
-    size: sizeProp,
-    shape = 'circle',
-    max,
-    spacing,
-    renderExtra,
-    onExtraClick,
-    className,
-    style,
-    children,
-    ...restProps
-}) => {
-    const size = useComponentSize(sizeProp);
-    const { messages } = useLocale();
-    const childArray = Children.toArray(children).filter(
-        (child): child is ReactElement<AvatarProps> => isValidElement(child),
-    );
+function AvatarGroup({
+    items, size: sizeProp, shape = 'circle', max, spacing, renderExtra, onExtraClick, className, style, ...restProps
+}: AvatarGroupProps) {
+    const config = useConfig();
+    const locale = useLocale();
+    const size = () => sizeProp ?? config.size;
+    const visibleCount = () => max === undefined ? items.length : Math.min(items.length, Math.max(0, Math.floor(max)));
+    const hiddenCount = () => items.length - visibleCount();
+    const badgeTitle = bind(() => locale.messages.avatar.more(hiddenCount()));
+    const summary = bind(() => renderExtra
+        ? renderExtra(hiddenCount(), items.slice(visibleCount()))
+        : <bdi dir="ltr">+{hiddenCount}</bdi>,
+    () => [items, max, renderExtra]);
 
-    const totalCount = childArray.length;
-    const visibleCount = max !== undefined && max < totalCount ? max : totalCount;
-    const hiddenCount = totalCount - visibleCount;
-    const visibleChildren = childArray.slice(0, visibleCount);
-    const hiddenChildren = childArray.slice(visibleCount);
-
-    const extraInteractive = typeof onExtraClick === 'function';
-
-    const resolvedSpacing = resolveSpacing(spacing);
-    const mergedStyle: CSSProperties = {
-        ...(resolvedSpacing !== undefined
-            ? { [vars['group.margin']]: resolvedSpacing }
-            : {}),
-        ...style,
-    };
-
-    const badgeCount: ReactNode = renderExtra
-        ? renderExtra(hiddenCount, hiddenChildren)
-        : <bdi dir="ltr">+{hiddenCount}</bdi>;
-
-    const badgeTitle = messages.avatar.more(hiddenCount);
-
-    const shouldShowBadge = hiddenCount > 0;
-
-    return (
-        <div
-            {...restProps}
-            className={cx(groupStyle, className)}
-            style={mergedStyle}
-        >
-            {visibleChildren.map((child, index) => {
-                const isLast = index === visibleCount - 1;
-                const zIndex = visibleCount - index;
-                const showBadgeOnThis = isLast && shouldShowBadge && !extraInteractive;
-                const merged = cloneElement(child, {
-                    size: child.props.size ?? size,
-                    shape: child.props.shape ?? shape,
-                    className: showBadgeOnThis
-                        ? cx(counterAvatarRingStyle, child.props.className)
-                        : child.props.className,
-                } as Partial<AvatarProps>);
-
-                return (
-                    <span
-                        key={child.key ?? index}
-                        className={cx(
-                            itemBaseStyle,
-                            itemShapeStyleMap[shape],
-                            showBadgeOnThis && itemWithCounterStyle,
-                        )}
-                        style={{ zIndex }}
-                    >
-                        {showBadgeOnThis ? (
-                            <Badge
-                                indicatorClassName={overflowIndicatorStyle}
-                                count={badgeCount}
-                                overflowCount={9999}
-                                size={resolveBadgeSize(size)}
-                                title={badgeTitle}
-                            >
-                                {merged}
-                            </Badge>
-                        ) : (
-                            merged
-                        )}
-                    </span>
-                );
-            })}
-            {max === 0 && shouldShowBadge && !extraInteractive && (
-                <Badge
-                    count={badgeCount}
-                    overflowCount={9999}
-                    size={resolveBadgeSize(size)}
-                    title={badgeTitle}
+    const members = bind(() => {
+        const count = visibleCount();
+        const withCounter = hiddenCount() > 0 && !onExtraClick;
+        return items.slice(0, count).map(({ key, ...member }, index) => {
+            const showBadge = withCounter && index === count - 1;
+            const avatar = (
+                <Avatar {...member} key="member"
+                    size={member.size ?? size()} shape={member.shape ?? shape}
+                    className={showBadge ? cx(counterAvatarRingStyle, member.className) : member.className}
                 />
-            )}
-            {shouldShowBadge && extraInteractive && (
-                <Button type="button" appearance="tonal" shape="circle" className={extraActionStyle}
-                    aria-label={badgeTitle} onClick={onExtraClick}>
-                    {badgeCount}
-                </Button>
-            )}
+            );
+            return (
+                <span key={key ?? index}
+                    className={cx(itemBaseStyle, itemShapeStyleMap[shape], showBadge && itemWithCounterStyle)}
+                    style={{ zIndex: count - index }}>
+                    {showBadge
+                        ? <Badge key="counter" indicatorClassName={overflowIndicatorStyle}
+                            count={summary()} overflowCount={9999} size={resolveBadgeSize(size())}
+                            title={badgeTitle}>{avatar}</Badge>
+                        : avatar}
+                </span>
+            );
+        });
+    }, () => [items, max, shape, size(), onExtraClick, renderExtra]);
+
+    const standalone = <Badge count={summary()} overflowCount={9999}
+        size={bind(() => resolveBadgeSize(size()))} title={badgeTitle} />;
+    const action = (
+        <Button type="button" appearance="tonal" shape="circle" className={extraActionStyle}
+            aria-label={badgeTitle} onClick={event => onExtraClick?.(event)}>
+            {summary}
+        </Button>
+    );
+    return (
+        <div {...restProps} className={cx(groupStyle, className)}
+            style={bind(() => ({
+                [vars['group.margin']]: resolveSpacing(spacing),
+                ...style,
+            }))}>
+            {members}
+            {() => !hiddenCount() ? null : onExtraClick ? action : visibleCount() === 0 ? standalone : null}
         </div>
     );
-};
+}
 
 export default AvatarGroup;

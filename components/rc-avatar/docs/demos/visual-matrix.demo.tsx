@@ -1,7 +1,7 @@
 import { css, cx } from '@crab-dev/css';
 import ConfigProvider, { useConfig } from '@crab-dev/rc-config-provider';
 import token from '@crab-dev/rc-token-semantic';
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import Avatar from '@crab-dev/rc-avatar';
 import { AvatarGroup } from '@crab-dev/rc-avatar';
 
@@ -41,11 +41,11 @@ export default function VisualMatrixDemo() {
         </div>
         <label>宿主布局<select aria-label="宿主布局" value={layout} onChange={event => setLayout(event.currentTarget.value)}><option>grid</option><option>flex</option></select></label>
         <label><input type="checkbox" aria-label="长文本" checked={longContent} onChange={event => setLongContent(event.currentTarget.checked)} />长文本</label>
-        <label>配置切换草稿<input aria-label="配置切换草稿" value={draft} onChange={event => setDraft(event.currentTarget.value)} /></label>
+        <label>配置切换草稿<input aria-label="配置切换草稿" value={draft} onInput={event => setDraft(event.currentTarget.value)} /></label>
         <ConfigProvider size={size === 'small' || size === 'large' ? size : 'medium'} density={density}>
             <section className={frameStyle} aria-label="Avatar visual matrix" data-visual-frame>
                 <div className={cx(sceneStyle, layout === 'flex' && flexSceneStyle)} data-visual-scene data-size={size} data-density={density} data-state={state} data-layout={layout}>
-                    {state === 'group' ? <AvatarGroup size={size as 'small' | 'medium' | 'large'} max={2} onExtraClick={() => setCount(count + 1)}>{['甲','乙','丙','丁'].map(name => <Avatar key={name}>{name}</Avatar>)}</AvatarGroup> : <Avatar data-visual-target size={size as 'small' | 'medium' | 'large'} shape="circle" bordered disabled={state === 'disabled'} onClick={() => setCount(count + 1)} aria-label={copy('打开个人资料', 'Open profile')} src={state === 'image' ? portrait : state === 'fallback' ? 'data:image/png;base64,broken' : undefined} alt={copy('成员头像', 'Member portrait')}>{state === 'fallback' ? undefined : longContent ? 'Long Member Identity' : '林'}</Avatar>}<Avatar shape="square" size={size as 'small' | 'medium' | 'large'} variant="primary">AB</Avatar><Avatar data-numeric-avatar size={37} variant="success">37</Avatar>
+                    {state === 'group' ? <AvatarGroup size={size as 'small' | 'medium' | 'large'} max={2} onExtraClick={() => setCount(count + 1)} items={['甲','乙','丙','丁'].map(name => ({ key: name, children: name }))} /> : <Avatar data-visual-target size={size as 'small' | 'medium' | 'large'} shape="circle" bordered disabled={state === 'disabled'} onClick={() => setCount(count + 1)} aria-label={copy('打开个人资料', 'Open profile')} src={state === 'image' ? portrait : state === 'fallback' ? 'data:image/png;base64,broken' : undefined} alt={copy('成员头像', 'Member portrait')}>{state === 'fallback' ? undefined : longContent ? 'Long Member Identity' : '林'}</Avatar>}<Avatar shape="square" size={size as 'small' | 'medium' | 'large'} variant="primary">AB</Avatar><Avatar data-numeric-avatar size={37} variant="success">37</Avatar>
                     
                 </div>
                 <output aria-label="操作次数">{count}</output>

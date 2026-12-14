@@ -1,10 +1,8 @@
 import { describe, expect, it } from "@crab-dev/wake/test";
-import { render, screen } from "@crab-dev/wake/test/react";
+import { render, screen } from "@crab-dev/wake/test/dom";
 import Empty from '../empty.js';
 import type { EmptyProps } from '../types.js';
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+
 describe('Empty', () => {
     it('renders with default preset and displays default title', async () => {
         const { container, unmount } = await render(<Empty />);

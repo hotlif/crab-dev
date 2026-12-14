@@ -1,6 +1,6 @@
 import { useLocale } from '@crab-dev/rc-config-provider';
 import { cx } from "@crab-dev/css";
-import type { FC, HTMLAttributes, MouseEvent, ReactNode } from "react";
+import { bind, mergeRefs, type Child, type ComponentProps, type DOMEvent } from "@crab-dev/aot-dom";
 
 import { useControllableOpen, type ControlledOpenProps, usePresence } from "@crab-dev/rc-hooks";
 import Button from "@crab-dev/rc-button";
@@ -12,10 +12,10 @@ import { vars } from "./token.js";
 
 export interface NotificationOpenChangeDetails {
     reason: 'close-button';
-    event: MouseEvent<HTMLButtonElement>;
+    event: DOMEvent<HTMLButtonElement, MouseEvent>;
 }
 
-interface NotificationBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "children"> {
+interface NotificationBaseProps extends Omit<ComponentProps<'div'>, "title" | "children"> {
     onExitComplete?: () => void;
     /** 叠层序号：1 为最前层，2、3 为后方卡片。 */
     stack?: number;
@@ -23,7 +23,7 @@ interface NotificationBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
     /**
      * 消息的标题信息
      */
-    title?: ReactNode
+    title?: Child
 
     /**
      * 消息通知显示的位置
@@ -33,7 +33,7 @@ interface NotificationBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
     /**
      * 消息通知的内容
      */
-    children?: ReactNode;
+    children?: Child;
 
     /**
      * 是否显示进度条
@@ -60,84 +60,50 @@ interface NotificationBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
 
 export type NotificationProps = NotificationBaseProps & ControlledOpenProps<NotificationOpenChangeDetails>;
 
-const Notification: FC<NotificationProps> = ({
-    title,
-    children,
-    open: controlledOpen,
-    defaultOpen,
-    direction = "topRight",
-    stack = 1,
-    onExitComplete,
-    onOpenChange,
-    className,
-    duration = 3000,
-    remaining,
-    progressKey,
-    paused = false,
-    showProgress = true,
-    ...restProps
-}) => {
-    const { messages } = useLocale();
-    const [open, setOpen] = useControllableOpen<NotificationOpenChangeDetails>({ open: controlledOpen, defaultOpen, onOpenChange });
-    const safeDuration = duration > 0 ? duration : 1;
-    const safeRemaining = Math.max(0, remaining ?? safeDuration);
-    const presence = usePresence<HTMLDivElement>(open, onExitComplete);
-    if (!presence.present) return null;
-
-    return (
-        <div
-            ref={presence.ref}
-            role="status"
-            data-state={presence.state}
-            data-direction={direction}
-            data-stack={stack}
-            inert={!open || stack > 1}
-            aria-hidden={!open || stack > 1 ? true : undefined}
-            className={cx(notificationStyle, className)}
-            {...restProps}
-        >
-            {title ? (
-                <div
-                    className={headerStyle}
-                >
-                    <div
-                        className={titleStyle}
-                    >
-                        {title}
-                    </div>
-                    <Button
-                        appearance="text"
-                        size="s"
-                        aria-label={messages.notification.close}
-                        className={closeStyle}
-                        onClick={(event) => {
-                            setOpen(false, { reason: 'close-button', event });
-                        }}
-                    >
-                        <Close />
-                    </Button>
-                </div>
-            ): null}
-            <div
-                className={contentStyle}
-            >
-                {children}
-            </div>
-            {showProgress && duration > 0 && (
-                <div
-                    key={`${progressKey ?? ''}-${duration}-${safeRemaining}`}
-                    aria-hidden="true"
-                    data-paused={paused}
-                    ref={(node) => {
-                        // User-supplied time is runtime data; CSS performs every frame.
-                        node?.style.setProperty(vars['progress.animation-duration'], `${safeDuration}ms`);
-                        node?.style.setProperty(vars['progress.animation-delay'], `${Math.min(0, safeRemaining - safeDuration)}ms`);
-                    }}
-                    className={progressStyle}
-                />
-            )}
+function Notification(props: NotificationProps) {
+    const { title: _title, children: _children, open: _open, defaultOpen: _defaultOpen, direction: _direction,
+        stack: _stack, onExitComplete: _exit, onOpenChange: _change, className: _className, duration: _duration,
+        remaining: _remaining, progressKey: _key, paused: _paused, showProgress: _show, ref, ...rest } = props;
+    const language = useLocale();
+    const control = useControllableOpen<NotificationOpenChangeDetails>({
+        get open() { return props.open; },
+        defaultOpen: props.defaultOpen,
+        get onOpenChange() { return props.onOpenChange; },
+    });
+    const stack = () => props.stack ?? 1;
+    const covered = () => !control[0] || stack() > 1;
+    const duration = () => props.duration ?? 3000;
+    const remaining = () => Math.max(0, props.remaining ?? duration());
+    const presence = usePresence<HTMLDivElement>(() => control[0], () => props.onExitComplete?.());
+    const header = bind(() => props.title ? (
+        <div className={headerStyle}>
+            <div className={titleStyle}>{() => props.title}</div>
+            <Button appearance="text" size="s" aria-label={language.messages.notification.close}
+                className={closeStyle}
+                onClick={event => control[1](false, { reason: 'close-button', event })}>
+                <Close />
+            </Button>
         </div>
-    )
+    ) : null, () => [Boolean(props.title)]);
+    const attach = mergeRefs(presence.ref, ref);
+    const progress = bind(() => props.showProgress !== false && duration() > 0 ? (
+        <div aria-hidden="true" data-paused={bind(() => props.paused ?? false)}
+            ref={node => {
+                node?.style.setProperty(vars['progress.animation-duration'], duration() + 'ms');
+                node?.style.setProperty(vars['progress.animation-delay'], Math.min(0, remaining() - duration()) + 'ms');
+            }} className={progressStyle} />
+    ) : null, () => [props.showProgress, duration(), remaining(), props.progressKey]);
+
+    return bind(() => presence.present ? (
+        <div ref={attach} role="status"
+            data-state={bind(() => presence.state)} data-direction={bind(() => props.direction ?? 'topRight')}
+            data-stack={bind(stack)} inert={bind(covered)} aria-hidden={bind(() => covered() ? true : undefined)}
+            className={bind(() => cx(notificationStyle, props.className))} {...rest}>
+            {header}
+            <div className={contentStyle}>{() => props.children}</div>
+            {progress}
+        </div>
+    ) : null, () => [presence.present]);
 }
 
 export default Notification;

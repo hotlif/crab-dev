@@ -1,39 +1,37 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, userEvent } from '@crab-dev/wake/test/react';
+import { fireEvent, renderComponent, userEvent } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 // The extracted Button + Tag CSS must participate in the actual cascade.
 import Tag from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
 
 async function settleLayout() {
-    await act(async () => {
-        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-        for (const animation of document.getAnimations()) {
-            if (animation.effect?.getComputedTiming().iterations !== Infinity) animation.finish();
-        }
-        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-    });
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    for (const animation of document.getAnimations()) {
+        if (animation.effect?.getComputedTiming().iterations !== Infinity) animation.finish();
+    }
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 }
 
 describe('Tag close paint role with published CSS', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`keeps compact paint, inherited foreground and native feedback (${designSystem}/${colorMode})`, async () => {
                 const onClose = mock.fn();
                 const onTagClick = mock.fn();
-                const fixture = (size: 'small' | 'medium' | 'large') => <>
+                const Fixture = ({ size }: { size: 'small' | 'medium' | 'large' }) => <>
                     <style>{compiledCss}</style>
                     <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-                        <div style={{ padding: 48 }}>
+                        <div style={{ padding: '48px' }}>
                             <button type="button" data-before>Before</button>
                             <Tag data-tag color="primary" size={size} closable onClose={onClose} onClick={onTagClick}>Label</Tag>
                         </div>
                     </ConfigProvider>
                 </>;
-                const view = await render(fixture('small'));
+                const view = await renderComponent(Fixture, { size: 'small' });
                 const user = userEvent.setup();
                 for (const size of ['small', 'medium', 'large'] as const) {
-                    await view.rerender(fixture(size));
+                    await view.updateProps({ size });
                     await settleLayout();
                     const tag = view.container.querySelector<HTMLElement>('[data-tag]')!;
                     const close = tag.querySelector<HTMLButtonElement>('button')!;
@@ -48,15 +46,15 @@ describe('Tag close paint role with published CSS', () => {
                     expect(getComputedStyle(close).color).toBe(getComputedStyle(tag).color);
                     expect(close.getAttribute('type')).toBe('button');
 
-                    await act(() => user.hover(close));
+                    await user.hover(close);
                     await settleLayout();
                     expect(close.matches(':hover')).toBe(true);
                     const hoverBackground = getComputedStyle(close).backgroundColor;
                     expect(hoverBackground).not.toBe('rgba(0, 0, 0, 0)');
                     expect(getComputedStyle(close).color).toBe(getComputedStyle(tag).color);
-                    await act(() => user.unhover(view.container));
-                    await act(() => before.focus());
-                    await act(() => user.tab());
+                    await user.unhover(view.container);
+                    before.focus();
+                    await user.tab();
                     await settleLayout();
                     expect(document.activeElement).toBe(close);
                     expect(close.matches(':focus-visible')).toBe(true);
@@ -78,9 +76,7 @@ describe('Tag close paint role with published CSS', () => {
                     // next size's idle/hover state on the retained Button node.
                     const deadline = performance.now() + 1500;
                     while (close.hasAttribute('data-press-feedback') && performance.now() < deadline) {
-                        await act(async () => {
-                            await new Promise<void>(resolve => setTimeout(resolve, 25));
-                        });
+                        await new Promise<void>(resolve => setTimeout(resolve, 25));
                     }
                     expect(close.hasAttribute('data-press-feedback')).toBe(false);
                 }

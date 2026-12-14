@@ -3,7 +3,7 @@ export const meta = {
     description: "在通知中编辑备注，每条通知独立维护输入内容；此示例需手动关闭。",
 };
 
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import Button from "@crab-dev/rc-button";
 import TextEdit from "@crab-dev/rc-text-edit";

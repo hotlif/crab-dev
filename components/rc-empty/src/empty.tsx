@@ -1,5 +1,5 @@
 import { cx } from '@crab-dev/css';
-import type { FC } from 'react';
+import { bind, type Component } from '@crab-dev/aot-dom';
 import { useLocale } from '@crab-dev/rc-config-provider';
 import NoDataIllustration from './illustrations/no-data.js';
 import NoPermissionIllustration from './illustrations/no-permission.js';
@@ -10,7 +10,7 @@ import type { EmptyPreset, EmptyProps } from './types.js';
 
 // ─── 预置插图映射 ─────────────────────────────────────────────────────────────
 
-const PRESET_ILLUSTRATIONS: Record<EmptyPreset, FC<{ width?: string | number; height?: string | number; className?: string }>> = {
+const PRESET_ILLUSTRATIONS: Record<EmptyPreset, Component<{ width?: string | number; height?: string | number; className?: string }>> = {
     'default': NoDataIllustration,
     'search': SearchNotFoundIllustration,
     'no-permission': NoPermissionIllustration,
@@ -18,7 +18,7 @@ const PRESET_ILLUSTRATIONS: Record<EmptyPreset, FC<{ width?: string | number; he
 
 // ─── 组件 ─────────────────────────────────────────────────────────────────────
 
-const Empty: FC<EmptyProps> = ({
+const Empty = ({
     preset = 'default',
     image,
     imageSize = token.image.width,
@@ -27,13 +27,13 @@ const Empty: FC<EmptyProps> = ({
     action,
     className,
     ...restProps
-}) => {
+}: EmptyProps) => {
     const { messages } = useLocale();
     const copy = messages.empty[preset === 'no-permission' ? 'noPermission' : preset];
     const resolvedTitle = title !== undefined ? title : copy.title;
     const resolvedDescription = description !== undefined ? description : copy.description;
 
-    const renderImage = () => {
+    const renderImage = bind(() => {
         if (image !== undefined) {
             return (
                 <div className={imageStyle}>
@@ -50,7 +50,7 @@ const Empty: FC<EmptyProps> = ({
                 <Illustration width={sizeValue} height={sizeValue} />
             </div>
         );
-    };
+    }, () => [image, imageSize, preset]);
 
     return (
         <div
@@ -59,7 +59,7 @@ const Empty: FC<EmptyProps> = ({
             className={cx(containerStyle, className)}
             {...restProps}
         >
-            {renderImage()}
+            {renderImage}
             {resolvedTitle !== null && resolvedTitle !== undefined && (
                 <p className={titleStyle}>{resolvedTitle}</p>
             )}

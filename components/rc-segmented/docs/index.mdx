@@ -13,50 +13,30 @@ status = "experimental"
 
 ## 何时使用
 
-切换选项时，选中标记与原图标保留各自节点，使用透明度和尺寸反馈衔接；MD3 无图标选项的文字位置连续移动。快速反向选择从当前视觉状态继续，减少动画时立即更新选择。
+切换选项时，文字和图标留在原位，选中项通过内嵌高亮和强调文字呈现。快速反向选择从当前视觉状态继续，减少动画时立即更新。
 
 - 快速切换视图、时间粒度或筛选维度。
 - 选项较少，且需要在同一区域内直接比较。
 
 Segmented 负责选择值，内容展示由业务代码处理；需要同时管理标签与内容面板时使用 Tabs。通常保持 2–5 个简短选项，选项较多时使用 Select。
 
-Material 采用 M3 基线的单选分段按钮：等宽选项、40px 默认视觉高度、48px 命中高度、胶囊描边与分隔线。选中项使用次要色容器和勾选图形；文字选项的前置图标由勾选图形替换，仅图标选项同时保留图标和勾选标记。每个仅图标选项必须提供 `aria-label`。
+同组按钮等宽，默认高度 40px，触控命中高度至少 48px。选中时保留选项原有的图标，纯文字选项无需为勾选图形预留空间。每个仅图标选项都要提供 `aria-label`。
 
-Tab 进入原生单选组，方向键切换选项，Space 或 Enter 选中当前聚焦项。这是 Web 单选组的键盘模型。此组件保留 M3 基线，不等同于 Expressive 的 connected button group。
+Tab 进入原生单选组，方向键切换选项，Space 或 Enter 选中当前聚焦项。焦点轮廓与选中状态分别呈现。
 
-文字选项保持单行。`block` 在给定容器内等宽分配，空间不足时省略文字。MD3 纯文字选项在文字两侧预留相等空间，勾记位于逻辑起始侧。按压和选中切换时，文字中心和组尺寸保持稳定。窄屏可以缩短文字或减少选项，给勾记和可读标签留出空间。
+文字选项保持单行。`block` 在给定容器内等宽分配，空间不足时省略文字。纯文字选项居中。按压和切换时，文字中心和组尺寸保持稳定。如果标签在窄屏上显示不全，请缩短标签或减少选项。
 
 Web 字段的居中与固定位置沿用已确认的[分段控制器原型](/design/segmented)。
 
-## 三套风格
+## 使用注意事项
 
-| 风格 | 容器与选中反馈 | small / medium / large 视觉高度 |
-| --- | --- | --- |
-| macOS | 2px 内边距的中性轨道、圆角浮起选中块，保留原选项图标 | 24 / 28 / 32px |
-| Material Design 3 Expressive | 胶囊描边、连续分段边界、次要色填充与勾选 | 32 / 40 / 40px |
-| shadcn/ui | 3px 内边距的 muted 轨道、表面色选中块与轻阴影 | 28 / 32 / 36px |
+组件使用 AOT DOM。改变选项或受控值会同步更新选中状态；未改变标识的选项保留原有节点和焦点。
 
-表中是分段本身的视觉高度，macOS 和 shadcn 的轨道另含上下内边距。macOS 与 shadcn 不显示 Material 的勾选图形；读屏始终通过原生 radio 的 `checked` 状态获取选择结果。三种风格均保留焦点、禁用、悬停、按压和减少动态效果处理，命中区域至少 48px。
-
-参考核对日期：2026-10-22。Material Web 未提供 Segmented 组件，Material 变体直接依据 [M3 Guidelines](https://m3.material.io/components/segmented-buttons/guidelines)、[Specs](https://m3.material.io/components/segmented-buttons/specs)、[Accessibility](https://m3.material.io/components/segmented-buttons/accessibility)。macOS 参考 [macOS Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls)，shadcn 参考 [Tabs 文档](https://ui.shadcn.com/docs/components/radix/tabs)及其[轨道实现](https://github.com/shadcn-ui/ui/blob/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4/ui/tabs.tsx)，只借鉴分段选择外观，组件语义仍为单选组。
-
-## 维护与矩阵验收
-
-触控场景通过原生轻触选择选项；窄屏与真实缩放测量每个选项和文字槽。标签实际截断时记录原文、槽尺寸与可访问名，并断言受约束的省略样式；允许省略不代表全文已经可见。选中按压与悬停先实际切换选择，单项禁用尝试也须保持原值。选中键盘焦点检查原生方向键移动后的实际轮廓；WebKit 丢失 `:focus-visible` 时由内部键盘模态补足，鼠标或触控操作恢复指针反馈，不替换原生选择事件。
-
-MD3 保留基线 Segmented 的连续胶囊边界、次要色选中面与勾选槽；macOS 使用轻量轨道和浮起选中块；shadcn 使用 muted 轨道、细边界和清晰焦点。MD3 此变体是 M3 基线分段按钮，不宣称已经等同 Expressive connected button group。
-
-矩阵同时呈现文字、文字加图标、仅图标，以及单项禁用；三档 size 下验证选中、hover、键盘焦点、按压与整组禁用。键盘实际进入原生 radio 组并用方向键切换，长文字在 block 容器内省略，选中变化不改变选项测量槽。density 影响宿主集合，不改变分段几何。
-
-包内 `docs/visual.json` 是该组件的可执行尺寸、密度、状态与跨引擎范围清单；`visual-matrix.demo.tsx` 使用公开入口。Chromium 执行完整核心矩阵，Firefox / WebKit 执行清单指定的默认与关键交互子集。窄屏 320 / 768px、长内容、RTL / 英文、品牌覆盖、强制颜色与减少动画分别登记环境场景；配置切换保留原 DOM 与值。真实 200% 浏览器缩放、iframe / Shadow DOM 与跨 Document 验收仍由集成矩阵记录，不以视口或 DPR 代替。
-
-本批来源复核日期为 2026-10-29。[Material Web 控件文档](https://material-web.dev/components/radio/)提供 Web 行为对照；Material Web 不完整覆盖 Expressive，精确 Expressive 形态采用本页注明的项目扩展。[Apple HIG](https://developer.apple.com/design/human-interface-guidelines)作为自主 Web 实现的原则依据；shadcn 继续锁定 New York V4 的 `3d98900e9b73c45f035f8109e9d41ba6a51685e7`，引用提交以产品清单为准。M3 官网需 JavaScript 的规格页未在本批静态读取中补造精确参数。
-
-测试发现、截图候选、像素稳定性与人工外观复审分别记录。当前新增矩阵尚待统一浏览器执行和逐项复审，设计覆盖保持 partial，不能用用例存在或默认测试通过更新为 verified。
+读屏通过原生 radio 的 `checked` 状态读取选择，方向键在可用选项之间移动。禁用项不能改变当前值。
 
 ## 代码演示
 
-<Demos glob="./demos/*.demo.tsx" columns={2} />
+<Demos glob="./demos/*.demo.tsx" columns={1} />
 
 ## 状态契约
 

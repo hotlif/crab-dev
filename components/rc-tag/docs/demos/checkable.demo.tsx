@@ -5,7 +5,7 @@ export const meta = {
 
 import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Tag, { CheckableTag } from "../../src/index.js";
 
 const options = ["Movies", "Books", "Music", "Sports"];

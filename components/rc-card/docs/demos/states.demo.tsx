@@ -5,7 +5,7 @@ export const meta = {
 
 import { css } from '@crab-dev/css';
 import token from '@crab-dev/rc-token-semantic';
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import Card from '../../src/card.js';
 import type { CardVariant } from '../../src/types.js';
 

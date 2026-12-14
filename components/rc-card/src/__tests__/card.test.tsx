@@ -1,5 +1,5 @@
-import { describe, expect, it, mock, fireEvent, render, screen } from "@crab-dev/wake/test/react";
-import { createRef, use, useEffect, type CSSProperties } from 'react';
+import { describe, expect, it, mock, fireEvent, render, renderComponent, screen } from "@crab-dev/wake/test/dom";
+import { useContext, useEffect, type CSSProperties } from "@crab-dev/aot-dom";
 import { TokenVars as skeletonVars } from '@crab-dev/rc-skeleton';
 import Card from '../card.js';
 import { CardContext } from '../context.js';
@@ -12,17 +12,15 @@ function MountProbe({ name, onMount, onUnmount }: {
     useEffect(() => {
         onMount(name);
         return () => onUnmount(name);
-    }, [name, onMount, onUnmount]);
+    });
     return <span data-mounted={name}>{name}</span>;
 }
 
 function ContextProbe() {
-    const { size, clickable } = use(CardContext);
+    const { size, clickable } = useContext(CardContext);
     return <span data-card-context="" data-size={size} data-clickable={String(clickable)} />;
 }
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+
 describe('Card', () => {
     // ─── 结构编排 ────────────────────────────────────────────────────────────
     it('renders title, extra and children', async () => {
@@ -58,7 +56,7 @@ describe('Card', () => {
         expect(screen.getByText('分享')).toBeTruthy();
     });
     it('supports free composition via structural sub-components', async () => {
-        const { container } = await render(<Card>
+        const { container } = await render(<Card compound>
             <Card.Cover>
                 <img src="x.png" alt="封面"/>
             </Card.Cover>
@@ -68,6 +66,7 @@ describe('Card', () => {
                 <button type="button">操作</button>
             </Card.Footer>
         </Card>);
+        expect(container.firstElementChild?.children).toHaveLength(4);
         expect(screen.getByText('自由标题')).toBeTruthy();
         expect(screen.getByText('自由内容')).toBeTruthy();
         expect(screen.getByText('操作')).toBeTruthy();
@@ -190,9 +189,9 @@ describe('Card', () => {
     it('restores content and activation after loading while preserving consumer overrides', async () => {
         const onClick = mock.fn();
         const style = { [skeletonVars['root.background-color']]: 'rgb(13, 47, 91)' } as CSSProperties;
-        const content = (loading: boolean) => <Card clickable loading={loading} onClick={onClick}
+        const Fixture = (props: { loading: boolean }) => <Card clickable loading={props.loading} onClick={onClick}
             className="consumer-card" style={style} title="Ready title">Ready content</Card>;
-        const view = await render(content(true));
+        const view = await renderComponent(Fixture, { loading: true });
         const root = view.container.firstElementChild as HTMLElement;
         expect(root.style.getPropertyValue(skeletonVars['root.background-color'])).toBe('rgb(13, 47, 91)');
         expect(root.classList.contains('consumer-card')).toBe(true);
@@ -201,7 +200,7 @@ describe('Card', () => {
         await fireEvent.click(root);
         expect(onClick).not.toHaveBeenCalled();
 
-        await view.rerender(content(false));
+        await view.updateProps({ loading: false });
         expect(view.container.firstElementChild).toBe(root);
         expect(root.getAttribute('aria-busy')).toBeNull();
         expect(root.querySelector('[role="status"]')).toBeNull();
@@ -220,7 +219,7 @@ describe('Card', () => {
         const onLoadingUnmount = mock.fn();
         const onClick = mock.fn();
         const ready = (name: string) => <MountProbe name={name} onMount={onReadyMount} onUnmount={onReadyUnmount} />;
-        const fixture = (loading: boolean) => <Card loading={loading} size="small" clickable onClick={onClick}
+        const Fixture = (props: { loading: boolean }) => <Card loading={props.loading} size="small" clickable onClick={onClick}
             cover={ready('ready-cover')} title={ready('ready-title')} extra={ready('ready-extra')}
             actions={[<MountProbe key="action" name="ready-action" onMount={onReadyMount} onUnmount={onReadyUnmount} />]}
             loadingContent={<>
@@ -234,7 +233,7 @@ describe('Card', () => {
             {ready('ready-body')}
             <ContextProbe />
         </Card>;
-        const view = await render(fixture(true));
+        const view = await renderComponent(Fixture, { loading: true });
         const root = view.container.firstElementChild as HTMLElement;
         expect(root.getAttribute('aria-busy')).toBe('true');
         expect(root.getAttribute('tabindex')).toBeNull();
@@ -255,7 +254,7 @@ describe('Card', () => {
         await fireEvent.keyDown(root, { key: ' ' });
         expect(onClick).not.toHaveBeenCalled();
 
-        await view.rerender(fixture(false));
+        await view.updateProps({ loading: false });
         expect(view.container.firstElementChild).toBe(root);
         expect(onLoadingUnmount).toHaveBeenCalledTimes(1);
         expect(onReadyMount).toHaveBeenCalledTimes(5);
@@ -268,7 +267,7 @@ describe('Card', () => {
         await fireEvent.keyDown(root, { key: 'Enter' });
         expect(onClick).toHaveBeenCalledTimes(1);
 
-        await view.rerender(fixture(true));
+        await view.updateProps({ loading: true });
         expect(view.container.firstElementChild).toBe(root);
         expect(onReadyUnmount).toHaveBeenCalledTimes(5);
         expect(onLoadingMount).toHaveBeenCalledTimes(2);
@@ -276,15 +275,14 @@ describe('Card', () => {
         expect(root.children.length).toBe(4);
     });
     it('uses default placeholders only for an omitted or undefined loadingContent', async () => {
-        const view = await render(<Card loading cover={<div>Real cover</div>}>Real body</Card>);
+        const view = await renderComponent(Card, { loading: true, cover: <div>Real cover</div>, children: "Real body" });
         const root = view.container.firstElementChild as HTMLElement;
         expect(root.querySelectorAll('span[aria-hidden="true"]').length).toBe(5);
-        await view.rerender(<Card loading loadingContent={undefined} cover={<div>Real cover</div>}>Real body</Card>);
+        await view.updateProps({ loading: true, loadingContent: undefined, cover: <div>Real cover</div>, children: "Real body" });
         expect(root.querySelectorAll('span[aria-hidden="true"]').length).toBe(5);
 
         for (const loadingContent of [null, false, 0] as const) {
-            await view.rerender(<Card loading loadingContent={loadingContent}
-                cover={<div>Real cover</div>} title="Real title">Real body</Card>);
+            await view.updateProps({ loading: true, loadingContent, cover: <div>Real cover</div>, title: "Real title", children: "Real body" });
             expect(view.container.firstElementChild).toBe(root);
             expect(root.getAttribute('aria-busy')).toBe('true');
             expect(root.childElementCount).toBe(0);
@@ -306,7 +304,7 @@ describe('Card', () => {
     });
     // ─── 透传与 ref ──────────────────────────────────────────────────────────
     it('forwards ref to the root element', async () => {
-        const ref = createRef<HTMLDivElement>();
+        const ref = ({ current: null as HTMLDivElement | null });
         const { container } = await render(<Card ref={ref}>内容</Card>);
         expect(ref.current).toBe(container.firstElementChild);
     });

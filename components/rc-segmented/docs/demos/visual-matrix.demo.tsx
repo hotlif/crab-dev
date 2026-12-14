@@ -2,7 +2,7 @@ import { css } from "@crab-dev/css";
 import Segmented from "@crab-dev/rc-segmented";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import token from "@crab-dev/rc-token-semantic";
-import { useId, useState } from "react";
+import { useId, useState } from "@crab-dev/aot-dom";
 
 export const meta = { title: "三体系分段状态矩阵", description: "并列文字、图标与禁用选项，实际选择保留在同一组件实例。" };
 const scene = css`

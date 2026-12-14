@@ -1,13 +1,10 @@
-import { describe, expect, it, mock, fireEvent, render, act } from "@crab-dev/wake/test/react";
+import { describe, expect, it, mock, fireEvent, render, renderComponent } from "@crab-dev/wake/test/dom";
 import Switch from '../switch.js';
 import type { SwitchProps } from '../types.js';
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
 const renderSwitch = async (props: Partial<SwitchProps> = {}) => {
     const { checked, defaultChecked, onCheckedChange = () => {}, ...restProps } = props;
     const stateProps = checked === undefined ? { defaultChecked, onCheckedChange } : { checked, onCheckedChange };
-    const renderResult = await render(<Switch aria-label="toggle" {...restProps} {...stateProps}>{props.children ?? null}</Switch>);
+    const renderResult = await renderComponent<SwitchProps>(Switch, { 'aria-label': 'toggle', ...restProps, ...stateProps, children: props.children ?? null });
     const button = renderResult.container.querySelector('button[role="switch"]') as HTMLButtonElement;
     return {
         ...renderResult,
@@ -15,23 +12,22 @@ const renderSwitch = async (props: Partial<SwitchProps> = {}) => {
     };
 };
 const clickSwitch = async (button: HTMLButtonElement) => {
-    await act(async () => {
-        await fireEvent.click(button);
-    });
+    await fireEvent.click(button);
 };
 describe('Switch', () => {
     it('keeps focus through a pending save and accepts a controlled rollback', async () => {
         const onClick = mock.fn();
         const onCheckedChange = mock.fn();
         const props = { 'aria-label': 'Refresh', onClick, onCheckedChange };
-        const view = await render(<Switch {...props} checked aria-disabled="true" />);
+        const view = await renderComponent<SwitchProps>(Switch, { ...props, checked: true, 'aria-disabled': 'true' });
         const button = view.container.querySelector('button')!;
         button.focus();
         await clickSwitch(button);
         expect(document.activeElement).toBe(button);
         expect(onClick).not.toHaveBeenCalled();
         expect(onCheckedChange).not.toHaveBeenCalled();
-        await view.rerender(<Switch {...props} checked={false} />);
+        await view.updateProps({ ...props, checked: false });
+        expect(view.container.querySelector('button')).toBe(button);
         expect(document.activeElement).toBe(button);
         expect(button.getAttribute('aria-checked')).toBe('false');
         await clickSwitch(button);
@@ -50,9 +46,9 @@ describe('Switch', () => {
         expect(button.getAttribute('aria-checked')).toBe('false');
     });
     it('handles controlled checked state', async () => {
-        const { button, rerender } = await renderSwitch({ checked: false });
+        const { button, updateProps } = await renderSwitch({ checked: false });
         expect(button.getAttribute('aria-checked')).toBe('false');
-        await rerender(<Switch aria-label="toggle" checked={true}/>);
+        await updateProps({ 'aria-label': 'toggle', checked: true });
         expect(button.getAttribute('aria-checked')).toBe('true');
     });
     it('handles uncontrolled defaultChecked', async () => {

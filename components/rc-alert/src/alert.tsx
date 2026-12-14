@@ -1,11 +1,10 @@
 import Button from '@crab-dev/rc-button';
-import { useLocale, useConfig } from '@crab-dev/rc-config-provider';
+import { useLocale } from '@crab-dev/rc-config-provider';
 import { css, cx } from '@crab-dev/css';
 import { usePresence } from '@crab-dev/rc-hooks';
-import { type FC, type MouseEvent as ReactMouseEvent, useState } from 'react';
+import { type DOMEvent, useState } from '@crab-dev/aot-dom';
 import { CloseIcon, ErrorIcon, InfoIcon, SuccessIcon, WarningIcon } from './icons.js';
 import token from './token.js';
-import { macosAlertStyle } from './alert.designs.js';
 import type { AlertProps, AlertType } from './types.js';
 import { baseStyle, successStyle, warningStyle, errorStyle, infoStyle, successIconStyle, warningIconStyle, errorIconStyle, infoIconStyle, iconStyle, iconWithTitleStyle, contentStyle, titleStyle, closeButtonStyle, closeButtonWithTitleStyle, closeIconStyle } from "./alert.styles.js";
 const typeStyleMap: Record<AlertType, string> = {
@@ -31,7 +30,7 @@ const getDefaultIcon = (type: AlertProps["type"]) => {
     return <InfoIcon />;
 };
 
-const Alert: FC<AlertProps> = ({
+const Alert = ({
     type = 'info',
     title,
     showIcon = true,
@@ -43,20 +42,15 @@ const Alert: FC<AlertProps> = ({
     className,
     children,
     ...restProps
-}) => {
+}: AlertProps) => {
     const { messages } = useLocale();
-    const { designSystem } = useConfig();
     const [closed, setClosed] = useState(false);
-    const presence = usePresence<HTMLDivElement>(!closed);
+    const presence = usePresence<HTMLDivElement>(() => !closed);
 
-    if (!presence.present) return null;
-
-    const handleClose = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    const handleClose = (e: DOMEvent<HTMLButtonElement, MouseEvent>) => {
         setClosed(true);
         onClose?.(e);
     };
-
-
 
     const renderIcon = () => {
         if (!showIcon) return null;
@@ -87,10 +81,28 @@ const Alert: FC<AlertProps> = ({
         );
     };
 
+    const titleNode = <div className={titleStyle}>{title}</div>;
+    const description = <div>{children}</div>;
+    const actionNode = (
+        <div
+            className={css`
+                display: inline-flex;
+                align-items: center;
+                max-width: 100%;
+                flex-wrap: wrap;
+                gap: ${token.icon["margin-right"]};
+            `}
+        >
+            {action}
+        </div>
+
+    );
+
+    if (!presence.present) return null;
     return (
         <div
             role="alert"
-            className={cx.call(undefined, baseStyle, typeStyleMap[type], designSystem === 'macos' && macosAlertStyle, className)}
+            className={cx.call(undefined, baseStyle, typeStyleMap[type], className)}
             {...restProps}
             ref={presence.ref}
             data-state={presence.state}
@@ -99,22 +111,12 @@ const Alert: FC<AlertProps> = ({
         >
             {renderIcon()}
             <div className={contentStyle}>
-                {title && <div className={titleStyle}>{title}</div>}
-                {children && <div>{children}</div>}
-            </div>
-            {action && (
-                <div
-                    className={css`
-                        display: inline-flex;
-                        align-items: center;
-                        flex-shrink: 0;
-                        margin-inline-start: ${token.icon["margin-right"]};
-                        height: calc(${token.root["font-size"]} * ${token.root["line-height"]});
-                    `}
-                >
-                    {action}
+                <div className={css`flex: 1 1 14em; min-inline-size: 0;`}>
+                    {title && titleNode}
+                    {children && description}
                 </div>
-            )}
+                {action && actionNode}
+            </div>
             {renderCloseButton()}
         </div>
     );

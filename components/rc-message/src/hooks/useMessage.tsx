@@ -1,9 +1,10 @@
 import { css } from '@crab-dev/css';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { bind, useCell, useEffect, useRef, type Child } from '@crab-dev/aot-dom';
+import { jsx } from '@crab-dev/aot-dom/jsx-runtime';
 import { uniqueId, useCountdown, useEventCallback } from '@crab-dev/rc-hooks';
 import { ConfigBoundary, useLocale } from '@crab-dev/rc-config-provider';
 import Message from '../message.js';
-import type { MessageInstance, MessageOpenParam, MessageHandle, MessageUpdate, UseMessageOptions } from '../types.js';
+import type { MessageProps, MessageInstance, MessageOpenParam, MessageHandle, MessageUpdate, UseMessageOptions } from '../types.js';
 
 const containerStyle = css`
     display: grid;
@@ -40,41 +41,52 @@ interface MessageControl {
     opener?: HTMLElement;
 }
 
-function MessageItem({ item, stack, active, closable, close, remove }: {
-    item: Item; stack: number; active: boolean;
-    closable: boolean;
+function MessageItem(props: {
+    item: Item; stack: number; active: boolean; closable: boolean;
     close: (id: string, restoreFocus?: boolean) => void; remove: (id: string) => void;
 }) {
-    const { locale } = useLocale();
-    const [hovered, setHovered] = useState(false);
-    const [focused, setFocused] = useState(false);
-    const paused = !active || !item.open || hovered || focused;
-    const remaining = useCountdown(item.duration ?? 3000, paused, () => close(item.id), item.revision);
+    const language = useLocale();
+    const [hovered, setHovered] = useCell(false);
+    const [focused, setFocused] = useCell(false);
+    const paused = () => !props.active || !props.item.open || hovered() || focused();
+    const remaining = useCountdown(() => props.item.duration ?? 3000, paused,
+        () => props.close(props.item.id), () => props.item.revision);
     useEffect(() => {
-        if (!active) { setHovered(false); setFocused(false); }
-    }, [active]);
-    // Keep the deadline state for older items without rendering hidden alerts.
-    if (stack > 3) return null;
-    return <Message
-        type={item.type} icon={item.icon} duration={item.duration}
-        content={<>{item.content}
-            {item.occurrences > 1 && <span aria-hidden="true"> ×{item.occurrences}</span>}
-            {closable && active && <button type="button" className={dismissStyle}
-                aria-label={locale === 'en-US' ? 'Dismiss message' : '关闭消息'} onClick={() => close(item.id, true)}>×</button>}
-        </>}
-        open={item.open} stack={Math.max(1, stack)} paused={paused} remaining={remaining} progressKey={item.revision}
-        onExitComplete={() => remove(item.id)}
-        onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
-        onFocusCapture={() => setFocused(true)}
-        onBlurCapture={event => {
-            if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
-        }}
-    />;
+        if (!props.active) { setHovered(false); setFocused(false); }
+    });
+
+    const view: MessageProps = {
+        get type() { return props.item.type; },
+        get icon() { return props.item.icon; },
+        get duration() { return props.item.duration; },
+        get open() { return props.item.open; },
+        get stack() { return Math.max(1, props.stack); },
+        get paused() { return paused(); },
+        get remaining() { return remaining(); },
+        get progressKey() { return props.item.revision; },
+        content: <>
+            {() => props.item.content}
+            {bind(() => props.item.occurrences > 1 && <span aria-hidden="true"> ×{() => props.item.occurrences}</span>,
+                () => [props.item.occurrences > 1])}
+            {bind(() => props.closable && props.active && <button type="button" className={dismissStyle}
+                aria-label={bind(() => language.locale === 'en-US' ? 'Dismiss message' : '关闭消息')}
+                onClick={() => props.close(props.item.id, true)}>×</button>, () => [props.closable, props.active])}
+        </>,
+        onExitComplete: () => props.remove(props.item.id),
+        onMouseEnter: () => setHovered(true),
+        onMouseLeave: () => setHovered(false),
+        onFocusCapture: () => setFocused(true),
+        onBlurCapture: event => {
+            if (!(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))) setFocused(false);
+        },
+    };
+    // Off-screen items retain their paused deadline without exposing a status.
+    return bind(() => props.stack > 3 ? null : jsx(Message, view), () => [props.stack > 3]);
 }
 
-const useMessage = (options?: UseMessageOptions): [MessageInstance, ReactNode] => {
+const useMessage = (options?: UseMessageOptions): [MessageInstance, Child] => {
     const mode = options?.mode ?? 'stack';
-    const [items, setItems] = useState<Item[]>([]);
+    const [items, setItems] = useCell<Item[]>([]);
     const containerRef = useRef<HTMLDivElement>(null);
     // Mutable instance state: callbacks are consumed once even if close is repeated.
     const controls = useRef(new Map<string, MessageControl>());
@@ -133,17 +145,20 @@ const useMessage = (options?: UseMessageOptions): [MessageInstance, ReactNode] =
         info: (content, duration) => open({ type: 'info', content, duration }),
         loading: (content, duration) => open({ type: 'loading', content, duration }),
     };
-    const live = items.filter(item => item.open);
-    const active = mode === 'queue' ? live[0] : live.at(-1);
-    const visible = mode === 'queue' ? items.filter(item => !item.open || item === active) : items;
-    return [instance, <ConfigBoundary key="messages" ref={containerRef} className={containerStyle} popover="manual">
-        {visible.map(item => <MessageItem key={item.id} item={item}
+    const messages = () => {
+        const live = items().filter(item => item.open);
+        const active = mode === 'queue' ? live[0] : live.at(-1);
+        const visible = mode === 'queue' ? items().filter(item => !item.open || item === active) : items();
+        return visible.map(item => <MessageItem key={item.id} item={item}
             stack={mode === 'stack' && item.open ? live.length - live.indexOf(item) : 1}
-            active={active?.id === item.id}
-            closable={item.closable ?? mode === 'queue'}
+            active={active?.id === item.id} closable={item.closable ?? mode === 'queue'}
             close={close} remove={remove}
-        />)}
-    </ConfigBoundary>];
+        />);
+    };
+    const holder = <ConfigBoundary ref={containerRef} className={containerStyle} popover="manual">
+        {messages}
+    </ConfigBoundary>;
+    return [instance, holder];
 };
 
 export default useMessage;

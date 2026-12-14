@@ -1,12 +1,11 @@
-import { useComponentSize, useConfig } from '@crab-dev/rc-config-provider';
-import { macosSwitchStyle } from './switch.designs.js';
+import { useConfig } from '@crab-dev/rc-config-provider';
 import { css, cx } from '@crab-dev/css';
-import { type FC, type MouseEvent } from 'react';
+import { bind, type DOMEvent } from '@crab-dev/aot-dom';
 import { useControllableValue } from '@crab-dev/rc-hooks';
 import token, { vars } from './token.js';
 import type { SwitchProps } from './types.js';
 import { wrapperStyle, trackStyle, trackCheckedStyle, trackDisabledStyle, trackDisabledCheckedStyle, handleStyle, handleCheckedStyle, handleDisabledStyle, handleDisabledCheckedStyle } from "./switch.styles.js";
-const Switch: FC<SwitchProps> = ({
+const Switch = ({
     checked: checkedProp,
     defaultChecked = false,
     disabled = false,
@@ -16,12 +15,12 @@ const Switch: FC<SwitchProps> = ({
     children,
     className,
     ...restProps
-}) => {
-    const size = useComponentSize(sizeProp);
-    const { designSystem } = useConfig();
+}: SwitchProps) => {
+    const { size: inheritedSize } = useConfig();
+    const size = sizeProp ?? inheritedSize;
     const [checked, setChecked] = useControllableValue<
         boolean,
-        [MouseEvent<HTMLButtonElement>]
+        [DOMEvent<HTMLButtonElement, MouseEvent>]
     >({
         value: checkedProp,
         defaultValue: defaultChecked,
@@ -95,9 +94,9 @@ const Switch: FC<SwitchProps> = ({
         }
     };
 
-    const sizeStyles = getSizeStyles();
+    const sizeStyles = bind(getSizeStyles, () => [size]);
 
-    const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
+    const handleClick = (e: DOMEvent<HTMLButtonElement, PointerEvent>) => {
         if (e.currentTarget.getAttribute('aria-disabled') === 'true') {
             e.preventDefault();
             return;
@@ -115,13 +114,11 @@ const Switch: FC<SwitchProps> = ({
                 {...restProps}
                 type="button"
                 role="switch"
-                data-switch-design={designSystem === 'macos' ? 'macos' : undefined}
                 aria-checked={checked}
                 disabled={disabled}
                 className={cx(
                     trackStyle,
-                    designSystem === 'macos' ? macosSwitchStyle : null,
-                    sizeStyles.track,
+                    sizeStyles().track,
                     checked && trackCheckedStyle,
                     disabled && !checked && trackDisabledStyle,
                     disabled && checked && trackDisabledCheckedStyle,
@@ -131,8 +128,8 @@ const Switch: FC<SwitchProps> = ({
                 <span
                     className={cx(
                         handleStyle,
-                        sizeStyles.handle,
-                        checked && sizeStyles.handleChecked,
+                        sizeStyles().handle,
+                        checked && sizeStyles().handleChecked,
                         checked && handleCheckedStyle,
                         disabled && !checked && handleDisabledStyle,
                         disabled && checked && handleDisabledCheckedStyle,

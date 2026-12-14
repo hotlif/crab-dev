@@ -4,7 +4,7 @@ export const meta = {
 };
 
 import { css } from "@crab-dev/css";
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Tag from "../../src/index.js";
 
 const DotIcon = () => (

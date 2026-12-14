@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode, SyntheticEvent } from "react";
+import type { HTMLAttributes, Child } from "@crab-dev/aot-dom";
 import type { ControlledValueProps } from '@crab-dev/rc-hooks';
 
 /**
@@ -15,7 +15,7 @@ export type PaginationSize = "small" | "medium" | "large";
 export interface PaginationChangeDetails {
     pageSize: number;
     reason: 'page' | 'page-size' | 'jump';
-    event?: SyntheticEvent | Event;
+    event?: Event;
 }
 export type PaginationChangeHandler = (page: number, details: PaginationChangeDetails) => void;
 
@@ -24,7 +24,7 @@ export type PaginationChangeHandler = (page: number, details: PaginationChangeDe
  * @param total 数据总条数
  * @param range 当前页对应的起止条目（1-based，闭区间）
  */
-export type PaginationShowTotal = (total: number, range: [number, number]) => ReactNode;
+export type PaginationShowTotal = (total: number, range: [number, number]) => Child;
 
 export type PaginationProps = Omit<HTMLAttributes<HTMLElement>, 'defaultValue'> & ControlledValueProps<number, PaginationChangeDetails> & {
     /**
@@ -71,12 +71,12 @@ export type PaginationProps = Omit<HTMLAttributes<HTMLElement>, 'defaultValue'> 
     /**
      * 每页条数变更回调（下拉切换时触发；同时触发 `onValueChange`，reason 为 page-size）
      */
-    onPageSizeChange?: (pageSize: number, details: { page: number; event?: SyntheticEvent | Event }) => void;
+    onPageSizeChange?: (pageSize: number, details: { page: number; event?: Event }) => void;
 
     /**
      * 每页条数下拉项的文本格式化（默认 `${n} / 页`）
      */
-    pageSizeLabel?: (pageSize: number) => ReactNode;
+    pageSizeLabel?: (pageSize: number) => Child;
 
     /**
      * 上一页 aria-label

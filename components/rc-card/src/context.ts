@@ -1,4 +1,4 @@
-import { createContext } from 'react';
+import { createContext, type Context } from '@crab-dev/aot-dom';
 import type { CardSize } from './types.js';
 
 export interface CardContextValue {
@@ -14,7 +14,7 @@ export interface CardContextValue {
     clickable: boolean;
 }
 
-export const CardContext = createContext<CardContextValue>({
+export const CardContext: Context<CardContextValue> = createContext<CardContextValue>({
     size: 'medium',
     clickable: false,
 });

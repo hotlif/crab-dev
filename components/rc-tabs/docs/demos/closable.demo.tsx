@@ -3,7 +3,7 @@ export const meta = {
     description: "开启 closable 并监听 onTabClose 管理标签页的增删。",
 };
 
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 
 import Tabs from '../../src/index.js';
 import type { TabsItem } from '../../src/index.js';

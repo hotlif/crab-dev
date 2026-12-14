@@ -1,4 +1,4 @@
-import { describe, expect, it, mock, fireEvent, render, screen, act } from "@crab-dev/wake/test/react";
+import { describe, expect, it, mock, fireEvent, render, screen, waitFor } from "@crab-dev/wake/test/dom";
 import Alert from '../alert.js';
 import type { AlertProps } from '../types.js';
 
@@ -14,12 +14,10 @@ it('closes semantically at once but retains its space until its exit finishes', 
     expect(root.hasAttribute('inert')).toBe(true);
     expect(root.getAttribute('aria-hidden')).toBe('true');
     expect(view.container.firstElementChild).toBe(root);
-    await act(async () => exit.resolve());
-    expect(view.container.firstElementChild).toBeNull();
+    exit.resolve();
+    await waitFor(() => expect(view.container.firstElementChild).toBeNull());
 });
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+
 const renderAlert = async (props: Partial<AlertProps> = {}) => {
     const renderResult = await render(<Alert {...props}>Alert message</Alert>);
     const alert = renderResult.container.firstElementChild as HTMLDivElement;

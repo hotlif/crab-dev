@@ -2,18 +2,17 @@ import type { ControlledValueProps } from '@crab-dev/rc-hooks';
 import type {
     CSSProperties,
     HTMLAttributes,
-    KeyboardEvent as ReactKeyboardEvent,
-    MouseEvent as ReactMouseEvent,
-    ReactNode,
-} from 'react';
+    DOMEvent,
+    Child,
+} from '@crab-dev/aot-dom';
 
 export interface TabsItem {
     key: string;
-    label: ReactNode;
-    children?: ReactNode;
+    label: Child;
+    children?: Child;
     disabled?: boolean;
     closable?: boolean;
-    icon?: ReactNode;
+    icon?: Child;
     className?: string;
     style?: CSSProperties;
 }
@@ -23,8 +22,8 @@ export type TabsType = 'line' | 'card' | 'pill';
 export type TabsSize = 'small' | 'medium' | 'large';
 
 export interface TabsBarExtraContent {
-    left?: ReactNode;
-    right?: ReactNode;
+    left?: Child;
+    right?: Child;
 }
 
 interface BaseTabsProps extends HTMLAttributes<HTMLDivElement> {
@@ -34,14 +33,14 @@ interface BaseTabsProps extends HTMLAttributes<HTMLDivElement> {
     size?: TabsSize;
     centered?: boolean;
     destroyInactiveTabPane?: boolean;
-    tabBarExtraContent?: ReactNode | TabsBarExtraContent;
+    tabBarExtraContent?: Child | TabsBarExtraContent;
 
-    onTabClose?: (key: string, event: ReactMouseEvent<HTMLElement> | ReactKeyboardEvent<HTMLElement>) => void;
+    onTabClose?: (key: string, event: DOMEvent<HTMLElement, MouseEvent> | DOMEvent<HTMLElement, KeyboardEvent>) => void;
 }
 
 export interface TabsChangeDetails {
     reason: 'pointer' | 'keyboard';
-    event?: ReactMouseEvent<HTMLButtonElement> | ReactKeyboardEvent<HTMLButtonElement>;
+    event?: DOMEvent<HTMLButtonElement, MouseEvent> | DOMEvent<HTMLButtonElement, KeyboardEvent>;
 }
 
 export type TabsProps = BaseTabsProps & ControlledValueProps<string, TabsChangeDetails>;

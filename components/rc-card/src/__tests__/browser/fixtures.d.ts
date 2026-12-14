@@ -4,7 +4,7 @@ declare module '*/.cache/browser-css.json' {
 }
 
 declare module '*/.cache/loading-demo.mjs' {
-    const LoadingDemo: () => import('react').ReactElement;
+    const LoadingDemo: () => import('@crab-dev/aot-dom').JSX.Element;
     export default LoadingDemo;
 }
 

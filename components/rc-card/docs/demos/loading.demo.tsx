@@ -4,7 +4,7 @@ export const meta = {
 };
 
 import { css } from '@crab-dev/css';
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import Avatar from '@crab-dev/rc-avatar';
 import Button from '@crab-dev/rc-button';
 import Card from '@crab-dev/rc-card';
@@ -94,7 +94,7 @@ const LoadingDemo = () => {
             <Button appearance="outlined" data-card-loading-toggle="" onClick={() => setLoading((prev) => !prev)}>
                 {loading ? '完成加载' : '重新加载'}
             </Button>
-            <Card loading={loading} loadingContent={content(true)} data-card-loading-card="">
+            <Card compound loading={loading} loadingContent={content(true)} data-card-loading-card="">
                 {content(false)}
             </Card>
             <span role="status" data-card-loading-status="">{loading ? '正在加载卡片内容。' : '卡片内容已加载。'}</span>

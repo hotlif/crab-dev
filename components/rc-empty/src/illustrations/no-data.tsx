@@ -1,4 +1,4 @@
-import type { SVGAttributes } from 'react';
+import type { SVGAttributes } from '@crab-dev/aot-dom';
 
 const NoDataIllustration = (props: SVGAttributes<SVGSVGElement>) => (
     <svg

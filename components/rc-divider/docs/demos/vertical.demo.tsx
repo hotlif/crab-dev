@@ -6,7 +6,7 @@ export const meta = {
 import { css } from '@crab-dev/css';
 import Button from '@crab-dev/rc-button';
 import token from '@crab-dev/rc-token-semantic';
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import Divider from '../../src/index.js';
 
 const rowStyle = css`

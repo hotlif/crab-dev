@@ -4,7 +4,7 @@ export const meta = {
 };
 
 import { css } from "@crab-dev/css";
-import { useId, useState } from "react";
+import { useId, useState } from "@crab-dev/aot-dom";
 import Tag from "../../src/index.js";
 
 const SizeDemo = () => {
@@ -25,7 +25,7 @@ const SizeDemo = () => {
                 <select
                     id={controlId}
                     value={size}
-                    onChange={e => setSize(e.target.value as "large" | "medium" | "small")}
+                    onChange={e => setSize(e.currentTarget.value as "large" | "medium" | "small")}
                 >
                     <option value="large">Large</option>
                     <option value="medium">Medium</option>

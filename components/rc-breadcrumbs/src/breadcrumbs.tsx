@@ -1,7 +1,7 @@
 import { cx } from '@crab-dev/css';
 import Button from '@crab-dev/rc-button';
 import { useLocale } from '@crab-dev/rc-config-provider';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { bind, useEffect, useId, useRef, useState, type Child } from '@crab-dev/aot-dom';
 import type { BreadcrumbsItem, BreadcrumbsProps } from './types.js';
 import {
     rootStyle, listStyle, itemStyle, linkStyle, currentStyle, actionStyle, disabledStyle, separatorStyle, ellipsisStyle,
@@ -48,7 +48,7 @@ const getVisibleEntries = (
     ];
 };
 
-const renderItemNode = (item: BreadcrumbsItem, isLast: boolean, onActivate?: () => void): ReactNode => {
+const renderItemNode = (item: BreadcrumbsItem, isLast: boolean, onActivate?: () => void): Child => {
     if (item.href && !item.disabled && !isLast) {
         return (
             <a
@@ -93,8 +93,8 @@ const renderItemNode = (item: BreadcrumbsItem, isLast: boolean, onActivate?: () 
 function CollapsedBreadcrumbs({ items, label, ellipsis, separator }: {
     items: BreadcrumbsItem[];
     label: string;
-    ellipsis: ReactNode;
-    separator: ReactNode;
+    ellipsis: Child;
+    separator: Child;
 }) {
     const [expanded, setExpanded] = useState(false);
     const listId = useId();
@@ -110,7 +110,7 @@ function CollapsedBreadcrumbs({ items, label, ellipsis, separator }: {
         };
         document.addEventListener('pointerdown', dismiss, true);
         return () => document.removeEventListener('pointerdown', dismiss, true);
-    }, [expanded]);
+    });
 
     function closeFromPath() {
         const element = branch.current;
@@ -119,8 +119,8 @@ function CollapsedBreadcrumbs({ items, label, ellipsis, separator }: {
     }
 
     return <li ref={branch} className={disclosureStyle}
-        onBlur={event => {
-            if (expanded && !event.currentTarget.contains(event.relatedTarget)) setExpanded(false);
+        onBlurCapture={event => {
+            if (expanded && (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget))) setExpanded(false);
         }}
         onKeyDown={event => {
             if (!expanded || event.defaultPrevented || event.key !== 'Escape') return;
@@ -153,21 +153,20 @@ const Breadcrumbs = ({
     expandCollapsed = false,
     expandLabel,
     className,
-    'aria-label': ariaLabel,
     ...restProps
 }: BreadcrumbsProps) => {
     const { locale, messages } = useLocale();
-    const entries = getVisibleEntries(items, maxCount);
+    const entries = bind(() => getVisibleEntries(items, maxCount), () => [items, maxCount]);
 
     return (
         <nav
             {...restProps}
             className={cx.call(undefined, rootStyle, className)}
-            aria-label={ariaLabel ?? messages.breadcrumbs.label}
+            aria-label={restProps['aria-label'] ?? messages.breadcrumbs.label}
         >
             <ol className={cx(listStyle, expandCollapsed && disclosureLayoutStyle)}>
-                {entries.map((entry, renderIndex) => {
-                    const isLast = renderIndex === entries.length - 1;
+                {entries().map((entry, renderIndex) => {
+                    const isLast = renderIndex === entries().length - 1;
 
                     if (entry.type === 'ellipsis') {
                         if (expandCollapsed) return <CollapsedBreadcrumbs key="__breadcrumbs_ellipsis__"

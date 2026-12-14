@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, Child } from '@crab-dev/aot-dom';
 
 export type EmptyPreset = 'default' | 'search' | 'no-permission';
 
@@ -11,7 +11,7 @@ export interface EmptyProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
     /**
      * 自定义图像/图标节点，设置后忽略 preset 的内置图示
      */
-    image?: ReactNode;
+    image?: Child;
 
     /**
      * 图像区域的宽高，默认 80px
@@ -21,15 +21,15 @@ export interface EmptyProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
     /**
      * 主标题，不传则显示 preset 对应默认文案
      */
-    title?: ReactNode;
+    title?: Child;
 
     /**
      * 补充说明文字
      */
-    description?: ReactNode;
+    description?: Child;
 
     /**
      * 操作区域（如按钮、链接），位于描述文字下方
      */
-    action?: ReactNode;
+    action?: Child;
 }

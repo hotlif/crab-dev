@@ -9,7 +9,7 @@ await mkdir(new URL('../.cache/', import.meta.url), { recursive: true });
 
 // The geometry regression imports the actual example, byte-for-byte. The
 // public library compiler extracts Crab CSS while published component entries
-// and React stay external, sharing the browser test renderer's React instance.
+// and AOT DOM stay external, sharing the browser test renderer's AOT DOM instance.
 const require = createRequire(import.meta.url);
 const wake = require('@crab-dev/wake');
 const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
@@ -26,7 +26,7 @@ await writeFile(new URL('package.json', fixture), JSON.stringify({ ...manifest,
         '@crab-dev/rc-button': manifest.devDependencies['@crab-dev/rc-button'],
     },
 }));
-await writeFile(new URL('tsconfig.json', fixture), JSON.stringify({ extends: '@crab-dev/standards-typescript-preset/tsconfig.browser.react.json' }));
+await writeFile(new URL('tsconfig.json', fixture), JSON.stringify({ extends: '@crab-dev/standards-typescript-preset/tsconfig.browser.aot-dom.json' }));
 await writeFile(new URL('src/index.ts', fixture), "export { default } from './demos/loading.demo.js';\n");
 const source = new URL('../docs/demos/loading.demo.tsx', import.meta.url);
 const copied = new URL('src/demos/loading.demo.tsx', fixture);

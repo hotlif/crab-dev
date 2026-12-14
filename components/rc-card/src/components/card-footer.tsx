@@ -1,5 +1,5 @@
 import { cx } from '@crab-dev/css';
-import { use, type MouseEvent } from 'react';
+import { useContext } from '@crab-dev/aot-dom';
 import { footerStyle } from './card-footer.styles.js';
 import { CardContext } from '../context.js';
 import type { CardFooterProps } from '../types.js';
@@ -8,13 +8,13 @@ import type { CardFooterProps } from '../types.js';
 // L2 无 divider 令牌，分割线颜色复用 border.default（库内既定 workaround）。
 
 const CardFooter = ({ children, className, ref, ...restProps }: CardFooterProps) => {
-    const { clickable } = use(CardContext);
+    const context = useContext(CardContext);
 
     // 整卡可点击时, 操作区内点击不得冒泡触发整卡 onClick（事件隔离）。
     // 卡片根节点忽略后代的按键，保留内部控件的原生激活。
-    const stopBubble = clickable
-        ? (e: MouseEvent<HTMLDivElement>) => e.stopPropagation()
-        : undefined;
+    const stopBubble = (event: MouseEvent) => {
+        if (context.clickable) event.stopPropagation();
+    };
 
     return (
         <div {...restProps} ref={ref} className={cx(footerStyle, className)} onClick={stopBubble}>

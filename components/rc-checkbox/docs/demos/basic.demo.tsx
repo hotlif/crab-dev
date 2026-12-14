@@ -1,9 +1,9 @@
 export const meta = {
     title: "基础用法",
-    description: "最简单的 Checkbox 用法",
+    description: "点击文字或按空格键切换勾选状态。",
 };
 
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Checkbox from "../../src/index.js";
 
 const BasicDemo = () => {
@@ -14,7 +14,7 @@ const BasicDemo = () => {
             checked={checked}
             onCheckedChange={(val) => setChecked(val)}
         >
-            Checkbox
+            同时通知项目成员
         </Checkbox>
     );
 };

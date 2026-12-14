@@ -1,8 +1,9 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, render } from '@crab-dev/wake/test/react';
+import { render } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Divider from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
 // Rasterize the actual published SVG and its resolved paint, not a hand-written
 // dash formula. Explicit output scaling tests DPR 1 and 2 independently of the
@@ -45,21 +46,24 @@ async function rasterLine(svg: SVGSVGElement, vertical: boolean, phase: number, 
 }
 
 describe('published Divider dotted raster at DPR 1 and 2', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`keeps background pixels between dots (${designSystem}/${colorMode})`, async () => {
                 const view = await render(<>
                     <style>{compiledCss}</style>
                     <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-                        <div style={{ width: 240 }}>
+                        <div style={{ width: "240px" }}>
                             <Divider variant="dotted" data-testid="horizontal" />
                             <Divider variant="dotted" data-testid="text">标题</Divider>
-                            <Divider direction="vertical" variant="dotted" style={{ height: 192 }} data-testid="vertical" />
+                            <Divider direction="vertical" variant="dotted" style={{ height: "192px" }} data-testid="vertical" />
                             <Divider data-testid="solid" />
                         </div>
                     </ConfigProvider>
                 </>);
-                await act(async () => { await new Promise<void>(resolve => requestAnimationFrame(() => resolve())); });
+                await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+                flushSync();
+                expect(view.container.querySelector('[data-testid="horizontal"]')!.getBoundingClientRect().width).toBe(240);
+                expect(view.container.querySelector('[data-testid="vertical"]')!.getBoundingClientRect().height).toBe(192);
                 for (const id of ['horizontal', 'text', 'vertical']) {
                     const svgs = view.container.querySelectorAll<SVGSVGElement>(`[data-testid="${id}"] svg`);
                     expect(svgs.length).toBe(id === 'text' ? 2 : 1);

@@ -3,7 +3,7 @@ export const meta = {
     description: "`loading=false` 时直接渲染 `children`。点击重新加载，观察占位与真实内容的切换。",
 };
 
-import { useTransition } from "react";
+import { useEffect, useState } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import Button from "@crab-dev/rc-button";
 import token from "@crab-dev/rc-token-semantic";
@@ -35,17 +35,18 @@ const statusStyle = css`
 `;
 
 const LoadedDemo = () => {
-    const [loading, startTransition] = useTransition();
+    const [loading, setLoading] = useState(false);
+    let timer: number | undefined;
+    useEffect(() => () => window.clearTimeout(timer), []);
 
     const reload = () => {
-        startTransition(async () => {
-            await new Promise<void>((resolve) => window.setTimeout(resolve, 1600));
-        });
+        setLoading(true);
+        timer = window.setTimeout(() => setLoading(false), 1600);
     };
 
     return (
         <div className={stackStyle}>
-            <Button appearance="outlined" disabled={loading} onClick={reload}>
+            <Button appearance="outlined" loading={loading} onClick={reload}>
                 {loading ? "正在加载" : "重新加载"}
             </Button>
             <div className={contentStyle}>

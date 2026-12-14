@@ -1,8 +1,9 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
-import { useState } from 'react';
+import { fireEvent, render } from "@crab-dev/wake/test/dom";
+import { useState } from "@crab-dev/aot-dom";
 import Tabs from '../../../esm/index.mjs';
 import type { TabsItem } from '../../types.js';
+import { flushSync } from "@crab-dev/aot-dom";
 
 const initial: TabsItem[] = [
     { key: 'one', label: 'One', closable: true },
@@ -26,7 +27,7 @@ describe('Keyboard tab close focus ownership in the browser', () => {
             }
             const view = await render(<Fixture />);
             const source = [...view.container.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(tab => tab.textContent === label)!;
-            await act(async () => { source.focus(); });
+            flushSync(() => { source.focus(); });
             await fireEvent.keyDown(source, { key: 'Delete' });
             const successor = [...view.container.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(tab => tab.textContent === expected)!;
             expect(document.activeElement).toBe(successor);
@@ -56,7 +57,7 @@ describe('Keyboard tab close focus ownership in the browser', () => {
             }
             const view = await render(<Fixture />);
             const source = view.container.querySelector<HTMLButtonElement>('[role="tab"]')!;
-            await act(async () => { source.focus(); });
+            flushSync(() => { source.focus(); });
             await fireEvent.keyDown(source, { key: 'Backspace' });
             expect(closed).toHaveBeenCalledTimes(1);
             if (behavior === 'reject') {

@@ -15,10 +15,10 @@ const BasicDemo = () => {
                 gap: 1rem;
             `}
         >
-            <Alert type="success">Success — 操作成功完成</Alert>
-            <Alert type="info">Info — 这是一条信息提示</Alert>
-            <Alert type="warning">Warning — 请注意潜在的问题</Alert>
-            <Alert type="error">Error — 发生了错误，请检查</Alert>
+            <Alert type="success">项目设置已保存。</Alert>
+            <Alert type="info">分享链接将在 7 天后失效。</Alert>
+            <Alert type="warning">存储空间仅剩 2 GB。</Alert>
+            <Alert type="error">保存失败，请检查网络后重试。</Alert>
         </div>
     );
 };

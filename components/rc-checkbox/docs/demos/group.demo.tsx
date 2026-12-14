@@ -3,7 +3,7 @@ export const meta = {
     description: "使用 `CheckboxGroup` 管理一组复选框的状态",
 };
 
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Checkbox, { CheckboxGroup } from "../../src/index.js";
 
 const GroupDemo = () => {

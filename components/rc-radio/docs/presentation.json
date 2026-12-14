@@ -1,4 +1,4 @@
 {
-    "layout": "grid",
+    "heroDemo": "group.demo.tsx",
     "previewDensity": "compact"
 }

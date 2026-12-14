@@ -28,10 +28,10 @@ for (const config of configurations) for (const size of spec.sizes) for (const s
         }
         if (state.startsWith("disabled")) {
             await expect(control).toBeDisabled();
-            
+
             if (state === "disabled-selected") await expect(control).toBeChecked();
         }
-        
+
         if (state.includes("hover") || state.includes("pressed")) await target.hover();
         if (state.includes("focus-visible")) {
             await stateControl.focus();
@@ -58,10 +58,6 @@ for (const config of configurations) for (const size of spec.sizes) for (const s
         expect(geometry.width).toBeGreaterThan(0);
         expect(geometry.height).toBeGreaterThan(0);
         const handle = control.locator(":scope > span");
-        if (config.designSystem === 'macos') {
-            expect(await control.evaluate(node => getComputedStyle(node, '::after').display)).toBe('none');
-            await expect(handle).toHaveCSS('backdrop-filter', state.includes('pressed') ? 'blur(24px) saturate(1.5)' : 'none');
-        }
         const handleStyle = await handle.evaluate(node => {
             const style = globalThis.getComputedStyle(node);
             return {
@@ -74,7 +70,7 @@ for (const config of configurations) for (const size of spec.sizes) for (const s
         });
         const handleGeometry = await handle.boundingBox();
         const unchecked = await control.getAttribute("aria-checked") === "false";
-        const expectedBorder = config.designSystem === "shadcn" && config.colorMode === "light" && unchecked ? 1 : 0;
+        const expectedBorder = 0;
         expect(handleStyle.boxSizing).toBe("border-box");
         expect(handleStyle.borderWidth).toBe(expectedBorder);
         expect(handleGeometry.width).toBeCloseTo(handleStyle.width * handleStyle.scale, 1);

@@ -1,5 +1,5 @@
 import { css } from '@crab-dev/css';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from '@crab-dev/aot-dom';
 import Button from '@crab-dev/rc-button';
 import { useNotification } from '../../src/index.js';
 
@@ -13,7 +13,7 @@ const names = ['索引同步', '导出清单', '仪表刷新', '巡检日志'];
 
 export default function TaskNotifications() {
     const [notice, holder] = useNotification({ mode: 'tasks' });
-    const delayed = useRef<ReturnType<typeof setTimeout>>(undefined);
+    const delayed = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     useEffect(() => () => clearTimeout(delayed.current), []);
     const open = (index: number, complete = false) => notice.open({
         taskKey: String(index),

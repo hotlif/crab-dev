@@ -1,17 +1,16 @@
-import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { mount } from "@crab-dev/aot-dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Badge from '@crab-dev/rc-badge';
 import Avatar, { AvatarGroup } from '../../../esm/index.mjs';
 import { screenshotPixels } from '../../../../../test/forced-color-pixels.mjs';
 
 const search = new URLSearchParams(location.search);
-const designSystem = search.get('designSystem') as 'md3' | 'macos' | 'shadcn';
+const designSystem = search.get('designSystem') as 'crab';
 const colorMode = search.get('colorMode') as 'light' | 'dark';
-if (!['md3', 'macos', 'shadcn'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw Error('Invalid forced-colors fixture configuration');
+if (!['crab'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw Error('Invalid forced-colors fixture configuration');
 const host = document.getElementById('root');
 if (!host) throw Error('Missing forced-colors fixture host');
-const root = createRoot(host);
+
 const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
 function check(condition: unknown, message: string): asserts condition { if (!condition) throw Error(message); }
 function required(selector: string, scope: ParentNode = document): HTMLElement {
@@ -21,36 +20,41 @@ function required(selector: string, scope: ParentNode = document): HTMLElement {
 }
 function scene() {
     return <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-        <main style={{ padding: 48, width: 1180, boxSizing: 'border-box' }}>
+        <main style={{ padding: '48px', width: '1180px', boxSizing: 'border-box' }}>
             <span data-reference="highlight" style={{ color: 'HighlightText', backgroundColor: 'Highlight', forcedColorAdjust: 'none' }} />
             <span data-reference="canvas" style={{ color: 'CanvasText', backgroundColor: 'Canvas', forcedColorAdjust: 'none' }} />
-            {(['ltr', 'rtl'] as const).map(direction => <section key={direction} dir={direction} style={{ marginBottom: 48 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 32, padding: 24 }}>
+            {(['ltr', 'rtl'] as const).map(direction => <section key={direction} dir={direction} style={{ marginBottom: '48px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '32px', padding: '24px' }}>
                     {([undefined, 'default', 'processing', 'success', 'warning', 'error', '#e34b12'] as const).map((color, index) =>
                         <Badge key={color ?? 'base'} data-paint={`count-${direction}-${index}`} count={120} color={color} />)}
                     <Badge data-paint={`nested-${direction}`} count={<bdi dir="ltr">+3</bdi>} />
                     <Badge data-paint={`dot-${direction}`} dot />
                     <Badge data-paint={`wrapped-${direction}`} count={120} indicatorStyle={{ color: 'white', backgroundColor: 'white' }}>
-                        <span style={{ display: 'inline-block', width: 32, height: 32 }}>Z</span>
+                        <span style={{ display: 'inline-block', width: '32px', height: '32px' }}>Z</span>
                     </Badge>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 32, padding: 24 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '32px', padding: '24px' }}>
                     {(['primary', 'default', 'success', 'warning', 'error'] as const).map((variant, index) =>
                         <Avatar key={variant} data-avatar-paint={`${variant}-${direction}`} variant={variant}>{String.fromCharCode(65 + index)}</Avatar>)}
-                    <div data-flow-case={`long-${direction}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 16 }}>
-                        <AvatarGroup data-group-paint={`group-${direction}`} max={2} renderExtra={count => `还有 ${count} 位`}>
-                            <Avatar data-avatar-paint={`primary-group-A-${direction}`} variant="primary">A</Avatar>
-                            <Avatar data-counter-anchor data-avatar-paint={`primary-group-F-${direction}`} variant="primary">F</Avatar><Avatar>C</Avatar><Avatar>D</Avatar>
-                        </AvatarGroup>
-                        <AvatarGroup><Avatar data-neighbor-avatar>K</Avatar><Avatar>L</Avatar></AvatarGroup>
+                    <div data-flow-case={`long-${direction}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '16px' }}>
+                        <AvatarGroup data-group-paint={`group-${direction}`} max={2} renderExtra={count => `还有 ${count} 位`} items={[
+                            { "data-avatar-paint": `primary-group-A-${direction}`, variant: "primary", children: "A" },
+                            { "data-counter-anchor": true, "data-avatar-paint": `primary-group-F-${direction}`, variant: "primary", children: "F" },
+                            { children: "C" },
+                            { children: "D" },
+                        ]} />
+                        <AvatarGroup items={[{ "data-neighbor-avatar": true, children: "K" }, { children: "L" }]} />
                     </div>
                 </div>
-                <div style={{ display: 'flex', padding: 24 }}>
-                    <div data-flow-case={`small-${direction}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 16 }}>
-                        <AvatarGroup data-group-paint={`small-${direction}`} size="small" shape="square" spacing={-6} max={3}>
-                            <Avatar>SQ</Avatar><Avatar>AR</Avatar><Avatar data-counter-anchor>E1</Avatar><Avatar>E2</Avatar>
-                        </AvatarGroup>
-                        <AvatarGroup size="large" spacing={-14}><Avatar data-neighbor-avatar>K</Avatar><Avatar>L</Avatar><Avatar>M</Avatar></AvatarGroup>
+                <div style={{ display: 'flex', padding: '24px' }}>
+                    <div data-flow-case={`small-${direction}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '16px' }}>
+                        <AvatarGroup data-group-paint={`small-${direction}`} size="small" shape="square" spacing={-6} max={3} items={[
+                            { children: "SQ" },
+                            { children: "AR" },
+                            { "data-counter-anchor": true, children: "E1" },
+                            { children: "E2" },
+                        ]} />
+                        <AvatarGroup size="large" spacing={-14} items={[{ "data-neighbor-avatar": true, children: "K" }, { children: "L" }, { children: "M" }]} />
                     </div>
                 </div>
             </section>)}
@@ -106,7 +110,7 @@ function snapshot() {
 }
 async function prepare() {
     check(matchMedia('(forced-colors: active)').matches, 'Actual forced-colors media is required');
-    flushSync(() => root.render(scene()));
+    mount(host!, scene());
     await document.fonts.ready; await frame(); await frame();
     const actual = snapshot();
     check(actual.subjects.length === 38, 'Both directions must contain all 19 indicator/initial subjects');

@@ -1,5 +1,5 @@
 import type { ControlledValueProps } from '@crab-dev/rc-hooks';
-import { type HTMLAttributes, type ReactNode, type Ref, type ChangeEvent, type KeyboardEvent } from 'react';
+import { type HTMLAttributes, type Child, type RefTarget, type DOMEvent } from '@crab-dev/aot-dom';
 
 /**
  * 分段控制器可选值：与原生表单一致，仅允许字符串或数字。
@@ -18,7 +18,7 @@ export interface SegmentedOption {
     /**
      * 选项展示内容
      */
-    label: ReactNode;
+    label: Child;
 
     /**
      * 选项值, 选中后经 onValueChange 回传
@@ -33,7 +33,7 @@ export interface SegmentedOption {
     /**
      * 选项前置图标
      */
-    icon?: ReactNode;
+    icon?: Child;
 
     /**
      * 无障碍名, 用于纯图标选项（label 无可读文本时必填）
@@ -81,12 +81,12 @@ interface BaseSegmentedProps
     /**
      * 根节点 ref
      */
-    ref?: Ref<HTMLDivElement>;
+    ref?: RefTarget<HTMLDivElement>;
 }
 
 export interface SegmentedChangeDetails {
     reason: 'select';
-    event?: ChangeEvent<HTMLInputElement> | KeyboardEvent<HTMLInputElement>;
+    event?: DOMEvent<HTMLInputElement> | DOMEvent<HTMLInputElement, KeyboardEvent>;
 }
 
 export type SegmentedProps = BaseSegmentedProps & ControlledValueProps<SegmentedValue, SegmentedChangeDetails>;

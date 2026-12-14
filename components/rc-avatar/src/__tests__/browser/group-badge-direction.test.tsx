@@ -1,12 +1,13 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, render, userEvent } from '@crab-dev/wake/test/react';
+import { renderComponent, userEvent } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
-import type { CSSProperties } from 'react';
+import type { CSSProperties } from "@crab-dev/aot-dom";
 import type { AvatarGroupProps } from '../../types.js';
 // Layout exception: exercise the published Avatar/Badge DOM and extracted CSS.
 // A css() mock cannot detect a counter painted beneath a higher-z avatar.
-import Avatar, { AvatarGroup, TokenVars } from '../../../esm/index.mjs';
+import { AvatarGroup, TokenVars } from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
 type Direction = 'ltr' | 'rtl';
 
@@ -38,16 +39,15 @@ function required<T extends Element>(root: ParentNode, selector: string): T {
 }
 
 async function settleLayout(root: HTMLElement) {
-    await act(async () => {
-        await document.fonts.ready;
-        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-        const finite = root.getAnimations({ subtree: true }).filter(animation => {
-            const endTime = animation.effect?.getComputedTiming().endTime;
-            return typeof endTime === 'number' && Number.isFinite(endTime);
-        });
-        await Promise.all(finite.map(animation => animation.finished));
-        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    await document.fonts.ready;
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    const finite = root.getAnimations({ subtree: true }).filter(animation => {
+        const endTime = animation.effect?.getComputedTiming().endTime;
+        return typeof endTime === 'number' && Number.isFinite(endTime);
     });
+    await Promise.all(finite.map(animation => animation.finished));
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    flushSync();
 }
 
 function assertCounterGeometry(group: HTMLElement, expected: string, visibleCount: number, direction: Direction) {
@@ -131,28 +131,22 @@ function assertCounterGeometry(group: HTMLElement, expected: string, visibleCoun
 }
 
 describe('AvatarGroup published Badge logical-end geometry', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             for (const variant of variants) {
                 it(`keeps ${variant.name} unobscured across retained LTR/RTL nodes (${designSystem}/${colorMode})`, async () => {
-                    const fixture = (direction: Direction) => <>
+                    const Fixture = ({ direction }: { direction: Direction }) => <>
                         <style>{compiledCss}</style>
                         <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 16, width: 1000, padding: 64, boxSizing: 'border-box' }}>
-                                <AvatarGroup data-avatar-group max={variant.max} {...variant.props}>
-                                    {Array.from({ length: variant.total }, (_, index) => (
-                                        <Avatar key={index} data-avatar-member={index} aria-label={`Member ${index + 1}`}>
-                                            {String.fromCharCode(65 + index)}
-                                        </Avatar>
-                                    ))}
-                                </AvatarGroup>
-                                <AvatarGroup data-adjacent-group size="large" spacing={-14}>
-                                    <Avatar>K</Avatar><Avatar>L</Avatar><Avatar>M</Avatar>
-                                </AvatarGroup>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', width: '1000px', padding: '64px', boxSizing: 'border-box' }}>
+                                <AvatarGroup data-avatar-group max={variant.max} {...variant.props} items={Array.from({ length: variant.total }, (_, index) => (
+                                        ({ key: index, "data-avatar-member": index, "aria-label": `Member ${index + 1}`, children: String.fromCharCode(65 + index) })
+                                    ))} />
+                                <AvatarGroup data-adjacent-group size="large" spacing={-14} items={[{ children: "K" }, { children: "L" }, { children: "M" }]} />
                             </div>
                         </ConfigProvider>
                     </>;
-                    const view = await render(fixture('ltr'));
+                    const view = await renderComponent(Fixture, { direction: 'ltr' });
                     const group = required<HTMLElement>(view.container, '[data-avatar-group]');
                     await settleLayout(group);
                     const initial = assertCounterGeometry(group, variant.expected, variant.max, 'ltr');
@@ -165,7 +159,7 @@ describe('AvatarGroup published Badge logical-end geometry', () => {
                     };
                     assertAdjacent('ltr');
                     for (const direction of ['rtl', 'ltr'] as const) {
-                        await view.rerender(fixture(direction));
+                        await view.updateProps({ direction });
                         await settleLayout(group);
                         expect(required<HTMLElement>(view.container, '[data-avatar-group]')).toBe(group);
                         const current = assertCounterGeometry(group, variant.expected, variant.max, direction);
@@ -176,25 +170,25 @@ describe('AvatarGroup published Badge logical-end geometry', () => {
                 });
             }
             it(`keeps native direction, child geometry and the ring under actual hover (${designSystem}/${colorMode})`, async () => {
-                const fixture = (direction: Direction) => <>
+                const Fixture = ({ direction }: { direction: Direction }) => <>
                     <style>{compiledCss}</style>
                     <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction="ltr">
-                        <div dir={direction} style={{ padding: 64, width: 900 }}>
-                            <AvatarGroup data-avatar-group max={2} size="small" shape="circle" style={{ [TokenVars['group.margin']]: '-5px' } as CSSProperties}>
-                                <Avatar data-avatar-member="0">A</Avatar>
-                                <Avatar data-avatar-member="1" size={44} shape="square" className="consumer-avatar" style={{ borderRadius: 7 }} tabIndex={0}>B</Avatar>
-                                <Avatar>C</Avatar>
-                            </AvatarGroup>
+                        <div dir={direction} style={{ padding: '64px', width: '900px' }}>
+                            <AvatarGroup data-avatar-group max={2} size="small" shape="circle" style={{ [TokenVars['group.margin']]: '-5px' } as CSSProperties} items={[
+                                { "data-avatar-member": "0", children: "A" },
+                                { "data-avatar-member": "1", size: 44, shape: "square", className: "consumer-avatar", style: { borderRadius: "7px" }, tabIndex: 0, children: "B" },
+                                { children: "C" },
+                            ]} />
                         </div>
                     </ConfigProvider>
                 </>;
-                const view = await render(fixture('ltr'));
+                const view = await renderComponent(Fixture, { direction: 'ltr' });
                 const group = required<HTMLElement>(view.container, '[data-avatar-group]');
                 await settleLayout(group);
                 const initial = assertCounterGeometry(group, '+1', 2, 'ltr');
                 const user = userEvent.setup();
                 for (const direction of ['ltr', 'rtl', 'ltr'] as const) {
-                    await view.rerender(fixture(direction));
+                    await view.updateProps({ direction });
                     await settleLayout(group);
                     const current = assertCounterGeometry(group, '+1', 2, direction);
                     expect(current.lastAvatar).toBe(initial.lastAvatar);

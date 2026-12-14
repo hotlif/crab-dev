@@ -33,15 +33,18 @@ export const trackBlockStyle = css`
 `;
 
 export const trackPadSmallStyle = css`
-    padding: ${token.size.small.track.padding};
+    --crab-segment-inset: ${token.size.small.track.padding};
+    padding: var(--crab-segment-inset);
 `;
 
 export const trackPadMiddleStyle = css`
-    padding: ${token.size.medium.track.padding};
+    --crab-segment-inset: ${token.size.medium.track.padding};
+    padding: var(--crab-segment-inset);
 `;
 
 export const trackPadLargeStyle = css`
-    padding: ${token.size.large.track.padding};
+    --crab-segment-inset: ${token.size.large.track.padding};
+    padding: var(--crab-segment-inset);
 `;
 
 export const hiddenInputStyle = css`
@@ -64,10 +67,8 @@ export const segmentStyle = css`
     justify-content: center;
     box-sizing: border-box;
     margin: 0;
-    min-inline-size: 0;
+    min-width: calc(${token.interaction.touch['min-width']} + var(--crab-segment-gap));
     &:not(:last-child) { border-inline-end: 1px solid ${token.item['border-color']}; }
-    &:first-child { border-start-start-radius: max(${token.size.medium['border-radius']}, calc(${token.track['border-radius']} - ${token.size.medium.track.padding})); border-end-start-radius: max(${token.size.medium['border-radius']}, calc(${token.track['border-radius']} - ${token.size.medium.track.padding})); }
-    &:last-child { border-start-end-radius: max(${token.size.medium['border-radius']}, calc(${token.track['border-radius']} - ${token.size.medium.track.padding})); border-end-end-radius: max(${token.size.medium['border-radius']}, calc(${token.track['border-radius']} - ${token.size.medium.track.padding})); }
     color: ${token.item.color};
     cursor: pointer;
     white-space: nowrap;
@@ -130,7 +131,7 @@ export const segmentStyle = css`
 export const segmentSmallStyle = css`
     --crab-segment-padding: ${token.size.small['padding-inline']};
     --crab-segment-gap: ${token.size.small.gap};
-    height: ${token.size.small.height};
+    height: calc(${token.size.small.height} - 2 * var(--crab-segment-inset));
     padding: 0 var(--crab-segment-padding);
     gap: var(--crab-segment-gap);
     font-size: ${token.size.small['font-size']};
@@ -140,7 +141,7 @@ export const segmentSmallStyle = css`
 export const segmentMiddleStyle = css`
     --crab-segment-padding: ${token.size.medium['padding-inline']};
     --crab-segment-gap: ${token.size.medium.gap};
-    height: ${token.size.medium.height};
+    height: calc(${token.size.medium.height} - 2 * var(--crab-segment-inset));
     padding: 0 var(--crab-segment-padding);
     gap: var(--crab-segment-gap);
     font-size: ${token.size.medium['font-size']};
@@ -150,7 +151,7 @@ export const segmentMiddleStyle = css`
 export const segmentLargeStyle = css`
     --crab-segment-padding: ${token.size.large['padding-inline']};
     --crab-segment-gap: ${token.size.large.gap};
-    height: ${token.size.large.height};
+    height: calc(${token.size.large.height} - 2 * var(--crab-segment-inset));
     padding: 0 var(--crab-segment-padding);
     gap: var(--crab-segment-gap);
     font-size: ${token.size.large['font-size']};
@@ -165,21 +166,8 @@ export const labelStyle = css`
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    translate: 0 0;
     transition: ${token.item.label.transition};
     @media (prefers-reduced-motion: reduce) { transition: none; }
-`;
-
-// Reserve the check slot on both sides of the text so its center never moves.
-// Reuse the existing padding budget before adding to the intrinsic width.
-export const centeredTextSegmentStyle = css`
-    && {
-        display: inline-grid;
-        grid-template-columns: ${token.item.icon.width} minmax(0, max-content) ${token.item.icon.width};
-        padding-inline: max(0px, calc(var(--crab-segment-padding) - (${token.item.icon.width} + var(--crab-segment-gap)) / 2));
-        > [data-selection-indicator] { grid-column: 1; }
-        > [data-segment-label] { grid-column: 2; }
-    }
 `;
 
 export const selectionIconStyle = css`

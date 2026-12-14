@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react';
+import type { Child } from '@crab-dev/aot-dom';
 
 export type Direction = "top" | "topLeft" | "topRight" | "bottom" | "bottomLeft" | "bottomRight";
 
 export interface NotificationOpenParam {
-    title: ReactNode;
-    description: ReactNode;
+    title: Child;
+    description: Child;
     duration?: number;
     direction?: Direction;
     showProgress?: boolean;

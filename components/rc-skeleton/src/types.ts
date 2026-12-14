@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, Child } from "@crab-dev/aot-dom";
 
 /**
  * 骨架形状。
@@ -24,7 +24,7 @@ export type SkeletonSize = 'small' | 'medium' | 'large';
  */
 export type SkeletonAnimation = "pulse" | "wave";
 
-export interface SkeletonProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+export interface SkeletonProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
     /**
      * 骨架形状
      * @default "text"
@@ -82,7 +82,7 @@ export interface SkeletonProps extends Omit<HTMLAttributes<HTMLDivElement>, "chi
     /**
      * 加载完成后要渲染的真实内容
      */
-    children?: ReactNode;
+    children?: Child;
 
     /**
      * 透传到容器根节点的内联样式（不推荐在组件层使用；仅在变量桥接时使用）

@@ -2,7 +2,7 @@ import { css } from "@crab-dev/css";
 import Slider from "@crab-dev/rc-slider";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import token from "@crab-dev/rc-token-semantic";
-import { useId, useState } from "react";
+import { useId, useState } from "@crab-dev/aot-dom";
 
 export const meta = { title: "三体系轨道状态矩阵", description: "五档视觉尺寸，真实拖动与键盘调整，范围、错误与禁用状态。" };
 const scene = css`

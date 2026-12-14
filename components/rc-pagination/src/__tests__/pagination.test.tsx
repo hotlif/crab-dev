@@ -1,30 +1,28 @@
-import { act, beforeAll, describe, expect, it, mock, fireEvent, render, screen } from "@crab-dev/wake/test/react";
-import { useState } from "react";
-import type { ReactNode, MouseEvent, SyntheticEvent } from "react";
+import { beforeAll, describe, expect, it, mock, fireEvent, render, screen } from "@crab-dev/wake/test/dom";
+import { useState } from "@crab-dev/aot-dom";
+import type { Child } from "@crab-dev/aot-dom";
 import type { PaginationChangeDetails } from '../types.js';
 import ConfigProvider from '@crab-dev/rc-config-provider';
+import { flushSync } from "@crab-dev/aot-dom";
+import { renderComponent } from "@crab-dev/wake/test/dom";
 // @crab-dev/rc-select 通过 CJS 产物加载时存在模块互操作性问题，
 // 此处与 rc-select 自身测试对 rc-dropdown-container 的处理方式保持一致：
 // 用最小 stub 替换整个包，仅保留 options / onValueChange / disabled / aria-label 语义。
 mock.module("@crab-dev/rc-select", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports, no-undef
-    const mockReact = require("react") as typeof import("react");
     function MockSelect({ options = [], onValueChange, disabled, "aria-label": ariaLabel, }: {
         options?: Array<{
             value: string;
-            label: ReactNode;
+            label: Child;
         }>;
-        onValueChange?: (v: string | undefined, details: { event: SyntheticEvent }) => void;
+        onValueChange?: (v: string | undefined, details: { event: Event }) => void;
         disabled?: boolean;
         "aria-label"?: string;
     }) {
-        return mockReact.createElement("div", { "aria-label": ariaLabel }, options.map((opt) => mockReact.createElement("span", {
-            key: opt.value,
-            onClick: (event: MouseEvent<HTMLSpanElement>) => {
-                if (!disabled)
-                    onValueChange?.(opt.value, { event });
-            },
-        }, opt.label)));
+        return <div aria-label={ariaLabel}>{options.map(opt => (
+            <span key={opt.value} onClick={event => {
+                if (!disabled) onValueChange?.(opt.value, { event });
+            }}>{opt.label}</span>
+        ))}</div>;
     }
     return { __esModule: true, default: MockSelect };
 });
@@ -33,9 +31,7 @@ beforeAll(async () => {
     const paginationModule = await mock.import<typeof import("../pagination.js")>("../pagination.js");
     Pagination = paginationModule.default;
 });
-(globalThis as unknown as {
-    IS_REACT_ACT_ENVIRONMENT: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+
 // jsdom 不提供 ResizeObserver，rc-select 会用到，补一个最小 stub。
 if (typeof (globalThis as {
     ResizeObserver?: unknown;
@@ -52,9 +48,9 @@ if (typeof (globalThis as {
 describe("Pagination", () => {
     it('retains one current page when disabling and ignores disabled navigation', async () => {
         const onValueChange = mock.fn();
-        const view = await render(<Pagination defaultValue={3} total={80} onValueChange={onValueChange} />);
+        const view = await renderComponent(Pagination, { defaultValue: 3, total: 80, onValueChange: onValueChange });
         const current = screen.getByRole('button', { name: '页码 3' });
-        await view.rerender(<Pagination defaultValue={1} total={80} disabled onValueChange={onValueChange} />);
+        await view.updateProps({ defaultValue: 1, total: 80, disabled: true, onValueChange: onValueChange });
         expect(screen.getByRole('button', { name: '页码 3' })).toBe(current);
         expect(view.container.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
         expect(current.getAttribute('aria-current')).toBe('page');
@@ -63,7 +59,7 @@ describe("Pagination", () => {
         await fireEvent.click(screen.getByRole('button', { name: '下一页' }));
         expect(onValueChange).not.toHaveBeenCalled();
         expect(current.getAttribute('aria-current')).toBe('page');
-        await view.rerender(<Pagination defaultValue={1} total={80} onValueChange={onValueChange} />);
+        await view.updateProps({ defaultValue: 1, total: 80, onValueChange: onValueChange });
         expect(current.getAttribute('aria-current')).toBe('page');
         expect((current as HTMLButtonElement).disabled).toBe(false);
         expect(onValueChange).not.toHaveBeenCalled();
@@ -71,13 +67,14 @@ describe("Pagination", () => {
 
     it('mirrors navigation icons in RTL while preserving previous and next page actions', async () => {
         const onValueChange = mock.fn();
-        const view = await render(<ConfigProvider direction="ltr"><Pagination defaultValue={23} total={980} onValueChange={onValueChange} /></ConfigProvider>);
+        const Fixture = ({ direction }: { direction: "ltr" | "rtl" }) => <ConfigProvider direction={direction}><Pagination defaultValue={23} total={980} onValueChange={onValueChange} /></ConfigProvider>;
+        const view = await renderComponent(Fixture, { direction: "ltr" });
         const paths = (name: string) => Array.from(screen.getByRole('button', { name }).querySelectorAll('path'), path => path.getAttribute('d')).join('|');
         const previous = paths('上一页');
         const next = paths('下一页');
         const backward = paths('向前跳转');
         const forward = paths('向后跳转');
-        await view.rerender(<ConfigProvider direction="rtl"><Pagination defaultValue={23} total={980} onValueChange={onValueChange} /></ConfigProvider>);
+        await view.updateProps({ direction: "rtl" });
         expect(paths('上一页')).toBe(next);
         expect(paths('下一页')).toBe(previous);
         expect(paths('向前跳转')).toBe(forward);
@@ -89,10 +86,11 @@ describe("Pagination", () => {
         expect(onValueChange).toHaveBeenCalledTimes(2);
     });
     it('localizes navigation and totals without changing the current page', async () => {
-        const view = await render(<ConfigProvider locale="en-US"><Pagination defaultValue={2} total={53} showTotal /></ConfigProvider>);
+        const Fixture = ({ locale }: { locale: "en-US" | "zh-CN" }) => <ConfigProvider locale={locale}><Pagination defaultValue={2} total={53} showTotal /></ConfigProvider>;
+        const view = await renderComponent(Fixture, { locale: "en-US" });
         const page = screen.getByRole('button', { name: 'Page 2' });
         expect(screen.getByText('11–20 of 53')).toBeTruthy();
-        await view.rerender(<ConfigProvider locale="zh-CN"><Pagination defaultValue={1} total={53} showTotal /></ConfigProvider>);
+        await view.updateProps({ locale: "zh-CN" });
         expect(screen.getByRole('button', { name: '页码 2' })).toBe(page);
         expect(page.getAttribute('aria-current')).toBe('page');
         expect(screen.getByText('第 11–20 条，共 53 条')).toBeTruthy();
@@ -110,9 +108,9 @@ describe("Pagination", () => {
         expect(active.getAttribute("aria-current")).toBe("page");
     });
     it("disables prev at the first page and next at the last page", async () => {
-        const { rerender } = await render(<Pagination value={1} total={30}/>);
+        const { updateProps } = await renderComponent(Pagination, { value: 1, total: 30 });
         expect((screen.getByRole("button", { name: "上一页" }) as HTMLButtonElement).disabled).toBe(true);
-        await rerender(<Pagination value={3} total={30}/>);
+        await updateProps({ value: 3, total: 30 });
         expect((screen.getByRole("button", { name: "下一页" }) as HTMLButtonElement).disabled).toBe(true);
     });
     it("fires onChange with new page and pageSize when a page is clicked (uncontrolled)", async () => {
@@ -210,14 +208,14 @@ describe("Pagination", () => {
         const nativeEvents: Event[] = [];
         await render(<Pagination total={200} showQuickJumper
             onValueChange={(_, details) => changes.push(details)}
-            onClick={event => nativeEvents.push(event.nativeEvent)}
-            onKeyDown={event => nativeEvents.push(event.nativeEvent)}
-            onBlur={event => nativeEvents.push(event.nativeEvent)} />);
+            onClick={event => nativeEvents.push(event)}
+            onKeyDown={event => nativeEvents.push(event)}
+            onBlurCapture={event => nativeEvents.push(event)} />);
         await fireEvent.click(screen.getByRole('button', { name: '页码 2' }));
         expect(changes).toHaveLength(1);
-        expect((changes[0].event as SyntheticEvent).nativeEvent).toBe(nativeEvents[0]);
+        expect(changes[0].event).toBe(nativeEvents[0]);
         const input = screen.getByLabelText('跳转页码') as HTMLInputElement;
-        await act(() => input.focus());
+        await (() => input.focus())(); flushSync();
         const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
         if (!setter) throw new Error('Missing input value setter');
         setter.call(input, '8');
@@ -225,25 +223,25 @@ describe("Pagination", () => {
         await fireEvent.keyDown(input, { key: 'Enter' });
         expect(changes).toHaveLength(2);
         expect(changes[1].reason).toBe('jump');
-        expect((changes[1].event as SyntheticEvent).nativeEvent).toBe(nativeEvents[1]);
+        expect(changes[1].event).toBe(nativeEvents[1]);
         setter.call(input, '9');
         await fireEvent.input(input);
-        await act(() => input.blur());
+        await (() => input.blur())(); flushSync();
         expect(changes).toHaveLength(3);
-        expect((changes[2].event as SyntheticEvent).nativeEvent).toBe(nativeEvents[2]);
+        expect(changes[2].event).toBe(nativeEvents[2]);
     });
     it('passes the same size selection event to both semantic callbacks', async () => {
         const changes: PaginationChangeDetails[] = [];
-        const sizeEvents: Array<SyntheticEvent | Event | undefined> = [];
+        const sizeEvents: Array<Event | undefined> = [];
         const clickEvents: Event[] = [];
         await render(<Pagination total={200} showSizeChanger
             onValueChange={(_, details) => changes.push(details)}
             onPageSizeChange={(_, details) => sizeEvents.push(details.event)}
-            onClick={event => clickEvents.push(event.nativeEvent)} />);
+            onClick={event => clickEvents.push(event)} />);
         await fireEvent.click(screen.getByText('20 条/页'));
         expect(changes).toHaveLength(1);
         expect(sizeEvents).toHaveLength(1);
         expect(changes[0].event).toBe(sizeEvents[0]);
-        expect((changes[0].event as SyntheticEvent).nativeEvent).toBe(clickEvents[0]);
+        expect(changes[0].event).toBe(clickEvents[0]);
     });
 });

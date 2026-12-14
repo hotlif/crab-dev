@@ -1,11 +1,11 @@
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes, Child } from '@crab-dev/aot-dom';
 
 export type BadgeStatus = 'default' | 'processing' | 'success' | 'warning' | 'error';
 export type BadgePresetColor = BadgeStatus;
 
 interface BaseBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'title'> {
     /** 展示的数字，大于 overflowCount 时显示为 `${overflowCount}+` */
-    count?: number | ReactNode;
+    count?: number | Child;
     /** 最大显示数，count 超出时显示为 `${overflowCount}+`。默认 99 */
     overflowCount?: number;
     /** 当数值为 0 时是否展示 */
@@ -15,7 +15,7 @@ interface BaseBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'title'> 
     /** 状态圆点类型，与 text 一起构成"状态 + 文字"模式（无子节点时生效） */
     status?: BadgeStatus;
     /** 设置状态点的文字（与 status 搭配） */
-    text?: ReactNode;
+    text?: Child;
     /** 自定义颜色：预设语义色或任意 CSS 颜色字符串 */
     color?: BadgePresetColor | string;
     /** 角标尺寸 */
@@ -25,7 +25,7 @@ interface BaseBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'title'> 
     /** 鼠标悬停时的提示内容（默认等于 count） */
     title?: string;
     /** 包裹的子节点；角标位于上方逻辑末端（LTR 右上、RTL 左上），以实际 DOM dir 为准。 */
-    children?: ReactNode;
+    children?: Child;
     /** 自定义类名 */
     className?: string;
     /** 自定义样式 */

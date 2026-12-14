@@ -1,7 +1,7 @@
 import { css } from '@crab-dev/css';
 import ConfigProvider, { useConfig } from '@crab-dev/rc-config-provider';
 import token from '@crab-dev/rc-token-semantic';
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import Divider from '@crab-dev/rc-divider';
 
 
@@ -36,7 +36,7 @@ export default function VisualMatrixDemo() {
             
         </div>
         <label><input type="checkbox" aria-label="长文本" checked={longContent} onChange={event => setLongContent(event.currentTarget.checked)} />长文本</label>
-        <label>配置切换草稿<input aria-label="配置切换草稿" value={draft} onChange={event => setDraft(event.currentTarget.value)} /></label>
+        <label>配置切换草稿<input aria-label="配置切换草稿" value={draft} onInput={event => setDraft(event.currentTarget.value)} /></label>
         <ConfigProvider size={size === 'small' || size === 'large' ? size : 'medium'} density={density}>
             <section className={frameStyle} aria-label="Divider visual matrix" data-visual-frame>
                 <div className={sceneStyle} data-visual-scene data-size={size} data-density={density} data-state={state}>

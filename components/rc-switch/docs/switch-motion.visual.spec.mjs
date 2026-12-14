@@ -10,7 +10,7 @@ for (const config of configurations) for (const size of spec.sizes) {
         const handle = await control.locator(':scope > span').elementHandle();
         await control.focus();
         // Observe the real transition start before activating. A driver round
-        // trip can outlast a short transition, while WebKit can commit React's
+        // trip can outlast a short transition, while WebKit can commit the renderer's
         // update after the first frame callback. Neither changes the motion.
         const activation = await control.evaluate(node => new Promise(resolve => {
             const parts = [node, ...node.querySelectorAll('*')];

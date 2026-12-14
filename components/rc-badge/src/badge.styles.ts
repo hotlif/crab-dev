@@ -138,6 +138,12 @@ export const colorErrorStyle = css`
     background-color: ${token.status['color-error']};
 `;
 
+export const customCountColorStyle = css`
+    @supports (color: contrast-color(currentColor)) {
+        color: contrast-color(${token.count['background-color']});
+    }
+`;
+
 export const countColorDefaultStyle = css`
     color: ${token.count.default.color};
     background-color: ${token.count.default['background-color']};

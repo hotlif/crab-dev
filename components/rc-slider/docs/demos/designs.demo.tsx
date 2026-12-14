@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import ConfigProvider, { useConfig } from '@crab-dev/rc-config-provider';
 import token, { designSystemRegistry } from '@crab-dev/rc-token-semantic';

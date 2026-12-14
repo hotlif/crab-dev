@@ -2,7 +2,7 @@ import { css } from '@crab-dev/css';
 import Pagination from '@crab-dev/rc-pagination';
 import { useConfig } from '@crab-dev/rc-config-provider';
 import token from '@crab-dev/rc-token-semantic';
-import { useId, useState } from 'react';
+import { useId, useState } from '@crab-dev/aot-dom';
 
 export const meta = { title: '分页导航状态矩阵', description: '真实页码、页大小、快速跳转和空数据，三档尺寸与密度独立。' };
 const frame = css`display: grid; gap: ${token.space['group-gap']}; padding: ${token.space['group-gap']}; background: ${token.color.background.surface}; color: ${token.color.text.primary}; min-width: 0;`;

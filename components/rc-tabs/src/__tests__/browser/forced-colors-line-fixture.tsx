@@ -1,5 +1,4 @@
-import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { mount } from "@crab-dev/aot-dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Tabs from '../../../esm/index.mjs';
 import { colorChannels, matchingPixels, screenshotPixels } from '../../../../../test/forced-color-pixels.mjs';
@@ -8,12 +7,13 @@ type Direction = 'ltr' | 'rtl';
 type Rect = Pick<DOMRectReadOnly, 'x' | 'y' | 'width' | 'height' | 'top' | 'right' | 'bottom' | 'left'>;
 type PixelRect = Pick<Rect, 'x' | 'y' | 'width' | 'height'>;
 const params = new URLSearchParams(location.search);
-const designSystem = params.get('designSystem') as 'md3' | 'macos' | 'shadcn';
+const designSystem = params.get('designSystem') as 'crab';
 const colorMode = params.get('colorMode') as 'light' | 'dark';
-if (!['md3', 'macos', 'shadcn'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw new Error('Invalid forced-colors line fixture configuration');
+if (!['crab'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw new Error('Invalid forced-colors line fixture configuration');
 const host = document.getElementById('root');
 if (!host) throw new Error('Missing forced-colors line fixture host');
-const root = createRoot(host);
+const container = host;
+let dispose: (() => void) | undefined;
 const label = '概览 30';
 const focusOptions = { preventScroll: true, focusVisible: true };
 let focusDirection: Direction = 'ltr';
@@ -116,14 +116,12 @@ function verify(actual: ReturnType<typeof snapshot>) {
         check(subject.selected === 'true' && !subject.disabled && subject.tabCount === 3, `Selected line tab semantics lost: ${subject.id}`);
         check(subject.controls === subject.panelId && subject.labelledBy === subject.tabId, `Tab/panel association lost: ${subject.id}`);
         check(subject.text === label && subject.glyphs.length === 4, `Missing actual line label ranges: ${subject.id}`);
-        const selectedBackground = designSystem === 'macos' ? colors.selection : colors.background;
+        const selectedBackground = colors.background;
         check(colorChannels(subject.color).slice(0, 3).some((channel, channelIndex) => channel !== colorChannels(selectedBackground)[channelIndex]),
             `Selected text and background are indistinguishable: ${subject.id}`);
-        if (designSystem === 'macos') check(subject.background === colors.selection && subject.color === colors.selectedForeground && subject.forcedColorAdjust === 'none',
-            `Mac selected bezel must retain the system foreground/fill pair: ${subject.id}`);
         check(subject.unselected.selected === 'false' && !subject.unselected.focused && subject.unselected.outlineStyle === 'none', `Unselected line tab acquired a selection ring: ${subject.id}`);
         check(subject.outline.style === 'solid' && subject.outline.width > 0
-            && subject.outline.color === (scene.focused ? designSystem === 'macos' ? colors.selectedForeground : colors.foreground : colors.selection), `Wrong actual line outline: ${subject.id}`);
+            && subject.outline.color === (scene.focused ? colors.foreground : colors.selection), `Wrong actual line outline: ${subject.id}`);
         check(scene.focused ? subject.outline.offset < -subject.outline.width : subject.outline.offset === -subject.outline.width,
             `Line outline is not contained: ${subject.id}`);
         check(subject.listOverflowX === 'auto', 'Regression must retain the real scrolling tablist');
@@ -135,7 +133,7 @@ function verify(actual: ReturnType<typeof snapshot>) {
         for (const glyph of subject.glyphs) check(glyph.rect.left >= subject.rect.left + inset && glyph.rect.right <= subject.rect.right - inset
             && glyph.rect.top >= subject.rect.top + inset && glyph.rect.bottom <= subject.rect.bottom - inset, `Outline intersects text: ${subject.id}/${glyph.text}`);
         check(subject.indicator.opacity === '1', `Selected indicator opacity lost: ${subject.id}`);
-        check(Math.abs(subject.indicator.rect.height - (designSystem === 'md3' ? 3 : 0)) <= 0.01,
+        check(Math.abs(subject.indicator.rect.height - (3)) <= 0.01,
             `Unexpected design-specific underline height: ${subject.id}/${subject.indicator.rect.height}`);
     }
     return actual;
@@ -143,11 +141,12 @@ function verify(actual: ReturnType<typeof snapshot>) {
 
 async function prepare(direction: Direction) {
     focusDirection = direction;
-    flushSync(() => root.render(<ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-        <main style={{ padding: 48 }}>
+    dispose?.();
+    dispose = mount(container, <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
+        <main style={{ padding: '48px' }}>
             <span data-system-canvas="" style={{ color: 'CanvasText', backgroundColor: 'Canvas', forcedColorAdjust: 'none' }} />
             <span data-system-highlight="" style={{ color: 'Highlight', backgroundColor: 'HighlightText', forcedColorAdjust: 'none' }} />
-            {scenes().map(scene => <section key={scene.id} data-scene={scene.id} dir={scene.direction} style={{ width: 420, marginBottom: 48 }}>
+            {scenes().map(scene => <section key={scene.id} data-scene={scene.id} dir={scene.direction} style={{ width: '420px', marginBottom: '48px' }}>
                 <Tabs type="line" defaultValue="overview" items={[
                     { key: 'overview', label, children: '当前面板' },
                     { key: 'details', label: '详情', children: '详情面板' },
@@ -155,7 +154,7 @@ async function prepare(direction: Direction) {
                 ]} />
             </section>)}
         </main>
-    </ConfigProvider>));
+    </ConfigProvider>);
     await document.fonts.ready;
     // This is real DOM focus-visible paint, not trusted Tab navigation and not
     // a forced pseudo-state. Separate fixture calls exercise each direction.
@@ -198,25 +197,13 @@ function edgeStrips(subject: ReturnType<typeof snapshot>['subjects'][number]) {
 async function inspectPixels(base64: string) {
     const image = await screenshotPixels(base64);
     const actual = verify(snapshot()), colors = systemColors();
-    // Linux Highlight is translucent. The macOS bezel paints its fill, border
-    // and selection outline in that color, so edge pixels can contain two or
-    // three layers. Compare their composited colors, retaining the same strict
-    // coverage and contrasting-focus assertions used for opaque system colors.
-    const selection = colorChannels(colors.selection);
-    const alpha = selection[3] / 255;
-    const composite = (backdrop: number[]) => selection.map((channel, index) =>
-        index < 3 ? Math.round(channel * alpha + backdrop[index]! * (1 - alpha)) : 255);
-    const fill = composite(colorChannels(colors.background));
-    const selectionBackdrops = designSystem === 'macos' ? [fill, composite(fill)] : [];
     return actual.subjects.map(subject => {
-        if (designSystem === 'macos') check(matchingPixels(image, subject.rect, colors.selection).ratio > 0.25,
-            `Mac selected bezel fill missing from original PNG: ${subject.id}`);
         const edges = edgeStrips(subject).map(strip => {
-            const focusColor = designSystem === 'macos' ? colors.selectedForeground : colors.foreground;
+            const focusColor = colors.foreground;
             const expected = subject.focused ? focusColor : colors.selection;
             const other = subject.focused ? colors.selection : focusColor;
-            const pixels = matchingPixels(image, strip.rect, expected, 2, selectionBackdrops);
-            const otherState = matchingPixels(image, strip.rect, other, 2, selectionBackdrops);
+            const pixels = matchingPixels(image, strip.rect, expected, 2);
+            const otherState = matchingPixels(image, strip.rect, other, 2);
             check(pixels.total >= 2 && pixels.ratio > 0.8 && otherState.ratio < 0.05,
                 `Original PNG line ${strip.edge} ring missing or indistinguishable: ${subject.id}/${JSON.stringify({ pixels, otherState })}`);
             return { ...strip, pixels, otherState };
@@ -224,7 +211,7 @@ async function inspectPixels(base64: string) {
         const characters = subject.glyphs.map(glyph => {
             const foreground = matchingPixels(image, glyph.rect, subject.color, 64);
             // Include near-background pixels along antialiased CJK strokes.
-            const background = matchingPixels(image, glyph.rect, designSystem === 'macos' ? colors.selection : colors.background, 24);
+            const background = matchingPixels(image, glyph.rect, colors.background, 24);
             check(foreground.matched >= 2 && background.matched >= 2 && background.ratio > 0.2,
                 `Actual selected text ink/gaps missing: ${subject.id}/${glyph.text} ${JSON.stringify({ foreground, background })}`);
             return { ...glyph, foreground, background };
@@ -236,8 +223,8 @@ async function inspectPixels(base64: string) {
         // in other designs, after subtracting the outline. Selection leaves the
         // top row free; inset focus leaves the bottom row free. A sample above
         // the whole band could not disprove an unwanted underline under focus.
-        const top = designSystem === 'md3' ? indicator.top : subject.rect.bottom - 3;
-        const bottom = designSystem === 'md3' ? indicator.bottom : subject.rect.bottom;
+        const top = indicator.top;
+        const bottom = indicator.bottom;
         const bands = [
             { y: top, end: Math.min(bottom, subject.rect.bottom - inner) },
             { y: Math.max(top, subject.rect.bottom - outer), end: bottom },
@@ -246,13 +233,13 @@ async function inspectPixels(base64: string) {
         check(Math.floor(band.end) - Math.ceil(band.y) >= 1, `No independent underline pixel row: ${subject.id}`);
         const underlineRegion: PixelRect = { x, y: band.y, width, height: band.end - band.y };
         for (const glyph of subject.glyphs) check(!intersects(underlineRegion, glyph.rect), `Underline ROI intersects label: ${subject.id}`);
-        const underline = matchingPixels(image, underlineRegion, designSystem === 'macos' ? colors.selectedForeground : colors.selection);
-        const underlineBackground = matchingPixels(image, underlineRegion, designSystem === 'macos' ? colors.selection : colors.background, 2, selectionBackdrops);
+        const underline = matchingPixels(image, underlineRegion, colors.selection);
+        const underlineBackground = matchingPixels(image, underlineRegion, colors.background, 2);
         check(underline.total >= 2, `Empty underline pixel region: ${subject.id}`);
-        check(designSystem === 'md3' ? underline.ratio > 0.8 : underline.ratio < 0.05 && underlineBackground.ratio > 0.8,
+        check(underline.ratio > 0.8,
             `Actual design-specific underline pixels mismatch: ${subject.id}/${JSON.stringify({ underline, underlineBackground })}`);
         return { id: subject.id, focused: subject.focused, direction: subject.direction, edges, characters,
-            underline: { region: underlineRegion, expected: designSystem === 'md3', pixels: underline, background: underlineBackground } };
+            underline: { region: underlineRegion, expected: true, pixels: underline, background: underlineBackground } };
     });
 }
 

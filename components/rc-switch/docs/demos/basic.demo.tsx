@@ -1,9 +1,9 @@
 export const meta = {
     title: "基础用法",
-    description: "最简单的 Switch 用法",
+    description: "切换后立即生效，点击说明文字也能切换。",
 };
 
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Switch from "../../src/index.js";
 
 const BasicDemo = () => {
@@ -14,7 +14,7 @@ const BasicDemo = () => {
             checked={checked}
             onCheckedChange={(val) => setChecked(val)}
         >
-            开关
+            接收评论提醒
         </Switch>
     );
 };

@@ -1,15 +1,14 @@
 import { describe, expect, it, mock } from "@crab-dev/wake/test";
-import { fireEvent, render, act, userEvent } from "@crab-dev/wake/test/react";
+import { fireEvent, render, userEvent } from "@crab-dev/wake/test/dom";
 import Checkbox from '../checkbox.js';
 import CheckboxGroup from '../checkbox-group.js';
 import type { CheckboxProps } from '../types.js';
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+import { renderComponent } from "@crab-dev/wake/test/dom";
+
 const renderCheckbox = async (props: Partial<CheckboxProps> = {}) => {
     const { checked, defaultChecked, onCheckedChange = () => {}, ...restProps } = props;
     const stateProps = checked === undefined ? { defaultChecked, onCheckedChange } : { checked, onCheckedChange };
-    const renderResult = await render(<Checkbox {...restProps} {...stateProps}>Checkbox Text</Checkbox>);
+    const renderResult = await renderComponent(Checkbox, { ...restProps, ...stateProps, children: 'Checkbox Text' });
     const input = renderResult.container.querySelector('input[type="checkbox"]') as HTMLInputElement;
     return {
         ...renderResult,
@@ -17,9 +16,7 @@ const renderCheckbox = async (props: Partial<CheckboxProps> = {}) => {
     };
 };
 const clickCheckbox = async (input: HTMLInputElement) => {
-    await act(async () => {
-        await fireEvent.click(input);
-    });
+    await fireEvent.click(input);
 };
 describe('Checkbox', () => {
     it('retains the native mixed state when the owner declines a toggle', async () => {
@@ -31,14 +28,14 @@ describe('Checkbox', () => {
     it('separates native events from checked details and does not notify on external updates', async () => {
         const onCheckedChange = mock.fn();
         const nativeValues: boolean[] = [];
-        const view = await render(<Checkbox checked={false} onCheckedChange={onCheckedChange} onChange={event => nativeValues.push(event.currentTarget.checked)}>Choice</Checkbox>);
+        const view = await renderComponent(Checkbox, { checked: false, onCheckedChange, onChange: event => nativeValues.push(event.currentTarget.checked), children: "Choice" });
         const input = view.container.querySelector('input')!;
         await fireEvent.click(input);
         expect(nativeValues).toEqual([true]);
         expect(onCheckedChange).toHaveBeenCalledWith(true, expect.objectContaining({ reason: 'toggle', event: expect.anything() }));
         expect(input.checked).toBe(false);
         onCheckedChange.clear();
-        await view.rerender(<Checkbox checked onCheckedChange={onCheckedChange}>Choice</Checkbox>);
+        await view.updateProps({ checked: true, onCheckedChange, children: "Choice" });
         expect(input.checked).toBe(true);
         expect(onCheckedChange).not.toHaveBeenCalled();
     });
@@ -54,9 +51,9 @@ describe('Checkbox', () => {
         expect(input).toBeTruthy();
     });
     it('handles controlled checked state', async () => {
-        const { input, rerender } = await renderCheckbox({ checked: false });
+        const { input, updateProps } = await renderCheckbox({ checked: false });
         expect(input.checked).toBe(false);
-        await rerender(<Checkbox checked={true}>Checkbox Text</Checkbox>);
+        await updateProps({ checked: true, children: 'Checkbox Text' });
         expect(input.checked).toBe(true);
     });
     it('handles uncontrolled defaultChecked', async () => {
@@ -103,15 +100,15 @@ describe('Checkbox', () => {
         expect(container.querySelector('svg')?.getAttribute('focusable')).toBe('false');
     });
     it('gives mixed state precedence and clears it when the controlled state changes', async () => {
-        const { container, input, rerender } = await renderCheckbox({ checked: true, indeterminate: true });
+        const { container, input, updateProps } = await renderCheckbox({ checked: true, indeterminate: true });
         expect(input.indeterminate).toBe(true);
         expect(input.getAttribute('aria-checked')).toBe('mixed');
         expect(container.querySelector('label')?.getAttribute('data-state')).toBe('indeterminate');
-        await rerender(<Checkbox checked={true} indeterminate={false}>Checkbox Text</Checkbox>);
+        await updateProps({ checked: true, indeterminate: false, children: 'Checkbox Text' });
         expect(input.indeterminate).toBe(false);
         expect(input.getAttribute('aria-checked')).toBe('true');
         expect(container.querySelector('label')?.getAttribute('data-state')).toBe('checked');
-        await rerender(<Checkbox checked={false}>Checkbox Text</Checkbox>);
+        await updateProps({ checked: false, children: 'Checkbox Text' });
         expect(input.getAttribute('aria-checked')).toBe('false');
         expect(container.querySelector('label')?.getAttribute('data-state')).toBe('unchecked');
     });
@@ -125,6 +122,16 @@ describe('CheckboxGroup', () => {
     it('keeps explicitly enabled options disabled while the group is unavailable', async () => {
         const { container } = await render(<CheckboxGroup disabled><Checkbox value="item" disabled={false}>Option</Checkbox></CheckboxGroup>);
         expect(container.querySelector('input')!.disabled).toBe(true);
+    });
+    it('keeps a controlled group selection until the owner accepts a toggle', async () => {
+        const child = <Checkbox value="a">A</Checkbox>;
+        const view = await renderComponent(CheckboxGroup, { value: [], children: child });
+        const input = view.container.querySelector('input')!;
+        await fireEvent.click(input);
+        expect(input.checked).toBe(false);
+        await view.updateProps({ value: ['a'], children: child });
+        expect(view.container.querySelector('input')).toBe(input);
+        expect(input.checked).toBe(true);
     });
     it('renders children', async () => {
         const { container } = await render(<CheckboxGroup>
@@ -149,9 +156,7 @@ describe('CheckboxGroup', () => {
             <Checkbox value="b">B</Checkbox>
         </CheckboxGroup>);
         const inputs = container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
-        await act(async () => {
-            await fireEvent.click(inputs[1]);
-        });
+        await fireEvent.click(inputs[1]);
         expect(onCheckedChange).toHaveBeenCalledWith(['a', 'b'], expect.objectContaining({ reason: expect.any(String) }));
     });
     it('removes value from selection when unchecking', async () => {
@@ -161,9 +166,7 @@ describe('CheckboxGroup', () => {
             <Checkbox value="b">B</Checkbox>
         </CheckboxGroup>);
         const inputs = container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
-        await act(async () => {
-            await fireEvent.click(inputs[0]);
-        });
+        await fireEvent.click(inputs[0]);
         expect(onCheckedChange).toHaveBeenCalledWith(['b'], expect.objectContaining({ reason: expect.any(String) }));
     });
     it('disables all checkboxes when group is disabled', async () => {

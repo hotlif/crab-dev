@@ -6,10 +6,8 @@ include = ["button-feedback.test.tsx", "keyboard-close.test.tsx", "card-scroll-l
 timeout_ms = 15000
 leaks = "error"
 
-[test.react]
-strict_mode = false
+[test.dom]
 cleanup = true
-act_warnings = "error"
 
 [test.network]
 mode = "deny"

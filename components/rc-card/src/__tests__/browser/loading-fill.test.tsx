@@ -1,6 +1,6 @@
+import { renderComponent } from "@crab-dev/wake/test/dom";
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, render } from '@crab-dev/wake/test/react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties } from "@crab-dev/aot-dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Skeleton, { TokenVars as skeletonVars } from '@crab-dev/rc-skeleton';
 import Card, { TokenVars as cardVars } from '../../../esm/index.mjs';
@@ -8,7 +8,7 @@ import compiledCss from '../../../.cache/browser-css.json';
 
 const variants = [undefined, 'elevated', 'outlined', 'filled'] as const;
 const nextFrame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-const settle = () => act(async () => { await nextFrame(); await nextFrame(); });
+const settle = async () => { await nextFrame(); await nextFrame(); };
 
 function required<T extends Element>(scope: ParentNode, selector: string): T {
     const element = scope.querySelector<T>(selector);
@@ -17,27 +17,29 @@ function required<T extends Element>(scope: ParentNode, selector: string): T {
 }
 
 describe('Card loading fill with published CSS', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`keeps four reduced-motion surfaces legible and removes local fill after loading (${designSystem}/${colorMode})`, async () => {
-                // Wake 0.1.45 fixes its real browser profile to reduce. Natural
+                // Wake fixes its real browser profile to reduce. Natural
                 // pulse is separately observed by the normal-motion fixture;
                 // neither suite changes or mocks the animation implementation.
                 expect(matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
-                const fixture = (loading: boolean, style?: CSSProperties, customLoading = false) => <>
+                // Reuse one inert loading slot so a fill-only update does not replace its content.
+                const loadingSlot = <>
+                    <Card.Cover data-custom-cover="">
+                        <Skeleton data-custom-placeholder="cover" variant="rect" active={false} width="100%" height={48} />
+                    </Card.Cover>
+                    <Card.Body data-custom-body="">
+                        <Skeleton data-custom-placeholder="body" variant="text" active={false} width={80} height={20} />
+                    </Card.Body>
+                </>;
+                const Fixture = ({ loading, style, customLoading = false }: { loading: boolean; style?: CSSProperties; customLoading?: boolean }) => <>
                     <style>{compiledCss}</style>
                     <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 240px)', gap: 16, padding: 24 }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 240px)', gap: '16px', padding: '24px' }}>
                             {variants.map(variant => <Card key={variant ?? 'default'} variant={variant}
                                 data-card={variant ?? 'default'} loading={loading} style={style}
-                                loadingContent={customLoading ? <>
-                                    <Card.Cover data-custom-cover="">
-                                        <Skeleton data-custom-placeholder="cover" variant="rect" active={false} width="100%" height={48} />
-                                    </Card.Cover>
-                                    <Card.Body data-custom-body="">
-                                        <Skeleton data-custom-placeholder="body" variant="text" active={false} width={80} height={20} />
-                                    </Card.Body>
-                                </> : undefined}
+                                loadingContent={customLoading ? loadingSlot : undefined}
                                 cover={<div>Ready cover</div>} title="Ready title">
                                 <Skeleton data-consumer variant="rect" active={false} width={120} height={24} />
                             </Card>)}
@@ -46,7 +48,7 @@ describe('Card loading fill with published CSS', () => {
                         </div>
                     </ConfigProvider>
                 </>;
-                const view = await render(fixture(true));
+                const view = await renderComponent(Fixture, { loading: true });
                 await settle();
                 const referenceFill = getComputedStyle(required<HTMLElement>(view.container, '[data-fill-reference]')).backgroundColor;
                 const outside = required<HTMLElement>(view.container, '[data-outside]');
@@ -73,7 +75,7 @@ describe('Card loading fill with published CSS', () => {
 
                 // Public Card fill override applies to all internal skeletons.
                 const cardOverride = { [cardVars['loading.background-color']]: 'rgb(13, 47, 91)' } as CSSProperties;
-                await view.rerender(fixture(true, cardOverride));
+                await view.updateProps({ loading: true, style: cardOverride });
                 await settle();
                 for (const root of roots) {
                     expect(getComputedStyle(required<HTMLElement>(root, 'span[aria-hidden="true"]')).backgroundColor).toBe('rgb(13, 47, 91)');
@@ -81,7 +83,7 @@ describe('Card loading fill with published CSS', () => {
                 // An explicit root Skeleton variable remains the consumer's
                 // higher-priority override, including when Card's token exists.
                 const directOverride = { ...cardOverride, [skeletonVars['root.background-color']]: 'rgb(29, 83, 137)' } as CSSProperties;
-                await view.rerender(fixture(true, directOverride));
+                await view.updateProps({ loading: true, style: directOverride });
                 await settle();
                 for (const root of roots) {
                     expect(getComputedStyle(required<HTMLElement>(root, 'span[aria-hidden="true"]')).backgroundColor).toBe('rgb(29, 83, 137)');
@@ -89,7 +91,7 @@ describe('Card loading fill with published CSS', () => {
 
                 // Leave the Card token override present while loading ends:
                 // it must no longer re-theme a consumer's real Skeleton child.
-                await view.rerender(fixture(false, cardOverride));
+                await view.updateProps({ loading: false, style: cardOverride });
                 await settle();
                 for (const root of roots) {
                     expect(root.getAttribute('aria-busy')).toBeNull();
@@ -107,7 +109,7 @@ describe('Card loading fill with published CSS', () => {
                     if (!body) throw new Error('The ready Skeleton must have a real Card.Body parent.');
                     return getComputedStyle(body).paddingLeft;
                 });
-                await view.rerender(fixture(true, undefined, true));
+                await view.updateProps({ loading: true, customLoading: true });
                 await settle();
                 const customLeaves = roots.flatMap((root, index) => {
                     expect(root.getAttribute('aria-busy')).toBe('true');
@@ -133,7 +135,7 @@ describe('Card loading fill with published CSS', () => {
                 });
                 expect(getComputedStyle(outside).backgroundColor).toBe(outsideFill);
 
-                await view.rerender(fixture(true, cardOverride, true));
+                await view.updateProps({ loading: true, style: cardOverride, customLoading: true });
                 await settle();
                 for (const item of customLeaves) {
                     expect(item.isConnected).toBe(true);
@@ -141,7 +143,7 @@ describe('Card loading fill with published CSS', () => {
                 }
                 expect(getComputedStyle(outside).backgroundColor).toBe(outsideFill);
 
-                await view.rerender(fixture(true, directOverride, true));
+                await view.updateProps({ loading: true, style: directOverride, customLoading: true });
                 await settle();
                 for (const item of customLeaves) {
                     expect(getComputedStyle(item).backgroundColor).toBe('rgb(29, 83, 137)');
@@ -149,7 +151,7 @@ describe('Card loading fill with published CSS', () => {
 
                 // Keep the caller's Skeleton override when ready, but unmount
                 // the complete loading subtree. Only Card's mapping is scoped.
-                await view.rerender(fixture(false, directOverride, true));
+                await view.updateProps({ loading: false, style: directOverride, customLoading: true });
                 await settle();
                 for (const item of customLeaves) expect(item.isConnected).toBe(false);
                 for (const root of roots) {
@@ -164,7 +166,7 @@ describe('Card loading fill with published CSS', () => {
 
                 // Leaving only the Card token cannot recolor the real consumer
                 // Skeleton or the sibling after the custom loading slot exits.
-                await view.rerender(fixture(false, cardOverride, true));
+                await view.updateProps({ loading: false, style: cardOverride, customLoading: true });
                 await settle();
                 for (const root of roots) {
                     expect(getComputedStyle(required<HTMLElement>(root, '[data-consumer]')).backgroundColor).toBe(outsideFill);

@@ -1,13 +1,13 @@
-import { useComponentSize, useConfig, useLocale } from '@crab-dev/rc-config-provider';
+import { useConfig, useLocale } from '@crab-dev/rc-config-provider';
 import Button from '@crab-dev/rc-button';
 import LineEdit from '@crab-dev/rc-line-edit';
-import { useState } from "react";
-import type { ChangeEvent, KeyboardEvent, MouseEvent, ReactNode } from "react";
+import { useState, useLayoutEffect, useRef } from "@crab-dev/aot-dom";
+import type { DOMEvent, Child } from "@crab-dev/aot-dom";
 import { cx } from "@crab-dev/css";
 import RcSelect from "@crab-dev/rc-select";
-import { useControllableValue } from "@crab-dev/rc-hooks";
+import { useControllableValue, useResizeObserver } from "@crab-dev/rc-hooks";
 import type { PaginationChangeDetails, PaginationProps, PaginationShowTotal } from "./types.js";
-import { rootStyle, listStyle, itemBaseStyle, largeSizeStyle, itemSmallStyle, ellipsisStyle, ellipsisSmallStyle, iconStyle, totalStyle, quickJumperStyle, quickJumperInputStyle, quickJumperInputSmallStyle, sizeChangerStyle } from "./pagination.styles.js";
+import { rootStyle, railStyle, listStyle, itemBaseStyle, largeSizeStyle, itemSmallStyle, ellipsisStyle, ellipsisSmallStyle, iconStyle, totalStyle, quickJumperStyle, quickJumperInputStyle, quickJumperInputSmallStyle, sizeChangerStyle } from "./pagination.styles.js";
 /* ────────────────────────────────── 图标 ────────────────────────────────── */
 
 const ChevronLeftIcon = () => (
@@ -94,13 +94,13 @@ function Pagination({
     nextLabel,
     pageLabel,
     className,
+    dir,
     ...restProps
 }: PaginationProps) {
-    const configuredSize = useComponentSize(sizeProp);
-    const size = configuredSize;
     const { messages, locale } = useLocale();
-    const { direction } = useConfig();
-    const isRtl = (restProps.dir ?? direction) === 'rtl';
+    const { direction, size: inheritedSize } = useConfig();
+    const size = sizeProp ?? inheritedSize;
+    const isRtl = (dir ?? direction) === 'rtl';
     const numberFormat = new Intl.NumberFormat(locale);
     // 页码与每页条数需要一起计算；状态同步与下方用户语义通知分别处理。
     const [currentValue, setCurrentValue] = useControllableValue<number>({
@@ -119,6 +119,22 @@ function Pagination({
     const [quickJumperValue, setQuickJumperValue] = useState<string>("");
 
     const pageSequence = buildPageSequence(activeCurrent, totalPages);
+
+    const pages = useRef<HTMLUListElement>(null);
+    const revealCurrent = () => {
+        const list = pages.current;
+        if (!list || list.scrollWidth <= list.clientWidth) return;
+        const current = list.querySelector<HTMLElement>('[aria-current="page"]');
+        if (!current) return;
+        const item = current.getBoundingClientRect();
+        const frame = list.getBoundingClientRect();
+        // Move only the number strip. Scrolling its ancestors would move the reader's table.
+        if (item.left < frame.left || item.right > frame.right) {
+            list.scrollLeft += (item.left + item.right - frame.left - frame.right) / 2;
+        }
+    };
+    useResizeObserver(pages, revealCurrent);
+    useLayoutEffect(revealCurrent, () => [activeCurrent, totalPages, size, isRtl]);
 
     const isSmall = size === "small";
     const itemSizeClass = isSmall ? itemSmallStyle : size === "large" ? largeSizeStyle : "";
@@ -144,22 +160,23 @@ function Pagination({
         const nextTotalPages = Math.max(1, Math.ceil(Math.max(0, total) / nextSize));
         const nextCurrent = clamp(Math.floor(firstItemIndex / nextSize) + 1, 1, nextTotalPages);
 
+        const changeCurrent = nextCurrent !== activeCurrent;
         setPageSizeValue(nextSize);
-        if (nextCurrent !== activeCurrent) {
+        if (changeCurrent) {
             setCurrentValue(nextCurrent);
         }
         onPageSizeChange?.(nextSize, { page: nextCurrent, event: details.event });
         onValueChange?.(nextCurrent, { pageSize: nextSize, reason: 'page-size', event: details.event });
     };
 
-    const handlePageClick = (nextPage: number) => (event: MouseEvent<HTMLButtonElement>) => {
+    const handlePageClick = (nextPage: number) => (event: DOMEvent<HTMLButtonElement, MouseEvent>) => {
         event.preventDefault();
         if (disabled) return;
         commitChange(nextPage, 'page', event);
     };
 
-    const handleJumperChange = (event: ChangeEvent<HTMLInputElement>) => {
-        const raw = event.target.value.replace(/[^0-9]/g, "");
+    const handleJumperChange = (event: DOMEvent<HTMLInputElement>) => {
+        const raw = event.currentTarget.value.replace(/[^0-9]/g, "");
         setQuickJumperValue(raw);
     };
 
@@ -174,7 +191,7 @@ function Pagination({
         setQuickJumperValue("");
     };
 
-    const handleJumperKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    const handleJumperKeyDown = (event: DOMEvent<HTMLInputElement, KeyboardEvent>) => {
         if (event.key === "Enter") {
             event.preventDefault();
             commitQuickJumper(event);
@@ -186,7 +203,7 @@ function Pagination({
         return `${messages.pagination.page} ${numberFormat.format(page)}`;
     };
 
-    const renderTotal = (): ReactNode => {
+    const renderTotal = (): Child => {
         if (!showTotal) return null;
         const renderer: PaginationShowTotal = typeof showTotal === "function" ? showTotal : (count, [first, last]) => messages.pagination.totalLabel(first, last, count);
         const from = total === 0 ? 0 : (activeCurrent - 1) * activePageSize + 1;
@@ -194,109 +211,112 @@ function Pagination({
         return <span className={totalStyle}>{renderer(total, [from, to])}</span>;
     };
 
+    const jumper = (
+        <span key="jumper" className={quickJumperStyle}>
+            {messages.pagination.jump}
+            <LineEdit key="field" size={size}
+                className={cx(quickJumperInputStyle, inputSizeClass)}
+                value={quickJumperValue}
+                onInput={handleJumperChange}
+                onKeyDown={handleJumperKeyDown}
+                onBlur={commitQuickJumper}
+                disabled={disabled}
+                inputMode="numeric"
+                aria-label={messages.pagination.jump}
+            />
+            {messages.pagination.page}
+        </span>
+    );
+
+    const changer = (
+        <span key="size" className={sizeChangerStyle}>
+            <RcSelect key="select"
+                options={sizeChangerOptions}
+                value={String(activePageSize)}
+                onValueChange={handlePageSizeChange}
+                size={isSmall ? "small" : size === "large" ? "large" : "medium"}
+                disabled={disabled}
+                aria-label={messages.pagination.pageSize}
+                popupMatchSelectWidth={false}
+            />
+        </span>
+    );
+
     return (
         <nav
             {...restProps}
+            dir={dir}
             className={cx(rootStyle, className)}
             role="navigation"
             aria-label={messages.pagination.label}
             data-size={size}
             data-disabled={disabled ? "true" : undefined}
         >
-            {renderTotal()}
-            <ul className={listStyle}>
-                <li>
-                    <Button appearance="text" size="s"
-                        type="button"
-                        className={cx(itemBaseStyle, itemSizeClass)}
-                        onClick={handlePageClick(activeCurrent - 1)}
-                        disabled={disabled || activeCurrent <= 1}
-                        aria-label={prevLabel ?? messages.pagination.previous}
-                    >
-                        {isRtl ? <ChevronRightIcon /> : <ChevronLeftIcon />}
-                    </Button>
-                </li>
-                {pageSequence.map((entry, index) => {
-                    if (entry === "prev-jump" || entry === "next-jump") {
-                        const isPrev = entry === "prev-jump";
-                        const jumpTarget = isPrev
-                            ? Math.max(1, activeCurrent - 5)
-                            : Math.min(totalPages, activeCurrent + 5);
+            {renderTotal}
+            <div className={railStyle}>
+                <Button appearance="text" size="s"
+                    type="button"
+                    className={cx(itemBaseStyle, itemSizeClass)}
+                    onClick={handlePageClick(activeCurrent - 1)}
+                    disabled={disabled || activeCurrent <= 1}
+                    aria-label={prevLabel ?? messages.pagination.previous}
+                >
+                    {isRtl ? <ChevronRightIcon /> : <ChevronLeftIcon />}
+                </Button>
+                <ul ref={pages} className={listStyle}>
+                    {pageSequence.map((entry, index) => {
+                        if (entry === "prev-jump" || entry === "next-jump") {
+                            const isPrev = entry === "prev-jump";
+                            const jumpTarget = isPrev
+                                ? Math.max(1, activeCurrent - 5)
+                                : Math.min(totalPages, activeCurrent + 5);
+                            return (
+                                <li key={`${entry}-${index}`}>
+                                    <Button key="page" appearance="text" size="s"
+                                        type="button"
+                                        className={cx(ellipsisStyle, ellipsisSizeClass)}
+                                        onClick={handlePageClick(jumpTarget)}
+                                        disabled={disabled}
+                                        aria-label={isPrev ? messages.pagination.jumpBackward : messages.pagination.jumpForward}
+                                        data-testid="pagination-ellipsis"
+                                    >
+                                        <span className="rc-pagination-ellipsis-dots" aria-hidden="true">…</span>
+                                        <span className="rc-pagination-ellipsis-jump" aria-hidden="true">
+                                            {isPrev !== isRtl ? <DoubleChevronLeftIcon /> : <DoubleChevronRightIcon />}
+                                        </span>
+                                    </Button>
+                                </li>
+                            );
+                        }
+                        const isActive = entry === activeCurrent;
                         return (
-                            <li key={`${entry}-${index}`}>
-                                <Button appearance="text" size="s"
+                            <li key={entry}>
+                                <Button key="page" appearance="text" size="s"
                                     type="button"
-                                    className={cx(ellipsisStyle, ellipsisSizeClass)}
-                                    onClick={handlePageClick(jumpTarget)}
+                                    className={cx(itemBaseStyle, itemSizeClass)}
+                                    onClick={handlePageClick(entry)}
                                     disabled={disabled}
-                                    aria-label={isPrev ? messages.pagination.jumpBackward : messages.pagination.jumpForward}
-                                    data-testid="pagination-ellipsis"
+                                    aria-current={isActive ? "page" : undefined}
+                                    aria-label={buildPageAriaLabel(entry)}
                                 >
-                                    <span className="rc-pagination-ellipsis-dots" aria-hidden="true">…</span>
-                                    <span className="rc-pagination-ellipsis-jump" aria-hidden="true">
-                                        {isPrev !== isRtl ? <DoubleChevronLeftIcon /> : <DoubleChevronRightIcon />}
-                                    </span>
+                                    {entry}
                                 </Button>
                             </li>
                         );
-                    }
-                    const isActive = entry === activeCurrent;
-                    return (
-                        <li key={entry}>
-                            <Button appearance="text" size="s"
-                                type="button"
-                                className={cx(itemBaseStyle, itemSizeClass)}
-                                onClick={handlePageClick(entry)}
-                                disabled={disabled}
-                                aria-current={isActive ? "page" : undefined}
-                                aria-label={buildPageAriaLabel(entry)}
-                            >
-                                {entry}
-                            </Button>
-                        </li>
-                    );
-                })}
-                <li>
-                    <Button appearance="text" size="s"
-                        type="button"
-                        className={cx(itemBaseStyle, itemSizeClass)}
-                        onClick={handlePageClick(activeCurrent + 1)}
-                        disabled={disabled || activeCurrent >= totalPages}
-                        aria-label={nextLabel ?? messages.pagination.next}
-                    >
-                        {isRtl ? <ChevronLeftIcon /> : <ChevronRightIcon />}
-                    </Button>
-                </li>
-            </ul>
-            {showQuickJumper && (
-                <span className={quickJumperStyle}>
-                    {messages.pagination.jump}
-                    <LineEdit size={size}
-                        className={cx(quickJumperInputStyle, inputSizeClass)}
-                        value={quickJumperValue}
-                        onChange={handleJumperChange}
-                        onKeyDown={handleJumperKeyDown}
-                        onBlur={commitQuickJumper}
-                        disabled={disabled}
-                        inputMode="numeric"
-                        aria-label={messages.pagination.jump}
-                    />
-                    {messages.pagination.page}
-                </span>
-            )}
-            {showSizeChanger && (
-                <span className={sizeChangerStyle}>
-                    <RcSelect
-                        options={sizeChangerOptions}
-                        value={String(activePageSize)}
-                        onValueChange={handlePageSizeChange}
-                        size={isSmall ? "small" : size === "large" ? "large" : "medium"}
-                        disabled={disabled}
-                        aria-label={messages.pagination.pageSize}
-                        popupMatchSelectWidth={false}
-                    />
-                </span>
-            )}
+                    })}
+                </ul>
+                <Button appearance="text" size="s"
+                    type="button"
+                    className={cx(itemBaseStyle, itemSizeClass)}
+                    onClick={handlePageClick(activeCurrent + 1)}
+                    disabled={disabled || activeCurrent >= totalPages}
+                    aria-label={nextLabel ?? messages.pagination.next}
+                >
+                    {isRtl ? <ChevronLeftIcon /> : <ChevronRightIcon />}
+                </Button>
+            </div>
+            {showQuickJumper && jumper}
+            {showSizeChanger && changer}
         </nav>
     );
 };

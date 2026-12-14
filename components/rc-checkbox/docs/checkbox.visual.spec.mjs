@@ -3,8 +3,8 @@ import { assertCheckboxFeedback } from "./visual-feedback.mjs";
 
 const spec = await readVisualSpec(import.meta.url);
 for (const colorMode of ['light', 'dark']) {
-    test(`Checkbox macos ${colorMode} composite hit area has no Material halo`, async ({ page, previewOrigin }) => {
-        await openDemo(page, previewOrigin, 'rc-checkbox', spec.demo, { designSystem: 'macos', colorMode });
+    test(`Checkbox crab ${colorMode} composite hit area respects the row width`, async ({ page, previewOrigin }) => {
+        await openDemo(page, previewOrigin, 'rc-checkbox', spec.demo, { designSystem: 'crab', colorMode });
         const input = page.getByRole('checkbox', { name: 'Primary option', exact: true });
         const label = input.locator('..');
         // Table and Tree use these public variables to expand their row target.
@@ -13,7 +13,7 @@ for (const colorMode of ['light', 'dark']) {
             node.style.setProperty('--checkbox-control-target-width', '32px');
         });
         await label.hover();
-        expect(await label.locator('[data-checkbox-part="control"]').evaluate(node => getComputedStyle(node, '::before').display)).toBe('none');
+        await expect(label.locator('[data-checkbox-part="control"]')).toHaveCSS('width', '32px');
         await label.click();
         await expect(input).toBeChecked();
     });

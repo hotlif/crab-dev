@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
+import { fireEvent, render, screen } from "@crab-dev/wake/test/dom";
 import Tabs from '../tabs.js';
+import { flushSync } from "@crab-dev/aot-dom";
+import { renderComponent } from "@crab-dev/wake/test/dom";
 
 const originalBounds = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'getBoundingClientRect');
 const originalScroll = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollBy');
@@ -66,17 +68,17 @@ describe('Tabs overflow', () => {
     });
 
     it('reveals controlled selections and reconciles reordered tabs and resized containers', async () => {
-        const view = await render(<Tabs items={items} value="One" />);
+        const view = await renderComponent(Tabs, { items, value: "One" });
         expect(scroll).not.toHaveBeenCalled();
-        await view.rerender(<Tabs items={items} value="Three" />);
+        await view.updateProps({ items, value: "Three" });
         expect(scroll).toHaveBeenLastCalledWith({ left: 160, behavior: 'instant' });
 
         bounds.set('Three', { left: -40, width: 80 });
-        await view.rerender(<Tabs items={[items[2], items[0], items[1]]} value="Three" />);
+        await view.updateProps({ items: [items[2], items[0], items[1]], value: "Three" });
         expect(scroll).toHaveBeenLastCalledWith({ left: -80, behavior: 'instant' });
 
         bounds.set('Three', { left: 200, width: 80 });
-        await act(() => resize?.());
+        flushSync(() => resize?.());
         expect(scroll).toHaveBeenLastCalledWith({ left: 40, behavior: 'instant' });
         await view.unmount();
         expect(disconnect).toHaveBeenCalled();

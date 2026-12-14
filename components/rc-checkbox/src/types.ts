@@ -1,5 +1,5 @@
 import type { ControlledCheckedProps, ControlledValueProps } from '@crab-dev/rc-hooks';
-import { type ReactNode, type InputHTMLAttributes, type ChangeEvent, type HTMLAttributes } from 'react';
+import { type Child, type InputHTMLAttributes, type DOMEvent, type HTMLAttributes } from '@crab-dev/aot-dom';
 
 interface BaseCheckboxProps extends Omit<
     InputHTMLAttributes<HTMLInputElement>,
@@ -23,11 +23,11 @@ interface BaseCheckboxProps extends Omit<
 
 export interface CheckboxChangeDetails {
     reason: 'toggle';
-    event: ChangeEvent<HTMLInputElement>;
+    event: DOMEvent<HTMLInputElement>;
 }
 
 export type CheckboxProps = BaseCheckboxProps & ControlledCheckedProps<CheckboxChangeDetails> &
-    ({ children: ReactNode; 'aria-label'?: string } | { children?: never; 'aria-label': string });
+    ({ children: Child; 'aria-label'?: string } | { children?: never; 'aria-label': string });
 
 interface BaseCheckboxGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue'> {
     /**
@@ -43,7 +43,7 @@ interface BaseCheckboxGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'd
     /**
      * 子元素
      */
-    children: ReactNode;
+    children: Child;
 
     /**
      * 自定义类名
@@ -55,12 +55,12 @@ export interface CheckboxGroupContextValue {
     value: Array<string | number>;
     disabled: boolean;
     size?: 'large' | 'medium' | 'small';
-    toggleValue: (val: string | number, event: ChangeEvent<HTMLInputElement>) => void;
+    toggleValue: (val: string | number, event: DOMEvent<HTMLInputElement>) => void;
 }
 
 export interface CheckboxGroupChangeDetails {
     reason: 'select' | 'deselect';
-    event?: ChangeEvent<HTMLInputElement>;
+    event?: DOMEvent<HTMLInputElement>;
 }
 
 export type CheckboxGroupProps = BaseCheckboxGroupProps & ControlledValueProps<Array<string | number>, CheckboxGroupChangeDetails>;

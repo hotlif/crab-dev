@@ -1,5 +1,5 @@
 import type { ControlledCheckedProps } from '@crab-dev/rc-hooks';
-import { type ReactNode, type ButtonHTMLAttributes, type MouseEvent } from 'react';
+import type { Child, ButtonHTMLAttributes, DOMEvent } from '@crab-dev/aot-dom';
 
 interface BaseSwitchProps extends Omit<
     ButtonHTMLAttributes<HTMLButtonElement>,
@@ -12,7 +12,7 @@ interface BaseSwitchProps extends Omit<
 
 }
 
-export interface SwitchChangeDetails { reason: 'toggle'; event: MouseEvent<HTMLButtonElement>; }
+export interface SwitchChangeDetails { reason: 'toggle'; event: DOMEvent<HTMLButtonElement, MouseEvent>; }
 
 export type SwitchProps = BaseSwitchProps & ControlledCheckedProps<SwitchChangeDetails> &
-    ({ children: ReactNode; 'aria-label'?: string } | { children?: never; 'aria-label': string });
+    ({ children: Child; 'aria-label'?: string } | { children?: never; 'aria-label': string });

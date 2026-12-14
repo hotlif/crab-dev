@@ -39,7 +39,7 @@ count.font-weight        = "$ref(typography.label.font-weight)"
 
 # Count presets keep the container and its label in the same color pair.
 count.default.color = "$ref(color.text.primary)"
-count.default.background-color = "$ref(color.fill.default)"
+count.default.background-color = "$ref(color.surface.highest)"
 count.processing.color = "$ref(color.feedback.info.on-solid)"
 count.processing.background-color = "$ref(color.feedback.info.solid)"
 count.success.color = "$ref(color.feedback.success.on-solid)"

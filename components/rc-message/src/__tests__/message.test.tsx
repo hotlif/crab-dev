@@ -1,5 +1,6 @@
+import { flushSync } from "@crab-dev/aot-dom";
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, render, screen } from "@crab-dev/wake/test/react";
+import { render, renderComponent, screen } from "@crab-dev/wake/test/dom";
 
 
 let Message: (typeof import('../message.js'))['default'];
@@ -8,17 +9,14 @@ beforeAll(async () => {
     Message = messageModule.default;
 });
 import type { MessageType } from '../types.js';
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
 describe('Message', () => {
     it('updates countdown timing through canonical progress variables', async () => {
-        const { container, rerender } = await render(<Message content="Timing" duration={5000} remaining={2000} paused />);
+        const { container, updateProps } = await renderComponent(Message, { content: "Timing", duration: 5000, remaining: 2000, paused: true });
         const progress = container.querySelector<HTMLElement>('[data-paused]');
         expect(progress?.style.getPropertyValue('--message-progress-animation-duration')).toBe('5000ms');
         expect(progress?.style.getPropertyValue('--message-progress-animation-delay')).toBe('-3000ms');
         expect(progress?.getAttribute('data-paused')).toBe('true');
-        await rerender(<Message content="Timing" duration={6000} remaining={6000} />);
+        await updateProps({ content: "Timing", duration: 6000, remaining: 6000 });
         const resumed = container.querySelector<HTMLElement>('[data-paused]');
         expect(resumed?.style.getPropertyValue('--message-progress-animation-duration')).toBe('6000ms');
         expect(resumed?.style.getPropertyValue('--message-progress-animation-delay')).toBe('0ms');
@@ -31,10 +29,13 @@ describe('Message', () => {
         expect(container.textContent).toContain('Hello World');
     });
     it('announces routine feedback politely without moving focus', async () => {
-        const { rerender } = await render(<><button>Save</button><Message content="Saved" open={false} /></>);
+        function Notice(props: { open: boolean }) {
+            return <><button>Save</button><Message content="Saved" open={props.open} /></>;
+        }
+        const { updateProps } = await renderComponent(Notice, { open: false });
         const trigger = screen.getByRole('button');
-        await act(async () => { trigger.focus(); });
-        await rerender(<><button>Save</button><Message content="Saved" /></>);
+        flushSync(() => { trigger.focus(); });
+        await updateProps({ open: true });
         expect(screen.getByRole('status').getAttribute('aria-live')).toBe('polite');
         expect(document.activeElement?.textContent).toBe('Save');
     });
@@ -66,7 +67,7 @@ describe('Message', () => {
         expect(screen.getByTestId('custom-icon')).toBeTruthy();
         expect(container.querySelector('svg')).toBeNull();
     });
-    it('renders ReactNode content', async () => {
+    it('renders rich content', async () => {
         await render(<Message content={<strong data-testid="rich">Bold text</strong>}/>);
         expect(screen.getByTestId('rich')).toBeTruthy();
         expect(screen.getByTestId('rich').textContent).toBe('Bold text');

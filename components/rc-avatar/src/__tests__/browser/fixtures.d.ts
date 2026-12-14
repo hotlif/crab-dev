@@ -13,6 +13,6 @@ declare module '*/esm/index.mjs' {
 }
 
 declare module '*/.cache/group-demo.mjs' {
-    const GroupDemo: () => import('react').ReactElement;
+    const GroupDemo: () => import('@crab-dev/aot-dom').JSX.Element;
     export default GroupDemo;
 }

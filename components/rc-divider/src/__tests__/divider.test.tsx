@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { render } from '@crab-dev/wake/test/react';
-import { createRef } from 'react';
+import { render } from "@crab-dev/wake/test/dom";
+
 import Divider from '../divider.js';
 describe('Divider', () => {
     it('renders a semantic separator by default', async () => {
@@ -80,7 +80,7 @@ describe('Divider', () => {
         expect(separator?.style.getPropertyValue('--rc-divider-text-offset')).toBe('10%');
     });
     it('forwards ref to the root element', async () => {
-        const ref = createRef<HTMLDivElement>();
+        const ref = ({ current: null as HTMLDivElement | null });
         await render(<Divider ref={ref}/>);
         expect(ref.current).toBeInstanceOf(HTMLDivElement);
     });

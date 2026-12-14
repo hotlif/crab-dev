@@ -2,7 +2,7 @@ import { css } from "@crab-dev/css";
 import Checkbox from "@crab-dev/rc-checkbox";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import token from "@crab-dev/rc-token-semantic";
-import { useId, useState } from "react";
+import { useId, useState } from "@crab-dev/aot-dom";
 
 export const meta = {
     title: "三体系状态矩阵",

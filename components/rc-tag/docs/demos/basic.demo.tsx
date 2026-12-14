@@ -16,11 +16,11 @@ const BasicDemo = () => {
                 flex-wrap: wrap;
             `}
         >
-            <Tag>Default</Tag>
-            <Tag color="primary">Primary</Tag>
-            <Tag color="success">Success</Tag>
-            <Tag color="warning">Warning</Tag>
-            <Tag color="error">Error</Tag>
+            <Tag>待开始</Tag>
+            <Tag color="primary">进行中</Tag>
+            <Tag color="success">已完成</Tag>
+            <Tag color="warning">即将到期</Tag>
+            <Tag color="error">已逾期</Tag>
         </div>
     );
 };

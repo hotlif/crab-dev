@@ -85,6 +85,10 @@ export const iconWithTitleStyle = css`
 export const contentStyle = css`
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: ${token.icon["margin-right"]};
 `;
 
 export const titleStyle = css`

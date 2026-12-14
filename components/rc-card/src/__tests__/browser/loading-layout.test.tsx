@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
+import { fireEvent, render } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import { TokenVars as skeletonVars } from '@crab-dev/rc-skeleton';
 import LoadingDemo from '../../../.cache/loading-demo.mjs';
@@ -30,10 +30,10 @@ function required<T extends Element>(root: ParentNode, selector: string): T {
     return elements[0];
 }
 
-const settle = () => act(async () => {
+const settle = async () => {
     await document.fonts.ready;
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-});
+};
 
 function geometry(host: HTMLElement): Geometry {
     return Object.fromEntries(Object.entries(selectors).map(([name, selector]) => {
@@ -132,7 +132,7 @@ function assertState(host: HTMLElement, loading: boolean): HTMLElement[] {
 }
 
 describe('actual loading demo geometry with published components and extracted CSS', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`keeps every loading/content slot fixed over two cycles (${designSystem}/${colorMode})`, async () => {
                 expect(window.innerWidth).toBe(1280);
@@ -141,8 +141,8 @@ describe('actual loading demo geometry with published components and extracted C
                 const view = await render(<>
                     <style>{compiledCss}</style>
                     <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-                        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 32, padding: 24 }}>
-                            {[320, 216].map(width => <div key={width} data-demo-container={width} style={{ width, flex: '0 0 auto' }}>
+                        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '32px', padding: '24px' }}>
+                            {[320, 216].map(width => <div key={width} data-demo-container={width} style={{ width: `${width}px`, flex: '0 0 auto' }}>
                                 <LoadingDemo />
                             </div>)}
                         </div>

@@ -59,8 +59,7 @@ export const vars = defineTokens({
     'size.xl.thumb.height': '--slider-size-xl-thumb-height',
     'material.backdrop-filter': '--slider-material-backdrop-filter',
     'material.background-image': '--slider-material-background-image',
-    'material.knob.background-color': '--slider-material-knob-background-color',
-    'macos.track.border-radius': '--slider-macos-track-border-radius'
+    'material.knob.background-color': '--slider-material-knob-background-color'
 });
 
 const token = defineTokens({
@@ -69,9 +68,9 @@ const token = defineTokens({
             'height': `var(${vars['rail.interact.height']}, var(--token-semantic-size-32, var(--token-global-size-32, 32px)))`
         },
         'height': `var(${vars['rail.height']}, 4px)`,
-        'fill-inactive': `var(${vars['rail.fill-inactive']}, var(--token-semantic-range-track-inactive, var(--token-semantic-color-secondary-container, var(--token-global-material-secondary-90, oklch(0.91633372 0.03651492 303.106047)))))`,
-        'fill-active': `var(${vars['rail.fill-active']}, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))))`,
-        'fill-disabled': `var(${vars['rail.fill-disabled']}, var(--token-semantic-range-disabled-rail-fill, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))) 12%, transparent)))`,
+        'fill-inactive': `var(${vars['rail.fill-inactive']}, var(--token-semantic-range-track-inactive, var(--token-semantic-color-secondary-container, var(--token-global-tide-90, oklch(0.946 0.033 177)))))`,
+        'fill-active': `var(${vars['rail.fill-active']}, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
+        'fill-disabled': `var(${vars['rail.fill-disabled']}, var(--token-semantic-range-disabled-rail-fill, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))) 12%, transparent)))`,
         'gap': `var(${vars['rail.gap']}, var(--token-semantic-range-track-gap, var(--token-global-space-1, 4px)))`,
         'border-radius': `var(${vars['rail.border-radius']}, var(--token-semantic-shape-small, var(--token-global-radius-4, 8px)))`,
         'inner': {
@@ -79,38 +78,38 @@ const token = defineTokens({
         }
     },
     'track': {
-        'fill-disabled': `var(${vars['track.fill-disabled']}, var(--token-semantic-range-disabled-track-fill, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))) 38%, transparent)))`
+        'fill-disabled': `var(${vars['track.fill-disabled']}, var(--token-semantic-range-disabled-track-fill, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))) 38%, transparent)))`
     },
     'thumb': {
         'border-radius': `var(${vars['thumb.border-radius']}, var(--token-semantic-shape-full, var(--token-global-radius-full, 9999px)))`,
-        'fill': `var(${vars['thumb.fill']}, var(--token-semantic-range-thumb-fill, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078)))))`,
+        'fill': `var(${vars['thumb.fill']}, var(--token-semantic-range-thumb-fill, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`,
         'fill-error': `var(${vars['thumb.fill-error']}, var(--token-semantic-range-thumb-error-fill, var(--token-semantic-color-feedback-error-solid, var(--token-global-material-error-40, oklch(0.50128208 0.17831791 28.704727)))))`,
-        'fill-disabled': `var(${vars['thumb.fill-disabled']}, var(--token-semantic-range-disabled-thumb-fill, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))) 38%, transparent)))`,
-        'stroke-color': `var(${vars['thumb.stroke-color']}, var(--token-semantic-range-thumb-stroke-color, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078)))))`,
+        'fill-disabled': `var(${vars['thumb.fill-disabled']}, var(--token-semantic-range-disabled-thumb-fill, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))) 38%, transparent)))`,
+        'stroke-color': `var(${vars['thumb.stroke-color']}, var(--token-semantic-range-thumb-stroke-color, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`,
         'stroke-width': `var(${vars['thumb.stroke-width']}, var(--token-semantic-range-thumb-stroke-width, var(--token-global-space-0, 0px)))`,
         'box-shadow': `var(${vars['thumb.box-shadow']}, var(--token-semantic-range-thumb-shadow, var(--token-global-shadow-none, none)))`,
         'halo': {
             'scale': {
                 'width': `var(${vars['thumb.halo.scale.width']}, 1.8)`
             },
-            'fill': `var(${vars['thumb.halo.fill']}, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))))`,
+            'fill': `var(${vars['thumb.halo.fill']}, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
             'opacity-hover': `var(${vars['thumb.halo.opacity-hover']}, var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)))`,
             'opacity-focus': `var(${vars['thumb.halo.opacity-focus']}, var(--token-semantic-state-opacity-focus, var(--token-global-opacity-12, 0.12)))`,
             'opacity-dragging': `var(${vars['thumb.halo.opacity-dragging']}, var(--token-semantic-state-opacity-dragged, var(--token-global-opacity-16, 0.16)))`,
             'width': `var(${vars['thumb.halo.width']}, var(--token-semantic-range-thumb-halo-size, var(--token-global-space-7, 28px)))`,
-            'transition': `var(${vars['thumb.halo.transition']}, width var(--token-semantic-motion-spatial-fast, var(--token-global-duration-350, 350ms) var(--token-global-easing-expressive-spatial-fast, cubic-bezier(0.42, 1.67, 0.21, 0.90))), height var(--token-semantic-motion-spatial-fast, var(--token-global-duration-350, 350ms) var(--token-global-easing-expressive-spatial-fast, cubic-bezier(0.42, 1.67, 0.21, 0.90))), opacity var(--token-semantic-motion-effects-fast, var(--token-global-duration-150, 150ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`
+            'transition': `var(${vars['thumb.halo.transition']}, width var(--token-semantic-motion-spatial-fast, var(--token-global-duration-150, 150ms) var(--token-global-easing-out, cubic-bezier(0, 0, 0.2, 1))), height var(--token-semantic-motion-spatial-fast, var(--token-global-duration-150, 150ms) var(--token-global-easing-out, cubic-bezier(0, 0, 0.2, 1))), opacity var(--token-semantic-motion-effects-fast, var(--token-global-duration-fast, 100ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`
         },
         'width': `var(${vars['thumb.width']}, var(--token-semantic-range-thumb-width, var(--token-global-space-1, 4px)))`,
         'height': `var(${vars['thumb.height']}, var(--token-semantic-size-20, var(--token-global-space-5, 20px)))`,
         'width-active': `var(${vars['thumb.width-active']}, var(--token-semantic-range-thumb-pressed-width, var(--token-global-space-0-5, 2px)))`,
-        'transition': `var(${vars['thumb.transition']}, width var(--token-semantic-motion-spatial-fast, var(--token-global-duration-350, 350ms) var(--token-global-easing-expressive-spatial-fast, cubic-bezier(0.42, 1.67, 0.21, 0.90))), background-color var(--token-semantic-motion-effects-fast, var(--token-global-duration-150, 150ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`
+        'transition': `var(${vars['thumb.transition']}, width var(--token-semantic-motion-spatial-fast, var(--token-global-duration-150, 150ms) var(--token-global-easing-out, cubic-bezier(0, 0, 0.2, 1))), background-color var(--token-semantic-motion-effects-fast, var(--token-global-duration-fast, 100ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`
     },
     'root': {
-        'transition': `var(${vars['root.transition']}, var(--token-semantic-motion-interaction, var(--token-global-duration-150, 150ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`,
+        'transition': `var(${vars['root.transition']}, var(--token-semantic-motion-interaction, var(--token-global-duration-fast, 100ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`,
         'touch': {
             'min-height': `var(${vars['root.touch.min-height']}, var(--token-semantic-size-touch-target, var(--token-global-size-48, 48px)))`
         },
-        'outline-color-focus': `var(${vars['root.outline-color-focus']}, var(--token-semantic-color-focus-ring, var(--token-semantic-color-border-focus, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078)))))`,
+        'outline-color-focus': `var(${vars['root.outline-color-focus']}, var(--token-semantic-color-focus-ring, var(--token-semantic-color-border-focus, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`,
         'outline-width-focus': `var(${vars['root.outline-width-focus']}, 2px)`,
         'outline-offset-focus': `var(${vars['root.outline-offset-focus']}, 3px)`,
         'opacity-disabled': `var(${vars['root.opacity-disabled']}, var(--token-semantic-range-disabled-opacity, var(--token-global-opacity-100, 1)))`,
@@ -118,8 +117,8 @@ const token = defineTokens({
     },
     'stop': {
         'width': `var(${vars['stop.width']}, var(--token-semantic-range-stop-size, var(--token-global-space-1, 4px)))`,
-        'background-color': `var(${vars['stop.background-color']}, var(--token-semantic-color-secondary-on-container, var(--token-global-material-secondary-10, oklch(0.22720107 0.03472821 293.650491))))`,
-        'background-color-disabled': `var(${vars['stop.background-color-disabled']}, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))) calc(var(--token-semantic-opacity-disabled, var(--token-global-opacity-38, 0.38)) * 100%), transparent))`
+        'background-color': `var(${vars['stop.background-color']}, var(--token-semantic-color-secondary-on-container, var(--token-global-tide-10, oklch(0.246 0.039 177))))`,
+        'background-color-disabled': `var(${vars['stop.background-color-disabled']}, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))) calc(var(--token-semantic-opacity-disabled, var(--token-global-opacity-38, 0.38)) * 100%), transparent))`
     },
     'size': {
         'xs': {
@@ -173,11 +172,6 @@ const token = defineTokens({
         'background-image': `var(${vars['material.background-image']}, var(--token-semantic-material-sheen, none))`,
         'knob': {
             'background-color': `var(${vars['material.knob.background-color']}, var(--token-semantic-material-knob-background, var(--token-global-white, oklch(1.000 0 0))))`
-        }
-    },
-    'macos': {
-        'track': {
-            'border-radius': `var(${vars['macos.track.border-radius']}, var(--token-semantic-shape-full, var(--token-global-radius-full, 9999px)))`
         }
     }
 });

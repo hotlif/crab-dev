@@ -1,18 +1,17 @@
-import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
-import type { CSSProperties } from 'react';
+import { mount } from "@crab-dev/aot-dom";
+import type { CSSProperties } from "@crab-dev/aot-dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Skeleton, { TokenVars as skeletonVars } from '@crab-dev/rc-skeleton';
 import Card, { TokenVars as cardVars } from '../../../esm/index.mjs';
 
 const variants = [undefined, 'elevated', 'outlined', 'filled'] as const;
 const search = new URLSearchParams(location.search);
-const designSystem = search.get('designSystem') as 'md3' | 'macos' | 'shadcn';
+const designSystem = search.get('designSystem') as 'crab';
 const colorMode = search.get('colorMode') as 'light' | 'dark';
-if (!['md3', 'macos', 'shadcn'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw Error('Invalid natural-motion fixture configuration');
+if (!['crab'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw Error('Invalid natural-motion fixture configuration');
 const host = document.getElementById('root');
 if (!host) throw Error('Missing fixture host');
-const root = createRoot(host);
+let dispose: (() => void) | undefined;
 const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
 function check(condition: unknown, message: string): asserts condition { if (!condition) throw Error(message); }
 function required(selector: string, scope: ParentNode = document): HTMLElement {
@@ -24,7 +23,7 @@ const cards = () => Array.from(document.querySelectorAll<HTMLElement>('[data-car
 const leaves = () => cards().flatMap(card => Array.from(card.querySelectorAll<HTMLElement>('span[aria-hidden="true"]')));
 function scene(loading: boolean, style?: CSSProperties) {
     return <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 240px)', gap: 16, padding: 24 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 240px)', gap: '16px', padding: '24px' }}>
             {variants.map(variant => <Card key={variant ?? 'default'} variant={variant}
                 data-card={variant ?? 'default'} loading={loading} style={style}
                 cover={<div>Ready cover</div>} title="Ready title">
@@ -36,8 +35,8 @@ function scene(loading: boolean, style?: CSSProperties) {
     </ConfigProvider>;
 }
 async function render(loading: boolean, style?: CSSProperties) {
-    // Ordinary React application commit; no Wake test/act/fireEvent bridge.
-    flushSync(() => root.render(scene(loading, style)));
+    dispose?.();
+    dispose = mount(host!, scene(loading, style));
     await frame(); await frame();
 }
 const fill = (element: Element) => getComputedStyle(element).backgroundColor;

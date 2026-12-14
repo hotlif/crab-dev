@@ -1,10 +1,10 @@
 
 export const meta = {
     title: "基本",
-    description: "一个基础的消息通知组件",
+    description: "选择通知的出现位置，预览一条项目更新。",
 };
 
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import { type Direction, useNotification } from "../../src/index.js";
 import { css } from "@crab-dev/css";
 import Button from "@crab-dev/rc-button";
@@ -12,12 +12,12 @@ import Select from "@crab-dev/rc-select";
 import token from "@crab-dev/rc-token-semantic";
 
 const directionOptions: Array<{ label: string; value: Direction }> = [
-    { label: "Top", value: "top" },
-    { label: "Top Left", value: "topLeft" },
-    { label: "Top Right", value: "topRight" },
-    { label: "Bottom", value: "bottom" },
-    { label: "Bottom Left", value: "bottomLeft" },
-    { label: "Bottom Right", value: "bottomRight" },
+    { label: "顶部居中", value: "top" },
+    { label: "左上角", value: "topLeft" },
+    { label: "右上角", value: "topRight" },
+    { label: "底部居中", value: "bottom" },
+    { label: "左下角", value: "bottomLeft" },
+    { label: "右下角", value: "bottomRight" },
 ];
 
 const layoutStyle = css`
@@ -28,15 +28,13 @@ const layoutStyle = css`
     margin-bottom: ${token.space["section-gap"]};
 `;
 
-let i = 0;
-
 const SizeDemo = () => {
     const [direction, setDirection] = useState<Direction>("topRight")
     const [notification, contextHolder] = useNotification();
     return (
         <div className={layoutStyle}>
             <Select
-                label="请选择方向"
+                label="通知位置"
                 value={direction}
                 options={directionOptions}
                 onValueChange={value => {
@@ -47,10 +45,9 @@ const SizeDemo = () => {
 
             <Button
                 onClick={() => {
-                    i += 1;
                     notification.open({
-                        title: "系统消息",
-                        description: `这是一个发送的系统消息信息 ${i}`,
+                        title: "周报已生成",
+                        description: "本周完成 12 项任务，可在项目动态中查看。",
                         direction: direction,
                         duration: 3000
                     })

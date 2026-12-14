@@ -1,5 +1,5 @@
 import type { ControlledCheckedProps, ControlledValueProps } from '@crab-dev/rc-hooks';
-import { type ReactNode, type InputHTMLAttributes, type ChangeEvent, type HTMLAttributes } from 'react';
+import { type Child, type InputHTMLAttributes, type DOMEvent, type HTMLAttributes } from '@crab-dev/aot-dom';
 
 interface BaseRadioProps extends Omit<
     InputHTMLAttributes<HTMLInputElement>,
@@ -16,10 +16,10 @@ interface BaseRadioProps extends Omit<
     value?: string | number;
 }
 
-export interface RadioChangeDetails { reason: 'toggle'; event: ChangeEvent<HTMLInputElement>; }
+export interface RadioChangeDetails { reason: 'toggle'; event: DOMEvent<HTMLInputElement>; }
 
 export type RadioProps = BaseRadioProps & ControlledCheckedProps<RadioChangeDetails> &
-    ({ children: ReactNode; 'aria-label'?: string } | { children?: never; 'aria-label': string });
+    ({ children: Child; 'aria-label'?: string } | { children?: never; 'aria-label': string });
 
 interface BaseRadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue'> {
     /**
@@ -41,7 +41,7 @@ interface BaseRadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defa
     /**
      * 子元素
      */
-    children: ReactNode;
+    children: Child;
 
     /**
      * 自定义类名
@@ -54,8 +54,8 @@ export interface RadioGroupContextValue {
     disabled: boolean;
     size?: 'large' | 'medium' | 'small';
     name?: string;
-    selectValue: (val: string | number, event: ChangeEvent<HTMLInputElement>) => void;
+    selectValue: (val: string | number, event: DOMEvent<HTMLInputElement>) => void;
 }
 
-export interface RadioGroupChangeDetails { reason: 'select'; event?: ChangeEvent<HTMLInputElement>; }
+export interface RadioGroupChangeDetails { reason: 'select'; event?: DOMEvent<HTMLInputElement>; }
 export type RadioGroupProps = BaseRadioGroupProps & ControlledValueProps<string | number, RadioGroupChangeDetails>;

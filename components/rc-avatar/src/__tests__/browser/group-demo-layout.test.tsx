@@ -1,8 +1,9 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
+import { fireEvent, renderComponent } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import GroupDemo from '../../../.cache/group-demo.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
 // The actual public example is compiled byte-for-byte, including its 16px
 // toolbar gap. Wake's browser uses reduced motion; this validates its real
@@ -14,10 +15,9 @@ function required<T extends Element>(scope: ParentNode, selector: string): T {
 }
 
 async function settle() {
-    await act(async () => {
-        await document.fonts.ready;
-        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-    });
+    await document.fonts.ready;
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    flushSync();
 }
 
 function measure(host: HTMLElement, direction: 'ltr' | 'rtl') {
@@ -54,23 +54,23 @@ function measure(host: HTMLElement, direction: 'ltr' | 'rtl') {
 }
 
 describe('AvatarGroup actual public example layout', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`reserves the real small count beside the large group (${designSystem}/${colorMode})`, async () => {
-                const fixture = (direction: 'ltr' | 'rtl') => <>
+                const Fixture = ({ direction }: { direction: 'ltr' | 'rtl' }) => <>
                     <style>{compiledCss}</style>
                     <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction}>
-                        <div style={{ width: 640, padding: 32 }}><GroupDemo /></div>
+                        <div style={{ width: '640px', padding: '32px' }}><GroupDemo /></div>
                     </ConfigProvider>
                 </>;
-                const view = await render(fixture('ltr'));
+                const view = await renderComponent(Fixture, { direction: 'ltr' });
                 await settle();
                 const initial = measure(view.container, 'ltr');
                 const sameNodes = (current: ReturnType<typeof measure>) => {
                     for (const name of ['first', 'second', 'count', 'last'] as const) expect(current[name]).toBe(initial[name]);
                 };
                 for (const direction of ['rtl', 'ltr'] as const) {
-                    await view.rerender(fixture(direction));
+                    await view.updateProps({ direction });
                     await settle();
                     const current = measure(view.container, direction);
                     sameNodes(current);

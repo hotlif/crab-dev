@@ -3,7 +3,7 @@ export const meta = {
     description: "最简单的 Radio 用法",
 };
 
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Radio from "../../src/index.js";
 
 const BasicDemo = () => {

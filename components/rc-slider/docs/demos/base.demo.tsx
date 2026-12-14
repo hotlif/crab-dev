@@ -4,7 +4,7 @@ export const meta = {
     description: "将受控滑块与原生数字输入同步，演示 onValueChange 与原生 onChange 事件的适配。",
 };
 
-import { useId, useState } from "react";
+import { useId, useState } from "@crab-dev/aot-dom";
 import Slider from "@crab-dev/rc-slider";
 import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
@@ -66,7 +66,7 @@ const BaseDemo = () => {
                     max={360}
                     step={1}
                     value={value}
-                    onChange={event => {
+                    onInput={event => {
                         const next = event.currentTarget.valueAsNumber;
                         if (Number.isFinite(next)) setValue(Math.min(360, Math.max(0, next)));
                     }}

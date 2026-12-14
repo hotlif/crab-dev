@@ -1,11 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, mock, render, screen, act, fireEvent } from "@crab-dev/wake/test/react";
+import { afterEach, beforeEach, describe, expect, it, mock, renderComponent, screen, fireEvent } from "@crab-dev/wake/test/dom";
 import Slider from '../slider.js';
 import type { SliderProps } from '../slider.js';
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+import { flushSync } from "@crab-dev/aot-dom";
+
 const originalGetBoundingClientRect = Element.prototype.getBoundingClientRect;
-// jsdom does not implement pointer capture APIs or layout
+// Fast DOM has no layout engine or pointer capture.
 beforeEach(() => {
     // wake-lint-disable-next-line ts/no-explicit-any -- Existing test mock boundary.
     Element.prototype.setPointerCapture = mock.fn() as any;
@@ -20,28 +19,20 @@ afterEach(() => {
     Element.prototype.getBoundingClientRect = originalGetBoundingClientRect;
 });
 const pointerDown = async (el: HTMLElement, clientX: number, button = 0) => {
-    await act(() => {
-        el.dispatchEvent(new PointerEvent('pointerdown', { clientX, button, bubbles: true, cancelable: true }));
-    });
+    flushSync(() => el.dispatchEvent(new PointerEvent('pointerdown', { clientX, button, bubbles: true, cancelable: true })));
 };
 const pointerMove = async (el: HTMLElement, clientX: number) => {
-    await act(() => {
-        el.dispatchEvent(new PointerEvent('pointermove', { clientX, bubbles: true, cancelable: true }));
-    });
+    flushSync(() => el.dispatchEvent(new PointerEvent('pointermove', { clientX, bubbles: true, cancelable: true })));
 };
 const pointerUp = async (el: HTMLElement, clientX: number) => {
-    await act(() => {
-        el.dispatchEvent(new PointerEvent('pointerup', { clientX, bubbles: true, cancelable: true }));
-    });
+    flushSync(() => el.dispatchEvent(new PointerEvent('pointerup', { clientX, bubbles: true, cancelable: true })));
 };
 const pointerCancel = async (el: HTMLElement) => {
-    await act(() => {
-        el.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, cancelable: true }));
-    });
+    flushSync(() => el.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, cancelable: true })));
 };
 const renderSlider = async (props: Partial<SliderProps> = {}) => {
     const { value = 50, defaultValue: _defaultValue, onValueChange = () => {}, ...restProps } = props;
-    const renderResult = await render(<Slider {...restProps} value={value} onValueChange={onValueChange}/>);
+    const renderResult = await renderComponent(Slider, { ...restProps, value, onValueChange });
     const slider = screen.getByRole('slider') as HTMLDivElement;
     return {
         ...renderResult,
@@ -67,7 +58,7 @@ describe('Slider', () => {
         await pointerUp(slider, 150);
         await fireEvent.keyDown(slider, { key: 'ArrowRight' });
         expect(onValueChange).toHaveBeenLastCalledWith(6e-7, expect.objectContaining({ reason: 'keyboard' }));
-        await act(() => { slider.dispatchEvent(new WheelEvent('wheel', { deltaY: 1, bubbles: true })); });
+        flushSync(() => slider.dispatchEvent(new WheelEvent('wheel', { deltaY: 1, bubbles: true })));
         expect(onValueChange).toHaveBeenLastCalledWith(4e-7, expect.objectContaining({ reason: 'wheel' }));
     });
     it('leaves horizontal scrolling and browser zoom wheel gestures untouched', async () => {
@@ -78,20 +69,20 @@ describe('Slider', () => {
             // The DOM test runtime omits WheelEvent modifier-key properties.
             Object.defineProperties(event, { ctrlKey: { value: Boolean(init.ctrlKey) }, metaKey: { value: Boolean(init.metaKey) } });
             expect(event.deltaY).toBe(init.deltaY);
-            await act(() => { slider.dispatchEvent(event); });
+            flushSync(() => slider.dispatchEvent(event));
             expect(event.defaultPrevented).toBe(false);
         }
         expect(onValueChange).not.toHaveBeenCalled();
     });
     it('keeps uncontrolled keyboard changes and only uses defaultValue for initialization', async () => {
         const onValueChange = mock.fn();
-        const view = await render(<Slider defaultValue={10} step={2} onValueChange={onValueChange} />);
+        const view = await renderComponent(Slider, { defaultValue: 10, step: 2, onValueChange });
         const slider = screen.getByRole('slider');
         await fireEvent.keyDown(slider, { key: 'ArrowRight' });
         expect(slider.getAttribute('aria-valuenow')).toBe('12');
         expect(onValueChange).toHaveBeenCalledWith(12, expect.objectContaining({ reason: 'keyboard' }));
         onValueChange.clear();
-        await view.rerender(<Slider defaultValue={50} step={2} onValueChange={onValueChange} />);
+        await view.updateProps({ defaultValue: 50, step: 2, onValueChange });
         expect(slider.getAttribute('aria-valuenow')).toBe('12');
         expect(onValueChange).not.toHaveBeenCalled();
     });
@@ -103,21 +94,21 @@ describe('Slider', () => {
         await pointerDown(slider, 40);
         expect(onValueChange).toHaveBeenLastCalledWith(80, expect.objectContaining({ reason: expect.any(String) }));
         await pointerUp(slider, 40);
-        await act(() => { slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })); });
+        flushSync(() => slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })));
         expect(onValueChange).toHaveBeenLastCalledWith(45, expect.objectContaining({ reason: expect.any(String) }));
-        await act(() => { slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })); });
+        flushSync(() => slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })));
         expect(onValueChange).toHaveBeenLastCalledWith(55, expect.objectContaining({ reason: expect.any(String) }));
-        await act(() => { slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true })); });
+        flushSync(() => slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true })));
         expect(onValueChange).toHaveBeenLastCalledWith(55, expect.objectContaining({ reason: expect.any(String) }));
     });
     it('keeps the endpoint marker separate from the current value across size changes', async () => {
-        const { container, slider, rerender } = await renderSlider({ value: 40 });
+        const { container, slider, updateProps } = await renderSlider({ value: 40 });
         expect(container.querySelector('[data-slot="slider-stop"]')).toBeTruthy();
         for (const size of ['xs', 's', 'm', 'l', 'xl'] as const) {
-            await rerender(<Slider size={size} value={40} />);
+            await updateProps({ size, value: 40 });
             expect(slider.getAttribute('aria-valuenow')).toBe('40');
         }
-        await rerender(<Slider size="xl" value={100} />);
+        await updateProps({ size: "xl", value: 100 });
         expect(container.querySelector('[data-slot="slider-stop"]')).toBeNull();
         expect(slider.getAttribute('aria-valuenow')).toBe('100');
     });
@@ -126,23 +117,37 @@ describe('Slider', () => {
         const { slider } = await renderSlider({ min: 0.1, max: 1.1, step: 0.2, value: 0.5, onValueChange });
         expect(slider.tabIndex).toBe(0);
         for (const [key, expected] of [['ArrowRight', 0.7], ['ArrowDown', 0.3], ['Home', 0.1], ['End', 1.1]] as const) {
-            await act(() => { slider.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); });
+            flushSync(() => slider.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })));
             expect(onValueChange).toHaveBeenLastCalledWith(expected, expect.objectContaining({ reason: expect.any(String) }));
         }
     });
     it('blocks pointer, wheel and keyboard changes when disabled or the range is empty', async () => {
         const onValueChange = mock.fn();
-        const { slider, rerender } = await renderSlider({ value: 50, disabled: true, onValueChange });
+        const { slider, updateProps } = await renderSlider({ value: 50, disabled: true, onValueChange });
         expect(slider.tabIndex).toBe(-1);
         expect(slider.getAttribute('aria-disabled')).toBe('true');
         await pointerDown(slider, 180);
-        await act(() => { slider.dispatchEvent(new WheelEvent('wheel', { deltaY: -1, bubbles: true })); });
-        await act(() => { slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true })); });
+        flushSync(() => slider.dispatchEvent(new WheelEvent('wheel', { deltaY: -1, bubbles: true })));
+        flushSync(() => slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true })));
         expect(onValueChange).not.toHaveBeenCalled();
-        await rerender(<Slider min={5} max={5} value={5} onValueChange={onValueChange} />);
+        await updateProps({ min: 5, max: 5, value: 5, onValueChange });
         expect(slider.style.getPropertyValue('--slider-position')).toBe('0.0000%');
         await pointerDown(slider, 180);
         expect(onValueChange).not.toHaveBeenCalled();
+    });
+    it('reads the latest range, step and handler without losing the thumb or focus', async () => {
+        const first = mock.fn();
+        const next = mock.fn();
+        const { slider, updateProps } = await renderSlider({ value: 50, onValueChange: first });
+        const thumb = slider.querySelector('[data-slot="slider-handle"]');
+        slider.focus();
+        await updateProps({ value: 5, min: 0, max: 20, step: 0.5, onValueChange: next });
+        expect(document.activeElement).toBe(slider);
+        expect(slider.querySelector('[data-slot="slider-handle"]')).toBe(thumb);
+        expect(slider.style.getPropertyValue('--slider-position')).toBe('25.0000%');
+        await fireEvent.keyDown(slider, { key: 'ArrowUp' });
+        expect(next).toHaveBeenCalledWith(5.5, expect.objectContaining({ reason: 'keyboard' }));
+        expect(first).not.toHaveBeenCalled();
     });
     it('renders without runtime error', async () => {
         const { slider, unmount } = await renderSlider();
@@ -292,45 +297,35 @@ describe('Slider', () => {
     it('handles wheel event to increment value', async () => {
         const onValueChange = mock.fn();
         const { slider, unmount } = await renderSlider({ value: 50, min: 0, max: 100, step: 1, onValueChange });
-        await act(() => {
-            slider.dispatchEvent(new WheelEvent('wheel', { deltaY: -1, bubbles: true }));
-        });
+        flushSync(() => slider.dispatchEvent(new WheelEvent('wheel', { deltaY: -1, bubbles: true })));
         expect(onValueChange).toHaveBeenCalledWith(51, expect.objectContaining({ reason: expect.any(String) }));
         await unmount();
     });
     it('handles wheel event to decrement value', async () => {
         const onValueChange = mock.fn();
         const { slider, unmount } = await renderSlider({ value: 50, min: 0, max: 100, step: 1, onValueChange });
-        await act(() => {
-            slider.dispatchEvent(new WheelEvent('wheel', { deltaY: 1, bubbles: true }));
-        });
+        flushSync(() => slider.dispatchEvent(new WheelEvent('wheel', { deltaY: 1, bubbles: true })));
         expect(onValueChange).toHaveBeenCalledWith(49, expect.objectContaining({ reason: expect.any(String) }));
         await unmount();
     });
     it('clamps wheel increment at max boundary', async () => {
         const onValueChange = mock.fn();
         const { slider, unmount } = await renderSlider({ value: 100, min: 0, max: 100, step: 1, onValueChange });
-        await act(() => {
-            slider.dispatchEvent(new WheelEvent('wheel', { deltaY: -1, bubbles: true }));
-        });
+        flushSync(() => slider.dispatchEvent(new WheelEvent('wheel', { deltaY: -1, bubbles: true })));
         expect(onValueChange).not.toHaveBeenCalled();
         await unmount();
     });
     it('clamps wheel decrement at min boundary', async () => {
         const onValueChange = mock.fn();
         const { slider, unmount } = await renderSlider({ value: 0, min: 0, max: 100, step: 1, onValueChange });
-        await act(() => {
-            slider.dispatchEvent(new WheelEvent('wheel', { deltaY: 1, bubbles: true }));
-        });
+        flushSync(() => slider.dispatchEvent(new WheelEvent('wheel', { deltaY: 1, bubbles: true })));
         expect(onValueChange).not.toHaveBeenCalled();
         await unmount();
     });
     it('handles wheel with decimal step', async () => {
         const onValueChange = mock.fn();
         const { slider, unmount } = await renderSlider({ value: 0.5, min: 0, max: 1, step: 0.1, onValueChange });
-        await act(() => {
-            slider.dispatchEvent(new WheelEvent('wheel', { deltaY: -1, bubbles: true }));
-        });
+        flushSync(() => slider.dispatchEvent(new WheelEvent('wheel', { deltaY: -1, bubbles: true })));
         expect(onValueChange).toHaveBeenCalledWith(0.6, expect.objectContaining({ reason: expect.any(String) }));
         await unmount();
     });

@@ -1,16 +1,16 @@
-import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { mount } from "@crab-dev/aot-dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Tabs from '../../../esm/index.mjs';
 import { colorChannels, matchingPixels, screenshotPixels } from '../../../../../test/forced-color-pixels.mjs';
 
 const params = new URLSearchParams(location.search);
-const designSystem = params.get('designSystem') as 'md3' | 'macos' | 'shadcn';
+const designSystem = params.get('designSystem') as 'crab';
 const colorMode = params.get('colorMode') as 'light' | 'dark';
-if (!['md3', 'macos', 'shadcn'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw new Error('Invalid forced-colors fixture configuration');
+if (!['crab'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw new Error('Invalid forced-colors fixture configuration');
 const host = document.getElementById('root');
 if (!host) throw new Error('Missing forced-colors fixture host');
-const root = createRoot(host);
+const container = host;
+let dispose: (() => void) | undefined;
 const scenes = [
     { id: 'selected-ltr', direction: 'ltr', focused: false },
     { id: 'focused-ltr', direction: 'ltr', focused: true },
@@ -118,10 +118,11 @@ function verify(actual: ReturnType<typeof snapshot>) {
 }
 
 async function prepare() {
-    flushSync(() => root.render(<ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-        <main style={{ padding: 48 }}>
+    dispose?.();
+    dispose = mount(container, <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
+        <main style={{ padding: '48px' }}>
             <span data-system-pair="highlight" style={{ color: 'HighlightText', backgroundColor: 'Highlight', forcedColorAdjust: 'none' }} />
-            {scenes.map(scene => <section key={scene.id} data-scene={scene.id} dir={scene.direction} style={{ marginBottom: 48 }}>
+            {scenes.map(scene => <section key={scene.id} data-scene={scene.id} dir={scene.direction} style={{ marginBottom: '48px' }}>
                 <Tabs type="pill" defaultValue="overview" items={[
                     { key: 'overview', label, children: '当前面板' },
                     { key: 'details', label: '详情', children: '详情面板' },
@@ -129,7 +130,7 @@ async function prepare() {
                 ]} />
             </section>)}
         </main>
-    </ConfigProvider>));
+    </ConfigProvider>);
     await document.fonts.ready;
     // Native FocusOptions requests a visible focus indication. Plain focus()
     // intentionally leaves that decision to browser heuristics. This is a
