@@ -4,7 +4,7 @@ import LineEdit from '@crab-dev/rc-line-edit';
 import Button from '@crab-dev/rc-button';
 import { useConfig } from '@crab-dev/rc-config-provider';
 import token from '@crab-dev/rc-token-semantic';
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from '@crab-dev/aot-dom';
 
 export const meta = { title: '表单校验与布局矩阵', description: '通过真实校验进入错误、警告、成功和等待状态；外部标签与控件标签保持字段关联。' };
 const frame = css`display: grid; gap: ${token.space['group-gap']}; padding: ${token.space['group-gap']}; background: ${token.color.background.surface}; color: ${token.color.text.primary}; max-width: calc(${token.size[40]} * 17); min-width: 0;`;

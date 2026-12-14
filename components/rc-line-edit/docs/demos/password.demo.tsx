@@ -4,7 +4,7 @@ export const meta = {
 };
 
 import { css } from "@crab-dev/css";
-import { useId, useState } from "react";
+import { useId, useState } from "@crab-dev/aot-dom";
 import LineEdit from "../../src/index.js";
 
 const wrapperStyle = css`

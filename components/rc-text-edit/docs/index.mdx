@@ -11,34 +11,14 @@ status = "experimental"
 
 [打开组件工作台](/components/rc-text-edit/workbench/)
 
-## 三套主题的多行字段
+## 使用注意事项
 
-MD3 使用外置标签和描边／底线；macOS 与 shadcn 使用静态标签，分别提供蓝色外侧焦点环和中性半透明外侧焦点环。无标签文本域也使用相同的 L2 焦点合约。错误说明与计数保持在支持文本区，主题切换保留原来的文本域及输入内容。
-
-“多行字段状态”演示同步覆盖普通、Filled 错误和禁用字段。桌面密度与 macOS 阴影是项目定制；多行编辑保留原生选择、换行及垂直扩展能力。
-
-参考：[Material Web Text field 与 textarea](https://material-web.dev/components/text-field/)、[字段轮廓实现](https://github.com/material-components/material-web/blob/main/field/internal/_outlined-field.scss)、[固定 New York V4 Textarea 源码](https://github.com/shadcn-ui/ui/blob/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4/ui/textarea.tsx)、[macOS Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields)。尺寸契约核对日期：2026-10-25，来源与适配范围见[三套设计体系](/guides/design-styles)。
+`rows` 决定初始行数，`autoSize` 根据内容调整高度。用 `label` 说明输入用途，用 `supportingText` 说明篇幅或用途。编辑区下方优先显示 `errorText`，其次是 `warningText`，清除后恢复说明。长提示自动换行，`showCount` 将计数保留在另一侧。切换外观时保留多行草稿和选区。
 
 ## 何时使用
 
 需要用户输入多行文本（备注、描述、评论等）时使用，支持多种尺寸、验证状态、
 一键清除、字符计数与内容自适应高度。单行输入请使用 `@crab-dev/rc-line-edit`。
-
-## 维护与矩阵验收
-
-outlined 与 filled 分别进入适用的真实悬停、键盘焦点、输入、清除与自动高度场景，并分别保存候选；不能以同屏出现替代另一外观的交互验收。触控通过原生轻触字段和清除按钮；窄屏用真实键盘将长草稿滚至开头与末尾，检查合法的内部垂直滚动，同时测量输入、标签、说明、计数和操作按钮的边界及横向溢出。
-
-outlined / filled 复用公共字段角色；MD3 的外置标签与状态底线、macOS 的上置标签和轻量表面、shadcn 的中性描边和可见焦点使用相同字段树。标签、正文和支持文字的字体随最近设计边界解析，三档 size 只调整几何；rows / autoSize 负责内容高度，density 不改变草稿。
-
-矩阵覆盖空值、多行草稿、hover、键盘焦点、错误、警告、只读、禁用、真实清除、autoSize 与无边框宿主。自动高度同时记录浏览器对 field-sizing 的支持；不支持时保留 rows 回退，不能据此宣称自动增长通过。字数计数和说明关联与真实输入一起检查。
-
-原有只读和禁用场景保留两行非空草稿，并明确核对实际值、计数和清除入口消失。`filled-error` / `filled-warning` 在保留空验证态的同时，通过真实输入进入有值验证态；filled 指内容非空，两种 appearance 都分别保存候选。验证状态不能清空草稿，计数、错误说明、外置标签、轮廓与清除动作共同核对。新增组合仍待新的实际浏览器执行和逐图复审，不能从已有值的普通可编辑截图推导通过。
-
-包内 `docs/visual.json` 是该组件的可执行尺寸、密度、状态与跨引擎范围清单；`visual-matrix.demo.tsx` 使用公开入口。Chromium 执行完整核心矩阵，Firefox / WebKit 执行清单指定的默认与关键交互子集。窄屏 320 / 768px、长内容、RTL / 英文、品牌覆盖、强制颜色与减少动画分别登记环境场景；配置切换保留原 DOM 与值。真实 200% 浏览器缩放、iframe / Shadow DOM 与跨 Document 验收仍由集成矩阵记录，不以视口或 DPR 代替。
-
-本批来源复核日期为 2026-10-29。[Material Web 控件文档](https://material-web.dev/components/text-field/)提供 Web 行为对照；Material Web 不完整覆盖 Expressive，精确 Expressive 形态采用本页注明的项目扩展。[Apple HIG](https://developer.apple.com/design/human-interface-guidelines)作为自主 Web 实现的原则依据；shadcn 继续锁定 New York V4 的 `3d98900e9b73c45f035f8109e9d41ba6a51685e7`，引用提交以产品清单为准。M3 官网需 JavaScript 的规格页未在本批静态读取中补造精确参数。
-
-测试发现、截图候选、像素稳定性与人工外观复审分别记录。当前新增矩阵尚待统一浏览器执行和逐项复审，设计覆盖保持 partial，不能用用例存在或默认测试通过更新为 verified。
 
 ## 代码演示
 
@@ -54,38 +34,6 @@ outlined / filled 复用公共字段角色；MD3 的外置标签与状态底线�
 | 暂时不可编辑 | disabled | 禁用文本域并隐藏清除；相邻文字说明原因 |
 | 清除 | allowClear + onValueChange | 支持受控和非受控；触发标准值变更并将焦点送回文本域，onClear 仅用于额外通知 |
 
-### 设计风格与状态
-
-字段跟随统一的 `ConfigProvider designSystem="md3" | "macos" | "shadcn"`，文档右上角的风格选择也会同步到演示。三套体系的标签均固定在输入框上方。切换风格保留输入内容、焦点与辅助说明关联，无需替换组件。
-
-MD3 文本域采用 16px / 24px 正文、14px / 20px 外置标签和 4px 标签间距。默认上下内边距 8px，Filled 无内部标签占位；无标签字段使用同一几何。bordered=false 由宿主提供边界和排版。实际高度由 rows / autoSize 决定，不对包含说明和错误的整组字段设置固定高度。
-
-`size` 选择下面的控件几何，不改变正文的字号与行高，也不改变 `density`。表中高度是输入边界的最小值；实际高度还包含 `rows` / `autoSize` 所需内容空间，标签、说明和错误所在的整组字段不受此最小值限制。
-
-| 设计体系 | size | 最小高度 | 上下 / 左右内边距 | 正文 / 行高 |
-| --- | --- | --- | --- | --- |
-| MD3 桌面扩展 | small | 32px | 4px / 8px | 16px / 24px |
-| MD3 桌面扩展 | medium | 40px | 8px / 12px | 16px / 24px |
-| MD3 桌面扩展 | large | 48px | 12px / 16px | 16px / 24px |
-| macOS | small | 28px | 2px / 8px | 13px / 20px |
-| macOS | medium | 32px | 4px / 12px | 13px / 20px |
-| macOS | large | 36px | 8px / 16px | 13px / 20px |
-| shadcn/ui | small | 56px | 4px / 8px | 14px / 20px |
-| shadcn/ui | medium | 64px | 8px / 12px | 14px / 20px |
-| shadcn/ui | large | 72px | 12px / 16px | 14px / 20px |
-
-MD3 三档几何是本库桌面扩展：外置标签释放框内空间，Filled 与 Outlined 使用相同的内容内边距。现有 size 调用继续有效，内部清除动作分档，bordered=false 由宿主提供几何。变更需同步实际 CSS、标签、行数、autoSize 与触控回归。
-
-macOS 的三档是本库 Tahoe 桌面 Web 适配，与按钮保持接近的尺度，采用 13px / 20px 正文。shadcn/ui 的 medium 对应固定 New York V4 的 `min-h-16 px-3 py-2` 基线，small/large 是本库扩展，上游没有该三档接口；其正文保持 14px / 20px，不引入上游 `text-base md:text-sm` 的响应字号规则。扩展几何需要三体系浏览器验收，不能据此宣称平台原生或上游完整一致。
-
-清除动作复用 Button，鼠标下按 small/medium/large 使用 24/28/32px 方形，粗指针下至少 48×48px；文本区常驻预留对应横向空间，按钮出现或消失不改变可用行宽。粗指针下文本域最小高度为 48px，容器可为操作自然增高。计数与按钮不应遮住末行或滚动条，超长文本保留原生滚动与选择。
-
-`appearance="outlined"` 与 `appearance="filled"` 对应 Material 的两种文本字段；macOS 与 shadcn 下两者均采用完整的紧凑边框。`label`、`supportingText`、`errorText` 会自动建立可见标签和 `aria-describedby` 关联。`errorText` 替换辅助说明并启用错误语义及错误播报；显式 `aria-invalid` 仍优先，warning 不自动无效。计数位于字段下方的信息区，不占用正文空间，也不会在每个字符变化时强制重复播报。
-
-MD3 Outlined 采用连续轮廓与语义焦点指示，Filled 保留状态底线；标签始终外置。macOS 与 shadcn 使用各自边框与外侧焦点指示。错误、warning、禁用、无边框与强制颜色继续使用相应语义角色。
-
-实现依据：2026-10-21 查阅 [M3 文本字段规格](https://m3.material.io/components/text-fields/specs)、[使用指南](https://m3.material.io/components/text-fields/guidelines)、[无障碍说明](https://m3.material.io/components/text-fields/accessibility)，并对照 [Material Web 多行字段示例](https://material-web.dev/components/text-field/#textarea)、main 分支的 [outlined 样式](https://github.com/material-components/material-web/blob/main/field/internal/_outlined-field.scss)、[filled 样式](https://github.com/material-components/material-web/blob/main/field/internal/_filled-field.scss) 与 [焦点令牌](https://github.com/material-components/material-web/blob/main/tokens/_md-comp-filled-text-field.scss)。M3 官方页面依赖 JavaScript，当前可读的实现参数以 Material Web 源码为对照；采用当前实现的 3px 焦点厚度，warning 和垂直拖拽属于本库扩展。
-
 ### 正反例与验收
 
 - 正例：备注允许 500 字，先解释用途与上限；服务端失败后保留原文并在附近说明重试方法。
@@ -94,17 +42,17 @@ MD3 Outlined 采用连续轮廓与语义焦点指示，Filled 保留状态底线
 - `resize="both"` 只在宿主允许二维尺寸变化时使用，不能撑宽整页；普通表单优先保留 vertical。
 - 验收：Tab 到达清除动作，Enter 后值清空且焦点在文本域；只读 / 禁用无清除入口；错误与焦点叠加可辨认；320px 和文字放大时计数、清除、长行均不覆盖正文；autoSize 不支持时仍能通过 rows 和原生滚动完成输入。
 
-关联：[输入与选择](https://material-web.dev/components/text-field/)、[复杂表单](/components/rc-form)、[状态组合](/guides/accessibility)、[无障碍](/guides/accessibility)、[LineEdit](/components/rc-line-edit)。尺寸是当前实现；异步提交、权限和错误恢复仍由表单业务提供。
+关联：[复杂表单](/components/rc-form)、[状态组合](/guides/accessibility)、[无障碍](/guides/accessibility)、[LineEdit](/components/rc-line-edit)。尺寸是当前实现；异步提交、权限和错误恢复仍由表单业务提供。
 
 “只读多行字段”对照 outlined 和 filled 的标签、正文及计数。只读文本仍可聚焦、选择和复制，即使设置 `allowClear` 也不会显示清除操作。
 
-<Demos glob="./demos/*.demo.tsx" columns={2} />
+<Demos glob="./demos/*.demo.tsx" columns={1} />
 
 ## 状态契约
 
-`value / defaultValue / onValueChange(next, details)` 管理字符串值。`details.reason` 区分 `input / clear`；原生 `onChange(event)` 仅报告真实输入事件，清除操作通过值协议报告。
+`value / defaultValue / onValueChange(next, details)` 管理字符串值。`details.reason` 区分 `input / clear`；`onInput(event)` 接收浏览器每次 `input`，`onChange(event)` 只接收浏览器提交时的 `change`。两者均使用原生事件，可从 `event.currentTarget` 读取输入内容。清除操作通过值协议报告，不合成输入或提交事件。更新校验信息时保留编辑选区和清除按钮的焦点。
 
-受控值与默认值互斥；默认值仅在初始化时使用。外部属性更新不触发操作回调，省略回调可展示只读受控快照。
+受控值与默认值互斥；默认值仅在初始化时使用。挂载后也可以添加或移除标签和说明。切换校验提示的语言时，沿用原来的说明节点和关联 ID。外部属性更新不触发操作回调，省略回调可展示只读受控快照。
 
 ## API
 

@@ -42,7 +42,7 @@ export const fieldAdapters: Readonly<Record<FieldBinding, FieldAdapter>> = {
         getValueProps: value => ({ checked: Boolean(value) }),
     },
     native: {
-        valueProp: 'value', changeProp: 'onChange', native: true,
+        valueProp: 'value', changeProp: 'onInput', native: true,
         getValue: event => nativeValue(event, false),
         getValueProps: value => ({ value: value ?? '' }),
     },

@@ -154,8 +154,11 @@ export const countStyle = css`
     font-size: ${token.count['font-size']};
     color: ${token.count.color};
     white-space: nowrap;
+    font-variant-numeric: tabular-nums;
     user-select: none;
 `
+
+export const bareFieldStyle = css`display: contents;`;
 
 export const fieldStyle = css`
     display: inline-grid;
@@ -176,6 +179,7 @@ export const fieldStyle = css`
         font-size: ${token.field.label['font-size']};
         line-height: ${token.field.label['line-height']};
         cursor: text;
+        font-weight: ${token.field.label['font-weight']};
         & > [data-field-label-text] {
             min-width: 0;
             overflow: hidden;
@@ -201,28 +205,9 @@ export const fieldStyle = css`
     }
     &[data-bordered="true"][data-labeled="true"] > label {
         grid-row: ${semanticToken.field.layout['label-row']};
-        position: relative;
-        align-self: start;
         justify-self: start;
-        z-index: 2;
-        top: ${token.field.label.multiline.top};
-        margin-inline: ${semanticToken.field.label['margin-inline']};
-        max-width: calc(100% - 2 * ${semanticToken.field.label['margin-inline']});
-        overflow: hidden;
-        text-overflow: ellipsis;
+        max-width: 100%;
         white-space: nowrap;
-        transition: ${token.field.transition};
-    }
-    &[data-bordered="true"][data-labeled="true"]:not(:focus-within) textarea:placeholder-shown::placeholder {
-        color: ${token.field.placeholder.color};
-    }
-    &[data-bordered="true"][data-labeled="true"]:is(:focus-within, :has(textarea:not(:placeholder-shown))) > label {
-        top: 0;
-        align-self: ${semanticToken.field.label.floating.align};
-        margin-inline: ${semanticToken.field.label.floating['margin-inline']};
-        transform: ${token.field.label.floating.transform};
-        font-size: ${token.field.label.floating['font-size']};
-        line-height: ${token.field.label.floating['line-height']};
     }
     &[data-bordered="true"][data-labeled="true"][data-appearance="outlined"] > [data-control] {
         border-color: ${token.field.outlined['border-color']};
@@ -244,13 +229,6 @@ export const fieldStyle = css`
         padding-block-end: ${token.field.input.multiline.filled.padding};
         & > button { inset-block-start: ${token.field.input.multiline.filled['padding-top']}; }
     }
-    &[data-bordered="true"][data-labeled="true"][data-appearance="filled"]:is(:focus-within, :has(textarea:not(:placeholder-shown))) > label {
-        top: ${token.field.label.filled.top};
-        transform: none;
-    }
-    &:focus-within:not([aria-disabled="true"]) > label { color: ${token.field.label['color-focus']}; }
-    &[data-status="error"]:not([aria-disabled="true"]) > label { color: ${token.field['color-error']}; }
-    &[data-status="warning"]:not([aria-disabled="true"]) > label { color: ${token.field['color-warning']}; }
     &[aria-disabled="true"] > label { color: ${token.field['color-disabled']}; cursor: not-allowed; }
     &&[aria-disabled="true"] > label > [data-required-marker] { color: inherit; }
     &[aria-disabled="true"] > [data-support] { color: ${token.field['color-disabled']}; }
@@ -266,52 +244,6 @@ export const fieldStyle = css`
         &:focus-within > label { color: Highlight; }
         &[aria-disabled="true"] > label { color: GrayText; }
         && > label > [data-required-marker] { color: inherit; }
-    }
-`;
-
-export const legendRequiredStyle = css`
-    margin-inline-start: ${token.field.required.gap};
-`;
-
-export const outlineStyle = css`
-    display: ${semanticToken.field.outline.display};
-    position: absolute;
-    z-index: 1;
-    pointer-events: none;
-    inset: calc(${token.field.label.floating['line-height']} / -2) 0 0;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: ${token.root['border-width']} solid ${token.root['border-color']};
-    border-radius: inherit;
-    box-sizing: border-box;
-    & > legend {
-        width: auto;
-        max-width: 0;
-        height: ${token.field.label.floating['line-height']};
-        margin-inline-start: ${token.field.outline.legend.margin};
-        padding: 0;
-        overflow: hidden;
-        white-space: nowrap;
-        visibility: hidden;
-        font-size: ${token.field.label.floating['font-size']};
-        line-height: ${token.field.label.floating['line-height']};
-    }
-    [data-control]:is(:focus-within, :has(textarea:not(:placeholder-shown))) > & > legend {
-        max-width: calc(100% - 2 * ${token.field.control['padding-inline']});
-        padding-inline: ${token.field.outline.legend.padding};
-    }
-    [data-control]:hover:not(:focus-within):not([aria-disabled="true"]) > & { border-color: ${token.root['border-color-hover']}; }
-    [data-control]:focus-within > & { border-color: ${token.root['border-color-focus']}; border-width: ${token.field.outline['border-width-focus']}; }
-    [data-control][data-status="error"]:not([aria-disabled="true"]) > & { border-color: ${token.status['border-color-error']}; }
-    [data-control][data-status="warning"]:not([aria-disabled="true"]) > & { border-color: ${token.status['border-color-warning']}; }
-    [data-control][data-status="error"]:hover:not([aria-disabled="true"]) > & { border-color: ${token.status['border-color-error']}; }
-    [data-control][data-status="warning"]:hover:not([aria-disabled="true"]) > & { border-color: ${token.status['border-color-warning']}; }
-    [data-control][aria-disabled="true"] > & { border-color: ${token.field['border-color-disabled']}; }
-    @media (forced-colors: active) {
-        [data-control] > & { border-color: CanvasText; }
-        [data-control]:focus-within > & { border-color: Highlight; }
-        [data-control][aria-disabled="true"] > & { border-color: GrayText; }
     }
 `;
 
@@ -351,15 +283,21 @@ export const appearanceStyle = css`
 
 export const supportingStyle = css`
     display: flex;
-    align-items: baseline;
+    align-items: flex-start;
     justify-content: space-between;
     gap: ${token.icon.gap};
     padding-inline: ${token.field.support['padding-inline']};
-    color: ${token.field.label.color};
-    font-size: ${token.field.label.floating['font-size']};
+    color: ${token.field.support.color};
+    font-size: ${token.field.support['font-size']};
     line-height: ${token.field.support['line-height']};
     overflow-wrap: anywhere;
-    & > span:first-child { min-width: 0; }
+    & > [data-field-message] {
+        display: flex;
+        align-items: flex-start;
+        min-width: 0;
+        gap: 0.375em;
+        & > svg { flex: none; }
+    }
     &[data-status="error"] { color: ${token.field['color-error']}; }
     &[data-status="warning"] { color: ${token.field['color-warning']}; }
     @media (forced-colors: active) { color: CanvasText; }

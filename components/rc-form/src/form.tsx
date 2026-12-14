@@ -1,7 +1,6 @@
 import { css, cx } from "@crab-dev/css";
 import semanticToken from "@crab-dev/rc-token-semantic";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
-import type { FormHTMLAttributes, ReactNode } from "react";
+import { bind, mergeProps, useEffect, useId, useRef, type ComponentProps, type Child } from "@crab-dev/aot-dom";
 import token from "./token.js";
 import { FormValidationError } from "./types.js";
 import type { NamePath, FormInstance, WrapperInstance, FieldChange, FieldValidationResult, FieldPath, FieldValue, FormSubmitResult } from "./types.js";
@@ -9,11 +8,11 @@ import FormContext from "./context.js";
 import EventBus, { MessageEnum } from "./bus.js";
 import { setRecordValue, getRecordValue } from "./util.js";
 
-export interface FormProps<T extends object> extends Omit<FormHTMLAttributes<HTMLFormElement>, "onSubmit" | "onSubmitCapture" | "defaultValue"> {
+export interface FormProps<T extends object> extends Omit<ComponentProps<"form">, "onSubmit" | "onSubmitCapture" | "defaultValue"> {
     form?: FormInstance<T>;
     /** 仅在挂载时读取；后续更新使用 form.reinitialize。 */
     defaultValue?: T;
-    requiredIndicatorRenderer?: (param: { label: ReactNode; required: boolean }) => ReactNode;
+    requiredIndicatorRenderer?: (param: { label: Child; required: boolean }) => Child;
     onSubmitSuccess?: (record: T) => void | Promise<void>;
     /** 第一参数保留原数据协议，第二参数提供结构化错误。 */
     onSubmitFailed?: (record: T, error: FormValidationError<T>) => void | Promise<void>;
@@ -45,20 +44,24 @@ function cloneRecord<T extends object>(value: T): T {
     return clone(value) as T;
 }
 
-function Form<T extends object>({
-    className, form, defaultValue = {} as T, requiredIndicatorRenderer,
-    onSubmitSuccess, onSubmitFailed, onFieldValueChange, noValidate = true, children, ...restProps
-}: FormProps<T>) {
+function Form<T extends object>(props: FormProps<T>) {
     const id = useId();
-    const [eventBus] = useState(() => new EventBus());
-    const [initialValues] = useState(() => cloneRecord(defaultValue));
-    // 可变实例状态：字段存储、显式初始化基准和正在执行的提交。
-    const defaultsRef = useRef(initialValues);
-    const [initialRecord] = useState(() => cloneRecord(initialValues));
-    const formRecordRef = useRef(initialRecord);
-    const [readField] = useState(() => (name: NamePath) => getRecordValue(formRecordRef.current, name));
+    const eventBus = new EventBus();
+    // One private baseline per mount. Only reinitialize replaces it.
+    const defaultsRef = useRef(cloneRecord(props.defaultValue ?? {} as T));
+    const formRecordRef = useRef(cloneRecord(defaultsRef.current));
     const submitRef = useRef<Promise<FormSubmitResult<T>> | null>(null);
-    const [, startTransition] = useTransition();
+    const context = {
+        eventBus,
+        getFieldValue: (name: NamePath) => getRecordValue(formRecordRef.current, name),
+        get requiredIndicatorRenderer() { return props.requiredIndicatorRenderer; },
+    };
+    const native = mergeProps(() => {
+        const { form: _form, defaultValue: _default, requiredIndicatorRenderer: _indicator,
+            onSubmitSuccess: _success, onSubmitFailed: _failed, onFieldValueChange: _change,
+            children: _children, className: _class, noValidate: _validate, ...rest } = props;
+        return rest;
+    });
 
     const validateFields = async (fields?: readonly FieldPath<T>[]) => {
         const results: FieldValidationResult[] = [];
@@ -84,10 +87,10 @@ function Form<T extends object>({
             } catch (error) {
                 if (!(error instanceof FormValidationError)) throw error;
                 const validation = error as FormValidationError<T>;
-                await onSubmitFailed?.(validation.values, validation);
+                await props.onSubmitFailed?.(validation.values, validation);
                 return { status: 'invalid', values: validation.values, error: validation };
             }
-            await onSubmitSuccess?.(values);
+            await props.onSubmitSuccess?.(values);
             return { status: 'success', values };
         };
         const pending = run().finally(() => { submitRef.current = null; });
@@ -102,15 +105,15 @@ function Form<T extends object>({
             ring: (changed: { name: NamePath; value: unknown }) => {
                 setRecordValue(formRecordRef.current, changed.name, changed.value);
                 const values = cloneRecord(formRecordRef.current);
-                startTransition(async () => { await onFieldValueChange?.(changed as FieldChange<T>, values); });
+                void props.onFieldValueChange?.(changed as FieldChange<T>, values);
             },
         };
         eventBus.subscribe(subscriber);
         return () => { eventBus.unSubscribe(subscriber); };
-    }, [eventBus, id, onFieldValueChange]);
+    }, []);
 
     useEffect(() => {
-        const wrapper = form as WrapperInstance<T> | undefined;
+        const wrapper = props.form as WrapperInstance<T> | undefined;
         const setFieldValue = (name: NamePath, value: unknown) => {
             const next = value != null && typeof value === 'object' ? cloneRecord(value) : value;
             setRecordValue(formRecordRef.current, name, next);
@@ -143,18 +146,11 @@ function Form<T extends object>({
     });
 
     return (
-        <FormContext
-            value={{
-                eventBus: eventBus,
-                getFieldValue: readField,
-                requiredIndicatorRenderer
-            }}
-        >
+        <FormContext.Provider value={context}>
             <form
-
-                {...restProps}
-                noValidate={noValidate}
-                className={cx(
+                {...native}
+                noValidate={bind(() => props.noValidate ?? true)}
+                className={bind(() => cx(
                     css`
                         display: grid;
                         /* 标签列 auto（自动撑到最长标签）/ 编辑器列 1fr / 状态图标列 auto */
@@ -173,16 +169,16 @@ function Form<T extends object>({
                             grid-column: 1 / -1;
                         }
                     `,
-                    className
-                )}
+                    props.className
+                ))}
                 onSubmit={(e) => {
                     e.preventDefault();
-                    startTransition(async () => { await submit(); });
+                    void submit();
                 }}
             >
-                {children}
+                {() => props.children}
             </form>
-        </FormContext>
+        </FormContext.Provider>
     )
 }
 

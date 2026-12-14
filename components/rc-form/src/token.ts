@@ -31,7 +31,7 @@ const token = defineTokens({
         'gap': `var(${vars['row.gap']}, var(--token-semantic-density-gap, var(--token-semantic-density-standard-gap, var(--token-global-space-2, 8px))))`
     },
     'label': {
-        'color': `var(${vars['label.color']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
+        'color': `var(${vars['label.color']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
         'font-size': `var(${vars['label.font-size']}, var(--token-semantic-typography-label-font-size, var(--token-global-font-size-sm, 14px)))`,
         'font-weight': `var(${vars['label.font-weight']}, var(--token-semantic-typography-label-font-weight, var(--token-global-font-weight-medium, 500)))`
     },
@@ -49,7 +49,7 @@ const token = defineTokens({
             'color': `var(${vars['status.success.color']}, var(--token-semantic-color-feedback-success-text, var(--token-global-green-800, oklch(0.448 0.119 155))))`
         },
         'validating': {
-            'color': `var(${vars['status.validating.color']}, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))))`
+            'color': `var(${vars['status.validating.color']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`
         }
     },
     'message': {

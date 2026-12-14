@@ -2,7 +2,7 @@ import { css, cx } from "@crab-dev/css";
 import LineEdit from "@crab-dev/rc-line-edit";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import token from "@crab-dev/rc-token-semantic";
-import { useId, useState } from "react";
+import { useId, useState } from "@crab-dev/aot-dom";
 
 export const meta = {
     title: "输入状态矩阵",
@@ -16,7 +16,7 @@ const scene = css`
 `;
 const fields = css`
     display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    /* The sampled stage includes floating labels and outer focus rings. */
+    /* The sampled stage includes fixed labels and feedback rows. */
     box-sizing: border-box; padding: ${token.space['group-gap']};
     min-inline-size: 0;
     align-items: start; gap: ${token.space['group-gap']};

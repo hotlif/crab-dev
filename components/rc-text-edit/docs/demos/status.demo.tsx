@@ -1,11 +1,11 @@
 export const meta = {
     title: "验证状态",
-    description: "此示例固定展示 error / warning 两种状态，配合可见文字与 aria-describedby；error 默认提供 aria-invalid。实际业务按校验结果更新 status",
+    description: "此示例固定展示 error / warning 两种状态，配合可见文字与 aria-describedby；error 默认提供 aria-invalid。可用 warningText 提供建议",
 };
 
 import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import TextEdit from "../../src/index.js";
 
 const wrapperStyle = css`
@@ -30,8 +30,7 @@ const StatusDemo = () => {
             />
             <TextEdit
                 label="备注 · 警告状态示例"
-                supportingText="建议补充背景和预期结果，便于团队理解。"
-                status="warning"
+                warningText="建议补充背景和预期结果，便于团队理解。"
                 rows={2}
                 value={warningValue}
                 onValueChange={value => setWarningValue(value)}
@@ -47,8 +46,7 @@ const StatusDemo = () => {
             <TextEdit
                 appearance="filled"
                 label="填充备注 · 警告状态示例"
-                supportingText="建议补充背景和预期结果，便于团队理解。"
-                status="warning"
+                warningText="建议补充背景和预期结果，便于团队理解。"
                 rows={2}
                 value={warningValue}
                 onValueChange={value => setWarningValue(value)}

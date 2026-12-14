@@ -50,16 +50,14 @@ for (const config of configurations)
                             await focusByKeyboard(page, stateControl, input);
                             await settleFiniteAnimations(page);
                             const focus = await input.locator("..").evaluate((node) => {
-                                const style = globalThis.getComputedStyle(node),
-                                    outline = node.querySelector("fieldset");
+                                const style = globalThis.getComputedStyle(node);
                                 return {
                                     outline: style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) > 0,
                                     shadow: style.boxShadow !== "none",
                                     border: Math.max(Number.parseFloat(style.borderTopWidth), Number.parseFloat(style.borderBottomWidth)),
-                                    notch: outline ? Number.parseFloat(globalThis.getComputedStyle(outline).borderTopWidth) : 0,
                                 };
                             });
-                            expect(focus.outline || focus.shadow || focus.border >= 2 || focus.notch >= 2).toBe(true);
+                            expect(focus.outline || focus.shadow || focus.border >= 2).toBe(true);
                         }
                         const disabled = state === "disabled" || state === "disabled-filled";
                         const readOnly = state === "read-only" || state === "read-only-filled";

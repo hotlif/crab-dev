@@ -4,7 +4,7 @@ export const meta = {
 };
 
 import { css } from "@crab-dev/css";
-import { useRef, useState } from "react";
+import { useRef, useState } from "@crab-dev/aot-dom";
 
 import Button from "@crab-dev/rc-button";
 import LineEdit from "@crab-dev/rc-line-edit";
@@ -36,7 +36,7 @@ const REGION_OPTIONS = [
     { label: "美国西部", value: "us-west" },
 ];
 
-// 异步校验：账号唯一性（模拟 500ms 服务端查询）
+// 异步校验：账号命名建议（模拟 500ms 服务端查询）
 const accountRules = (getValue: () => string): Rule[] => [
     {
         type: RuleType.ERROR,
@@ -52,7 +52,7 @@ const accountRules = (getValue: () => string): Rule[] => [
         validator: async () => {
             await new Promise((resolve) => setTimeout(resolve, 500));
             if (getValue().toLowerCase() === "admin") {
-                throw new Error("账号 admin 已被占用");
+                throw new Error("建议使用个人账号名，便于同事识别。");
             }
         },
     },
@@ -137,12 +137,8 @@ function ValidationDemo() {
                 <LineEdit type="password" />
             </Item>
 
-            <Item label="区域" name="region" required>
-                {({ id, value, onValueChange, status, 'aria-invalid': invalid, 'aria-describedby': describedBy }) => (
-                    <Select id={id} aria-label="区域" aria-invalid={invalid} aria-describedby={describedBy}
-                        value={typeof value === 'string' ? value : undefined} onValueChange={onValueChange} status={status}
-                        options={REGION_OPTIONS} placeholder="选择部署区域" allowClear />
-                )}
+            <Item label="区域" name="region" required labelPlacement="control" supportingText="选择离团队最近的部署区域。">
+                <Select options={REGION_OPTIONS} placeholder="选择部署区域" allowClear />
             </Item>
 
             <div className={actionRowStyle}>

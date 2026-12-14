@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, render, waitFor } from '@crab-dev/wake/test/react';
+import { render, renderComponent, waitFor } from '@crab-dev/wake/test/dom';
+import { flushSync } from '@crab-dev/aot-dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Button from '@crab-dev/rc-button';
 import LineEdit from '../../../esm/index.mjs';
@@ -77,7 +78,7 @@ function visiblePlaceholderContrast(input: HTMLInputElement): number {
 }
 
 describe('Published placeholder roles and actual contrast', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             for (const appearance of ['outlined', 'filled'] as const) {
                 it(`preserves ${designSystem}/${colorMode}/${appearance} enabled/readonly contrast and disabled roles`, async () => {
@@ -106,17 +107,13 @@ describe('Published placeholder roles and actual contrast', () => {
                         // Readonly is still readable content, not a disabled exemption.
                         expect(input.disabled).toBe(false);
                         expect(input.matches(':focus')).toBe(false);
-                        if (designSystem === 'md3' && appearance === 'outlined') {
-                            expect(getComputedStyle(input, '::placeholder').opacity).toBe('0');
-                        } else {
-                            expect(visiblePlaceholderContrast(input)).toBeGreaterThanOrEqual(4.5);
-                        }
+                        expect(visiblePlaceholderContrast(input)).toBeGreaterThanOrEqual(4.5);
                         // Real focus changes the public field state; no pseudo override,
                         // color witness, host input.color or fabricated event substitutes.
-                        await act(() => input.focus());
+                        flushSync(() => input.focus());
                         expect(document.activeElement).toBe(input);
                         await waitFor(() => expect(visiblePlaceholderContrast(input)).toBeGreaterThanOrEqual(4.5));
-                        await act(() => input.blur());
+                        flushSync(() => input.blur());
                     }
                 });
             }
@@ -124,25 +121,15 @@ describe('Published placeholder roles and actual contrast', () => {
     }
 });
 
-function assertLabelPosition(input: HTMLInputElement, design: string, appearance: string) {
+function assertLabelPosition(input: HTMLInputElement) {
     const label = input.labels![0].getBoundingClientRect();
     const control = input.parentElement!.getBoundingClientRect();
-    if (design !== 'md3') {
-        const rtl = getComputedStyle(input.parentElement!).direction === 'rtl';
-        expect(rtl ? label.left - control.right : control.left - label.right).toBeGreaterThan(0);
-        expect(Math.abs((label.top + label.bottom - control.top - control.bottom) / 2)).toBeLessThan(1);
-    } else if (appearance === 'outlined') {
-        const center = (label.top + label.bottom) / 2;
-        const floating = input.matches(':focus, :not(:placeholder-shown)');
-        expect(Math.abs(center - (floating ? control.top : (control.top + control.bottom) / 2))).toBeLessThan(1);
-        if (!floating) {
-            const text = input.getBoundingClientRect();
-            expect(label.left).toBeGreaterThanOrEqual(text.left - 1);
-            expect(label.right).toBeLessThanOrEqual(text.right + 1);
-        }
-    } else {
-        expect(label.bottom).toBeLessThanOrEqual(control.top - 3);
-    }
+    expect(label.bottom).toBeLessThanOrEqual(control.top - 3);
+    expect(label.left).toBeGreaterThanOrEqual(control.left - 1);
+    expect(label.right).toBeLessThanOrEqual(control.right + 1);
+    const style = getComputedStyle(input.parentElement!);
+    expect([style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth]).toEqual(Array(4).fill('1px'));
+    expect(style.borderRadius).toBe('8px');
 }
 
 describe('Published decorated field label geometry', () => {
@@ -153,13 +140,18 @@ describe('Published decorated field label geometry', () => {
             current = node;
             return () => { current = null; cleanups += 1; };
         };
-        const field = <><style>{compiledCss}</style><div style={{ width: 180 }}><LineEdit label="Retained decorated draft" prefix="$" suffix="%" appearance="filled" defaultValue="preserved draft" ref={ref} /></div></>;
-        const view = await render(<ConfigProvider designSystem="md3"><ConfigProvider designSystem="macos">{field}</ConfigProvider></ConfigProvider>);
+        const field = <><style>{compiledCss}</style><div style={{ width: '180px' }}><LineEdit label="Retained decorated draft" prefix="$" suffix="%" appearance="filled" defaultValue="preserved draft" ref={ref} /></div></>;
+        function Nested(props: { designSystem: 'crab'; colorMode?: 'light' | 'dark'; direction?: 'rtl' }) {
+            return <ConfigProvider designSystem={'crab'}>
+                <ConfigProvider {...props}>{field}</ConfigProvider>
+            </ConfigProvider>;
+        }
+        const view = await renderComponent(Nested, { designSystem: 'crab' });
         const input = current!;
-        await act(() => { input.focus(); input.setSelectionRange(2, 7); });
-        for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+        flushSync(() => { input.focus(); input.setSelectionRange(2, 7); });
+        for (const designSystem of ['crab'] as const) {
             for (const colorMode of ['light', 'dark'] as const) {
-                await view.rerender(<ConfigProvider designSystem={designSystem === 'md3' ? 'macos' : 'md3'}><ConfigProvider designSystem={designSystem} colorMode={colorMode} direction="rtl">{field}</ConfigProvider></ConfigProvider>);
+                await view.updateProps({ designSystem, colorMode, direction: 'rtl' });
                 expect(current === input).toBe(true);
                 expect(document.activeElement === input).toBe(true);
                 expect(input.value).toBe('preserved draft');
@@ -167,14 +159,14 @@ describe('Published decorated field label geometry', () => {
                 // Wait for published theme transitions after
                 // the theme's layout. Keep every bound assertion and wait for
                 // that real delivery rather than reading the previous layout.
-                await waitFor(() => assertLabelPosition(input, designSystem, 'filled'));
+                await waitFor(() => assertLabelPosition(input));
             }
         }
         await view.unmount();
         expect(current).toBe(null);
         expect(cleanups).toBeGreaterThan(0);
     });
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             for (const direction of ['ltr', 'rtl'] as const) {
                 for (const appearance of ['outlined', 'filled'] as const) {
@@ -182,7 +174,7 @@ describe('Published decorated field label geometry', () => {
                         const label = '完整的预警阈值 · decorated field';
                         const view = await render(<ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction}>
                             <style>{compiledCss}</style>
-                            <div style={{ width: 180 }}>
+                            <div style={{ width: '180px' }}>
                                 <LineEdit label={label} appearance={appearance} prefix="$" suffix="%" required />
                                 <LineEdit label={label} appearance={appearance} prefix="$" suffix="US dollars" required dir={direction === 'ltr' ? 'rtl' : 'ltr'} />
                             </div>
@@ -191,16 +183,16 @@ describe('Published decorated field label geometry', () => {
                             const field = input.closest<HTMLElement>('[data-field-root]')!;
                             const visibleLabel = field.querySelector<HTMLLabelElement>('label')!;
                             const assertGeometry = () => {
-                                assertLabelPosition(input, designSystem, appearance);
+                                assertLabelPosition(input);
                                 expect(getComputedStyle(visibleLabel.querySelector('[data-field-label-text]')!).textOverflow).toBe('ellipsis');
                                 expect(visibleLabel.htmlFor).toBe(input.id);
                                 expect(visibleLabel.textContent).toBe(`${label}*`);
                             };
                             await waitFor(assertGeometry);
-                            await act(() => input.focus());
+                            flushSync(() => input.focus());
                             await waitFor(assertGeometry);
                             expect(document.activeElement === input).toBe(true);
-                            await act(() => input.blur());
+                            flushSync(() => input.blur());
                             await waitFor(assertGeometry);
                         }
                     });
@@ -212,12 +204,12 @@ describe('Published decorated field label geometry', () => {
 
 // Published geometry also covers plain fields and explicit action variants.
 describe('Desktop field and inherited action geometry', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it('preserves desktop sizes, drafts and explicit variants: ' + designSystem + '/' + colorMode, async () => {
-                const fixture = (size: 'small' | 'medium' | 'large', density: 'compact' | 'standard' | 'comfortable') =>
-                    <ConfigProvider designSystem={designSystem === 'md3' ? 'macos' : 'md3'}>
-                        <ConfigProvider designSystem={designSystem} colorMode={colorMode} size={size} density={density}>
+                const Fixture = (props: { size: 'small' | 'medium' | 'large'; density: 'compact' | 'standard' | 'comfortable' }) =>
+                    <ConfigProvider designSystem={'crab'}>
+                        <ConfigProvider designSystem={designSystem} colorMode={colorMode} size={props.size} density={props.density}>
                             <style>{compiledCss}</style>
                             <LineEdit label="Desktop field" defaultValue="Preserved text" allowClear />
                             <LineEdit aria-label="Plain field" />
@@ -226,28 +218,31 @@ describe('Desktop field and inherited action geometry', () => {
                             <Button size="s" data-explicit-action="">Explicit action</Button>
                         </ConfigProvider>
                     </ConfigProvider>;
-                const view = await render(fixture('small', 'standard'));
+                const view = await renderComponent(Fixture, { size: 'small', density: 'standard' });
                 const input = view.container.querySelector<HTMLInputElement>('input')!;
-                await act(() => { input.focus(); input.setSelectionRange(1, 4); });
+                flushSync(() => { input.focus(); input.setSelectionRange(1, 4); });
                 for (const density of ['compact', 'standard', 'comfortable'] as const) {
                     for (const [index, size] of (['small', 'medium', 'large'] as const).entries()) {
-                        await view.rerender(fixture(size, density));
+                        await view.updateProps({ size, density });
                         await waitFor(() => {
                             const inputs = view.container.querySelectorAll('input');
                             expect(inputs[0]).toBe(input);
                             expect(input.value).toBe('Preserved text');
                             expect(document.activeElement).toBe(input);
                             expect([input.selectionStart, input.selectionEnd]).toEqual([1, 4]);
-                            const heights = { md3: [32, 40, 48], macos: [28, 32, 36], shadcn: [32, 36, 40] }[designSystem];
-                            expect(input.parentElement!.getBoundingClientRect().height).toBeCloseTo(designSystem === 'md3' ? 56 : heights[index], 1);
+                            const heights = { crab: [32, 40, 48], }[designSystem];
+                            expect(input.parentElement!.getBoundingClientRect().height).toBeCloseTo(heights[index], 1);
                             expect(inputs[1].parentElement!.getBoundingClientRect().height).toBeCloseTo(heights[index], 1);
-                            assertLabelPosition(input, designSystem, 'outlined');
-                            const expected = { md3: [32, 36, 40], macos: [24, 28, 32], shadcn: [32, 36, 40] }[designSystem][index];
+                            assertLabelPosition(input);
+                            // Labels change vertical clearance, never the outline family.
+                            expect(getComputedStyle(input.parentElement!).borderRadius)
+                                .toBe(getComputedStyle(inputs[1].parentElement!).borderRadius);
+                            const expected = heights[index];
                             expect(view.container.querySelector('[data-default-action]')!.getBoundingClientRect().height).toBeCloseTo(expected, 1);
                             const icon = view.container.querySelector('[data-icon-action]')!.getBoundingClientRect();
                             expect(icon.width).toBeCloseTo(expected, 1);
                             expect(icon.height).toBeCloseTo(expected, 1);
-                            expect(view.container.querySelector('[data-explicit-action]')!.getBoundingClientRect().height).toBeCloseTo({ md3: 40, macos: 28, shadcn: 36 }[designSystem], 1);
+                            expect(view.container.querySelector('[data-explicit-action]')!.getBoundingClientRect().height).toBeCloseTo({ crab: 40, }[designSystem], 1);
                         });
                     }
                 }

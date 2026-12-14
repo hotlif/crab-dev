@@ -1,7 +1,7 @@
 import { beforeAll, clock, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
+import { fireEvent, render, renderComponent, screen } from '@crab-dev/wake/test/dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
-import { createRef, useState } from 'react';
+import { flushSync, useState } from '@crab-dev/aot-dom';
 import NumberEdit from '../numberEdit.js';
 import type { NumberEditChangeDetails } from '../types.js';
 
@@ -23,14 +23,14 @@ describe('NumberEdit text field integration', () => {
         expect(changed).toHaveBeenCalledTimes(1);
         const details = changed.calls.calls[0][1];
         expect(details.reason).toBe('step');
-        expect(details.event && 'nativeEvent' in details.event ? details.event.nativeEvent : details.event).toBe(event);
+        expect(details.event).toBe(event);
     });
 
     it('retains the native wheel event and notifies once while focused', async () => {
         const changed = mock.fn<(next: number | null, details: NumberEditChangeDetails) => void>();
         await render(<NumberEdit defaultValue={3} onValueChange={changed} />);
         const input = screen.getByRole('spinbutton');
-        await act(() => input.focus());
+        flushSync(() => input.focus());
         const event = new WheelEvent('wheel', { deltaY: -1, bubbles: true, cancelable: true });
         await fireEvent(input, event);
         expect(event.defaultPrevented).toBe(true);
@@ -42,7 +42,7 @@ describe('NumberEdit text field integration', () => {
         const changed = mock.fn();
         await render(<NumberEdit defaultValue={3} onValueChange={changed} />);
         const input = screen.getByRole('spinbutton');
-        await act(() => input.focus());
+        flushSync(() => input.focus());
         for (const init of [{ deltaX: 80, deltaY: 0 }, { deltaY: -80, ctrlKey: true }, { deltaY: -80, metaKey: true }]) {
             const event = new WheelEvent('wheel', { ...init, bubbles: true, cancelable: true });
             // The DOM test runtime omits WheelEvent modifier-key properties.
@@ -64,13 +64,15 @@ describe('NumberEdit text field integration', () => {
             await fireEvent(increase, event);
             expect(changed).toHaveBeenCalledTimes(1);
             const initialEvent = changed.calls.calls[0][1].event;
-            expect(initialEvent && 'nativeEvent' in initialEvent ? initialEvent.nativeEvent : initialEvent).toBe(event);
-            await act(async () => { await clock.advanceBy(400); });
+            expect(initialEvent).toBe(event);
+            await clock.advanceBy(400);
             expect(changed).toHaveBeenCalledTimes(2);
             expect(changed.calls.calls[1][1].event).toBe(initialEvent);
+            expect(screen.getByRole('button', { name: '增加' })).toBe(increase);
             await fireEvent(increase, new PointerEvent('pointerup', { pointerId: 1, pointerType: 'mouse', button: 0, bubbles: true }));
             await fireEvent.click(increase, { detail: 1 });
-            await act(async () => { await clock.advanceBy(500); });
+            expect(changed).toHaveBeenCalledTimes(2);
+            await clock.advanceBy(500);
             expect(changed).toHaveBeenCalledTimes(2);
             await view.unmount();
         } finally {
@@ -85,7 +87,7 @@ describe('NumberEdit text field integration', () => {
         await fireEvent(screen.getByRole('button', { name: '增加' }), event);
         expect(changed).toHaveBeenCalledTimes(1);
         const details = changed.calls.calls[0][1];
-        expect(details.event && 'nativeEvent' in details.event ? details.event.nativeEvent : details.event).toBe(event);
+        expect(details.event).toBe(event);
     });
 
     it('keeps the clear button event while notifying semantic value and onClear once each', async () => {
@@ -99,18 +101,16 @@ describe('NumberEdit text field integration', () => {
         expect(changed.calls.calls[0][0]).toBeNull();
         const details = changed.calls.calls[0][1];
         expect(details.reason).toBe('clear');
-        expect(details.event && 'nativeEvent' in details.event ? details.event.nativeEvent : details.event).toBe(event);
+        expect(details.event).toBe(event);
     });
 
     it('localizes scientific value announcements without remounting or committing a value', async () => {
         const onValueChange = mock.fn();
-        const field = (locale: 'zh-CN' | 'en-US') => <ConfigProvider locale={locale}>
-            <NumberEdit label="金额" defaultValue={1.23e21} onValueChange={onValueChange} />
-        </ConfigProvider>;
-        const view = await render(field('zh-CN'));
+        const children = <NumberEdit label="金额" defaultValue={1.23e21} onValueChange={onValueChange} />;
+        const view = await renderComponent(ConfigProvider, { locale: 'zh-CN', children });
         const input = screen.getByRole('spinbutton') as HTMLInputElement;
         expect(input.getAttribute('aria-valuetext')).toBe('1.23 乘以 10 的 21 次方');
-        await view.rerender(field('en-US'));
+        await view.updateProps({ locale: 'en-US', children });
         expect(screen.getByRole('spinbutton')).toBe(input);
         expect(input.getAttribute('aria-valuetext')).toBe('1.23 times 10 to the power of 21');
         expect(input.value).toBe('1.23e+21');
@@ -118,13 +118,8 @@ describe('NumberEdit text field integration', () => {
     });
 
     it('keeps scientific values accessible when disabled and restores native editing after enabling', async () => {
-        const field = (disabled: boolean) => <NumberEdit
-            label="金额"
-            appearance="filled"
-            defaultValue={1.23e21}
-            disabled={disabled}
-        />;
-        const { container, rerender } = await render(field(true));
+        const props = { label: "金额", appearance: "filled", defaultValue: 1.23e21 } as const;
+        const { container, updateProps } = await renderComponent(NumberEdit, { ...props, disabled: true });
         const input = screen.getByRole('spinbutton') as HTMLInputElement;
         expect(input.disabled).toBe(true);
         expect(input.value).toBe('1.23e+21');
@@ -132,24 +127,24 @@ describe('NumberEdit text field integration', () => {
         expect(input.getAttribute('aria-valuetext')).toContain('10 的 21 次方');
         expect(container.querySelector('sup')?.textContent).toBe('21');
 
-        await rerender(field(false));
-        await act(() => input.focus());
+        await updateProps({ ...props, disabled: false });
+        flushSync(() => input.focus());
         expect(container.querySelector('sup')).toBeNull();
         expect(input.value).toBe('1.23e+21');
-        await act(() => input.blur());
+        flushSync(() => input.blur());
         expect(container.querySelector('sup')?.textContent).toBe('21');
         expect(input.getAttribute('aria-valuenow')).toBe('1.23e+21');
     });
 
     it('associates its visible label and inherited supporting or error text with the numeric input', async () => {
-        const containerRef = createRef<HTMLDivElement>();
-        const field = (errorText?: string) => <>
+        const containerRef: { current: HTMLDivElement | null } = { current: null };
+        const Field = (props: { errorText?: string }) => <>
             <p id="quantity-hint">按件计数</p>
             <NumberEdit
                 label="项目数量"
                 appearance="filled"
                 supportingText="范围 0–100"
-                errorText={errorText}
+                errorText={props.errorText}
                 aria-describedby="quantity-hint"
                 defaultValue={3}
                 required
@@ -158,7 +153,7 @@ describe('NumberEdit text field integration', () => {
                 containerRef={containerRef}
             />
         </>;
-        const { rerender } = await render(field());
+        const { updateProps } = await renderComponent(Field, {});
         // Wake's label-name query includes aria-hidden text; exact names are verified in the browser.
         const input = screen.getByRole('spinbutton') as HTMLInputElement;
         const label = document.querySelector<HTMLLabelElement>('label[for="' + input.id + '"]');
@@ -174,7 +169,7 @@ describe('NumberEdit text field integration', () => {
             .map(id => document.getElementById(id)?.textContent);
         expect(descriptions()).toEqual(['按件计数', '范围 0–100']);
 
-        await rerender(field('数量超过配额'));
+        await updateProps({ errorText: '数量超过配额' });
         expect(screen.getByRole('spinbutton')).toBe(input);
         expect(input.getAttribute('aria-invalid')).toBe('true');
         expect(descriptions()).toEqual(['按件计数', '数量超过配额']);
@@ -193,23 +188,22 @@ describe('NumberEdit text field integration', () => {
                 onValueChange={next => { changes.push(next); setValue(next); }}
             />;
         }
-        const { rerender } = await render(<ConfigProvider designSystem="md3"><Editor /></ConfigProvider>);
+        const children = <Editor />;
+        const { updateProps } = await renderComponent(ConfigProvider, { designSystem: "crab", children });
         const input = screen.getByRole('spinbutton', { name: '项目数量' }) as HTMLInputElement;
-        await act(() => input.focus());
-        const setInputValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
-        if (!setInputValue) throw new Error('HTMLInputElement.value setter is unavailable');
-        setInputValue.call(input, '20.5');
+        flushSync(() => input.focus());
+        input.value = '20.5';
         await fireEvent.input(input);
         await fireEvent.keyDown(input, { key: 'ArrowUp' });
         expect(input.value).toBe('21.5');
         expect(input.getAttribute('aria-valuenow')).toBe('21.5');
         expect(changes).toEqual([21.5]);
 
-        await rerender(<ConfigProvider designSystem="shadcn"><Editor /></ConfigProvider>);
+        await updateProps({ designSystem: "crab", children });
         expect(screen.getByRole('spinbutton', { name: '项目数量' })).toBe(input);
         expect(input.value).toBe('21.5');
         const clear = screen.getByRole('button', { name: '清除' });
-        await act(() => clear.focus());
+        flushSync(() => clear.focus());
         await fireEvent.click(clear, { detail: 1 });
         expect(changes).toEqual([21.5, null]);
         expect(input.value).toBe('');

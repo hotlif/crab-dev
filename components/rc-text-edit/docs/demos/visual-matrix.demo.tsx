@@ -1,7 +1,7 @@
 import { css } from "@crab-dev/css";
 import TextEdit from "@crab-dev/rc-text-edit";
 import { useConfig } from "@crab-dev/rc-config-provider";
-import { useId, useState } from "react";
+import { useId, useState } from "@crab-dev/aot-dom";
 import token from "@crab-dev/rc-token-semantic";
 
 export const meta = { title: "三体系字段状态矩阵", description: "同一文本域保留多行草稿，实际验证清除、字数、原生只读与自动高度。" };

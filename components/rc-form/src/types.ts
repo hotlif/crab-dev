@@ -121,6 +121,7 @@ export interface FormItemEditor<T = unknown> {
     required?: boolean;
     supportingText?: string;
     errorText?: string;
+    warningText?: string;
 
     /**
      * 编辑器的校验状态（枚举形态，语义完整，保留向后兼容）

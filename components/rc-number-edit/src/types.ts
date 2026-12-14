@@ -1,11 +1,11 @@
 import type { LineEditProps } from "@crab-dev/rc-line-edit";
-import type { SyntheticEvent } from 'react';
+import type { DOMEvent } from '@crab-dev/aot-dom';
 import type { ControlledValueProps } from '@crab-dev/rc-hooks';
 
 export interface NumberEditChangeDetails {
     reason: 'step' | 'clear' | 'enter' | 'blur';
     /** 实际触发提交的字段、按钮或原生滚轮事件；长按重复保留启动事件。 */
-    event?: SyntheticEvent<HTMLInputElement | HTMLButtonElement> | WheelEvent;
+    event?: DOMEvent<HTMLInputElement | HTMLButtonElement> | WheelEvent;
 }
 
 export type NumberEditAdjustment = 'invalid' | 'min' | 'max' | 'precision';
@@ -15,7 +15,7 @@ export interface NumberEditCommitDetails {
     reason: 'enter' | 'blur';
     raw: string;
     adjustments: readonly NumberEditAdjustment[];
-    event: SyntheticEvent<HTMLInputElement>;
+    event: DOMEvent<HTMLInputElement, FocusEvent | KeyboardEvent>;
 }
 
 /**
@@ -31,7 +31,7 @@ export type ScientificMode = "auto" | "never" | "always";
  * 从 rc-line-edit 复用的外壳能力（透传 size / status / bordered / prefix / suffix /
  * allowClear / disabled / readOnly / placeholder / ref / containerRef / aria-* 等）。
  * 剔除由数字语义接管或不适用于数字框的属性：
- * - `value` / `defaultValue` / `onValueChange`：改为 number 语义；原生 onChange 保留；
+ * - `value` / `defaultValue` / `onValueChange`：改为 number 语义；原生 onInput 和 onChange 保留；
  * - `type`：数字框固定内部实现，不由外部指定；
  * - `min` / `max` / `step`：原生为 `string | number`，此处收紧为 `number`；
  * - `showCount` / `maxLength`：属文本域语义。

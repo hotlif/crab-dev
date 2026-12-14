@@ -1,15 +1,12 @@
-import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
+import { flushSync } from "@crab-dev/aot-dom";
+import { describe, expect, it, mock } from '@crab-dev/wake/test';
+import { fireEvent, render, renderComponent, screen } from '@crab-dev/wake/test/dom';
 import useForm from '../hooks/useForm.js';
 import { FormValidationError, RuleType, type FormInstance } from '../types.js';
 import type { FieldAdapter } from '../field-adapters.js';
 
-let Form: typeof import('../form.js')['default'];
-let Item: typeof import('../item.js')['default'];
-beforeAll(async () => {
-    Form = (await mock.import<typeof import('../form.js')>('../form.js')).default;
-    Item = (await mock.import<typeof import('../item.js')>('../item.js')).default;
-});
+import Form from '../form.js';
+import Item from '../item.js';
 
 function inputByLabel(text: string): HTMLInputElement {
     const label = [...document.querySelectorAll('label')].find(node => node.textContent === text);
@@ -19,7 +16,7 @@ function inputByLabel(text: string): HTMLInputElement {
 }
 
 async function edit(input: HTMLInputElement, value: string) {
-    await act(() => {
+    flushSync(() => {
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
         input.dispatchEvent(new Event('input', { bubbles: true }));
     });
@@ -33,8 +30,8 @@ describe('Form API contracts', () => {
             getValue: next => next.amount,
             getValueProps: amount => ({ amount: amount === undefined ? 0 : Number(amount.toFixed(2)) }),
         };
-        function Amount({ amount, onAmountChange, name, disabled, readOnly }: AmountProps) {
-            return <button name={name} disabled={disabled} data-readonly={readOnly} type="button" onClick={() => onAmountChange?.({ amount: 7 })}>{amount}</button>;
+        function Amount(props: AmountProps) {
+            return <button name={props.name} disabled={props.disabled} data-readonly={props.readOnly} type="button" onClick={() => props.onAmountChange?.({ amount: 7 })}>{() => props.amount}</button>;
         }
         let form!: FormInstance<{ amount: number }>;
         const changed = mock.fn();
@@ -46,12 +43,13 @@ describe('Form API contracts', () => {
         }
         await render(<Host />);
         expect(screen.getByRole('button', { name: '1' }).getAttribute('name')).toBe('amount');
-        await act(() => form.setFieldValue('amount', 4));
+        flushSync(() => form.setFieldValue('amount', 4));
         expect(changed).not.toHaveBeenCalled();
         await fireEvent.click(screen.getByRole('button', { name: '4' }));
         expect(form.getFieldValue('amount')).toBe(7);
         expect(changed).toHaveBeenCalledTimes(1);
-        await act(async () => { await form.resetFields(); });
+        await form.resetFields();
+        flushSync();
         expect(screen.getByRole('button', { name: '1' })).toBeTruthy();
         expect(changed).toHaveBeenCalledTimes(1);
     });
@@ -68,9 +66,11 @@ describe('Form API contracts', () => {
         }
         await render(<Host />);
         let caught: unknown;
-        await act(async () => { try { await form.submit(); } catch (error) { caught = error; } });
+        try { await form.submit(); } catch (error) { caught = error; }
+        flushSync();
         expect(caught).toBe(failure);
-        await act(async () => { expect((await form.submit()).status).toBe('success'); });
+        expect((await form.submit()).status).toBe('success');
+        flushSync();
         expect(attempts).toBe(2);
     });
     it('isolates plain snapshots and preserves opaque immutable field values', async () => {
@@ -95,38 +95,70 @@ describe('Form API contracts', () => {
     });
     it('keeps the form instance and edited data across inline defaultValue changes', async () => {
         let form!: FormInstance<{ user: { name: string } }>;
-        function Host({ initial, extra = false }: { initial: string; extra?: boolean }) {
+        function Host(props: { initial: string; extra?: boolean }) {
             [form] = useForm<{ user: { name: string } }>();
-            return <Form form={form} defaultValue={{ user: { name: initial } }}>
+            return <Form form={form} defaultValue={{ user: { name: props.initial } }}>
                 <Item name={['user', 'name']} label='Name' adapter="native"><input /></Item>
-                {extra && <Item name={['user', 'name']} label='Mirror' adapter="native"><input /></Item>}
+                {props.extra && <Item name={['user', 'name']} label='Mirror' adapter="native"><input /></Item>}
             </Form>;
         }
-        const view = await render(<Host initial='Alice' />);
+        const view = await renderComponent(Host, { initial: 'Alice' });
         const firstInstance = form;
-        await edit(inputByLabel('Name'), 'Edited');
-        await view.rerender(<Host initial='Server update' extra />);
+        const editor = inputByLabel('Name');
+        editor.focus();
+        await edit(editor, 'Edited');
+        await view.updateProps({ initial: 'Server update', extra: true });
         expect(form).toBe(firstInstance);
+        expect(document.activeElement).toBe(editor);
+        expect(inputByLabel("Name")).toBe(editor);
         expect(form.getFieldValue(['user', 'name'])).toBe('Edited');
         expect((inputByLabel('Mirror') as HTMLInputElement).value).toBe('Edited');
-        await act(async () => { await form.resetFields(); });
+        await form.resetFields();
+        flushSync();
         expect(form.getFieldValue(['user', 'name'])).toBe('Alice');
-        await act(() => form.reinitialize({ user: { name: 'New baseline' } }));
-        await act(() => form.setFieldValue(['user', 'name'], 'Changed again'));
-        await act(async () => { await form.resetFields(); });
+        flushSync(() => form.reinitialize({ user: { name: 'New baseline' } }));
+        flushSync(() => form.setFieldValue(['user', 'name'], 'Changed again'));
+        await form.resetFields();
+        flushSync();
         expect((inputByLabel('Name') as HTMLInputElement).value).toBe('New baseline');
+    });
+
+    it('preserves a native editor ID, its handlers and focus through partial reset', async () => {
+        let form!: FormInstance<{ email?: string }>;
+        const handler = mock.fn();
+        function Host() {
+            [form] = useForm<{ email?: string }>();
+            return <Form form={form} defaultValue={{}}>
+                <Item label="Email" name="email" adapter="native">
+                    <input id="email-editor" onInput={handler} />
+                </Item>
+            </Form>;
+        }
+        await render(<Host />);
+        const input = inputByLabel("Email");
+        expect(input.id).toBe("email-editor");
+        expect(input.value).toBe("");
+        input.focus();
+        await edit(input, "Ada");
+        expect(form.getFieldValue("email")).toBe("Ada");
+        await form.resetFields(["email"]);
+        flushSync();
+        expect(document.activeElement).toBe(input);
+        expect(inputByLabel("Email")).toBe(input);
+        expect(input.value).toBe("");
+        expect(handler).toHaveBeenCalledTimes(1);
     });
 
     it('binds native events, checked and valueChange without losing child handlers', async () => {
         let form!: FormInstance<{ text: string; enabled: boolean; choice: string }>;
         const original = mock.fn();
-        function Choice({ value, onValueChange }: { value?: string; onValueChange?: (value: string) => void }) {
-            return <button type='button' onClick={() => onValueChange?.('b')}>{value ?? 'empty'}</button>;
+        function Choice(props: { value?: string; onValueChange?: (value: string) => void }) {
+            return <button type='button' onClick={() => props.onValueChange?.('b')}>{() => props.value ?? 'empty'}</button>;
         }
         function Host() {
             [form] = useForm<{ text: string; enabled: boolean; choice: string }>();
             return <Form form={form} defaultValue={{ text: '', enabled: false, choice: 'a' }}>
-                <Item name='text' label='Text' adapter="native"><input onChange={original} /></Item>
+                <Item name='text' label='Text' adapter="native"><input onInput={original} /></Item>
                 <Item name='enabled' label='Enabled' adapter="nativeChecked"><input type='checkbox' /></Item>
                 <Item name='choice' adapter="value"><Choice onValueChange={original} /></Item>
             </Form>;
@@ -143,7 +175,8 @@ describe('Form API contracts', () => {
     it('waits for submission, coalesces repeats, and lets warnings pass', async () => {
         let form!: FormInstance<{ name: string }>;
         const completed = Promise.withResolvers<void>();
-        const onSubmit = mock.fn(() => completed.promise);
+        const started = Promise.withResolvers<void>();
+        const onSubmit = mock.fn(() => { started.resolve(); return completed.promise; });
         function Host() {
             [form] = useForm<{ name: string }>();
             return <Form form={form} defaultValue={{ name: 'Alice' }} onSubmitSuccess={onSubmit}>
@@ -156,16 +189,16 @@ describe('Form API contracts', () => {
         let pending!: ReturnType<typeof form.submit>;
         let repeated!: ReturnType<typeof form.submit>;
         let settled = false;
-        await act(async () => {
-            pending = form.submit(); repeated = form.submit();
-            void pending.then(() => { settled = true; });
-            await Promise.resolve();
-        });
+        pending = form.submit(); repeated = form.submit();
+        void pending.then(() => { settled = true; });
+        await started.promise;
+        flushSync();
         expect(pending).toBe(repeated);
         expect(settled).toBe(false);
         expect(onSubmit).toHaveBeenCalledTimes(1);
         expect(inputByLabel('Name').getAttribute('aria-invalid')).toBeNull();
-        await act(async () => { completed.resolve(); await pending; });
+        completed.resolve(); await pending;
+        flushSync();
         expect(await pending).toEqual({ status: 'success', values: { name: 'Alice' } });
     });
 
@@ -179,16 +212,15 @@ describe('Form API contracts', () => {
             </Form>;
         }
         await render(<Host />);
-        await act(async () => {
-            const result = await form.submit();
-            expect(result.status).toBe('invalid');
-            if (result.status === 'invalid') {
-                expect(result.error).toBeInstanceOf(FormValidationError);
-                expect(result.error.fields).toEqual([{ name: 'name', errors: ['请输入Name'], warnings: [] }]);
-                expect(onFailed).toHaveBeenCalledWith({ name: '' }, result.error);
-            }
-            form.setFieldValue(['name'], 'Valid');
-            expect(await form.validateFields()).toEqual({ name: 'Valid' });
-        });
+        const result = await form.submit();
+        expect(result.status).toBe('invalid');
+        if (result.status === 'invalid') {
+            expect(result.error).toBeInstanceOf(FormValidationError);
+            expect(result.error.fields).toEqual([{ name: 'name', errors: ['请输入Name'], warnings: [] }]);
+            expect(onFailed).toHaveBeenCalledWith({ name: '' }, result.error);
+        }
+        form.setFieldValue(['name'], 'Valid');
+        expect(await form.validateFields()).toEqual({ name: 'Valid' });
+        flushSync();
     });
 });

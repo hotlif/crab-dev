@@ -50,7 +50,7 @@ for (const config of configurations)
                             await expect(field.locator('[data-field-support]')).toContainText("arrow keys step by 0.5");
                         }
                         if (scenario.hasTouch) {
-                            // The visible label can overlap an empty M3 input.
+                            // Exercise the native editor without clicking the stepper.
                             // Tapping its real associated label must focus the field.
                             await field.locator(':scope > label').tap();
                             await expect(control).toBeFocused();

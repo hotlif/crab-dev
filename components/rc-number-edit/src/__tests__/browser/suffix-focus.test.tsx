@@ -1,18 +1,18 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, render } from '@crab-dev/wake/test/react';
+import { render, renderComponent } from '@crab-dev/wake/test/dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 // Layout-only exception: measure the same extracted styles as an application,
 // without the DOM suite's css() mock or a replacement focus/spacing rule.
 import NumberEdit from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
 
-const settleLayout = () => act(async () => {
+const settleLayout = async () => {
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     for (const animation of document.getAnimations()) {
         if (animation.effect?.getComputedTiming().iterations !== Infinity) animation.finish();
     }
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-});
+};
 
 function button(container: HTMLElement, name: string): HTMLButtonElement {
     const target = container.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`);
@@ -49,7 +49,7 @@ function expectUnitClearOfFocusRing(unit: HTMLElement, target: HTMLButtonElement
 }
 
 describe('NumberEdit unit and actual stepper focus geometry', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`preserves select-all requested by the consumer when focus changes numeric formatting (${designSystem}/${colorMode})`, async () => {
                 for (const appearance of ['outlined', 'filled'] as const) {
@@ -63,7 +63,8 @@ describe('NumberEdit unit and actual stepper focus geometry', () => {
                     </>);
                     const input = view.container.querySelector<HTMLInputElement>('input');
                     if (!input) throw Error('Missing numeric input');
-                    await act(() => input.focus());
+                    input.focus();
+                    await settleLayout();
                     expect(input.value).toBe('1235');
                     expect(input.selectionStart).toBe(0);
                     expect(input.selectionEnd).toBe(4);
@@ -73,10 +74,10 @@ describe('NumberEdit unit and actual stepper focus geometry', () => {
             });
             for (const direction of ['ltr', 'rtl'] as const) {
                 it(`keeps the unit outside enabled boundary controls' focus rings (${designSystem}/${colorMode}/${direction})`, async () => {
-                    const fixture = (value: number, withSuffix = true, controls = true) => <>
+                    const Fixture = ({ value, withSuffix = true, controls = true }: { value: number; withSuffix?: boolean; controls?: boolean }) => <>
                         <style>{compiledCss}</style>
                         <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction}>
-                            <div style={{ width: 360, padding: 16 }}>
+                            <div style={{ width: '360px', padding: '16px' }}>
                                 <NumberEdit
                                     label="Percent"
                                     value={value}
@@ -88,16 +89,18 @@ describe('NumberEdit unit and actual stepper focus geometry', () => {
                             </div>
                         </ConfigProvider>
                     </>;
-                    const view = await render(fixture(0));
+                    const view = await renderComponent(Fixture, { value: 0 });
+                    const input = view.container.querySelector("input");
                     for (const value of [0, 100]) {
-                        await view.rerender(fixture(value));
+                        await view.updateProps({ value });
+                        expect(view.container.querySelector("input")).toBe(input);
                         await settleLayout();
                         const increase = button(view.container, '增加');
                         const decrease = button(view.container, '减少');
                         expect(increase.disabled).toBe(value === 100);
                         expect(decrease.disabled).toBe(value === 0);
                         const target = value === 0 ? increase : decrease;
-                        await act(() => target.focus());
+                        target.focus();
                         await settleLayout();
                         const unit = view.container.querySelector<HTMLElement>('[data-testid="unit"]');
                         if (!unit) throw new Error('Missing visible percent suffix');
@@ -106,7 +109,7 @@ describe('NumberEdit unit and actual stepper focus geometry', () => {
 
                     // Removing the optional suffix must not leave a spacer before
                     // the first button; disabling controls must retain the unit.
-                    await view.rerender(fixture(50, false));
+                    await view.updateProps({ value: 50, withSuffix: false });
                     await settleLayout();
                     const increase = button(view.container, '增加');
                     const stepper = increase.parentElement!;
@@ -114,7 +117,7 @@ describe('NumberEdit unit and actual stepper focus geometry', () => {
                     // A flex item blockifies inline-flex to flex. Verify the
                     // observable absence of an empty suffix gap instead.
                     expect(suffix.getBoundingClientRect().width).toBeCloseTo(stepper.getBoundingClientRect().width, 1);
-                    await view.rerender(fixture(50, true, false));
+                    await view.updateProps({ value: 50, controls: false });
                     await settleLayout();
                     expect(view.container.querySelector('button[aria-label="增加"]')).toBeNull();
                     const unit = view.container.querySelector<HTMLElement>('[data-testid="unit"]');

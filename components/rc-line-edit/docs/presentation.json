@@ -1,14 +1,5 @@
 {
-    "layout": "grid",
     "groups": [
-        {
-            "title": "标签与状态",
-            "demos": [
-                "field-states.demo.tsx",
-                "visual-states.demo.tsx",
-                "visual-matrix.demo.tsx"
-            ]
-        },
         {
             "title": "基础与尺寸",
             "demos": [
@@ -24,6 +15,14 @@
                 "password.demo.tsx",
                 "show-count.demo.tsx",
                 "status.demo.tsx"
+            ]
+        },
+        {
+            "title": "标签与状态",
+            "demos": [
+                "field-states.demo.tsx",
+                "visual-states.demo.tsx",
+                "visual-matrix.demo.tsx"
             ]
         }
     ]

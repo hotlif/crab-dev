@@ -1,27 +1,18 @@
-import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { render, act } from "@crab-dev/wake/test/react";
+import { flushSync } from "@crab-dev/aot-dom";
+import { describe, expect, it, mock } from "@crab-dev/wake/test";
+import { render } from "@crab-dev/wake/test/dom";
 
 import useForm from "../hooks/useForm.js";
 import { RuleType, FormValidationError, type FormItemEditor } from "../types.js";
-let Form: (typeof import("../form.js"))["default"];
-let Item: (typeof import("../item.js"))["default"];
-beforeAll(async () => {
-    const formModule = await mock.import<typeof import("../form.js")>("../form.js");
-    const itemModule = await mock.import<typeof import("../item.js")>("../item.js");
-    Form = formModule.default;
-    Item = itemModule.default;
-});
+import Form from '../form.js';
+import Item from '../item.js';
 type TestRecord = Record<string, unknown>;
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
-const InputEditor = ({ value, onValueChange }: FormItemEditor<string>) => {
-    return (<input data-testid="editor" value={value ?? ""} onChange={(event) => onValueChange?.(event.target.value)}/>);
+const InputEditor = (props: FormItemEditor<string>) => {
+    return (<input data-testid="editor" value={props.value ?? ""} onInput={(event) => props.onValueChange?.(event.currentTarget.value)}/>);
 };
 const flush = async () => {
-    await act(async () => {
-        await Promise.resolve();
-    });
+    await Promise.resolve();
+    flushSync();
 };
 describe("Form integration", () => {
     it("supports form instance operations and name-path validation filtering", async () => {
@@ -45,27 +36,25 @@ describe("Form integration", () => {
         const ageInput = inputs[1] as HTMLInputElement;
         expect(nameInput.value).toBe("Alice");
         let validateResult: unknown;
-        await act(async () => {
-            validateResult = await formApi.validateFields([["user", "name"]]);
-        });
+        validateResult = await formApi.validateFields([["user", "name"]]);
+        flushSync();
         expect(validateResult).toEqual({
             user: { name: "Alice" },
             age: "",
         });
         let validateError: unknown;
-        await act(async () => {
-            try {
-                await formApi.validateFields();
-            }
-            catch (error) {
-                validateError = error;
-            }
-        });
+        try {
+            await formApi.validateFields();
+        }
+        catch (error) {
+            validateError = error;
+        }
+        flushSync();
         expect((validateError as FormValidationError).values).toEqual({
             user: { name: "Alice" },
             age: "",
         });
-        await act(() => {
+        flushSync(() => {
             formApi.setFieldValue(["user", "name"], "Bob");
             formApi.setFieldValue("age", "18");
         });
@@ -77,22 +66,19 @@ describe("Form integration", () => {
             user: { name: "Bob" },
             age: "18",
         });
-        await act(async () => {
-            validateResult = await formApi.validateFields();
-        });
+        validateResult = await formApi.validateFields();
+        flushSync();
         expect(validateResult).toEqual({
             user: { name: "Bob" },
             age: "18",
         });
-        await act(async () => {
-            await formApi.resetFields([["user", "name"]]);
-        });
+        await formApi.resetFields([["user", "name"]]);
+        flushSync();
         await flush();
         expect(nameInput.value).toBe("Alice");
         expect(ageInput.value).toBe("18");
-        await act(async () => {
-            await formApi.submit();
-        });
+        await formApi.submit();
+        flushSync();
         await flush();
         await unmount();
     });
@@ -130,24 +116,27 @@ describe("Form integration", () => {
         };
         const { container, unmount } = await render(<Demo />);
         await flush();
-        await act(() => {
+        flushSync(() => {
             formApi.setFieldValue("field", "changed");
         });
         await flush();
         let error: unknown;
-        await act(async () => {
-            try {
-                await formApi.validateFields(["field"]);
-            }
-            catch (e) {
-                error = e;
-            }
-        });
+        try {
+            await formApi.validateFields(["field"]);
+        }
+        catch (e) {
+            error = e;
+        }
+        flushSync();
         expect(error).toBeInstanceOf(FormValidationError);
         expect((error as FormValidationError).values).toEqual({ field: "changed" });
         expect(warningValidator).toHaveBeenCalled();
         expect(errorValidator).toHaveBeenCalled();
-        expect(container.textContent).toContain("warning message");
+        expect((error as FormValidationError).fields).toEqual([
+            { name: "field", errors: ["error message"], warnings: ["warning message"] },
+        ]);
+        expect(container.querySelector('[data-form-message]')?.textContent).toBe("error message");
+        expect(container.textContent).not.toContain("warning message");
         await unmount();
     });
     it("skips rule validator when rule type is neither ERROR nor WARNING", async () => {
@@ -166,14 +155,13 @@ describe("Form integration", () => {
         };
         const { unmount } = await render(<Demo />);
         await flush();
-        await act(() => {
+        flushSync(() => {
             formApi.setFieldValue("field", "ok");
         });
         await flush();
         let validateResult: unknown;
-        await act(async () => {
-            validateResult = await formApi.validateFields(["field"]);
-        });
+        validateResult = await formApi.validateFields(["field"]);
+        flushSync();
         expect(validateResult).toEqual({ field: "ok" });
         expect(skippedValidator).not.toHaveBeenCalled();
         await unmount();
@@ -202,18 +190,18 @@ describe("Form integration", () => {
         const requiredRenderer = container.querySelector('[data-testid="required-renderer"]') as HTMLElement;
         const form = container.querySelector("form") as HTMLFormElement;
         expect(requiredRenderer.textContent).toBe("REQ-姓名");
-        await act(() => {
+        flushSync(() => {
             form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
         });
         await flush();
         expect(onSubmitFailed).toHaveBeenCalledTimes(1);
         expect(onSubmitSuccess).not.toHaveBeenCalled();
-        await act(() => {
+        flushSync(() => {
             formApi.setFieldValue("name", "Crab");
         });
         await flush();
         expect(onFieldValueChange).not.toHaveBeenCalled();
-        await act(() => {
+        flushSync(() => {
             form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
         });
         await flush();
@@ -237,20 +225,19 @@ describe("Form integration", () => {
         const { container, unmount } = await render(<Demo />);
         await flush();
         const trigger = container.querySelector('[data-testid="editor-trigger"]') as HTMLButtonElement;
-        await act(() => {
+        flushSync(() => {
             trigger.click();
         });
         await flush();
         expect(formApi.getFieldValue("field")).toBe("editor-change");
         let validateError: unknown;
-        await act(async () => {
-            try {
-                await formApi.validateFields(["field"]);
-            }
-            catch (error) {
-                validateError = error;
-            }
-        });
+        try {
+            await formApi.validateFields(["field"]);
+        }
+        catch (error) {
+            validateError = error;
+        }
+        flushSync();
         expect((validateError as FormValidationError).values).toEqual({ field: "editor-change" });
         expect(errorValidator).toHaveBeenCalled();
         expect(container.textContent).toContain("error-level");
@@ -274,12 +261,12 @@ describe("Form integration", () => {
         const { container, unmount } = await render(<Demo />);
         await flush();
         onFieldValueChange.clear();
-        await act(() => {
+        flushSync(() => {
             formApi.setFieldValue(["user", "name"], "Programmatic");
         });
         expect(onFieldValueChange).not.toHaveBeenCalled();
         const input = container.querySelector('input[data-testid="editor"]') as HTMLInputElement;
-        await act(() => {
+        flushSync(() => {
             Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Bob');
             input.dispatchEvent(new Event('input', { bubbles: true }));
         });
@@ -308,7 +295,7 @@ describe("Form integration", () => {
         const { unmount } = await render(<Demo />);
         await flush();
         const payload = { profile: { nick: "safe" } };
-        await act(() => {
+        flushSync(() => {
             formApi.setFieldsValue(payload);
         });
         await flush();

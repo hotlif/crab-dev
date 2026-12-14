@@ -119,9 +119,7 @@ for (const config of configurations)
                                 .locator("..")
                                 .evaluate((node) => {
                                     const style =
-                                            globalThis.getComputedStyle(node),
-                                        outline =
-                                            node.querySelector("fieldset");
+                                            globalThis.getComputedStyle(node);
                                     return {
                                         outline:
                                             style.outlineStyle !== "none" &&
@@ -137,20 +135,12 @@ for (const config of configurations)
                                                 style.borderBottomWidth,
                                             ),
                                         ),
-                                        notch: outline
-                                            ? Number.parseFloat(
-                                                  globalThis.getComputedStyle(
-                                                      outline,
-                                                  ).borderTopWidth,
-                                              )
-                                            : 0,
                                     };
                                 });
                             expect(
                                 focus.outline ||
                                     focus.shadow ||
-                                    focus.border >= 2 ||
-                                    focus.notch >= 2,
+                                    focus.border >= 2,
                             ).toBe(true);
                             if (state === "stepper-focus") {
                                 await page.keyboard.press("Tab");

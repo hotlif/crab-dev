@@ -1,16 +1,15 @@
-import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { mount } from '@crab-dev/aot-dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import LineEdit from '../../../esm/index.mjs';
 import { colorChannels, matchingPixels, screenshotPixels } from '../../../../../test/forced-color-pixels.mjs';
 
 const params = new URLSearchParams(location.search);
-const designSystem = params.get('designSystem') as 'md3' | 'macos' | 'shadcn';
+const designSystem = params.get('designSystem') as 'crab';
 const colorMode = params.get('colorMode') as 'light' | 'dark';
-if (!['md3', 'macos', 'shadcn'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw Error('Invalid LineEdit fixture configuration');
+if (!['crab'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw Error('Invalid LineEdit fixture configuration');
 const host = document.getElementById('root');
 if (!host) throw Error('Missing LineEdit fixture host');
-const root = createRoot(host);
+let dispose: (() => void) | undefined;
 const appearances = ['outlined', 'filled'] as const;
 function check(condition: unknown, message: string): asserts condition { if (!condition) throw Error(message); }
 function required<T extends Element>(selector: string, scope: ParentNode = document): T {
@@ -20,7 +19,7 @@ function required<T extends Element>(selector: string, scope: ParentNode = docum
 }
 function scene() {
     return <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-        <main style={{ display: 'grid', gap: 32, padding: 48, width: 320 }}>
+        <main style={{ display: 'grid', gap: '32px', padding: '48px', width: '320px' }}>
             <span data-system-pair="disabled" aria-hidden="true"
                 style={{ color: 'GrayText', backgroundColor: 'Canvas', forcedColorAdjust: 'none' }} />
             {appearances.map(appearance => <LineEdit key={appearance} appearance={appearance}
@@ -74,7 +73,8 @@ function validate() {
     for (const item of actual.subjects) {
         check(item.config.designSystem === designSystem && item.config.colorMode === colorMode, 'Actual LineEdit configuration changed');
         check(item.disabled && item.ariaDisabled === 'true' && item.value === '30' && item.type === 'text', `Native disabled value changed: ${item.id}`);
-        check(!item.focused && item.scrollLeft === 0 && item.childNodes === 0, 'Value must remain an unfocused native input');
+        check(!item.focused && item.scrollLeft === 0 && item.childNodes === 0,
+            'Native input must remain unfocused, unscrolled and childless: ' + JSON.stringify({ focused: item.focused, scrollLeft: item.scrollLeft, childNodes: item.childNodes }));
         check(item.controlOpacity === '1' && item.opacity === '1', `Disabled system color was attenuated: ${item.id}`);
         check(item.color === reference.color && item.forcedColorAdjust === 'auto' && item.controlForcedColorAdjust === 'auto', `Native GrayText or automatic adjustment lost: ${item.id}`);
         check(item.region.direction === 'ltr' && ['start', 'left'].includes(item.region.textAlign), 'Unexpected native value alignment');
@@ -85,7 +85,8 @@ function validate() {
 }
 async function prepare() {
     check(matchMedia('(forced-colors: active)').matches, 'Actual forced-colors media is required');
-    flushSync(() => root.render(scene()));
+    dispose?.();
+    dispose = mount(host!, scene());
     await document.fonts.ready;
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     return validate();

@@ -5,7 +5,7 @@ export const meta = {
 
 import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
-import { useId, useState } from "react";
+import { useId, useState } from "@crab-dev/aot-dom";
 
 import NumberEdit from "../../src/index.js";
 
@@ -42,11 +42,11 @@ const StatesDemo = () => {
             </div>
             <div className={fieldStyle}>
                 <label htmlFor={`${fieldId}-3`}>错误状态</label>
-                <NumberEdit id={`${fieldId}-3`} value={value} onValueChange={setValue} status="error" />
+                <NumberEdit id={`${fieldId}-3`} value={value} onValueChange={setValue} errorText="此数值超出本次可用额度，请核对后重试。" />
             </div>
             <div className={fieldStyle}>
                 <label htmlFor={`${fieldId}-4`}>警告状态</label>
-                <NumberEdit id={`${fieldId}-4`} value={value} onValueChange={setValue} status="warning" />
+                <NumberEdit id={`${fieldId}-4`} value={value} onValueChange={setValue} warningText="已接近预算上限，请核对金额。" />
             </div>
             <div className={fieldStyle}>
                 <label htmlFor={`${fieldId}-5`}>禁用状态</label>

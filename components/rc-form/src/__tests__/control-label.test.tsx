@@ -1,12 +1,9 @@
-import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, render, screen } from '@crab-dev/wake/test/react';
+import { bind, flushSync } from "@crab-dev/aot-dom";
+import { describe, expect, it } from '@crab-dev/wake/test';
+import { render, screen } from '@crab-dev/wake/test/dom';
 import LineEdit from '@crab-dev/rc-line-edit';
-let Form: typeof import('../form.js')['default'];
-let Item: typeof import('../item.js')['default'];
-beforeAll(async () => {
-    Form = (await mock.import<typeof import('../form.js')>('../form.js')).default;
-    Item = (await mock.import<typeof import('../item.js')>('../item.js')).default;
-});
+import Form from '../form.js';
+import Item from '../item.js';
 import useForm from '../hooks/useForm.js';
 import { RuleType } from '../types.js';
 import type { FormInstance } from '../types.js';
@@ -58,27 +55,29 @@ describe('Form.Item control 标签与字段反馈', () => {
             const [form] = useForm<{ name: string }>();
             formApi = form;
             return <Form form={form} defaultValue={{ name: '' }}>
-                <Item name="name" label="姓名" labelPlacement="control" adapter="value" required>
+                <Item name="name" label="姓名" labelPlacement="control" adapter="value" required rules={[
+                    { type: RuleType.WARNING, validator: () => Promise.reject(new Error('建议填写全名')) },
+                    { type: RuleType.ERROR, validator: () => Promise.reject(new Error('名称太短')) },
+                ]}>
                     <LineEdit supportingText="填写真实姓名" />
                 </Item>
             </Form>;
         }
         await render(<Example />);
-        await act(async () => {
-            try { await formApi?.validateFields(); }
-            catch { /* 验证失败由字段信息区显示。 */ }
-        });
+        try { await formApi?.validateFields(); }
+        catch { /* 验证失败由字段信息区显示。 */ }
+        flushSync();
         const input = screen.getByRole('textbox', { name: /姓名/ }) as HTMLInputElement;
         expect(input.getAttribute('aria-invalid')).toBe('true');
         const descriptions = input.getAttribute('aria-describedby')?.split(' ') ?? [];
         expect(descriptions.map(id => document.getElementById(id)?.textContent).join(' ')).toContain('请输入姓名');
         expect(screen.queryByText('填写真实姓名')).toBeNull();
+        expect(screen.getByRole('alert').textContent).toBe('请输入姓名');
         expect(screen.getAllByText('请输入姓名').length).toBe(1);
         expect(screen.queryByRole('button', { name: '查看校验提示' })).toBeNull();
-        await act(async () => {
-            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, 'Ada');
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-        });
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, 'Ada');
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        flushSync();
         expect(input.getAttribute('aria-invalid')).toBeNull();
         expect(screen.queryByText('请输入姓名')).toBeNull();
         expect(screen.getByText('填写真实姓名')).toBeTruthy();
@@ -95,15 +94,19 @@ describe('Form.Item control 标签与字段反馈', () => {
                     type: RuleType.WARNING,
                     validator: async () => { throw new Error('建议补充姓氏'); },
                 }]}>
-                    {({ validateState: _validateState, onValueChange, value, ...field }) => (
-                        <LineEdit {...field} value={typeof value === 'string' ? value : ''}
-                            onChange={event => onValueChange?.(event.currentTarget.value)} />
+                    {field => (
+                        <LineEdit id={field.id} label={field.label} required={field.required}
+                            status={bind(() => field.status)} aria-invalid={bind(() => field['aria-invalid'])}
+                            supportingText={bind(() => field.supportingText)} errorText={bind(() => field.errorText)}
+                            value={bind(() => typeof field.value === 'string' ? field.value : '')}
+                            onValueChange={value => field.onValueChange?.(value)} />
                     )}
                 </Item>
             </Form>;
         }
         await render(<Example />);
-        await act(async () => { await formApi?.validateFields(); });
+        await formApi?.validateFields();
+        flushSync();
         const input = screen.getByRole('textbox', { name: /姓名/ }) as HTMLInputElement;
         expect(input.required).toBe(true);
         expect(input.getAttribute('aria-invalid')).toBeNull();

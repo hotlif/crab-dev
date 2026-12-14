@@ -1,11 +1,8 @@
-import { act, describe, expect, it, mock } from "@crab-dev/wake/test/react";
-import { useEffect } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import { describe, expect, it, mock } from "@crab-dev/wake/test";
+import { useEffect } from "@crab-dev/aot-dom";
+import { render } from "@crab-dev/wake/test/dom";
 import useForm from "../../hooks/useForm.js";
 import type { FormInstance, WrapperInstance } from "../../types.js";
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
 describe("useForm", () => {
     it("delegates to injected internal form instance", async () => {
         let exposedForm: ReturnType<typeof useForm<{
@@ -17,15 +14,10 @@ describe("useForm", () => {
             }>();
             useEffect(() => {
                 exposedForm = form;
-            }, [form]);
+            });
             return null;
         };
-        const container = document.createElement("div");
-        document.body.appendChild(container);
-        const root: Root = createRoot(container);
-        await act(() => {
-            root.render(<HookHarness />);
-        });
+        const view = await render(<HookHarness />);
         const instance: FormInstance<{
             name: string;
         }> = {
@@ -56,9 +48,6 @@ describe("useForm", () => {
         expect(instance.resetFields).toHaveBeenCalledWith(["name"]);
         expect(instance.validateFields).toHaveBeenCalledWith(["name"]);
         expect(validateResult).toEqual({ name: "crab" });
-        await act(async () => {
-            await root.unmount();
-        });
-        container.remove();
+        await view.unmount();
     });
 });

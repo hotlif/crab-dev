@@ -4,7 +4,7 @@ export const meta = {
 };
 
 import { css } from "@crab-dev/css";
-import { type FC, useId, useState } from "react";
+import { type Component, useId, useState } from "@crab-dev/aot-dom";
 import token from "@crab-dev/rc-token-semantic";
 
 import Button from "@crab-dev/rc-button";
@@ -21,7 +21,7 @@ import type { FormItemEditor } from "../../src/types.js";
 type SliderFieldProps = Omit<FormItemEditor<number>, 'onValueChange'>
     & Pick<SliderProps, 'onValueChange' | 'aria-labelledby'>;
 
-const SliderField: FC<SliderFieldProps> = ({
+const SliderField: Component<SliderFieldProps> = ({
     id, name, value, onValueChange, disabled, readOnly,
     'aria-labelledby': labelledBy, 'aria-invalid': invalid,
     'aria-describedby': describedBy, 'aria-busy': busy,
@@ -84,7 +84,7 @@ const ROLE_OPTIONS = [
     { label: "访客", value: "guest" },
 ];
 
-const EditorsDemo: FC = () => {
+const EditorsDemo: Component = () => {
     const [form] = useForm<ProfileForm>();
     const quotaLabelId = useId();
     const [result, setResult] = useState("修改编辑器后，可查看当前值或提交校验。");
@@ -137,7 +137,7 @@ const EditorsDemo: FC = () => {
                         onValueChange={onValueChange}
                     >
                         <Checkbox value="typescript" aria-invalid={invalid} aria-describedby={describedBy}>TypeScript</Checkbox>
-                        <Checkbox value="react" aria-invalid={invalid} aria-describedby={describedBy}>React</Checkbox>
+                        <Checkbox value="dom" aria-invalid={invalid} aria-describedby={describedBy}>DOM</Checkbox>
                         <Checkbox value="rust" aria-invalid={invalid} aria-describedby={describedBy}>Rust</Checkbox>
                     </CheckboxGroup>
                 )}

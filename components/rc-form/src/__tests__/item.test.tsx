@@ -1,25 +1,20 @@
-import { beforeAll, describe, expect, it, mock, render, act } from "@crab-dev/wake/test/react";
+import { flushSync } from "@crab-dev/aot-dom";
+import { describe, expect, it } from "@crab-dev/wake/test";
+import { render } from "@crab-dev/wake/test/dom";
 
 import useForm from "../hooks/useForm.js";
 import { RuleType, type FormItemEditor } from "../types.js";
-let Form: (typeof import("../form.js"))["default"];
-let Item: (typeof import("../item.js"))["default"];
-beforeAll(async () => {
-    const formModule = await mock.import<typeof import("../form.js")>("../form.js");
-    const itemModule = await mock.import<typeof import("../item.js")>("../item.js");
-    Form = formModule.default;
-    Item = itemModule.default;
-});
+import Form from '../form.js';
+import Item from '../item.js';
 type TestRecord = Record<string, unknown>;
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
 // 捕获透传给编辑器的 status，以断言 FormItem 是否正确打通编辑器的即时反馈契约
-const StatusEditor = ({ id, value, onValueChange, status, 'aria-describedby': describedBy }: FormItemEditor<string>) => (<input id={id} aria-describedby={describedBy} data-testid="editor" data-status={status ?? ""} value={value ?? ""} onChange={(event) => onValueChange?.(event.target.value)}/>);
+const StatusEditor = (props: FormItemEditor<string>) => (
+    <input id={props.id} aria-describedby={props["aria-describedby"]} data-testid="editor" data-status={props.status ?? ""}
+        value={props.value ?? ""} onInput={event => props.onValueChange?.(event.currentTarget.value)} />
+);
 const flush = async () => {
-    await act(async () => {
-        await Promise.resolve();
-    });
+    await Promise.resolve();
+    flushSync();
 };
 describe("FormItem 校验信息展示", () => {
     it("required 失败：持续展示错误说明并关联编辑器，不增加提示按钮", async () => {
@@ -35,14 +30,13 @@ describe("FormItem 校验信息展示", () => {
         };
         const { container } = await render(<Demo />);
         await flush();
-        await act(async () => {
-            try {
-                await formApi.validateFields();
-            }
-            catch {
-                // 校验失败由 Item 内部展示，这里只关心 UI 呈现
-            }
-        });
+        try {
+            await formApi.validateFields();
+        }
+        catch {
+            // 校验失败由 Item 内部展示，这里只关心 UI 呈现
+        }
+        flushSync();
         await flush();
         const editor = container.querySelector('[data-testid="editor"]');
         expect(editor?.getAttribute("data-status")).toBe("error");
@@ -71,14 +65,13 @@ describe("FormItem 校验信息展示", () => {
         };
         const { container } = await render(<Demo />);
         await flush();
-        await act(async () => {
-            try {
-                await formApi.validateFields(["f"]);
-            }
-            catch {
-                // 忽略
-            }
-        });
+        try {
+            await formApi.validateFields(["f"]);
+        }
+        catch {
+            // 忽略
+        }
+        flushSync();
         await flush();
         const editor = container.querySelector('[data-testid="editor"]');
         expect(editor?.getAttribute("data-status")).toBe("warning");
@@ -97,9 +90,8 @@ describe("FormItem 校验信息展示", () => {
         };
         const { container } = await render(<Demo />);
         await flush();
-        await act(async () => {
-            await formApi.validateFields(["f"]);
-        });
+        await formApi.validateFields(["f"]);
+        flushSync();
         await flush();
         const editor = container.querySelector('[data-testid="editor"]');
         expect(editor?.getAttribute("data-status")).toBe("");
@@ -119,23 +111,21 @@ describe("FormItem 校验信息展示", () => {
         };
         const { container } = await render(<Demo />);
         await flush();
-        await act(async () => {
-            try {
-                await formApi.validateFields();
-            }
-            catch {
-                // 忽略
-            }
-        });
+        try {
+            await formApi.validateFields();
+        }
+        catch {
+            // 忽略
+        }
+        flushSync();
         await flush();
         expect(container.querySelector('[data-form-message]')?.textContent).toContain('请输入姓名');
         // 用户在编辑器中输入 → 触发编辑器 onChange，清除校验态
         const editor = container.querySelector('[data-testid="editor"]') as HTMLInputElement;
-        await act(async () => {
-            const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-            setter?.call(editor, "Ada");
-            editor.dispatchEvent(new Event("input", { bubbles: true }));
-        });
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+        setter?.call(editor, "Ada");
+        editor.dispatchEvent(new Event("input", { bubbles: true }));
+        flushSync();
         await flush();
         expect(editor.getAttribute("data-status")).toBe("");
         expect(editor.getAttribute('aria-describedby')).toBeNull();

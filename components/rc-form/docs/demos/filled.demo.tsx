@@ -3,7 +3,7 @@ export const meta = {
     description: "同一表单统一使用 filled，由控件布局标签，字段表面与焦点反馈继承当前文档主题。",
 };
 
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
 import Button from "@crab-dev/rc-button";

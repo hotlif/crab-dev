@@ -1,17 +1,15 @@
 import { css, cx } from "@crab-dev/css";
 import Button from "@crab-dev/rc-button";
-import { Minus, Plus, ChevronUp, ChevronDown } from "lucide-react";
-import type { MouseEvent, PointerEvent } from "react";
-import { useLocale, useConfig } from '@crab-dev/rc-config-provider';
+import type { DOMEvent } from "@crab-dev/aot-dom";
+import { useLocale } from '@crab-dev/rc-config-provider';
 
-import { macosStepperStyle, macosStepperActionStyle } from './numberEdit.designs.js';
 import token, { vars } from "./token.js";
 import type { StepDirection } from "./hooks/useSpinner.js";
 
 export interface StepperProps {
     size: "small" | "medium" | "large";
     /** 按下某方向按钮（立即走一步并进入长按连续步进） */
-    onStart: (direction: StepDirection, event: PointerEvent<HTMLButtonElement> | MouseEvent<HTMLButtonElement>) => void;
+    onStart: (direction: StepDirection, event: DOMEvent<HTMLButtonElement, PointerEvent> | DOMEvent<HTMLButtonElement, MouseEvent>) => void;
     /** 松开 / 移出，停止连续步进 */
     onStop: () => void;
     /** 已到达上界：禁用「增加」 */
@@ -24,7 +22,7 @@ export interface StepperProps {
     inputId: string;
 }
 
-// M3 没有独立数字字段；复用文本图标按钮，桌面跟随尺寸档，粗指针保留 48px 目标。
+// 数字步进复用文本图标按钮，桌面跟随尺寸档，粗指针保留 48px 目标。
 const rootStyle = css`
     display: inline-flex;
     align-items: center;
@@ -74,17 +72,16 @@ const sizeStyles = {
 
 function Stepper({ size, onStart, onStop, upDisabled, downDisabled, disabled, inputId }: StepperProps) {
     const { locale } = useLocale();
-    const macos = useConfig().designSystem === 'macos';
     // 指针按下立即步进并启动长按；后续 click 只处理键盘与辅助技术的合成激活，
     // 避免真实指针在 pointerdown 和 click 各步进一次。
     const bind = (direction: StepDirection) => ({
-        onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
+        onPointerDown: (event: DOMEvent<HTMLButtonElement, PointerEvent>) => {
             onStart(direction, event);
         },
         onPointerUp: onStop,
         onPointerLeave: onStop,
         onPointerCancel: onStop,
-        onClick: (event: MouseEvent<HTMLButtonElement>) => {
+        onClick: (event: DOMEvent<HTMLButtonElement, MouseEvent>) => {
             if (event.detail === 0) {
                 onStart(direction, event);
                 onStop();
@@ -93,7 +90,7 @@ function Stepper({ size, onStart, onStop, upDisabled, downDisabled, disabled, in
     });
 
     return (
-        <span className={cx(rootStyle, sizeStyles[size], macos && macosStepperStyle)}>
+        <span className={cx(rootStyle, sizeStyles[size], false)}>
             <Button
                 type="button"
                 aria-label={locale === 'zh-CN' ? '增加' : 'Increase'}
@@ -102,8 +99,10 @@ function Stepper({ size, onStart, onStop, upDisabled, downDisabled, disabled, in
                 appearance="text"
                 size="xs"
                 shape="circle"
-                icon={macos ? <ChevronUp aria-hidden="true" /> : <Plus aria-hidden="true" />}
-                className={cx(actionStyle, macos && macosStepperActionStyle)}
+                icon={<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={"M5 12h14M12 5v14"} />
+                </svg>}
+                className={actionStyle}
                 {...bind(1)}
             />
             <Button
@@ -114,8 +113,10 @@ function Stepper({ size, onStart, onStop, upDisabled, downDisabled, disabled, in
                 appearance="text"
                 size="xs"
                 shape="circle"
-                icon={macos ? <ChevronDown aria-hidden="true" /> : <Minus aria-hidden="true" />}
-                className={cx(actionStyle, macos && macosStepperActionStyle)}
+                icon={<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={"M5 12h14"} />
+                </svg>}
+                className={actionStyle}
                 {...bind(-1)}
             />
         </span>

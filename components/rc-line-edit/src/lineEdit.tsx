@@ -1,31 +1,33 @@
-import { useFieldA11y } from "@crab-dev/rc-hooks/internal";
+import { FieldMessage, useFieldA11y } from "@crab-dev/rc-hooks/internal";
 import { useControllableValue, type ControlledValueProps } from '@crab-dev/rc-hooks';
-import { useComponentSize, useConfig, useLocale } from '@crab-dev/rc-config-provider';
+import { useConfig, useLocale } from '@crab-dev/rc-config-provider';
 import { css, cx } from "@crab-dev/css";
 import Button from "@crab-dev/rc-button";
-import { Eye, EyeOff, X } from "lucide-react";
-import { useRef, useState, type InputHTMLAttributes, type ReactNode, type Ref, type ChangeEvent, type MouseEvent } from "react";
+import { bind, mergeRefs, useRef, useState, type Child, type DOMEvent, type InputHTMLAttributes, type RefTarget } from "@crab-dev/aot-dom";
 import token, { vars } from "./token.js";
-import { floatingFieldStyle, inlineFieldStyle, shadcnOutlineStyle } from "./lineEdit.designs.js";
-import { containerBaseStyle, errorStyle, warningStyle, borderlessStyle, inputBaseStyle, borderlessInputStyle, iconBaseStyle, prefixStyle, suffixStyle, actionButtonStyle, countStyle, legendRequiredStyle, fieldStyle, labeledControlStyle, filledControlStyle, supportingStyle } from "./lineEdit.styles.js";
+import { containerBaseStyle, errorStyle, warningStyle, borderlessStyle, inputBaseStyle, borderlessInputStyle, iconBaseStyle, prefixStyle, suffixStyle, actionButtonStyle, countStyle, fieldStyle, bareFieldStyle, labeledControlStyle, filledControlStyle, supportingStyle } from "./lineEdit.styles.js";
 interface BaseLineEditProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "prefix" | "size" | "value" | "defaultValue"> {
+    /** 以空格分隔的说明元素 ID，与内置说明和计数合并。 */
+    "aria-describedby"?: string;
     /** 字段外观，默认 outlined；bordered=false 时由宿主提供外观。 */
     appearance?: "outlined" | "filled";
-    /** 与输入框关联的可见标签。MD3 描边字段使用浮动标签，桌面主题的标签在输入框起始侧。 */
+    /** 与输入框关联的可见标签。固定显示在控件上方。 */
     label?: string;
     /** 输入框下方的辅助说明，自动加入 aria-describedby。 */
     supportingText?: string;
     /** 错误说明；提供时自动启用 error 状态并替换辅助说明。 */
     errorText?: string;
+    /** 警告会替换帮助文字，保留有效输入，允许继续提交。 */
+    warningText?: string;
     /**
      * input 元素的 ref
      */
-    ref?: Ref<HTMLInputElement>;
+    ref?: RefTarget<HTMLInputElement>;
 
     /**
      * 容器 div 的 ref
      */
-    containerRef?: Ref<HTMLDivElement>;
+    containerRef?: RefTarget<HTMLDivElement>;
 
     /**
      * 设置单行文本输入框的大小，默认为 medium
@@ -35,12 +37,12 @@ interface BaseLineEditProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
     /**
      * 前缀图标
      */
-    prefix?: ReactNode;
+    prefix?: Child;
 
     /**
      * 后缀图标
      */
-    suffix?: ReactNode;
+    suffix?: Child;
 
     /**
      * 验证状态，影响边框颜色以提供即时反馈
@@ -73,7 +75,7 @@ interface BaseLineEditProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 
 export interface LineEditChangeDetails {
     reason: 'input' | 'clear';
-    event?: ChangeEvent<HTMLInputElement> | MouseEvent<HTMLButtonElement>;
+    event?: DOMEvent<HTMLInputElement> | DOMEvent<HTMLButtonElement, MouseEvent>;
 }
 
 export type LineEditProps = BaseLineEditProps & ControlledValueProps<string, LineEditChangeDetails>;
@@ -130,7 +132,7 @@ function LineEdit({
     type,
     value,
     defaultValue,
-    onChange,
+    onInput,
     onValueChange,
     containerRef,
     className,
@@ -147,11 +149,15 @@ function LineEdit({
     label,
     supportingText,
     errorText,
+    warningText,
     placeholder,
+    required,
+    "aria-invalid": invalid,
+    "aria-describedby": externalDescription,
     ...rest
 }: LineEditProps) {
-    const size = useComponentSize(sizeProp);
-    const { designSystem } = useConfig();
+    const config = useConfig();
+    const size = sizeProp ?? config.size;
     const { messages } = useLocale();
     const inputRef = useRef<HTMLInputElement>(null);
     // 密码可见性：内部 UI 状态，与业务无关
@@ -163,22 +169,20 @@ function LineEdit({
     const inputType = isPassword ? (showPassword ? "text" : "password") : type;
     const hasValue = typeof displayValue === "string" && displayValue.length > 0;
     const showClearButton = allowClear && hasValue && !disabled && !readOnly;
-    const enhancedField = Boolean(label || supportingText || errorText);
-    const fieldLayout = label && bordered
-        ? designSystem !== 'md3' ? 'inline' : appearance === 'outlined' ? 'floating' : undefined
-        : undefined;
+    const enhancedField = Boolean(label || supportingText || warningText || errorText || showCount);
     const { inputId, description, descriptionId, countId, fieldStatus, describedBy } = useFieldA11y({
-        id, supportingText, errorText, status, describedBy: rest["aria-describedby"],
+        id, supportingText, errorText, warningText, status, describedBy: externalDescription,
         hasCount: Boolean(showCount && typeof displayValue === "string"),
     });
     // A native maxLength limit counts UTF-16 units. Without that constraint,
     // the counter reports user-perceived characters, including joined emoji.
-    const length = showCount && typeof displayValue === "string"
-        ? maxLength === undefined ? Array.from(graphemes.segment(displayValue)).length : displayValue.length
-        : undefined;
-    const count = length !== undefined ? (
-        <span id={countId} className={countStyle} aria-label={messages.fields.characterCount(length, maxLength)}>{length}{maxLength != null ? `/${maxLength}` : ""}</span>
-    ) : null;
+    const count = () => {
+        if (!showCount || typeof displayValue !== "string") return null;
+        const length = maxLength === undefined ? Array.from(graphemes.segment(displayValue)).length : displayValue.length;
+        return <span id={countId} className={countStyle} aria-label={messages.fields.characterCount(length, maxLength)}>
+            {length}{maxLength != null ? "/" + maxLength : ""}
+        </span>;
+    };
 
     const control = (
         <div
@@ -187,7 +191,7 @@ function LineEdit({
             onClick={event => {
                 const target = event.target;
                 if (!event.defaultPrevented && !disabled && target instanceof Element &&
-                    !target.closest('input, button, a, select, textarea, [tabindex], [contenteditable]')) {
+                    !event.currentTarget.contains(target.closest('input, button, a, select, textarea, [tabindex], [contenteditable]'))) {
                     inputRef.current?.focus();
                 }
             }}
@@ -208,44 +212,38 @@ function LineEdit({
                 className
             )}
         >
-            {label && bordered && appearance === "outlined" && <fieldset aria-hidden="true"><legend>{label}{rest.required && <span className={legendRequiredStyle}>*</span>}</legend></fieldset>}
-            {prefix && (
+            {bind(() => prefix && (
                 <div data-field-prefix="" className={cx(iconBaseStyle, prefixStyle, sizeTextStyles[size])}>
                     {prefix}
                 </div>
-            )}
+            ), () => [Boolean(prefix)])}
             <input
-                ref={node => {
-                    inputRef.current = node;
-                    if (typeof ref === 'function') {
-                        const cleanup = ref(node);
-                        if (cleanup) return () => { inputRef.current = null; cleanup(); };
-                    } else if (ref) ref.current = node;
-                }}
+                ref={mergeRefs(inputRef, ref)}
                 id={inputId}
                 type={inputType}
                 value={displayValue}
-                onChange={(event) => {
+                onInput={(event) => {
                     setValue(event.currentTarget.value, { reason: 'input', event });
-                    onChange?.(event);
+                    onInput?.(event);
                 }}
                 maxLength={maxLength}
-                placeholder={placeholder ?? (label ? " " : undefined)}
+                placeholder={placeholder}
                 disabled={disabled}
                 readOnly={readOnly}
+                required={required}
                 className={cx(inputBaseStyle, bordered ? sizeTextStyles[size] : borderlessInputStyle)}
                 {...rest}
-                aria-invalid={rest['aria-invalid'] ?? (fieldStatus === "error" || undefined)}
+                aria-invalid={invalid ?? (fieldStatus === "error" || undefined)}
                 aria-describedby={describedBy}
             />
-            {showClearButton && (
+            {bind(() => showClearButton && (
                 <Button
                     type="button"
                     appearance="text"
                     size="xs"
                     aria-label={messages.common.clear}
                     aria-controls={inputId}
-                    icon={<X aria-hidden="true" />}
+                    icon={<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m6 6 12 12M6 18 18 6" /></svg>}
                     className={actionButtonStyle}
                     onClick={(e) => {
                         e.stopPropagation();
@@ -255,13 +253,13 @@ function LineEdit({
                         onClear?.();
                     }}
                 />
-            )}
-            {suffix && (
+            ), () => [Boolean(showClearButton)])}
+            {bind(() => suffix && (
                 <div data-field-suffix="" className={cx(iconBaseStyle, suffixStyle, sizeTextStyles[size])}>
                     {suffix}
                 </div>
-            )}
-            {isPassword && (
+            ), () => [Boolean(suffix)])}
+            {bind(() => isPassword && (
                 <Button
                     type="button"
                     appearance="text"
@@ -269,27 +267,31 @@ function LineEdit({
                     disabled={disabled}
                     aria-label={showPassword ? messages.fields.hidePassword : messages.fields.showPassword}
                     aria-controls={inputId}
-                    icon={showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                    icon={<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                        <path d="M2 12Q12-3 22 12Q12 27 2 12Z" />
+                        <circle cx="12" cy="12" r="3" />
+                        {showPassword && <path d="M3 3 21 21" />}
+                    </svg>}
                     className={actionButtonStyle}
                     onClick={() => setShowPassword(prev => !prev)}
                 />
-            )}
-            {!enhancedField && count}
+            ), () => [Boolean(isPassword)])}
         </div>
     );
-    return enhancedField ? <div
-        data-field-root="" data-field-layout={fieldLayout} data-labeled={Boolean(label && bordered)}
+    // Preserve the native editor, selection and composition while help or errors change.
+    return <div
+        data-field-root={enhancedField ? "" : undefined} aria-disabled={disabled || undefined}
+        data-labeled={Boolean(label && bordered)}
         data-appearance={appearance} data-status={fieldStatus} data-disabled={disabled || undefined} data-prefix={Boolean(prefix)}
-        className={cx(fieldStyle, fieldLayout === "floating" && floatingFieldStyle, fieldLayout === "inline" && inlineFieldStyle,
-            designSystem === "shadcn" && fieldLayout === "inline" && shadcnOutlineStyle)}
+        className={enhancedField ? fieldStyle : bareFieldStyle}
     >
-        {label && <label htmlFor={inputId}><span data-field-label-text="">{label}</span>{rest.required && <span data-required-marker="" aria-hidden="true">*</span>}</label>}
+        {bind(() => label && <label htmlFor={inputId}><span data-field-label-text="">{label}</span>{required && <span data-required-marker="" aria-hidden="true">*</span>}</label>, () => [Boolean(label)])}
         {control}
-        {(description || count) && <div className={supportingStyle} data-field-support="" data-status={fieldStatus}>
-            <span id={descriptionId} role={errorText ? "alert" : undefined} aria-live={errorText ? undefined : "polite"}>{description}</span>
+        {bind(() => enhancedField && (description || showCount) && <div className={supportingStyle} data-field-support="" data-status={fieldStatus}>
+            <FieldMessage id={descriptionId} text={description} status={fieldStatus} />
             {count}
-        </div>}
-    </div> : control;
+        </div>, () => [Boolean(enhancedField && (description || showCount))])}
+    </div>;
 }
 
 export default LineEdit;

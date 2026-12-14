@@ -1,11 +1,10 @@
 export const meta = {
     title: "可清除",
-    description: "设置 `allowClear` 后，输入框有内容时右侧显示清除按钮；配合受控 `value` 和 `onChange` 回调使用，`disabled` 或 `readOnly` 时清除按钮自动隐藏",
+    description: "设置 `allowClear` 后，输入框有内容时右侧显示清除按钮；配合受控 `value` 和 `onValueChange` 回调使用，`disabled` 或 `readOnly` 时清除按钮自动隐藏",
 };
 
 import { css } from "@crab-dev/css";
-import { Search } from "lucide-react";
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import LineEdit from "../../src/index.js";
 
 const wrapperStyle = css`
@@ -17,7 +16,7 @@ const wrapperStyle = css`
 `;
 
 const AllowClearDemo = () => {
-    const [keyword, setKeyword] = useState("React 设计心理学");
+    const [keyword, setKeyword] = useState("设计心理学");
     const [note, setNote] = useState("");
 
     return (
@@ -26,7 +25,7 @@ const AllowClearDemo = () => {
                 aria-label="搜索关键词"
                 value={keyword}
                 allowClear
-                prefix={<Search />}
+                prefix={<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" /></svg>}
                 onValueChange={value => setKeyword(value)}
                 placeholder="搜索"
             />

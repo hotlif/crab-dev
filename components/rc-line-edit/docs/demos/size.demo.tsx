@@ -4,7 +4,7 @@ export const meta = {
 };
 
 import { css } from "@crab-dev/css";
-import { useId, useState } from "react";
+import { useId, useState } from "@crab-dev/aot-dom";
 import LineEdit from "../../src/index.js";
 
 const SizeDemo = () => {
@@ -30,7 +30,7 @@ const SizeDemo = () => {
                     id={controlId}
                     value={size}
                     onChange={(e) =>
-                        setSize(e.target.value as "large" | "medium" | "small")
+                        setSize(e.currentTarget.value as "large" | "medium" | "small")
                     }
                 >
                     <option value="large">Large</option>

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "@crab-dev/aot-dom";
 import type { NumberEditChangeDetails } from '../types.js';
 
 export type StepDirection = 1 | -1;
@@ -28,59 +28,38 @@ export interface SpinnerHandlers {
  * 间隔从 200ms 逐次收窄至 `minInterval`（加速手感）。键盘单次步进不经此 Hook。
  */
 export function useSpinner(options: UseSpinnerOptions): SpinnerHandlers {
-    const { onStep, disabled, initialDelay = 400, minInterval = 60 } = options;
-
-    // 例外①（可变实例状态 ref，MUST 手动）：定时器句柄与当前加速间隔跨事件持有、
-    // 不应触发渲染，是 useRef 的本职，与记忆化无关。
-    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const intervalRef = useRef<number>(200);
-
-    // 例外②（latest-ref 模式，有意取舍）：定时器回调需读取最新的 onStep / disabled
-    // （onStep 闭包捕获着最新 min/max/当前值），却不希望它们进入依赖而重建定时器。
-    // 渲染期写 ref 会使本 Hook 对编译器降级——这是"精确控制触发时机"换"自动记忆化"。
-    const onStepRef = useRef(onStep);
-    onStepRef.current = onStep;
-    const disabledRef = useRef(disabled);
-    disabledRef.current = disabled;
+    // 每个组件实例有自己的定时器，长按时读取最新禁用状态和步进回调。
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let interval = 200;
 
     const clear = (): void => {
-        if (timerRef.current !== null) {
-            clearTimeout(timerRef.current);
-            timerRef.current = null;
+        if (timer !== undefined) {
+            clearTimeout(timer);
+            timer = undefined;
         }
     };
 
     const start = (direction: StepDirection, large = false, event?: NumberEditChangeDetails['event']): void => {
-        if (disabledRef.current) {
+        if (options.disabled) {
             return;
         }
         clear();
-        onStepRef.current(direction, large, event); // 立即走一步
-        intervalRef.current = 200;
+        options.onStep(direction, large, event); // 立即走一步
+        interval = 200;
         const schedule = (delay: number): void => {
-            timerRef.current = setTimeout(() => {
-                if (disabledRef.current) {
+            timer = setTimeout(() => {
+                if (options.disabled) {
                     clear();
                     return;
                 }
-                onStepRef.current(direction, large, event);
-                intervalRef.current = Math.max(minInterval, Math.round(intervalRef.current * 0.8));
-                schedule(intervalRef.current);
+                options.onStep(direction, large, event);
+                interval = Math.max(options.minInterval ?? 60, Math.round(interval * 0.8));
+                schedule(interval);
             }, delay);
         };
-        schedule(initialDelay);
+        schedule(options.initialDelay ?? 400);
     };
 
-    const stop = (): void => {
-        clear();
-    };
-
-    // 卸载时清理未决定时器，避免泄漏与卸载后触发
-    useEffect(() => () => {
-        if (timerRef.current !== null) {
-            clearTimeout(timerRef.current);
-        }
-    }, []);
-
-    return { start, stop };
+    useEffect(() => clear, []);
+    return { start, stop: clear };
 }

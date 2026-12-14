@@ -22,11 +22,11 @@ for (const config of configurations) for (const size of spec.sizes) {
             });
             await info.attach(`${appearance}-focus-geometry`, { body: JSON.stringify(delta), contentType: 'application/json' });
             expect(delta.firstFrame, 'Focus must not jump alignment before the first animation frame').toBeLessThan(1);
-            if (config.designSystem === 'md3' && appearance === 'filled') expect(delta.gap).toBeGreaterThanOrEqual(3);
+            if (appearance === 'filled') expect(delta.gap).toBeGreaterThanOrEqual(3);
             else expect(Math.abs(delta.centerDelta)).toBeLessThan(1);
             await sampleMotion(page, scene, info, `${appearance}-focus`);
             await settleFiniteAnimations(page);
-            if (config.designSystem === 'md3' && appearance === 'outlined') {
+            if (appearance === 'outlined') {
                 const offset = await input.evaluate(node => {
                     const label = node.labels[0].getBoundingClientRect();
                     return (label.top + label.bottom) / 2 - node.parentElement.getBoundingClientRect().top;

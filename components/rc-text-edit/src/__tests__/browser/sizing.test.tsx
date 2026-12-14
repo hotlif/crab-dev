@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
+import { fireEvent, renderComponent } from '@crab-dev/wake/test/dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 // Geometry exception: DOM css() mocks cannot verify padding, line boxes or
 // minimum heights. These tests use the same ESM and CSS as a consuming app.
@@ -7,18 +7,16 @@ import TextEdit from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
 
 const sizes = ['small', 'medium', 'large'] as const;
-const designs = ['md3', 'macos', 'shadcn'] as const;
+const designs = ['crab'] as const;
 type Design = typeof designs[number];
 type Size = typeof sizes[number];
 const geometry = {
-    md3: { min: [32, 40, 48], block: [4, 8, 12], inline: [8, 12, 16], font: 16, line: 24 },
-    macos: { min: [28, 32, 36], block: [2, 4, 8], inline: [8, 12, 16], font: 13, line: 20 },
-    shadcn: { min: [56, 64, 72], block: [4, 8, 12], inline: [8, 12, 16], font: 14, line: 20 },
+    crab: { min: [32, 40, 48], block: [4, 8, 12], inline: [8, 12, 16], font: 16, line: 24 },
 } as const;
 
-const settleLayout = () => act(async () => {
+const settleLayout = async () => {
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-});
+};
 
 function elements(root: ParentNode) {
     const textarea = root.querySelector<HTMLTextAreaElement>('textarea');
@@ -27,11 +25,21 @@ function elements(root: ParentNode) {
     return { textarea, control };
 }
 
-function fixture(design: Design, size: Size, appearance: 'outlined' | 'filled', labeled: boolean, rows = 2, autoSize = false, allowClear = false, density: 'compact' | 'standard' | 'comfortable' = 'standard') {
+interface FixtureProps {
+    design: Design;
+    size: Size;
+    appearance: 'outlined' | 'filled';
+    labeled: boolean;
+    rows?: number;
+    autoSize?: boolean;
+    allowClear?: boolean;
+    density?: 'compact' | 'standard' | 'comfortable';
+}
+function Fixture({ design, size, appearance, labeled, rows = 2, autoSize = false, allowClear = false, density = 'standard' }: FixtureProps) {
     return <>
         <style>{compiledCss}</style>
         <ConfigProvider designSystem={design} size={size} density={density}>
-            <div style={{ width: 360, padding: 16 }}>
+            <div style={{ width: '360px', padding: '16px' }}>
                 <TextEdit label={labeled ? 'Notes' : undefined} aria-label="Notes" appearance={appearance} rows={rows} autoSize={autoSize} allowClear={allowClear} defaultValue="Keep this draft." />
             </div>
         </ConfigProvider>
@@ -41,18 +49,18 @@ function fixture(design: Design, size: Size, appearance: 'outlined' | 'filled', 
 describe('TextEdit actual size geometry', () => {
     for (const design of designs) {
         it(`preserves host geometry for borderless editors and their optional action (${design})`, async () => {
-            const bare = (size: Size, value: string, allowClear: boolean) => <>
+            const Bare = ({ size, value, allowClear }: { size: Size; value: string; allowClear: boolean }) => <>
                 <style>{compiledCss}</style>
                 <ConfigProvider designSystem={design} size={size}>
-                    <div style={{ width: 360, fontSize: 18, lineHeight: '28px' }}>
+                    <div style={{ width: '360px', fontSize: '18px', lineHeight: '28px' }}>
                         <TextEdit bordered={false} rows={1} value={value} allowClear={allowClear} aria-label="Embedded notes" />
                     </div>
                 </ConfigProvider>
             </>;
-            const view = await render(bare('small', 'Host text', false));
+            const view = await renderComponent(Bare, { size: 'small', value: 'Host text', allowClear: false });
             const original = elements(view.container).textarea;
             for (const size of sizes) {
-                await view.rerender(bare(size, 'Host text', false));
+                await view.updateProps({ size, value: 'Host text', allowClear: false });
                 await settleLayout();
                 const { control, textarea } = elements(view.container);
                 expect(textarea).toBe(original);
@@ -61,7 +69,7 @@ describe('TextEdit actual size geometry', () => {
                 expect(getComputedStyle(control).padding).toBe('0px');
                 expect(getComputedStyle(control).borderTopWidth).toBe('0px');
                 expect(control.getBoundingClientRect().height).toBe(28);
-                await view.rerender(bare(size, 'Host text', true));
+                await view.updateProps({ size, value: 'Host text', allowClear: true });
                 await settleLayout();
                 const clear = control.querySelector<HTMLButtonElement>('button');
                 if (!clear) throw new Error('Missing borderless clear action');
@@ -71,7 +79,7 @@ describe('TextEdit actual size geometry', () => {
                 expect(clear.getBoundingClientRect().width).toBe(28);
                 expect(clear.getBoundingClientRect().top - control.getBoundingClientRect().top).toBe(4);
                 expect(clear.getBoundingClientRect().bottom).toBeLessThanOrEqual(control.getBoundingClientRect().bottom);
-                await view.rerender(bare(size, '', true));
+                await view.updateProps({ size, value: '', allowClear: true });
                 await settleLayout();
                 expect(control.querySelector('button')).toBeNull();
                 expect(control.getBoundingClientRect().height).toBe(28);
@@ -80,11 +88,11 @@ describe('TextEdit actual size geometry', () => {
         for (const appearance of ['outlined', 'filled'] as const) {
             for (const labeled of [false, true]) {
                 it(`resolves all three sizes through the ${design}/${appearance}/${labeled ? 'label' : 'plain'} control`, async () => {
-                    const view = await render(fixture(design, 'small', appearance, labeled));
+                    const view = await renderComponent(Fixture, { design, size: 'small', appearance, labeled });
                     const original = elements(view.container).textarea;
                     const heights: number[] = [];
                     for (const [index, size] of sizes.entries()) {
-                        await view.rerender(fixture(design, size, appearance, labeled));
+                        await view.updateProps({ design, size, appearance, labeled });
                         await settleLayout();
                         const { textarea, control } = elements(view.container);
                         const controlStyle = getComputedStyle(control);
@@ -104,7 +112,7 @@ describe('TextEdit actual size geometry', () => {
 
                         // Enabling the optional action must preserve the same
                         // padding, keep the first line clear and fit the action.
-                        await view.rerender(fixture(design, size, appearance, labeled, 2, false, true));
+                        await view.updateProps({ design, size, appearance, labeled, allowClear: true });
                         await settleLayout();
                         const clear = control.querySelector<HTMLButtonElement>('button');
                         if (!clear) throw new Error('Missing clear action');
@@ -123,27 +131,27 @@ describe('TextEdit actual size geometry', () => {
         }
         for (const size of sizes) {
             it(`keeps rows, autoSize and density independent of ${design}/${size}`, async () => {
-                const view = await render(fixture(design, size, 'outlined', true, 4));
+                const view = await renderComponent(Fixture, { design, size, appearance: 'outlined', labeled: true, rows: 4 });
                 await settleLayout();
                 const original = elements(view.container).textarea;
                 const initialHeight = elements(view.container).control.getBoundingClientRect().height;
-                await view.rerender(fixture(design, size, 'outlined', true, 7));
+                await view.updateProps({ design, size, appearance: 'outlined', labeled: true, rows: 7 });
                 await settleLayout();
                 const largerHeight = elements(view.container).control.getBoundingClientRect().height;
                 expect(largerHeight - initialHeight).toBeCloseTo(3 * geometry[design].line, 1);
                 for (const density of ['compact', 'comfortable'] as const) {
-                    await view.rerender(fixture(design, size, 'outlined', true, 7, false, false, density));
+                    await view.updateProps({ design, size, appearance: 'outlined', labeled: true, rows: 7, density });
                     await settleLayout();
                     expect(elements(view.container).control.getBoundingClientRect().height).toBe(largerHeight);
                     expect(elements(view.container).textarea).toBe(original);
                     expect(original.value).toBe('Keep this draft.');
                 }
-                await view.rerender(fixture(design, size, 'outlined', true, 2, true));
+                await view.updateProps({ design, size, appearance: 'outlined', labeled: true, autoSize: true });
                 await settleLayout();
                 expect(getComputedStyle(original).resize).toBe('none');
                 if (CSS.supports('field-sizing', 'content')) {
                     const shortHeight = elements(view.container).control.getBoundingClientRect().height;
-                    await fireEvent.change(original, { target: { value: Array.from({ length: 12 }, (_, index) => `Line ${index}`).join('\n') } });
+                    await fireEvent.input(original, { target: { value: Array.from({ length: 12 }, (_, index) => `Line ${index}`).join('\n') } });
                     await settleLayout();
                     expect(elements(view.container).control.getBoundingClientRect().height).toBeGreaterThan(shortHeight);
                 }

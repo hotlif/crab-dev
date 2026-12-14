@@ -1,7 +1,7 @@
 import { css, cx } from "@crab-dev/css";
 import NumberEdit from "@crab-dev/rc-number-edit";
 import { useConfig } from "@crab-dev/rc-config-provider";
-import { useId, useState } from "react";
+import { useId, useState } from "@crab-dev/aot-dom";
 import token from "@crab-dev/rc-token-semantic";
 
 export const meta = { title: "三体系字段状态矩阵", description: "数值草稿、步进、边界、格式化与科学计数法共用公开字段外壳。" };

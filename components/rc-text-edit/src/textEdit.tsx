@@ -1,34 +1,37 @@
-import { useFieldA11y } from "@crab-dev/rc-hooks/internal";
+import { FieldMessage, useFieldA11y } from "@crab-dev/rc-hooks/internal";
 import { useControllableValue, type ControlledValueProps } from '@crab-dev/rc-hooks';
-import { useComponentSize, useLocale } from '@crab-dev/rc-config-provider';
+import { useConfig, useLocale } from '@crab-dev/rc-config-provider';
 import { css, cx } from "@crab-dev/css";
 import Button from "@crab-dev/rc-button";
-import { X } from "lucide-react";
-import { type Ref, type ChangeEvent, type MouseEvent, type TextareaHTMLAttributes } from "react";
+import { bind, type DOMEvent, type RefTarget, type TextareaHTMLAttributes } from "@crab-dev/aot-dom";
 import token, { vars } from "./token.js";
-import { containerBaseStyle, errorStyle, warningStyle, borderlessStyle, textareaBaseStyle, borderlessTextareaStyle, autoSizeStyle, clearSpaceStyle, clearButtonStyle, countStyle, fieldStyle, legendRequiredStyle, outlineStyle, appearanceStyle, supportingStyle } from "./textEdit.styles.js";
+import { containerBaseStyle, errorStyle, warningStyle, borderlessStyle, textareaBaseStyle, borderlessTextareaStyle, autoSizeStyle, clearSpaceStyle, clearButtonStyle, countStyle, fieldStyle, bareFieldStyle, appearanceStyle, supportingStyle } from "./textEdit.styles.js";
 interface BaseTextEditProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "ref" | "value" | "defaultValue"> {
+    /** 以空格分隔的说明元素 ID，与内置说明和计数合并。 */
+    "aria-describedby"?: string;
     /** 字段外观，默认 outlined；bordered=false 时由宿主提供外观。 */
     appearance?: "outlined" | "filled";
-    /** 可见标签；三套设计体系均使用上方标签。 */
+    /** 显示在输入框上方的可见标签。 */
     label?: string;
     /** 文本域下方的辅助说明，自动加入 aria-describedby。 */
     supportingText?: string;
     /** 错误说明；提供时自动启用 error 状态并替换辅助说明。 */
     errorText?: string;
+    /** 警告会替换帮助文字，保留有效输入，允许继续提交。 */
+    warningText?: string;
     /**
      * textarea 元素的 ref
      */
-    ref?: Ref<HTMLTextAreaElement>;
+    ref?: RefTarget<HTMLTextAreaElement>;
 
     /**
      * 容器 div 的 ref
      */
-    containerRef?: Ref<HTMLDivElement>;
+    containerRef?: RefTarget<HTMLDivElement>;
 
     /**
      * 控件几何档位，默认为 medium；不缩放正文，内容高度由 rows / autoSize 决定。
-     * 三套体系分别调整内边距和最小高度；MD3 使用桌面紧凑几何。bordered=false 时几何和排版由宿主提供。
+     * bordered=false 时几何和排版由宿主提供。
      */
     size?: "large" | "medium" | "small";
 
@@ -73,7 +76,7 @@ interface BaseTextEditProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElem
 
 export interface TextEditChangeDetails {
     reason: 'input' | 'clear';
-    event?: ChangeEvent<HTMLTextAreaElement> | MouseEvent<HTMLButtonElement>;
+    event?: DOMEvent<HTMLTextAreaElement> | DOMEvent<HTMLButtonElement, MouseEvent>;
 }
 
 export type TextEditProps = BaseTextEditProps & ControlledValueProps<string, TextEditChangeDetails>;
@@ -156,7 +159,7 @@ function TextEdit({
     size: sizeProp,
     value,
     defaultValue,
-    onChange,
+    onInput,
     onValueChange,
     containerRef,
     className,
@@ -175,18 +178,23 @@ function TextEdit({
     label,
     supportingText,
     errorText,
+    warningText,
     placeholder,
+    required,
+    "aria-invalid": invalid,
+    "aria-describedby": externalDescription,
     ...rest
 }: TextEditProps) {
-    const size = useComponentSize(sizeProp);
+    const config = useConfig();
+    const size = sizeProp ?? config.size;
     const { messages } = useLocale();
     const [displayValue, setValue] = useControllableValue<string, [TextEditChangeDetails]>({ value, defaultValue: defaultValue ?? '', onValueChange });
 
     const hasValue = typeof displayValue === "string" && displayValue.length > 0;
     const showClearButton = allowClear && hasValue && !disabled && !readOnly;
-    const enhancedField = Boolean(label || supportingText || errorText || showCount);
+    const enhancedField = Boolean(label || supportingText || warningText || errorText || showCount);
     const { inputId, description, descriptionId, countId, fieldStatus, describedBy } = useFieldA11y({
-        id, supportingText, errorText, status, describedBy: rest["aria-describedby"],
+        id, supportingText, errorText, warningText, status, describedBy: externalDescription,
         hasCount: Boolean(showCount && typeof displayValue === "string"),
     });
     const count = showCount && typeof displayValue === "string" ? (
@@ -199,6 +207,11 @@ function TextEdit({
         <div
             ref={containerRef}
             data-control=""
+            onClick={event => {
+                if (!event.defaultPrevented && !disabled && event.target === event.currentTarget) {
+                    event.currentTarget.querySelector('textarea')?.focus();
+                }
+            }}
             aria-disabled={disabled || undefined}
             data-appearance={bordered ? appearance : undefined}
             data-labeled={Boolean(label && bordered)}
@@ -217,14 +230,15 @@ function TextEdit({
                 ref={ref}
                 id={inputId}
                 value={displayValue}
-                onChange={(event) => {
+                onInput={(event) => {
                     setValue(event.currentTarget.value, { reason: 'input', event });
-                    onChange?.(event);
+                    onInput?.(event);
                 }}
                 maxLength={maxLength}
-                placeholder={placeholder ?? (label ? " " : undefined)}
+                placeholder={placeholder}
                 disabled={disabled}
                 readOnly={readOnly}
+                required={required}
                 className={cx(
                     textareaBaseStyle,
                     bordered ? sizeTextStyles[size] : borderlessTextareaStyle,
@@ -232,22 +246,17 @@ function TextEdit({
                     allowClear && clearSpaceStyle
                 )}
                 {...rest}
-                aria-invalid={rest['aria-invalid'] ?? (fieldStatus === "error" || undefined)}
+                aria-invalid={invalid ?? (fieldStatus === "error" || undefined)}
                 aria-describedby={describedBy}
             />
-            {label && bordered && appearance === "outlined" && (
-                <fieldset aria-hidden="true" className={outlineStyle}>
-                    <legend>{label}{rest.required && <span className={legendRequiredStyle}>*</span>}</legend>
-                </fieldset>
-            )}
-            {showClearButton && (
+            {bind(() => showClearButton && (
                 <Button
                     type="button"
                     appearance="text"
                     size="xs"
                     aria-label={messages.common.clear}
                     aria-controls={inputId}
-                    icon={<X aria-hidden="true" />}
+                    icon={<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m6 6 12 12M6 18 18 6" /></svg>}
                     className={clearButtonStyle}
                     onClick={(e) => {
                         e.stopPropagation();
@@ -260,30 +269,29 @@ function TextEdit({
                         onClear?.();
                     }}
                 />
-            )}
+            ), () => [Boolean(showClearButton)])}
         </div>
     );
 
-    return enhancedField ? (
-        <div
-            data-field-root=""
-            className={fieldStyle}
-            data-bordered={bordered}
-            data-labeled={Boolean(label)}
-            data-appearance={appearance}
-            data-status={fieldStatus}
-            aria-disabled={disabled || undefined}
-        >
-            {label && <label htmlFor={inputId}><span data-field-label-text="">{label}</span>{rest.required && <span data-required-marker="" aria-hidden="true">*</span>}</label>}
-            {control}
-            {(description || count) && (
-                <div className={supportingStyle} data-support="" data-status={disabled ? undefined : fieldStatus}>
-                    <span id={description ? descriptionId : undefined} role={errorText ? "alert" : undefined}>{description}</span>
-                    {count}
-                </div>
-            )}
-        </div>
-    ) : control;
+    // Keep the editor mounted when the first validation message appears.
+    return <div
+        data-field-root={enhancedField ? "" : undefined}
+        className={enhancedField ? fieldStyle : bareFieldStyle}
+        data-bordered={bordered}
+        data-labeled={Boolean(label)}
+        data-appearance={appearance}
+        data-status={fieldStatus}
+        aria-disabled={disabled || undefined}
+    >
+        {label && <label htmlFor={inputId}><span data-field-label-text="">{label}</span>{required && <span data-required-marker="" aria-hidden="true">*</span>}</label>}
+        {control}
+        {bind(() => (description || count) && (
+            <div className={supportingStyle} data-support="" data-field-support="" data-status={disabled ? undefined : fieldStatus}>
+                <FieldMessage id={descriptionId} text={description} status={fieldStatus} />
+                {count}
+            </div>
+        ), () => [Boolean(description || count)])}
+    </div>;
 }
 
 export default TextEdit;

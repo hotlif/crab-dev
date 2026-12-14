@@ -1,5 +1,6 @@
+import { flushSync } from "@crab-dev/aot-dom";
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, render, userEvent } from '@crab-dev/wake/test/react';
+import { renderComponent, userEvent } from '@crab-dev/wake/test/dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import LineEdit from '@crab-dev/rc-line-edit';
 import DatePicker from '@crab-dev/rc-date-picker';
@@ -21,13 +22,12 @@ interface Values extends Record<string, unknown> {
 const emptyValues: Values = { name: '', date: null, project: null, note: '', reference: '' };
 
 async function settle() {
-    await act(async () => {
-        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-        for (const animation of document.getAnimations()) {
-            if (animation.effect?.getComputedTiming().iterations !== Infinity) animation.finish();
-        }
-        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-    });
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    for (const animation of document.getAnimations()) {
+        if (animation.effect?.getComputedTiming().iterations !== Infinity) animation.finish();
+    }
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    flushSync();
 }
 
 function requiredElement<T extends HTMLElement>(scope: ParentNode, selector: string): T {
@@ -51,7 +51,7 @@ function assertGeometry(form: HTMLFormElement, designSystem: string, direction: 
         const input = requiredElement<HTMLElement>(row, name === 'project' ? '[role="combobox"]' : 'input');
         const slot = row.firstElementChild;
         if (!(slot instanceof HTMLElement) || !(slot.firstElementChild instanceof HTMLElement)) throw new Error('Missing actual editor slot');
-        const inline = name !== 'project' && designSystem !== 'md3';
+        const inline = false;
         for (const element of [row, slot, slot.firstElementChild]) {
             const bounds = element.getBoundingClientRect();
             expect(bounds.width).toBeCloseTo(formRect.width, 1);
@@ -90,7 +90,7 @@ function assertGeometry(form: HTMLFormElement, designSystem: string, direction: 
 }
 
 describe('Form control-owned layout with published composite fields', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             for (const direction of ['ltr', 'rtl'] as const) {
                 it(`retains full slots, owned labels, feedback and value protocol (${designSystem}/${colorMode}/${direction})`, async () => {
@@ -99,12 +99,12 @@ describe('Form control-owned layout with published composite fields', () => {
                     const dateChanged = mock.fn();
                     const projectChanged = mock.fn();
                     let api: FormInstance<Values> | undefined;
-                    function Example({ width }: { width: number }) {
+                    function Example(props: { width: number }) {
                         const [form] = useForm<Values>();
                         api = form;
                         return <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction} locale="en-US">
                             <style>{compiledCss}</style>
-                            <div style={{ width, padding: 16 }}>
+                            <div style={{ width: props.width + "px", padding: "16px" }}>
                                 <Form form={form} defaultValue={emptyValues} onFieldValueChange={changed}>
                                     <Item data-control-row="name" name="name" label="Name" labelPlacement="control" supportingText="Name help" required>
                                         <LineEdit onValueChange={nameChanged} />
@@ -121,7 +121,7 @@ describe('Form control-owned layout with published composite fields', () => {
                             </div>
                         </ConfigProvider>;
                     }
-                    const view = await render(<Example width={384} />);
+                    const view = await renderComponent(Example, { width: 384 });
                     const form = requiredElement<HTMLFormElement>(view.container, 'form');
                     const name = requiredElement<HTMLInputElement>(form, '[data-control-row="name"] input');
                     const date = requiredElement<HTMLInputElement>(form, '[data-control-row="date"] input');
@@ -139,8 +139,8 @@ describe('Form control-owned layout with published composite fields', () => {
                         }
                     }
                     for (const width of [384, 240]) {
-                        await view.rerender(<Example width={width} />);
-                        await act(() => api?.reinitialize(emptyValues));
+                        await view.updateProps({ width });
+                        flushSync(() => api?.reinitialize(emptyValues));
                         await settle();
                         assertGeometry(form, designSystem, direction);
                         expect(date.value).toBe('请选择日期');
@@ -149,20 +149,18 @@ describe('Form control-owned layout with published composite fields', () => {
                             expect(describedText(input)).toContain(`${labels[index]} help`);
                             expect(input.getAttribute('aria-invalid')).toBeNull();
                         }
-                        await act(() => api?.setFieldsValue({ ...emptyValues, name: 'Ada', date: Temporal.ZonedDateTime.from('2026-10-25T12:00:00+00:00[UTC]'), project: 'two' }));
+                        flushSync(() => api?.setFieldsValue({ ...emptyValues, name: 'Ada', date: Temporal.ZonedDateTime.from('2026-10-25T12:00:00+00:00[UTC]'), project: 'two' }));
                         await settle();
                         assertGeometry(form, designSystem, direction);
                         expect(name.value).toBe('Ada');
                         expect(date.value).toBe('2026-10-25');
                         expect(project.textContent).toContain('Two');
                         expect(date.scrollWidth).toBeLessThanOrEqual(date.clientWidth + 1);
-                        await act(async () => {
-                            api?.reinitialize(emptyValues);
-                        });
-                        await act(async () => {
-                            try { await api?.validateFields(); }
-                            catch { /* Expected required failures remain visible and associated. */ }
-                        });
+                        api?.reinitialize(emptyValues);
+                        flushSync();
+                        try { await api?.validateFields(); }
+                        catch { /* Expected required failures remain visible and associated. */ }
+                        flushSync();
                         await settle();
                         assertGeometry(form, designSystem, direction);
                         expect(form.querySelectorAll('[role="alert"]')).toHaveLength(3);
@@ -179,19 +177,19 @@ describe('Form control-owned layout with published composite fields', () => {
                     expect(dateChanged).toHaveBeenCalledTimes(0);
                     expect(projectChanged).toHaveBeenCalledTimes(0);
                     const user = userEvent.setup();
-                    await act(() => user.type(name, 'A'));
+                    await user.type(name, 'A');
                     await settle();
                     expect(api?.getFieldValue('name')).toBe('A');
                     expect(changed).toHaveBeenCalledTimes(1);
                     expect(nameChanged).toHaveBeenCalledTimes(1);
                     expect(name.getAttribute('aria-invalid')).toBeNull();
                     expect(describedText(name)).toContain('Name help');
-                    await act(() => user.click(project));
+                    await user.click(project);
                     await settle();
                     const options = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]'));
                     const one = options.find(option => option.textContent?.trim() === 'One');
                     if (!one) throw new Error('Missing actual Select option One');
-                    await act(() => user.click(one));
+                    await user.click(one);
                     await settle();
                     expect(api?.getFieldValue('project')).toBe('one');
                     expect(changed).toHaveBeenCalledTimes(2);

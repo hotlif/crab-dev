@@ -1,15 +1,12 @@
-import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
+import { bind, flushSync } from "@crab-dev/aot-dom";
+import { describe, expect, it, mock } from '@crab-dev/wake/test';
+import { fireEvent, render, screen } from '@crab-dev/wake/test/dom';
 import Checkbox, { CheckboxGroup } from '@crab-dev/rc-checkbox';
 import useForm from '../hooks/useForm.js';
 import { FormValidationError, type FormInstance } from '../types.js';
 
-let Form: typeof import('../form.js')['default'];
-let Item: typeof import('../item.js')['default'];
-beforeAll(async () => {
-    Form = (await mock.import<typeof import('../form.js')>('../form.js')).default;
-    Item = (await mock.import<typeof import('../item.js')>('../item.js')).default;
-});
+import Form from '../form.js';
+import Item from '../item.js';
 
 describe('Form required value collections', () => {
     it('rejects an empty CheckboxGroup, accepts a checked option, then rejects its reset empty value', async () => {
@@ -21,7 +18,7 @@ describe('Form required value collections', () => {
             api = form;
             return <Form form={form} defaultValue={{ skills: [] }}>
                 <Item name="skills" label="技能" labelPlacement="external" labelTarget="group" required>
-                    <CheckboxGroup onValueChange={changed}><Checkbox value="react">React</Checkbox></CheckboxGroup>
+                    <CheckboxGroup onValueChange={changed}><Checkbox value="dom">DOM</Checkbox></CheckboxGroup>
                 </Item>
             </Form>;
         }
@@ -33,33 +30,34 @@ describe('Form required value collections', () => {
         const caption = document.getElementById(captionId);
         expect(caption?.querySelector('span:not([aria-hidden])')?.textContent).toBe('技能');
         expect(caption?.querySelector('[aria-hidden="true"]')?.textContent).toBe('*');
-        const checkbox = screen.getByRole('checkbox', { name: 'React' }) as HTMLInputElement;
+        const checkbox = screen.getByRole('checkbox', { name: 'DOM' }) as HTMLInputElement;
         let initialError: unknown;
-        await act(async () => {
-            try { await api?.validateFields(); }
-            catch (error) { initialError = error; }
-        });
+        try { await api?.validateFields(); }
+        catch (error) { initialError = error; }
+        flushSync();
         expect(initialError).toBeInstanceOf(FormValidationError);
         if (!(initialError instanceof FormValidationError)) throw new Error('Required [] must reject');
         expect(initialError.fields.find(field => field.name === 'skills')?.errors).toEqual(['请输入技能']);
         expect(group.getAttribute('aria-invalid')).toBe('true');
-        await act(async () => { await fireEvent.click(checkbox); });
+        await fireEvent.click(checkbox);
+        flushSync();
         expect(checkbox.checked).toBe(true);
-        expect(api?.getFieldValue('skills')).toEqual(['react']);
+        expect(api?.getFieldValue('skills')).toEqual(['dom']);
         let selectedValues: unknown;
-        await act(async () => { selectedValues = await api?.validateFields(); });
-        expect(selectedValues).toEqual({ skills: ['react'] });
+        selectedValues = await api?.validateFields();
+        flushSync();
+        expect(selectedValues).toEqual({ skills: ['dom'] });
         expect(group.getAttribute('aria-invalid')).toBeNull();
         expect(changed).toHaveBeenCalledTimes(1);
-        await act(async () => { await api?.resetFields(); });
+        await api?.resetFields();
+        flushSync();
         expect(checkbox.checked).toBe(false);
         expect(api?.getFieldValue('skills')).toEqual([]);
         expect(changed).toHaveBeenCalledTimes(1);
         let resetError: unknown;
-        await act(async () => {
-            try { await api?.validateFields(); }
-            catch (error) { resetError = error; }
-        });
+        try { await api?.validateFields(); }
+        catch (error) { resetError = error; }
+        flushSync();
         expect(resetError).toBeInstanceOf(FormValidationError);
         if (!(resetError instanceof FormValidationError)) throw new Error('Reset required [] must reject');
         expect(resetError.fields.find(field => field.name === 'skills')?.errors).toEqual(['请输入技能']);
@@ -74,13 +72,14 @@ describe('Form required value collections', () => {
             api = form;
             return <Form form={form} defaultValue={defaults}>
                 {Object.keys(defaults).map(name => <Item key={name} name={name} label={name} required>
-                    {({ id, value }) => <output id={id}>{String(value)}</output>}
+                    {field => <output id={field.id}>{bind(() => String(field.value))}</output>}
                 </Item>)}
             </Form>;
         }
         await render(<Example />);
         let values: unknown;
-        await act(async () => { values = await api?.validateFields(); });
+        values = await api?.validateFields();
+        flushSync();
         expect(values).toEqual(defaults);
         expect(screen.queryByRole('alert')).toBeNull();
     });

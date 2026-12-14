@@ -4,7 +4,7 @@ export const meta = {
 };
 
 import { css } from "@crab-dev/css";
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import token from "@crab-dev/rc-token-semantic";
 import Button from "@crab-dev/rc-button";
 import LineEdit from "@crab-dev/rc-line-edit";
@@ -19,6 +19,11 @@ interface UserInfo {
 
 const formStyle = css`
     max-width: 480px;
+    & summary {
+        cursor: pointer;
+        color: ${token.color.text.secondary};
+        padding-block: ${token.space["component-gap"]};
+    }
 `;
 
 const actionRowStyle = css`
@@ -29,14 +34,20 @@ const actionRowStyle = css`
 `;
 
 const resultStyle = css`
+    display: block;
+    margin-block: ${token.space['stack-gap']};
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     color: ${token.color.text.secondary};
 `;
 
+function summarize({ username, password }: { username: unknown; password: unknown }) {
+    return `用户「${username || "未填写"}」，密码${password ? "已填写" : "未填写"}。`;
+}
+
 const SimpleFrame = () => {
     const [form] = useForm<UserInfo>();
-    const [result, setResult] = useState("点击操作按钮，在这里查看执行结果。");
+    const [result, setResult] = useState("仅供本地演示，请勿输入真实密码。");
 
     return (
         <Form
@@ -49,7 +60,7 @@ const SimpleFrame = () => {
                 },
             }}
             onSubmitSuccess={async (values) => {
-                setResult(`提交成功：${JSON.stringify(values, null, 2)}`);
+                setResult(`提交成功。${summarize(values.user)}`);
             }}
             onSubmitFailed={async () => {
                 setResult("提交未通过，请根据字段下方的错误提示补全内容。");
@@ -72,53 +83,58 @@ const SimpleFrame = () => {
                 }}>
                     重置
                 </Button>
-                <Button
-                    type="button"
-                    appearance="subtle"
-                    onClick={() => {
-                        setResult(`getFieldsValue：${JSON.stringify(form.getFieldsValue(), null, 2)}`);
-                    }}
-                >
-                    getFieldsValue
-                </Button>
-                <Button
-                    type="button"
-                    appearance="subtle"
-                    onClick={() => {
-                        const username = form.getFieldValue(["user", "username"]);
-                        const password = form.getFieldValue(["user", "password"]);
-                        setResult(`getFieldValue：${JSON.stringify({ username, password }, null, 2)}`);
-                    }}
-                >
-                    getFieldValue
-                </Button>
-                <Button
-                    type="button"
-                    appearance="subtle"
-                    onClick={() => {
-                        form.setFieldsValue({
-                            user: {
-                                username: `user-${crypto.randomUUID().slice(0, 8)}`,
-                                password: `pwd-${crypto.randomUUID().slice(0, 8)}`,
-                            },
-                        });
-                        setResult("setFieldsValue：已同时更新用户名与密码。");
-                    }}
-                >
-                    setFieldsValue
-                </Button>
-                <Button
-                    type="button"
-                    appearance="subtle"
-                    onClick={() => {
-                        form.setFieldValue(["user", "username"], crypto.randomUUID().slice(0, 8));
-                        setResult("setFieldValue：已更新用户名，密码保持不变。");
-                    }}
-                >
-                    setFieldValue
-                </Button>
             </div>
             <output className={resultStyle} aria-live="polite">{result}</output>
+            <details>
+                <summary>查看表单 API 操作</summary>
+                <div className={actionRowStyle}>
+                    <Button
+                        type="button"
+                        appearance="subtle"
+                        onClick={() => {
+                            setResult(`getFieldsValue：${summarize(form.getFieldsValue().user)}`);
+                        }}
+                    >
+                        getFieldsValue
+                    </Button>
+                    <Button
+                        type="button"
+                        appearance="subtle"
+                        onClick={() => {
+                            const username = form.getFieldValue(["user", "username"]);
+                            const password = form.getFieldValue(["user", "password"]);
+                            setResult(`getFieldValue：${summarize({ username, password })}`);
+                        }}
+                    >
+                        getFieldValue
+                    </Button>
+                    <Button
+                        type="button"
+                        appearance="subtle"
+                        onClick={() => {
+                            form.setFieldsValue({
+                                user: {
+                                    username: `user-${crypto.randomUUID().slice(0, 8)}`,
+                                    password: `pwd-${crypto.randomUUID().slice(0, 8)}`,
+                                },
+                            });
+                            setResult("setFieldsValue：已同时更新用户名与密码。");
+                        }}
+                    >
+                        setFieldsValue
+                    </Button>
+                    <Button
+                        type="button"
+                        appearance="subtle"
+                        onClick={() => {
+                            form.setFieldValue(["user", "username"], crypto.randomUUID().slice(0, 8));
+                            setResult("setFieldValue：已更新用户名，密码保持不变。");
+                        }}
+                    >
+                        setFieldValue
+                    </Button>
+                </div>
+            </details>
         </Form>
     );
 };

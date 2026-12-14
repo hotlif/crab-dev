@@ -5,7 +5,7 @@ export const meta = {
 
 import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
-import { useId, useState } from "react";
+import { useId, useState } from "@crab-dev/aot-dom";
 
 import NumberEdit from "../../src/index.js";
 

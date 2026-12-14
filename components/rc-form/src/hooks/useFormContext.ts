@@ -1,8 +1,8 @@
-import { use } from "react"
+import { useContext } from "@crab-dev/aot-dom"
 import FormContext from "../context.js"
 
 const useFormContext = () => {
-    return use(FormContext)
+    return useContext(FormContext)
 }
 
 export default useFormContext;

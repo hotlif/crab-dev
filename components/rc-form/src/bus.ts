@@ -48,7 +48,7 @@ class EventBus {
         type: MessageEnum,
         payload?: unknown[]
     }) {
-        // Subscribers can replace themselves during a synchronous React update.
+        // Subscribers can replace themselves during a synchronous field update.
         // New listeners belong to the next dispatch, never the active iteration.
         [...this.subscribers].forEach(element => {
             if (this.subscribers.has(element) && element.type === type) {

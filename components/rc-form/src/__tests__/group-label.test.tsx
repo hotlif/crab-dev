@@ -1,5 +1,6 @@
-import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, render, screen } from '@crab-dev/wake/test/react';
+import { flushSync } from "@crab-dev/aot-dom";
+import { describe, expect, it, mock } from '@crab-dev/wake/test';
+import { render, renderComponent, screen } from '@crab-dev/wake/test/dom';
 import Checkbox, { CheckboxGroup } from '@crab-dev/rc-checkbox';
 import Radio, { RadioGroup } from '@crab-dev/rc-radio';
 import ConfigProvider from '@crab-dev/rc-config-provider';
@@ -7,12 +8,8 @@ import LineEdit from '@crab-dev/rc-line-edit';
 import useForm from '../hooks/useForm.js';
 import { RuleType, type FormInstance } from '../types.js';
 
-let Form: typeof import('../form.js')['default'];
-let Item: typeof import('../item.js')['default'];
-beforeAll(async () => {
-    Form = (await mock.import<typeof import('../form.js')>('../form.js')).default;
-    Item = (await mock.import<typeof import('../item.js')>('../item.js')).default;
-});
+import Form from '../form.js';
+import Item from '../item.js';
 
 function caption(group: HTMLElement): HTMLElement {
     const id = group.getAttribute('aria-labelledby');
@@ -23,7 +20,7 @@ function caption(group: HTMLElement): HTMLElement {
 }
 
 describe('Form.Item external group labels', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`names each group while preserving option names: ${designSystem}/${colorMode}`, async () => {
                 const { container } = await render(<ConfigProvider designSystem={designSystem} colorMode={colorMode}>
@@ -31,7 +28,7 @@ describe('Form.Item external group labels', () => {
                         <Item name="skills" label={<span>技能</span>} labelPlacement="external" labelTarget="group">
                             <CheckboxGroup>
                                 <Checkbox value="typescript">TypeScript</Checkbox>
-                                <Checkbox value="react">React</Checkbox>
+                                <Checkbox value="dom">DOM</Checkbox>
                             </CheckboxGroup>
                         </Item>
                         <Item name="plan" label="套餐" labelPlacement="external" labelTarget="group">
@@ -49,7 +46,7 @@ describe('Form.Item external group labels', () => {
                 expect(caption(skills).id === caption(plan).id).toBe(false);
                 expect(skills.id === plan.id).toBe(false);
                 expect(skills.contains(screen.getByRole('checkbox', { name: 'TypeScript' }))).toBe(true);
-                expect(skills.contains(screen.getByRole('checkbox', { name: 'React' }))).toBe(true);
+                expect(skills.contains(screen.getByRole('checkbox', { name: 'DOM' }))).toBe(true);
                 expect(plan.contains(screen.getByRole('radio', { name: 'Free' }))).toBe(true);
                 expect(plan.contains(screen.getByRole('radio', { name: 'Pro' }))).toBe(true);
                 expect(container.querySelector('label[for="' + skills.id + '"]')).toBeNull();
@@ -68,7 +65,7 @@ describe('Form.Item external group labels', () => {
                         value={Array.isArray(value) ? value.filter((entry: unknown): entry is string | number => typeof entry === 'string' || typeof entry === 'number') : []}
                         onValueChange={onValueChange}>
                         <Checkbox value="typescript">TypeScript</Checkbox>
-                        <Checkbox value="react">React</Checkbox>
+                        <Checkbox value="dom">DOM</Checkbox>
                     </CheckboxGroup>
                 )}
             </Item>
@@ -84,7 +81,7 @@ describe('Form.Item external group labels', () => {
         await render(<Form defaultValue={{ skills: [], plan: 'free' }}>
             <span id="explicit-plan-caption">现有套餐名称</span>
             <Item name="skills" label="可见技能标题" labelPlacement="external" labelTarget="group">
-                <CheckboxGroup aria-label="现有技能名称"><Checkbox value="react">React</Checkbox></CheckboxGroup>
+                <CheckboxGroup aria-label="现有技能名称"><Checkbox value="dom">DOM</Checkbox></CheckboxGroup>
             </Item>
             <Item name="plan" label="可见套餐标题" labelPlacement="external" labelTarget="group">
                 <RadioGroup aria-labelledby="explicit-plan-caption" aria-label="备用名称"><Radio value="free">Free</Radio></RadioGroup>
@@ -111,21 +108,20 @@ describe('Form.Item external group labels', () => {
                     type: RuleType.ERROR,
                     validator: async () => { throw new Error('请选择至少一项技能'); },
                 }]}>
-                    <CheckboxGroup aria-describedby="skills-help"><Checkbox value="react">React</Checkbox></CheckboxGroup>
+                    <CheckboxGroup aria-describedby="skills-help"><Checkbox value="dom">DOM</Checkbox></CheckboxGroup>
                 </Item>
             </Form>;
         }
         await render(<Example />);
-        await act(async () => {
-            try { await api?.validateFields(); }
-            catch { /* Expected custom validation failure is exposed by the field. */ }
-        });
+        try { await api?.validateFields(); }
+        catch { /* Expected custom validation failure is exposed by the field. */ }
+        flushSync();
         const group = screen.getByRole('group', { name: '技能' });
         expect(group.getAttribute('aria-invalid')).toBe('true');
         const ids = group.getAttribute('aria-describedby')?.split(' ') ?? [];
         expect(ids).toContain('skills-help');
         expect(ids.map(id => document.getElementById(id)?.textContent).join(' ')).toContain('请选择至少一项技能');
-        expect(screen.getByRole('checkbox', { name: 'React' })).toBeTruthy();
+        expect(screen.getByRole('checkbox', { name: 'DOM' })).toBeTruthy();
     });
 
     it('leaves the default single-control label and control-owned layout unchanged', async () => {
@@ -144,24 +140,24 @@ describe('Form.Item external group labels', () => {
     it('creates and clears the caption relationship when an external group title changes', async () => {
         const fieldChanged = mock.fn();
         const groupChanged = mock.fn();
-        function Example({ label }: { label: string | null }) {
+        function Example(props: { label: string | null }) {
             return <Form defaultValue={{ skills: ['typescript'] }} onFieldValueChange={fieldChanged}>
-                <Item name="skills" label={label} labelPlacement="external" labelTarget="group">
+                <Item name="skills" label={props.label} labelPlacement="external" labelTarget="group">
                     <CheckboxGroup onValueChange={groupChanged}>
                         <Checkbox value="typescript">TypeScript</Checkbox>
-                        <Checkbox value="react">React</Checkbox>
+                        <Checkbox value="dom">DOM</Checkbox>
                     </CheckboxGroup>
                 </Item>
             </Form>;
         }
-        const view = await render(<Example label={null} />);
+        const view = await renderComponent(Example, { label: null });
         const initial = screen.getByRole('group');
         const groupId = initial.id;
         expect(groupId.length > 0).toBe(true);
         expect(initial.getAttribute('aria-labelledby')).toBeNull();
         expect((screen.getByRole('checkbox', { name: 'TypeScript' }) as HTMLInputElement).checked).toBe(true);
 
-        await view.rerender(<Example label="动态技能标题" />);
+        await view.updateProps({ label: "动态技能标题" });
         const named = screen.getByRole('group', { name: '动态技能标题' });
         const title = caption(named);
         const titleId = title.id;
@@ -170,9 +166,9 @@ describe('Form.Item external group labels', () => {
         expect(title.textContent).toBe('动态技能标题');
         expect(view.container.querySelectorAll('[id="' + titleId + '"]')).toHaveLength(1);
         expect((screen.getByRole('checkbox', { name: 'TypeScript' }) as HTMLInputElement).checked).toBe(true);
-        expect(screen.getByRole('checkbox', { name: 'React' }).id === groupId).toBe(false);
+        expect(screen.getByRole('checkbox', { name: 'DOM' }).id === groupId).toBe(false);
 
-        await view.rerender(<Example label={null} />);
+        await view.updateProps({ label: null });
         const unnamed = screen.getByRole('group');
         expect(unnamed.id).toBe(groupId);
         expect(unnamed.getAttribute('aria-labelledby')).toBeNull();
@@ -184,7 +180,7 @@ describe('Form.Item external group labels', () => {
             }
         }
         expect((screen.getByRole('checkbox', { name: 'TypeScript' }) as HTMLInputElement).checked).toBe(true);
-        expect((screen.getByRole('checkbox', { name: 'React' }) as HTMLInputElement).checked).toBe(false);
+        expect((screen.getByRole('checkbox', { name: 'DOM' }) as HTMLInputElement).checked).toBe(false);
         expect(fieldChanged).not.toHaveBeenCalled();
         expect(groupChanged).not.toHaveBeenCalled();
     });
@@ -197,7 +193,7 @@ describe('Form.Item external group labels', () => {
                         value={Array.isArray(value) ? value.filter((entry: unknown): entry is string | number => typeof entry === 'string' || typeof entry === 'number') : []}
                         onValueChange={onValueChange}>
                         <Checkbox value="typescript">TypeScript</Checkbox>
-                        <Checkbox value="react">React</Checkbox>
+                        <Checkbox value="dom">DOM</Checkbox>
                     </CheckboxGroup>
                 )}
             </Item>
@@ -209,7 +205,7 @@ describe('Form.Item external group labels', () => {
         expect(screen.queryByRole('group', { name: '可见技能标题' })).toBeNull();
         const first = screen.getByRole('checkbox', { name: 'TypeScript' });
         expect(group.contains(first)).toBe(true);
-        expect(group.contains(screen.getByRole('checkbox', { name: 'React' }))).toBe(true);
+        expect(group.contains(screen.getByRole('checkbox', { name: 'DOM' }))).toBe(true);
         expect(first.id === group.id).toBe(false);
         expect(first.getAttribute('aria-labelledby')).toBeNull();
         expect((first as HTMLInputElement).checked).toBe(true);
