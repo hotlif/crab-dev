@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { bind, useState, type CSSProperties } from "@crab-dev/aot-dom";
+import { buttonStateOpacity } from "../../_generated/button-state.js";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import { buttonActions, buttonAppearances, buttonExamples, describeButton, hasAsyncExample, type ButtonKind } from "./buttonKinds.js";
@@ -7,27 +8,33 @@ import { SampleButton } from "./buttonMotion.js";
 import ButtonSpecimen from "./buttonSpecimen.js";
 import "./buttonStateMatrix.styles.js";
 
+const sampleDefaults = {
+    "--crab-sample-focus": buttonStateOpacity.focus,
+    "--crab-sample-active": buttonStateOpacity.active,
+} as CSSProperties;
+
 const states = [
     ["idle", "默认"], ["hover", "悬停"], ["focus", "键盘焦点"],
     ["press", "按下"], ["busy", "加载中"], ["disabled", "禁用"],
 ] as const;
 
 function StateRow({ kind, selected }: { kind: ButtonKind; selected?: boolean }) {
-    const { designSystem } = useConfig();
-    const sample = describeButton(kind, designSystem);
+    const config = useConfig();
+    const sample = describeButton(kind, config.designSystem);
+    const cells = bind(() => states.map(([state, name]) => {
+        const label = state === "busy" ? sample.busy : sample.label;
+        return <td key={state} role="cell">
+            <span className="crab-design-cell-label" aria-hidden="true">{name}</span>
+            {state === "busy" && !hasAsyncExample(kind) ? <span className="crab-design-immediate">即时完成</span>
+                : <span role="img" aria-label={label} className="crab-design-swatch" data-state={state} data-kind={kind}>
+                <span inert aria-hidden="true"><SampleButton kind={kind} selected={selected}
+                    busy={state === "busy"} disabled={state === "disabled"}>{label}</SampleButton></span>
+            </span>}
+        </td>;
+    }), () => [kind, selected, sample]);
     return <tr role="row" data-kind={kind}>
         <th role="rowheader" scope="row">{sample.title}{selected !== undefined && <small>{selected ? "已选中" : "未选中"}</small>}</th>
-        {states.map(([state, name]) => {
-            const label = state === "busy" ? sample.busy : sample.label;
-            return <td key={state} role="cell">
-                <span className="crab-design-cell-label" aria-hidden="true">{name}</span>
-                {state === "busy" && !hasAsyncExample(kind) ? <span className="crab-design-immediate">即时完成</span>
-                    : <span role="img" aria-label={label} className="crab-design-swatch" data-state={state} data-kind={kind}>
-                    <span inert aria-hidden="true"><SampleButton kind={kind} selected={selected}
-                        busy={state === "busy"} disabled={state === "disabled"}>{label}</SampleButton></span>
-                </span>}
-            </td>;
-        })}
+        {cells}
     </tr>;
 }
 
@@ -48,7 +55,7 @@ export default function ButtonStateMatrix() {
         <div id="button-kind-details">
             <ButtonSpecimen kind={activeKind} />
             <p className="crab-design-swatch-note">下表以默认尺寸定格展示状态。{buttonDesigns[designSystem].stateNote}实际交互可在上方样本中体验。</p>
-            <table id="button-state-samples" role="table" aria-labelledby="button-states-heading" className="crab-design-states">
+            <table id="button-state-samples" style={sampleDefaults} role="table" aria-labelledby="button-states-heading" className="crab-design-states">
                 <thead role="rowgroup"><tr role="row">
                     <th role="columnheader" scope="col">按钮类型</th>
                     {states.map(([state, name]) => <th key={state} role="columnheader" scope="col">{name}</th>)}

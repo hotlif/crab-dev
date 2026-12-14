@@ -1,4 +1,4 @@
-import { useState, type FocusEvent } from "react";
+import { useState, type DOMEvent } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import Segmented, { type SegmentedValue } from "@crab-dev/rc-segmented";
@@ -25,21 +25,14 @@ const longOptions = [
 ];
 
 const designs = {
-    md3: {
+    crab: {
         size: "medium",
-        decision: "MD3 原型使用连续胶囊描边和分隔线，选中项显示色调底和勾记。日、周、月始终居中，按下时通过状态层反馈。",
-    },
-    macos: {
-        size: "small",
-        decision: "用紧凑轨道和浮起的选中块呈现时间范围。标题与控制器共享一行，空间不足时控制器移到标题下方。",
-    },
-    shadcn: {
-        size: "medium",
-        decision: "用中性轨道和低对比边界区分分组，选中项使用较清晰的表面，图表延续同一套中性色层级。",
+        decision: "选中项使用内嵌高亮，文字和图标保持原位。按下时显示状态层，键盘焦点使用独立轮廓。",
     },
 } as const;
 
-function revealLongOption(event: FocusEvent<HTMLDivElement>) {
+function revealLongOption(event: DOMEvent<HTMLDivElement, FocusEvent>) {
+    if (!(event.target instanceof Element)) return;
     event.target.closest(".crab-segmented-long-item")?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 

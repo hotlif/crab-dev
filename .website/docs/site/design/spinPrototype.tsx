@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { useConfig } from "@crab-dev/rc-config-provider";
+import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Segmented from "@crab-dev/rc-segmented";
 import Spin from "@crab-dev/rc-spin";
@@ -14,7 +13,6 @@ const placements = [
 const displayDelay = 400;
 
 export default function SpinPrototype() {
-    const { designSystem } = useConfig();
     const [placement, setPlacement] = useState<Placement>("button");
     const [request, setRequest] = useState<{ duration: number; placement: Placement } | null>(null);
     const [showInline, setShowInline] = useState(false);
@@ -23,7 +21,7 @@ export default function SpinPrototype() {
     const [status, setStatus] = useState("设备台账可用。");
     const source = useRef<HTMLButtonElement | null>(null);
     const cancelRef = useRef<HTMLButtonElement>(null);
-    const variant = designSystem === "md3" ? "expressive" : "circular";
+    const variant = "expressive";
 
     useEffect(() => {
         if (!request) return;
@@ -38,7 +36,7 @@ export default function SpinPrototype() {
             clearTimeout(inline);
             clearTimeout(done);
         };
-    }, [request]);
+    });
 
     function start(duration: number, origin: HTMLButtonElement) {
         if (request) return;
@@ -59,7 +57,6 @@ export default function SpinPrototype() {
             ["显示时机", "请求持续超过 400 毫秒才显示指示器。短请求直接给出结果，避免闪烁。"],
             ["等待范围", "按钮内仅拦住重复提交。面板等待保留其他区块操作，整页等待覆盖当前工作区内容。"],
             ["键盘与播报", "提交和取消使用可达的独立操作。完成与取消由同一状态区礼貌播报，指示器在减少动画时依然可辨识。"],
-            ["主题差异", "MD3 采用 Expressive 进度指示器，macOS 使用活动辐条，shadcn/ui 使用窄线条圆环。"],
         ]}>
         <div className="crab-loading-actions">
             <Segmented aria-label="等待范围" options={placements} value={placement} disabled={Boolean(request)} onValueChange={(value) => {

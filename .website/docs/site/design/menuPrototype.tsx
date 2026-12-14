@@ -1,5 +1,4 @@
-import { useId, useRef, useState } from "react";
-import type { KeyboardEvent, RefObject } from "react";
+import { useId, useRef, useState, type DOMEvent, type Ref } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import DropdownContainer, { useDropdownContext } from "@crab-dev/rc-dropdown-container";
@@ -28,25 +27,23 @@ const exportGroups = [
     ] },
 ] satisfies Array<{ name: string; commands: Command[] }>;
 const notes = {
-    md3: "MD3 命令表面采用清晰的分组和选项触达区域。下级菜单在同一锚定面板内打开，避免窄屏出现横向滚动。",
-    macos: "macOS 命令列表使用紧凑层级，并保留命令结束后回到设备行的行为。",
-    shadcn: "shadcn/ui 使用中性描边、细分隔线和有对比的键盘焦点；禁用项仍可被读到。",
+    crab: "Crab UI 命令表面采用清晰的分组和选项触达区域。下级菜单在同一锚定面板内打开，避免窄屏出现横向滚动。",
 };
 
-function MenuTrigger({ menuId, button }: { menuId: string; button: RefObject<HTMLButtonElement | null> }) {
+function MenuTrigger({ menuId, button }: { menuId: string; button: Ref<HTMLButtonElement | null> }) {
     const { state, refs, dispatch } = useDropdownContext<HTMLButtonElement>();
     return <Button ref={refs.setReference}
         size="s" appearance="outlined" aria-haspopup="menu" aria-expanded={state.open}
         aria-controls={state.open ? menuId : undefined}
         onClick={event => {
             button.current = event.currentTarget;
-            dispatch({ type: "setOpen", payload: !state.open, details: { reason: "trigger", event: event.nativeEvent } });
+            dispatch({ type: "setOpen", payload: !state.open, details: { reason: "trigger", event } });
         }}
         onKeyDown={event => {
             if (event.key === "ArrowDown" && !state.open) {
                 event.preventDefault();
                 button.current = event.currentTarget;
-                dispatch({ type: "setOpen", payload: true, details: { reason: "trigger", event: event.nativeEvent } });
+                dispatch({ type: "setOpen", payload: true, details: { reason: "trigger", event } });
             }
         }} iconAfter={<span aria-hidden="true">▾</span>}>设备操作</Button>;
 }
@@ -73,8 +70,8 @@ function CommandMenu({ onCommand }: { onCommand: (result: string) => void }) {
         }
     }
 
-    function handleKey(event: KeyboardEvent<HTMLDivElement>) {
-        if (event.nativeEvent.isComposing) return;
+    function handleKey(event: DOMEvent<HTMLDivElement, KeyboardEvent>) {
+        if (event.isComposing) return;
         const count = commands.length;
         switch (event.key) {
             case "ArrowDown": setCursor((cursor + 1) % count); break;

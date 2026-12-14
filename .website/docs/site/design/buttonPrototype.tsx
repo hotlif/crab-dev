@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type DOMEvent } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import LineEdit from "@crab-dev/rc-line-edit";
@@ -34,8 +34,8 @@ export default function ButtonPrototype({ scenario = false }: { scenario?: boole
     const request = useRef<number | undefined>(undefined);
     useEffect(() => () => window.clearTimeout(request.current), []);
     const busy = phase === "busy";
-    const mac = designSystem === "macos";
-    const engineering = designSystem === "md3";
+    const mac = false;
+    const engineering = true;
     const changed = draft !== saved || (engineering && startView !== savedView);
     const canSave = Boolean(draft.trim()) && changed;
     const messages = { idle: !draft.trim() ? "请填写显示名称" : changed ? "有未保存的修改" : "没有待保存的修改",
@@ -53,27 +53,28 @@ export default function ButtonPrototype({ scenario = false }: { scenario?: boole
         setDelay(3000);
     }
 
-    function submit(event: FormEvent<HTMLFormElement>) {
+    function submit(event: DOMEvent<HTMLFormElement>) {
         event.preventDefault();
         if (request.current !== undefined || !canSave) return;
         const form = event.currentTarget;
         const focused = form.ownerDocument.activeElement;
         const focusedSave = focused?.matches('button[type="submit"]:focus-visible') && form.contains(focused) ? focused : null;
+        const submitted = { fail: failNext, name: draft, view: startView, engineering };
         setPhase("busy");
         setFailNext(false);
         request.current = window.setTimeout(() => {
             request.current = undefined;
-            if (failNext) setPhase("failed");
+            if (submitted.fail) setPhase("failed");
             else {
                 if (focusedSave && form.ownerDocument.activeElement === focusedSave) nameInput.current?.focus();
-                setSaved(draft);
-                if (engineering) setSavedView(startView);
+                setSaved(submitted.name);
+                if (submitted.engineering) setSavedView(submitted.view);
                 setPhase("success");
             }
         }, delay);
     }
 
-    const cancel = <Button key="cancel" type="button" appearance={designSystem === "shadcn" ? "text" : "outlined"} disabled={busy || (engineering && !changed)}
+    const cancel = <Button key="cancel" type="button" appearance={"outlined"} disabled={busy || (engineering && !changed)}
         onClick={() => { setDraft(saved); if (engineering) setStartView(savedView); setPhase("idle"); }}>{engineering ? "还原修改" : "取消"}</Button>;
     const save = <MotionButton key="save" type="submit" busy={busy} disabled={!canSave}>
         {busy ? design.busy : phase === "failed" ? design.retry : design.save}
@@ -108,7 +109,7 @@ export default function ButtonPrototype({ scenario = false }: { scenario?: boole
             </div>
             <div className="crab-design-settings">
                 <h3>{!engineering && <SiteIcon name="tools" />}{engineering ? "模拟请求" : "场景设置"}</h3>
-                <Select label="响应速度" value={String(delay)} options={speeds} allowClear={false} onValueChange={value => { if (value) setDelay(Number(value)); }} />
+                <Select label="响应速度" value={String(delay)} options={speeds} allowClear={false} onValueChange={(value: string | null) => { if (value) setDelay(Number(value)); }} />
                 <div className="crab-design-failure"><span>下次保存失败</span><Switch aria-label="下次保存失败" checked={failNext} onCheckedChange={setFailNext} /></div>
                 <Button appearance="text" onClick={reset}>重置场景</Button>
                 {!engineering && <div className="crab-design-notes"><strong>观察重点</strong>
@@ -128,7 +129,7 @@ export default function ButtonPrototype({ scenario = false }: { scenario?: boole
         </DesignHero>
         <div className="crab-design-body">
             {scene}
-            {!scenario && <><MotionPreview /><ButtonStateMatrix /><ButtonComposition /></>}
+            {!scenario && [<MotionPreview key="motion" />, <ButtonStateMatrix key="states" />, <ButtonComposition key="composition" />]}
             <div>{scenario ? <Button appearance="text" href={href("design/button#button-motion")}>查看 Button 动效与状态 →</Button>
                 : <Button appearance="text" href={href("components/rc-button")}>查看 Button 组件文档 →</Button>}</div>
         </div>

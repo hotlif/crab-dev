@@ -13,7 +13,7 @@ const firefoxWrapper = canonical ? process.env.CRAB_VISUAL_FIREFOX_WRAPPER : und
 
 export default defineConfig({
     testDir: job ? "." : repositoryRoot,
-    testMatch: job ? "published.spec.mjs" : selected ? ["test/visual/inventory.visual.spec.mjs", `components/${selected}/docs/*.visual.spec.mjs`] : ["test/visual/*.visual.spec.mjs", "components/*/docs/*.visual.spec.mjs", ".website/docs/site/*.visual.spec.mjs"],
+    testMatch: job ? "published.spec.mjs" : selected ? ["test/visual/inventory.visual.spec.mjs", "test/visual/workbench.visual.spec.mjs", `components/${selected}/docs/*.visual.spec.mjs`] : ["test/visual/*.visual.spec.mjs", "components/*/docs/*.visual.spec.mjs", ".website/docs/site/*.visual.spec.mjs"],
     testIgnore: ["**/.tmp/**", "**/.yarn/**", "**/.cache/**", "**/.website/review/**", "**/.reports/**"],
     respectGitIgnore: true,
     outputDir: path.join(output, "results"),

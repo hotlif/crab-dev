@@ -1,4 +1,7 @@
-import { useEffect, useRef } from "react";
+import { bind, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
+import ExampleSource from "./exampleSource.js";
+import SiteIcon from "./siteIcon.js";
+import Button from "@crab-dev/rc-button";
 import { componentPreviews } from "../_generated/component-previews.js";
 import ComponentDemo from "./componentDemo.js";
 import type { ComponentDemoDescriptor } from "./componentDemo.js";
@@ -6,21 +9,59 @@ import { useConfig } from "@crab-dev/rc-config-provider";
 import type { DesignSystem } from "@crab-dev/rc-token-semantic";
 
 export type ComponentPreviewRecord = ComponentDemoDescriptor & {
-    readonly designs?: Readonly<Record<DesignSystem, ComponentDemoDescriptor>>;
+    readonly designs?: Readonly<Partial<Record<DesignSystem, ComponentDemoDescriptor>>>;
 };
 const previewIndex: Readonly<Partial<Record<string, ComponentPreviewRecord>>> = componentPreviews;
 
-export default function ComponentHeroPreview({ name }: { readonly name: string }) {
-    const { designSystem } = useConfig();
-    const record = Object.hasOwn(previewIndex, name) ? previewIndex[name] : undefined;
-    const demo = record?.designs?.[designSystem] ?? record;
+interface HeroProps {
+    readonly name: string;
+    readonly exampleHref?: string;
+}
+
+export default function ComponentHeroPreview({ name, exampleHref }: HeroProps) {
+    const config = useConfig();
+    return bind(() => {
+        const record = Object.hasOwn(previewIndex, name) ? previewIndex[name] : undefined;
+        const demo = record?.designs?.[config.designSystem] ?? record;
+        return demo ? <Artwork key={demo.previewPath} name={name} demo={demo} exampleHref={exampleHref} /> : null;
+    }, () => [name, config.designSystem, exampleHref]);
+}
+
+const appearances = [
+    ["primary", "实色"], ["tonal", "浅色"], ["outlined", "描边"], ["elevated", "浮起"], ["text", "文字"],
+] as const;
+
+function ButtonExample() {
+    const [appearance, setAppearance] = useState<typeof appearances[number][0]>("primary");
+    const [disabled, setDisabled] = useState(false);
+    const source = `import Button from "@crab-dev/rc-button";
+
+export default function Example() {
+    return <Button appearance="${appearance}"${disabled ? " disabled" : ""}>保存更改</Button>;
+}`;
+    return <div className="crab-docs-configurator">
+        <div role="group" aria-label="按钮外观" className="crab-docs-options">
+            {appearances.map(([key, label]) => <Button key={key} appearance={appearance === key ? "tonal" : "text"}
+                aria-pressed={appearance === key} size="s" onClick={() => { setAppearance(key); }}>{label}</Button>)}
+            <Button size="s" appearance="outlined" aria-pressed={disabled}
+                onClick={() => { setDisabled(value => !value); }}>{disabled ? "取消禁用" : "禁用"}</Button>
+        </div>
+        <div className="crab-docs-option-preview">
+            <Button appearance={appearance} disabled={disabled}>保存更改</Button>
+        </div>
+        <ExampleSource code={source} title="按钮用法" expanded />
+    </div>;
+}
+
+function Artwork({ name, demo, exampleHref }: HeroProps & { demo: ComponentDemoDescriptor }) {
+    const [configuring, setConfiguring] = useState(false);
     // DOM ownership and measurements stay outside rendering. The artwork uses
     // the actual demo's viewport width, so wrapping and responsive layouts agree.
     const container = useRef<HTMLDivElement>(null);
-    useEffect(() => {
+    useLayoutEffect(() => {
         const root = container.current;
         const article = root?.closest("article");
-        if (!root || !article || !demo) return;
+        if (!root || !article) return;
         let source: HTMLElement | null = null;
         const measure = () => {
             const width = source?.getBoundingClientRect().width ?? 0;
@@ -57,12 +98,21 @@ export default function ComponentHeroPreview({ name }: { readonly name: string }
             window.removeEventListener("resize", measure);
             root.style.removeProperty("--crab-docs-preview-width");
         };
-    }, [demo]);
-    if (!demo) return null;
+    }, () => [demo]);
 
-    return <div ref={container} className="crab-docs-component-artwork" data-live="true" data-component-hero={name}>
-        <div className="crab-docs-live-artwork-stage">
+    return <section ref={container} role="region" aria-label={demo.title + "预览"}
+        className="crab-docs-component-artwork" data-live="true" data-component-hero={name}>
+        <div className="crab-docs-live-artwork-stage" hidden={configuring}>
             <ComponentDemo key={demo.previewPath} demo={demo} presentation="artwork" />
         </div>
-    </div>;
+        {configuring && <ButtonExample />}
+        {exampleHref && <div className="crab-docs-preview-toolbar">
+            {name === "rc-button" && <Button size="s" appearance="text" aria-expanded={configuring}
+                icon={<SiteIcon name="tools" />} onClick={() => setConfiguring(value => !value)}>
+                {configuring ? "返回示例" : "调整参数"}
+            </Button>}
+            <Button size="s" appearance="text" href={exampleHref} aria-label="全部示例"
+                iconAfter={<span aria-hidden="true">↓</span>}>全部示例</Button>
+        </div>}
+    </section>;
 }

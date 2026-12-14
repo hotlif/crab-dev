@@ -1,21 +1,21 @@
 import { describe, expect, it } from "@crab-dev/wake/test";
-import { act, fireEvent, render, screen, within } from "@crab-dev/wake/test/react";
+import { fireEvent, render, renderComponent, screen, within } from "@crab-dev/wake/test/dom";
 import ConfigProvider from "@crab-dev/rc-config-provider";
-import type { DesignSystem } from "@crab-dev/rc-token-semantic";
 import ButtonPrototype from "../design/buttonPrototype.js";
+import { buttonStateOpacity } from "../../_generated/button-state.js";
+import { flushSync } from "@crab-dev/aot-dom";
 
 async function selectOption(control: HTMLElement, name: string) {
-    await act(async () => { control.click(); });
-    await act(async () => {
-        screen.getByRole("option", { name }).click();
-        await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()));
-    });
+    flushSync(() => { control.click(); });
+    screen.getByRole("option", { name }).click();
+    await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()));
+    flushSync();
 }
 
 describe("Button 交互原型", () => {
     it("同文案比较外观时保留规格与状态，选择纯图标后可恢复文字按钮的设置", async () => {
-        const prototype = (design: DesignSystem) => <ConfigProvider designSystem={design}><ButtonPrototype /></ConfigProvider>;
-        const view = await render(prototype("md3"));
+        const children = <ButtonPrototype />;
+        const view = await renderComponent(ConfigProvider, { designSystem: "crab", children });
         const section = within(screen.getByRole("heading", { name: "按钮类型与状态" }).closest("section")!);
         const specimen = () => within(section.getByRole("group", { name: "可操作样本" }));
         await selectOption(section.getByRole("combobox", { name: "按钮尺寸" }), "M");
@@ -34,9 +34,9 @@ describe("Button 交互原型", () => {
         expect(section.getByRole("combobox", { name: "图标位置" }).textContent).toContain("前置图标");
         await selectOption(section.getByRole("combobox", { name: "试验状态" }), "可用");
         expect(button.querySelector("svg")).toBeTruthy();
-        for (const [theme, label] of [["macos", "应用设置"], ["shadcn", "应用筛选"]] as const) {
-            await view.rerender(prototype(theme));
-            expect(specimen().getByRole("button", { name: label })).toBe(button);
+        for (const colorMode of ["dark", "light"] as const) {
+            await view.updateProps({ colorMode, children });
+            expect(specimen().getByRole("button", { name: "校验配置" })).toBe(button);
             expect(section.getByRole("combobox", { name: "按钮尺寸" }).textContent).toContain("M");
             expect(section.getByRole("combobox", { name: "轮廓" }).textContent).toContain("圆角矩形");
             expect(button.querySelector("svg")).toBeTruthy();
@@ -44,9 +44,12 @@ describe("Button 交互原型", () => {
     });
 
     it("对照各类型的六种状态，试播的类型与切换选择随主题保留", async () => {
-        const prototype = (design: DesignSystem) => <ConfigProvider designSystem={design}><ButtonPrototype /></ConfigProvider>;
-        const view = await render(prototype("md3"));
+        const children = <ButtonPrototype />;
+        const view = await renderComponent(ConfigProvider, { designSystem: "crab", children });
         const matrix = screen.getByRole("table", { name: "按钮类型与状态" });
+        expect(view.container.querySelector(".crab-design-swatch-note")?.textContent).toMatch(/悬停 \d+%.*焦点 \d+%.*按压 \d+%/);
+        expect(matrix.style.getPropertyValue("--crab-sample-active")).toBe(String(buttonStateOpacity.active));
+        expect(matrix.style.getPropertyValue("--crab-sample-focus")).toBe(String(buttonStateOpacity.focus));
         const rows = within(matrix).getAllByRole("row").slice(1);
         expect(rows.length).toBe(1);
         for (const row of rows) expect(within(row).getAllByRole("cell").length).toBe(6);
@@ -60,8 +63,8 @@ describe("Button 交互原型", () => {
         const toggle = within(lab.getByRole("group", { name: "动效试用" })).getByRole("button", { name: "仅看收藏" });
         await fireEvent.click(toggle);
         expect(toggle.getAttribute("aria-pressed")).toBe("true");
-        await view.rerender(prototype("macos"));
-        expect(within(matrix).getAllByRole("rowheader", { name: /工具栏切换/ }).length).toBe(2);
+        await view.updateProps({ colorMode: "dark", children });
+        expect(within(matrix).getAllByRole("rowheader").length).toBe(2);
         expect(within(lab.getByRole("group", { name: "动效试用" })).getByRole("button", { name: "仅看收藏" })).toBe(toggle);
         expect(toggle.getAttribute("aria-pressed")).toBe("true");
         await fireEvent.click(toggle);
@@ -81,30 +84,31 @@ describe("Button 交互原型", () => {
         await fireEvent.click(stage.getByRole("button", { name: "保存配置" }));
         expect(stage.getByRole("button", { name: "保存中" }).getAttribute("aria-busy")).toBe("true");
         await fireEvent.click(lab.getByRole("radio", { name: "按压释放" }));
-        await act(async () => { await new Promise(resolve => setTimeout(resolve, 850)); });
+        await new Promise(resolve => setTimeout(resolve, 850));
+        flushSync();
         expect(lab.getByRole("status").textContent).toContain("点按按钮");
         expect(form.getByRole("status").textContent).toBe("有未保存的修改");
     });
 
-    it("切换体系更新按钮与状态样本，并保留表单实例和正在提交的请求", async () => {
-        const prototype = (design: DesignSystem) => <ConfigProvider designSystem={design}><ButtonPrototype /></ConfigProvider>;
-        const view = await render(prototype("md3"));
+    it("切换明暗保留按钮与状态样本，并保留表单实例和正在提交的请求", async () => {
+        const children = <ButtonPrototype />;
+        const view = await renderComponent(ConfigProvider, { designSystem: "crab", children });
         const form = screen.getByRole("form", { name: "编辑工作区配置" });
         const input = screen.getByRole("textbox", { name: "显示名称" });
         const busySample = () => view.container.querySelector('.crab-design-states [data-state="busy"]')?.textContent;
         await fireEvent.submit(form);
         expect(within(form).getByRole("button", { name: "保存中" }).getAttribute("aria-busy")).toBe("true");
         expect(busySample()).toBe("保存中");
-        await view.rerender(prototype("macos"));
-        expect(within(form).getByRole("button", { name: "存储" }).getAttribute("aria-busy")).toBe("true");
-        expect(busySample()).toBe("存储");
-        await view.rerender(prototype("shadcn"));
-        expect(within(form).getByRole("button", { name: "提交中" }).getAttribute("aria-busy")).toBe("true");
-        expect(busySample()).toBe("提交中");
+        await view.updateProps({ colorMode: "dark", children });
+        expect(within(form).getByRole("button", { name: "保存中" }).getAttribute("aria-busy")).toBe("true");
+        expect(busySample()).toBe("保存中");
+        await view.updateProps({ colorMode: "light", children });
+        expect(within(form).getByRole("button", { name: "保存中" }).getAttribute("aria-busy")).toBe("true");
+        expect(busySample()).toBe("保存中");
         expect(screen.getByRole("textbox", { name: "显示名称" })).toBe(input);
-        expect(screen.getByRole("form", { name: "编辑个人资料" })).toBe(form);
+        expect(screen.getByRole("form", { name: "编辑工作区配置" })).toBe(form);
         await fireEvent.click(screen.getByRole("button", { name: "重置场景" }));
-        expect(within(form).getByRole("button", { name: "保存更改" }).getAttribute("aria-busy")).toBe("false");
+        expect(within(form).getByRole("button", { name: "保存配置" }).getAttribute("aria-busy")).toBe("false");
     });
 
     it("保留失败的草稿，重试能成功，重置会撤销进行中的模拟保存", async () => {
@@ -112,9 +116,9 @@ describe("Button 交互原型", () => {
         const input = screen.getByRole("textbox", { name: "显示名称" }) as HTMLInputElement;
         const form = screen.getByRole("form", { name: "编辑工作区配置" });
         const status = within(form).getByRole("status");
-        const finish = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 420)); });
+        const finish = async () => { await new Promise(resolve => setTimeout(resolve, 420)); flushSync(); };
         const typeName = async (name: string) => {
-            // Simulate a native edit before React receives the input event.
+            // Simulate a native edit before the input event is dispatched.
             Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, name);
             await fireEvent.input(input);
         };

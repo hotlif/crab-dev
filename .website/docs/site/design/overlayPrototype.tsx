@@ -1,5 +1,4 @@
-import { useEffect, useRef } from "react";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type Child } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import { useSiteHref } from "../siteContext.js";
@@ -8,7 +7,7 @@ import "./overlayPrototype.styles.js";
 
 export function usePositionedFocus<Element extends HTMLElement>(enabled: boolean, focusKey?: string) {
     const target = useRef<Element>(null);
-    useEffect(() => {
+    useLayoutEffect(() => {
         const node = target.current;
         const container = node?.closest("[data-positioned]");
         if (!enabled || !node || !container) return;
@@ -21,7 +20,7 @@ export function usePositionedFocus<Element extends HTMLElement>(enabled: boolean
         const observer = new MutationObserver(() => { if (focus()) observer.disconnect(); });
         observer.observe(container, { attributes: true, attributeFilter: ["data-positioned"] });
         return () => observer.disconnect();
-    }, [enabled, focusKey]);
+    }, () => [enabled, focusKey]);
     return target;
 }
 
@@ -32,7 +31,7 @@ export function OverlayPrototype({ route, title, description, scene, note, rules
     scene: string;
     note: string;
     rules: ReadonlyArray<readonly [string, string]>;
-    children: ReactNode;
+    children: Child;
 }) {
     const { designSystem } = useConfig();
     const href = useSiteHref();

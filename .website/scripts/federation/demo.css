@@ -1,3 +1,5 @@
+@import "../../../components/rc-hooks/docs/resize.css";
+
 .crab-federated-demo {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

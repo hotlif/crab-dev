@@ -1,5 +1,4 @@
-import { use, useId } from "react";
-import type { ReactNode } from "react";
+import { useContext, useId, type Child } from "@crab-dev/aot-dom";
 import type { NotFoundProps, PageErrorProps } from "@crab-dev/wake/docs";
 import Button from "@crab-dev/rc-button";
 import { ErrorDetails } from "./feedback.js";
@@ -9,7 +8,7 @@ function DocumentState({ label, title, description, actions, detail, error = fal
     readonly label: string;
     readonly title: string;
     readonly description: string;
-    readonly actions: ReactNode;
+    readonly actions: Child;
     readonly detail?: string;
     readonly error?: boolean;
 }) {
@@ -28,7 +27,7 @@ function DocumentState({ label, title, description, actions, detail, error = fal
 }
 
 export function PageError({ error, retry, route }: PageErrorProps) {
-    const recovery = use(DocumentRecoveryContext);
+    const recovery = useContext(DocumentRecoveryContext);
     return <DocumentState error label="暂时无法打开" title="文档加载失败"
         description={`${route.page ? `“${route.page.title}”的内容` : "文档内容"}暂时无法显示。可以重试，或先从组件目录继续浏览。`}
         detail={error} actions={<>

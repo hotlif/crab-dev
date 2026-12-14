@@ -39,6 +39,9 @@ for(const config of configurations) for(const environment of viewports) {
         await readySitePage(page,component,config);
         if(environment.id==='desktop') {
             const sidebar=page.locator('.crab-docs-sidebar');
+            await expect(page.getByRole('navigation',{name:'主导航',exact:true}).getByRole('link')).toHaveText(['开始','组件']);
+            const selected=sidebar.locator('a[aria-current="page"]');
+            await expect(selected).toHaveCSS('box-shadow','none');
             const base=sidebar.getByRole('button',{name:'基础组件',exact:true});
             if(await base.getAttribute('aria-expanded')!=='true') await base.click();
             await settleFiniteAnimations(page);
@@ -49,7 +52,7 @@ for(const config of configurations) for(const environment of viewports) {
             expect(geometry.bottom).toBeLessThanOrEqual(geometry.viewport);
             expect(geometry.scroll).toBeGreaterThan(geometry.client);
         }
-        await expect(page.getByRole('navigation',{name:'组件快捷入口',exact:true})).toBeVisible();
+        await expect(page.getByRole('tab',{name:'组件预览',exact:true})).toHaveAttribute('aria-selected','true');
 
         await page.getByRole('button',{name:'搜索文档',exact:true}).click();
         const search=page.getByRole('dialog',{name:'搜索文档',exact:true});

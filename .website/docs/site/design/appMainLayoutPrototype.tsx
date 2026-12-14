@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import AppMainLayout, { AppMainLayoutProvider, useAppMainLayoutTabs, type TabItem } from "@crab-dev/rc-app-main-layout";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -23,9 +23,7 @@ const menu: MenuItem[] = [
 const loadMenu = () => Promise.resolve(menu);
 const loadOperator = () => Promise.resolve({ name: "林月", roleName: "当班工程师" });
 const notes = {
-    md3: "MD3 用低层背景、导航表面和当前项强调区分全局与内容。详情在窄屏移到列表下方。",
-    macos: "macOS 用紧凑侧栏、顶部工具区和细分隔呈现工程工作台。说明与操作聚焦于当前设备。",
-    shadcn: "shadcn/ui 通过中性侧栏、描边列表和简单标题区呈现工作台层级，窄屏保持动作可达。",
+    crab: "Crab UI 用低层背景、导航表面和当前项强调区分全局与内容。详情在窄屏移到列表下方。",
 };
 
 function DevicePage() {

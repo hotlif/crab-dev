@@ -1,8 +1,9 @@
-import { Children, use, useEffect, useId, useRef, useState } from "react";
-import type { FocusEvent } from "react";
+import { bind, isMountable, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type DOMEvent } from "@crab-dev/aot-dom";
 
 import type * as UI from "@crab-dev/wake/docs";
+import { componentInfo } from "../../_generated/component-info.js";
 import Button from "@crab-dev/rc-button";
+import CodeHighlight, { isCodeHighlightLanguage } from "@crab-dev/rc-code-highlight";
 import { useConfig } from "@crab-dev/rc-config-provider";
 
 import Dialog from "@crab-dev/rc-dialog";
@@ -13,7 +14,7 @@ import Segmented from "@crab-dev/rc-segmented";
 import { SpinIndicator } from "@crab-dev/rc-spin";
 import { useMediaQuery } from "@crab-dev/rc-hooks";
 import { resolveSiteHref } from "../siteContext.js";
-import { PageSections } from "../documentNavigation.js";
+import { PageSections, watchFragment } from "../documentNavigation.js";
 
 import SiteIcon from "../siteIcon.js";
 import { ComponentDemoScope } from "../componentDemo.js";
@@ -25,13 +26,14 @@ export { default as PageLoading } from "./page-loading.js";
 export { PageError, NotFound } from "./document-state.js";
 import { EmptyFeedback, ErrorFeedback } from "./feedback.js";
 import { DocumentRecoveryContext } from "./document-recovery.js";
-import { componentDesignSummaries } from "../../_generated/component-design-summaries.js";
+import ComponentViews from "../componentViews.js";
 import { componentPreviews } from "../../_generated/component-previews.js";
 import type { ComponentPreviewRecord } from "../componentHeroPreview.js";
 import { designSystemRegistry } from "@crab-dev/rc-token-semantic";
 import { designPresentation } from "../designPresentation.js";
 
-export function revealDocumentLink(event: FocusEvent<HTMLElement>) {
+export function revealDocumentLink(event: DOMEvent<HTMLElement, FocusEvent>) {
+    if (!(event.target instanceof Element)) return;
     const link = event.target.closest<HTMLAnchorElement>("a[href]");
     if (!link || !event.currentTarget.contains(link) || link.closest("[data-wake-demo], [data-live-example]")) return;
     const scrollport = link.closest<HTMLElement>(".crab-docs-prose > .table-scroll");
@@ -62,10 +64,10 @@ export function TableOfContents({
     variant,
     route,
 }: UI.TableOfContentsProps) {
-    const component = /(^|\/)components\//.test(route.page?.slug ?? route.path);
-    const visible = headings.filter((heading) => component ? heading.depth === 2 : heading.depth <= 3);
+    const component = () => /(^|\/)components\//.test(route.page?.slug ?? route.path);
+    const visible = headings.filter((heading) => component() ? heading.depth === 2 : heading.depth <= 3);
     // Component pages show chapters only; a nested heading keeps its parent chapter active.
-    const currentId = component
+    const currentId = () => component()
         ? headings.slice(0, headings.findIndex(heading => heading.id === activeId) + 1)
             .findLast(heading => heading.depth === 2)?.id
         : activeId;
@@ -78,7 +80,7 @@ export function TableOfContents({
                     key={heading.id}
                     appearance="text"
                     href={heading.href}
-                    aria-current={currentId === heading.id ? "location" : undefined}
+                    aria-current={currentId() === heading.id ? "location" : undefined}
                     onClick={(event) => follow(event, heading.id, navigate)}
                 >
                     <span title={heading.title}>{heading.title}</span>
@@ -88,16 +90,44 @@ export function TableOfContents({
     );
 }
 
+function PackageName({ name }: { name: string }) {
+    const [message, setMessage] = useState("");
+    const info = componentInfo[name.split("/")[1]!];
+    const install = "yarn add " + name;
+    async function copy(text: string) {
+        try {
+            await navigator.clipboard.writeText(text);
+            setMessage(text === name ? "已复制" : "安装命令已复制");
+        } catch {
+            setMessage(text === name ? "请手动复制包名" : install);
+        }
+    }
+    return <div className="crab-docs-package">
+        <code>{name}</code>
+        <Button appearance="text" size="s" aria-label={`复制包名 ${name}`} title="复制包名"
+            icon={<SiteIcon name="copy" />} onClick={() => copy(name)} />
+        {info && <span className="crab-docs-version" title={info.status}>v{info.version}</span>}
+        <Button className="crab-docs-install" appearance="text" size="s" aria-label="复制安装命令"
+            title={install} onClick={() => copy(install)}>复制安装命令</Button>
+        <span role="status">{message}</span>
+    </div>;
+}
+
 export function Page({ page, previous, next, route, site, children }: UI.PageProps) {
     const { designSystem } = useConfig();
-    const recovery = use(DocumentRecoveryContext);
+    const recovery = useContext(DocumentRecoveryContext);
     const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
     // 例外：持有本站正文 DOM，将历史 Markdown 根路径链接适配到公开部署前缀。
     const article = useRef<HTMLElement>(null);
-    useEffect(() => {
-        recovery?.complete(page.slug, article.current?.querySelector<HTMLElement>("h1") ?? null);
-    }, [page.slug, recovery]);
-    useEffect(() => {
+    useLayoutEffect(() => {
+        // The directory ref can settle in the same commit. Restore focus once the final heading is mounted.
+        let active = true;
+        queueMicrotask(() => {
+            if (active) recovery?.complete(page.slug, article.current?.querySelector<HTMLElement>("h1") ?? null);
+        });
+        return () => { active = false; };
+    }, () => [page.slug, recovery]);
+    useLayoutEffect(() => {
         const base = site.basePath.replace(/\/$/, "");
         if (!base) return;
         for (const anchor of article.current?.querySelectorAll<HTMLAnchorElement>("a[href]") ??
@@ -114,33 +144,16 @@ export function Page({ page, previous, next, route, site, children }: UI.PagePro
                 continue;
             anchor.setAttribute("href", resolveSiteHref(href, route.href));
         }
-    }, [children, page.slug, route.href, site.basePath]);
+    }, () => [children, page.slug, route.href, site.basePath]);
     const home = page.href === site.homeHref;
     const catalog = page.slug.replace(/^\//, "") === "learn/components";
     const designWorkspace = /^\/?design(?:\/|$)/.test(page.slug);
     const component = page.slug.replace(/^\//, "").startsWith("components/");
     const packageName = page.slug.split("/").at(-1) ?? "";
-    const prototypePath = ["rc-button", "rc-line-edit", "rc-checkbox", "rc-radio", "rc-switch", "rc-segmented", "rc-text-edit", "rc-number-edit", "rc-slider", "rc-select", "rc-form", "rc-dialog", "rc-dropdown-container", "rc-menu", "rc-drawer", "rc-date-picker", "rc-color-picker", "rc-cron-picker", "rc-tabs", "rc-breadcrumbs", "rc-pagination", "rc-tree", "rc-app-main-layout", "rc-split-pane", "rc-divider", "rc-masonry", "rc-alert", "rc-message", "rc-notification", "rc-tooltip", "rc-empty", "rc-spin", "rc-skeleton", "rc-avatar", "rc-badge", "rc-card", "rc-prose", "rc-tag", "rc-table", "rc-table-pro", "rc-bar-chart", "rc-canvas", "rc-flow-diagram", "rc-pdf-editor"].includes(packageName) ? `/design/${packageName.slice(3)}` : undefined;
     const previews: Readonly<Partial<Record<string, ComponentPreviewRecord>>> = componentPreviews;
     const preview = previews[packageName]?.designs?.[designSystem] ?? previews[packageName];
     const hasFederatedHero = component && preview !== undefined && !isStandaloneDemo(`${packageName}/${preview.id}`);
-    // The hero changes height with content and viewport width; share its measured height with sticky offsets.
-    useEffect(() => {
-        if (home || catalog) return;
-        const pageRoot = article.current;
-        const hero = pageRoot?.querySelector<HTMLElement>(".crab-docs-page-hero");
-        if (!pageRoot || !hero) return;
-        const update = () => pageRoot.style.setProperty("--crab-docs-hero-height", `${hero.offsetHeight}px`);
-        const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-        observer?.observe(hero);
-        update();
-        window.addEventListener("resize", update);
-        return () => {
-            observer?.disconnect();
-            window.removeEventListener("resize", update);
-            pageRoot.style.removeProperty("--crab-docs-hero-height");
-        };
-    }, [catalog, home, page.slug]);
+    const exampleHref = page.headings.find(item => item.depth === 2 && (item.title === "示例" || item.title === "工作台示例"))?.href;
     const pageTail = !home && <>
         <nav className="crab-docs-pager" role="navigation" aria-label="文档翻页">
             {previous && <Button appearance="text" href={previous.href}
@@ -153,7 +166,7 @@ export function Page({ page, previous, next, route, site, children }: UI.PagePro
             </Button>}
         </nav>
         <footer className="crab-docs-footer">
-            <div><strong>Crab UI · {designSystemRegistry[designSystem].label}</strong><p>{designPresentation[designSystem].footer}</p></div>
+            <div><strong>Crab UI</strong><p>{designPresentation.footer}</p></div>
             <nav aria-label="页脚导航">
                 <Button appearance="text" href={route.href("guides/getting-started")}>开始使用</Button>
                 <Button appearance="text" href={route.href("guides/accessibility")}>无障碍</Button>
@@ -167,7 +180,7 @@ export function Page({ page, previous, next, route, site, children }: UI.PagePro
         </footer>
     </>;
     if (designWorkspace) return <article ref={article} className="crab-docs-page" data-reading="true">
-        {children}
+        {bind(() => children, () => [page.slug])}
         {pageTail}
     </article>;
     return (
@@ -178,37 +191,43 @@ export function Page({ page, previous, next, route, site, children }: UI.PagePro
                 {!home && (
                     <div className="crab-docs-page-hero">
                         <header className="crab-docs-page-heading">
-                            <span className="crab-docs-design-label">{designSystemRegistry[designSystem].fullName} 文档</span>
+                            {!component && <div className="crab-docs-design-label">
+                                <SiteIcon name={catalog ? "components" : "learn"} />
+                                {designSystemRegistry[designSystem].fullName + " 文档"}
+                            </div>}
                             <h1 tabIndex={-1}>{page.title}</h1>
-                            <p>{componentDesignSummaries[packageName]?.[designSystem] ?? page.description}</p>
+                            <p>{page.description}</p>
                             {component && (
                                 <>
-                                    <nav className="crab-docs-actions" role="navigation" aria-label="组件快捷入口">
-                                        <Button
-                                            appearance="tonal"
-                                            href={preview ? resolveSiteHref(preview.previewPath, route.href) : "#示例"}
-                                        >
-                                            独立预览 ↗
-                                        </Button>
-                                        <code className="crab-docs-package">@crab-dev/{packageName}</code>
-                                        {prototypePath && <Button appearance="text" href={route.href(prototypePath)}>查看设计原型</Button>}
-                                    </nav>
-                                    {reducedMotion && <p className="crab-docs-motion-note" role="status">
+                                    {reducedMotion() && <p className="crab-docs-motion-note" role="status">
                             已启用减少动态效果，示例中的位移与展开动画已减弱。
                                     </p>}
                                 </>
                             )}
                         </header>
-                        {component && <ComponentHeroPreview key={page.slug} name={packageName} />}
                     </div>
                 )}
-                {!home && !catalog ? <PageSections key={page.slug} page={page}>{children}</PageSections>
-                    : <div className="crab-docs-prose">{children}</div>}
+                {/* Appearance changes update the mounted article. Only a new route replaces its content. */}
+                {bind(() => component ? <ComponentViews key={page.slug} name={packageName} page={page}
+                    packageControl={<PackageName name={`@crab-dev/${packageName}`} />}
+                    preview={hasFederatedHero && <ComponentHeroPreview key={page.slug} name={packageName} exampleHref={exampleHref} />}>{children}</ComponentViews>
+                    : !home && !catalog ? <PageSections key={page.slug} page={page}>{children}</PageSections>
+                    : <div className="crab-docs-prose">{bind(() => children, () => [page.slug])}</div>, () => [page.slug])}
                 {pageTail}
             </div>
             </ComponentDemoScope>
         </article>
     );
+}
+
+function OtherCode({ code, children }: Pick<UI.CodeBlockProps, "code" | "children">) {
+    const lines = code.replace(/\r\n?/g, "\n").split("\n");
+    const rendered = typeof children === "function" && !isMountable(children) ? children() : children;
+    const highlighted = Array.isArray(rendered) ? rendered : rendered == null ? [] : [rendered];
+    const content = highlighted.length === lines.length ? highlighted : lines;
+    return <pre tabIndex={0}><code>
+        {content.map((line, index) => <span className="crab-docs-code-line" key={index}>{line || "\n"}</span>)}
+    </code></pre>;
 }
 
 export function CodeBlock({
@@ -219,10 +238,6 @@ export function CodeBlock({
     copy,
     copyStatus,
 }: UI.CodeBlockProps) {
-    const lines = code.replace(/\r\n?/g, "\n").split("\n");
-    const highlighted = Children.toArray(children);
-    // Use the public source as the line boundary; custom UI does not inherit Wake's line CSS.
-    const content = highlighted.length === lines.length ? highlighted : lines;
     return (
         <figure className="crab-docs-code">
             <figcaption>
@@ -235,27 +250,51 @@ export function CodeBlock({
                             : "复制"}
                 </Button>
             </figcaption>
-            <pre tabIndex={0}>
-                <code>
-                    {content.map((line, index) => (
-                        <span className="crab-docs-code-line" key={index}>
-                            {line || "\n"}
-                        </span>
-                    ))}
-                </code>
-            </pre>
+            {isCodeHighlightLanguage(language ?? "")
+                ? <CodeHighlight code={code} aria-label={title || language || "代码"} />
+                : <OtherCode code={code}>{children}</OtherCode>}
             {copyStatus === "error" && <p className="crab-docs-copy-feedback" role="status">复制失败，请重试或手动选择代码。</p>}
         </figure>
     );
 }
 
-export function ApiTable(props: UI.ApiTableProps) {
+function groupApiProperties(symbol: string, properties: UI.ApiTableProps["properties"]) {
+    type Property = (typeof properties)[number];
+    const sections: Record<string, Property[]> = { 属性: [], 事件: [], 方法: [] };
+    for (const item of properties) {
+        const kind = /^on[A-Z]/.test(item.name) ? "事件"
+            : symbol.endsWith("Handle") && item.type_text.includes("=>") ? "方法" : "属性";
+        sections[kind].push(item);
+    }
+    return Object.entries(sections).filter(([, items]) => items.length);
+}
+
+export function ApiTable(props: Pick<UI.ApiTableProps, "symbol" | "description" | "total" | "properties" | "inherited" | "warnings" | "filter" | "setFilter" | "error">) {
     const filterInput = useRef<HTMLInputElement>(null);
     const filtered = props.filter.trim().length > 0;
+    const anchor = "api-" + props.symbol;
+    useLayoutEffect(() => {
+        let frame = 0;
+        const reveal = (id: string) => {
+            cancelAnimationFrame(frame);
+            if (id !== anchor && !id.startsWith(anchor + "-")) return;
+            if (props.filter && id !== anchor) props.setFilter("");
+            // The API portal, expanded native table and cleared filter must be
+            // committed before the row has a measurable position.
+            frame = requestAnimationFrame(() => {
+                if (window.location.hash !== "#" + id) return;
+                document.getElementById(id)?.scrollIntoView?.({ block: "start", behavior: "instant" });
+            });
+        };
+        const stop = watchFragment(reveal);
+        reveal(window.location.hash.slice(1));
+        return () => { stop(); cancelAnimationFrame(frame); };
+    }, () => [props.symbol]);
+    const sections = bind(() => groupApiProperties(props.symbol, props.properties), () => [props.symbol, props.properties]);
     return (
-        <section className="crab-docs-api" aria-label={`${props.symbol} 属性参考`}>
+        <section role="region" id={anchor} className="crab-docs-api" aria-label={`${props.symbol} 属性参考`}>
             <div className="crab-docs-api-heading">
-                <strong>{props.symbol}</strong>
+                <strong><a href={"#" + anchor}>{props.symbol}</a></strong>
                 <span>
                     {props.properties.length} / {props.total} 项属性
                 </span>
@@ -275,25 +314,29 @@ export function ApiTable(props: UI.ApiTableProps) {
                     属性说明暂时无法显示，可以先阅读本页的用法与示例，稍后重新打开文档。
                 </ErrorFeedback>
             )}
-            <dl className="crab-docs-properties">
-                {props.properties.map((property) => (
-                    <div key={property.name}>
-                        <dt>
-                            <code>{property.name}</code>
-                            {property.required && <span data-kind="required">必填</span>}
-                            {property.deprecated && <span data-kind="deprecated">已弃用</span>}
-                        </dt>
-                        <dd>
-                            <code>{property.type_text}</code>
-                            <p>{property.description || "暂无说明"}</p>
-                            <span className="crab-docs-muted">
-                                默认值：{property.default_value ?? "未声明"}
-                                {property.since ? ` · 自 ${property.since}` : ""}
-                            </span>
-                        </dd>
-                    </div>
-                ))}
-            </dl>
+            {() => sections().map(([kind, items]) => (
+                <div key={kind} className="crab-docs-api-group">
+                    <strong>{kind}</strong>
+                    <dl className="crab-docs-properties" aria-label={kind}>
+                        {items.map(property => {
+                            const id = anchor + "-" + property.name;
+                            return <div key={property.name} id={id}>
+                                <dt>
+                                    <a href={"#" + encodeURIComponent(id)}><code>{property.name}</code></a>
+                                    {property.required && <span data-kind="required">必填</span>}
+                                    {property.deprecated && <span data-kind="deprecated">已弃用</span>}
+                                </dt>
+                                <dd>
+                                    {property.description && !/^暂无说明。?$/.test(property.description) && <p>{property.description}</p>}
+                                    <code>{property.type_text}</code>
+                                    {kind === "属性" && property.default_value != null && <span className="crab-docs-muted">默认值：<code>{property.default_value}</code></span>}
+                                    {property.since && <span className="crab-docs-muted"> 自 {property.since}</span>}
+                                </dd>
+                            </div>;
+                        })}
+                    </dl>
+                </div>
+            ))}
             {!props.error && props.properties.length === 0 && (
                 <EmptyFeedback search={filtered} title={filtered ? "没有匹配的属性" : "暂无属性说明"}
                     description={filtered ? "试试更短的属性名，或清除筛选查看全部属性。" : "可继续查看组件用法、继承属性与示例。"}
@@ -338,7 +381,7 @@ export function Demo(props: UI.DemoProps) {
     // Dialog 退出动画结束前继续承载唯一 preview，包含外部状态驱动的关闭。
     useEffect(() => {
         if (props.fullscreen) setDialogSurface(true);
-    }, [props.fullscreen]);
+    });
     const inDialog = props.fullscreen || dialogSurface;
     const preview = (
         <div
@@ -392,9 +435,9 @@ export function Demo(props: UI.DemoProps) {
                 <Button onClick={props.copy}>{props.copied ? "已复制" : "复制源码"}</Button>
             </div>
             <div id={codeId} hidden={!props.codeOpen} className="crab-docs-code">
-                <pre tabIndex={0}>
-                    <code>{props.highlightedSource || props.source}</code>
-                </pre>
+                {props.codeOpen && (isCodeHighlightLanguage(props.sourceLanguage ?? "tsx")
+                    ? <CodeHighlight code={props.source} aria-label={props.title} />
+                    : <pre tabIndex={0}><code>{props.highlightedSource || props.source}</code></pre>)}
             </div>
             <Dialog
                 className="crab-docs-dialog crab-docs-fullscreen"

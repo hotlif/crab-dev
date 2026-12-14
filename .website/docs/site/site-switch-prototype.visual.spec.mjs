@@ -1,8 +1,8 @@
 import { test, expect } from '../../../test/visual/component-fixture.mjs';
-import { chooseDesign, openSite } from './site-visual-support.mjs';
+import { toggleMode, openSite } from './site-visual-support.mjs';
 
 const definition = { path: '/design/switch', heading: 'Switch 开关' };
-const designs = ['md3', 'macos', 'shadcn'];
+const designs = ['crab'];
 const setting = page => page.locator('#switch-setting');
 const toggle = page => setting(page).getByRole('switch', { name: '自动刷新', exact: true });
 const simulator = page => setting(page).getByRole('button', { name: '模拟下次失败' });
@@ -23,12 +23,13 @@ async function tabToSetting(page) {
 }
 
 test('Switch prototype is linked from the design overview and component docs', { tag: ['@website'] }, async ({ page, previewOrigin }) => {
-    await openSite(page, previewOrigin, { path: '/design', heading: '设计' }, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, { path: '/design', heading: '设计' }, { designSystem: 'crab', colorMode: 'light' });
     await page.getByRole('link', { name: '体验开关原型' }).click();
     await expect(page.getByRole('heading', { name: definition.heading, level: 1 })).toBeVisible();
     await page.getByRole('link', { name: /查看 Switch 组件文档/ }).click();
     await expect(page).toHaveURL(/\/components\/rc-switch\/?$/);
-    await expect(page.getByRole('link', { name: '查看设计原型' })).toHaveAttribute('href', /\/design\/switch\/?$/);
+    await page.getByRole('tab', { name: '设计原型', exact: true }).click();
+    await expect(page.getByRole('link', { name: '独立查看原型' })).toHaveAttribute('href', /\/design\/switch\/?$/);
 });
 
 for (const designSystem of designs) {
@@ -96,12 +97,12 @@ for (const designSystem of designs) {
 }
 
 test('changing design preserves the pending save and the rollback', { tag: ['@website'] }, async ({ page, previewOrigin }) => {
-    await openSite(page, previewOrigin, definition, { designSystem: 'md3', colorMode: 'dark' });
+    await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode: 'dark' });
     await pauseSaveClock(page);
     await simulator(page).press('Enter');
     await toggle(page).press('Space');
-    for (const design of ['macos', 'shadcn', 'md3']) {
-        await chooseDesign(page, design);
+    for (const design of ['crab']) {
+        await toggleMode(page);
         await expect(page.locator('[data-switch-prototype]')).toHaveAttribute('data-prototype-design', design);
         await expect(toggle(page)).toBeChecked();
         await expect(feedback(page)).toHaveText('正在保存设置…');
@@ -113,10 +114,10 @@ test('changing design preserves the pending save and the rollback', { tag: ['@we
 
 test('focus and rollback remain visible with forced colors and reduced motion', { tag: ['@website', '@chromium-only'] }, async ({ page, previewOrigin }) => {
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
-    await openSite(page, previewOrigin, definition, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode: 'light' });
     await pauseSaveClock(page);
     for (const design of designs) {
-        if (design !== 'md3') await chooseDesign(page, design);
+
         await simulator(page).press('Enter');
         await tabToSetting(page);
         const control = toggle(page);
@@ -135,10 +136,10 @@ test.describe('Switch touch target', () => {
     test.use({ hasTouch: true });
     test('the entire settings label activates the switch in all three themes', { tag: ['@website'] }, async ({ page, previewOrigin }) => {
         await page.setViewportSize({ width: 320, height: 900 });
-        await openSite(page, previewOrigin, definition, { designSystem: 'md3', colorMode: 'dark' });
+        await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode: 'dark' });
         await pauseSaveClock(page);
         for (const design of designs) {
-            if (design !== 'md3') await chooseDesign(page, design);
+
             const control = toggle(page);
             const before = await control.isChecked();
             expect((await control.locator('..').boundingBox()).height).toBeGreaterThanOrEqual(44);

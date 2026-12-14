@@ -5,9 +5,8 @@ import { expect, settleFiniteAnimations } from '../../../test/visual/component-f
 export const sitePages = [
     {id:'home',path:'/',heading:'Crab UI'},
     {id:'catalog',path:'/learn/components',heading:'组件目录'},
-    {id:'design',path:'/guides/design-styles',heading:'三套设计体系'},
+    {id:'design',path:'/guides/design-styles',heading:'Crab UI 设计语言'},
     {id:'component',path:'/components/rc-line-edit',heading:'LineEdit 单行输入框'},
-    {id:'tutorial',path:'/learn/practice-profile',heading:'实战：资料编辑表单'},
 ];
 export const designIds = Object.keys(designSystemRegistry);
 const modeNames = {light:'浅色',dark:'深色'};
@@ -20,7 +19,7 @@ export async function assertSiteConfiguration(page,config) {
     await expect(siteRoot(page)).toHaveAttribute('data-crab-design',config.designSystem);
     await expect(siteRoot(page)).toHaveAttribute('data-theme',config.colorMode);
     await expect(page.locator('html')).toHaveAttribute('data-crab-design',config.designSystem);
-    await expect(appearanceTrigger(page)).toHaveAccessibleName('文档外观：'+designSystemRegistry[config.designSystem].label+' · '+modeNames[config.colorMode]);
+    await expect(appearanceTrigger(page)).toHaveAccessibleName('文档外观：'+modeNames[config.colorMode]);
 }
 
 export async function readySitePage(page,definition,config) {
@@ -33,9 +32,6 @@ export async function readySitePage(page,definition,config) {
     if(definition.id==='component') {
         await expect(page.locator('[data-component-hero="rc-line-edit"] [data-federated-demo]')).toHaveAttribute('aria-busy','false',{timeout:20_000});
     }
-    if(definition.id==='tutorial') {
-        await expect(page.locator('[data-tutorial="practice-profile"]').getByRole('textbox',{name:'姓名',exact:true})).toBeVisible();
-    }
     await settleFiniteAnimations(page);
 }
 
@@ -45,7 +41,6 @@ export async function openSite(page,origin,definition,config) {
     // real UI choices must survive reload, so initialization never overwrites them.
     await page.addInitScript(({ initial, siteOrigin }) => {
         if(globalThis.location.origin!==siteOrigin) return;
-        if(globalThis.localStorage.getItem('crab-docs-design')===null) globalThis.localStorage.setItem('crab-docs-design',initial.designSystem);
         if(globalThis.localStorage.getItem('wake-docs-theme')===null) globalThis.localStorage.setItem('wake-docs-theme',initial.colorMode);
     },{ initial: config, siteOrigin: new URL(origin).origin });
     const response=await page.goto(origin+definition.path);
@@ -65,13 +60,9 @@ export async function openAppearance(page,{keyboard=false}={}) {
     return menu;
 }
 
-export async function chooseDesign(page,designSystem) {
-    const menu=await openAppearance(page);
-    await menu.getByRole('group',{name:'设计体系',exact:true}).getByRole('menuitemradio',{name:designSystemRegistry[designSystem].label,exact:true}).click();
-    await expect(siteRoot(page)).toHaveAttribute('data-crab-design',designSystem);
-    await expect(menu).not.toBeVisible();
-    await expect(appearanceTrigger(page)).toBeFocused();
-    expect(await page.evaluate(() => globalThis.localStorage.getItem('crab-docs-design'))).toBe(designSystem);
+export async function toggleMode(page) {
+    const current = await siteRoot(page).getAttribute('data-theme');
+    await chooseMode(page, current === 'light' ? 'dark' : 'light');
 }
 
 export async function chooseMode(page,colorMode) {

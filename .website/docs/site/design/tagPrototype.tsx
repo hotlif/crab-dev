@@ -1,7 +1,6 @@
-import { useRef, useState } from "react";
+import { useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Tag, { CheckableTag } from "@crab-dev/rc-tag";
-import { useConfig } from "@crab-dev/rc-config-provider";
 import { ContentPrototype } from "./contentPrototype.js";
 
 const filters = [
@@ -17,13 +16,12 @@ const devices = [
 ];
 
 export default function TagPrototype() {
-    const { designSystem } = useConfig();
     const [selected, setSelected] = useState<Filter[]>(["review", "intake"]);
     const choices = useRef<HTMLDivElement>(null);
     const chips = useRef<HTMLDivElement>(null);
     const matches = devices.filter((device) => selected.length === 0 || selected.some((key) => device.filters.includes(key)));
     const active = filters.filter((filter) => selected.includes(filter.value));
-    const size = designSystem === "macos" ? "small" : "medium";
+    const size = "medium";
 
     function toggle(value: Filter, checked: boolean) {
         setSelected((current) => checked ? [...current, value] : current.filter((key) => key !== value));
@@ -44,7 +42,6 @@ export default function TagPrototype() {
             ["只读状态", "设备状态写在标签中。读屏可以读取文字，键盘按 Tab 时跳过纯信息标签。"],
             ["选择", "条件列表以复选语义呈现。空格切换，选中后设备列表和已应用条件同步更新。"],
             ["移除", "每个关闭按钮有独立名称。移除后去相邻条件的关闭按钮，最后一项移除后回到原条件。"],
-            ["主题差异", "MD3 选中用着色层和选中符号，macOS 使用紧凑标签，shadcn/ui 用描边和正文保留清晰状态。"],
         ]}>
         <div className="crab-content-region crab-content-tag-groups">
             <h3>可选条件</h3>
@@ -59,7 +56,7 @@ export default function TagPrototype() {
             <h3>已应用条件</h3>
             <div ref={chips} className="crab-content-actions" role="group" aria-label="已应用的筛选">
                 {active.map((filter) => <Tag key={filter.value} size={size} closable closeAriaLabel={`移除${filter.label}`}
-                    bordered={designSystem !== "md3"} onClose={() => remove(filter.value)} data-filter-chip={filter.value}>
+                    bordered={false} onClose={() => remove(filter.value)} data-filter-chip={filter.value}>
                     <span className="crab-content-tag-long">{filter.label}</span>
                 </Tag>)}
                 {active.length > 0 && <Button size="s" appearance="text" onClick={() => {
@@ -71,7 +68,7 @@ export default function TagPrototype() {
         </div>
         <ul className="crab-content-roster crab-content-device-tags" role="list" aria-label="筛选结果">
             {matches.map((device) => <li key={device.name}><strong>{device.name}</strong>
-                <Tag size={size} color={device.color} bordered={designSystem === "shadcn"}>{device.state}</Tag></li>)}
+                <Tag size={size} color={device.color} bordered={false}>{device.state}</Tag></li>)}
         </ul>
     </ContentPrototype>;
 }

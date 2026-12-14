@@ -1,5 +1,5 @@
 import { test, expect, configurations, environmentCases, applyEnvironment, captureVisual } from '../../../test/visual/component-fixture.mjs';
-import { sitePages, designIds, openSite, chooseDesign, chooseMode, assertDocumentWidth } from './site-visual-support.mjs';
+import { sitePages, openSite, chooseMode, assertDocumentWidth } from './site-visual-support.mjs';
 
 // Repeated configuration changes preserve the interactive home preview.
 test.describe.configure({ timeout: 90_000 });
@@ -21,9 +21,10 @@ for (const config of configurations) for (const environment of environments) {
             await page.setViewportSize({ width, height: 900 });
             await expect(input).toHaveValue('保留跨布局的草稿');
             expect(await input.evaluate((node, previous) => node === previous, instance)).toBe(true);
+            const label = preview.locator('label[for]').getByText(/项目名称/);
+            expect(await label.evaluate(node => node.scrollWidth - node.clientWidth), '项目名称标签保持完整').toBeLessThanOrEqual(1);
             await assertDocumentWidth(page, info);
         }
-        await chooseDesign(page, designIds[(designIds.indexOf(config.designSystem) + 1) % designIds.length]);
         await chooseMode(page, config.colorMode === 'light' ? 'dark' : 'light');
         await expect(input).toHaveValue('保留跨布局的草稿');
         expect(await input.evaluate((node, previous) => node === previous, instance)).toBe(true);

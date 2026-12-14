@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import ColorPicker, { type ColorPreset, type OKLCHValue } from "@crab-dev/rc-color-picker";
@@ -22,9 +22,7 @@ const samples = [
     { time: "11:00", value: 46 },
 ];
 const notes = {
-    md3: "MD3 将预设色板、文字值和透明度放入同一面板。应用动作使用实色，将暂定值与图表更新区分开。",
-    macos: "macOS 使用紧凑的色井与浮层，保留文字值、透明度和明确的应用操作。",
-    shadcn: "shadcn/ui 使用中性的色井和描边面板，让图表系列色和键盘焦点保持醒目。",
+    crab: "Crab UI 将预设色板、文字值和透明度放入同一面板。应用动作使用实色，将暂定值与图表更新区分开。",
 };
 
 function precisionText(value: OKLCHValue) {
@@ -41,7 +39,7 @@ function parsePrecision(text: string): OKLCHValue | null {
 
 export default function ColorPickerPrototype() {
     const { designSystem } = useConfig();
-    const size = designSystem === "macos" ? "small" : "medium";
+    const size = "medium";
     const [value, setValue] = useState(initialColor);
     const [precise, setPrecise] = useState(false);
     const [draft, setDraft] = useState("");
@@ -105,9 +103,9 @@ export default function ColorPickerPrototype() {
         {precise && <div className="crab-picker-manual">
             <LineEdit ref={input} autoFocus label="OKLCH 数值" value={draft} size={size} appearance="outlined"
                 supportingText="例如 56% 0.158 256 / 85%" errorText={message || undefined}
-                style={designSystem === "md3" ? { [lineEditTokens["field.outlined.box-shadow-error"]]: "none" } : undefined}
+                style={{ [lineEditTokens["field.outlined.box-shadow-error"]]: "none" }}
                 onValueChange={text => { setDraft(text); setMessage(""); }}
-                onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) applyPrecision(); }} />
+                onKeyDown={event => { if (event.key === "Enter" && !event.isComposing) applyPrecision(); }} />
             <Button size="s" appearance="primary" onClick={applyPrecision}>应用数值</Button>
         </div>}
         <dl className="crab-picker-rules" aria-live="polite">

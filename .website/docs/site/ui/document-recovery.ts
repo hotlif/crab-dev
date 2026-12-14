@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext } from "@crab-dev/aot-dom";
 
 const recoveryKey = "crab-docs-retry-focus";
 

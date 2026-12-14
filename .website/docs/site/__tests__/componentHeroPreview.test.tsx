@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, render } from "@crab-dev/wake/test/react";
+import { fireEvent, render, renderComponent, screen } from "@crab-dev/wake/test/dom";
 import { componentPreviews } from "../../_generated/component-previews.js";
 import type { ComponentDemoDescriptor, ComponentDemoPresentation } from "../componentDemo.js";
+import { flushSync } from "@crab-dev/aot-dom";
 
 // Wake matches the consumer's literal relative import specifier.
 mock.module("./componentDemo.js", () => ({
@@ -91,8 +92,26 @@ function element(root: ParentNode, selector: string): HTMLElement {
 }
 
 describe("ComponentHeroPreview", () => {
+    it("调整按钮外观同步刷新预览和可复制用法，原示例保持挂载", async () => {
+        const { container } = await render(<ComponentHeroPreview name="rc-button" exampleHref="#示例" />);
+        const demo = container.querySelector("[data-frame-fixture]");
+        await fireEvent.click(screen.getByRole("button", { name: "调整参数" }));
+        await fireEvent.click(screen.getByRole("button", { name: "浅色" }));
+        expect(container.querySelector("pre")?.textContent).toContain('appearance="tonal"');
+        expect(container.querySelector("pre")?.textContent).toContain("@crab-dev/rc-button");
+        expect(screen.getByRole("button", { name: "保存更改" })).toBeTruthy();
+        expect(container.querySelector("[data-frame-fixture]")).toBe(demo);
+    });
+
+    it("首屏以组件为主，保留可访问名称和示例入口，不重复展示预览标题", async () => {
+        await render(<ComponentHeroPreview name="rc-button" exampleHref="#示例" />);
+        expect(screen.queryByText("快速预览")).toBeNull();
+        expect(screen.getByRole("region", { name: "五种按钮外观预览" })).toBeTruthy();
+        expect(screen.getByRole("link", { name: "全部示例" }).getAttribute("href")).toBe("#示例");
+    });
+
     it("使用 registry 选中的精确 Demo，并以 artwork 展示同一描述符", async () => {
-        const demo = componentPreviews["rc-form"].designs.md3;
+        const demo = componentPreviews["rc-form"];
         const { container, unmount } = await render(<ComponentHeroPreview name="rc-form" />);
         try {
             const frame = element(container, "[data-frame-fixture]");
@@ -109,8 +128,8 @@ describe("ComponentHeroPreview", () => {
     });
 
     it("只同步当前 article 内同一 Demo 的 interactive 宽度，并跟随 ResizeObserver 更新", async () => {
-        const demo = componentPreviews["rc-form"].designs.md3;
-        const otherDemo = componentPreviews["rc-line-edit"].designs.md3;
+        const demo = componentPreviews["rc-form"];
+        const otherDemo = componentPreviews["rc-line-edit"];
         const { container, unmount } = await render(<>
             <div data-component-demo-id={demo.id}>
                 <div data-presentation="interactive" data-test-width="1000" />
@@ -132,12 +151,11 @@ describe("ComponentHeroPreview", () => {
             expect(hero.style.getPropertyValue("--crab-docs-preview-width")).toBe("480px");
             expect(resizeObservers.length).toBe(1);
             expect([...resizeObservers[0].observed]).toEqual([source]);
-            await act(async () => {
-                source.dataset.testWidth = "632";
-                resizeObservers[0].notify();
-                expect(hero.style.getPropertyValue("--crab-docs-preview-width")).toBe("480px");
-                await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()));
-            });
+            source.dataset.testWidth = "632";
+            resizeObservers[0].notify();
+            expect(hero.style.getPropertyValue("--crab-docs-preview-width")).toBe("480px");
+            await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()));
+            flushSync();
             expect(hero.style.getPropertyValue("--crab-docs-preview-width")).toBe("632px");
         } finally {
             await unmount();
@@ -145,28 +163,28 @@ describe("ComponentHeroPreview", () => {
     });
 
     it("演示延后出现或替换时切换尺寸来源，卸载时清理 Observer 和窗口监听", async () => {
-        const demo = componentPreviews["rc-form"].designs.md3;
-        const page = (version?: string) => <article>
+        const demo = componentPreviews["rc-form"];
+        const Page = ({ version }: { version?: string }) => <article>
             <ComponentHeroPreview name="rc-form" />
             {version && <div key={version} data-component-demo-id={demo.id}>
                 <div data-source={version} data-presentation="interactive" data-test-width={version === "first" ? 420 : 560} />
             </div>}
         </article>;
-        const { container, rerender, unmount } = await render(page());
+        const { container, updateProps, unmount } = await renderComponent(Page, {});
         const hero = element(container, "[data-component-hero]");
         const resize = resizeObservers[0];
         const mutations = mutationObservers[0];
         let source: HTMLElement | undefined;
         try {
             expect(resize.observed.size).toBe(0);
-            await rerender(page("first"));
-            await act(() => mutations.notify());
+            await updateProps({ version: "first" });
+            flushSync(() => mutations.notify());
             const first = element(container, '[data-source="first"]');
             expect([...resize.observed]).toEqual([first]);
             expect(hero.style.getPropertyValue("--crab-docs-preview-width")).toBe("420px");
 
-            await rerender(page("replacement"));
-            await act(() => mutations.notify());
+            await updateProps({ version: "replacement" });
+            flushSync(() => mutations.notify());
             source = element(container, '[data-source="replacement"]');
             expect(resizeObservers.length).toBe(1);
             expect(resize.observed.has(first)).toBe(false);
@@ -178,7 +196,7 @@ describe("ComponentHeroPreview", () => {
         expect(resize.observed.size).toBe(0);
         expect(mutations.observed.size).toBe(0);
         expect(hero.style.getPropertyValue("--crab-docs-preview-width")).toBe("");
-        await act(() => {
+        flushSync(() => {
             if (source) source.dataset.testWidth = "700";
             window.dispatchEvent(new Event("resize"));
         });
@@ -186,9 +204,9 @@ describe("ComponentHeroPreview", () => {
     });
 
     it("切换组件页后连接新 Demo，未知组件不展示预览并清理旧连接", async () => {
-        const form = componentPreviews["rc-form"].designs.md3;
-        const input = componentPreviews["rc-line-edit"].designs.md3;
-        const page = (name: string) => <article>
+        const form = componentPreviews["rc-form"];
+        const input = componentPreviews["rc-line-edit"];
+        const Page = ({ name }: { name: string }) => <article>
             <ComponentHeroPreview name={name} />
             <div data-component-demo-id={form.id}>
                 <div data-source="form" data-presentation="interactive" data-test-width="480" />
@@ -197,11 +215,11 @@ describe("ComponentHeroPreview", () => {
                 <div data-source="input" data-presentation="interactive" data-test-width="320" />
             </div>
         </article>;
-        const { container, rerender, unmount } = await render(page("rc-form"));
+        const { container, updateProps, unmount } = await renderComponent(Page, { name: "rc-form" });
         try {
             const previousResize = resizeObservers[0];
             const previousMutations = mutationObservers[0];
-            await rerender(page("rc-line-edit"));
+            await updateProps({ name: "rc-line-edit" });
             const hero = element(container, "[data-component-hero]");
             const frame = element(hero, "[data-frame-fixture]");
             expect(frame.dataset.previewPath).toBe(input.previewPath);
@@ -212,7 +230,7 @@ describe("ComponentHeroPreview", () => {
             expect([...resizeObservers[1].observed]).toEqual([element(container, '[data-source="input"]')]);
 
             for (const name of ["rc-unknown-component", "constructor", "toString", "__proto__"]) {
-                await rerender(page(name));
+                await updateProps({ name });
                 expect(container.querySelector("[data-component-hero]")).toBeNull();
                 expect(container.querySelector("[data-frame-fixture]")).toBeNull();
                 expect(resizeObservers[1].observed.size).toBe(0);

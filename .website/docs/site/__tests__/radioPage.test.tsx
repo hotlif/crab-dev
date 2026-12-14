@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@crab-dev/wake/test";
-import { fireEvent, render, screen } from "@crab-dev/wake/test/react";
+import { fireEvent, render, screen } from "@crab-dev/wake/test/dom";
 import NotificationExample from "../../examples/rc-radio/step-1.js";
 import StateExample from "../../examples/rc-radio/step-3.js";
 

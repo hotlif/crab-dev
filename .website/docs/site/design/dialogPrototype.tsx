@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import Dialog from "@crab-dev/rc-dialog";
@@ -16,9 +16,7 @@ const actions = [
 ] as const;
 
 const notes = {
-    md3: "MD3 使用圆角对话框与实色主操作。删除使用简短确认，编辑使用独立滚动区保留标题和底部动作。",
-    macos: "macOS 保持紧凑的模态面板，取消与确认靠右排列。安全动作获得初始焦点。",
-    shadcn: "shadcn/ui 使用中性描边和清晰的标题层级，危险操作采用独立颜色。编辑按钮与正文保持稳定间距。",
+    crab: "Crab UI 使用圆角对话框与实色主操作。删除使用简短确认，编辑使用独立滚动区保留标题和底部动作。",
 };
 
 function markInitialFocus(node: HTMLElement | null) {
@@ -115,12 +113,12 @@ export default function DialogPrototype() {
             </div>}>
             <div className="crab-overlay-dialog-fields">
                 <LineEdit ref={node => { nameField.current = node; markInitialFocus(node); }} label="配置名称" value={draft}
-                    size={designSystem === "macos" ? "small" : "medium"} appearance="outlined"
+                    size={"medium"} appearance="outlined"
                     errorText={invalid ? "请输入至少 3 个字符的配置名称。" : undefined}
-                    style={designSystem === "md3" ? { [lineEditTokens["field.outlined.box-shadow-error"]]: "none" } : undefined}
+                    style={{ [lineEditTokens["field.outlined.box-shadow-error"]]: "none" }}
                     onValueChange={value => { setDraft(value); setInvalid(false); }}
                     onKeyDown={event => {
-                        if (event.key === "Enter" && !event.nativeEvent.isComposing) saveName();
+                        if (event.key === "Enter" && !event.isComposing) saveName();
                     }} />
                 <Button size="s" appearance="outlined" aria-expanded={details}
                     onClick={() => setDetails(!details)}>{details ? "收起高级设置" : "查看高级设置"}</Button>

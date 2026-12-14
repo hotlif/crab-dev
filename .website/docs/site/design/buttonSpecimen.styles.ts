@@ -33,8 +33,8 @@ globalStyle`
     .crab-design-specimen-stage { grid-template-columns: minmax(0,1fr); }
 }
 @container button-specimen (max-width: 25rem) {
-    [data-prototype-design="md3"] button[data-prototype-large-label] { padding-inline: 1rem; }
-    [data-prototype-design="md3"] button[data-prototype-large-label] .crab-design-button-label {
+    [data-prototype-design="crab"] button[data-prototype-large-label] { padding-inline: 1rem; }
+    [data-prototype-design="crab"] button[data-prototype-large-label] .crab-design-button-label {
         display: block;
         white-space: normal;
         overflow-wrap: anywhere;

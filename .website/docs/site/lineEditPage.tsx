@@ -15,9 +15,6 @@ globalStyle`
     --component-preview-stage-background-color: transparent;
     --component-preview-stage-padding: ${token.space['component-gap']} 0;
     --component-preview-stage-min-height: 0;
-    --component-preview-meta-actions-background-color: transparent;
-    --component-preview-meta-actions-border-style: none;
-    --component-preview-meta-actions-padding: ${token.space['component-gap']} 0;
 }
 .crab-line-edit-page > details { border-block-start: 1px solid ${token.color.border.subtle}; padding-block: ${token.space['section-gap']}; }
 .crab-line-edit-page > details > summary { cursor: pointer; min-height: ${token.size['48']}; align-content: center; font-weight: ${token.typography.title.small.emphasized['font-weight']}; }

@@ -76,17 +76,14 @@ globalStyle`
     overflow: hidden;
 }
 .crab-navigation-tree-view > p { padding: .75rem; }
-.crab-navigation-prototype[data-prototype-design="md3"] .crab-navigation-stage {
+.crab-navigation-prototype[data-prototype-design="crab"] .crab-navigation-stage {
     border-color: transparent;
     background: ${token.color.surface.low};
 }
-.crab-navigation-prototype[data-prototype-design="macos"] { max-inline-size: 55rem; }
-.crab-navigation-prototype[data-prototype-design="macos"] .crab-navigation-stage { gap: .58rem; }
-.crab-navigation-prototype[data-prototype-design="shadcn"] .crab-navigation-stage { border-radius: ${token.radius.lg}; }
 @container (max-width: 35rem) { .crab-navigation-tree { grid-template-columns: minmax(0, 1fr); } }
 @container (max-width: 24rem) { .crab-navigation-rules > div { grid-template-columns: minmax(0, 1fr); } }
 @media (forced-colors: active) {
-    .crab-navigation-prototype[data-prototype-design="md3"] .crab-navigation-stage { border-color: CanvasText; }
+    .crab-navigation-prototype[data-prototype-design="crab"] .crab-navigation-stage { border-color: CanvasText; }
     .crab-navigation-tab-body h3:focus-visible,
     .crab-navigation-status:focus-visible { outline-color: Highlight; }
 }

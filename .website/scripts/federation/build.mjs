@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { copyFile, mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { build } from "@crab-dev/wake";
+import { buildFederation } from "@crab-dev/wake";
 import { loadLibraryManifest } from "../../../scripts/library-manifest.mjs";
 import { isStandaloneDemo } from "../../docs/site/demoDelivery.mjs";
 
@@ -37,12 +37,11 @@ function collectAssets(manifest) {
     return Object.fromEntries(assets.filter(Boolean).map(({ url, integrity }) => [url, integrity]));
 }
 
-export async function buildFederatedDemos() {
-    await generateLoaders();
-    const outdir = path.join(staging, "federated-demos");
-    await build({
-        cwd: website,
-        entry: "scripts/federation/entry.ts",
+export async function buildDemoRemote(root) {
+    // Remote publication owns its output separately from the host application.
+    const outdir = path.join(root, ".tmp", "demo-remote");
+    await buildFederation({
+        cwd: root,
         outdir,
         federation: {
             enabled: true,
@@ -57,6 +56,12 @@ export async function buildFederatedDemos() {
             },
         },
     });
+    return outdir;
+}
+
+export async function buildFederatedDemos() {
+    await generateLoaders();
+    const outdir = await buildDemoRemote(website);
     const rawManifest = await readFile(path.join(outdir, manifestFile));
     const manifest = JSON.parse(rawManifest);
     const allowedAssets = collectAssets(manifest);

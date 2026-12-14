@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { bind, useRef, useState } from "@crab-dev/aot-dom";
 import Button, { type ButtonNativeProps } from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import Dialog from "@crab-dev/rc-dialog";
@@ -20,23 +20,6 @@ const usage: Record<ButtonKind, string> = {
     toggle: "用于可反复开启、关闭的操作。示例标签始终是「仅看收藏」，选中状态独立传达，并保持到下一次切换。",
 };
 
-const themeUsage: Record<"macos" | "shadcn", Partial<Record<ButtonKind, string>>> = {
-    macos: {
-        primary: "着色默认按钮放在设置面板右侧。存储期间保留标题，便于辨认当前操作。",
-        tonal: "次要着色用于需突出但不会完成当前流程的动作，例如预览显示效果。",
-        outlined: "普通按键用于取消修改或导出设置。与右侧的着色默认按钮拉开优先级。",
-        elevated: "浮动玻璃按钮适合工具栏上的显著动作。连接式工具栏共享背板，避免多层玻璃叠加。",
-        text: "无背板操作适合查看帮助和低强调工具，用悬停和键盘焦点反馈当前目标。",
-        danger: "移除配置应清楚显示目标名称，并在最终移除前确认。",
-    },
-    shadcn: {
-        primary: "实心按钮收束设置流程。保存失败时保留输入，在动作区显示原因并提供重试。",
-        tonal: "次级外观用于并列的辅助动作，例如预览筛选结果，保持主按钮的视觉权重。",
-        outlined: "轮廓按钮用于导出和还原。细边框在密集卡片中区分辅助操作。",
-        elevated: "浮起外观用于需要从底板辨认的操作，例如数据画布的新增入口。",
-        text: "幽灵按钮适合取消、帮助和工具栏低强调操作。键盘焦点环提供定位。",
-    },
-};
 
 const sizes = ["xs", "s", "m", "l", "xl"] as const;
 const sizeOptions = [{ value: "inherit", label: "跟随页面" }, ...sizes.map(value => ({ value, label: value.toUpperCase() }))];
@@ -60,23 +43,22 @@ export default function ButtonSpecimen({ kind }: { kind: ButtonKind }) {
     const [condition, setCondition] = useState<Condition>("ready");
     const sample = describeButton(kind, designSystem);
     const iconOnly = kind === "icon";
-    const comparingAppearance = buttonAppearances.some(appearance => appearance === kind);
+    const comparingAppearance = () => buttonAppearances.some(appearance => appearance === kind);
     const canLoad = hasAsyncExample(kind);
     const stateOptions = states.filter(item => item.value !== "loading" || canLoad);
     const effectiveCondition = canLoad || condition !== "loading" ? condition : "ready";
-    const label = comparingAppearance ? buttonDesigns[designSystem].specimenAction : kind === "danger" ? "删除测试配置" : sample.label;
-    const resolvedShape = shape === "theme" ? designSystem === "md3" ? "round" : undefined : shape;
-    const description = designSystem === "md3" ? usage[kind] : themeUsage[designSystem][kind] ?? usage[kind];
+    const resolvedShape = shape === "theme" ? "round" : shape;
+    const description = usage[kind];
 
     return <div className="crab-design-specimen">
         <div className="crab-design-specimen-intro">
             <h3>{sample.title}</h3>
             <p>{description}</p>
-            {comparingAppearance && <p>五种基础外观使用同一文案。切换类型时保留尺寸、轮廓和图标，便于直接比较。</p>}
+            {() => comparingAppearance() && <p>五种基础外观使用同一文案。切换类型时保留尺寸、轮廓和图标，便于直接比较。</p>}
         </div>
         <div className="crab-design-specimen-controls">
             <Select label="按钮尺寸" value={size ?? "inherit"} allowClear={false} options={sizeOptions}
-                onValueChange={value => setSize(sizes.find(item => item === value))} />
+                onValueChange={(value: string | null) => setSize(sizes.find(item => item === value))} />
             {!iconOnly && <Select label="轮廓" value={shape} allowClear={false} options={[...shapes]}
                 onValueChange={value => { const item = shapes.find(option => option.value === value); if (item) setShape(item.value); }} />}
             {!iconOnly && <Select label="图标位置" value={icon} allowClear={false} options={[...icons]}
@@ -84,18 +66,22 @@ export default function ButtonSpecimen({ kind }: { kind: ButtonKind }) {
             <Select label="试验状态" value={effectiveCondition} allowClear={false} options={stateOptions}
                 onValueChange={value => { const item = stateOptions.find(option => option.value === value); if (item) setCondition(item.value); }} />
         </div>
-        <SpecimenPreview key={kind} kind={kind} size={size} shape={resolvedShape} icon={icon} condition={effectiveCondition} label={label} />
+        <SpecimenPreview key={kind} kind={kind} size={size} shape={resolvedShape} icon={icon} condition={effectiveCondition} />
     </div>;
 }
 
-function SpecimenPreview({ kind, size, shape, icon, condition, label }: {
+function SpecimenPreview({ kind, size, shape, icon, condition }: {
     kind: ButtonKind;
     size: ButtonNativeProps["size"];
     shape: ButtonNativeProps["shape"];
     icon: IconPosition;
     condition: Condition;
-    label: string;
 }) {
+    const config = useConfig();
+    const label = bind(() => {
+        if (buttonAppearances.some(appearance => appearance === kind)) return buttonDesigns[config.designSystem].specimenAction;
+        return kind === "danger" ? "删除测试配置" : describeButton(kind, config.designSystem).label;
+    }, () => [kind, config.designSystem]);
     const [activations, setActivations] = useState(0);
     const [confirming, setConfirming] = useState(false);
     const [geometry, setGeometry] = useState("");
@@ -107,8 +93,9 @@ function SpecimenPreview({ kind, size, shape, icon, condition, label }: {
 
     const iconOnly = kind === "icon";
     const selected = activations % 2 === 1;
-    const leading = iconOnly ? <SiteIcon name="refresh" /> : icon === "start" ? <SiteIcon name="tools" /> : undefined;
-    const trailing = !iconOnly && icon === "end" ? <SiteIcon name="tools" /> : undefined;
+    const leading = bind(() => kind === "icon" ? <SiteIcon name="refresh" />
+        : icon === "start" ? <SiteIcon name="tools" /> : undefined, () => [kind, icon]);
+    const trailing = bind(() => kind !== "icon" && icon === "end" ? <SiteIcon name="tools" /> : undefined, () => [kind, icon]);
     const activate = () => setActivations(count => count + 1);
 
     return <>
@@ -117,7 +104,7 @@ function SpecimenPreview({ kind, size, shape, icon, condition, label }: {
                 <Button ref={preview} appearance={buttonExamples[kind].appearance} type="button" size={size} danger={kind === "danger"}
                     shape={iconOnly ? "circle" : shape}
                     data-prototype-large-label={(!iconOnly && (size === "l" || size === "xl")) || undefined}
-                    icon={leading} iconAfter={trailing} aria-label={iconOnly ? label : undefined}
+                    icon={leading} iconAfter={trailing} aria-label={iconOnly ? label() : undefined}
                     loading={condition === "loading"} disabled={condition === "disabled"} isSelected={kind === "toggle" ? selected : undefined}
                     onClick={kind === "danger" ? () => setConfirming(true) : activate}>
                     {iconOnly ? undefined : <span className="crab-design-button-label">{label}</span>}

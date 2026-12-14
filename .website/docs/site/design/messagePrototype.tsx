@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Message from "@crab-dev/rc-message";
 import { FeedbackPrototype } from "./feedbackPrototype.js";
@@ -36,7 +36,7 @@ export default function MessagePrototype() {
             clearTimeout(timer);
             startedAt.current = null;
         };
-    }, [id, paused, remaining]);
+    });
 
     function send(action: Action, count = 1) {
         const newNotice = { id: ++nextId.current, action, count, remaining: duration };
@@ -67,7 +67,6 @@ export default function MessagePrototype() {
             ["时长和顺序", "一条反馈显示 6 秒。保存和复制按触发顺序展示。重复内容合并为次数，保留剩余时长。"],
             ["暂停和关闭", "鼠标进入消息或键盘聚焦关闭按钮时暂停。离开后从剩余时长继续。主动关闭后焦点回到对应操作。"],
             ["读屏时机", "新消息和合并后的次数用礼貌播报。倒计时只显示进度，重要恢复操作应留在任务界面。"],
-            ["主题差异", "MD3 将短消息居中于反馈区底部，macOS 使用紧凑右对齐提示，shadcn/ui 使用右侧描边卡片。"],
         ]}>
         <div className="crab-feedback-actions">
             <Button ref={saveRef} appearance="primary" onClick={() => send("save")}>保存配置</Button>

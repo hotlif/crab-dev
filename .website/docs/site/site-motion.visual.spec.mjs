@@ -1,10 +1,9 @@
 import { test, expect, configurations } from '../../../test/visual/component-fixture.mjs';
-import { sitePages, openSite, chooseDesign, chooseMode, assertSiteConfiguration } from './site-visual-support.mjs';
+import { sitePages, openSite, chooseMode } from './site-visual-support.mjs';
 
 test.describe.configure({ timeout: 90_000 });
 test.use({ video: 'on', viewport: { width: 1440, height: 900 } });
 const home = sitePages.find(page => page.id === 'home');
-const labels = { md3: 'MD3', macos: 'macOS', shadcn: 'shadcn' };
 
 async function settleReveal(target) {
     // Firefox retains pending component transitions inside closed <details>.
@@ -17,7 +16,7 @@ async function settleReveal(target) {
 }
 
 for (const config of configurations) {
-    test('Site motion and live theme picker ' + [config.designSystem, config.colorMode].join(' '), {
+    test('Site motion and live color mode ' + [config.designSystem, config.colorMode].join(' '), {
         tag: ['@website', '@site-motion'],
         annotation: { type: 'site', description: JSON.stringify({ ...config, state: 'finite-entrance-once-and-retained-drafts' }) },
     }, async ({ page, previewOrigin }, info) => {
@@ -44,16 +43,8 @@ for (const config of configurations) {
         const input = page.getByRole('textbox', { name: '示例项目名称', exact: true });
         await input.fill('快速切换后保留的工作区');
         const instance = await input.elementHandle();
-        const picker = page.getByRole('radiogroup', { name: '首页设计体系', exact: true });
         const views = page.getByRole('radiogroup', { name: '示例视图', exact: true });
         await views.getByRole('radio', { name: '活动', exact: true }).locator('..').click();
-        for (const designSystem of ['macos', 'shadcn', 'md3', config.designSystem]) {
-            await picker.getByRole('radio', { name: labels[designSystem], exact: true }).locator('..').click();
-            await assertSiteConfiguration(page, { ...config, designSystem });
-        }
-        const other = config.designSystem === 'macos' ? 'shadcn' : 'macos';
-        await chooseDesign(page, other);
-        await expect(picker.getByRole('radio', { name: labels[other], exact: true })).toBeChecked();
         await chooseMode(page, config.colorMode === 'light' ? 'dark' : 'light');
         await expect(input).toHaveValue('快速切换后保留的工作区');
         await expect(views.getByRole('radio', { name: '活动', exact: true })).toBeChecked();

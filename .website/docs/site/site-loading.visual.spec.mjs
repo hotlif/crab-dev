@@ -101,7 +101,7 @@ for (const config of configurations) test('Site component transition ' + [config
 
 test('Site initial document, slow response, theme and keyboard', {
     tag: ['@website', '@site-loading', '@chromium-only'],
-    annotation: { type: 'site', description: JSON.stringify({ designSystem: 'md3', colorMode: 'light', environment: 'desktop', state: 'initial-slow-loading' }) },
+    annotation: { type: 'site', description: JSON.stringify({ designSystem: 'crab', colorMode: 'light', environment: 'desktop', state: 'initial-slow-loading' }) },
 }, async ({ page, previewOrigin }, info) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const release = await holdModule(page, guideModule);
@@ -112,7 +112,7 @@ test('Site initial document, slow response, theme and keyboard', {
         await expect(page.locator('.crab-docs-page-load-status')).toContainText('准备好后会自动显示');
         const retained = await placeholder.elementHandle();
         const menu = await openAppearance(page, { keyboard: true });
-        await menu.getByRole('menuitemradio', { name: 'macOS', exact: true }).click();
+        await menu.getByRole('menuitemradio', { name: 'crab', exact: true }).click();
         expect(await retained.evaluate(node => node === document.querySelector('.crab-docs-page-placeholder'))).toBe(true);
         await expect(placeholder).toHaveAttribute('data-stage', 'slow');
         await page.getByRole('button', { name: '搜索文档', exact: true }).focus();
@@ -128,12 +128,12 @@ test('Site initial document, slow response, theme and keyboard', {
 
 test('Site abandoned transition ignores late completion', {
     tag: ['@website', '@site-loading', '@chromium-only'],
-    annotation: { type: 'site', description: JSON.stringify({ designSystem: 'md3', colorMode: 'light', environment: 'desktop', state: 'abandoned-loading' }) },
+    annotation: { type: 'site', description: JSON.stringify({ designSystem: 'crab', colorMode: 'light', environment: 'desktop', state: 'abandoned-loading' }) },
 }, async ({ page, previewOrigin }, info) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const release = await holdModule(page, guideModule);
     try {
-        await openSite(page, previewOrigin, home, { designSystem: 'md3', colorMode: 'light' });
+        await openSite(page, previewOrigin, home, { designSystem: 'crab', colorMode: 'light' });
         await page.locator('.crab-home-hero').getByRole('link', { name: '开始使用', exact: true }).click();
         await inspectPlaceholder(page, '开始使用', info);
         await page.getByRole('navigation', { name: '站点导航', exact: true }).getByRole('link', { name: '公共 API 约定', exact: true }).click();
@@ -149,11 +149,11 @@ test('Site abandoned transition ignores late completion', {
 
 test('Site failed transition keeps the framework retry action', {
     tag: ['@website', '@site-loading', '@chromium-only'],
-    annotation: { type: 'site', description: JSON.stringify({ designSystem: 'md3', colorMode: 'light', environment: 'desktop', state: 'loading-error' }) },
+    annotation: { type: 'site', description: JSON.stringify({ designSystem: 'crab', colorMode: 'light', environment: 'desktop', state: 'loading-error' }) },
 }, async ({ page, previewOrigin }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.route(guideModule, route => route.abort('failed'));
-    await openSite(page, previewOrigin, home, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, home, { designSystem: 'crab', colorMode: 'light' });
     await page.locator('.crab-home-hero').getByRole('link', { name: '开始使用', exact: true }).click();
     await expect(page.getByRole('alert')).toContainText('文档加载失败');
     await expect(page.locator('.crab-docs-page-placeholder')).toHaveCount(0);

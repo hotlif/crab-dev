@@ -1,16 +1,15 @@
-import { use, useEffect, useId, useRef } from "react";
-import type { RefObject } from "react";
+import { useContext, useEffect, useId, useRef, type Ref } from "@crab-dev/aot-dom";
 import type { HeaderProps } from "@crab-dev/wake/docs";
 import Button from "@crab-dev/rc-button";
 import DropdownContainer, { useDropdownContext } from "@crab-dev/rc-dropdown-container";
-import { DocumentDesignContext, SITE_DESIGNS, SITE_DESIGN_NAMES } from "./siteContext.js";
+import { DEFAULT_SITE_DESIGN } from "./siteContext.js";
 import { isSearchShortcut, SearchReturnFocusContext } from "./ui/search-return-focus.js";
 
 const modes = ["light", "dark", "system"] as const;
 type Mode = (typeof modes)[number];
 type Theme = HeaderProps["theme"];
 const names = { light: "浅色", dark: "深色", system: "跟随系统" };
-type TriggerRef = RefObject<HTMLButtonElement | null>;
+type TriggerRef = Ref<HTMLButtonElement | null>;
 
 function ThemeIcon({ mode }: { mode: Mode }) {
     return <svg className="crab-docs-tool-icon" viewBox="0 0 20 20" aria-hidden="true">
@@ -21,28 +20,26 @@ function ThemeIcon({ mode }: { mode: Mode }) {
 }
 
 function ThemeTrigger({ theme, menuId, trigger }: { theme: Theme; menuId: string; trigger: TriggerRef }) {
-    const { design } = use(DocumentDesignContext);
-    const searchReturnFocus = use(SearchReturnFocusContext);
+    const searchReturnFocus = useContext(SearchReturnFocusContext);
     const { state, dispatch, refs } = useDropdownContext<HTMLSpanElement>();
     const setOpen = (open: boolean) => dispatch({ type: "setOpen", payload: open });
     // The same real control owns positioning and the dropdown's Escape return focus.
     return <span className="crab-docs-theme-control" ref={refs.setReference}>
         <Button ref={trigger} appearance="text" className="crab-docs-theme-trigger"
-            aria-label={`文档外观：${SITE_DESIGN_NAMES[design].label} · ${names[theme.theme]}`} title={`外观：${SITE_DESIGN_NAMES[design].label} · ${names[theme.theme]}`}
+            aria-label={`文档外观：${names[theme.theme]}`} title={`外观：${names[theme.theme]}`}
             aria-haspopup="menu" aria-expanded={state.open} aria-controls={state.open ? menuId : undefined}
             icon={<ThemeIcon mode={theme.theme} />} onClick={() => setOpen(!state.open)}
             onKeyDown={event => {
                 if (state.open && isSearchShortcut(event) && searchReturnFocus) searchReturnFocus.current = true;
                 if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setOpen(true); }
                 if (event.key === "Escape") setOpen(false);
-            }}><span className="crab-docs-theme-name">{SITE_DESIGN_NAMES[design].label}</span></Button>
+            }} />
     </span>;
 }
 
 function ThemeOptions({ theme, menuId, trigger }: { theme: Theme; menuId: string; trigger: TriggerRef }) {
-    const { design, setDesign } = use(DocumentDesignContext);
     const { state, dispatch } = useDropdownContext();
-    const searchReturnFocus = use(SearchReturnFocusContext);
+    const searchReturnFocus = useContext(SearchReturnFocusContext);
     const menu = useRef<HTMLDivElement>(null);
     useEffect(() => {
         if (!state.open || !menu.current) return;
@@ -61,7 +58,7 @@ function ThemeOptions({ theme, menuId, trigger }: { theme: Theme; menuId: string
         const observer = new MutationObserver(() => { if (focusCurrent()) observer.disconnect(); });
         observer.observe(popup, { attributes: true });
         return () => observer.disconnect();
-    }, [state.open, trigger]);
+    });
     const close = () => {
         dispatch({ type: "setOpen", payload: false });
         trigger.current?.focus({ preventScroll: true });
@@ -82,17 +79,6 @@ function ThemeOptions({ theme, menuId, trigger }: { theme: Theme; menuId: string
                     : event.key === "Home" ? 0 : event.key === "End" ? options.length - 1 : undefined;
             if (next !== undefined) { event.preventDefault(); options[next]?.focus(); }
         }}>
-        <div role="group" aria-label="设计体系">
-            <span className="crab-docs-theme-group-label" aria-hidden="true">设计体系</span>
-            {SITE_DESIGNS.map(value => <Button key={value} appearance="text" className="crab-docs-theme-option" role="menuitemradio" aria-checked={design === value}
-                tabIndex={-1}
-                onClick={() => { setDesign(value); close(); }}>
-                <span className="crab-docs-theme-option-content">
-                    <span className="crab-docs-theme-option-label">{SITE_DESIGN_NAMES[value].label}</span>
-                    <span className="crab-docs-theme-check" aria-hidden="true">{design === value ? "✓" : ""}</span>
-                </span>
-            </Button>)}
-        </div>
         <div role="group" aria-label="明暗模式">
             <span className="crab-docs-theme-group-label" aria-hidden="true">明暗模式</span>
             {modes.map(mode => <Button key={mode} appearance="text" className="crab-docs-theme-option" role="menuitemradio" aria-checked={theme.theme === mode}
@@ -109,11 +95,10 @@ function ThemeOptions({ theme, menuId, trigger }: { theme: Theme; menuId: string
 }
 
 export default function ThemeSwitch({ theme }: { theme: Theme }) {
-    const { design } = use(DocumentDesignContext);
     const menuId = useId();
     // DOM reference for menu dismissal and focus restoration; never read during render.
     const trigger = useRef<HTMLButtonElement>(null);
-    const popupProps = { className: "crab-docs-theme-popup", "data-crab-design": design, "data-theme": theme.resolved };
+    const popupProps = { className: "crab-docs-theme-popup", "data-crab-design": DEFAULT_SITE_DESIGN, get "data-theme"() { return theme.resolved; } };
     return <DropdownContainer className="crab-docs-theme-switch" closeOnFocusOut
         floatingContainerProps={popupProps}
         overlay={<ThemeOptions theme={theme} menuId={menuId} trigger={trigger} />}>

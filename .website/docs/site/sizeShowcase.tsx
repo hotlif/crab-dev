@@ -16,7 +16,7 @@ import Tabs from '@crab-dev/rc-tabs';
 import Menu, { MenuItemType } from '@crab-dev/rc-menu';
 import Table, { type ColumnType, type Row } from '@crab-dev/rc-table';
 import AutoSizer from '@crab-dev/rc-auto-sizer';
-import { use, useState } from 'react';
+import { useContext, useState } from "@crab-dev/aot-dom";
 import { SiteContext } from './siteContext.js';
 
 const stackStyle = css`
@@ -57,7 +57,7 @@ const rows: SampleRow[] = Array.from({ length: 30 }, (_, index) => ({
 }));
 
 export default function SizeShowcase() {
-    const site = use(SiteContext);
+    const site = useContext(SiteContext);
     const [size, setSize] = useState<ConfigSize>('medium');
     const [density, setDensity] = useState<'compact' | 'standard' | 'comfortable'>('standard');
     return <div className={stackStyle}>

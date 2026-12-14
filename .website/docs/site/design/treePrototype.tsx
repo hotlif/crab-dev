@@ -1,5 +1,4 @@
-import { useState } from "react";
-import type { Key } from "react";
+import { useState, type Key } from "@crab-dev/aot-dom";
 import AutoSizer from "@crab-dev/rc-auto-sizer";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -22,9 +21,7 @@ const initialDirectory = [
     item("flow", "F-026 流量测量与数据采集模块", instruments, NodeType.FILE), spare,
 ];
 const notes = {
-    md3: "MD3 用着色行标出预选节点。展开箭头、行内容和详情动作具有不同角色。",
-    macos: "macOS 采用紧凑的目录缩进和披露图标，详情跟随明确的打开动作。",
-    shadcn: "shadcn/ui 使用中性层级线与选中背景，窄屏下详情接在目录之后。",
+    crab: "Crab UI 用着色行标出预选节点。展开箭头、行内容和详情动作具有不同角色。",
 };
 
 function searchDirectory(directory: Node[], query: string) {
@@ -44,7 +41,7 @@ function searchDirectory(directory: Node[], query: string) {
 
 export default function TreePrototype() {
     const { designSystem } = useConfig();
-    const size = designSystem === "macos" ? "small" : "medium";
+    const size = "medium";
     const [directory, setDirectory] = useState(initialDirectory);
     const [query, setQuery] = useState("");
     const [expanded, setExpanded] = useState<Key[]>([project.id]);
@@ -74,7 +71,7 @@ export default function TreePrototype() {
                 <div className="crab-navigation-tree-view">
                     {nodes.length === 0 ? <p role="status">没有匹配的设备。</p> :
                         <AutoSizer>{({ width, height }) => <Tree aria-label="工程目录树" size={size} treeData={nodes} onTreeNodeChange={setDirectory}
-                            width={width} height={height} showLine={designSystem !== "macos"} selectedKeys={cursor}
+                            width={width} height={height} showLine={true} selectedKeys={cursor}
                             expandedKeys={filtering ? searchExpansion : expanded}
                             onExpandedKeysChange={filtering ? setSearchExpansion : setExpanded}
                             onSelectedKeysChange={setCursor} onNodeDoubleClick={node => setOpened(node.id)} />}</AutoSizer>}

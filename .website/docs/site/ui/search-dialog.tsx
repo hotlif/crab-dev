@@ -1,4 +1,4 @@
-import { use, useEffect, useId, useRef } from "react";
+import { bind, useContext, useEffect, useId, useLayoutEffect, useRef } from "@crab-dev/aot-dom";
 
 import type * as UI from "@crab-dev/wake/docs";
 import Button from "@crab-dev/rc-button";
@@ -13,23 +13,95 @@ import { EmptyFeedback, ErrorFeedback } from "./feedback.js";
 
 import { SearchIcon } from "./icons.js";
 import { SearchReturnFocusContext } from "./search-return-focus.js";
-import { componentDesignSummaries, componentDemoDesigns } from "../../_generated/component-design-summaries.js";
+import { searchFragmentEvent } from "../documentNavigation.js";
+import { componentInfo, apiOwners, propertyGroups, exampleIds } from "../../_generated/component-info.js";
+
+type Result = UI.SearchState["results"][number];
+
+function resultKind(result: Result) {
+    if (/^\/?components\/[^#]+$/.test(result.slug)) return "组件";
+    if (result.slug.includes("#api-")) return "API";
+    if (result.title.includes(" — ") || result.slug.includes("#demo-")) return "示例";
+    if (/^\/?design\//.test(result.slug)) return "设计";
+    if (/^\/?learn\//.test(result.slug)) return "教程";
+    return searchResultKind(result.kind) ?? (result.slug.includes("#") ? "章节" : "指南");
+}
+
+function lookupProperties(term: string) {
+    const words = term.split(/\s+/);
+    const field = words.pop()!;
+    const matches: Result[] = [];
+    if (!/^[a-z][\w-]*$/.test(field)) return matches;
+    for (const [names, owners] of propertyGroups) {
+        // The DOM declarations contain both onMouseover and onMouseOver.
+        const name = names.findLast(candidate => candidate.toLowerCase() === field);
+        if (!name) continue;
+        for (const index of owners) {
+            const [slug, symbol] = apiOwners[index]!;
+            const title = componentInfo[slug]!.title;
+            const terms = [slug, ...title.toLowerCase().split(/\s+/)];
+            if (words.some(word => !terms.includes(word))) continue;
+            const path = "/components/" + slug + "#api-" + symbol + "-" + name;
+            matches.push({ slug: path, href: path, title: name, kind: "属性", detail: title + " · " + symbol });
+            if (matches.length === 12) return matches;
+        }
+    }
+    return matches;
+}
+
+function searchResults(results: UI.SearchState["results"], query: string) {
+    const term = query.trim().toLowerCase();
+    if (!term) return results;
+    const words = term.split(/\s+/);
+    const candidates = [...results];
+    if (results.length >= 12 && !results.some(item => resultKind(item) === "组件" && item.title.toLowerCase().split(/\s+/).includes(term))) {
+        const component = Object.entries(componentInfo).find(([, info]) => info.title.toLowerCase().split(/\s+/).includes(term));
+        if (component) {
+            const [slug, info] = component;
+            const path = "/components/" + slug;
+            candidates.unshift({ slug: path, href: path, title: info.title, detail: info.description, kind: "component" });
+        }
+    }
+    const seen = new Set<string>();
+    // Keep Wake's relevance order within each tier. Its property results point
+    // to an interface, while our renderer also gives every property its own id.
+    const exactProperties = lookupProperties(term);
+    // A qualified lookup follows the component's declared table order. For
+    // example ButtonProps.appearance precedes ButtonGroupProps.appearance.
+    const merged = words.length > 1 ? [...exactProperties, ...candidates] : [...candidates, ...exactProperties];
+    return merged.map(item => {
+        const kind = resultKind(item);
+        const title = item.title.toLowerCase();
+        const exact = title === term || title.split(/\s+/).includes(term);
+        const rank = kind === "组件" && exact ? 0
+            : kind === "API" && words.includes(title) && words.every(word =>
+                word === title || item.detail.toLowerCase().includes(word) || item.slug.toLowerCase().includes(word)) ? 1
+            : kind === "组件" && title.includes(term) ? 2
+            : kind === "示例" && title.split(" — ")[0] === term ? 3 : 4;
+        const page = item.slug.split("#")[0]!;
+        const id = kind === "示例" && !item.slug.includes("#demo-") && exampleIds[page.split("/").pop()!]?.[item.title.split(" — ")[0]!];
+        const slug = id ? page + "#demo-" + id : /#api-[\w$]+$/.test(item.slug) && item.title !== item.slug.split("#api-")[1]
+            ? item.slug + "-" + encodeURIComponent(item.title) : item.slug;
+        return { rank, item: slug === item.slug ? item : { ...item, slug } };
+    }).sort((a, b) => a.rank - b.rank).filter(({ item }) => {
+        if (seen.has(item.slug)) return false;
+        seen.add(item.slug);
+        return true;
+    }).slice(0, 12).map(entry => entry.item);
+}
 
 export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
     const { designSystem: design } = useConfig();
-    const searchReturnFocus = use(SearchReturnFocusContext);
+    const searchReturnFocus = useContext(SearchReturnFocusContext);
     const id = useId();
     // 例外：搜索输入 DOM 和关闭原因只供事件、effect 使用，不触发渲染。
     const input = useRef<HTMLInputElement>(null);
     const list = useRef<HTMLUListElement>(null);
     const navigating = useRef(false);
-    const results = search.loading || search.error ? [] : search.results.filter(result => {
-        const component = result.slug.split(/[\/#]/).find(part => part.startsWith("rc-"));
-        const designs = component ? componentDemoDesigns[component]?.[result.title] : undefined;
-        return !designs || designs.includes(design);
-    });
-    const activeIndex = Math.min(search.activeIndex, results.length - 1);
-    const activeResult = results[activeIndex];
+    const results = bind(() => search.loading || search.error ? [] : searchResults(search.results, search.query),
+        () => [search.loading, search.error, search.results, search.query]);
+    const activeIndex = () => Math.min(search.activeIndex, results().length - 1);
+    const activeResult = () => results()[activeIndex()];
     const closed = () => {
         const returnToSearch = searchReturnFocus?.current;
         if (searchReturnFocus) searchReturnFocus.current = false;
@@ -45,9 +117,19 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
             }
         }
     };
-    const choose = (slug: string) => {
-        navigating.current = true;
-        search.select(slug);
+    const dismiss = (slug?: string) => {
+        const dialog = input.current?.closest("dialog");
+        navigating.current = slug !== undefined;
+        if (slug !== undefined) {
+            const [path, fragment] = slug.split("#");
+            const samePage = path === route.path.split(/[?#]/, 1)[0];
+            search.select(slug);
+            if (samePage && fragment) window.dispatchEvent(new CustomEvent(searchFragmentEvent, { detail: fragment }));
+        } else search.setOpen(false);
+        // A replaced dialog cannot dispatch its native close event to this ref.
+        if (dialog) queueMicrotask(() => {
+            if (!dialog.isConnected) closed();
+        });
     };
     const clear = () => {
         search.setQuery("");
@@ -58,12 +140,12 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
             navigating.current = false;
             input.current?.focus();
         }
-    }, [search.open]);
-    useEffect(() => {
+    });
+    useLayoutEffect(() => {
         if (!search.open) return;
         const active = list.current?.querySelector<HTMLElement>('[aria-selected="true"]');
         active?.scrollIntoView?.({ block: "nearest" });
-    }, [search.open, search.activeIndex, search.query, search.loading]);
+    }, () => [search.open, search.activeIndex, search.query, search.loading]);
     return (
         <Dialog
             className="crab-docs-dialog crab-docs-search-dialog"
@@ -76,7 +158,7 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
             maskClosable
             footer={null}
             i18n={{ cancelText: "关闭" }}
-            onOpenChange={search.setOpen}
+            onOpenChange={open => open ? search.setOpen(true) : dismiss()}
             onKeyDown={event => {
                 // Native cancel owns dismissal and return focus. Do not let
                 // Wake's window shortcut close an underlying surface as well.
@@ -91,7 +173,7 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                 <div className="crab-docs-search-heading">
                     <h2 id={`${id}-title`}>搜索文档</h2>
                     <Button appearance="text" className="crab-docs-search-close" aria-label="关闭"
-                        onClick={() => search.setOpen(false)}
+                        onClick={() => dismiss()}
                         icon={<svg className="crab-docs-tool-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>} />
                 </div>
                 <div className="crab-docs-search-field">
@@ -100,15 +182,18 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                         className="crab-docs-search-input"
                         size="large"
                         bordered={false}
-                        ref={input}
+                        ref={node => {
+                            input.current = node;
+                            if (node && search.open) node.focus();
+                        }}
                         autoFocus
                         role="combobox"
                         aria-label="搜索组件、属性或教程"
                         aria-autocomplete="list"
-                        aria-expanded={results.length > 0}
+                        aria-expanded={bind(() => results().length > 0)}
                         aria-controls={`${id}-results`}
                         aria-activedescendant={
-                            activeResult ? `${id}-result-${activeIndex}` : undefined
+                            activeResult() ? `${id}-result-${activeIndex()}` : undefined
                         }
                         aria-describedby={`${id}-help`}
                         autoComplete="off"
@@ -138,20 +223,21 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                         value={search.query}
                         onValueChange={(value) => search.setQuery(value)}
                         onKeyDown={(event) => {
-                            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-                            if (event.key === "ArrowDown" && results.length) {
+                            if (event.isComposing || event.keyCode === 229) return;
+                            if (event.key === "ArrowDown" && results().length) {
                                 event.preventDefault();
                                 search.setActiveIndex(
-                                    Math.min(activeIndex + 1, results.length - 1),
+                                    Math.min(activeIndex() + 1, results().length - 1),
                                 );
                             }
-                            if (event.key === "ArrowUp" && results.length) {
+                            if (event.key === "ArrowUp" && results().length) {
                                 event.preventDefault();
-                                search.setActiveIndex(Math.max(activeIndex - 1, 0));
+                                search.setActiveIndex(Math.max(activeIndex() - 1, 0));
                             }
-                            if (event.key === "Enter" && activeResult) {
+                            const selected = activeResult();
+                            if (event.key === "Enter" && selected) {
                                 event.preventDefault();
-                                choose(activeResult.slug);
+                                dismiss(selected.slug);
                             }
                         }}
                     />
@@ -159,11 +245,11 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                 <div className="crab-docs-search-meta" role={search.error ? undefined : "status"}>
                     <span>{search.query.trim() ? "搜索结果" : "文档索引"}</span>
                     <span>
-                        {search.loading
+                        {() => search.loading
                             ? "正在搜索"
                             : search.error
                                 ? "搜索失败"
-                                : `${results.length} 个结果`}
+                                : `${results().length} 个结果`}
                     </span>
                 </div>
                 <div className="crab-docs-search-scroll">
@@ -174,11 +260,11 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                     )}
                     {search.error && (
                         <ErrorFeedback title="搜索暂时不可用" detail={search.error}
-                            actions={<Button appearance="outlined" onClick={() => choose("/learn/components")}>浏览组件目录</Button>}>
+                            actions={<Button appearance="outlined" onClick={() => dismiss("/learn/components")}>浏览组件目录</Button>}>
                             暂时无法获取搜索结果，可以先通过组件目录或站点导航查找文档。
                         </ErrorFeedback>
                     )}
-                    {!search.loading && !search.error && results.length === 0 && (
+                    {() => !search.loading && !search.error && results().length === 0 && (
                         <EmptyFeedback search announce={false}
                             title={search.query ? "没有匹配的文档" : "输入关键词开始搜索"}
                             description={search.query ? "试试更短的关键词，或清空后查看文档推荐。" : "可以搜索组件名、API 属性或教程步骤。"}
@@ -192,17 +278,13 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                         role="listbox"
                         aria-label="搜索结果"
                     >
-                        {results.map((result, index) => {
+                        {() => results().map((result, index) => {
                             // 生成的示例标题使用“名称 — 说明”；展示分层，完整文字仍参与无障碍描述。
                             const separator = result.title.indexOf(" — ");
                             const title =
                                 separator > 0 ? result.title.slice(0, separator) : result.title;
-                            const component = result.slug.split(/[\/#]/).find(part => part.startsWith("rc-"));
-                            const detail = separator > 0 ? result.title.slice(separator + 3)
-                                : result.kind === "component" && !result.slug.includes("#") && component && componentDesignSummaries[component]
-                                ? componentDesignSummaries[component]?.[design]
-                                : result.detail;
-                            const kind = searchResultKind(result.kind);
+                            const detail = separator > 0 ? result.title.slice(separator + 3) : result.detail;
+                            const kind = resultKind(result);
                             return (
                                 <li key={`${result.slug}-${index}`} role="presentation">
                                     <Button
@@ -210,10 +292,10 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                                         id={`${id}-result-${index}`}
                                         role="option"
                                         tabIndex={-1}
-                                        aria-selected={index === activeIndex}
+                                        aria-selected={index === activeIndex()}
                                         aria-label={title}
                                         aria-describedby={`${id}-detail-${index}${separator > 0 ? ` ${id}-source-${index}` : ""}`}
-                                        onClick={() => choose(result.slug)}
+                                        onClick={() => dismiss(result.slug)}
                                     >
                                         <span className="crab-docs-result-heading">
                                             <strong>{title}</strong>
@@ -247,7 +329,7 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                     </ul>
                 </div>
                 <div className="crab-docs-search-help" id={`${id}-help`}>
-                    {results.length > 0 && <><span>
+                    {() => results().length > 0 && <><span>
                         <kbd>↑</kbd> <kbd>↓</kbd> 选择
                     </span>
                     <span>

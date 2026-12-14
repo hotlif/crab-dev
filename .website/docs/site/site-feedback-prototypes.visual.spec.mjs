@@ -138,7 +138,7 @@ test.describe('Tooltip touch', () => {
     test.use({ hasTouch: true, isMobile: true });
     test('keeps the information accessible on a touch screen', options, async ({ page, previewOrigin }) => {
         await page.setViewportSize({ width: 390, height: 844 });
-        await openSite(page, previewOrigin, { path: '/design/tooltip', heading: 'Tooltip 辅助提示' }, { designSystem: 'md3', colorMode: 'light' });
+        await openSite(page, previewOrigin, { path: '/design/tooltip', heading: 'Tooltip 辅助提示' }, { designSystem: 'crab', colorMode: 'light' });
         await page.getByRole('button', { name: '刷新报告' }).tap();
         await expect(page.locator('[data-feedback-panel]').getByRole('status')).toContainText('已刷新 1 次');
         await expect(page.getByRole('tooltip')).toHaveCount(0);

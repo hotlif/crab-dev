@@ -1,8 +1,7 @@
-import { type KeyboardEvent, useState } from "react";
+import { useState, type DOMEvent } from "@crab-dev/aot-dom";
 import AutoSizer from "@crab-dev/rc-auto-sizer";
 import Button from "@crab-dev/rc-button";
 import { getViewportForBounds, zoomViewport, type ViewportState } from "@crab-dev/rc-canvas";
-import { useConfig } from "@crab-dev/rc-config-provider";
 import FlowDiagram, { FlowEdge, FlowNode, type ElkLayoutEdge } from "@crab-dev/rc-flow-diagram";
 import token from "@crab-dev/rc-token-semantic";
 import { EditorPrototype } from "./editorPrototype.js";
@@ -18,7 +17,6 @@ const narrowPositions = { sensor: { x: 75, y: 14 }, service: { x: 75, y: 108 }, 
 const height = 270;
 
 function Workflow({ width, empty }: { width: number; empty: boolean }) {
-    const { designSystem } = useConfig();
     const [edges, setEdges] = useState(initialEdges);
     const [positions, setPositions] = useState<Record<string, { x: number; y: number }>>({});
     const [selected, setSelected] = useState("sensor");
@@ -70,7 +68,7 @@ function Workflow({ width, empty }: { width: number; empty: boolean }) {
         });
     }
 
-    function keyboardMove(event: KeyboardEvent<HTMLButtonElement>, id: string) {
+    function keyboardMove(event: DOMEvent<HTMLButtonElement, KeyboardEvent>, id: string) {
         const offsets = { ArrowUp: [0, -12], ArrowDown: [0, 12], ArrowLeft: [-12, 0], ArrowRight: [12, 0] };
         const offset = offsets[event.key as keyof typeof offsets];
         if (!offset) return;
@@ -108,7 +106,7 @@ function Workflow({ width, empty }: { width: number; empty: boolean }) {
                             }} />] : [];
                     })}
                     {!empty && nodes.map((node) => <FlowNode key={node.id} {...nodeRects[node.id]} label={node.label}
-                        radius={designSystem === "md3" ? 13 : 6} draggable
+                        radius={13} draggable
                         fill={selected === node.id ? token.color.surface.high : palette.nodeFill}
                         stroke={selected === node.id ? token.color.border.focus : palette.nodeStroke}
                         labelColor={selected === node.id ? token.color.text.primary : palette.nodeLabel}
@@ -138,7 +136,6 @@ export default function FlowDiagramPrototype() {
             ["选择与焦点", "点击节点或键盘进入节点按钮可选择对象。焦点环与节点描边都能看到，状态区同步显示对象。"],
             ["拖动与键盘", "拖动节点后重新计算线路。聚焦节点按钮再用方向键也能移动。放大流程和定位全图始终可直接使用。"],
             ["连接反馈", "先选择起点，再选下游节点。连接自身、反向或重复连接会给出原因并保留已存在的线路。"],
-            ["主题差异", "MD3 使用着色节点和大圆角，macOS 用紧凑布局与细线，shadcn/ui 用中性表面和清晰方向线。"],
         ]}>
         <div className="crab-editor-actions">
             <Button size="s" appearance="outlined" onClick={() => setEmpty(!empty)}>{empty ? "恢复示例流程" : "查看空流程"}</Button>

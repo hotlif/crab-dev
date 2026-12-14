@@ -1,7 +1,8 @@
 import ConfigProvider from "@crab-dev/rc-config-provider";
 import { normalizeBrandColor } from "@crab-dev/rc-token-semantic";
-import { createElement, useEffect, useState } from "react";
-import { DEFAULT_SITE_DESIGN, isSiteDesign, migrateSiteDesignPreference, SITE_DESIGN_STORAGE_KEY } from "./siteContext.js";
+import { mergeProps, useCell, useEffect } from "@crab-dev/aot-dom";
+import { jsx } from "@crab-dev/aot-dom/jsx-runtime";
+import { DEFAULT_SITE_DESIGN, isSiteDesign } from "./siteContext.js";
 
 const WAKE_THEME_STORAGE_KEY = "wake-docs-theme";
 
@@ -42,12 +43,12 @@ function isPreviewConfiguration(value) {
 }
 
 /**
- * Shared React configuration; each workbench's theme.css supplies the public L2 styles.
+ * Shared AOT DOM configuration; each workbench's theme.css supplies the public L2 styles.
  * @param {import('./workbenchPreview.js').WorkbenchPreviewProps} props
- * @returns {import('react').ReactElement}
+ * @returns {import('@crab-dev/aot-dom').Mountable}
  */
 export default function WorkbenchPreview({ children, className = "demo-default-preview", boundary: Boundary = ConfigProvider }) {
-    const [configuration, setConfiguration] = useState(
+    const [configuration, setConfiguration] = useCell(
         /** @type {PreviewConfiguration} */ ({ designSystem: DEFAULT_SITE_DESIGN, colorMode: "light", size: "medium", density: "standard", locale: "zh-CN", direction: "ltr", brandColor: undefined, nonce: undefined }),
     );
 
@@ -67,12 +68,6 @@ export default function WorkbenchPreview({ children, className = "demo-default-p
             // its padding uses the default Material palette around the preview.
             if (contentRoot instanceof HTMLElement) contentRoot.dataset.crabDesign = design;
         };
-        /** @param {string | null} value */
-        const synchronizeDesignPreference = (value) => {
-            const design = migrateSiteDesignPreference(value) ?? DEFAULT_SITE_DESIGN;
-            synchronizeDesign(design);
-            setConfiguration(current => current.designSystem === design ? current : { ...current, designSystem: design });
-        };
         const synchronizeTheme = () => {
             if (parentControlled) return;
             const theme = root.dataset.theme === "dark" ? "dark" : "light";
@@ -89,9 +84,6 @@ export default function WorkbenchPreview({ children, className = "demo-default-p
         /** @param {StorageEvent} event */
         const receivePreference = (event) => {
             if (parentControlled) return;
-            if (event.key === SITE_DESIGN_STORAGE_KEY || event.key === null) {
-                synchronizeDesignPreference(event.newValue);
-            }
             if (event.key === WAKE_THEME_STORAGE_KEY || event.key === null) {
                 themePreference = event.newValue === "light" || event.newValue === "dark" ? event.newValue : "system";
                 synchronizePreferredTheme();
@@ -129,20 +121,13 @@ export default function WorkbenchPreview({ children, className = "demo-default-p
             });
         };
         window.addEventListener("message", receiveConfiguration);
-        let savedDesign = null;
         try {
-            savedDesign = window.localStorage.getItem(SITE_DESIGN_STORAGE_KEY);
             const savedTheme = window.localStorage.getItem(WAKE_THEME_STORAGE_KEY);
             themePreference = savedTheme === "light" || savedTheme === "dark" ? savedTheme : "system";
         } catch {
             // Workbench previews remain usable when browser storage is unavailable.
         }
-        synchronizeDesignPreference(savedDesign);
-        const migrated = migrateSiteDesignPreference(savedDesign);
-        if (migrated && migrated !== savedDesign) {
-            try { window.localStorage.setItem(SITE_DESIGN_STORAGE_KEY, migrated); }
-            catch { /* A blocked store does not prevent restoring the preference. */ }
-        }
+        synchronizeDesign(DEFAULT_SITE_DESIGN);
         window.addEventListener("storage", receivePreference);
         colorScheme?.addEventListener?.("change", synchronizePreferredTheme);
         const observer = new MutationObserver(synchronizeTheme);
@@ -160,16 +145,8 @@ export default function WorkbenchPreview({ children, className = "demo-default-p
         };
     }, []);
 
-    return createElement(Boundary, {
-        designSystem: configuration.designSystem,
-        colorMode: configuration.colorMode,
-        size: configuration.size,
-        density: configuration.density,
-        locale: configuration.locale,
-        direction: configuration.direction,
-        brandColor: configuration.brandColor,
-        nonce: configuration.nonce,
+    return jsx(Boundary, mergeProps(configuration, {
         className: Array.from(new Set(["demo-default-preview", ...className.split(/\s+/).filter(Boolean)])).join(" "),
         children,
-    });
+    }));
 }

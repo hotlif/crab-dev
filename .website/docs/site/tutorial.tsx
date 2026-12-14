@@ -1,7 +1,5 @@
-import { use, useEffect, useId, useState } from "react";
+import { useContext, useEffect, useId, useState, createPortal, type ComponentType } from "@crab-dev/aot-dom";
 import { TutorialDirectoryContext } from "./siteContext.js";
-import type { ComponentType } from "react";
-import { createPortal } from "react-dom";
 import { css } from "@crab-dev/css";
 import Button from "@crab-dev/rc-button";
 import { ErrorFeedback } from "./ui/feedback.js";
@@ -202,7 +200,7 @@ function StepDirectory({
     readonly panelId: string;
     readonly onSelect: (index: number) => void;
 }) {
-    const slot = use(TutorialDirectoryContext);
+    const slot = useContext(TutorialDirectoryContext);
     return (
         slot &&
         createPortal(

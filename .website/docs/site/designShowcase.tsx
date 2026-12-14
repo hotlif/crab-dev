@@ -1,6 +1,5 @@
 import { css } from "@crab-dev/css";
-import { use, useId, useRef, useState } from "react";
-import type { RefObject } from "react";
+import { useContext, useId, useRef, useState, type Ref } from "@crab-dev/aot-dom";
 import ConfigProvider from "@crab-dev/rc-config-provider";
 import Button from "@crab-dev/rc-button";
 import Card from "@crab-dev/rc-card";
@@ -29,7 +28,7 @@ import { useMessage } from "@crab-dev/rc-message";
 import { useNotification } from "@crab-dev/rc-notification";
 import token from "@crab-dev/rc-token-semantic";
 import globalToken from "@crab-dev/rc-token-global";
-import { DocumentDesignContext, isSiteDesign, SITE_DESIGNS, SITE_DESIGN_NAMES, SiteContext } from "./siteContext.js";
+import { SiteContext } from "./siteContext.js";
 
 const stack = css`
     display: grid;
@@ -70,7 +69,7 @@ const controls = css`
 `;
 const popup = css`min-width: calc(${token.size[64]} * 3);`;
 
-function PopupTrigger({ trigger, menuId }: { trigger: RefObject<HTMLSpanElement | null>; menuId: string }) {
+function PopupTrigger({ trigger, menuId }: { trigger: Ref<HTMLSpanElement | null>; menuId: string }) {
     const { refs, state, dispatch } = useDropdownContext<HTMLSpanElement>();
     // The menu component exposes a list of buttons rather than menu roles, so the
     // panel is a named group and the trigger announces expansion, not a dialog.
@@ -83,7 +82,7 @@ function PopupTrigger({ trigger, menuId }: { trigger: RefObject<HTMLSpanElement 
     </span></span>;
 }
 
-function PopupOptions({ trigger, menuId }: { trigger: RefObject<HTMLSpanElement | null>; menuId: string }) {
+function PopupOptions({ trigger, menuId }: { trigger: Ref<HTMLSpanElement | null>; menuId: string }) {
     const { dispatch } = useDropdownContext();
     const close = () => {
         dispatch({ type: "setOpen", payload: false });
@@ -97,10 +96,8 @@ function PopupOptions({ trigger, menuId }: { trigger: RefObject<HTMLSpanElement 
             { type: MenuItemType.Item, key: "archive", title: "归档" }]} /></div>;
 }
 
-/** One persistent component tree lets reviewers compare designs without losing input. */
 export default function DesignShowcase() {
-    const { design, setDesign } = use(DocumentDesignContext);
-    const site = use(SiteContext);
+    const site = useContext(SiteContext);
     const radioName = useId();
     const menuId = useId();
     // DOM instance used only to restore keyboard focus after closing the popup.
@@ -114,12 +111,9 @@ export default function DesignShowcase() {
     const [notification, notificationContext] = useNotification();
     return <div className={stack}>
         <div className={controls}>
-            <Segmented aria-label="对照设计体系" value={design}
-                options={SITE_DESIGNS.map(value => ({ value, label: SITE_DESIGN_NAMES[value].label }))}
-                onValueChange={value => { if (isSiteDesign(value)) setDesign(value); }} />
-            <p>先修改项目名称、勾选选项，再切换风格；输入和选择会保留。明暗模式跟随文档站主题菜单。</p>
+            <p>试用输入和选择控件，通过顶栏切换明暗模式，查看焦点与选中状态。</p>
         </div>
-        <ConfigProvider designSystem={design} colorMode={site?.theme.resolved} className={stack} role="group" aria-label="三种风格交互对照">
+        <ConfigProvider colorMode={site?.theme.resolved} className={stack} role="group" aria-label="Crab UI 交互示例">
             <Card title="操作与输入">
                 <div className={stack}>
                     <div className={row}>
@@ -130,7 +124,7 @@ export default function DesignShowcase() {
                         <Button loading>处理中</Button>
                     </div>
                     <div className={fields}>
-                        <LineEdit label="项目名称" defaultValue="设计系统工作区" supportingText="切换风格不会清空输入" allowClear />
+                        <LineEdit label="项目名称" defaultValue="设计系统工作区" supportingText="切换明暗保留输入" allowClear />
                         <LineEdit label="项目标识" defaultValue="" errorText="请输入项目标识" required />
                         <LineEdit label="只读编号" defaultValue="CRAB-001" readOnly />
                         <LineEdit label="归档项目" defaultValue="历史版本" disabled />

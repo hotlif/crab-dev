@@ -1,5 +1,4 @@
-import { useEffect, useRef } from "react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type Child } from "@crab-dev/aot-dom";
 
 // One observer serves the whole site. Completed targets immediately leave it.
 let observer: IntersectionObserver | null = null;
@@ -56,7 +55,7 @@ export function useSiteReveal<T extends HTMLElement>() {
 }
 
 /** Only presentation sections opt in; article text and API tables remain immediate. */
-export function SiteReveal({ children }: { children: ReactNode }) {
+export function SiteReveal({ children }: { children: Child }) {
     const ref = useSiteReveal<HTMLDivElement>();
     return <div ref={ref} className="crab-site-reveal">{children}</div>;
 }

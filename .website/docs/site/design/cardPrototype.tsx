@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Card from "@crab-dev/rc-card";
-import { useConfig } from "@crab-dev/rc-config-provider";
 import Tag from "@crab-dev/rc-tag";
 import { ContentPrototype } from "./contentPrototype.js";
 
@@ -11,18 +10,17 @@ const details = {
 };
 
 export default function CardPrototype() {
-    const { designSystem } = useConfig();
     const [active, setActive] = useState<keyof typeof details | null>(null);
     const [tracked, setTracked] = useState(false);
     const heading = useRef<HTMLHeadingElement>(null);
     const detail = active ? details[active] : null;
-    const summaryVariant = designSystem === "md3" ? "elevated" : "outlined";
-    const staticVariant = designSystem === "md3" ? "filled" : "outlined";
-    const size = designSystem === "macos" ? "small" : "medium";
+    const summaryVariant = "elevated";
+    const staticVariant = "filled";
+    const size = "medium";
 
     useEffect(() => {
         if (active) heading.current?.focus();
-    }, [active]);
+    });
 
     function open(key: keyof typeof details) {
         if (active === key) heading.current?.focus();
@@ -34,7 +32,6 @@ export default function CardPrototype() {
             ["整卡行动", "只有一个主要入口时，可点击整卡。鼠标、Enter 与 Space 到达同一份详情。"],
             ["多个动作", "卡片容器保持静态。查看告警与关注各有独立按钮、焦点与状态，避免点击边缘时误触。"],
             ["长内容", "窄屏改为一列，设备标识和长描述可换行。动作顺序保持先查看、再关注。"],
-            ["主题差异", "MD3 使用填充和轻抬升区分信息与入口，macOS 强调紧凑描边与浅层级，shadcn/ui 保留统一描边及明确动作。"],
         ]}>
         <div className="crab-content-card-grid">
             <Card size={size} variant={staticVariant} title={<h3 className="crab-content-card-title">当班摘要</h3>} data-static-card>

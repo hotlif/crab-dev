@@ -75,51 +75,21 @@ globalStyle`
 .crab-radio-rules dt { font-size: .875rem; font-weight: 650; }
 .crab-radio-rules dd { margin: 0; }
 
-[data-radio-prototype][data-prototype-design="md3"] .crab-radio-panel {
+[data-radio-prototype][data-prototype-design="crab"] .crab-radio-panel {
     border-color: transparent;
     border-radius: 1.4rem;
     background: ${token.color.surface.low};
 }
-[data-radio-prototype][data-prototype-design="md3"] .crab-radio-panel-body { padding: 1rem clamp(.65rem, 3cqi, 1.4rem); }
-[data-radio-prototype][data-prototype-design="md3"] .crab-radio-choice { padding-block: .4rem; }
-[data-radio-prototype][data-prototype-design="md3"] .crab-radio-footer {
+[data-radio-prototype][data-prototype-design="crab"] .crab-radio-panel-body { padding: 1rem clamp(.65rem, 3cqi, 1.4rem); }
+[data-radio-prototype][data-prototype-design="crab"] .crab-radio-choice { padding-block: .4rem; }
+[data-radio-prototype][data-prototype-design="crab"] .crab-radio-footer {
     border-color: transparent;
     border-end-start-radius: inherit;
     border-end-end-radius: inherit;
     background: ${token.color.surface.container};
 }
 
-[data-radio-prototype][data-prototype-design="macos"] { max-inline-size: 44rem; }
-[data-radio-prototype][data-prototype-design="macos"] .crab-radio-panel-body { gap: .45rem; padding: .7rem .9rem; }
-[data-radio-prototype][data-prototype-design="macos"] .crab-radio-choices { gap: 0 .45rem; }
-[data-radio-prototype][data-prototype-design="macos"] .crab-radio-choice { padding: .24rem .2rem; }
-[data-radio-prototype][data-prototype-design="macos"] #radio-startup .crab-radio-choice + .crab-radio-choice {
-    border-block-start: 1px solid ${token.color.border.subtle};
-}
-[data-radio-prototype][data-prototype-design="macos"] .crab-radio-detail { font-size: .8125rem; }
-[data-radio-prototype][data-prototype-design="macos"] .crab-radio-footer {
-    padding: .55rem .9rem;
-    border-end-start-radius: inherit;
-    border-end-end-radius: inherit;
-    background: ${token.color.surface.low};
-}
 
-[data-radio-prototype][data-prototype-design="shadcn"] .crab-radio-panel { border: 0; background: transparent; }
-[data-radio-prototype][data-prototype-design="shadcn"] .crab-radio-panel-body { padding: 0 0 .6rem; }
-[data-radio-prototype][data-prototype-design="shadcn"] .crab-radio-choices { gap: .48rem; }
-[data-radio-prototype][data-prototype-design="shadcn"] .crab-radio-choice {
-    border: 1px solid ${token.color.border.subtle};
-    border-radius: ${token.shape.control};
-    background: ${token.color.surface.content};
-    transition: border-color ${token.motion.effects.fast};
-}
-[data-radio-prototype][data-prototype-design="shadcn"] .crab-radio-choice:not([data-disabled]):hover {
-    border-color: ${token.color.text.secondary};
-}
-[data-radio-prototype][data-prototype-design="shadcn"] .crab-radio-choice[data-state="checked"] {
-    border-color: ${token.color.text.primary};
-}
-[data-radio-prototype][data-prototype-design="shadcn"] .crab-radio-footer { padding-inline: 0; }
 
 @container (max-width: 24rem) {
     #radio-required .crab-radio-choice { flex-basis: 100%; }
@@ -127,6 +97,5 @@ globalStyle`
     .crab-radio-rules dd + dt { margin-block-start: .4rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-    [data-radio-prototype][data-prototype-design="shadcn"] .crab-radio-choice { transition: none; }
 }
 `;

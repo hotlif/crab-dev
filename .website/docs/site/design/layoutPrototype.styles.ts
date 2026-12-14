@@ -78,19 +78,16 @@ globalStyle`
     background-size: 200% 200%;
     background-repeat: no-repeat;
 }
-.crab-layout-prototype[data-prototype-design="md3"] .crab-layout-stage {
+.crab-layout-prototype[data-prototype-design="crab"] .crab-layout-stage {
     border-color: transparent;
     background: ${token.color.surface.low};
 }
-.crab-layout-prototype[data-prototype-design="macos"] { max-inline-size: 58rem; }
-.crab-layout-prototype[data-prototype-design="macos"] .crab-layout-stage { gap: .55rem; }
-.crab-layout-prototype[data-prototype-design="shadcn"] .crab-layout-stage { border-radius: ${token.radius.lg}; }
 @container (max-width: 32rem) {
     .crab-layout-workspace-columns { grid-template-columns: minmax(0, 1fr); }
 }
 @container (max-width: 25rem) { .crab-layout-rules > div { grid-template-columns: minmax(0, 1fr); } }
 @media (forced-colors: active) {
-    .crab-layout-prototype[data-prototype-design="md3"] .crab-layout-stage { border-color: CanvasText; }
+    .crab-layout-prototype[data-prototype-design="crab"] .crab-layout-stage { border-color: CanvasText; }
     .crab-layout-snapshot-image { border-block-end: 1px solid CanvasText; }
 }
 `;

@@ -5,9 +5,7 @@ import { buttonDesigns } from "./buttonDesigns.js";
 export type ButtonKind = ButtonAppearance | "danger" | "icon" | "toggle";
 
 const titles = {
-    md3: { primary: "填充按钮", tonal: "色调按钮", outlined: "描边按钮", elevated: "浮起按钮", text: "文字按钮", danger: "危险操作", icon: "纯图标按钮", toggle: "切换按钮" },
-    macos: { primary: "着色主按钮", tonal: "次要着色按钮", outlined: "普通按钮", elevated: "玻璃按钮", text: "无背板按钮", danger: "破坏性操作", icon: "工具栏图标", toggle: "工具栏切换" },
-    shadcn: { primary: "实心主按钮", tonal: "次级按钮", outlined: "轮廓按钮", elevated: "浮起按钮", text: "幽灵按钮", danger: "危险操作", icon: "纯图标按钮", toggle: "筛选切换" },
+    crab: { primary: "填充按钮", tonal: "色调按钮", outlined: "描边按钮", elevated: "浮起按钮", text: "文字按钮", danger: "危险操作", icon: "纯图标按钮", toggle: "切换按钮" },
 } satisfies Record<DesignSystem, Record<ButtonKind, string>>;
 
 export const buttonKinds: readonly ButtonKind[] = ["primary", "tonal", "outlined", "elevated", "text", "danger", "icon", "toggle"];
@@ -34,6 +32,6 @@ export function describeButton(kind: ButtonKind, system: DesignSystem) {
     const example = buttonExamples[kind];
     const action = example.action;
     const label = kind === "primary" ? design.save : example.label;
-    const busy = system === "macos" ? label : kind === "primary" ? design.busy : action + "中";
+    const busy = kind === "primary" ? design.busy : action + "中";
     return { title: titles[system][kind], label, action, busy };
 }

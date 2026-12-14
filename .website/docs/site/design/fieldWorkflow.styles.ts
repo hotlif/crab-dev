@@ -128,20 +128,11 @@ globalStyle`
 .crab-field-workflow-record { font-size: .875rem; }
 .crab-field-workflow-record dt { color: ${token.color.text.secondary}; }
 .crab-field-workflow-record dd, .crab-field-workflow-rules dd { margin: 0; overflow-wrap: anywhere; }
-.crab-field-workflow[data-prototype-design="md3"] {
+.crab-field-workflow[data-prototype-design="crab"] {
     --crab-field-panel: ${token.color.surface.low};
     --crab-field-inset: ${token.color.surface.content};
 }
-.crab-field-workflow[data-prototype-design="md3"] .crab-field-workflow-panel { border-color: transparent; }
-.crab-field-workflow[data-prototype-design="macos"] {
-    --crab-field-panel-gap: .68rem;
-    max-inline-size: 55rem;
-}
-.crab-field-workflow[data-prototype-design="macos"] .crab-field-workflow-rows li { padding-block: .35rem; }
-.crab-field-workflow[data-prototype-design="shadcn"] {
-    --crab-field-inset: ${token.color.surface.content};
-    --crab-field-panel-radius: ${token.radius.lg};
-}
+.crab-field-workflow[data-prototype-design="crab"] .crab-field-workflow-panel { border-color: transparent; }
 @container (max-width: 43rem) {
     .crab-field-workflow-layout { grid-template-columns: minmax(0, 1fr); }
 }
@@ -153,7 +144,7 @@ globalStyle`
     .crab-field-workflow-rules dd + dt { margin-block-start: .4rem; }
 }
 @media (forced-colors: active) {
-    .crab-field-workflow[data-prototype-design="md3"] .crab-field-workflow-panel,
+    .crab-field-workflow[data-prototype-design="crab"] .crab-field-workflow-panel,
     .crab-field-workflow-error { border-color: CanvasText; }
 }
 `;

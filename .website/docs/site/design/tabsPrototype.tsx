@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import Switch from "@crab-dev/rc-switch";
 import Tabs from "@crab-dev/rc-tabs";
@@ -6,9 +6,7 @@ import TextEdit from "@crab-dev/rc-text-edit";
 import { NavigationPrototype } from "./navigationPrototype.js";
 
 const designs = {
-    md3: { type: "line", size: "medium", note: "MD3 使用位置稳定的下划线标记当前区域。只有激活时才替换面板。" },
-    macos: { type: "pill", size: "small", note: "macOS 使用紧凑的桌面页签样式，活动项有独立表面，允许切换后回到草稿。" },
-    shadcn: { type: "card", size: "medium", note: "shadcn/ui 使用中性背景和清晰的焦点环，页签区与正文保持视觉层级。" },
+    crab: { type: "line", size: "medium", note: "Crab UI 使用位置稳定的下划线标记当前区域。只有激活时才替换面板。" },
 } as const;
 const records = [
     { time: "11 月 23 日 14:20", text: "入口压力 0.62 MPa，采样连续。" },

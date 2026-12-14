@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import Drawer from "@crab-dev/rc-drawer";
@@ -19,9 +19,7 @@ const details = [
 ] as const;
 
 const notes = {
-    md3: "MD3 使用独立表面和遮罩保留场景层级，顶部定位设备，底部实色按钮用于保存。",
-    macos: "macOS 采用紧凑的右侧详情与底部操作栏，内容分组、标签对齐。",
-    shadcn: "shadcn/ui 使用细分隔线和简洁标题，右侧工作区集中展示详情和备注。",
+    crab: "Crab UI 使用独立表面和遮罩保留场景层级，顶部定位设备，底部实色按钮用于保存。",
 };
 
 export default function DrawerPrototype() {
@@ -38,7 +36,7 @@ export default function DrawerPrototype() {
 
     useEffect(() => {
         if (confirmClose) safeAction.current?.focus();
-    }, [confirmClose]);
+    });
 
     function closeDrawer() {
         setConfirmClose(false);
@@ -71,7 +69,7 @@ export default function DrawerPrototype() {
         </ul>
         <p className="crab-overlay-support" role="status">{status}</p>
         <Drawer open={open} onOpenChange={next => { if (!next) closeDrawer(); }} onClose={beforeClose}
-            placement="right" size={designSystem === "macos" ? "small" : "medium"} maskClosable
+            placement="right" size={"medium"} maskClosable
             title={selected.name} closeLabel="关闭设备详情" footer={<div className="crab-overlay-actions crab-overlay-modal-actions">
                 <Button size="s" appearance="text" onClick={() => { if (beforeClose()) closeDrawer(); }}>关闭详情</Button>
                 <Button size="s" appearance="primary" disabled={!dirty || confirmClose} onClick={() => {

@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import Slider from "@crab-dev/rc-slider";
@@ -16,17 +16,9 @@ const samples = [
     { time: "13:00", value: 86 },
 ];
 const designs = {
-    md3: {
+    crab: {
         size: "s",
-        decision: "MD3 Expressive 用分段轨道、竖向手柄和终点标记。当前读值在轨道上方固定显示，操作时便于阅读。",
-    },
-    macos: {
-        size: "xs",
-        decision: "细轨道配紧凑的胶囊手柄。拖拽手柄时保留桌面视觉反馈，当前百分比在同一位置显示。",
-    },
-    shadcn: {
-        size: "xs",
-        decision: "中性轨道与圆形手柄突出当前位置，辅助说明和数值布局保持简洁。",
+        decision: "Crab UI 用分段轨道、竖向手柄和终点标记。当前读值在轨道上方固定显示，操作时便于阅读。",
     },
 } as const;
 

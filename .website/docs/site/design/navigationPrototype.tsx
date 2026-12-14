@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { Child } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import { useSiteHref } from "../siteContext.js";
@@ -12,7 +12,7 @@ export function NavigationPrototype({ route, title, description, scene, note, ru
     scene: string;
     note: string;
     rules: ReadonlyArray<readonly [string, string]>;
-    children: ReactNode;
+    children: Child;
 }) {
     const { designSystem } = useConfig();
     const href = useSiteHref();

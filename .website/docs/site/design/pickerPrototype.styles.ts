@@ -98,13 +98,10 @@ globalStyle`
     border-block-start: 1px solid ${token.color.border.subtle};
 }
 .crab-picker-readonly { display: grid; gap: .65rem; padding-block-start: .7rem; }
-.crab-picker-prototype[data-prototype-design="md3"] .crab-picker-panel {
+.crab-picker-prototype[data-prototype-design="crab"] .crab-picker-panel {
     border-color: transparent;
     background: ${token.color.surface.low};
 }
-.crab-picker-prototype[data-prototype-design="macos"] { max-inline-size: 55rem; }
-.crab-picker-prototype[data-prototype-design="macos"] .crab-picker-panel { gap: .65rem; }
-.crab-picker-prototype[data-prototype-design="shadcn"] .crab-picker-panel { border-radius: ${token.radius.lg}; }
 @container (max-width: 42rem) {
     .crab-picker-layout { grid-template-columns: minmax(0, 1fr); }
 }
@@ -113,7 +110,7 @@ globalStyle`
     .crab-picker-manual > button { justify-self: start; }
 }
 @media (forced-colors: active) {
-    .crab-picker-prototype[data-prototype-design="md3"] .crab-picker-panel { border-color: CanvasText; }
+    .crab-picker-prototype[data-prototype-design="crab"] .crab-picker-panel { border-color: CanvasText; }
     .crab-picker-chart li i { border: 1px solid CanvasText; }
 }
 `;

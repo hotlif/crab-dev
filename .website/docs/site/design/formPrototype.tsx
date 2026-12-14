@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import Form, { Item, RuleType, useForm } from "@crab-dev/rc-form";
@@ -28,29 +28,17 @@ const nameRules = [{
     },
 }];
 const designs = {
-    md3: {
+    crab: {
         size: "medium",
-        note: "工程配置使用 MD3 描边字段和浮动标签。字段错误直接靠近输入，保存失败单独显示在操作区。",
-    },
-    macos: {
-        size: "small",
-        note: "桌面设置采用横排、右对齐的标签和紧凑的控件。底部操作栏保留稳定的位置，窄屏将表单和保存记录分行。",
-    },
-    shadcn: {
-        size: "medium",
-        note: "紧凑的表单卡片使用简单的纵向字段与中性描边。失败反馈强调错误信息，主操作始终保持最高视觉层级。",
+        note: "工程配置使用 Crab UI 描边字段和上置标签。字段错误直接靠近输入，保存失败单独显示在操作区。",
     },
 } as const;
 
 export default function FormPrototype() {
     const { designSystem } = useConfig();
     const design = designs[designSystem];
-    const nameLabel = designSystem === "macos"
-        ? { label: "配置名称", labelPlacement: "external" } as const
-        : { label: "配置名称", labelPlacement: "control" } as const;
-    const intervalLabel = designSystem === "macos"
-        ? { label: "采样频率", labelPlacement: "external", labelTarget: "group" } as const
-        : { label: "采样频率", labelPlacement: "control" } as const;
+    const nameLabel = { label: "配置名称", labelPlacement: "control" } as const;
+    const intervalLabel = { label: "采样频率", labelPlacement: "control" } as const;
     const href = useSiteHref();
     const [form] = useForm<Configuration>();
     const nameField = useRef<HTMLInputElement>(null);
@@ -105,13 +93,13 @@ export default function FormPrototype() {
                             }}>
                             <Item name="name" {...nameLabel} required rules={nameRules}>
                                 <LineEdit ref={nameField} size={design.size} appearance="outlined" placeholder="例如：输水泵巡检"
-                                    style={designSystem === "md3" ? { [lineEditTokens["field.outlined.box-shadow-error"]]: "none" } : undefined} />
+                                    style={{ [lineEditTokens["field.outlined.box-shadow-error"]]: "none" }} />
                             </Item>
                             <Item name="interval" {...intervalLabel}>
                                 {field => <Select
                                     id={field.id}
                                     value={field.value as string | null}
-                                    onValueChange={value => field.onValueChange?.(value)}
+                                    onValueChange={(value: string | null) => field.onValueChange?.(value)}
                                     aria-labelledby={field["aria-labelledby"]}
                                     label={field.label}
                                     options={intervals}
@@ -120,7 +108,7 @@ export default function FormPrototype() {
                                 />}
                             </Item>
                             <div className="crab-field-workflow-form-footer">
-                                <Button type="button" appearance={designSystem === "shadcn" ? "outlined" : "text"} size="s"
+                                <Button type="button" appearance={"text"} size="s"
                                     disabled={!dirty || saving} onClick={() => {
                                         form.reinitialize(saved);
                                         setDraft(saved);

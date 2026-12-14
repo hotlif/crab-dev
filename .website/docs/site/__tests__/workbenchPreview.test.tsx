@@ -1,7 +1,7 @@
 import { describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, fireEvent, render, screen } from "@crab-dev/wake/test/react";
+import { fireEvent, render, screen } from "@crab-dev/wake/test/dom";
 import ConfigProvider, { useConfig } from "@crab-dev/rc-config-provider";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "@crab-dev/aot-dom";
 import WorkbenchPreview from "../workbenchPreview.js";
 import { SITE_DESIGN_STORAGE_KEY } from "../siteContext.js";
 
@@ -32,7 +32,7 @@ function BrandConfigurationProbe({ name }: { readonly name: string }) {
 }
 
 async function sendConfiguration(source: object, origin: string, design: string, theme = "dark", axes: Readonly<Record<string, unknown>> = {}) {
-    await act(async () => {
+    flushSync(() => {
         const event = new Event("message");
         Object.defineProperties(event, {
             source: { value: source },
@@ -44,7 +44,7 @@ async function sendConfiguration(source: object, origin: string, design: string,
 }
 
 async function sendStoredDesign(value: string | null, key: string | null = SITE_DESIGN_STORAGE_KEY) {
-    await act(async () => {
+    flushSync(() => {
         const event = new Event("storage");
         Object.defineProperties(event, {
             key: { value: key },
@@ -92,25 +92,25 @@ describe("WorkbenchPreview", () => {
             const input = screen.getByLabelText("preserved-input");
             const initial = screen.getByLabelText("all-axes");
             expect(initial.textContent?.endsWith("/medium/standard/zh-CN/ltr")).toBe(true);
-            await sendConfiguration(window.parent, window.location.origin, "macos", "dark", { size: "large", density: "compact", locale: "en-US", direction: "rtl" });
+            await sendConfiguration(window.parent, window.location.origin, "crab", "dark", { size: "large", density: "compact", locale: "en-US", direction: "rtl" });
             for (const name of ["all-axes", "nested-axes", "portal-axes"]) {
                 const probe = screen.getByLabelText(name);
-                expect(probe.textContent).toBe("macos/dark/large/compact/en-US/rtl");
+                expect(probe.textContent).toBe("crab/dark/large/compact/en-US/rtl");
                 const boundary = probe.parentElement;
                 expect(boundary?.getAttribute("data-crab-size")).toBe("large");
                 expect(boundary?.getAttribute("data-crab-density")).toBe("compact");
                 expect(boundary?.getAttribute("lang")).toBe("en-US");
                 expect(boundary?.getAttribute("dir")).toBe("rtl");
             }
-            expect(screen.getByLabelText("explicit-axes").textContent).toBe("macos/dark/small/comfortable/zh-CN/ltr");
-            await sendConfiguration(window.parent, window.location.origin, "shadcn", "light");
-            expect(initial.textContent).toBe("shadcn/light/large/compact/en-US/rtl");
-            expect(screen.getByLabelText("portal-axes").textContent).toBe("shadcn/light/large/compact/en-US/rtl");
+            expect(screen.getByLabelText("explicit-axes").textContent).toBe("crab/dark/small/comfortable/zh-CN/ltr");
+            await sendConfiguration(window.parent, window.location.origin, "crab", "light");
+            expect(initial.textContent).toBe("crab/light/large/compact/en-US/rtl");
+            expect(screen.getByLabelText("portal-axes").textContent).toBe("crab/light/large/compact/en-US/rtl");
             expect(screen.getByLabelText("preserved-input")).toBe(input);
-            await sendConfiguration(window.parent, window.location.origin, "md3", "light", { size: "small", density: "comfortable", locale: "zh-CN", direction: "ltr" });
-            expect(initial.textContent).toBe("md3/light/small/comfortable/zh-CN/ltr");
-            await sendConfiguration(window.parent, window.location.origin, "md3", "light", { size: "medium", density: "standard" });
-            expect(initial.textContent).toBe("md3/light/medium/standard/zh-CN/ltr");
+            await sendConfiguration(window.parent, window.location.origin, "crab", "light", { size: "small", density: "comfortable", locale: "zh-CN", direction: "ltr" });
+            expect(initial.textContent).toBe("crab/light/small/comfortable/zh-CN/ltr");
+            await sendConfiguration(window.parent, window.location.origin, "crab", "light", { size: "medium", density: "standard" });
+            expect(initial.textContent).toBe("crab/light/medium/standard/zh-CN/ltr");
         } finally {
             await unmount();
             if (originalTheme === null) document.documentElement.removeAttribute("data-theme");
@@ -135,7 +135,7 @@ describe("WorkbenchPreview", () => {
             const input = screen.getByLabelText("brand-draft");
             if (!(input instanceof HTMLInputElement)) throw new Error("草稿应为输入框");
             await fireEvent.change(input, { target: { value: "edited draft" } });
-            await sendConfiguration(window.parent, window.location.origin, "macos", "dark", {
+            await sendConfiguration(window.parent, window.location.origin, "crab", "dark", {
                 size: "large", density: "compact", locale: "en-US", direction: "rtl", brandColor: "#AbC", nonce: "preview-nonce",
             });
             for (const name of ["brand-axes", "nested-brand-axes", "portal-brand-axes"]) {
@@ -147,18 +147,18 @@ describe("WorkbenchPreview", () => {
 
             // A change confined to these fields must not be swallowed by the
             // equality check for the other six configuration fields.
-            await sendConfiguration(window.parent, window.location.origin, "macos", "dark", { brandColor: "#123456", nonce: "next-nonce" });
+            await sendConfiguration(window.parent, window.location.origin, "crab", "dark", { brandColor: "#123456", nonce: "next-nonce" });
             expect(probe.textContent).toBe(JSON.stringify({ brandColor: "#123456", nonce: "next-nonce" }));
-            await sendConfiguration(window.parent, window.location.origin, "shadcn", "light");
+            await sendConfiguration(window.parent, window.location.origin, "crab", "light");
             expect(probe.textContent).toBe(JSON.stringify({ brandColor: "#123456", nonce: "next-nonce" }));
 
-            await sendConfiguration(window.parent, window.location.origin, "shadcn", "light", { brandColor: null, nonce: undefined });
+            await sendConfiguration(window.parent, window.location.origin, "crab", "light", { brandColor: null, nonce: undefined });
             for (const name of ["brand-axes", "nested-brand-axes", "portal-brand-axes"]) {
                 const output = screen.getByLabelText(name);
                 expect(output.textContent).toBe(JSON.stringify({ brandColor: null }));
                 expect(output.parentElement?.querySelector("style[data-crab-brand-style]")).toBeNull();
             }
-            await sendConfiguration(window.parent, window.location.origin, "shadcn", "light", { nonce: "" });
+            await sendConfiguration(window.parent, window.location.origin, "crab", "light", { nonce: "" });
             expect(probe.textContent).toBe(JSON.stringify({ brandColor: null, nonce: "" }));
             expect(screen.getByLabelText("brand-draft")).toBe(input);
             expect(input.value).toBe("edited draft");
@@ -166,7 +166,9 @@ describe("WorkbenchPreview", () => {
 
             // A Wake document mutation cannot override a controlled inner
             // Provider. Only the next validated parent snapshot changes it.
-            await act(async () => { document.documentElement.dataset.theme = "dark"; });
+            document.documentElement.dataset.theme = "dark";
+            await Promise.resolve(); // MutationObserver delivers the theme change in a microtask.
+            flushSync();
             expect(probe.parentElement?.getAttribute("data-theme")).toBe("light");
         } finally {
             await unmount();
@@ -187,11 +189,11 @@ describe("WorkbenchPreview", () => {
             const probe = screen.getByLabelText("inherited-brand-axes");
             const inherited = JSON.stringify({ brandColor: "#2468ac", nonce: "outer-nonce" });
             expect(probe.textContent).toBe(inherited);
-            await sendConfiguration(window.parent, window.location.origin, "macos", "dark", { brandColor: "#123456", nonce: "local-nonce" });
+            await sendConfiguration(window.parent, window.location.origin, "crab", "dark", { brandColor: "#123456", nonce: "local-nonce" });
             expect(probe.textContent).toBe(JSON.stringify({ brandColor: "#123456", nonce: "local-nonce" }));
-            await sendConfiguration(window.parent, window.location.origin, "macos", "dark", { brandColor: undefined, nonce: undefined });
+            await sendConfiguration(window.parent, window.location.origin, "crab", "dark", { brandColor: undefined, nonce: undefined });
             expect(probe.textContent).toBe(inherited);
-            await sendConfiguration(window.parent, window.location.origin, "macos", "dark", { brandColor: null });
+            await sendConfiguration(window.parent, window.location.origin, "crab", "dark", { brandColor: null });
             expect(probe.textContent).toBe(JSON.stringify({ brandColor: null, nonce: "outer-nonce" }));
             expect(probe.parentElement?.querySelector("style[data-crab-brand-style]")).toBeNull();
         } finally {
@@ -208,17 +210,17 @@ describe("WorkbenchPreview", () => {
         const originalDesign = document.documentElement.getAttribute("data-crab-design");
         const { unmount } = await render(<WorkbenchPreview><FullConfigurationProbe name="all-axes" /></WorkbenchPreview>);
         try {
-            await sendConfiguration(window.parent, window.location.origin, "md3", "light");
-            const expected = "md3/light/medium/standard/zh-CN/ltr";
+            await sendConfiguration(window.parent, window.location.origin, "crab", "light");
+            const expected = "crab/light/medium/standard/zh-CN/ltr";
             for (const axes of [{ size: "xl" }, { density: "small" }, { locale: "fr-FR" }, { direction: "auto" }, { size: null }, { density: 1 },
                 { brandColor: "red" }, { brandColor: "#ggg" }, { brandColor: 1 }, { nonce: null }, { nonce: 1 }]) {
-                await sendConfiguration(window.parent, window.location.origin, "macos", "dark", axes);
+                await sendConfiguration(window.parent, window.location.origin, "crab", "dark", axes);
                 expect(screen.getByLabelText("all-axes").textContent).toBe(expected);
-                expect(document.documentElement.dataset.crabDesign).toBe("md3");
+                expect(document.documentElement.dataset.crabDesign).toBe("crab");
                 expect(document.documentElement.dataset.theme).toBe("light");
             }
-            await sendConfiguration({}, window.location.origin, "macos", "dark", { direction: "rtl" });
-            await sendConfiguration(window.parent, "https://untrusted.example", "macos", "dark", { locale: "en-US" });
+            await sendConfiguration({}, window.location.origin, "crab", "dark", { direction: "rtl" });
+            await sendConfiguration(window.parent, "https://untrusted.example", "crab", "dark", { locale: "en-US" });
             expect(screen.getByLabelText("all-axes").textContent).toBe(expected);
         } finally {
             await unmount();
@@ -236,31 +238,30 @@ describe("WorkbenchPreview", () => {
             <WorkbenchPreview>
                 <ConfigurationProbe name="demo" />
                 <ConfigProvider><ConfigurationProbe name="nested" /></ConfigProvider>
-                <ConfigProvider designSystem="md3" colorMode="light"><ConfigurationProbe name="explicit" /></ConfigProvider>
+                <ConfigProvider designSystem="crab" colorMode="light"><ConfigurationProbe name="explicit" /></ConfigProvider>
                 {createPortal(<ConfigProvider><ConfigurationProbe name="portal" /></ConfigProvider>, document.body)}
             </WorkbenchPreview>,
         );
         try {
-            await act(async () => {
-                window.postMessage({ type: "crab:preview-config", designSystem: "shadcn", colorMode: "dark" }, window.location.origin);
-                await new Promise<void>(resolve => { window.setTimeout(resolve, 0); });
-            });
-            expect(screen.getByLabelText("demo").textContent).toBe("shadcn/dark");
-            expect(screen.getByLabelText("nested").textContent).toBe("shadcn/dark");
+            window.postMessage({ type: "crab:preview-config", designSystem: "crab", colorMode: "dark" }, window.location.origin);
+            await new Promise<void>(resolve => { window.setTimeout(resolve, 0); });
+            flushSync();
+            expect(screen.getByLabelText("demo").textContent).toBe("crab/dark");
+            expect(screen.getByLabelText("nested").textContent).toBe("crab/dark");
             const portal = screen.getByLabelText("portal");
-            expect(portal.textContent).toBe("shadcn/dark");
-            expect(portal.parentElement?.dataset.crabDesign).toBe("shadcn");
-            expect(screen.getByLabelText("explicit").textContent).toBe("md3/light");
-            await sendConfiguration(window.parent, window.location.origin, "macos");
-            expect(screen.getByLabelText("demo").textContent).toBe("macos/dark");
-            expect(screen.getByLabelText("nested").textContent).toBe("macos/dark");
-            expect(portal.textContent).toBe("macos/dark");
-            expect(portal.parentElement?.dataset.crabDesign).toBe("macos");
-            expect(screen.getByLabelText("explicit").textContent).toBe("md3/light");
-            await sendConfiguration(window.parent, window.location.origin, "md3", "light");
-            expect(screen.getByLabelText("demo").textContent).toBe("md3/light");
-            expect(portal.textContent).toBe("md3/light");
-            expect(portal.parentElement?.dataset.crabDesign).toBe("md3");
+            expect(portal.textContent).toBe("crab/dark");
+            expect(portal.parentElement?.dataset.crabDesign).toBe("crab");
+            expect(screen.getByLabelText("explicit").textContent).toBe("crab/light");
+            await sendConfiguration(window.parent, window.location.origin, "crab");
+            expect(screen.getByLabelText("demo").textContent).toBe("crab/dark");
+            expect(screen.getByLabelText("nested").textContent).toBe("crab/dark");
+            expect(portal.textContent).toBe("crab/dark");
+            expect(portal.parentElement?.dataset.crabDesign).toBe("crab");
+            expect(screen.getByLabelText("explicit").textContent).toBe("crab/light");
+            await sendConfiguration(window.parent, window.location.origin, "crab", "light");
+            expect(screen.getByLabelText("demo").textContent).toBe("crab/light");
+            expect(portal.textContent).toBe("crab/light");
+            expect(portal.parentElement?.dataset.crabDesign).toBe("crab");
         } finally {
             await unmount();
             if (originalTheme === null) document.documentElement.removeAttribute("data-theme");
@@ -275,8 +276,8 @@ describe("WorkbenchPreview", () => {
         const { unmount } = await render(<WorkbenchPreview><ConfigurationProbe name="demo" /></WorkbenchPreview>);
         try {
             const initial = screen.getByLabelText("demo").textContent;
-            await sendConfiguration({}, window.location.origin, "shadcn");
-            await sendConfiguration(window.parent, "https://untrusted.example", "shadcn");
+            await sendConfiguration({}, window.location.origin, "crab");
+            await sendConfiguration(window.parent, "https://untrusted.example", "crab");
             await sendConfiguration(window.parent, window.location.origin, "unknown");
             await sendConfiguration(window.parent, window.location.origin, "material");
             await sendConfiguration(window.parent, window.location.origin, "apple");
@@ -313,13 +314,17 @@ describe("WorkbenchPreview", () => {
             <WorkbenchPreview><ConfigurationProbe name="demo" /></WorkbenchPreview>
         </div>);
         try {
-            await act(async () => { document.documentElement.dataset.theme = "dark"; });
-            expect(screen.getByLabelText("demo").textContent).toBe("md3/dark");
+            document.documentElement.dataset.theme = "dark";
+            await Promise.resolve(); // MutationObserver delivers the theme change in a microtask.
+            flushSync();
+            expect(screen.getByLabelText("demo").textContent).toBe("crab/dark");
             const stage = container.querySelector(".demo-frame-root");
-            expect(stage?.getAttribute("data-crab-design")).toBe("md3");
+            expect(stage?.getAttribute("data-crab-design")).toBe("crab");
             expect(stage?.getAttribute("data-theme")).toBe("dark");
-            await act(async () => { document.documentElement.dataset.theme = "light"; });
-            expect(screen.getByLabelText("demo").textContent).toBe("md3/light");
+            document.documentElement.dataset.theme = "light";
+            await Promise.resolve(); // MutationObserver delivers the theme change in a microtask.
+            flushSync();
+            expect(screen.getByLabelText("demo").textContent).toBe("crab/light");
             expect(stage?.getAttribute("data-theme")).toBe("light");
         } finally {
             await unmount();
@@ -332,27 +337,27 @@ describe("WorkbenchPreview", () => {
         }
     });
 
-    it("独立工作台读取站点设计偏好，并跟随其他标签页的选择与清除", async () => {
+    it("独立工作台忽略旧设计偏好与其他标签页对它的更改", async () => {
         const restoreWindow = standaloneWindow();
         const originalDesign = document.documentElement.getAttribute("data-crab-design");
         const savedDesign = window.localStorage.getItem(SITE_DESIGN_STORAGE_KEY);
-        window.localStorage.setItem(SITE_DESIGN_STORAGE_KEY, "md3");
-        expect(window.localStorage.getItem(SITE_DESIGN_STORAGE_KEY)).toBe("md3");
+        window.localStorage.setItem(SITE_DESIGN_STORAGE_KEY, "macos");
+        expect(window.localStorage.getItem(SITE_DESIGN_STORAGE_KEY)).toBe("macos");
         expect(window.parent === window).toBe(true);
         const { unmount } = await render(<WorkbenchPreview><ConfigurationProbe name="demo" /></WorkbenchPreview>);
         try {
-            expect(screen.getByLabelText("demo").textContent?.startsWith("md3/")).toBe(true);
+            expect(screen.getByLabelText("demo").textContent?.startsWith("crab/")).toBe(true);
             await sendStoredDesign("shadcn", "unrelated-preference");
-            expect(screen.getByLabelText("demo").textContent?.startsWith("md3/")).toBe(true);
+            expect(screen.getByLabelText("demo").textContent?.startsWith("crab/")).toBe(true);
             await sendStoredDesign("shadcn");
-            expect(screen.getByLabelText("demo").textContent?.startsWith("shadcn/")).toBe(true);
-            expect(document.documentElement.dataset.crabDesign).toBe("shadcn");
-            await sendStoredDesign("md3");
-            expect(screen.getByLabelText("demo").textContent?.startsWith("md3/")).toBe(true);
-            await sendStoredDesign("macos");
-            expect(screen.getByLabelText("demo").textContent?.startsWith("macos/")).toBe(true);
+            expect(screen.getByLabelText("demo").textContent?.startsWith("crab/")).toBe(true);
+            expect(document.documentElement.dataset.crabDesign).toBe("crab");
+            await sendStoredDesign("shadcn");
+            expect(screen.getByLabelText("demo").textContent?.startsWith("crab/")).toBe(true);
+            await sendStoredDesign("shadcn");
+            expect(screen.getByLabelText("demo").textContent?.startsWith("crab/")).toBe(true);
             await sendStoredDesign(null, null);
-            expect(screen.getByLabelText("demo").textContent?.startsWith("md3/")).toBe(true);
+            expect(screen.getByLabelText("demo").textContent?.startsWith("crab/")).toBe(true);
         } finally {
             await unmount();
             if (savedDesign === null) window.localStorage.removeItem(SITE_DESIGN_STORAGE_KEY);
@@ -386,7 +391,7 @@ describe("WorkbenchPreview", () => {
             expect(screen.getByLabelText("demo").textContent?.endsWith("/light")).toBe(true);
             await sendStoredDesign("system", "wake-docs-theme");
             expect(screen.getByLabelText("demo").textContent?.endsWith("/dark")).toBe(true);
-            await act(() => { media.matches = false; media.dispatchEvent(new Event("change")); });
+            flushSync(() => { media.matches = false; media.dispatchEvent(new Event("change")); });
             expect(screen.getByLabelText("demo").textContent?.endsWith("/light")).toBe(true);
             expect(stage?.getAttribute("data-theme")).toBe("light");
         } finally {
@@ -403,13 +408,13 @@ describe("WorkbenchPreview", () => {
         }
     });
 
-    it("工作台内嵌预览也读取设计偏好，文档父配置接管后不再受其他标签页覆盖", async () => {
+    it("工作台内嵌预览忽略旧设计偏好，文档父配置接管后不再受其他标签页覆盖", async () => {
         const descriptor = Object.getOwnPropertyDescriptor(window, "parent");
         const originalDesign = document.documentElement.getAttribute("data-crab-design");
         const originalTheme = document.documentElement.getAttribute("data-theme");
         const savedDesign = window.localStorage.getItem(SITE_DESIGN_STORAGE_KEY);
         const parentWindow = { postMessage: mock.fn() };
-        window.localStorage.setItem(SITE_DESIGN_STORAGE_KEY, "md3");
+        window.localStorage.setItem(SITE_DESIGN_STORAGE_KEY, "macos");
         Object.defineProperty(window, "parent", { configurable: true, value: parentWindow });
         let unmount: (() => Promise<void>) | undefined;
         try {
@@ -418,18 +423,18 @@ describe("WorkbenchPreview", () => {
             </div>);
             unmount = rendered.unmount;
             const stage = rendered.container.querySelector(".demo-frame-root");
-            expect(screen.getByLabelText("demo").textContent?.startsWith("md3/")).toBe(true);
-            expect(document.documentElement.dataset.crabDesign).toBe("md3");
-            expect(stage?.getAttribute("data-crab-design")).toBe("md3");
+            expect(screen.getByLabelText("demo").textContent?.startsWith("crab/")).toBe(true);
+            expect(document.documentElement.dataset.crabDesign).toBe("crab");
+            expect(stage?.getAttribute("data-crab-design")).toBe("crab");
             await sendStoredDesign("shadcn");
-            expect(screen.getByLabelText("demo").textContent?.startsWith("shadcn/")).toBe(true);
-            expect(stage?.getAttribute("data-crab-design")).toBe("shadcn");
-            await sendConfiguration(parentWindow, window.location.origin, "macos", "dark");
-            await sendStoredDesign("md3");
+            expect(screen.getByLabelText("demo").textContent?.startsWith("crab/")).toBe(true);
+            expect(stage?.getAttribute("data-crab-design")).toBe("crab");
+            await sendConfiguration(parentWindow, window.location.origin, "crab", "dark");
+            await sendStoredDesign("shadcn");
             await sendStoredDesign("light", "wake-docs-theme");
-            expect(screen.getByLabelText("demo").textContent).toBe("macos/dark");
-            expect(document.documentElement.dataset.crabDesign).toBe("macos");
-            expect(stage?.getAttribute("data-crab-design")).toBe("macos");
+            expect(screen.getByLabelText("demo").textContent).toBe("crab/dark");
+            expect(document.documentElement.dataset.crabDesign).toBe("crab");
+            expect(stage?.getAttribute("data-crab-design")).toBe("crab");
             expect(stage?.getAttribute("data-theme")).toBe("dark");
         } finally {
             await unmount?.();

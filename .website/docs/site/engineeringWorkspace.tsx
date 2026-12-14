@@ -1,5 +1,5 @@
-import { use, useState, type Key } from 'react';
-import { css, cx } from '@crab-dev/css';
+import { bind, useContextReader, useState, type Key } from "@crab-dev/aot-dom";
+import { css } from '@crab-dev/css';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Button from '@crab-dev/rc-button';
 import Dialog, { TokenVars as dialogVars } from '@crab-dev/rc-dialog';
@@ -13,8 +13,7 @@ import Select from '@crab-dev/rc-select';
 import NumberEdit from '@crab-dev/rc-number-edit';
 import TextEdit from '@crab-dev/rc-text-edit';
 import token from '@crab-dev/rc-token-semantic';
-import { DocumentDesignContext, SiteContext } from './siteContext.js';
-import { tahoeWorkspace } from './engineeringWorkspace.styles.js';
+import { SiteContext } from './siteContext.js';
 
 const launcher = css`display: grid; gap: ${token.space['stack-gap']}; justify-items: start;`;
 const dialog = css`
@@ -23,11 +22,6 @@ const dialog = css`
     ${dialogVars['root.max-height']}: calc(100dvh - 32px);
     ${dialogVars['root.top']}: 16px;
     ${dialogVars['root.padding']}: 0;
-    &[data-workspace-design="macos"] {
-        ${dialogVars['material.backdrop-filter']}: none;
-        ${dialogVars['material.background-image']}: none;
-        ${dialogVars['root.background-color']}: transparent;
-    }
 `;
 const windowStyle = css`
     color: ${token.color.text.primary}; background: ${token.color.workspace.toolbar};
@@ -163,13 +157,11 @@ const plant: Node = { id: 'plant', title: '华东工厂', parent: null, icon: <W
 const utilities: Node = { ...plant, id: 'utilities', title: '公用工程', icon: <WorkspaceIcon kind="system" />, parent: plant };
 const assembly: Node = { ...plant, id: 'assembly', title: '装配车间', icon: <WorkspaceIcon kind="system" />, parent: plant };
 const nodes: Node[] = [plant, utilities, assembly, ...['循环水系统', '压缩空气系统', '1号装配线', '电气与动力'].map((name, index) => ({ ...plant, id: name, title: name, type: NodeType.FILE, icon: <WorkspaceIcon kind="asset" />, parent: index < 2 ? utilities : index === 2 ? assembly : plant }))];
-const loadNodes = async (parent: Node | null) => nodes.filter(node => (node.parent?.id ?? null) === (parent?.id ?? null));
 function Status({ value, selected = false }: { value: string; selected?: boolean }) {
     return <span className={statusStyle} data-status={value} data-selected={selected || undefined}><span aria-hidden>{value === '待保养' ? '▲' : value === '检修中' ? '◆' : '●'}</span>{value}</span>;
 }
 
 function AssetWorkbench({ maintenance = false }: { maintenance?: boolean }) {
-    const { design } = use(DocumentDesignContext);
     const [rows, setRows] = useState(seed);
     const [treeNodes, setTreeNodes] = useState(nodes);
     const [selected, setSelected] = useState<Key>('CW-102');
@@ -178,56 +170,59 @@ function AssetWorkbench({ maintenance = false }: { maintenance?: boolean }) {
     const [status, setStatus] = useState('全部状态');
     const [drafts, setDrafts] = useState<Record<string, { cycle: number; note: string }>>({});
     const [feedback, setFeedback] = useState('本地示例 · 数据更新于 09:42');
-    const active = rows.find(row => row.id === selected) ?? rows[0]!;
-    const draft = drafts[String(active.id)] ?? { cycle: active.dataRef.cycle, note: active.dataRef.note };
-    const dirty = draft.cycle !== active.dataRef.cycle || draft.note !== active.dataRef.note;
-    const visibleRows = rows.filter(row => {
+    const active = bind(() => rows.find(row => row.id === selected) ?? rows[0]!, () => [rows, selected]);
+    const draft = bind(() => drafts[String(active().id)] ?? { cycle: active().dataRef.cycle, note: active().dataRef.note }, () => [drafts, active()]);
+    const dirty = bind(() => draft().cycle !== active().dataRef.cycle || draft().note !== active().dataRef.note, () => [draft(), active()]);
+    const visibleRows = bind(() => rows.filter(row => {
         const group = scope[0];
         const inScope = !group || group === 'plant' || group === row.dataRef.system || (group === 'utilities' && ['循环水系统', '压缩空气系统'].includes(row.dataRef.system)) || (group === 'assembly' && row.dataRef.system === '1号装配线');
         return inScope && (!maintenance || row.dataRef.status === '待保养') && (status === '全部状态' || row.dataRef.status === status) && `${row.dataRef.code} ${row.dataRef.name}`.toLowerCase().includes(query.toLowerCase());
-    });
+    }), () => [rows, scope, maintenance, status, query]);
     const columns: ColumnType<Asset>[] = [
         { name: '$.code', title: '设备编号', width: 100, fixed: 'left', sortable: true },
         { name: '$.name', title: '设备名称', width: 150 },
-        { name: '$.status', title: '状态', width: 90, render: ({ row }) => <Status value={row.dataRef.status} selected={design === 'macos' && row.id === selected} /> },
+        { name: '$.status', title: '状态', width: 90, render: ({ row }) => <Status value={row.dataRef.status} selected={row.id === selected} /> },
         { name: '$.system', title: '所属系统', width: 116 },
         { name: '$.owner', title: '负责人', width: 68 },
         { name: '$.inspected', title: '最近点检', width: 108, sortable: true },
         { name: '$.due', title: '下次保养', width: 108, sortable: true },
     ];
-    const activeIndex = visibleRows.findIndex(row => row.id === active.id);
+    const activeIndex = bind(() => visibleRows().findIndex(row => row.id === active().id), () => [visibleRows(), active()]);
     const moveDevice = (offset: number) => {
-        const next = visibleRows[activeIndex + offset];
+        const next = visibleRows()[activeIndex() + offset];
         if (next) setSelected(next.id);
     };
     const fitColumns = (width: number) => {
         const spare = Math.max(0, width - columns.reduce((total, column) => total + (column.width ?? 0), 0));
         return columns.map(column => ({ ...column, width: (column.width ?? 0) + spare * (column.name === '$.name' ? 0.5 : column.name === '$.system' ? 0.3 : column.name === '$.due' ? 0.2 : 0) }));
     };
-    const updateDraft = (next: Partial<typeof draft>) => setDrafts(current => ({ ...current, [String(active.id)]: { ...draft, ...next } }));
+    const updateDraft = (next: Partial<ReturnType<typeof draft>>) => setDrafts(current => ({ ...current, [String(active().id)]: { ...draft(), ...next } }));
     return <div className={workspace}>
         <SplitPane defaultSize={228} min={200} max={320} aria-label="调整设备树宽度">
             <aside className={panel} data-workspace-part="sidebar-inset" aria-label="设备范围">
                 <div className={navigator} data-workspace-part="sidebar">
                     <div className={sectionTitle}><h3>设备范围</h3><span className={caption}>{rows.length} 台</span></div>
-                    <AutoSizer className={measured}>{({ width, height }) => <Tree aria-label="工厂设备树" width={width} height={height} treeData={treeNodes} onTreeNodeChange={setTreeNodes} loadData={loadNodes} defaultExpandedKeys={['plant', 'utilities', 'assembly']} selectedKeys={scope} onSelectedKeysChange={setScope} />}</AutoSizer>
+                    <AutoSizer className={measured}>{({ width, height }) => <Tree aria-label="工厂设备树" width={width} height={height} treeData={treeNodes} onTreeNodeChange={setTreeNodes} defaultExpandedKeys={['plant', 'utilities', 'assembly']} selectedKeys={scope} onSelectedKeysChange={setScope} />}</AutoSizer>
                     <div className={caption}>按位置与设备系统归类</div>
                 </div>
             </aside>
             <SplitPane primary="second" defaultSize={292} min={268} max={360} aria-label="调整属性面板宽度">
                 <section className={center} data-workspace-part="content" aria-label={maintenance ? '保养任务' : '设备台账'}>
-                    <div className={toolbar} data-workspace-part="toolbar"><div className={inline}><strong>{maintenance ? '待执行保养' : '设备资产'}</strong><span className={caption}>华东工厂 / {visibleRows.length} 台设备</span></div><div className={commands} data-workspace-part="commands" role="group" aria-label="设备操作"><Button appearance="text" size="s" icon={<WorkspaceIcon kind="refresh" />} onClick={() => setFeedback('本地示例已刷新 · 设备数据已就绪')}>刷新</Button><Button appearance={design === 'macos' ? 'text' : 'primary'} data-workspace-part="create" size="s" icon={<WorkspaceIcon kind="add" />} onClick={() => setFeedback(`已为 ${active.dataRef.code} 创建本地保养工单`)}>创建工单</Button></div></div>
+                    <div className={toolbar} data-workspace-part="toolbar"><div className={inline}><strong>{maintenance ? '待执行保养' : '设备资产'}</strong><span className={caption}>华东工厂 / {visibleRows().length} 台设备</span></div><div className={commands} data-workspace-part="commands" role="group" aria-label="设备操作"><Button appearance="text" size="s" icon={<WorkspaceIcon kind="refresh" />} onClick={() => setFeedback('本地示例已刷新 · 设备数据已就绪')}>刷新</Button><Button appearance={'primary'} data-workspace-part="create" size="s" icon={<WorkspaceIcon kind="add" />} onClick={() => setFeedback(`已为 ${active().dataRef.code} 创建本地保养工单`)}>创建工单</Button></div></div>
                     <div className={filters} data-workspace-part="filters"><LineEdit aria-label="搜索设备" placeholder="搜索设备编号或名称" value={query} onValueChange={setQuery} /><Select aria-label="筛选设备状态" value={status} onValueChange={value => setStatus(String(value))} options={['全部状态', '运行中', '待保养', '检修中', '备用'].map(value => ({ value, label: value }))} /><Button appearance="text" size="s" onClick={() => { setQuery(''); setStatus('全部状态'); setScope(['plant']); }}>重置</Button></div>
                     {/* Run after cell selection clears the previous editor focus. */}
-                    <div className={measured} data-workspace-part="table"><AutoSizer className={measured}>{({ width, height }) => <Table aria-label="设备列表" width={width} height={height} rows={visibleRows} columns={fitColumns(width)} resizable rowSelection={{ type: 'radio', showColumn: false, selectedRowIds: new Set([selected]) }} onMouseDown={event => { if (design === 'macos') event.currentTarget.focus({ preventScroll: true }); }} onRowClick={row => setSelected(row.id)} />}</AutoSizer></div>
-                    <div className={footer} data-workspace-part="footer"><span>共 {visibleRows.length} 台 · 当前设备 {active.dataRef.code}</span><span>单击设备查看属性</span></div>
+                    <div className={measured} data-workspace-part="table"><AutoSizer className={measured}>{({ width, height }) => {
+                        const fitted = fitColumns(width);
+                        return <Table aria-label="设备列表" width={width} height={height} rows={visibleRows()} columns={fitted} resizable rowSelection={{ type: 'radio', showColumn: false, selectedRowIds: new Set([selected]) }} onRowClick={row => setSelected(row.id)} />;
+                    }}</AutoSizer></div>
+                    <div className={footer} data-workspace-part="footer"><span>共 {visibleRows().length} 台 · 当前设备 {active().dataRef.code}</span><span>单击设备查看属性</span></div>
                 </section>
                 <aside className={inspector} data-workspace-part="inspector" aria-label="设备属性">
-                    <div className={inspectorHeader}><div className={inline}><WorkspaceIcon kind="asset" /><strong>设备属性</strong></div><div className={inline}><Button appearance="text" size="xs" aria-label="上一台设备" icon={<WorkspaceIcon kind="previous" />} disabled={activeIndex <= 0} onClick={() => moveDevice(-1)} /><Button appearance="text" size="xs" aria-label="下一台设备" icon={<WorkspaceIcon kind="next" />} disabled={visibleRows.length === 0 || activeIndex >= visibleRows.length - 1} onClick={() => moveDevice(1)} /></div></div>
-                    <div className={equipmentTitle} data-workspace-part="identity"><p className={caption}>{active.dataRef.code}</p><h3>{active.dataRef.name}</h3><Status value={active.dataRef.status} /></div>
-                    <dl className={facts} data-workspace-part="facts"><div><dt>所属系统</dt><dd>{active.dataRef.system}</dd></div><div><dt>负责人</dt><dd>{active.dataRef.owner}</dd></div><div><dt>最近点检</dt><dd>{active.dataRef.inspected}</dd></div><div><dt>下次保养</dt><dd>{active.dataRef.due}</dd></div></dl>
-                    <div className={fields} data-workspace-part="fields"><strong>保养参数</strong><NumberEdit label="保养周期（天）" min={1} max={365} value={draft.cycle} onValueChange={value => updateDraft({ cycle: value ?? 30 })} /><TextEdit label="工作备注" rows={4} value={draft.note} onValueChange={note => updateDraft({ note })} /></div>
-                    <div className={inline}><Button appearance="primary" size="s" disabled={!dirty} onClick={() => { setRows(current => current.map(row => row.id === active.id ? { ...row, dataRef: { ...row.dataRef, ...draft } } : row)); setFeedback(`${active.dataRef.code} 的保养参数已保存到本地示例`); }}>保存修改</Button><Button appearance={design === 'macos' ? 'text' : 'outlined'} size="s" disabled={!dirty} onClick={() => { setDrafts(current => ({ ...current, [String(active.id)]: { cycle: active.dataRef.cycle, note: active.dataRef.note } })); setFeedback('已恢复当前设备的已保存参数'); }}>还原</Button></div>
+                    <div className={inspectorHeader}><div className={inline}><WorkspaceIcon kind="asset" /><strong>设备属性</strong></div><div className={inline}><Button appearance="text" size="xs" aria-label="上一台设备" icon={<WorkspaceIcon kind="previous" />} disabled={activeIndex() <= 0} onClick={() => moveDevice(-1)} /><Button appearance="text" size="xs" aria-label="下一台设备" icon={<WorkspaceIcon kind="next" />} disabled={visibleRows().length === 0 || activeIndex() >= visibleRows().length - 1} onClick={() => moveDevice(1)} /></div></div>
+                    <div className={equipmentTitle} data-workspace-part="identity"><p className={caption}>{active().dataRef.code}</p><h3>{active().dataRef.name}</h3><Status value={active().dataRef.status} /></div>
+                    <dl className={facts} data-workspace-part="facts"><div><dt>所属系统</dt><dd>{active().dataRef.system}</dd></div><div><dt>负责人</dt><dd>{active().dataRef.owner}</dd></div><div><dt>最近点检</dt><dd>{active().dataRef.inspected}</dd></div><div><dt>下次保养</dt><dd>{active().dataRef.due}</dd></div></dl>
+                    <div className={fields} data-workspace-part="fields"><strong>保养参数</strong><NumberEdit label="保养周期（天）" min={1} max={365} value={draft().cycle} onValueChange={value => updateDraft({ cycle: value ?? 30 })} /><TextEdit label="工作备注" rows={4} value={draft().note} onValueChange={note => updateDraft({ note })} /></div>
+                    <div className={inline}><Button appearance="primary" size="s" disabled={!dirty()} onClick={() => { setRows(current => current.map(row => row.id === active().id ? { ...row, dataRef: { ...row.dataRef, ...draft() } } : row)); setFeedback(`${active().dataRef.code} 的保养参数已保存到本地示例`); }}>保存修改</Button><Button appearance={'outlined'} size="s" disabled={!dirty()} onClick={() => { setDrafts(current => ({ ...current, [String(active().id)]: { cycle: active().dataRef.cycle, note: active().dataRef.note } })); setFeedback('已恢复当前设备的已保存参数'); }}>还原</Button></div>
                     <p className={hint}>草稿随设备保留，仅保存到本页。</p>
                 </aside>
             </SplitPane>
@@ -237,17 +232,18 @@ function AssetWorkbench({ maintenance = false }: { maintenance?: boolean }) {
 }
 
 export default function EngineeringWorkspace() {
+    const [launched, setLaunched] = useState(false);
     const [open, setOpen] = useState(false);
-    const { design } = use(DocumentDesignContext);
-    const site = use(SiteContext);
-    return <ConfigProvider designSystem={design} colorMode={site?.theme.resolved} size="small" density="compact">
-        <div className={launcher}><Button appearance="outlined" onClick={() => setOpen(true)}>打开工程设备工作台</Button><span className={caption}>设备树、可调分栏、数据表格、属性编辑与多任务页签。示例数据仅在页面内修改。</span></div>
-        <Dialog className={dialog} data-workspace-design={design} open={open} onOpenChange={setOpen} header={null} footer={null} shouldResetContent={false} aria-label="工程设备工作台">
-            <section className={cx(windowStyle, tahoeWorkspace)} data-workspace-design={design} data-workspace-mode={site?.theme.resolved ?? 'light'} aria-label="工程管理与设备运维">
-                <div data-workspace-part="backdrop" aria-hidden="true" />
-                <header className={header} data-workspace-part="window-header"><div className={titleGroup}><span className={appIcon} data-workspace-part="app-icon"><WorkspaceIcon kind="plant" /></span><div><strong>工程设备工作台</strong><p>华东工厂 · 设备管理</p></div></div><div className={inline}><span className={caption}>设备工程师 · 陈工</span><Button appearance="text" size="s" aria-label="关闭工作台" icon={<WorkspaceIcon kind="close" />} onClick={() => setOpen(false)} /></div></header>
-                <Tabs className={navigation} data-workspace-part="navigation" aria-label="工作任务" destroyInactiveTabPane={false} items={[{ key: 'assets', label: '设备台账', children: <AssetWorkbench /> }, { key: 'maintenance', label: '保养工单 · 3', children: <AssetWorkbench maintenance /> }]} />
-            </section>
+    const site = useContextReader(SiteContext);
+    const content = bind(() => launched && <section className={windowStyle} data-workspace-mode={site()?.theme.resolved ?? 'light'} aria-label="工程管理与设备运维">
+        <div data-workspace-part="backdrop" aria-hidden="true" />
+        <header className={header} data-workspace-part="window-header"><div className={titleGroup}><span className={appIcon} data-workspace-part="app-icon"><WorkspaceIcon kind="plant" /></span><div><strong>工程设备工作台</strong><p>华东工厂 · 设备管理</p></div></div><div className={inline}><span className={caption}>设备工程师 · 陈工</span><Button appearance="text" size="s" aria-label="关闭工作台" icon={<WorkspaceIcon kind="close" />} onClick={() => setOpen(false)} /></div></header>
+        <Tabs className={navigation} data-workspace-part="navigation" aria-label="工作任务" destroyInactiveTabPane={false} items={[{ key: 'assets', label: '设备台账', children: <AssetWorkbench /> }, { key: 'maintenance', label: '保养工单 · 3', children: <AssetWorkbench maintenance /> }]} />
+    </section>, () => [launched]);
+    return <ConfigProvider colorMode={site()?.theme.resolved} size="small" density="compact">
+        <div className={launcher}><Button appearance="outlined" onClick={() => { setLaunched(true); setOpen(true); }}>打开工程设备工作台</Button><span className={caption}>设备树、可调分栏、数据表格、属性编辑与多任务页签。示例数据仅在页面内修改。</span></div>
+        <Dialog className={dialog} open={open} onOpenChange={setOpen} header={null} footer={null} shouldResetContent={false} aria-label="工程设备工作台">
+            {content}
         </Dialog>
     </ConfigProvider>;
 }

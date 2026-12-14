@@ -1,11 +1,9 @@
 import { test, expect, configurations, environmentCases, applyEnvironment } from '../../../test/visual/component-fixture.mjs';
-import { sitePages, designIds, openSite, chooseDesign, chooseMode, assertSiteConfiguration, assertDocumentWidth, recordNaturalSite } from './site-visual-support.mjs';
+import { sitePages, openSite, chooseMode, assertSiteConfiguration, assertDocumentWidth, recordNaturalSite } from './site-visual-support.mjs';
 
-// Two cold routes, retained drafts and six natural screenshots share one case.
 test.describe.configure({ timeout: 120_000 });
 test.use({video:'on'});
 const guide=sitePages.find(page=>page.id==='design');
-const tutorial=sitePages.find(page=>page.id==='tutorial');
 const viewports=environmentCases.filter(environment=>['narrow','tablet','desktop'].includes(environment.id));
 for(const config of configurations) for(const environment of viewports) {
     test('Site appearance preserves drafts '+[config.designSystem,config.colorMode,environment.id].join(' '),{
@@ -24,8 +22,7 @@ for(const config of configurations) for(const environment of viewports) {
         await choice.locator('..').click();
         await expect(choice).toBeChecked();
         const nameInstance=await name.elementHandle(),draftInstance=await draft.elementHandle();
-        const next={designSystem:designIds[(designIds.indexOf(config.designSystem)+1)%designIds.length],colorMode:config.colorMode==='light'?'dark':'light'};
-        await chooseDesign(page,next.designSystem); await chooseMode(page,next.colorMode);
+        const next={designSystem:config.designSystem,colorMode:config.colorMode==='light'?'dark':'light'}; await chooseMode(page,next.colorMode);
         await assertSiteConfiguration(page,next);
         await expect(showcase).toHaveAttribute('data-crab-design',next.designSystem);
         await expect(showcase).toHaveAttribute('data-theme',next.colorMode);
@@ -38,23 +35,5 @@ for(const config of configurations) for(const environment of viewports) {
         await draft.scrollIntoViewIfNeeded();
         await recordNaturalSite(page,showcase,info,'appearance-live-viewport');
         await assertDocumentWidth(page,info);
-
-        const response=await page.goto(previewOrigin+tutorial.path);
-        expect(response.status()).toBe(200);
-        // The real choice persists across a normal navigation; the init script
-        // only creates missing saved preferences and cannot overwrite it.
-        await assertSiteConfiguration(page,next);
-        const lesson=page.locator('[data-tutorial="practice-profile"]');
-        await lesson.getByRole('button',{name:/^02 ·/}).click();
-        const student=lesson.getByRole('textbox',{name:'姓名',exact:true});
-        await student.fill('周宁 教学草稿');
-        await expect(lesson.locator('output')).toContainText('周宁 教学草稿');
-        const studentInstance=await student.elementHandle();
-        await chooseDesign(page,config.designSystem); await chooseMode(page,config.colorMode);
-        await assertSiteConfiguration(page,config);
-        await expect(student).toHaveValue('周宁 教学草稿');
-        expect(await student.evaluate((node,previous)=>node===previous,studentInstance)).toBe(true);
-        await student.scrollIntoViewIfNeeded();
-        await recordNaturalSite(page,lesson,info,'tutorial-live-viewport');
     });
 }

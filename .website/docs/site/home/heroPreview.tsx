@@ -1,46 +1,56 @@
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Card from "@crab-dev/rc-card";
 import LineEdit from "@crab-dev/rc-line-edit";
 import Switch from "@crab-dev/rc-switch";
-import Tag from "@crab-dev/rc-tag";
 import Segmented from "@crab-dev/rc-segmented";
 
+const initialName = "设计协作空间";
+
 export default function HeroPreview() {
-    const [name, setName] = useState("Design workspace");
+    const [name, setName] = useState(initialName);
     const [collaboration, setCollaboration] = useState(true);
     const [view, setView] = useState<string | number>("概览");
-    const [message, setMessage] = useState("试着修改名称，创建你的第一个项目。");
+    const [created, setCreated] = useState<{ name: string; collaboration: boolean } | undefined>(undefined);
+    function reset() {
+        setName(initialName);
+        setCollaboration(true);
+        setView("概览");
+        setCreated(undefined);
+    }
     return (
         <div className="crab-home-hero-preview" role="region" aria-label="交互组件预览">
-            <div className="crab-home-preview-caption"><span><span className="crab-home-status-dot" aria-hidden="true" />COMPONENTS IN ACTION</span><span>交互预览</span></div>
-            <Card variant="outlined" title="创建工作区" extra={<Tag color="primary" bordered={false}>实时预览</Tag>}>
-                <div className="crab-home-preview-form">
-                    <p className="crab-home-secondary">从一个小小的工作区开始。</p>
-                    <LineEdit label="示例项目名称" value={name} maxLength={40} onValueChange={setName} />
-                    <div className="crab-home-preview-option">
-                        <div><strong>团队协作</strong><p>让灵感在团队中流动。</p></div>
-                        <Switch aria-label="允许团队协作" checked={collaboration} onCheckedChange={setCollaboration} />
+            <svg className="crab-home-ornaments" viewBox="0 0 600 480" aria-hidden="true" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor">
+                <g opacity=".22">
+                    {Array.from({ length: 25 }, (_, index) => <path key={index}
+                        d={`M-40 ${80 + index * 14} C110 ${-60 + index * 21} 128 ${500 - index * 10} 320 ${350 - index * 9} S520 ${120 + index * 18} 660 ${index * 15 - 35}`} />)}
+                </g>
+                <path opacity=".6" d="M33 38h10m-5-5v10m519-5h10m-5-5v10M33 442h10m-5-5v10m519-5h10m-5-5v10" />
+            </svg>
+            <div className="crab-home-specimen">
+                <Card className="crab-home-sample-card" variant="outlined" title="项目设置"
+                    extra={<Button appearance="text" size="xs" onClick={reset}>重置示例</Button>}>
+                    <div className="crab-home-preview-form">
+                        <LineEdit label="项目名称" aria-label="示例项目名称" value={name} maxLength={40} onValueChange={setName} />
+                        <Switch className="crab-home-preview-option" aria-label="允许团队协作" checked={collaboration}
+                            onCheckedChange={setCollaboration}>
+                            <strong>团队协作</strong><span>允许成员一起编辑项目</span>
+                        </Switch>
+                        <Button appearance="primary" disabled={!name.trim()} onClick={() => setCreated({ name: name.trim(), collaboration })}>
+                            创建项目
+                        </Button>
+                        <p className="crab-home-preview-status" role="status">{created && (created.name !== name.trim() || created.collaboration !== collaboration)
+                            ? "当前内容尚未创建，上次结果可在活动中查看。"
+                            : created
+                            ? `已创建「${created.name}」，${created.collaboration ? "团队协作已开启" : "仅自己可见"}。`
+                            : "仅在本页演示，不会保存到服务器。"}</p>
                     </div>
-                    <Button appearance="primary" disabled={!name.trim()} onClick={() => setMessage(`已创建「${name.trim()}」，${collaboration ? "团队协作已开启" : "仅自己可见"}。`)}>
-                        创建项目 <span aria-hidden="true">↗</span>
-                    </Button>
-                    <p className="crab-home-preview-status" role="status">{message}</p>
-                </div>
-            </Card>
-            <div className="crab-home-preview-notes">
+                </Card>
                 <div className="crab-home-preview-note">
-                    <span className="crab-home-note-label">状态与反馈</span>
-                    <Tag color="success" bordered={false}>设计已同步</Tag>
-                    <span>颜色、形状、动效，自然一致。</span>
-                </div>
-                <div className="crab-home-preview-note">
-                    <span className="crab-home-note-label">试试切换视图</span>
                     <Segmented size="small" aria-label="示例视图" options={["概览", "活动"]} value={view} onValueChange={setView} />
-                    <span>{view === "概览" ? "当前主题，即刻预览。" : "刚刚 · 切换了示例视图。"}</span>
+                    <span>{view === "概览" ? name.trim() || "未命名项目" : created ? `已创建 · ${created.name}` : "还没有创建项目"}</span>
                 </div>
             </div>
-            <div className="crab-home-preview-caption"><span>真实组件 · 当前主题</span><span aria-hidden="true">↗</span></div>
         </div>
     );
 }

@@ -31,28 +31,9 @@ globalStyle`
 .crab-number-edit-receipt dd { font-variant-numeric: tabular-nums; font-weight: 650; }
 .crab-number-edit-panel dd { margin: 0; }
 .crab-number-edit-rules > a { justify-self: start; }
-[data-number-edit-prototype][data-prototype-design="md3"] .crab-number-edit-panel {
+[data-number-edit-prototype][data-prototype-design="crab"] .crab-number-edit-panel {
     border-color: transparent; background: ${token.color.surface.low};
 }
-[data-number-edit-prototype][data-prototype-design="md3"] [data-field-root][data-field-layout="floating"][data-labeled="true"] {
-    margin-block-start: .5rem;
-}
-[data-number-edit-prototype][data-prototype-design="md3"] [data-field-root][data-field-layout="floating"][data-labeled="true"] > label {
-    grid-column: 1 / -1;
-    inset-inline: .75rem auto;
-    inset-block-start: 0;
-    padding-inline: .25rem;
-    z-index: 2;
-    font-size: ${token.typography.body.small["font-size"]};
-    line-height: ${token.typography.body.small["line-height"]};
-    background: ${token.color.surface.low};
-}
-[data-number-edit-prototype][data-prototype-design="macos"] { max-inline-size: 54rem; }
-[data-number-edit-prototype][data-prototype-design="macos"] .crab-number-edit-form { gap: .8rem; }
-[data-number-edit-prototype][data-prototype-design="macos"] .crab-number-edit-actions {
-    padding-block-start: .7rem; border-block-start: 1px solid ${token.color.border.subtle};
-}
-[data-number-edit-prototype][data-prototype-design="shadcn"] .crab-number-edit-panel { border-radius: ${token.radius.lg}; }
 @container (max-width: 42rem) {
     .crab-number-edit-layout, .crab-number-edit-examples { grid-template-columns: minmax(0, 1fr); }
 }

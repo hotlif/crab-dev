@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { useConfig } from "@crab-dev/rc-config-provider";
+import { useEffect, useState } from "@crab-dev/aot-dom";
 import Alert from "@crab-dev/rc-alert";
 import Button from "@crab-dev/rc-button";
 import Empty from "@crab-dev/rc-empty";
@@ -15,14 +14,13 @@ type Request = "initial" | "refresh" | "empty" | "error";
 type Result = "records" | "empty" | "error";
 
 export default function SkeletonPrototype() {
-    const { designSystem } = useConfig();
     const [pending, setPending] = useState<Request | null>(null);
     const [result, setResult] = useState<Result>("records");
     const [revision, setRevision] = useState(0);
     const refreshing = pending === "refresh" && result === "records";
     const placeholder = pending !== null && !refreshing;
     const busy = pending !== null;
-    const animation = designSystem === "md3" ? "wave" : "pulse";
+    const animation = "wave";
 
     useEffect(() => {
         if (!pending) return;
@@ -32,7 +30,7 @@ export default function SkeletonPrototype() {
             setPending(null);
         }, 1750);
         return () => clearTimeout(timer);
-    }, [pending]);
+    });
 
     function load(request: Request) {
         if (!pending) setPending(request);
@@ -43,7 +41,6 @@ export default function SkeletonPrototype() {
             ["首次加载", "预留与真实列表一致的图标、标题与状态行尺寸，用一处状态播报解释等待。"],
             ["刷新数据", "保留当前条目并标记刷新状态。响应返回后更新内容，焦点留在发起操作上。"],
             ["过渡结束", "无记录时显示空状态，失败时提供重试。骨架的动画遵循系统减少动画设置。"],
-            ["主题差异", "MD3 浅层容器内使用低对比扫描，macOS 和 shadcn/ui 采用安静的脉动占位及各自的边界。"],
         ]}>
         <div className="crab-loading-actions">
             <Button appearance="primary" onClick={() => load("initial")}>模拟首次加载</Button>

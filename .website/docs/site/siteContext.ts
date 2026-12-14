@@ -1,4 +1,4 @@
-import { createContext, use } from "react";
+import { createContext, useContext } from "@crab-dev/aot-dom";
 import type { CommonProps } from "@crab-dev/wake/docs";
 import type { DesignSystem } from "@crab-dev/rc-token-semantic";
 import { defaultDesignSystem, designSystemRegistry } from "@crab-dev/rc-token-semantic";
@@ -8,21 +8,10 @@ export const SITE_DESIGN_STORAGE_KEY = "crab-docs-design";
 export const DEFAULT_SITE_DESIGN: DesignSystem = defaultDesignSystem;
 export const SITE_DESIGNS = Object.keys(designSystemRegistry) as DesignSystem[];
 export const SITE_DESIGN_NAMES = designSystemRegistry;
-export const DocumentDesignContext = createContext<{
-    design: DesignSystem;
-    setDesign: (design: DesignSystem) => void;
-}>({ design: DEFAULT_SITE_DESIGN, setDesign: () => {} });
 export const TutorialDirectoryContext = createContext<HTMLElement | null>(null);
 
 export function isSiteDesign(value: unknown): value is DesignSystem {
     return SITE_DESIGNS.some(design => design === value);
-}
-
-/** Legacy identifiers are accepted only when reading a saved browser preference. */
-export function migrateSiteDesignPreference(value: unknown): DesignSystem | undefined {
-    if (value === "material") return "md3";
-    if (value === "apple") return "macos";
-    return isSiteDesign(value) ? value : undefined;
 }
 
 export function resolveSiteHref(slug: string, resolve: (path: string) => string) {
@@ -35,7 +24,7 @@ export function resolveSiteHref(slug: string, resolve: (path: string) => string)
 }
 
 export function useSiteHref() {
-    const site = use(SiteContext);
+    const site = useContext(SiteContext);
     return (slug: string) =>
         resolveSiteHref(slug, (path) =>
             site ? site.route.href(path) : `/${path.replace(/^\//, "")}`,

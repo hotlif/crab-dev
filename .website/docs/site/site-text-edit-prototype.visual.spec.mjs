@@ -1,5 +1,5 @@
 import { test, expect, settleFiniteAnimations } from '../../../test/visual/component-fixture.mjs';
-import { chooseDesign, openSite } from './site-visual-support.mjs';
+import { toggleMode, openSite } from './site-visual-support.mjs';
 
 const definition = { path: '/design/text-edit', heading: 'TextEdit 多行输入框' };
 const section = page => page.locator('#text-edit-note');
@@ -8,15 +8,16 @@ const receipt = page => section(page).locator('figure p');
 const heightExamples = page => page.locator('#text-edit-height');
 
 test('TextEdit is linked from the design overview and component documentation', { tag: ['@website'] }, async ({ page, previewOrigin }) => {
-    await openSite(page, previewOrigin, { path: '/design', heading: '设计' }, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, { path: '/design', heading: '设计' }, { designSystem: 'crab', colorMode: 'light' });
     await page.getByRole('link', { name: '体验多行输入框原型' }).click();
     await expect(page.getByRole('heading', { name: definition.heading, level: 1 })).toBeVisible();
     await page.getByRole('link', { name: '查看 TextEdit 组件文档' }).click();
-    await page.getByRole('link', { name: '查看设计原型' }).click();
+    await page.getByRole('tab', { name: '设计原型', exact: true }).click();
+    await page.getByRole('link', { name: '独立查看原型' }).click();
     await expect(page).toHaveURL(/\/design\/text-edit\/?$/);
 });
 
-for (const designSystem of ['md3', 'macos', 'shadcn']) {
+for (const designSystem of ['crab']) {
     for (const [colorMode, width] of [['light', 1440], ['dark', 320]]) {
         test(`TextEdit saves and reviews handover notes in ${designSystem} ${colorMode}`, { tag: ['@website'] }, async ({ page, previewOrigin }, info) => {
             await page.setViewportSize({ width, height: 950 });
@@ -29,8 +30,7 @@ for (const designSystem of ['md3', 'macos', 'shadcn']) {
             await scope.getByRole('button', { name: '载入空白' }).click();
             await expect(textarea).toHaveValue('');
             await expect(textarea).toHaveAttribute('placeholder', /滤网已清洁/);
-            await expect(textarea).toBeFocused();
-            if (designSystem === 'md3') {
+            await expect(textarea).toBeFocused();{
                 await settleFiniteAnimations(page);
                 const label = scope.locator('label');
                 const control = scope.locator('[data-control]');
@@ -135,7 +135,7 @@ for (const designSystem of ['md3', 'macos', 'shadcn']) {
     }
 }
 
-for (const designSystem of ['md3', 'macos', 'shadcn']) {
+for (const designSystem of ['crab']) {
     test(`TextEdit can be resized by dragging and with keyboard buttons in ${designSystem}`, { tag: ['@website', '@chromium-only'] }, async ({ page, browserName, previewOrigin }, info) => {
         test.skip(browserName !== 'chromium');
         await page.setViewportSize({ width: 1440, height: 1000 });
@@ -192,11 +192,11 @@ for (const designSystem of ['md3', 'macos', 'shadcn']) {
 test('TextEdit preserves the draft through theme changes and exposes keyboard focus in forced colors', { tag: ['@website', '@chromium-only'] }, async ({ page, browserName, previewOrigin }) => {
     test.skip(browserName !== 'chromium');
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
-    await openSite(page, previewOrigin, definition, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode: 'light' });
     const textarea = editor(page);
     await textarea.fill('交接事项\n准备复测。');
-    for (const design of ['macos', 'shadcn', 'md3']) {
-        await chooseDesign(page, design);
+    for (const design of ['crab']) {
+        await toggleMode(page);
         await expect(textarea).toHaveValue('交接事项\n准备复测。');
         await page.getByRole('navigation', { name: '原型章节' }).getByRole('link', { name: '交互规则' }).focus();
         await page.keyboard.press('Tab');
@@ -209,7 +209,7 @@ test('TextEdit preserves the draft through theme changes and exposes keyboard fo
 
 test('TextEdit composes Chinese text and keeps Enter as a newline', { tag: ['@website', '@chromium-only'] }, async ({ page, context, browserName, previewOrigin }) => {
     test.skip(browserName !== 'chromium');
-    await openSite(page, previewOrigin, definition, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode: 'light' });
     const textarea = editor(page);
     const initial = await receipt(page).innerText();
     await section(page).getByRole('button', { name: '载入空白' }).click();

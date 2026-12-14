@@ -1,11 +1,158 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { test, expect, captureVisual, settleFiniteAnimations } from '../../../test/visual/component-fixture.mjs';
-import { openSite, chooseDesign, chooseMode, assertDocumentWidth, openAppearance, readySitePage } from './site-visual-support.mjs';
+import { openSite, toggleMode, chooseMode, assertDocumentWidth, openAppearance, readySitePage } from './site-visual-support.mjs';
 
-const documents = JSON.parse(await readFile(new URL('../../../components/rc-button/docs/designs.json', import.meta.url), 'utf8'));
+const overview = JSON.parse(await readFile(new URL('../../content/catalog/overview.json', import.meta.url), 'utf8'));
+const buttonDocs = new URL('../../../components/rc-button/docs/', import.meta.url);
+const { demoDesigns = {}, heroDemo } = JSON.parse(await readFile(new URL('presentation.json', buttonDocs), 'utf8'));
+const files = await readdir(new URL('demos/', buttonDocs));
+const demoNames = design => files.filter(name => name.endsWith('.demo.tsx') && !/^visual-(matrix|states)\./.test(name)
+    && (!demoDesigns[name] || demoDesigns[name].includes(design)));
 const definition = { path: '/components/rc-button', heading: 'Button 按钮' };
 
-for (const [designSystem, headline] of Object.entries({ md3: '让关键操作突出。', macos: '熟悉的桌面秩序。', shadcn: '清楚表达每个任务。' })) {
+test('component example navigation keeps tabs available and returns to the selected card', async ({ page, previewOrigin }, info) => {
+    const config = { designSystem: 'crab', colorMode: 'light' };
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await openSite(page, previewOrigin, definition, config);
+    const tabs = page.getByRole('tablist').first();
+    const outline = page.getByRole('navigation', { name: '章节导航' });
+    const cards = page.locator('[data-component-demo-id]');
+    await expect(cards.first()).toBeVisible();
+    for (const width of [1920, 375, 320]) {
+        await page.setViewportSize({ width, height: 820 });
+        await cards.last().scrollIntoViewIfNeeded();
+        await expect(tabs).toBeInViewport({ ratio: 1 });
+        await expect(tabs.getByRole('tab', { name: 'API', exact: true })).toBeInViewport({ ratio: 1 });
+        const toggle = page.getByRole('button', { name: '本页内容', exact: true });
+        if (width < 1280) await toggle.click();
+        await expect(outline.locator('a[href*="#demo-"]')).toHaveCount(await cards.count());
+        const link = outline.getByRole('link', { name: '图标位置', exact: true });
+        const target = page.locator('#' + (await link.getAttribute('href')).split('#')[1]);
+        const expectCurrentExample = () => width < 1280
+            ? expect(toggle).toContainText('图标位置')
+            : expect(link).toHaveAttribute('aria-current', 'location');
+        await link.click();
+        await expect(target).toBeFocused();
+        await expect(target.locator('[data-federated-demo]')).toHaveAttribute('aria-busy', 'false');
+        await expectCurrentExample();
+        await expect(target).toBeInViewport();
+        const bar = width < 1280 ? toggle : tabs;
+        const above = await bar.boundingBox();
+        expect((await target.boundingBox()).y).toBeGreaterThanOrEqual(above.y + above.height - 1);
+        await tabs.getByRole('tab', { name: 'API', exact: true }).click();
+        await expect(page.locator('.crab-docs-api').first()).toBeInViewport();
+        await tabs.getByRole('tab', { name: '组件预览', exact: true }).click();
+        await expect(target).toBeInViewport();
+        await expectCurrentExample();
+        await expect(tabs).toBeInViewport({ ratio: 1 });
+        await assertDocumentWidth(page, info);
+    }
+});
+
+test('component example navigation realigns a reloaded link after live examples mount', async ({ page, previewOrigin }) => {
+    await page.setViewportSize({ width: 375, height: 820 });
+    await page.goto(previewOrigin + '/components/rc-button#demo-icon-after');
+    const card = page.locator('#demo-icon-after');
+    const ready = card.locator('[data-federated-demo]');
+    await expect(ready).toHaveAttribute('aria-busy', 'false');
+    await page.reload();
+    await expect(ready).toHaveAttribute('aria-busy', 'false');
+    const toggle = page.getByRole('button', { name: '本页内容', exact: true });
+    await expect(toggle).toContainText('图标位置');
+    await expect.poll(async () => {
+        const toolbar = await toggle.boundingBox();
+        const gap = (await card.boundingBox()).y - toolbar.y - toolbar.height;
+        return gap >= 0 && gap < toolbar.height;
+    }).toBe(true);
+    await page.mouse.move(180, 550);
+    await page.mouse.wheel(0, 650);
+    await expect(toggle).not.toContainText('图标位置');
+});
+
+test('component introduction search reveals the requested row across routes and tabs', async ({ page, previewOrigin }) => {
+    await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode: 'light' });
+    for (const [term, id] of [
+        ['Select onValueChange', 'api-SelectProps-onValueChange'],
+        ['Button onMouseOver', 'api-ButtonPropsNativeAttributes-onMouseOver'],
+        ['图标位置', 'demo-icon-after'],
+        ['Button appearance', 'api-ButtonProps-appearance'],
+    ]) {
+        await page.getByRole('button', { name: '搜索文档', exact: true }).click();
+        const input = page.getByRole('combobox', { name: '搜索组件、属性或教程' });
+        await input.fill(term);
+        await expect(page.getByRole('option', { selected: true })).toHaveAccessibleName(term.split(' ').at(-1));
+        await input.press('Enter');
+        await expect(page).toHaveURL(new RegExp('#' + id + '$'));
+        await expect(page.locator('#' + id)).toBeInViewport();
+    }
+});
+
+test('component introduction keeps prototype chapters and API deep links accessible', async ({ page, previewOrigin }) => {
+    await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode: 'light' });
+    const tabs = page.getByRole('tablist').first().getByRole('tab');
+    await expect(tabs).toHaveText(['设计原型', '组件预览', 'API']);
+    await tabs.first().click();
+    await page.locator('.crab-docs-prototype-intro a[href="#button-states"]').click();
+    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#button-states-heading')).toBeInViewport();
+    await page.goto(previewOrigin + '/components/rc-select#api-SelectProps-onValueChange');
+    await expect(page.getByRole('tab', { name: 'API', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#api-SelectProps-onValueChange')).toBeInViewport();
+});
+
+test('component introduction connects city search, quick start and related controls', async ({ page, previewOrigin }, info) => {
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await openSite(page, previewOrigin, { path: '/components/rc-select', heading: 'Select 选择器' }, { designSystem: 'crab', colorMode: 'light' });
+    const hero = page.locator('[data-component-hero]');
+    const field = hero.getByRole('combobox', { name: '工作城市' });
+    await expect(field).toBeVisible();
+    await field.click();
+    await page.keyboard.insertText('杭州');
+    await expect(page.getByRole('option', { name: '杭州' })).toBeVisible();
+    await expect(page.getByRole('option', { name: '上海' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(field).toBeFocused();
+    const code = page.locator('.crab-docs-prose .crab-docs-code').first();
+    await expect(code).toContainText('import Select from "@crab-dev/rc-select"');
+    await expect(code.getByRole('button', { name: '复制' })).toBeVisible();
+    for (const width of [1440, 768, 320]) {
+        await page.setViewportSize({ width, height: 900 });
+        await assertDocumentWidth(page, info);
+        const block = await code.boundingBox();
+        expect(block.x + block.width).toBeLessThanOrEqual(width);
+        const tops = await page.getByRole('tablist').first().getByRole('tab')
+            .evaluateAll(links => links.map(link => link.getBoundingClientRect().top));
+        expect(new Set(tops).size).toBe(1);
+    }
+    await page.locator('.crab-docs-related').getByRole('link', { name: /Radio/ }).click();
+    await expect(page).toHaveURL(/\/components\/rc-radio$/);
+});
+
+test('component introduction keeps long examples in a keyboard accessible scroll area', async ({ page, previewOrigin }, info) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await openSite(page, previewOrigin, { path: '/components/rc-virtual', heading: 'Virtual 虚拟滚动' }, { designSystem: 'crab', colorMode: 'light' });
+    const pre = page.locator('.crab-docs-code pre').first();
+    await pre.focus();
+    await expect(pre).toBeFocused();
+    const { height, content } = await pre.evaluate(node => ({ height: node.clientHeight, content: node.scrollHeight }));
+    expect(height).toBeLessThan(content);
+    await pre.press('Control+End');
+    await expect.poll(() => pre.evaluate(node => node.scrollTop + node.clientHeight)).toBeGreaterThanOrEqual(content - 1);
+    await assertDocumentWidth(page, info);
+});
+
+test('component introduction lets readers sort orders and select rows', async ({ page, previewOrigin }, info) => {
+    await openSite(page, previewOrigin, { path: '/components/rc-table', heading: 'Table 表格' }, { designSystem: 'crab', colorMode: 'dark' });
+    const table = page.locator('[data-component-hero]');
+    const amount = table.getByRole('columnheader', { name: /金额/ });
+    await amount.click({ timeout: 10000 });
+    await expect(amount).toHaveAttribute('aria-sort', /ascending|descending/);
+    await expect(table.getByRole('checkbox').first()).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 800 });
+    await assertDocumentWidth(page, info);
+});
+
+for (const [designSystem, headline] of Object.entries({ crab: '为复杂的工作界面而设计' })) {
     test(`home and catalog follow the document design ${designSystem}`, async ({ page, previewOrigin }, info) => {
         const home = { id: 'home', path: '/', heading: 'Crab UI' };
         await page.setViewportSize({ width: 1440, height: 960 });
@@ -22,7 +169,7 @@ for (const [designSystem, headline] of Object.entries({ md3: '让关键操作突
         await page.goto(previewOrigin + catalog.path);
         await readySitePage(page, catalog, { designSystem, colorMode: 'dark' });
         const button = page.locator('.crab-catalog-item').filter({ hasText: 'Button' }).first();
-        await expect(button).toContainText(documents[designSystem].summary);
+        await expect(button).toContainText(overview['rc-button']);
         await button.scrollIntoViewIfNeeded();
         await expect.poll(() => button.evaluate(node => globalThis.getComputedStyle(node.closest('.crab-catalog-section')).opacity)).toBe('1');
         await settleFiniteAnimations(page);
@@ -36,28 +183,24 @@ for (const [designSystem, headline] of Object.entries({ md3: '让关键操作突
     });
 }
 
-for (const designSystem of ['md3', 'macos', 'shadcn']) for (const colorMode of ['light', 'dark']) {
-    test(`isolated component documents ${designSystem} ${colorMode}`, async ({ page, previewOrigin }, info) => {
+for (const designSystem of ['crab']) for (const colorMode of ['light', 'dark']) {
+    test(`shared component guide and filtered examples ${designSystem} ${colorMode}`, async ({ page, previewOrigin }, info) => {
         await page.setViewportSize({ width: 1440, height: 960 });
         await openSite(page, previewOrigin, definition, { designSystem, colorMode });
-        const intro = page.locator('[data-design-document]');
-        await expect(intro).toHaveAttribute('data-design-document', designSystem);
-        await expect(intro).toContainText(documents[designSystem].usage);
-        await expect(page.locator('[data-design-example-description]')).toHaveText(documents[designSystem].exampleDescription);
+        await expect(page.locator('.crab-docs-page-heading')).toContainText(overview['rc-button']);
+        await expect(page.getByRole('heading', { name: '使用要点', exact: true })).toBeVisible();
+        await page.getByRole('tab', { name: '设计原型', exact: true }).click();
+        await expect(page.getByRole('link', { name: '独立查看原型' })).toHaveAttribute('href', /\/design\/button$/);
+        await page.getByRole('tab', { name: '组件预览', exact: true }).click();
+        await expect(page.locator('[data-design-guide], [data-design-document]')).toHaveCount(0);
         const demos = page.locator('[data-design-examples] [data-component-demo-id]');
-        await expect(demos).toHaveCount(documents[designSystem].demos.length);
-        await expect(page.locator('[data-component-hero] [data-demo-id]')).toHaveAttribute('data-demo-id', 'docs/demos/' + documents[designSystem].demos[0]);
-        if (designSystem !== 'macos') await expect(page.locator('[data-component-demo-id="docs/demos/macos.demo.tsx"]')).toHaveCount(0);
-        if (designSystem !== 'md3') await expect(page.locator('[data-component-demo-id="docs/demos/expressive.demo.tsx"]')).toHaveCount(0);
+        await expect(demos).toHaveCount(demoNames(designSystem).length);
+        await expect(page.locator('[data-component-hero] [data-demo-id]')).toHaveAttribute('data-demo-id', 'docs/demos/' + heroDemo);
         const preview = page.locator('[data-component-hero] [data-federated-demo]');
         await expect(preview).toBeVisible();
         await expect(preview.locator('.crab-federated-demo')).toHaveAttribute('data-crab-design', designSystem);
         await expect(preview.locator('[data-crab-design]').first()).toBeVisible();
         expect(await preview.locator(`[data-crab-design]:not([data-crab-design="${designSystem}"])`).count()).toBe(0);
-        const references = await page.locator('[data-design-guide] a').evaluateAll(nodes => nodes.map(node => node.href).join(' '));
-        if (designSystem === 'md3') expect(references).not.toMatch(/apple|shadcn/i);
-        if (designSystem === 'macos') expect(references).not.toMatch(/material|shadcn/i);
-        if (designSystem === 'shadcn') expect(references).not.toMatch(/material|apple/i);
         await assertDocumentWidth(page, info);
         await captureVisual(page, `docs-${designSystem}-${colorMode}-desktop.png`, info);
         await page.locator('.crab-docs-rail-search').click();
@@ -67,8 +210,7 @@ for (const designSystem of ['md3', 'macos', 'shadcn']) for (const colorMode of [
         await expect(search.getByRole('option', { name: '链接按钮', exact: true })).toBeVisible();
         await query.fill('macOS Tahoe');
         const desktopDemo = search.getByRole('option', { name: 'macOS Tahoe：桌面控件与浮动玻璃操作', exact: true });
-        if (designSystem === 'macos') await expect(desktopDemo).toBeVisible();
-        else await expect(desktopDemo).toHaveCount(0);
+        await expect(desktopDemo).toHaveCount(0);
         await query.press('Escape');
         await expect(search).not.toBeVisible();
         await page.setViewportSize({ width: 375, height: 812 });
@@ -86,7 +228,7 @@ for (const designSystem of ['md3', 'macos', 'shadcn']) for (const colorMode of [
 }
 
 test('document switching preserves the common live input and updates its design', async ({ page, previewOrigin }) => {
-    await openSite(page, previewOrigin, { path: '/components/rc-line-edit', heading: 'LineEdit 单行输入框' }, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, { path: '/components/rc-line-edit', heading: 'LineEdit 单行输入框' }, { designSystem: 'crab', colorMode: 'light' });
     const card = page.locator('[data-component-demo-id="docs/demos/simple.demo.tsx"]');
     await card.scrollIntoViewIfNeeded();
     const preview = card.locator('[data-federated-demo]');
@@ -94,12 +236,12 @@ test('document switching preserves the common live input and updates its design'
     const input = preview.getByRole('textbox').first();
     await input.fill('切换主题保留的草稿');
     const handle = await input.elementHandle();
-    for (const design of ['macos', 'shadcn', 'md3']) {
-        await chooseDesign(page, design);
+    for (const design of ['crab']) {
+        await toggleMode(page);
         expect(await input.evaluate((node, previous) => node === previous, handle)).toBe(true);
         await expect(input).toHaveValue('切换主题保留的草稿');
         await expect(preview.locator('.crab-federated-demo')).toHaveAttribute('data-crab-design', design);
-        await expect(page.locator('[data-design-document]')).toHaveAttribute('data-design-document', design);
+        await expect(page.locator('.crab-docs-page-heading')).toContainText(overview['rc-line-edit']);
     }
     await handle.dispose();
 });
@@ -114,7 +256,7 @@ for (const failed of [false, true]) {
             else await route.continue();
         }, { times: 1 });
         try {
-            await openSite(page, previewOrigin, definition, { designSystem: 'md3', colorMode: 'light' });
+            await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode: 'light' });
             const hero = page.locator('[data-component-hero="rc-button"]');
             const demos = page.locator('[data-design-examples] [data-presentation="interactive"]');
             const entered = demos.nth(3);
@@ -191,9 +333,9 @@ test('production demos share parallel verified GETs over HTTPS', async ({ page, 
         }
     });
 
-    await openSite(page, productionOrigin, definition, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, productionOrigin, definition, { designSystem: 'crab', colorMode: 'light' });
     const cards = page.locator('[data-design-examples] [data-component-demo-id]');
-    await expect(cards).toHaveCount(documents.md3.demos.length);
+    await expect(cards).toHaveCount(demoNames('crab').length);
     for (const card of await cards.all()) {
         await card.scrollIntoViewIfNeeded();
         await expect(card.locator('[data-federated-demo] .crab-federated-demo')).toBeVisible({ timeout: 20_000 });

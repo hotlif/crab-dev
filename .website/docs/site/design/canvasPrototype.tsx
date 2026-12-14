@@ -1,9 +1,8 @@
-import { type KeyboardEvent, useEffect, useState } from "react";
+import { useEffect, useState, type DOMEvent } from "@crab-dev/aot-dom";
 import Alert from "@crab-dev/rc-alert";
 import AutoSizer from "@crab-dev/rc-auto-sizer";
 import Button from "@crab-dev/rc-button";
 import Canvas, { InfiniteGrid, Line, Rect, Text, Viewport, getViewportForBounds, zoomViewport, type ViewportState } from "@crab-dev/rc-canvas";
-import { useConfig } from "@crab-dev/rc-config-provider";
 import Spin from "@crab-dev/rc-spin";
 import token from "@crab-dev/rc-token-semantic";
 import { EditorPrototype } from "./editorPrototype.js";
@@ -23,7 +22,6 @@ function clamp(value: number, min: number, max: number) {
 }
 
 function PlantCanvas({ width, phase }: { width: number; phase: "ready" | "empty" }) {
-    const { designSystem } = useConfig();
     const [manual, setManual] = useState<ViewportState | null>(null);
     const [mode, setMode] = useState<Mode>("pan");
     const [selected, setSelected] = useState<string | null>(null);
@@ -41,7 +39,7 @@ function PlantCanvas({ width, phase }: { width: number; phase: "ready" | "empty"
         update(zoomViewport(viewport, clamp(viewport.zoom * multiplier, .5, 2), center));
     }
 
-    function keyDown(event: KeyboardEvent<HTMLDivElement>) {
+    function keyDown(event: DOMEvent<HTMLDivElement, KeyboardEvent>) {
         const motion = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] };
         const delta = motion[event.key as keyof typeof motion];
         if (delta) update({ ...viewport, panX: viewport.panX + delta[0], panY: viewport.panY + delta[1] });
@@ -71,7 +69,7 @@ function PlantCanvas({ width, phase }: { width: number; phase: "ready" | "empty"
                         <Line x1={86} y1={110} x2={86} y2={181} color={token.color.text.secondary} lineWidth={2} />
                         <Line x1={86} y1={181} x2={103} y2={181} color={token.color.text.secondary} lineWidth={2} />
                         {equipment.map((item) => <Rect key={item.id} x={item.x} y={item.y} width={item.width} height={42}
-                            radius={designSystem === "md3" ? 14 : 6} fill={selected === item.id ? token.color.surface.high : token.color.surface.low}
+                            radius={14} fill={selected === item.id ? token.color.surface.high : token.color.surface.low}
                             stroke={selected === item.id ? token.color.border.focus : token.color.border.default} strokeWidth={selected === item.id ? 3 : 1}
                             cursor={mode === "select" ? "pointer" : undefined} onClick={mode === "select" ? () => setSelected(item.id) : undefined} />)}
                         {equipment.map((item) => <Text key={item.id} x={item.x + item.width / 2} y={item.y + 21}
@@ -97,14 +95,13 @@ export default function CanvasPrototype() {
         if (phase !== "loading") return;
         const timer = setTimeout(() => setPhase("ready"), 760);
         return () => clearTimeout(timer);
-    }, [phase]);
+    });
 
     return <EditorPrototype route="canvas" title="Canvas 工程画布" description="用指针和键盘平移、缩放和定位泵站设备。"
         scene="泵站设备布置图" rules={[
             ["操作模式", "平移模式支持拖动空白。选择模式可以点击设备，也可从对象按钮中直接选择。当前模式和选中对象都有文字反馈。"],
             ["键盘与边界", "Tab 进入画布后，方向键平移，加减键缩放，0 恢复适应视图，Esc 清除选择。缩放限制为 50% 至 200%。"],
             ["状态恢复", "空画布继续保留网格。初始化期间显示加载进度，读取异常提供重试。"],
-            ["主题差异", "MD3 使用着色表面和较圆的节点，macOS 使用紧凑边界，shadcn/ui 以中性表面突出当前对象。"],
         ]}>
         <div className="crab-editor-actions">
             <Button size="s" appearance="primary" loading={phase === "loading"} onClick={() => setPhase("loading")}>读取示例布置图</Button>

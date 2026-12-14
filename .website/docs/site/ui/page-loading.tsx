@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { bind, useEffect, useId, useState } from "@crab-dev/aot-dom";
 import type { PageLoadingProps } from "@crab-dev/wake/docs";
 import Skeleton from "@crab-dev/rc-skeleton";
 
@@ -61,5 +61,6 @@ function DocumentPlaceholder({ route, site }: PageLoadingProps) {
 }
 
 export default function PageLoading(props: PageLoadingProps) {
-    return <DocumentPlaceholder key={props.route.page?.slug ?? props.route.path} {...props} />;
+    // Changing destination must retire both timers before the next preview starts.
+    return bind(() => <DocumentPlaceholder {...props} />, () => [props.route.page?.slug ?? props.route.path]);
 }

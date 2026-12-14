@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import Divider from "@crab-dev/rc-divider";
@@ -6,9 +6,7 @@ import LineEdit from "@crab-dev/rc-line-edit";
 import { LayoutPrototype } from "./layoutPrototype.js";
 
 const notes = {
-    md3: "MD3 使用低对比实线配合留白建立分区。带标题的分隔线用于侧重清晰的信息层级。",
-    macos: "macOS 紧凑横向工具栏使用细竖线，列表行分隔保持安静，留白随操作密度收紧。",
-    shadcn: "shadcn/ui 用中性细线组织同一表面下的内容，文字和控件承担核心视觉层级。",
+    crab: "Crab UI 使用低对比实线配合留白建立分区。带标题的分隔线用于侧重清晰的信息层级。",
 };
 
 export default function DividerPrototype() {
@@ -17,7 +15,7 @@ export default function DividerPrototype() {
     const [reviewed, setReviewed] = useState(false);
     const [flagged, setFlagged] = useState(false);
     const spacing = spaced ? "large" : "small";
-    const size = designSystem === "macos" ? "small" : "medium";
+    const size = "medium";
     return <LayoutPrototype route="divider" title="Divider 分隔线" scene="巡检工作区分隔"
         description="比较工具栏、状态列表和设置分区，观察留白、语义和强制颜色表现。"
         note={notes[designSystem]} rules={[
@@ -49,7 +47,7 @@ export default function DividerPrototype() {
             <LineEdit label="采样编号" appearance="outlined" size={size} value="P-104" readOnly />
             <Divider aria-label="采样设置和审计备注之间的分隔" spacing={spacing} />
             <LineEdit label="审计备注" appearance="outlined" size={size} defaultValue="下一班复查入口压差" />
-            <Divider textAlign="start" spacing={spacing} variant={designSystem === "shadcn" ? "dashed" : "solid"}>更多运行信息</Divider>
+            <Divider textAlign="start" spacing={spacing} variant={"solid"}>更多运行信息</Divider>
             <p>设备记录保留本季度的巡检历史。</p>
         </section>
     </LayoutPrototype>;

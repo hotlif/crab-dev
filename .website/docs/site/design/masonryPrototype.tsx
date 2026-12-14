@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "@crab-dev/aot-dom";
 import AutoSizer from "@crab-dev/rc-auto-sizer";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -13,9 +13,7 @@ const snapshots = [
     { id: "F-026", title: "流量计", time: "11:20", position: "right bottom", detail: "数字显示和管道连接完好。下次请补拍接线与识别标记。" },
 ];
 const notes = {
-    md3: "MD3 使用柔和表面和大圆角承载设备快照。图片和文字都占有稳定空间。",
-    macos: "macOS 使用紧凑边距及细描边，设备型号、时间和现场摘要易于快速浏览。",
-    shadcn: "shadcn/ui 将中性卡片、简洁标题和设备照片组合，沿用一致的键盘顺序。",
+    crab: "Crab UI 使用柔和表面和大圆角承载设备快照。图片和文字都占有稳定空间。",
 };
 
 export default function MasonryPrototype() {
@@ -27,7 +25,7 @@ export default function MasonryPrototype() {
     const [selected, setSelected] = useState<string | null>(null);
     const active = snapshots.find(item => item.id === selected);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const image = new Image();
         image.onload = () => setPhase("ready");
         image.onerror = () => setPhase("failed");
@@ -37,7 +35,7 @@ export default function MasonryPrototype() {
             image.onload = null;
             image.onerror = null;
         };
-    }, [asset, request]);
+    }, () => [asset, request]);
 
     return <LayoutPrototype route="masonry" title="Masonry 瀑布流" scene="设备巡检快照"
         description="观察列数、图片异步载入和按采集时间浏览卡片的顺序。"

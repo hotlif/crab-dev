@@ -62,7 +62,7 @@ for (const designSystem of designIds) {
             const handle = page.getByRole('separator', { name: '调整设备列表大小' });
             const narrow = width === 320;
             const initial = narrow ? 145 : 245;
-            const step = designSystem === 'macos' ? 12 : 16;
+            const step = 16;
             await expect(handle).toHaveAttribute('aria-orientation', narrow ? 'horizontal' : 'vertical');
             await handle.press(narrow ? 'ArrowDown' : 'ArrowRight');
             await expect(handle).toBeFocused();
@@ -154,7 +154,7 @@ test.describe('SplitPane touch input', () => {
     test.use({ hasTouch: true, viewport: { width: 320, height: 720 } });
     test('touch drag adjusts the compact split pane', options, async ({ page, previewOrigin, context, browserName }) => {
         test.skip(browserName !== 'chromium');
-        await openSite(page, previewOrigin, splitPage, { designSystem: 'md3', colorMode: 'dark' });
+        await openSite(page, previewOrigin, splitPage, { designSystem: 'crab', colorMode: 'dark' });
         const handle = page.getByRole('separator', { name: '调整设备列表大小' });
         await handle.scrollIntoViewIfNeeded();
         const box = await handle.boundingBox();

@@ -1,5 +1,5 @@
 import { test, expect, settleFiniteAnimations } from '../../../test/visual/component-fixture.mjs';
-import { chooseDesign, openSite } from './site-visual-support.mjs';
+import { toggleMode, openSite } from './site-visual-support.mjs';
 
 const definition = { path: '/design/checkbox', heading: 'Checkbox 复选框' };
 const prototype = page => page.locator('[data-checkbox-prototype]');
@@ -7,15 +7,16 @@ const scenario = page => page.locator('#checkbox-export');
 const master = page => scenario(page).getByRole('checkbox', { name: '全选可导出任务' });
 const longTask = page => scenario(page).getByRole('checkbox', { name: /^巡检附件与现场照片/ });
 const exportButton = page => scenario(page).getByRole('button', { name: '预览导出清单' });
-const designs = ['md3', 'macos', 'shadcn'];
+const designs = ['crab'];
 
 test('Checkbox prototype is linked from the design overview and component docs', { tag: ['@website'] }, async ({ page, previewOrigin }) => {
-    await openSite(page, previewOrigin, { path: '/design', heading: '设计' }, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, { path: '/design', heading: '设计' }, { designSystem: 'crab', colorMode: 'light' });
     await page.getByRole('link', { name: /体验复选框原型/ }).click();
     await expect(page.getByRole('heading', { name: definition.heading, level: 1 })).toBeVisible();
     await page.getByRole('link', { name: /查看 Checkbox 组件文档/ }).click();
     await expect(page).toHaveURL(/\/components\/rc-checkbox\/?$/);
-    await expect(page.getByRole('link', { name: '查看设计原型' })).toHaveAttribute('href', /\/design\/checkbox\/?$/);
+    await page.getByRole('tab', { name: '设计原型', exact: true }).click();
+    await expect(page.getByRole('link', { name: '独立查看原型' })).toHaveAttribute('href', /\/design\/checkbox\/?$/);
 });
 
 for (const designSystem of designs) {
@@ -32,20 +33,6 @@ for (const designSystem of designs) {
             await expect(unavailable).toBeDisabled();
             await expect(unavailable).toHaveAccessibleDescription(/需要归档导出权限/);
             await expect(prototype(page).locator('#checkbox-states').getByRole('checkbox', { name: '保留审计标识' })).toBeChecked();
-
-            if (designSystem === 'macos') {
-                const selectionGroup = scenario(page).getByRole('group', { name: '导出项目' });
-                const task = selectionGroup.getByRole('checkbox', { name: '设备巡检结果' });
-                const glyph = checkbox => checkbox.locator('..').locator('[data-checkbox-part="box"]');
-                const [groupBox, masterBox, taskBox, countBox, buttonBox] = await Promise.all([
-                    selectionGroup.boundingBox(), glyph(all).boundingBox(), glyph(task).boundingBox(),
-                    status.boundingBox(), exportButton(page).boundingBox(),
-                ]);
-                expect(taskBox.x).toBeGreaterThan(masterBox.x);
-                expect(countBox.y).toBeGreaterThanOrEqual(groupBox.y + groupBox.height);
-                expect(buttonBox.x).toBeGreaterThanOrEqual(countBox.x + countBox.width);
-                expect(Math.abs(countBox.y + countBox.height / 2 - buttonBox.y - buttonBox.height / 2)).toBeLessThan(1);
-            }
 
             await all.press('Space');
             await expect(all).toBeFocused();
@@ -91,11 +78,11 @@ for (const designSystem of designs) {
 }
 
 test('Checkbox draft and preview survive switching design systems', { tag: ['@website'] }, async ({ page, previewOrigin }) => {
-    await openSite(page, previewOrigin, definition, { designSystem: 'md3', colorMode: 'dark' });
+    await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode: 'dark' });
     await longTask(page).press('Space');
     await exportButton(page).click();
-    for (const design of ['macos', 'shadcn', 'md3']) {
-        await chooseDesign(page, design);
+    for (const design of ['crab']) {
+        await toggleMode(page);
         await expect(prototype(page)).toHaveAttribute('data-prototype-design', design);
         await expect(master(page)).toHaveAttribute('aria-checked', 'mixed');
         await expect(longTask(page)).toBeChecked();
@@ -105,9 +92,9 @@ test('Checkbox draft and preview survive switching design systems', { tag: ['@we
 
 test('Checkbox keeps native mixed state and visible keyboard focus in forced colors', { tag: ['@website', '@chromium-only'] }, async ({ page, previewOrigin }) => {
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
-    await openSite(page, previewOrigin, definition, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode: 'light' });
     for (const design of designs) {
-        if (design !== 'md3') await chooseDesign(page, design);
+
         await master(page).press('Shift+Tab');
         await page.keyboard.press('Tab');
         await expect(master(page)).toBeFocused();
@@ -122,9 +109,9 @@ test.describe('Checkbox touch targets', () => {
     test.use({ hasTouch: true });
     test('touch can activate the label across the three themes', { tag: ['@website'] }, async ({ page, previewOrigin }) => {
         await page.setViewportSize({ width: 320, height: 900 });
-        await openSite(page, previewOrigin, definition, { designSystem: 'md3', colorMode: 'light' });
+        await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode: 'light' });
         for (const design of designs) {
-            if (design !== 'md3') await chooseDesign(page, design);
+
             const label = longTask(page).locator('..');
             const box = await label.boundingBox();
             expect(box.height).toBeGreaterThanOrEqual(44);

@@ -18,11 +18,11 @@ async function captureFeedback(page, name, info) {
 
 test('Site document network recovery', {
     tag: ['@website', '@site-feedback', '@chromium-only'],
-    annotation: { type: 'site', description: JSON.stringify({ designSystem: 'md3', colorMode: 'light', environment: 'desktop', state: 'document-retry' }) },
+    annotation: { type: 'site', description: JSON.stringify({ designSystem: 'crab', colorMode: 'light', environment: 'desktop', state: 'document-retry' }) },
 }, async ({ page, previewOrigin }) => {
     let failing = true;
     await page.route(guideModule, route => failing ? route.abort('failed') : route.continue());
-    await openSite(page, previewOrigin, home, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, home, { designSystem: 'crab', colorMode: 'light' });
     await page.locator('.crab-home-hero').getByRole('link', { name: '开始使用', exact: true }).click();
     await expect(page.getByRole('alert')).toContainText('文档加载失败');
     failing = false;
@@ -98,6 +98,7 @@ for (const config of configurations) for (const viewport of [{ id: 'narrow', wid
     await page.route(demoLock, route => route.abort('failed'));
     await openSite(page, previewOrigin, { ...component, id: 'component-feedback' }, config);
     const prefix = [config.designSystem, config.colorMode, viewport.id].join('-');
+    await page.getByRole('tab', { name: 'API', exact: true }).click();
     const api = page.locator('.crab-docs-api').first();
     await expect.poll(() => api.locator('.crab-docs-properties > div').count()).toBeGreaterThan(0);
     const filter = api.getByRole('textbox', { name: '筛选 API 属性', exact: true });
@@ -110,6 +111,7 @@ for (const config of configurations) for (const viewport of [{ id: 'narrow', wid
     await expect(filter).toBeFocused();
     await expect.poll(() => api.locator('.crab-docs-properties > div').count()).toBeGreaterThan(0);
 
+    await page.getByRole('tab', { name: '组件预览', exact: true }).click();
     const demo = page.locator('[data-component-demo-id]').first();
     const preview = demo.locator('[data-federated-demo]');
     await demo.scrollIntoViewIfNeeded();

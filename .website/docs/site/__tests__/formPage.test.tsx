@@ -1,32 +1,33 @@
 import { describe, expect, it } from "@crab-dev/wake/test";
-import { act, fireEvent, render, screen } from "@crab-dev/wake/test/react";
+import { fireEvent, render, renderComponent, screen } from "@crab-dev/wake/test/dom";
 import ConfigProvider from "@crab-dev/rc-config-provider";
 import BasicExample from "../../examples/rc-form/step-1.js";
 import ValidationExample from "../../examples/rc-form/step-2.js";
+import { flushSync } from "@crab-dev/aot-dom";
 
 async function enterText(input: HTMLElement, value: string) {
-    await act(async () => {
+    flushSync(() => {
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, value);
         input.dispatchEvent(new Event("input", { bubbles: true }));
     });
 }
 
 async function submitForm(button: HTMLElement) {
-    await act(async () => {
-        await fireEvent.click(button);
-        await new Promise<void>(resolve => { setTimeout(resolve, 0); });
-    });
+    await fireEvent.click(button);
+    await new Promise<void>(resolve => { setTimeout(resolve, 0); });
+    flushSync();
 }
 
 describe("Form 文档交互", () => {
-    it("字段标签与说明关联到输入，切换风格后保留编辑内容并可提交", async () => {
-        const view = await render(<ConfigProvider designSystem="md3"><BasicExample /></ConfigProvider>);
+    it("字段标签与说明关联到输入，切换明暗后保留编辑内容并可提交", async () => {
+        const children = <BasicExample />;
+        const view = await renderComponent(ConfigProvider, { designSystem: "crab", children });
         const input = screen.getByRole("textbox", { name: "姓名" });
         const id = input.id;
         expect(document.querySelectorAll(`label[for="${id}"]`)).toHaveLength(1);
         expect(document.getElementById(input.getAttribute("aria-describedby")!)?.textContent).toBe("最多 30 字。");
         await enterText(input, "周宁");
-        await view.rerender(<ConfigProvider designSystem="shadcn"><BasicExample /></ConfigProvider>);
+        await view.updateProps({ colorMode: "light", children });
         expect(screen.getByDisplayValue("周宁").id).toBe(id);
         await submitForm(screen.getByRole("button", { name: "读取表单" }));
         expect(screen.getByText("提交姓名：周宁")).toBeTruthy();

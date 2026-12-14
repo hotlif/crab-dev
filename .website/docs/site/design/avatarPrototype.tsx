@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Avatar, { AvatarGroup } from "@crab-dev/rc-avatar";
 import Button from "@crab-dev/rc-button";
-import { useConfig } from "@crab-dev/rc-config-provider";
 import { useSiteHref } from "../siteContext.js";
 import { ContentPrototype } from "./contentPrototype.js";
 
@@ -15,21 +14,20 @@ const brokenPhoto = "data:image/png;base64,broken";
 type PhotoMode = "portrait" | "initials" | "failed";
 
 export default function AvatarPrototype() {
-    const { designSystem } = useConfig();
     const href = useSiteHref();
-    const [dense, setDense] = useState(designSystem === "macos");
+    const [dense, setDense] = useState(false);
     const [photo, setPhoto] = useState<PhotoMode>("portrait");
     const [expanded, setExpanded] = useState(false);
     const details = useRef<HTMLHeadingElement>(null);
     const group = useRef<HTMLDivElement>(null);
     const portrait = href("prototype-assets/operations-lead.png");
     const size = dense ? "small" : "medium";
-    const shape = designSystem === "shadcn" ? "square" : "circle";
+    const shape = "circle";
     const rosterRows = expanded ? roster : roster.slice(0, 2);
 
     useEffect(() => {
         if (expanded) details.current?.focus({ preventScroll: true });
-    }, [expanded]);
+    });
 
     function closeRoster() {
         setExpanded(false);
@@ -41,7 +39,6 @@ export default function AvatarPrototype() {
             ["辨识顺序", "照片可用时显示照片。未上传或加载失败时回退到姓名首字。完整姓名与职责持续显示。"],
             ["尺寸与密度", "同一行的照片和回退内容用相同宽高。紧凑模式只减少间距和头像尺寸，长姓名可以换行。"],
             ["键盘与名称", "列表中的头像和旁边姓名只播报一遍。成员组的额外人数可通过键盘展开，收起后焦点返回入口。"],
-            ["主题差异", "MD3 圆形头像使用语义色回退，macOS 圆头像配紧凑人物栏，shadcn/ui 用圆角方形适应工作区列表。"],
         ]}>
         <div className="crab-content-actions">
             <Button size="s" appearance={photo === "portrait" ? "tonal" : "text"} aria-pressed={photo === "portrait"} onClick={() => setPhoto("portrait")}>正常照片</Button>
@@ -53,17 +50,14 @@ export default function AvatarPrototype() {
             <AvatarGroup size={size} shape={shape} max={2} aria-label="当班成员概览" onExtraClick={() => {
                 if (expanded) details.current?.focus({ preventScroll: true });
                 else setExpanded(true);
-            }}>
-                {roster.map(member => <Avatar key={member.id} aria-label={member.name}
-                    src={member.id === "op-01" && photo === "portrait" ? portrait : undefined}>{member.initials}</Avatar>)}
-            </AvatarGroup>
+            }} items={roster.map(member => ({ key: member.id, "aria-label": member.name, src: member.id === "op-01" && photo === "portrait" ? portrait : undefined, children: member.initials }))} />
             <span className="crab-content-caption">当班 {roster.length} 人</span>
         </div>
         <div className="crab-content-region">
             <h3 tabIndex={-1} ref={details} data-content-focus>{expanded ? "全部当班人员" : "当前岗位"}</h3>
             <ul className="crab-content-roster" role="list" aria-label="操作员列表" data-dense={dense}>
                 {rosterRows.map((member) => <li key={member.id} data-member-id={member.id}>
-                    <Avatar aria-hidden="true" data-roster-avatar size={size} shape={shape} bordered={designSystem !== "md3"}
+                    <Avatar aria-hidden="true" data-roster-avatar size={size} shape={shape} bordered={false}
                         variant={member.id === "op-01" ? "primary" : "default"}
                         src={member.id === "op-01" ? photo === "portrait" ? portrait : photo === "failed" ? brokenPhoto : undefined : undefined}
                         alt="">{member.initials}</Avatar>

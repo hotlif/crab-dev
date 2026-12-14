@@ -1,5 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type DOMEvent } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Checkbox from "@crab-dev/rc-checkbox";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -31,20 +30,10 @@ const equipmentRows = [
 ];
 
 const designs = {
-    md3: {
+    crab: {
         size: "medium",
         button: "tonal",
-        note: "设备类型使用 MD3 描边字段和浮动标签。状态筛选以着色复选框显示已选值，读数与查询反馈独立放置。",
-    },
-    macos: {
-        size: "small",
-        button: "outlined",
-        note: "设备类型使用紧凑的弹出式单选。状态筛选在相邻面板呈现，标签和字段对齐，保留桌面设置的密度。",
-    },
-    shadcn: {
-        size: "medium",
-        button: "outlined",
-        note: "设备类型和状态筛选使用轻描边与简洁的圆角。查询反馈与结果共用列表区域，焦点环保持可见。",
+        note: "设备类型使用 Crab UI 描边字段和上置标签。状态筛选以着色复选框显示已选值，读数与查询反馈独立放置。",
     },
 } as const;
 
@@ -79,11 +68,11 @@ export default function SelectPrototype() {
             });
         }, 550);
         return () => window.clearTimeout(timer);
-    }, [open, request, result]);
+    });
 
     useEffect(() => {
         if (open) search.current?.focus();
-    }, [open]);
+    });
 
     function queryStatuses(query: string) {
         setRequest({ query, fails: failNextSearch });
@@ -95,8 +84,8 @@ export default function SelectPrototype() {
         trigger.current?.focus();
     }
 
-    function handleFilterKey(event: KeyboardEvent<HTMLElement>) {
-        if (event.key !== "Escape" || event.nativeEvent.isComposing || !open) return;
+    function handleFilterKey(event: DOMEvent<HTMLElement, KeyboardEvent>) {
+        if (event.key !== "Escape" || event.isComposing || !open) return;
         event.preventDefault();
         event.stopPropagation();
         closeFilters();

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import CronPicker, { describeCron, nextOccurrences, parseCron } from "@crab-dev/rc-cron-picker";
@@ -11,14 +11,12 @@ const presets = [
 ];
 const archived = "0 7 * * 1";
 const notes = {
-    md3: "MD3 描边输入将表达式、校验和面板编辑集中到同一配置区。工作日预设与接下来执行时间分别呈现。",
-    macos: "macOS 使用紧凑的设定字段和表格式预览，方便录入并核对每次执行。",
-    shadcn: "shadcn/ui 使用简洁的中性字段和列表，表达式、时区与执行日期分别可读。",
+    crab: "Crab UI 描边输入将表达式、校验和面板编辑集中到同一配置区。工作日预设与接下来执行时间分别呈现。",
 };
 
 export default function CronPickerPrototype() {
     const { designSystem } = useConfig();
-    const size = designSystem === "macos" ? "small" : "medium";
+    const size = "medium";
     const [expression, setExpression] = useState(presets[0].value);
     const [now] = useState(() => new Date());
     const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;

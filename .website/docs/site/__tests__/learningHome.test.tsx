@@ -1,28 +1,46 @@
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, fireEvent, render, screen, within } from "@crab-dev/wake/test/react";
-import type { ComponentType } from "react";
+import { fireEvent, render, renderComponent, screen, within } from "@crab-dev/wake/test/dom";
+import { flushSync, type ComponentType } from "@crab-dev/aot-dom";
 import ConfigProvider from "@crab-dev/rc-config-provider";
 import { resolveSiteHref } from "../siteContext.js";
 
 type HomeSectionProps = { href: (slug: string) => string };
 let HomeHero: ComponentType<HomeSectionProps>;
 let HomeCategories: ComponentType<HomeSectionProps>;
+let LearningHome: ComponentType;
 
 async function enterText(input: HTMLElement, value: string) {
-    await act(() => {
+    flushSync(() => {
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, value);
         input.dispatchEvent(new Event("input", { bubbles: true }));
     });
 }
 
 beforeAll(async () => {
-    ({ HomeHero, HomeCategories } = await mock.import<typeof import("../learningHome.js")>("../learningHome.js"));
+    const home = await mock.import<typeof import("../learningHome.js")>("../learningHome.js");
+    LearningHome = home.default;
+    ({ HomeHero, HomeCategories } = home);
 });
 
 describe("LearningHome", () => {
-    it("提供核心标题、CTA、任务分类和实战入口", async () => {
+    it("首页在较长的组合示例之前提供常用组件入口", async () => {
+        const { container } = await render(<LearningHome />);
+        const first = container.querySelector("h2");
+        expect(first?.textContent).toBe("按用途查找组件");
+    });
+
+    it("分类入口使用名称作为链接文字，只在目录入口展示方向提示", async () => {
+        const { container } = await render(<HomeCategories href={slug => "/" + slug} />);
+        const links = [...container.querySelectorAll("article nav a")];
+        expect(links).toHaveLength(24);
+        for (const link of links) expect(link.textContent).not.toContain("→");
+        expect(screen.getByRole("link", { name: "查看全部组件" })).toBeTruthy();
+    });
+
+    it("提供核心标题、CTA、任务分类", async () => {
         const href = (slug: string) => `/${slug}`;
         await render(<><HomeHero href={href} /><HomeCategories href={href} /></>);
+        expect(screen.queryByRole("radiogroup", { name: "首页设计体系" })).toBeNull();
         expect(screen.getByRole("heading", { name: "Crab UI", level: 1 })).toBeTruthy();
         expect(screen.getByRole("link", { name: /开始使用/ }).getAttribute("href")).toBe("/guides/getting-started");
         expect(screen.getByRole("link", { name: /组件目录/ }).getAttribute("href")).toBe("/learn/components");
@@ -31,7 +49,6 @@ describe("LearningHome", () => {
             const heading = screen.getByRole("heading", { name: title, level: 3 });
             expect(heading.closest("article")?.querySelector("nav")?.getAttribute("aria-label")).toBe(`${title}组件`);
         }
-        expect(screen.getByRole("link", { name: "业务实战" }).getAttribute("href")).toBe("/#practice");
     });
 
     it("首页与组件入口保留部署前缀，六类收藏锚点继续指向对应分组", async () => {
@@ -39,7 +56,8 @@ describe("LearningHome", () => {
         await render(<><HomeHero href={href} /><HomeCategories href={href} /></>);
         expect(screen.getByRole("link", { name: /开始使用/ }).getAttribute("href")).toBe("/handbook/guides/getting-started");
         expect(screen.getByRole("link", { name: /组件目录/ }).getAttribute("href")).toBe("/handbook/learn/components");
-        expect(screen.getByRole("link", { name: "业务实战" }).getAttribute("href")).toBe("#practice");
+        expect(screen.getByRole("link", { name: "订单工作台" }).getAttribute("href")).toBe("/handbook/components/rc-table-pro#demo-order-operations");
+        expect(screen.getByRole("link", { name: "表单校验" }).getAttribute("href")).toBe("/handbook/components/rc-form#demo-validation");
         expect(screen.getByRole("link", { name: /查看全部组件/ }).getAttribute("href")).toBe("/handbook/learn/components");
         const categories = [
             ["home-inputs-actions", "输入与操作", ["button", "form", "select", "line-edit"]],
@@ -64,13 +82,35 @@ describe("LearningHome", () => {
         }
     });
 
-    it("首屏预览可操作，切换设计、明暗和尺寸时保留输入与实例", async () => {
-        const view = await render(<ConfigProvider designSystem="md3" colorMode="light"><HomeHero href={slug => `/${slug}`} /></ConfigProvider>);
+    it("首屏概览跟随项目草稿，活动视图保留最近创建的项目", async () => {
+        await render(<HomeHero href={slug => `/${slug}`} />);
+        const preview = within(screen.getByRole("region", { name: "交互组件预览" }));
+        const input = preview.getByRole("textbox", { name: "示例项目名称" });
+        const collaboration = preview.getByRole("switch", { name: "允许团队协作" });
+        await fireEvent.click(preview.getByText("团队协作"));
+        expect(collaboration.getAttribute("aria-checked")).toBe("false");
+        await enterText(input, "组件评审");
+        expect(preview.getByText("组件评审")).toBeTruthy();
+        await fireEvent.click(preview.getByRole("button", { name: /^创建项目/ }));
+        await enterText(input, "下一个项目");
+        expect(preview.getByRole("status").textContent).toBe("当前内容尚未创建，上次结果可在活动中查看。");
+        await fireEvent.click(preview.getByText("活动"));
+        expect(preview.getByText("已创建 · 组件评审")).toBeTruthy();
+        await fireEvent.click(preview.getByRole("button", { name: "重置示例" }));
+        expect((input as HTMLInputElement).value).toBe("设计协作空间");
+        expect(preview.getByText("设计协作空间")).toBeTruthy();
+        await fireEvent.click(preview.getByText("活动"));
+        expect(preview.getByText("还没有创建项目")).toBeTruthy();
+    });
+
+    it("首屏预览可操作，切换明暗和尺寸时保留输入与实例", async () => {
+        const children = <HomeHero href={slug => `/${slug}`} />;
+        const view = await renderComponent(ConfigProvider, { colorMode: "light", children });
         const preview = screen.getByRole("region", { name: "交互组件预览" });
         const input = within(preview).getByRole("textbox", { name: "示例项目名称" });
         await enterText(input, "文档体验");
         await fireEvent.click(within(preview).getByRole("switch", { name: "允许团队协作" }));
-        await view.rerender(<ConfigProvider designSystem="macos" colorMode="dark" size="large"><HomeHero href={slug => `/${slug}`} /></ConfigProvider>);
+        await view.updateProps({ colorMode: "dark", size: "large", children });
         expect(screen.getByRole("textbox", { name: "示例项目名称" })).toBe(input);
         expect((input as HTMLInputElement).value).toBe("文档体验");
         await fireEvent.click(within(preview).getByRole("button", { name: /^创建项目/ }));

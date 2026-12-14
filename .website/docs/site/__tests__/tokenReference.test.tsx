@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from "@crab-dev/wake/test";
-import { fireEvent, render, screen } from "@crab-dev/wake/test/react";
+import { fireEvent, render, screen } from "@crab-dev/wake/test/dom";
 import TokenReference from "../tokenReference.js";
 
 const clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, "clipboard");
@@ -16,6 +16,7 @@ describe("令牌参考操作", () => {
         const next = screen.getByRole("button", { name: "查看 blue.100" });
         expect(next.getAttribute("aria-pressed")).toBe("true");
         expect(next.getAttribute("tabindex")).toBe("0");
+        expect(screen.getByRole("button", { name: "查看 blue.50" })).toBe(first);
         expect(first.getAttribute("tabindex")).toBe("-1");
         expect(screen.getByRole("button", { name: '复制引用 globalToken.blue["100"]' })).toBeTruthy();
         await fireEvent.keyDown(next, { key: "End" });

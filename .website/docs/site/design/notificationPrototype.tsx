@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { useConfig } from "@crab-dev/rc-config-provider";
+import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Notification from "@crab-dev/rc-notification";
 import { FeedbackPrototype } from "./feedbackPrototype.js";
@@ -12,14 +11,13 @@ const names: Record<Job, string> = { night: "夜间巡检", weekly: "周巡检�
 const phaseLabels: Record<Phase, string> = { done: "导出完成", error: "导出失败", retrying: "正在重试" };
 
 export default function NotificationPrototype() {
-    const { designSystem } = useConfig();
     const [notices, setNotices] = useState<ExportNotice[]>([]);
     const [selected, setSelected] = useState<Job | null>(null);
     const [announced, announce] = useState("");
     const originRef = useRef<HTMLButtonElement>(null);
     const resultRef = useRef<HTMLHeadingElement>(null);
     const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const direction = designSystem === "shadcn" ? "bottomRight" : "topRight";
+    const direction = "topRight";
 
     useEffect(() => () => {
         if (retryTimer.current !== null) clearTimeout(retryTimer.current);
@@ -30,7 +28,7 @@ export default function NotificationPrototype() {
             revealResult.current = false;
             resultRef.current?.focus({ preventScroll: true });
         }
-    }, [selected]);
+    });
 
     function show(job: Job, phase: Phase) {
         if (job === "night" && retryTimer.current !== null) {
@@ -80,7 +78,6 @@ export default function NotificationPrototype() {
             ["信息留存", "后台导出完成或失败后保留通知，用户查看结果或重试后可手动关闭。连续触发同一任务时更新原通知。"],
             ["堆叠顺序", "最新任务在前台，最多保留三个任务。点击通知列表中的任务可将它移到前台，焦点留在列表。"],
             ["键盘与读屏", "到达通知不会移动焦点。关闭后回到导出操作区，查看结果时聚焦结果标题。后台结果使用礼貌播报。"],
-            ["主题差异", "MD3 用工作区内的任务面板显示通知，macOS 借鉴窗口右侧通知的对齐与层级，shadcn/ui 用清晰描边和短动作。"],
         ]}>
         <div className="crab-feedback-actions">
             <Button ref={originRef} appearance="primary" onClick={() => show("night", "error")}>模拟巡检失败</Button>

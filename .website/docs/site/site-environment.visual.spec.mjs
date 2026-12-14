@@ -26,7 +26,7 @@ for (const config of configurations) {
         await page.setViewportSize({ width: 320, height: 768 });
         await expect(page.locator('.crab-docs-sidebar')).not.toBeVisible();
         await heading.evaluate(node => {
-            node.textContent = '三套设计体系与跨团队协作中的组件使用规范 — InternationalizationAndResponsiveComponentDocumentationWithLongUnbrokenWords';
+            node.textContent = 'Crab UI 设计语言与跨团队协作中的组件使用规范 — InternationalizationAndResponsiveComponentDocumentationWithLongUnbrokenWords';
         });
         await assertDocumentWidth(page, info);
         await captureVisual(page, `${config.designSystem}-${config.colorMode}-rtl-long-title.png`, info);

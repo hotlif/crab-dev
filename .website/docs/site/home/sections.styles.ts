@@ -13,10 +13,50 @@ globalStyle`
 .crab-home-secondary { max-width: 26rem; }
 .crab-home-catalog-action { flex: none; min-height: ${home.touch}; }
 
-.crab-home-demo-heading { align-items: start; }
-.crab-home-theme-controls { display: flex; flex-wrap: wrap; justify-content: end; gap: ${token.space["stack-gap"]}; }
-.crab-home-theme-controls > div { display: grid; gap: ${token.space["inline-gap"]}; color: ${token.color.text.secondary}; font-size: ${token.font.size.caption}; }
+.crab-home-demo { container: preview-settings / inline-size; }
+.crab-home-theme-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: ${globalToken.space[4]};
+    margin-bottom: ${globalToken.space[5]};
+}
+.crab-home-theme-controls > div {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    align-items: center;
+    gap: ${globalToken.space[2]};
+    color: ${token.color.text.secondary};
+    font-size: ${token.font.size.caption};
+}
+.crab-home-swatch-label { display: inline-flex; align-items: center; gap: ${globalToken.space['1-5']}; }
+.crab-home-swatch {
+    display: inline-block;
+    height: ${globalToken.space['2-5']};
+    width: ${globalToken.space['2-5']};
+    background-color: ${token.color.brand.primary};
+    border-radius: ${token.radius.pill};
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, ${token.color.text.primary} 12%, transparent);
+}
+@container preview-settings (min-width: 36rem) {
+    .crab-home-theme-controls { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+    .crab-home-theme-controls > div:last-child { grid-column: 1 / -1; }
+}
+@container preview-settings (min-width: 54rem) {
+    .crab-home-theme-controls {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 4fr);
+        gap: ${globalToken.space[6]};
+    }
+    .crab-home-theme-controls > div:last-child { grid-column: auto; }
+}
+@container preview-settings (min-width: 66rem) {
+    .crab-home-theme-controls > div { grid-template-columns: auto minmax(0,1fr); gap: ${globalToken.space[3]}; font-size: ${token.font.size.body}; }
+}
+@container preview-settings (max-width: 22rem) {
+    .crab-home-swatch { display: none; }
+}
 .crab-home-demo-surface { min-width: 0; padding: ${globalToken.space[6]}; border: 1px solid ${token.color.border.subtle}; border-radius: ${home.demoRadius}; background: ${token.color.surface.low}; color: ${token.color.text.primary}; box-shadow: none; }
+.crab-home-demo .crab-home-demo-surface[data-theme="dark"] { background: ${token.color.surface.canvas}; }
 .crab-home-component-wall { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start; gap: ${token.space["section-gap"]}; }
 .crab-home-component-column { display: grid; min-width: 0; gap: ${token.space["section-gap"]}; }
 .crab-home-component-column > * { min-width: 0; }
@@ -44,13 +84,6 @@ globalStyle`
 .crab-home-tag-row, .crab-home-button-row { display: flex; flex-wrap: wrap; gap: ${token.space["component-gap"]}; }
 .crab-home-demo-feedback { display: block; min-height: ${globalToken.space[8]}; margin-top: ${token.space["section-gap"]}; padding: ${token.space["stack-gap"]} ${token.space["section-gap"]}; border-radius: ${token.radius.md}; background: ${token.color.background.surface}; color: ${token.color.text.secondary}; font-size: ${token.font.size.body}; }
 
-.crab-home-practices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: ${token.space["section-gap"]}; }
-.crab-home-practices > article { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: start; gap: ${token.space["section-gap"]}; padding: ${globalToken.space[6]}; border: 1px solid ${token.color.border.subtle}; border-radius: ${token.shape.card}; background: ${token.color.surface.low}; }
-.crab-home-practice-number { color: ${token.color.text.link}; font-size: ${token.font.size.caption}; font-weight: ${token.font.weight.label}; }
-.crab-home-practices h3 { margin-bottom: ${token.space["component-gap"]}; font-size: ${token.font.size.subhead}; font-weight: ${token.typography.title.large.emphasized['font-weight']}; }
-.crab-home-practices p, .crab-home-practice-components { color: ${token.color.text.secondary}; font-size: ${token.font.size.body}; }
-.crab-home-practice-components { display: block; margin-top: ${token.space["stack-gap"]}; overflow-wrap: anywhere; }
-.crab-home-practices article > a { width: ${home.touch}; min-width: ${home.touch}; height: ${home.touch}; padding: 0; }
 .crab-home-showcase [data-live-example] { border-radius: ${token.radius.lg}; overflow: visible; }
 .crab-home-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: ${token.space["section-gap"]}; padding-block: ${globalToken.space[12]}; border-top: 1px solid ${token.color.border.subtle}; color: ${token.color.text.secondary}; font-size: ${token.font.size.body}; }
 .crab-home-footer strong { color: ${token.color.text.primary}; }
@@ -61,10 +94,7 @@ globalStyle`
     .crab-home-component-wall { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 959px) {
-
     .crab-home-section-heading, .crab-home-demo-heading { align-items: start; flex-direction: column; }
-    .crab-home-theme-controls { justify-content: start; }
-    .crab-home-practices { grid-template-columns: minmax(0,1fr); }
 }
 @media (max-width: 767px) {
     .crab-home-component-wall { grid-template-columns: minmax(0,1fr); }
@@ -72,16 +102,12 @@ globalStyle`
     .crab-home-lead { font-size: ${token.typography.body.large["font-size"]}; line-height: ${token.typography.body.large["line-height"]}; }
     .crab-home-section-heading h2 { font-size: ${home.titleSmall}; }
     .crab-home-demo-surface { padding: ${token.space["stack-gap"]}; }
-    .crab-home-theme-controls { width: 100%; display: grid; justify-content: stretch; }
-    .crab-home-theme-controls > label { min-width: 0; }
 }
 @media (max-width: 359px) {
     .crab-home-actions { width: 100%; }
     .crab-home-actions > a { width: 100%; }
     .crab-home-inline-fields { grid-template-columns: minmax(0,1fr); }
     .crab-home-color-field { justify-items: stretch; }
-    .crab-home-practices > article { grid-template-columns: auto minmax(0,1fr); }
-    .crab-home-practices article > a { grid-column: 2; }
 }
 @media (forced-colors: active) {
     .crab-home-demo-surface { border: 1px solid CanvasText; }

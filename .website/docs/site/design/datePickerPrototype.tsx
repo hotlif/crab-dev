@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import DatePicker, { toPickerDateTime } from "@crab-dev/rc-date-picker";
@@ -16,14 +16,12 @@ const reportWindow = { start: windowStart, end: windowEnd };
 type ReportDate = ReturnType<typeof toPickerDateTime>;
 
 const notes = {
-    md3: "MD3 描边字段配浮动标签，日历与手动输入共用同一可选范围。",
-    macos: "macOS 使用紧凑字段和桌面日历面板，保留月份切换和日期范围读数。",
-    shadcn: "shadcn/ui 使用中性描边、低干扰的日历面板和可见的状态提示。",
+    crab: "Crab UI 描边字段配上置标签，日历与手动输入共用同一可选范围。",
 };
 
 export default function DatePickerPrototype() {
     const { designSystem } = useConfig();
-    const size = designSystem === "macos" ? "small" : "medium";
+    const size = "medium";
     const [locale, setLocale] = useState<"zh-CN" | "en-US">("zh-CN");
     const [report, setReport] = useState<ReportDate | null>(initialDate);
     const [start, setStart] = useState<ReportDate | null>(toDate("2026-11-20"));
@@ -90,9 +88,9 @@ export default function DatePickerPrototype() {
         {manual ? <div className="crab-picker-manual">
             <LineEdit ref={manualField} autoFocus label="输入报告日期" value={draft} placeholder="YYYY-MM-DD"
                 appearance="outlined" size={size} errorText={error || undefined}
-                style={designSystem === "md3" ? { [lineEditTokens["field.outlined.box-shadow-error"]]: "none" } : undefined}
+                style={{ [lineEditTokens["field.outlined.box-shadow-error"]]: "none" }}
                 onValueChange={value => { setDraft(value); setError(""); }}
-                onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) commitDraft(); }} />
+                onKeyDown={event => { if (event.key === "Enter" && !event.isComposing) commitDraft(); }} />
             <Button size="s" appearance="primary" onClick={commitDraft}>应用日期</Button>
         </div> : <DatePicker label="选择报告日期" value={report} onValueChange={setReport} size={size}
             timeZone={timeZone} locale={locale} range={reportWindow} renderDisplayString={dateLabel}

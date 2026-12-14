@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Alert from "@crab-dev/rc-alert";
 import Button from "@crab-dev/rc-button";
 import Dialog from "@crab-dev/rc-dialog";
@@ -43,7 +43,7 @@ export default function PdfEditorPrototype() {
         const url = URL.createObjectURL(download.blob);
         setDownloadUrl(url);
         return () => URL.revokeObjectURL(url);
-    }, [download]);
+    });
 
     useEffect(() => () => {
         pending.current?.settle(false);
@@ -109,7 +109,6 @@ export default function PdfEditorPrototype() {
             ["浏览与编辑", "示例先进入预览模式，页面可翻阅和适应视图。编辑模式打开旋转与标注功能。"],
             ["文件保护", "无法读取的文件给出错误说明。当前文档有更改时，打开其他文档前先确认是否保留。"],
             ["保存与导出", "首次保存模拟失败，保留未保存状态。重试后校验实际 PDF 输出并显示下载入口，输出绑定到保存时的版本。"],
-            ["主题差异", "MD3 让编辑动作和保存状态有清晰的层级，macOS 使用紧凑工具条，shadcn/ui 用描边区分工具与页面。窄屏仍可切页和保存。"],
         ]}>
         <div className="crab-editor-modebar">
             <Button size="s" appearance={readOnly ? "tonal" : "text"} aria-pressed={readOnly} onClick={() => setReadOnly(true)}>预览模式</Button>

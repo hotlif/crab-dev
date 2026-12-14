@@ -1,5 +1,5 @@
 import { test, expect, settleFiniteAnimations } from '../../../test/visual/component-fixture.mjs';
-import { chooseDesign, openSite } from './site-visual-support.mjs';
+import { toggleMode, openSite } from './site-visual-support.mjs';
 
 const pageDefinition = { path: '/design/number-edit', heading: 'NumberEdit 数值输入框' };
 const settings = page => page.getByRole('form', { name: '采样与告警设置' });
@@ -7,14 +7,15 @@ const rate = page => settings(page).getByRole('spinbutton', { name: '采样频�
 const savedRate = page => page.locator('[data-saved-rate]');
 
 test('NumberEdit has links between its design prototype and component documentation', { tag: ['@website'] }, async ({ page, previewOrigin }) => {
-    await openSite(page, previewOrigin, { path: '/design', heading: '设计' }, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, { path: '/design', heading: '设计' }, { designSystem: 'crab', colorMode: 'light' });
     await page.getByRole('link', { name: '体验数值输入框原型' }).click();
     await expect(page.getByRole('heading', { name: pageDefinition.heading, level: 1 })).toBeVisible();
     await page.getByRole('link', { name: '查看 NumberEdit 组件文档' }).click();
-    await expect(page.getByRole('link', { name: '查看设计原型' })).toHaveAttribute('href', /\/design\/number-edit\/?$/);
+    await page.getByRole('tab', { name: '设计原型', exact: true }).click();
+    await expect(page.getByRole('link', { name: '独立查看原型' })).toHaveAttribute('href', /\/design\/number-edit\/?$/);
 });
 
-for (const designSystem of ['md3', 'macos', 'shadcn']) {
+for (const designSystem of ['crab']) {
     for (const [colorMode, width] of [['light', 1440], ['dark', 320]]) {
         test(`NumberEdit retains draft input, normalizes values and explicitly saves in ${designSystem} ${colorMode}`, { tag: ['@website'] }, async ({ page, previewOrigin }, info) => {
             await page.setViewportSize({ width, height: 900 });
@@ -98,12 +99,12 @@ for (const designSystem of ['md3', 'macos', 'shadcn']) {
 }
 
 test('NumberEdit retains unsubmitted and saved values across the theme switch', { tag: ['@website'] }, async ({ page, previewOrigin }) => {
-    await openSite(page, previewOrigin, pageDefinition, { designSystem: 'md3', colorMode: 'dark' });
+    await openSite(page, previewOrigin, pageDefinition, { designSystem: 'crab', colorMode: 'dark' });
     await rate(page).focus();
     await rate(page).fill('3.25');
     await rate(page).press('Enter');
-    for (const design of ['macos', 'shadcn', 'md3']) {
-        await chooseDesign(page, design);
+    for (const design of ['crab']) {
+        await toggleMode(page);
         await expect(rate(page)).toHaveValue('3.25');
         await expect(savedRate(page)).toHaveText('2.00 Hz');
     }

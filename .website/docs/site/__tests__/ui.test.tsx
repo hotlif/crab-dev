@@ -1,10 +1,9 @@
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, fireEvent, render, screen } from "@crab-dev/wake/test/react";
-import { createContext, use, useEffect, useState } from "react";
-import type { ReactNode } from "react";
+import { fireEvent, render, renderComponent, screen } from "@crab-dev/wake/test/dom";
+import { createContext, useEffect, useState, useContext, flushSync, type Child } from "@crab-dev/aot-dom";
 import type { CommonProps, DemoProps, SearchState } from "@crab-dev/wake/docs";
-import ConfigProvider, { useConfig } from "@crab-dev/rc-config-provider";
-import { componentDemoDesigns } from "../../_generated/component-design-summaries.js";
+import { useConfig } from "@crab-dev/rc-config-provider";
+import ApiPanel from "../apiPanel.js";
 import { SITE_DESIGN_STORAGE_KEY } from "../siteContext.js";
 import { consumeDocumentRecovery, rememberDocumentRecovery } from "../ui/document-recovery.js";
 import { SearchReturnFocusContext } from "../ui/search-return-focus.js";
@@ -14,7 +13,7 @@ mock.module("@crab-dev/rc-dialog", () => ({
     __esModule: true,
     default: function DialogFixture({ ref, title, children, open, className, onKeyDown }: import("@crab-dev/rc-dialog").DialogProps) {
         const [mounted, setMounted] = useState(open);
-        useEffect(() => { if (open) setMounted(true); }, [open]);
+        useEffect(() => { if (open) setMounted(true); });
         return <dialog ref={ref} role="dialog" open={open} className={className} onKeyDown={onKeyDown}
             onClose={() => setMounted(false)}
             aria-label={typeof title === "string" ? title : "对话框"}>
@@ -40,17 +39,17 @@ let dropdownReference: HTMLElement | null = null;
 // ThemeSwitch tests its own keyboard and selection behavior; floating geometry is covered by rc-dropdown-container.
 mock.module("@crab-dev/rc-dropdown-container", () => ({
     __esModule: true,
-    default: ({ children, overlay }: { children: ReactNode; overlay: ReactNode }) => {
+    default: function DropdownFixture({ children, overlay }: { children: Child; overlay: Child }) {
         const [open, setOpen] = useState(false);
         const value: DropdownFixtureValue = {
-            state: { open },
+            state: { get open() { return open; } },
             dispatch: (action) => setOpen(action.payload),
             refs: { setReference: (element) => { dropdownReference = element; } },
         };
-        return <DropdownFixtureContext value={value}>{children}{open && overlay}</DropdownFixtureContext>;
+        return <DropdownFixtureContext.Provider value={value}>{children}{open && overlay}</DropdownFixtureContext.Provider>;
     },
     useDropdownContext: () => {
-        const value = use(DropdownFixtureContext);
+        const value = useContext(DropdownFixtureContext);
         if (!value) throw new Error("Dropdown fixture is missing its provider");
         return value;
     },
@@ -115,6 +114,9 @@ async function click(name: string) {
     await fireEvent.click(screen.getByRole("button", { name }));
 }
 
+// The drawer enters the browser's top layer after mounting its navigation.
+const afterDrawerMount = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+
 function designPreference(initial: string | null = null, unavailable = false) {
     const previous = Object.getOwnPropertyDescriptor(window, "localStorage");
     const entries = new Map<string, string>();
@@ -149,89 +151,34 @@ function DocumentRecoveryFixture({ deferred = false, reloaded = false }: { reado
         <main tabIndex={-1}>{stage === "error"
             ? <UI.PageError {...state} error="加载中断" retry={() => setStage(deferred ? "waiting" : "ready")} />
             : stage === "waiting" ? <UI.PageLoading {...state} />
-                : <UI.Page {...state} page={page} breadcrumbs={[]} previous={null} next={null}><p>文档正文</p></UI.Page>}
+                : <UI.Page key={page.slug} {...state} page={page} breadcrumbs={[]} previous={null} next={null}><p>文档正文</p></UI.Page>}
         </main>
     </UI.Layout>;
 }
 
-describe("文档设计偏好", () => {
-    for (const [legacy, current] of [["material", "md3"], ["apple", "macos"]] as const) it(`恢复旧偏好 ${legacy} 并写回 ${current}`, async () => {
-        const preference = designPreference(legacy);
-        try {
-            await render(<UI.Root {...common()}><CurrentDocumentConfig /></UI.Root>);
-            expect(screen.getByLabelText("当前组件配置").textContent).toBe(`${current}:light`);
-            expect(preference.storage.setItem).toHaveBeenCalledWith(SITE_DESIGN_STORAGE_KEY, current);
-        } finally { preference.restore(); }
-    });
-    for (const [design, label] of [["macos", "macOS"], ["shadcn", "shadcn/ui"]] as const) it(`默认 MD3 Expressive，切换 ${label} 同步组件并在重新打开后保留`, async () => {
-        const preference = designPreference();
+describe("文档外观", () => {
+    it("旧偏好不影响 Crab UI，菜单仅保留三种明暗选项", async () => {
+        const preference = designPreference("macos");
         const state = common();
-        const content = () => <UI.Root {...state}>
-            <UI.Header {...state} search={searchState({ open: false })} mobileNavigation={{ open: false, setOpen: mock.fn() }} />
-            <CurrentDocumentConfig />
-        </UI.Root>;
-        try {
-            const view = await render(content());
-            expect(screen.getByLabelText("当前组件配置").textContent).toBe("md3:light");
-            await click("文档外观：MD3 Expressive · 跟随系统");
-            await fireEvent.click(screen.getByRole("menuitemradio", { name: label }));
-            expect(screen.getByLabelText("当前组件配置").textContent).toBe(`${design}:light`);
-            expect(document.querySelector(".crab-docs")?.getAttribute("data-crab-design")).toBe(design);
-            expect(document.documentElement.getAttribute("data-crab-design")).toBe(design);
-            expect(preference.storage.setItem).toHaveBeenCalledWith(SITE_DESIGN_STORAGE_KEY, design);
-            expect(state.theme.setTheme).not.toHaveBeenCalled();
-            await view.unmount();
-            await render(content());
-            expect(screen.getByLabelText("当前组件配置").textContent).toBe(`${design}:light`);
-        } finally { preference.restore(); }
-    });
-
-    it("风格与明暗模式独立，切换风格保留页面输入和组件实例", async () => {
-        const preference = designPreference("md3");
-        const base = common();
-        const state = { ...base, theme: { ...base.theme, theme: "dark" as const, resolved: "dark" as const } };
         try {
             await render(<UI.Root {...state}>
                 <UI.Header {...state} search={searchState({ open: false })} mobileNavigation={{ open: false, setOpen: mock.fn() }} />
-                <CurrentDocumentConfig /><input aria-label="未提交的风格草稿" defaultValue="保留输入" />
+                <CurrentDocumentConfig />
             </UI.Root>);
-            const draft = screen.getByRole("textbox", { name: "未提交的风格草稿" });
-            await fireEvent.change(draft, { target: { value: "仍在编辑" } });
-            await click("文档外观：MD3 Expressive · 深色");
-            expect(screen.getByRole("group", { name: "设计体系" })).toBeTruthy();
-            expect(screen.getByRole("group", { name: "明暗模式" })).toBeTruthy();
-            await fireEvent.click(screen.getByRole("menuitemradio", { name: "macOS" }));
-            expect(screen.getByLabelText("当前组件配置").textContent).toBe("macos:dark");
-            expect(screen.getByDisplayValue("仍在编辑")).toBe(draft);
-            expect(state.theme.setTheme).not.toHaveBeenCalled();
+            expect(document.documentElement.dataset.crabDesign).toBe("crab");
+            expect(screen.getByLabelText("当前组件配置").textContent).toBe("crab:light");
+            await click("文档外观：跟随系统");
+            expect(screen.queryByRole("group", { name: "设计体系" })).toBeNull();
+            expect(screen.getAllByRole("menuitemradio")).toHaveLength(3);
+            await fireEvent.click(screen.getByRole("menuitemradio", { name: "深色" }));
+            expect(state.theme.setTheme).toHaveBeenCalledWith("dark");
         } finally { preference.restore(); }
     });
-
-    it("其他标签页选择 macOS 时同步配置，忽略无效偏好", async () => {
-        const preference = designPreference("md3");
-        try {
-            await render(<UI.Root {...common()}><CurrentDocumentConfig /></UI.Root>);
-            for (const design of ["apple", "unknown"]) {
-                await act(async () => {
-                    const event = new Event("storage");
-                    Object.defineProperties(event, {
-                        key: { value: SITE_DESIGN_STORAGE_KEY },
-                        newValue: { value: design },
-                    });
-                    window.dispatchEvent(event);
-                });
-                expect(screen.getByLabelText("当前组件配置").textContent).toBe("macos:light");
-                expect(document.documentElement.dataset.crabDesign).toBe("macos");
-            }
-        } finally { preference.restore(); }
-    });
-
     it("不可用的持久化偏好不会阻止默认风格和交互", async () => {
         const preference = designPreference(null, true);
-        const state = common();
         try {
-            await render(<UI.Root {...state}><CurrentDocumentConfig /></UI.Root>);
-            expect(screen.getByLabelText("当前组件配置").textContent).toBe("md3:light");
+            await render(<UI.Root {...common()}><CurrentDocumentConfig /></UI.Root>);
+            expect(screen.getByLabelText("当前组件配置").textContent).toBe("crab:light");
         } finally { preference.restore(); }
     });
 });
@@ -240,11 +187,11 @@ describe("Wake 文档展示适配器", () => {
     it("搜索输入延后挂载时，每次打开都能直接输入", async () => {
         const state = common();
         const search = searchState({ open: false });
-        const view = await render(<UI.SearchDialog {...state} search={search} />);
+        const view = await renderComponent(UI.SearchDialog, { ...state, search });
         for (let attempt = 0; attempt < 3; attempt++) {
-            await view.rerender(<UI.SearchDialog {...state} search={{ ...search, open: true }} />);
+            await view.updateProps({ ...state, search: { ...search, open: true } });
             expect(document.activeElement).toBe(screen.getByRole("combobox"));
-            await view.rerender(<UI.SearchDialog {...state} search={search} />);
+            await view.updateProps({ ...state, search });
         }
     });
 
@@ -256,6 +203,100 @@ describe("Wake 文档展示适配器", () => {
         expect(document.getElementById(skip.getAttribute("href")!.slice(1))).toBeTruthy();
         await fireEvent.click(skip);
         expect(document.activeElement).toBe(screen.getByRole("main"));
+    });
+    it("组件页可直接复制包名，剪贴板不可用时保留手动复制入口", async () => {
+        const previous = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+        let copied = "";
+        try {
+            Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+            await render(<UI.Page {...common()} page={{ slug: "/components/rc-hooks", href: "/handbook/components/rc-hooks",
+                title: "Hooks 通用钩子", description: "", status: "stable", draft: false, headings: [] }}
+                breadcrumbs={[]} previous={null} next={null}><p>内容</p></UI.Page>);
+            const copy = screen.getByRole("button", { name: "复制包名 @crab-dev/rc-hooks" });
+            await fireEvent.click(copy);
+            expect(screen.getByText("请手动复制包名")).toBeTruthy();
+            expect(screen.getByText("@crab-dev/rc-hooks")).toBeTruthy();
+            Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+                writeText: async (text: string) => { copied = text; },
+            } });
+            await fireEvent.click(copy);
+            expect(copied).toBe("@crab-dev/rc-hooks");
+            expect(screen.getByText("已复制")).toBeTruthy();
+            expect(screen.getByText(/^v\d+\.\d+\.\d+/)).toBeTruthy();
+            await fireEvent.click(screen.getByRole("button", { name: "复制安装命令" }));
+            expect(copied).toBe("yarn add @crab-dev/rc-hooks");
+        } finally {
+            if (previous) Object.defineProperty(navigator, "clipboard", previous);
+            else Reflect.deleteProperty(navigator, "clipboard");
+        }
+    });
+    it("没有原型的组件只展示预览和 API，默认显示组件预览", async () => {
+        const href = "/handbook/components/rc-hooks";
+        await render(<UI.Page {...common()} page={{ slug: "/components/rc-hooks", href,
+            title: "Hooks", description: "", status: "stable", draft: false,
+            headings: [{ id: "api", title: "API", depth: 2, href: href + "#api" }] }}
+            breadcrumbs={[]} previous={null} next={null}><p>内容</p></UI.Page>);
+        expect(screen.queryByRole("navigation", { name: "组件快捷入口" })).toBeNull();
+        const title = screen.getByRole("heading", { name: "Hooks" });
+        const name = screen.getByText("@crab-dev/rc-hooks");
+        expect(title.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(screen.queryByText("组件文档")).toBeNull();
+        expect(screen.getAllByRole("tab").map(tab => tab.textContent)).toEqual(["组件预览", "API"]);
+        expect(screen.getByRole("tab", { name: "组件预览" }).getAttribute("aria-selected")).toBe("true");
+        expect(screen.queryByRole("link", { name: "API" })).toBeNull();
+    });
+    it("原型、组件预览、API 按顺序排列，切换不丢失示例草稿", async () => {
+        const href = "/handbook/components/rc-alert";
+        await render(<UI.Page {...common()} page={{ slug: "/components/rc-alert", href,
+            title: "Alert", description: "", status: "stable", draft: false,
+            headings: [{ id: "api", title: "API", depth: 2, href: href + "#api" }] }}
+            breadcrumbs={[]} previous={null} next={null}><input aria-label="示例草稿" /><ApiPanel><h2 id="api">属性参考</h2></ApiPanel></UI.Page>);
+        expect(screen.getAllByRole("tab").map(tab => tab.textContent)).toEqual(["设计原型", "组件预览", "API"]);
+        const input = screen.getByRole("textbox", { name: "示例草稿" });
+        await fireEvent.click(screen.getByRole("tab", { name: "API" }));
+        expect(screen.getByRole("tab", { name: "API" }).getAttribute("aria-selected")).toBe("true");
+        expect(input.closest('[role="tabpanel"]')?.hasAttribute("hidden")).toBe(true);
+        expect(screen.getByText("属性参考").closest('[role="tabpanel"]')?.hasAttribute("hidden")).toBe(false);
+        await fireEvent.click(screen.getByRole("tab", { name: "组件预览" }));
+        expect(screen.getByRole("textbox", { name: "示例草稿" })).toBe(input);
+    });
+    it("搜索同一组件属性时即使导航只写入历史记录，也切换到 API 面板", async () => {
+        const state = common();
+        const href = "/handbook/components/rc-button";
+        const search = searchState({
+            query: "Button appearance",
+            results: [{ ...searchState().results[0]!, title: "appearance", detail: "Button 按钮",
+                slug: "/components/rc-button#api-ButtonGroupProps", kind: "属性" }],
+            select: mock.fn((slug: string) => window.history.pushState(null, "", state.route.href(slug))),
+        });
+        const previous = window.location.href;
+        try {
+            window.history.pushState(null, "", href + "#demo-basic");
+            await render(<>
+                <UI.Page {...state} page={{ slug: state.route.path, href, title: "Button", description: "", status: "stable",
+                    draft: false, headings: [{ id: "api", title: "API", depth: 2, href: href + "#api" }] }}
+                    breadcrumbs={[]} previous={null} next={null}>
+                    <ApiPanel><h2 id="api">属性参考</h2><p id="api-ButtonProps-appearance">按钮外观</p></ApiPanel>
+                </UI.Page>
+                <UI.SearchDialog {...state} route={{ ...state.route, path: state.route.path + "#demo-basic" }} search={search} />
+            </>);
+            await fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+            expect(search.select).toHaveBeenCalledWith("/components/rc-button#api-ButtonProps-appearance");
+            expect(screen.getByRole("tab", { name: "API" }).getAttribute("aria-selected")).toBe("true");
+        } finally {
+            window.history.replaceState(null, "", previous);
+        }
+    });
+
+    it("从全局令牌预览跳到真实的工作台示例章节，保留部署前缀", async () => {
+        const href = "/handbook/components/rc-token-global";
+        const examples = href + "#工作台示例";
+        await render(<UI.Page {...common()} page={{ slug: "/components/rc-token-global", href,
+            title: "Global Tokens 全局令牌", description: "", status: "stable", draft: false,
+            headings: [{ id: "基础示例", title: "基础示例", depth: 2, href: href + "#基础示例" },
+                { id: "工作台示例", title: "工作台示例", depth: 2, href: examples }] }}
+            breadcrumbs={[]} previous={null} next={null}><p>内容</p></UI.Page>);
+        expect(screen.getByRole("link", { name: "全部示例" }).getAttribute("href")).toBe(examples);
     });
     it("正文旧链接补部署前缀并保留查询和锚点，不改示例内部链接", async () => {
         const state = common();
@@ -315,22 +356,22 @@ describe("Wake 文档展示适配器", () => {
             Object.defineProperty(anchor, "getBoundingClientRect", {
                 configurable: true, value: () => new globalThis.DOMRect(x, 105, width, 40),
             });
-            await act(() => { anchor.focus(); });
+            flushSync(() => { anchor.focus(); });
             expect(document.activeElement).toBe(anchor);
             expect(anchor.getBoundingClientRect().right + 5).toBeLessThanOrEqual(269);
             expect(port.scrollTop).toBe(37);
             expect(scroll).toHaveBeenCalledWith({ left: 44, behavior: "instant" });
             scroll.clear();
-            await act(() => { anchor.blur(); anchor.focus(); });
+            flushSync(() => { anchor.blur(); anchor.focus(); });
             expect(scroll).not.toHaveBeenCalled();
             x = -20;
-            await act(() => { anchor.blur(); anchor.focus(); });
+            flushSync(() => { anchor.blur(); anchor.focus(); });
             expect(anchor.getBoundingClientRect().left - 5).toBeGreaterThanOrEqual(12);
             expect(port.scrollTop).toBe(37);
             width = 400;
             x = direction === "rtl" ? -150 : 150;
             anchor.style.direction = direction;
-            await act(() => { anchor.blur(); anchor.focus(); });
+            flushSync(() => { anchor.blur(); anchor.focus(); });
             expect(direction === "rtl" ? anchor.getBoundingClientRect().right + 5
                 : anchor.getBoundingClientRect().left - 5).toBe(direction === "rtl" ? 269 : 12);
             expect(port.scrollTop).toBe(37);
@@ -346,7 +387,7 @@ describe("Wake 文档展示适配器", () => {
             Object.defineProperty(demo, "getBoundingClientRect", {
                 configurable: true, value: () => new globalThis.DOMRect(300, 105, 94, 40),
             });
-            await act(() => { demo.focus(); });
+            flushSync(() => { demo.focus(); });
             expect(document.activeElement).toBe(demo);
             expect(scroll).not.toHaveBeenCalled();
         });
@@ -413,7 +454,7 @@ describe("Wake 文档展示适配器", () => {
                 { id: "open", title: "展开分类", expanded: true, active: false, pages: [{ slug: "/last", href: "/last", title: "末尾页" }] },
             ] }]} />);
         const collapsed = screen.getByRole("button", { name: "收起分类" });
-        await act(async () => collapsed.focus());
+        flushSync(() => collapsed.focus());
         await fireEvent.keyDown(collapsed, { key: "ArrowDown" });
         expect(document.activeElement).toBe(screen.getByRole("button", { name: "展开分类" }));
         await fireEvent.keyDown(document.activeElement!, { key: "End" });
@@ -421,6 +462,39 @@ describe("Wake 文档展示适配器", () => {
         await fireEvent.keyDown(document.activeElement!, { key: "Home" });
         expect(document.activeElement).toBe(screen.getByRole("link", { name: "起始页" }));
         expect(onNavigate).not.toHaveBeenCalled();
+    });
+
+    it("组件侧栏可按用途分组，输入中文时只保留匹配的组件", async () => {
+        const groups = [{ id: "components", title: "组件", pages: [], sections: [{
+            id: "base", title: "基础组件", expanded: true, active: false,
+            pages: ["Button 按钮", "Select 选择器"].map(title => {
+                const slug = "/components/rc-" + title.split(" ")[0]!.toLowerCase();
+                return { slug, title, href: slug };
+            }),
+        }] }];
+        await render(<UI.Navigation {...common()} groups={groups} current="/" onNavigate={mock.fn()} toggleSection={mock.fn()} />);
+        expect(screen.queryByRole("textbox", { name: "筛选组件" })).toBeNull();
+        await click("按用途分类");
+        expect(screen.getByRole("button", { name: "数据录入" })).toBeTruthy();
+        const trigger = screen.getByRole("button", { name: "筛选组件" });
+        await fireEvent.click(trigger);
+        const input = screen.getByRole("textbox", { name: "筛选组件" }) as HTMLInputElement;
+        expect(document.activeElement).toBe(input);
+        input.value = "按钮";
+        await fireEvent.input(input);
+        expect(screen.getByRole("link", { name: "Button 按钮" })).toBeTruthy();
+        expect(screen.queryByRole("link", { name: "Select 选择器" })).toBeNull();
+        input.value = "";
+        await fireEvent.input(input);
+        expect(screen.getByRole("link", { name: "Select 选择器" })).toBeTruthy();
+        input.value = "select";
+        await fireEvent.input(input);
+        expect(screen.queryByRole("link", { name: "Button 按钮" })).toBeNull();
+        await fireEvent.keyDown(input, { key: "Escape" });
+        expect(screen.queryByRole("textbox", { name: "筛选组件" })).toBeNull();
+        expect(screen.getByRole("link", { name: "Button 按钮" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "按用途分类" }).getAttribute("aria-pressed")).toBe("true");
+        expect(document.activeElement).toBe(trigger);
     });
 
     it("导航收起时保留动画容器并立即移除其中的交互", async () => {
@@ -432,16 +506,16 @@ describe("Wake 文档展示适配器", () => {
             }],
         }];
         const props = { ...state, current: "/", onNavigate: mock.fn(), toggleSection: mock.fn() };
-        const view = await render(<UI.Navigation {...props} groups={groups(true)} />);
+        const view = await renderComponent(UI.Navigation, { ...props, groups: groups(true) });
         const toggle = screen.getByRole("button", { name: "输入" });
         const region = document.getElementById(toggle.getAttribute("aria-controls")!);
         const link = screen.getByRole("link", { name: "Button" });
-        await view.rerender(<UI.Navigation {...props} groups={groups(false)} />);
+        await view.updateProps({ ...props, groups: groups(false) });
         expect(region?.contains(link)).toBe(true);
         expect(region?.hasAttribute("inert")).toBe(true);
         expect(region?.getAttribute("aria-hidden")).toBe("true");
         expect(toggle.getAttribute("aria-expanded")).toBe("false");
-        await view.rerender(<UI.Navigation {...props} groups={groups(true)} />);
+        await view.updateProps({ ...props, groups: groups(true) });
         expect(region?.hasAttribute("inert")).toBe(false);
         await fireEvent.click(link);
         expect(props.onNavigate).toHaveBeenCalledWith("/button");
@@ -451,25 +525,28 @@ describe("Wake 文档展示适配器", () => {
         const state = common();
         const groups = [
             { id: "project", title: "项目", pages: [
-                { slug: "/learn/practice-profile", href: "/handbook/learn/practice-profile", title: "资料表单" },
+                { slug: "/guides/getting-started", href: "/handbook/guides/getting-started", title: "快速开始" },
                 { slug: "/learn/components", href: "/handbook/learn/components", title: "组件目录" },
             ], sections: [] },
             { id: "components", title: "组件", pages: [], sections: [{ id: "inputs", title: "输入", expanded: true, active: false,
                 pages: [{ slug: "/components/rc-radio", href: "/handbook/components/rc-radio", title: "Radio" }] }] },
         ];
-        const layout = (path: string) => <UI.Layout {...state} route={{ ...state.route, path }}
-            header={<UI.Header {...state} route={{ ...state.route, path }} search={searchState({ open: false })}
-                mobileNavigation={{ open: false, setOpen: mock.fn() }} />} tableOfContents={null}
-            mobileNavigation={null} searchDialog={null}
-            navigation={<UI.Navigation {...state} groups={groups} current={path} toggleSection={mock.fn()} onNavigate={state.route.navigate} />}>
-            <main><input aria-label="未提交的内容" defaultValue="保留草稿" /></main>
-        </UI.Layout>;
-        const view = await render(layout("/learn/practice-profile"));
+        const children = <main><input aria-label="未提交的内容" defaultValue="保留草稿" /></main>;
+        const layout = (path: string) => ({
+            ...state, route: { ...state.route, path }, children,
+            header: <UI.Header key="header" {...state} route={{ ...state.route, path }} search={searchState({ open: false })}
+                mobileNavigation={{ open: false, setOpen: mock.fn() }} />,
+            tableOfContents: null, mobileNavigation: null, searchDialog: null,
+            navigation: <UI.Navigation key="navigation" {...state} groups={groups} current={path}
+                toggleSection={mock.fn()} onNavigate={state.route.navigate} />,
+        });
+        const view = await renderComponent(UI.Layout, layout("/guides/getting-started"));
         const rail = screen.getByRole("navigation", { name: "主导航" });
         const category = (name: string) => Array.from(rail.querySelectorAll("a")).find(link => link.textContent === name)!;
         const draft = screen.getByRole("textbox", { name: "未提交的内容" });
-        expect(category("实战").getAttribute("aria-current")).toBe("true");
-        for (const [label, slug] of [["开始", "/guides/getting-started"], ["组件", "/learn/components"], ["设计", "/design"], ["实战", "/learn"], ["维护", "/guides/contributing"]]) {
+        expect(category("开始").getAttribute("aria-current")).toBe("true");
+        expect(Array.from(rail.querySelectorAll("a"), link => link.textContent)).toEqual(["开始", "组件"]);
+        for (const [label, slug] of [["开始", "/guides/getting-started"], ["组件", "/learn/components"]]) {
             expect(category(label).getAttribute("href")).toBe("/handbook" + slug);
             expect(category(label).hasAttribute("aria-expanded")).toBe(false);
         }
@@ -477,18 +554,33 @@ describe("Wake 文档展示适配器", () => {
         expect(state.route.navigate).not.toHaveBeenCalled();
         await fireEvent.click(category("组件"));
         expect(state.route.navigate).toHaveBeenCalledWith("/learn/components");
-        expect(category("实战").getAttribute("data-active")).toBe("true");
-        await view.rerender(layout("/learn/components"));
+        expect(category("开始").getAttribute("data-active")).toBe("true");
+        await view.updateProps(layout("/learn/components"));
         expect(document.querySelector(".crab-docs-layout")?.getAttribute("data-navigation-open")).toBe("false");
-        await view.rerender(layout("/components/rc-radio"));
+        await view.updateProps(layout("/components/rc-radio"));
+        expect(screen.getByRole("navigation", { name: "主导航" })).toBe(rail);
         expect(category("组件").getAttribute("data-active")).toBe("true");
-        expect(category("实战").hasAttribute("aria-current")).toBe(false);
+        expect(category("开始").hasAttribute("aria-current")).toBe(false);
         expect(document.querySelector(".crab-docs-layout")?.getAttribute("data-navigation-open")).toBe("true");
         expect(screen.getByRole("link", { name: "Radio" }).getAttribute("aria-current")).toBe("page");
         expect(screen.getByRole("textbox", { name: "未提交的内容" })).toBe(draft);
-        await view.rerender(layout("/"));
+        await view.updateProps(layout("/"));
         expect(document.querySelector(".crab-docs-layout")?.getAttribute("data-navigation-open")).toBe("false");
     });
+    it("顶栏的仓库和外观图标提供可访问名称与悬停提示", async () => {
+        const state = common();
+        const repositoryUrl = "https://github.com/hotlif/crab-dev";
+        await render(<UI.Header {...state} site={{ ...state.site, repositoryUrl }} search={searchState()}
+            mobileNavigation={{ open: false, setOpen: mock.fn() }} />);
+        const repository = screen.getByRole("link", { name: "GitHub" });
+        expect(repository.getAttribute("href")).toBe(repositoryUrl);
+        expect(repository.getAttribute("title")).toBe("GitHub");
+        expect(repository.textContent).toBe("");
+        const theme = screen.getByRole("button", { name: "文档外观：跟随系统" });
+        expect(theme.getAttribute("title")).toBe("外观：跟随系统");
+        expect(theme.textContent).toBe("");
+    });
+
     it("顶栏将搜索、移动菜单和主题操作交回 Wake", async () => {
         const state = common();
         const search = searchState();
@@ -500,7 +592,7 @@ describe("Wake 文档展示适配器", () => {
         expect(search.setOpen).toHaveBeenCalledWith(true);
         await click("导航");
         expect(mobileNavigation.setOpen).toHaveBeenCalledWith(true);
-        const themeControl = screen.getByRole("button", { name: "文档外观：MD3 Expressive · 跟随系统" });
+        const themeControl = screen.getByRole("button", { name: "文档外观：跟随系统" });
         // The dropdown must be able to find its real return-focus target inside
         // its DOM reference, including the document-capture Escape path.
         expect(dropdownReference?.contains(themeControl)).toBe(true);
@@ -529,8 +621,7 @@ describe("Wake 文档展示适配器", () => {
             { id: "states", title: "控件状态总表", depth: 2, href: "/handbook/guides/accessibility#states" },
             { id: "error-focus", title: "错误与聚焦", depth: 3, href: "/handbook/guides/accessibility#error-focus" },
         ];
-        const view = await render(<UI.TableOfContents {...state} headings={headings}
-            activeId="states" navigate={navigate} variant="desktop" />);
+        const view = await renderComponent(UI.TableOfContents, { ...state, headings, activeId: "states", navigate, variant: "desktop" });
         const anchor = screen.getByRole("link", { name: "控件状态总表" });
         expect(anchor.getAttribute("href")).toBe("/handbook/guides/accessibility#states");
         expect(anchor.getAttribute("aria-current")).toBe("location");
@@ -539,11 +630,9 @@ describe("Wake 文档展示适配器", () => {
         expect(navigate).not.toHaveBeenCalled();
         await fireEvent.click(anchor);
         expect(navigate).toHaveBeenCalledWith("states");
-        await view.rerender(<UI.TableOfContents {...state} headings={headings}
-            activeId="error-focus" navigate={navigate} variant="desktop" />);
+        await view.updateProps({ ...state, headings, activeId: "error-focus", navigate, variant: "desktop" });
         expect(screen.getByRole("link", { name: "错误与聚焦" }).getAttribute("aria-current")).toBe("location");
-        await view.rerender(<UI.TableOfContents {...base} headings={headings}
-            activeId="error-focus" navigate={navigate} variant="desktop" />);
+        await view.updateProps({ ...base, headings, activeId: "error-focus", navigate, variant: "desktop" });
         expect(screen.queryByRole("link", { name: "错误与聚焦" })).toBeNull();
         expect(screen.getByRole("link", { name: "控件状态总表" }).getAttribute("aria-current")).toBe("location");
     });
@@ -552,21 +641,23 @@ describe("Wake 文档展示适配器", () => {
         const state = common();
         const setOpen = mock.fn();
         const nextSetOpen = mock.fn();
-        const navigation = (open: boolean, onOpenChange = setOpen) => <>
+        const Navigation = ({ open, onOpenChange = setOpen }: { open: boolean; onOpenChange?: typeof setOpen }) => <>
             <UI.Header {...state} search={searchState({ open: false })}
                 mobileNavigation={{ open, setOpen: onOpenChange }} />
             <UI.MobileNavigation {...state} open={open} setOpen={onOpenChange}
                 navigation={<nav><a href="/handbook/components">组件目录</a></nav>} />
         </>;
-        const view = await render(navigation(false));
+        const view = await renderComponent(Navigation, { open: false });
         const trigger = screen.getByRole("button", { name: "导航" });
-        await act(() => trigger.focus());
-        await view.rerender(navigation(true));
+        flushSync(() => trigger.focus());
+        await view.updateProps({ open: true });
+        await afterDrawerMount();
         expect(document.activeElement).toBe(screen.getByRole("link", { name: "首页" }));
 
         const secondLink = screen.getByRole("link", { name: "组件目录" });
-        await act(() => secondLink.focus());
-        await view.rerender(navigation(true, nextSetOpen));
+        flushSync(() => secondLink.focus());
+        await view.updateProps({ open: true, onOpenChange: nextSetOpen });
+        await afterDrawerMount();
         expect(document.activeElement).toBe(secondLink);
 
         const dialog = screen.getByRole("dialog", { name: "文档导航" });
@@ -576,24 +667,25 @@ describe("Wake 文档展示适配器", () => {
         window.addEventListener("keydown", hostEscape);
         try {
             const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
-            await act(() => { secondLink.dispatchEvent(escape); });
+            flushSync(() => { secondLink.dispatchEvent(escape); });
             expect(hostEscape).not.toHaveBeenCalled();
             expect(escape.defaultPrevented).toBe(false);
             expect(nextSetOpen).not.toHaveBeenCalled();
             // The DOM test host has no native dialog default action.
-            await act(() => { dialog.dispatchEvent(new Event("cancel")); });
+            flushSync(() => { dialog.dispatchEvent(new Event("cancel")); });
         } finally {
             window.removeEventListener("keydown", hostEscape);
         }
         expect(nextSetOpen).toHaveBeenCalledWith(false);
         // Wake may supply another setter while the closing state is propagating.
-        await view.rerender(navigation(true, setOpen));
-        await view.rerender(navigation(false, setOpen));
-        await act(() => { dialog.dispatchEvent(new Event("close")); });
+        await view.updateProps({ open: true, onOpenChange: setOpen });
+        await view.updateProps({ open: false, onOpenChange: setOpen });
+        flushSync(() => { dialog.dispatchEvent(new Event("close")); });
         expect(document.activeElement).toBe(trigger);
         expect(state.route.focusContent).not.toHaveBeenCalled();
 
-        await view.rerender(navigation(true));
+        await view.updateProps({ open: true });
+        await afterDrawerMount();
         expect(document.activeElement).toBe(screen.getByRole("link", { name: "首页" }));
     });
 
@@ -604,11 +696,12 @@ describe("Wake 文档展示适配器", () => {
             <a href="/handbook/components/rc-button" aria-current="page">Button 按钮</a>
             <a href="/handbook/learn/components">组件目录</a>
         </nav>;
-        const view = await render(<UI.MobileNavigation {...state} open={false} setOpen={mock.fn()} navigation={navigation} />);
+        const view = await renderComponent(UI.MobileNavigation, { ...state, open: false, setOpen: mock.fn(), navigation });
         const current = screen.getByRole("link", { name: "Button 按钮" });
         const reveal = mock.fn();
         current.scrollIntoView = reveal;
-        await view.rerender(<UI.MobileNavigation {...state} open setOpen={mock.fn()} navigation={navigation} />);
+        await view.updateProps({ ...state, open: true, setOpen: mock.fn(), navigation });
+        await afterDrawerMount();
         expect(document.activeElement).toBe(current);
         expect(reveal).toHaveBeenCalledTimes(1);
     });
@@ -617,10 +710,10 @@ describe("Wake 文档展示适配器", () => {
         const state = common();
         const setOpen = mock.fn();
         const searchReturnFocus = { current: false };
-        await render(<SearchReturnFocusContext value={searchReturnFocus}>
+        await render(<SearchReturnFocusContext.Provider value={searchReturnFocus}>
             <UI.MobileNavigation {...state} open setOpen={setOpen} navigation={<nav><a href="/current" aria-current="page">当前页面</a></nav>} />
             <UI.SearchDialog {...state} search={searchState()} />
-        </SearchReturnFocusContext>);
+        </SearchReturnFocusContext.Provider>);
         const hostShortcut = mock.fn();
         window.addEventListener("keydown", hostShortcut);
         try {
@@ -629,8 +722,8 @@ describe("Wake 文档展示适配器", () => {
             expect(searchReturnFocus.current).toBe(true);
             expect(hostShortcut).toHaveBeenCalledTimes(1);
             const input = screen.getByRole("combobox");
-            await act(() => input.focus());
-            await act(() => { screen.getByRole("dialog", { name: "文档导航" }).dispatchEvent(new Event("close")); });
+            flushSync(() => input.focus());
+            flushSync(() => { screen.getByRole("dialog", { name: "文档导航" }).dispatchEvent(new Event("close")); });
             expect(document.activeElement).toBe(input);
             expect(state.route.focusContent).not.toHaveBeenCalled();
         } finally {
@@ -641,7 +734,7 @@ describe("Wake 文档展示适配器", () => {
     it("移动导航选择页面后等待抽屉关闭完成再聚焦正文", async () => {
         const state = common();
         const props = { ...state, navigation: <span>导航内容</span>, setOpen: mock.fn() };
-        const view = await render(<UI.MobileNavigation {...props} open />);
+        const view = await renderComponent(UI.MobileNavigation, { ...props, open: true });
         const dialog = screen.getByRole("dialog");
         expect(screen.queryByRole("link", { name: "设计语言" })).toBeNull();
         const component = screen.getByRole("link", { name: "首页" });
@@ -651,9 +744,9 @@ describe("Wake 文档展示适配器", () => {
         await fireEvent.click(component);
         expect(state.route.navigate).toHaveBeenCalledWith("/");
         expect(props.setOpen).toHaveBeenCalledWith(false);
-        await view.rerender(<UI.MobileNavigation {...props} open={false} />);
+        await view.updateProps({ ...props, open: false });
         expect(state.route.focusContent).not.toHaveBeenCalled();
-        await act(async () => {
+        flushSync(() => {
             dialog.dispatchEvent(new Event("close"));
         });
         expect(state.route.focusContent).toHaveBeenCalledTimes(1);
@@ -672,9 +765,9 @@ describe("Wake 文档展示适配器", () => {
             </>);
             const dialog = screen.getByRole("dialog");
             expect(setOpen).not.toHaveBeenCalled();
-            await act(() => { media.matches = true; media.dispatchEvent(new Event("change")); });
+            flushSync(() => { media.matches = true; media.dispatchEvent(new Event("change")); });
             expect(setOpen).toHaveBeenCalledWith(false);
-            await act(() => { dialog.dispatchEvent(new Event("close")); });
+            flushSync(() => { dialog.dispatchEvent(new Event("close")); });
             expect(document.activeElement).toBe(screen.getByRole("link", { name: "桌面组件入口" }));
             expect(state.route.focusContent).not.toHaveBeenCalled();
             await view.unmount();
@@ -695,16 +788,81 @@ describe("Wake 文档展示适配器", () => {
             />,
         );
         const dialog = screen.getByRole("dialog");
-        await act(async () => {
+        flushSync(() => {
             dialog.dispatchEvent(new Event("cancel"));
         });
         expect(setOpen).toHaveBeenCalledWith(false);
-        await act(async () => {
+        flushSync(() => {
             dialog.dispatchEvent(new Event("close"));
         });
         expect(state.route.focusContent).not.toHaveBeenCalled();
     });
 
+    it("打开空搜索框后连续输入查询，列表与回车使用最后一轮结果", async () => {
+        const state = common();
+        const search = searchState({ query: "", results: [{ ...searchState().results[0]!, slug: "/", title: "首页" }] });
+        const view = await renderComponent(UI.SearchDialog, { ...state, search });
+        await view.updateProps({ ...state, search: { ...search, query: "按钮", results: searchState().results } });
+        expect(screen.getAllByRole("option")[0].textContent).toContain("Button 按钮");
+        await view.updateProps({ ...state, search: { ...search, query: "Select onValueChange", results: [] } });
+        expect(screen.getAllByRole("option")[0].textContent).toContain("onValueChange");
+        await fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+        expect(search.select).toHaveBeenCalledWith("/components/rc-select#api-SelectProps-onValueChange");
+    });
+
+    it("中文组件名优先于名称带同一关键词的示例，回车打开组件", async () => {
+        const component = searchState().results[0]!;
+        const search = searchState({ query: "按钮", results: [
+            { ...component, title: "按钮式路径操作 — 路径", slug: "/components/rc-breadcrumbs#operations", kind: "章节" },
+            { ...component, title: "按钮组 — 组合", slug: "/components/rc-button#group", kind: "章节" },
+            component,
+        ] });
+        await render(<UI.SearchDialog {...common()} search={search} />);
+        await fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+        expect(search.select).toHaveBeenCalledWith("/components/rc-button");
+        expect(screen.getAllByRole("option")[0].textContent).toContain("Button 按钮");
+    });
+
+    it("搜索示例标题打开实际卡片并跳过隐藏的索引标题", async () => {
+        const search = searchState({ query: "图标位置", results: [{
+            ...searchState().results[0]!, slug: "/components/rc-button#图标位置-说明",
+            title: "图标位置 — 说明", kind: "章节",
+        }] });
+        await render(<UI.SearchDialog {...common()} search={search} />);
+        await fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+        expect(search.select).toHaveBeenCalledWith("/components/rc-button#demo-icon-after");
+    });
+
+    it("按组件名查找原生属性可直达折叠表中的对应行", async () => {
+        const search = searchState({ query: "Button onmouseover", results: [] });
+        await render(<UI.SearchDialog {...common()} search={search} />);
+        await fireEvent.click(screen.getByRole("option", { name: "onMouseOver" }));
+        expect(search.select).toHaveBeenCalledWith("/components/rc-button#api-ButtonPropsNativeAttributes-onMouseOver");
+    });
+
+    it("属性结果跳转到具体属性而非整个接口", async () => {
+        const search = searchState({ query: "Select onValueChange", results: [{
+            ...searchState().results[0]!, slug: "/components/rc-select#api-SelectProps",
+            kind: "属性", title: "onValueChange", detail: "Select 选择器",
+        }] });
+        await render(<UI.SearchDialog {...common()} search={search} />);
+        await fireEvent.click(screen.getByRole("option", { name: "onValueChange" }));
+        expect(search.select).toHaveBeenCalledWith("/components/rc-select#api-SelectProps-onValueChange");
+    });
+
+    it("同名设计原型和组件都匹配时，搜索组件名优先打开组件文档", async () => {
+        const component = searchState().results[0]!;
+        const search = searchState({ results: [
+            { ...component, kind: "guide", slug: "/design/button", href: "/handbook/design/button", detail: "原型" },
+            component,
+        ] });
+        await render(<UI.SearchDialog {...common()} search={search} />);
+        const options = screen.getAllByRole("option");
+        expect(options[0].textContent).toContain("触发操作");
+        expect(options[1].textContent).toContain("原型");
+        await fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+        expect(search.select).toHaveBeenCalledWith(component.slug);
+    });
     it("搜索键盘选择不越界，选择页面后在关闭完成时恢复正文焦点", async () => {
         const state = common();
         const search = searchState();
@@ -723,7 +881,7 @@ describe("Wake 文档展示适配器", () => {
         await fireEvent.keyDown(input, { key: "Enter" });
         expect(search.select).toHaveBeenCalledWith("/components/rc-button");
         expect(state.route.focusContent).not.toHaveBeenCalled();
-        await act(async () => {
+        flushSync(() => {
             screen.getByRole("dialog").dispatchEvent(new Event("close"));
         });
         expect(state.route.focusContent).toHaveBeenCalledTimes(1);
@@ -742,7 +900,7 @@ describe("Wake 文档展示适配器", () => {
         expect(document.activeElement).toBe(input);
         await fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
         expect(search.select).not.toHaveBeenCalled();
-        await act(async () => {
+        flushSync(() => {
             screen.getByRole("dialog").dispatchEvent(new Event("close"));
         });
         expect(state.route.focusContent).not.toHaveBeenCalled();
@@ -764,7 +922,7 @@ describe("Wake 文档展示适配器", () => {
         window.addEventListener("keydown", hostEscape);
         try {
             const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
-            await act(() => { screen.getByRole("combobox").dispatchEvent(escape); });
+            flushSync(() => { screen.getByRole("combobox").dispatchEvent(escape); });
             expect(hostEscape).not.toHaveBeenCalled();
             expect(escape.defaultPrevented).toBe(false);
         } finally {
@@ -782,28 +940,28 @@ describe("Wake 文档展示适配器", () => {
             <UI.SearchDialog {...state} search={searchState()} />
         </>);
         const dialog = screen.getByRole("dialog");
-        await act(() => { screen.getByRole("combobox").blur(); dialog.dispatchEvent(new Event("close")); });
+        flushSync(() => { screen.getByRole("combobox").blur(); dialog.dispatchEvent(new Event("close")); });
         expect(document.activeElement).toBe(screen.getByRole("button", { name: "搜索入口" }));
         const editor = screen.getByRole("textbox", { name: "正在编辑的内容" });
-        await act(() => { editor.focus(); dialog.dispatchEvent(new Event("close")); });
+        flushSync(() => { editor.focus(); dialog.dispatchEvent(new Event("close")); });
         expect(document.activeElement).toBe(editor);
         expect(state.route.focusContent).not.toHaveBeenCalled();
     });
 
     it("减少动画先恢复导航入口时，搜索仍消费一次正确的返回位置", async () => {
         const searchReturnFocus = { current: true };
-        await render(<SearchReturnFocusContext value={searchReturnFocus}>
+        await render(<SearchReturnFocusContext.Provider value={searchReturnFocus}>
             <button className="crab-docs-rail-search">搜索入口</button>
             <button>导航入口</button>
             <input aria-label="正在编辑的内容" />
             <UI.SearchDialog {...common()} search={searchState()} />
-        </SearchReturnFocusContext>);
+        </SearchReturnFocusContext.Provider>);
         const dialog = screen.getByRole("dialog");
-        await act(() => { screen.getByRole("button", { name: "导航入口" }).focus(); dialog.dispatchEvent(new Event("close")); });
+        flushSync(() => { screen.getByRole("button", { name: "导航入口" }).focus(); dialog.dispatchEvent(new Event("close")); });
         expect(document.activeElement).toBe(screen.getByRole("button", { name: "搜索入口" }));
         expect(searchReturnFocus.current).toBe(false);
         const editor = screen.getByRole("textbox", { name: "正在编辑的内容" });
-        await act(() => { editor.focus(); dialog.dispatchEvent(new Event("close")); });
+        flushSync(() => { editor.focus(); dialog.dispatchEvent(new Event("close")); });
         expect(document.activeElement).toBe(editor);
     });
 
@@ -829,41 +987,26 @@ describe("Wake 文档展示适配器", () => {
         ]);
     });
 
-    it("搜索只保留当前主题的专属示例，过滤后键盘仍选择可见结果", async () => {
-        const names = ["链接按钮", "macOS Tahoe：桌面控件与浮动玻璃操作", "形状与连接式按钮组"];
-        const indexedTitles = Object.keys(componentDemoDesigns["rc-button"] ?? {});
-        const titles = names.map(name => {
-            const title = indexedTitles.find(entry => entry.startsWith(`${name} — `));
-            if (!title) throw new Error(`Missing Button demo in the search index: ${name}`);
-            return title;
-        });
-        const search = searchState({ activeIndex: 2, results: titles.map((title, index) => ({
-            ...searchState().results[0]!, title, slug: `/components/rc-button#demo-${index}`,
+    it("搜索展示所有公开示例，键盘选择当前结果", async () => {
+        const names = ["链接按钮", "形状与连接式按钮组"];
+        const search = searchState({ activeIndex: 1, results: names.map((name, index) => ({
+            ...searchState().results[0]!, title: name + " — 操作", slug: `/components/rc-button#demo-${index}`,
         })) });
-        const view = await render(<ConfigProvider designSystem="md3"><UI.SearchDialog {...common()} search={search} /></ConfigProvider>);
-        for (const designSystem of ["md3", "macos", "shadcn"] as const) {
-            await view.rerender(<ConfigProvider designSystem={designSystem}><UI.SearchDialog {...common()} search={search} /></ConfigProvider>);
-            const expected = designSystem === "md3" ? [0, 2] : designSystem === "macos" ? [0, 1] : [0];
-            expect(screen.getAllByRole("option").map(option => option.getAttribute("aria-label"))).toEqual(expected.map(index => names[index]));
-            await fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
-            expect(search.select).toHaveBeenLastCalledWith(`/components/rc-button#demo-${expected.at(-1)}`);
-        }
+        await render(<UI.SearchDialog {...common()} search={search} />);
+        expect(screen.getAllByRole("option").map(option => option.getAttribute("aria-label"))).toEqual(names);
+        await fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+        expect(search.select).toHaveBeenLastCalledWith("/components/rc-button#demo-1");
     });
 
     it("搜索更新与错误状态不会打开过期结果", async () => {
         const search = searchState({ loading: true });
         const state = common();
-        const view = await render(<UI.SearchDialog {...state} search={search} />);
+        const view = await renderComponent(UI.SearchDialog, { ...state, search });
         expect(screen.getAllByRole("status").length).toBe(1);
         expect(screen.queryByRole("option")).toBe(null);
         await fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
         expect(search.select).not.toHaveBeenCalled();
-        await view.rerender(
-            <UI.SearchDialog
-                {...state}
-                search={{ ...search, loading: false, error: "索引不可用" }}
-            />,
-        );
+        await view.updateProps({ ...state, search: { ...search, loading: false, error: "索引不可用" } });
         expect(screen.queryByRole("option")).toBe(null);
         expect(screen.getByText("索引不可用")).toBeTruthy();
         expect(screen.getByRole("alert").textContent).not.toContain("索引不可用");
@@ -872,7 +1015,7 @@ describe("Wake 文档展示适配器", () => {
         expect(search.select).not.toHaveBeenCalled();
         await click("浏览组件目录");
         expect(search.select).toHaveBeenCalledWith("/learn/components");
-        await act(async () => { screen.getByRole("dialog").dispatchEvent(new Event("close")); });
+        flushSync(() => { screen.getByRole("dialog").dispatchEvent(new Event("close")); });
         expect(state.route.focusContent).toHaveBeenCalledTimes(1);
     });
 
@@ -915,45 +1058,52 @@ describe("Wake 文档展示适配器", () => {
                 const value = 1
             </UI.CodeBlock>,
         );
-        expect(screen.getByText("const value = 1")).toBeTruthy();
+        expect(document.querySelector("pre code")?.textContent).toBe("const value = 1");
+        expect(document.querySelector('pre [data-token="keyword"]')?.textContent).toBe("const");
         expect(screen.getByRole("status").textContent).toContain("复制失败");
         await click("重试复制");
         expect(copy).toHaveBeenCalledTimes(1);
     });
 
-    it("代码块为高亮节点建立独立行，并在节点数量不匹配时保留公开源码", async () => {
-        const code = "const first = 1;\n\n    const second = 2;";
-        const props = {
-            ...common(),
-            code,
-            language: "ts",
-            copyStatus: "idle" as const,
-            copy: mock.fn(async () => {}),
-        };
-        const view = await render(
-            <UI.CodeBlock {...props}>
-                {[
-                    <span key="a">const first = 1;</span>,
-                    <span key="b" />,
-                    <span key="c">{"    const second = 2;"}</span>,
-                ]}
-            </UI.CodeBlock>,
-        );
-        const lines = () => Array.from(document.querySelectorAll(".crab-docs-code-line"));
-        expect(lines().length).toBe(3);
-        expect(lines()[1]!.textContent).toBe("");
-        expect(lines()[2]!.textContent).toBe("    const second = 2;");
-        await view.rerender(
-            <UI.CodeBlock {...props}>
-                <span>不完整的高亮节点</span>
-            </UI.CodeBlock>,
-        );
-        expect(lines().length).toBe(3);
-        expect(
-            lines()
-                .map((line) => (line.textContent === "\n" ? "" : line.textContent))
-                .join("\n"),
-        ).toBe(code);
+    it("TSX 代码块按原始源码高亮，保留空行、缩进和标签文本", async () => {
+        const code = "const first = useState(1);\n\n    const second = <button onClick={save}/>;";
+        const props = { ...common(), code, language: "tsx", copyStatus: "idle" as const, copy: mock.fn(async () => {}) };
+        const view = await render(<UI.CodeBlock {...props}>
+            {[<span key="a">旧内容</span>, <span key="b" />, <span key="c">旧内容</span>]}
+        </UI.CodeBlock>);
+        const source = () => view.container.querySelector("pre > code");
+        expect(source()?.querySelector('[data-token="aot"]')?.textContent).toBe("useState");
+        expect(source()?.querySelector('[data-token="event"]')?.textContent).toBe("onClick");
+        expect(source()?.textContent).toBe(code);
+        expect(source()?.querySelector("button")).toBeNull();
+        await view.rerender(<UI.CodeBlock {...props} language="sh"><span>不完整的高亮节点</span></UI.CodeBlock>);
+        expect(Array.from(view.container.querySelectorAll(".crab-docs-code-line"))
+            .map(line => line.textContent === "\n" ? "" : line.textContent).join("\n")).toBe(code);
+    });
+
+    it("可以按公开类型和属性名链接到 API，并区分事件与普通属性", async () => {
+        const property = { name: "value", type_text: "string", description: "当前选择", required: true, deprecated: false };
+        await render(<UI.ApiTable {...common()} symbol="SelectProps" description="" total={2}
+            properties={[property, { ...property, name: "onValueChange", type_text: "(value: string) => void", required: false }]}
+            inherited={[]} warnings={[]} filter="" setFilter={mock.fn()} error={null} />);
+        const api = screen.getByRole("region", { name: "SelectProps 属性参考" });
+        expect(api.id).toBe("api-SelectProps");
+        expect(screen.getByRole("link", { name: "value" }).getAttribute("href")).toBe("#api-SelectProps-value");
+        const event = screen.getByRole("link", { name: "onValueChange" });
+        expect(document.getElementById("api-SelectProps-onValueChange")?.contains(event)).toBe(true);
+        expect(api.querySelector('[aria-label="事件"]')?.contains(event)).toBe(true);
+        expect(screen.getByText("必填")).toBeTruthy();
+    });
+
+    it("属性表只呈现真实默认值，缺失信息不生成重复的占位文案", async () => {
+        const property = { name: "children", type_text: "Child", description: "暂无说明。", required: false, deprecated: false };
+        await render(<UI.ApiTable {...common()} symbol="ButtonProps" description="" total={2}
+            properties={[property, { ...property, name: "appearance", description: "按钮外观", default_value: "outlined" }]}
+            inherited={[]} warnings={[]} filter="" setFilter={mock.fn()} error={null} />);
+        const api = screen.getByRole("region", { name: "ButtonProps 属性参考" });
+        expect(api.textContent).not.toContain("未声明");
+        expect(api.textContent).not.toContain("暂无说明");
+        expect(api.textContent).toContain("outlined");
     });
 
     it("API 空结果与继承信息、警告同时保留", async () => {
@@ -978,6 +1128,21 @@ describe("Wake 文档展示适配器", () => {
         await click("清除筛选");
         expect(setFilter).toHaveBeenCalledWith("");
         expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "筛选 API 属性" }));
+    });
+
+    it("同一属性表首次筛选无匹配后可以清空筛选，输入节点保持不变", async () => {
+        const setFilter = mock.fn();
+        const initial = {
+            ...common(), symbol: "ButtonProps", description: "", properties: [], total: 1,
+            inherited: [], warnings: [], filter: "", setFilter, error: null,
+        };
+        const view = await renderComponent(UI.ApiTable, initial);
+        const field = screen.getByRole("textbox", { name: "筛选 API 属性" });
+        await view.updateProps({ ...initial, filter: "missing" });
+        expect(screen.getByText("没有匹配的属性")).toBeTruthy();
+        await click("清除筛选");
+        expect(setFilter).toHaveBeenCalledWith("");
+        expect(document.activeElement).toBe(field);
     });
 
     it("API 没有属性时不误报筛选无结果，也不提供无效的清除操作", async () => {
@@ -1027,7 +1192,7 @@ describe("Wake 文档展示适配器", () => {
         await click("重试加载");
         expect(document.activeElement?.getAttribute("aria-label")).toBe("文档内容");
         const navigation = screen.getByRole("button", { name: "继续操作导航" });
-        await act(async () => { navigation.focus(); });
+        flushSync(() => { navigation.focus(); });
         await fireEvent.click(navigation);
         expect(screen.getByText("文档正文")).toBeTruthy();
         expect(document.activeElement).toBe(navigation);
@@ -1038,6 +1203,20 @@ describe("Wake 文档展示适配器", () => {
         await render(<DocumentRecoveryFixture reloaded />);
         expect(document.activeElement).toBe(document.querySelector(".crab-docs-page-heading h1"));
         expect(consumeDocumentRecovery()).toBeNull();
+    });
+
+    it("展开示例后才按原文高亮源码", async () => {
+        const props: DemoProps = {
+            ...common(), id: "source", title: "测试预览", description: "", loading: false, background: "transparent",
+            padding: "0", error: null, source: "const x = bind(() => 1);", highlightedSource: <span>旧内容</span>,
+            sourceLanguage: "tsx", codeOpen: false, fullscreen: false, viewport: "responsive", copied: false,
+            preview: <span>预览</span>, setCodeOpen: mock.fn(), setFullscreen: mock.fn(), setViewport: mock.fn(), copy: mock.fn(async () => {}),
+        };
+        const view = await renderComponent(UI.Demo, props);
+        expect(view.container.querySelector("pre")).toBeNull();
+        await view.updateProps({ ...props, codeOpen: true });
+        expect(view.container.querySelector("code")?.textContent).toBe(props.source);
+        expect(view.container.querySelector('[data-token="aot"]')?.textContent).toBe("bind");
     });
 
     it("全屏退出期间 preview 始终只挂载一次", async () => {
@@ -1082,7 +1261,7 @@ describe("Wake 文档展示适配器", () => {
         expect(screen.getAllByTestId("unique-preview").length).toBe(1);
         await click("重试加载");
         expect(screen.getAllByTestId("unique-preview").length).toBe(1);
-        await act(async () => {
+        flushSync(() => {
             document.querySelector("dialog")?.dispatchEvent(new Event("close"));
         });
         expect(screen.getAllByTestId("unique-preview").length).toBe(1);

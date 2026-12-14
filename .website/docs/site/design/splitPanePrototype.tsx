@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import AutoSizer from "@crab-dev/rc-auto-sizer";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -11,9 +11,7 @@ const entries = [
     { id: "M-032", name: "远程压力监测终端", detail: "等待下一次同步。", value: "30 秒采样" },
 ];
 const designs = {
-    md3: { step: 16, note: "MD3 用色彩清楚标记分隔条，拖动时始终保留两侧面板内容和键盘焦点。" },
-    macos: { step: 12, note: "macOS 使用紧凑分隔和较细步进，便于在桌面环境逐步调节。" },
-    shadcn: { step: 16, note: "shadcn/ui 以中性细线和抓手呈现分隔条，键盘焦点通过边界样式可见。" },
+    crab: { step: 16, note: "Crab UI 用色彩清楚标记分隔条，拖动时始终保留两侧面板内容和键盘焦点。" },
 } as const;
 const defaultWidth = 245;
 const defaultHeight = 145;

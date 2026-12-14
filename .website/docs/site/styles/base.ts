@@ -21,7 +21,6 @@ body { margin: 0; }
     --component-preview-card-border-color: ${token.color.border.subtle};
     --component-preview-card-background-color: ${token.color.surface.content};
     --component-preview-stage-background-color: ${token.color.surface.content};
-    --component-preview-meta-actions-background-color: ${token.color.surface.content};
     --component-preview-card-border-color-hover: ${token.color.border.subtle};
     --component-preview-meta-border-color: ${token.color.border.subtle};
     --component-preview-card-box-shadow: none;

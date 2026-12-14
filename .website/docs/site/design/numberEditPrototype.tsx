@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type Ref } from "react";
+import { useRef, useState, type DOMEvent, type RefTarget } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import NumberEdit from "@crab-dev/rc-number-edit";
@@ -11,17 +11,9 @@ const quantity = { label: "告警数量", unit: "条", min: 1, max: 120, step: 1
 const initial = { frequency: 2, quantity: 30 };
 
 const designs = {
-    md3: {
+    crab: {
         size: "medium",
         decision: "设定项采用单一描边，单位与步进集成在字段尾部。输入中的提示、边界修正和错误说明都位于同一辅助区。",
-    },
-    macos: {
-        size: "small",
-        decision: "紧凑编辑区沿用上下步进和蓝色焦点环。单位跟随数值，增减操作留在字段右侧。",
-    },
-    shadcn: {
-        size: "medium",
-        decision: "中性描边与明确的焦点环保持表单层级，范围和错误以文字表达。",
     },
 } as const;
 
@@ -34,7 +26,7 @@ function NumericField({ definition, size, value, submitted, inputRef, onChange }
     size: "small" | "medium";
     value: number | null;
     submitted: boolean;
-    inputRef: Ref<HTMLInputElement>;
+    inputRef: RefTarget<HTMLInputElement>;
     onChange: (value: number | null) => void;
 }) {
     const [draft, setDraft] = useState<string | null>(null);
@@ -71,7 +63,7 @@ function NumericField({ definition, size, value, submitted, inputRef, onChange }
                 setDraft(null);
             }}
             onKeyDown={event => {
-                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                if (event.key === "Enter" && !event.isComposing) {
                     event.preventDefault();
                     event.currentTarget.blur();
                 }
@@ -91,7 +83,7 @@ export default function NumberEditPrototype() {
     const [submitted, setSubmitted] = useState(false);
     const [notice, setNotice] = useState("");
 
-    function save(event: FormEvent<HTMLFormElement>) {
+    function save(event: DOMEvent<HTMLFormElement>) {
         event.preventDefault();
         setSubmitted(true);
         if (rate === null || count === null) {

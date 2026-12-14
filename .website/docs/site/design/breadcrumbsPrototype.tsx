@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
 import AutoSizer from "@crab-dev/rc-auto-sizer";
 import Breadcrumbs from "@crab-dev/rc-breadcrumbs";
 import Button from "@crab-dev/rc-button";
@@ -13,9 +13,7 @@ const path = [
     { id: "report", name: "11 月 23 日巡检记录", detail: "已复核入口压力与瞬时流量。" },
 ];
 const notes = {
-    md3: "MD3 用当前页字重、着色链接和克制的分隔维持层级。长路径折叠后仍可查看和选择完整层级。",
-    macos: "macOS 使用紧凑的路径条，内容标题独立于导航。打开完整路径时保持当前记录上下文。",
-    shadcn: "shadcn/ui 采用轻量分隔、次要上级链接和清楚的当前位置标记。",
+    crab: "Crab UI 用当前页字重、着色链接和克制的分隔维持层级。长路径折叠后仍可查看和选择完整层级。",
 };
 
 export default function BreadcrumbsPrototype() {
@@ -27,11 +25,11 @@ export default function BreadcrumbsPrototype() {
     const [expanded, setExpanded] = useState(false);
     const active = path[index];
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!shouldFocus.current) return;
         shouldFocus.current = false;
         heading.current?.focus();
-    }, [index]);
+    }, () => [index]);
 
     function navigate(nextIndex: number) {
         if (nextIndex === index) return;

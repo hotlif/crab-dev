@@ -1,19 +1,20 @@
 import { test, expect, settleFiniteAnimations } from '../../../test/visual/component-fixture.mjs';
-import { chooseDesign, openSite } from './site-visual-support.mjs';
+import { toggleMode, openSite } from './site-visual-support.mjs';
 
 const definition = { path: '/design/slider', heading: 'Slider 滑块' };
 const scene = page => page.locator('#slider-threshold');
 const slider = page => scene(page).getByRole('slider', { name: '负载告警阈值' });
 const reading = page => scene(page).locator('[data-threshold-value]');
 const count = page => scene(page).locator('[data-threshold-matches]');
-const designs = ['md3', 'macos', 'shadcn'];
+const designs = ['crab'];
 
 test('Slider has links between its design prototype and component documentation', { tag: ['@website'] }, async ({ page, previewOrigin }) => {
-    await openSite(page, previewOrigin, { path: '/design', heading: '设计' }, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, { path: '/design', heading: '设计' }, { designSystem: 'crab', colorMode: 'light' });
     await page.getByRole('link', { name: '体验滑块原型' }).click();
     await expect(page.getByRole('heading', { name: definition.heading, level: 1 })).toBeVisible();
     await page.getByRole('link', { name: '查看 Slider 组件文档' }).click();
-    await expect(page.getByRole('link', { name: '查看设计原型' })).toHaveAttribute('href', /\/design\/slider\/?$/);
+    await page.getByRole('tab', { name: '设计原型', exact: true }).click();
+    await expect(page.getByRole('link', { name: '独立查看原型' })).toHaveAttribute('href', /\/design\/slider\/?$/);
 });
 
 for (const designSystem of designs) {
@@ -115,11 +116,11 @@ test.describe('Slider touch patterns', () => {
 test('Slider retains its threshold when switching themes in forced colors', { tag: ['@website', '@chromium-only'] }, async ({ page, browserName, previewOrigin }) => {
     test.skip(browserName !== 'chromium');
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
-    await openSite(page, previewOrigin, definition, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode: 'light' });
     await slider(page).press('PageUp');
     await expect(reading(page)).toHaveText('75%');
-    for (const design of ['macos', 'shadcn', 'md3']) {
-        await chooseDesign(page, design);
+    for (const design of ['crab']) {
+        await toggleMode(page);
         await expect(slider(page)).toHaveAttribute('aria-valuetext', '75%');
         await expect(count(page)).toHaveText('2 / 6 个时段达到阈值');
         await expect(slider(page).locator('[data-slot="slider-handle"]')).toHaveCSS('transition-duration', '0s');

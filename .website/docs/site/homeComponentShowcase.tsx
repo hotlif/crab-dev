@@ -1,5 +1,5 @@
 import Alert from "@crab-dev/rc-alert";
-import Avatar, { AvatarGroup } from "@crab-dev/rc-avatar";
+import { AvatarGroup } from "@crab-dev/rc-avatar";
 import Button from "@crab-dev/rc-button";
 import Card from "@crab-dev/rc-card";
 import Checkbox, { CheckboxGroup } from "@crab-dev/rc-checkbox";
@@ -16,13 +16,13 @@ import Select from "@crab-dev/rc-select";
 import Slider from "@crab-dev/rc-slider";
 import Switch from "@crab-dev/rc-switch";
 import Tag from "@crab-dev/rc-tag";
-import { useId, useState } from "react";
+import { useId, useState } from "@crab-dev/aot-dom";
 
 const brandColors = {
     默认: null,
-    紫罗兰: "#6750a4",
+    海蓝: "#2563eb",
     葡萄紫: "#7c3aed",
-    靛青: "#4f46e5",
+    琥珀: "#c16b0c",
 } as const;
 
 type BrandName = keyof typeof brandColors;
@@ -64,49 +64,61 @@ export default function HomeComponentShowcase() {
     const [notifications, setNotifications] = useState(true);
     const [view, setView] = useState<SegmentedValue>("概览");
     const [progress, setProgress] = useState(68);
-    const [message, setMessage] = useState("所有组件均使用当前局部主题。切换设置即可实时预览。");
+    const [message, setMessage] = useState("外观设置只影响此处的预览。");
+
+    const resetAppearance = () => {
+        setTheme(undefined);
+        setSize("medium");
+        setBrandName("默认");
+    };
 
     return (
         <section className="crab-home-demo" aria-labelledby={`${id}-title`}>
             <header className="crab-home-section-heading crab-home-demo-heading">
-                <div>
-                    <span className="crab-home-eyebrow">组件能力墙</span>
-                    <h2 id={`${id}-title`}>真实组件，组合出完整体验。</h2>
-                    <p className="crab-home-section-note">默认跟随全站风格与明暗模式；局部设置可以独立覆盖，直接体验输入、选择、状态和反馈。</p>
-                </div>
-                <div className="crab-home-theme-controls" aria-label="组件能力墙主题设置">
-                    <div>
-                        <span id={`${id}-theme`}>主题</span>
-                        <Segmented
-                            aria-labelledby={`${id}-theme`}
-                            size="small"
-                            options={[{ label: "跟随全站", value: "inherit" }, { label: "亮色", value: "light" }, { label: "暗色", value: "dark" }]}
-                            value={theme ?? "inherit"}
-                            onValueChange={(value) => setTheme(toTheme(value))}
-                        />
-                    </div>
-                    <div>
-                        <span id={`${id}-size`}>尺寸</span>
-                        <Segmented
-                            aria-labelledby={`${id}-size`}
-                            size="small"
-                            options={[{ label: "小", value: "small" }, { label: "中", value: "medium" }, { label: "大", value: "large" }]}
-                            value={size}
-                            onValueChange={(value) => setSize(toSize(value))}
-                        />
-                    </div>
-                    <div>
-                        <span id={`${id}-brand`}>品牌色</span>
-                        <Segmented
-                            aria-labelledby={`${id}-brand`}
-                            size="small"
-                            options={Object.keys(brandColors)}
-                            value={brandName}
-                            onValueChange={(value) => setBrandName(toBrandName(value))}
-                        />
-                    </div>
-                </div>
+                <h2 id={`${id}-title`}>组件预览</h2>
+                <Button type="button" size="s" appearance="text" onClick={resetAppearance}
+                    disabled={!theme && size === "medium" && brandName === "默认"}>
+                    重置外观
+                </Button>
             </header>
+            <div className="crab-home-theme-controls" role="group" aria-label="预览外观">
+                <div>
+                    <span id={`${id}-theme`}>主题</span>
+                    <Segmented block
+                        aria-labelledby={`${id}-theme`}
+                        size="small"
+                        options={[{ label: "跟随全站", value: "inherit" }, { label: "亮色", value: "light" }, { label: "暗色", value: "dark" }]}
+                        value={theme ?? "inherit"}
+                        onValueChange={(value) => setTheme(toTheme(value))}
+                    />
+                </div>
+                <div>
+                    <span id={`${id}-size`}>尺寸</span>
+                    <Segmented block
+                        aria-labelledby={`${id}-size`}
+                        size="small"
+                        options={[{ label: "小", value: "small" }, { label: "中", value: "medium" }, { label: "大", value: "large" }]}
+                        value={size}
+                        onValueChange={(value) => setSize(toSize(value))}
+                    />
+                </div>
+                <div>
+                    <span id={`${id}-brand`}>品牌色</span>
+                    <Segmented block
+                        aria-labelledby={`${id}-brand`}
+                        size="small"
+                        options={(Object.keys(brandColors) as BrandName[]).map(key => ({
+                            label: <span className="crab-home-swatch-label">
+                                <span aria-hidden="true" className="crab-home-swatch" style={{ backgroundColor: brandColors[key] ?? undefined }} />
+                                {key}
+                            </span>,
+                            value: key,
+                        }))}
+                        value={brandName}
+                        onValueChange={(value) => setBrandName(toBrandName(value))}
+                    />
+                </div>
+            </div>
             <ConfigProvider
                 className="crab-home-demo-surface"
                 colorMode={theme}
@@ -192,14 +204,14 @@ export default function HomeComponentShowcase() {
                         <Card variant="elevated" title="团队协作">
                             <div className="crab-home-control-stack">
                                 <div className="crab-home-team-row">
-                                    <AvatarGroup max={4} size="large" aria-label="项目成员">
-                                        <Avatar variant="primary">林</Avatar>
-                                        <Avatar variant="success">周</Avatar>
-                                        <Avatar variant="warning">陈</Avatar>
-                                        <Avatar variant="error">许</Avatar>
-                                        <Avatar>吴</Avatar>
-                                        <Avatar variant="primary">+1</Avatar>
-                                    </AvatarGroup>
+                                    <AvatarGroup max={4} size="large" aria-label="项目成员" items={[
+                                        { variant: "primary", children: "林" },
+                                        { variant: "success", children: "周" },
+                                        { variant: "warning", children: "陈" },
+                                        { variant: "error", children: "许" },
+                                        { children: "吴" },
+                                        { variant: "primary", children: "+1" },
+                                    ]} />
                                     <span>6 位成员在线</span>
                                 </div>
                                 <fieldset className="crab-home-fieldset">

@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Checkbox from "@crab-dev/rc-checkbox";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -14,22 +14,10 @@ const exportTasks = [
 ];
 const availableTasks = exportTasks.filter(task => !task.unavailable);
 const designs = {
-    md3: {
+    crab: {
         queue: "巡检导出队列",
         description: "在巡检工作台勾选要导出的资料，体验部分选中、状态层和整行触控。",
         decision: "使用宽行选择区和圆角色调表面。选中项使用浅色调表面配合实心勾记，鼠标状态层与键盘焦点分别呈现。",
-        size: "medium",
-    },
-    macos: {
-        queue: "导出项目",
-        description: "在导出面板选择报告、记录和附件，再预览已选项目的清单。",
-        decision: "全选复选框位于组首，子项向内缩进。用强调色和勾记表示选择，底部同一行展示已选数量和预览操作。",
-        size: "small",
-    },
-    shadcn: {
-        queue: "选择导出内容",
-        description: "在资料导出表单里勾选独立选项，检查清晰的分组、长标签与汇总反馈。",
-        decision: "每项使用单独的边框和两级文字。选中时加重中性色边框，键盘操作使用独立焦点环，禁用原因保持可读。",
         size: "medium",
     },
 } as const;

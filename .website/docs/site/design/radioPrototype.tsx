@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type DOMEvent } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import Radio, { RadioGroup } from "@crab-dev/rc-radio";
@@ -18,17 +18,9 @@ const viewOptions = [
 ] as const;
 
 const designs = {
-    md3: {
+    crab: {
         size: "medium",
         decision: "用色调表面组织启动设置，圆环和圆点表示选择。悬停和按下使用圆形状态层，键盘焦点有独立轮廓。",
-    },
-    macos: {
-        size: "small",
-        decision: "标签排在小圆盘右侧，选项按同一基线纵向成组。当前生效项和保存操作集中在面板底部，选中项用强调色圆盘和对比圆点表示。",
-    },
-    shadcn: {
-        size: "medium",
-        decision: "每个长说明选项使用独立的中性描边容器，选中时加深描边。短标签横排，使用圆点和焦点环区分选择与键盘焦点。",
     },
 } as const;
 
@@ -89,12 +81,12 @@ export default function RadioPrototype() {
     const viewLabel = `${id}-view-title`;
     const viewHelp = `${id}-view-help`;
 
-    function saveStartup(event: FormEvent<HTMLFormElement>) {
+    function saveStartup(event: DOMEvent<HTMLFormElement>) {
         event.preventDefault();
         setSavedStartup(startup);
     }
 
-    function validateView(event: FormEvent<HTMLFormElement>) {
+    function validateView(event: DOMEvent<HTMLFormElement>) {
         event.preventDefault();
         if (view === "") {
             setValidation("invalid");

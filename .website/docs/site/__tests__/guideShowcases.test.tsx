@@ -1,10 +1,8 @@
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { fireEvent, render, screen, within } from "@crab-dev/wake/test/react";
-import { createContext, use, useState } from "react";
-import type { ComponentType, ReactNode } from "react";
+import { fireEvent, render, screen, within } from "@crab-dev/wake/test/dom";
+import { createContext, useState, useContext, type ComponentType, type Child } from "@crab-dev/aot-dom";
 import type { CommonProps } from "@crab-dev/wake/docs";
-import type { DesignSystem } from "@crab-dev/rc-token-semantic";
-import { DocumentDesignContext, SiteContext } from "../siteContext.js";
+import { SiteContext } from "../siteContext.js";
 
 type DropdownFixtureValue = import("@crab-dev/rc-dropdown-container").DropdownContextValue;
 const DropdownFixtureContext = createContext<DropdownFixtureValue | null>(null);
@@ -12,17 +10,17 @@ const DropdownFixtureContext = createContext<DropdownFixtureValue | null>(null);
 // Floating geometry belongs to rc-dropdown-container; the demos own open state and focus return.
 mock.module("@crab-dev/rc-dropdown-container", () => ({
     __esModule: true,
-    default: ({ children, overlay }: { children: ReactNode; overlay: ReactNode }) => {
+    default: function DropdownFixture({ children, overlay }: { children: Child; overlay: Child }) {
         const [open, setOpen] = useState(false);
         const value: DropdownFixtureValue = {
-            state: { open },
+            state: { get open() { return open; } },
             dispatch: (action) => setOpen(action.payload),
             refs: { setReference: () => {} },
         };
-        return <DropdownFixtureContext value={value}>{children}{open && overlay}</DropdownFixtureContext>;
+        return <DropdownFixtureContext.Provider value={value}>{children}{open && overlay}</DropdownFixtureContext.Provider>;
     },
     useDropdownContext: () => {
-        const value = use(DropdownFixtureContext);
+        const value = useContext(DropdownFixtureContext);
         if (!value) throw new Error("Dropdown fixture is missing its provider");
         return value;
     },
@@ -37,7 +35,7 @@ mock.module("@crab-dev/rc-dropdown-container/internal", () => ({
 // The DOM environment has no layout engine; the size demo only needs measurable bounds.
 mock.module("@crab-dev/rc-auto-sizer", () => ({
     __esModule: true,
-    default: ({ children }: { children: (size: { width: number; height: number }) => ReactNode }) => children({ width: 640, height: 320 }),
+    default: ({ children }: { children: (size: { width: number; height: number }) => Child }) => children({ width: 640, height: 320 }),
 }));
 
 const site = {
@@ -72,23 +70,20 @@ beforeAll(async () => {
 
 /** Keeps the demo on the same site-level axis the documentation site uses. */
 function DesignHarness() {
-    const [design, setDesign] = useState<DesignSystem>("md3");
-    return <SiteContext value={site}>
-        <DocumentDesignContext value={{ design, setDesign }}>
+    return <SiteContext.Provider value={site}>
             <DesignShowcase />
-        </DocumentDesignContext>
-    </SiteContext>;
+    </SiteContext.Provider>;
 }
 
 describe("设计体系演示", () => {
-    it("切换体系保留选择，并给演示边界一个可访问名称", async () => {
+    it("示例保留选择，并给演示边界一个可访问名称", async () => {
         await render(<DesignHarness />);
         const option = screen.getByRole("checkbox", { name: "未选择" }) as HTMLInputElement;
         const text = screen.getByRole("textbox", { name: "项目名称" });
         await fireEvent.click(option.closest("label")!);
         expect(option.checked).toBe(true);
-        await fireEvent.click(screen.getByRole("radio", { name: "macOS" }));
-        expect(screen.getByRole("group", { name: "三种风格交互对照" }).getAttribute("data-crab-design")).toBe("macos");
+        expect(screen.queryByRole("radiogroup", { name: "对照设计体系" })).toBeNull();
+        expect(screen.getByRole("group", { name: "Crab UI 交互示例" }).getAttribute("data-crab-design")).toBe("crab");
         expect(screen.getByRole("checkbox", { name: "未选择" })).toBe(option);
         expect(option.checked).toBe(true);
         expect(screen.getByRole("textbox", { name: "项目名称" })).toBe(text);
@@ -111,7 +106,7 @@ describe("设计体系演示", () => {
 
 describe("尺寸与密度演示", () => {
     it("尺寸和密度独立更新，固定尺寸区域保持标准档", async () => {
-        await render(<SiteContext value={site}><SizeShowcase /></SiteContext>);
+        await render(<SiteContext.Provider value={site}><SizeShowcase /></SiteContext.Provider>);
         const region = screen.getByRole("group", { name: "尺寸演示区域" });
         expect(region.getAttribute("data-crab-size")).toBe("medium");
         await fireEvent.click(screen.getByRole("radio", { name: "大" }));

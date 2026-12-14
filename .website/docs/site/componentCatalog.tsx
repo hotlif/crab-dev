@@ -1,12 +1,12 @@
 import Button from "@crab-dev/rc-button";
-import { useId } from "react";
+import LineEdit from "@crab-dev/rc-line-edit";
+import { useId, useRef, useState } from "@crab-dev/aot-dom";
+import { SearchIcon } from "./ui/icons.js";
 import CatalogPreview from "./catalog/preview.js";
 import type { CatalogPreviewName } from "./catalog/preview.js";
 import { useSiteHref } from "./siteContext.js";
 import { useCatalogReveal } from "./siteMotion.js";
 import "./catalogStyles.js";
-import { useConfig } from "@crab-dev/rc-config-provider";
-import { componentDesignSummaries } from "../_generated/component-design-summaries.js";
 
 interface Category {
     title: string;
@@ -24,18 +24,44 @@ function Arrow() {
 export function CatalogIntro({ categories }: { categories: Category[] }) {
     const href = useSiteHref();
     const ref = useCatalogReveal();
+    const input = useRef<HTMLInputElement>(null);
+    const [query, setQuery] = useState("");
+    const [matches, setMatches] = useState(categories);
+    // Keep the generated MDX headings and their original fragment targets in place.
+    function filter(value: string) {
+        const words = value.toLowerCase().split(/\s+/).filter(Boolean);
+        const sections = ref.current!.closest(".crab-docs-prose")!.querySelectorAll<HTMLElement>(".crab-catalog-section");
+        const results = categories.map(({ title }, index) => {
+            const section = sections[index]!;
+            let count = 0;
+            for (const card of section.querySelectorAll<HTMLElement>("[data-catalog-search]")) {
+                card.hidden = !words.every(word => card.dataset.catalogSearch!.includes(word));
+                if (!card.hidden) count++;
+            }
+            section.hidden = count === 0;
+            const badge = section.querySelector(".crab-catalog-count");
+            if (badge) badge.textContent = `${count} 个`;
+            return { title, count };
+        });
+        setQuery(value);
+        setMatches(results.filter(category => category.count > 0));
+    }
     return (
         <div className="crab-catalog-intro" ref={ref}>
             <div className="crab-catalog-actions">
-                <Button appearance="primary" href={href("guides/getting-started")}>
+                <LineEdit ref={input} className="crab-catalog-filter" aria-label="筛选组件"
+                    placeholder="组件名、包名或用途，可组合搜索" prefix={<SearchIcon />}
+                    value={query} onValueChange={filter} />
+                <span role="status" className="crab-catalog-result">
+                    {query.trim() && (matches.length ? `找到 ${matches.reduce((sum, group) => sum + group.count, 0)} 个` : "没有匹配的组件")}
+                </span>
+                {query && <Button appearance="text" onClick={() => { filter(""); input.current?.focus(); }}>清除筛选</Button>}
+                <Button appearance="text" href={href("guides/getting-started")}>
                     开始使用
                 </Button>
-                <Button appearance="text" href={href("learn")} iconAfter={<Arrow />}>
-                    实战教程
-                </Button>
             </div>
-            <nav className="crab-catalog-categories" aria-label="组件分类索引">
-                {categories.map((category) => (
+            <nav className="crab-catalog-categories" role="navigation" aria-label="组件分类索引">
+                {matches.map((category) => (
                     <Button
                         key={category.title}
                         appearance="text"
@@ -60,24 +86,27 @@ interface CatalogEntry {
 }
 
 export function CatalogItem({ item }: { item: CatalogEntry }) {
-    const { designSystem } = useConfig();
     const { href: slug, name, label, description, preview, category } = item;
     const href = useSiteHref();
     const descriptionId = useId();
     return (
         <Button
             className="crab-catalog-item"
+            data-catalog-search={`${name} ${label} @crab-dev/${preview} ${category ?? ""} ${description}`.toLowerCase()}
             appearance="text"
             href={href(slug)}
             aria-label={`${name} ${label}`.trim()}
             aria-describedby={descriptionId}
         >
-            <span className="crab-catalog-artwork"><CatalogPreview name={preview} /></span>
+            <span className="crab-catalog-artwork">
+                {category && <span className="crab-catalog-purpose">{category}</span>}
+                <CatalogPreview name={preview} />
+            </span>
             <span className="crab-catalog-item-heading">
                 <span className="crab-catalog-item-title"><strong>{name}</strong><span className="crab-catalog-item-label">{label}</span></span>
                 <Arrow />
             </span>
-            <span className="crab-catalog-item-description" id={descriptionId}>{category && <span>用途：{category} · </span>}{componentDesignSummaries[slug.split("/").filter(Boolean).at(-1) ?? ""]?.[designSystem] ?? description}</span>
+            <span className="crab-catalog-item-description" id={descriptionId}>{description}</span>
         </Button>
     );
 }

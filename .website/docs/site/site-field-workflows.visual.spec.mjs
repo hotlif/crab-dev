@@ -1,5 +1,5 @@
 import { test, expect, settleFiniteAnimations } from '../../../test/visual/component-fixture.mjs';
-import { assertDocumentWidth, chooseDesign, designIds, openSite } from './site-visual-support.mjs';
+import { assertDocumentWidth, toggleMode, designIds, openSite } from './site-visual-support.mjs';
 
 const options = { tag: ['@website'] };
 const selectPage = { path: '/design/select', heading: 'Select 选择器' };
@@ -15,13 +15,14 @@ async function capture(scene, info, filename, title) {
 }
 
 test('Select and Form have links from the design overview and component docs', options, async ({ page, previewOrigin }) => {
-    await openSite(page, previewOrigin, { path: '/design', heading: '设计' }, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, { path: '/design', heading: '设计' }, { designSystem: 'crab', colorMode: 'light' });
     for (const [name, definition] of [['选择器', selectPage], ['表单', formPage]]) {
         await page.getByRole('link', { name: `体验${name}原型` }).click();
         await expect(page.getByRole('heading', { name: definition.heading, level: 1 })).toBeVisible();
         await page.getByRole('link', { name: /^查看 (Select|Form) 组件文档$/ }).click();
-        await expect(page.getByRole('link', { name: '查看设计原型' })).toHaveAttribute('href', new RegExp(definition.path + '/?$'));
-        await page.getByRole('navigation', { name: '主导航', exact: true }).getByRole('link', { name: '设计', exact: true }).click();
+        await page.getByRole('tab', { name: '设计原型', exact: true }).click();
+        await expect(page.getByRole('link', { name: '独立查看原型' })).toHaveAttribute('href', new RegExp(definition.path + '/?$'));
+        await page.goto(previewOrigin + '/design');
     }
 });
 
@@ -133,7 +134,7 @@ for (const designSystem of designIds) {
 }
 
 test('Select ignores earlier results and preserves filters across themes', options, async ({ page, previewOrigin }) => {
-    await openSite(page, previewOrigin, selectPage, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, selectPage, { designSystem: 'crab', colorMode: 'light' });
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
     const scene = selectScene(page);
     await scene.getByRole('button', { name: '运行状态', exact: true }).click();
@@ -142,8 +143,8 @@ test('Select ignores earlier results and preserves filters across themes', optio
     await search.fill('运行');
     await expect(scene.getByText('找到 2 个状态。')).toBeVisible();
     await scene.getByRole('checkbox', { name: '运行正常' }).press('Space');
-    for (const theme of ['macos', 'shadcn', 'md3']) {
-        await chooseDesign(page, theme);
+    for (const theme of ['crab']) {
+        await toggleMode(page);
         await expect(search).toHaveValue('运行');
         await expect(scene.getByRole('checkbox', { name: '运行正常' })).toBeChecked();
         await expect(scene.getByText('显示 1 台设备')).toBeVisible();
@@ -151,7 +152,7 @@ test('Select ignores earlier results and preserves filters across themes', optio
 });
 
 test('Form preserves both fields across actual theme changes in forced colors', options, async ({ page, previewOrigin }) => {
-    await openSite(page, previewOrigin, formPage, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, formPage, { designSystem: 'crab', colorMode: 'light' });
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
     const scene = formScene(page);
     const name = scene.getByRole('textbox', { name: /配置名称/ });
@@ -159,8 +160,8 @@ test('Form preserves both fields across actual theme changes in forced colors', 
     await name.fill('南区夜间配置');
     await interval.click();
     await page.getByRole('option', { name: '每 15 秒' }).click();
-    for (const theme of ['macos', 'shadcn', 'md3']) {
-        await chooseDesign(page, theme);
+    for (const theme of ['crab']) {
+        await toggleMode(page);
         await expect(name).toHaveValue('南区夜间配置');
         await expect(interval).toContainText('每 15 秒');
         await expect(scene.locator('[data-form-dirty]')).toHaveText('有未保存修改');

@@ -1,12 +1,10 @@
 import { css } from "@crab-dev/css";
 import Preview from "@crab-dev/rc-component-preview";
-import Masonry from "@crab-dev/rc-masonry";
-import { useResizeObserver } from "@crab-dev/rc-hooks";
-import token from "@crab-dev/rc-token-semantic";
-import { useRef, useState } from "react";
+import token, { type DesignSystem } from "@crab-dev/rc-token-semantic";
+import { bind, useContext, useLayoutEffect, useState } from "@crab-dev/aot-dom";
 import { useConfig } from "@crab-dev/rc-config-provider";
-import type { ComponentDesignDocuments } from "./componentDesignGuide.js";
 import { useSiteHref } from "./siteContext.js";
+import { DemoIndexContext } from "./documentNavigation.js";
 import ComponentDemo, {
     EmptyComponentDemos,
     type ComponentDemoCodeTheme,
@@ -26,52 +24,47 @@ export interface ComponentDemoRecord {
     readonly previewPath: string;
     readonly workbenchPath: string;
     readonly density: "compact" | "regular" | "spacious";
-    readonly layout: "grid" | "wide";
     readonly group: string | null;
+    readonly designs?: readonly DesignSystem[];
 }
 
 interface ComponentDemosProps {
     readonly demos: readonly ComponentDemoRecord[];
-    readonly documents?: ComponentDesignDocuments;
 }
 
 const collectionStyle = css`
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: ${token.space['section-gap']};
     margin-block: ${token.space['group-gap']};
 `;
 
 const groupStyle = css`
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: ${token.space['group-gap']};
 `;
 
 const groupTitleStyle = css`
     margin: 0;
     padding-block-end: ${token.space['component-gap']};
-    border-bottom: 1px solid ${token.color.border.default};
+    border-bottom: 1px solid ${token.color.border.subtle};
     color: ${token.color.text.primary};
     font-size: ${token.font.size.subhead};
-    font-weight: ${token.font.weight.heading};
+    font-weight: ${token.font.weight.strong};
 `;
 
-const layoutStyle = css`
-    display: grid;
-    min-width: 0;
-    gap: ${token.space['group-gap']};
-`;
-
-const masonryStyle = css`
-    min-width: 0;
-    column-gap: ${token.space['group-gap']};
-`;
+function demoSlug(demo: ComponentDemoRecord) {
+    return demo.id.replace(/^docs\/demos\//, "").replace(/\.demo\.tsx$/, "");
+}
 
 function DemoCard({ demo }: { readonly demo: ComponentDemoRecord }) {
     const href = useSiteHref();
     const [codeTheme, setCodeTheme] = useState<ComponentDemoCodeTheme>("light");
-
     return (
         <Preview
+            id={"demo-" + demoSlug(demo)}
+            tabIndex={-1}
             title={demo.title}
             description={demo.description}
             sourceCode={demo.sourceCode}
@@ -79,7 +72,6 @@ function DemoCard({ demo }: { readonly demo: ComponentDemoRecord }) {
             density={demo.density}
             codeTheme={codeTheme}
             data-component-demo-id={demo.id}
-            data-demo-layout={demo.layout}
         >
             <ComponentDemo demo={demo} onThemeChange={setCodeTheme} />
         </Preview>
@@ -104,80 +96,48 @@ function collectDemoGroups(demos: readonly ComponentDemoRecord[]): readonly Demo
     return [...groups].map(([title, groupedDemos]) => ({ title, demos: groupedDemos }));
 }
 
-function DemoMasonry({ demos }: { readonly demos: readonly ComponentDemoRecord[] }) {
-    const containerRef = useRef<HTMLDivElement>(null);
-    const [layout, setLayout] = useState({ columns: 1, gutter: 0 });
-
-    useResizeObserver(containerRef, ({ target, contentRect }) => {
-        const gutter = Number.parseFloat(getComputedStyle(target).columnGap) || 0;
-        // Preserve the existing 19rem minimum, using the content width rather
-        // than viewport breakpoints so navigation and wide demos remain usable.
-        const minColumnWidth = 19 * (Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
-        const columns = Math.max(1, Math.min(demos.length,
-            Math.floor((contentRect.width + gutter) / (minColumnWidth + gutter))));
-        setLayout(previous => previous.columns === columns && previous.gutter === gutter
-            ? previous : { columns, gutter });
-    });
-
-    return (
-        <div ref={containerRef} className={masonryStyle} data-demo-masonry>
-            <Masonry columns={layout.columns} gutter={layout.gutter}>
-                {demos.map(demo => <DemoCard key={demo.id} demo={demo} />)}
-            </Masonry>
-        </div>
-    );
+function DemoList({ demos }: ComponentDemosProps) {
+    return <div className={groupStyle}>
+        {() => demos.map(demo => <DemoCard key={demo.id} demo={demo} />)}
+    </div>;
 }
 
-function DemoLayout({ demos }: { readonly demos: readonly ComponentDemoRecord[] }) {
-    const runs: { wide: boolean; demos: ComponentDemoRecord[] }[] = [];
-    for (const demo of demos) {
-        const previous = runs.at(-1);
-        if (demo.layout !== "wide" && previous && !previous.wide) {
-            previous.demos.push(demo);
-        } else {
-            runs.push({ wide: demo.layout === "wide", demos: [demo] });
-        }
-    }
-
-    return (
-        <div className={layoutStyle}>
-            {runs.map(run => run.wide
-                ? <DemoCard key={run.demos[0].id} demo={run.demos[0]} />
-                : <DemoMasonry key={run.demos[0].id} demos={run.demos} />)}
-        </div>
-    );
+function demoTarget(demos: readonly ComponentDemoRecord[]) {
+    return "examples-" + demoSlug(demos[0]);
 }
 
-export default function ComponentDemos({ demos, documents }: ComponentDemosProps) {
-    const { designSystem } = useConfig();
-    if (documents) {
-        const allowed = new Set(documents[designSystem].demos.map(name => `docs/demos/${name}`));
-        const selected = demos.filter(demo => allowed.has(demo.id));
-        // Keep common examples mounted in source order across design changes.
-        return <div className={collectionStyle} data-design-examples={designSystem}>
-            {selected.map(demo => <DemoCard key={demo.id} demo={demo} />)}
-        </div>;
-    }
-    if (demos.length === 0) return <EmptyComponentDemos />;
+function DemoSection({ title, demos }: DemoGroup) {
+    return <section className={groupStyle} data-demo-group={title}>
+        <h3 tabIndex={-1} id={demoTarget(demos)} className={groupTitleStyle}>{title}</h3>
+        <DemoList demos={demos} />
+    </section>;
+}
 
-    const groups = collectDemoGroups(demos);
+export default function ComponentDemos({ demos }: ComponentDemosProps) {
+    const config = useConfig();
+    const groups = bind(() => collectDemoGroups(demos.filter(demo =>
+        !demo.designs || demo.designs.includes(config.designSystem),
+    )), () => [demos, config.designSystem]);
 
+    const chapters = () => groups().filter(group => group.title !== null);
+    const publish = useContext(DemoIndexContext);
+    useLayoutEffect(() => {
+        if (!publish) return;
+        publish(groups().flatMap(group => group.demos.map((demo, index) => ({
+            id: "demo-" + demoSlug(demo), title: demo.title, group: index === 0 ? group.title : null,
+        }))));
+        return () => publish([]);
+    }, () => [groups(), publish]);
     return (
-        <div className={collectionStyle}>
-            {groups.map((group) => (
+        <div className={collectionStyle} data-design-examples={config.designSystem}>
+            {() => chapters().length > 1 && <nav role="navigation" className="crab-example-index" aria-label="示例分组">
+                {chapters().map(group => <a key={group.title!} href={"#" + encodeURIComponent(demoTarget(group.demos))}>{group.title}</a>)}
+            </nav>}
+            {() => groups().length ? groups().map((group) => (
                 group.title === null
-                    ? <DemoLayout key="ungrouped" demos={group.demos} />
-                    : (
-                        <section
-                            key={group.title}
-                            className={groupStyle}
-                            data-demo-group={group.title}
-                        >
-                            <h3 className={groupTitleStyle}>{group.title}</h3>
-                            <DemoLayout demos={group.demos} />
-                        </section>
-                    )
-            ))}
+                    ? <DemoList key="ungrouped" demos={group.demos} />
+                    : <DemoSection key={group.title} title={group.title} demos={group.demos} />
+            )) : <EmptyComponentDemos />}
         </div>
     );
 }

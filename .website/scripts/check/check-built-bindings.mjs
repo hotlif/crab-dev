@@ -11,7 +11,6 @@ const hostGlobals = {
     ...globals.node,
     define: "readonly",
     Temporal: "readonly",
-    __REACT_DEVTOOLS_GLOBAL_HOOK__: "readonly",
     __webpack_init_sharing__: "readonly",
     __webpack_share_scopes__: "readonly",
     regeneratorRuntime: "readonly",

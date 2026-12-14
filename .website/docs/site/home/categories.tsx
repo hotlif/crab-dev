@@ -1,37 +1,38 @@
 import Button from "@crab-dev/rc-button";
-import Card from "@crab-dev/rc-card";
 import type { HomeSectionProps } from "./hero.js";
 
 const categories = [
-    { id: "home-inputs-actions", title: "输入与操作", detail: "录入、选择和提交清晰可控。", items: [["按钮", "button"], ["表单", "form"], ["选择器", "select"], ["文本输入", "line-edit"]] },
-    { id: "home-content-display", title: "信息展示", detail: "让对象、状态和层级一目了然。", items: [["卡片", "card"], ["头像", "avatar"], ["标签", "tag"], ["空状态", "empty"]] },
-    { id: "home-feedback-overlays", title: "反馈与浮层", detail: "及时解释结果和下一步操作。", items: [["对话框", "dialog"], ["抽屉", "drawer"], ["警告提示", "alert"], ["文字提示", "tooltip"]] },
-    { id: "home-navigation", title: "导航", detail: "在复杂信息中保持方向感。", items: [["标签页", "tabs"], ["菜单", "menu"], ["分页", "pagination"], ["路由", "router"]] },
-    { id: "home-layout-performance", title: "布局与性能", detail: "从响应式布局到大数据渲染。", items: [["分栏", "split-pane"], ["虚拟滚动", "virtual"], ["瀑布流", "masonry"], ["自动尺寸", "auto-sizer"]] },
-    { id: "home-data-visualization", title: "数据与可视化", detail: "浏览、比较和理解业务数据。", items: [["表格", "table"], ["树形结构", "tree"], ["柱状图", "bar-chart"], ["画布", "canvas"]] },
+    { id: "home-inputs-actions", title: "输入与操作", path: "M5 5h16a2 2 0 0 1 2 2v7m-12 5H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 9v6m7-3 9 6-4 1-2 4Z", items: [["按钮", "button"], ["表单", "form"], ["选择器", "select"], ["文本输入", "line-edit"]] },
+    { id: "home-content-display", title: "信息展示", path: "M7 4h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM9 9h10m-10 5h6M2 9v10a3 3 0 0 0 3 3h13", items: [["卡片", "card"], ["头像", "avatar"], ["标签", "tag"], ["空状态", "empty"]] },
+    { id: "home-feedback-overlays", title: "反馈与浮层", path: "M6 4h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-6 4v-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Zm3 7 3 3 5-5", items: [["对话框", "dialog"], ["抽屉", "drawer"], ["警告提示", "alert"], ["文字提示", "tooltip"]] },
+    { id: "home-navigation", title: "导航", path: "M23 13a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9 17l2.5-5.5L17 9l-2.5 5.5Z", items: [["标签页", "tabs"], ["菜单", "menu"], ["分页", "pagination"], ["路由", "router"]] },
+    { id: "home-layout-performance", title: "布局与性能", path: "M5 4h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm5 0v18m0-11h13", items: [["分栏", "split-pane"], ["虚拟滚动", "virtual"], ["瀑布流", "masonry"], ["自动尺寸", "auto-sizer"]] },
+    { id: "home-data-visualization", title: "数据与可视化", path: "M3 22h20M5 18v-7h3v7m4 0V4h3v14m4 0v-4h3v4", items: [["表格", "table"], ["树形结构", "tree"], ["柱状图", "bar-chart"], ["画布", "canvas"]] },
 ] as const;
 
 export default function HomeCategories({ href }: HomeSectionProps) {
     return (
         <section className="crab-home-section crab-home-categories-section" id="components" aria-labelledby="component-title">
             <header className="crab-home-section-heading">
-                <div><span className="crab-home-eyebrow">精选任务</span><h2 id="component-title">从常用能力开始探索。</h2><p className="crab-home-section-note">按界面任务查找常用组件，或浏览完整组件目录。</p></div>
-                <Button appearance="text" className="crab-home-catalog-action" href={href("learn/components")}>查看全部组件 <span aria-hidden="true">→</span></Button>
+                <h2 id="component-title">按用途查找组件</h2>
+                <Button appearance="text" aria-label="查看全部组件" className="crab-home-catalog-action" href={href("learn/components")}>查看全部组件 <span aria-hidden="true">→</span></Button>
             </header>
             <div className="crab-home-categories">
                 {categories.map((category) => (
                     <article className="crab-home-category" id={category.id} aria-labelledby={`${category.id}-title`} key={category.id}>
-                        <Card variant="outlined" className="crab-home-category-panel">
-                            <Card.Body className="crab-home-category-body">
-                                <header className="crab-home-category-heading">
-                                    <h3 id={`${category.id}-title`}>{category.title}</h3>
-                                    <p>{category.detail}</p>
-                                </header>
-                                <nav className="crab-home-component-links" aria-label={`${category.title}组件`}>
-                                    {category.items.map(([label, slug]) => <Button key={slug} className="crab-home-category-link" appearance="text" href={href(`components/rc-${slug}`)} iconAfter={<span className="crab-home-category-arrow" aria-hidden="true">→</span>}>{label}</Button>)}
-                                </nav>
-                            </Card.Body>
-                        </Card>
+                        <div className="crab-home-category-panel">
+                            <h3 id={`${category.id}-title`}>
+                                <svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d={category.path} />
+                                </svg>
+                                {category.title}
+                            </h3>
+                            <nav className="crab-home-component-links" aria-label={`${category.title}组件`}>
+                                {category.items.map(([label, slug]) => (
+                                    <a key={slug} className="crab-home-category-link" href={href(`components/rc-${slug}`)}>{label}</a>
+                                ))}
+                            </nav>
+                        </div>
                     </article>
                 ))}
             </div>

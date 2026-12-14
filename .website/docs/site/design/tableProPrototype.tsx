@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
-import { useConfig } from "@crab-dev/rc-config-provider";
 import LineEdit from "@crab-dev/rc-line-edit";
 import type { Row } from "@crab-dev/rc-table";
 import TablePro, { type DataTypeLoader, type ProtocolColumnType, type ProtocolTableState, type ResultScope, type ResultSelection, type TableDataRequest, type TableProHandle } from "@crab-dev/rc-table-pro";
@@ -57,7 +56,6 @@ interface Batch {
 }
 
 export default function TableProPrototype() {
-    const { designSystem } = useConfig();
     const [initial] = useState(readView);
     const [view, setView] = useState(initial);
     const [rows, setRows] = useState(initialRows);
@@ -74,7 +72,7 @@ export default function TableProPrototype() {
         ? rows.filter((entry) => selection.ids.has(entry.id))
         : findMatching(rows, selection.scope).filter((entry) => !selection.excludedIds.has(entry.id));
 
-    const request = useCallback<TableDataRequest<MonitorRow>>(async (query) => {
+    const request: TableDataRequest<MonitorRow> = async (query) => {
         const fail = failRequest.current;
         failRequest.current = false;
         await new Promise<void>((resolve) => setTimeout(resolve, 420));
@@ -85,7 +83,7 @@ export default function TableProPrototype() {
         if (sort) matching.sort((a, b) => (a.dataRef.rounds - b.dataRef.rounds) * (sort.direction === "asc" ? 1 : -1));
         const start = (query.page - 1) * query.pageSize;
         return { rows: matching.slice(start, start + query.pageSize), total: matching.length };
-    }, []);
+    };
 
     useEffect(() => {
         if (!batch) return;
@@ -105,7 +103,7 @@ export default function TableProPrototype() {
             void table.current?.refresh().catch(() => undefined);
         }, 540);
         return () => clearTimeout(timer);
-    }, [batch]);
+    });
 
     function confirm() {
         if (!selectedRows.length || batch) return;
@@ -120,7 +118,6 @@ export default function TableProPrototype() {
             ["查询与视图", "搜索与状态筛选作用于所有记录。列设置、搜索词、筛选和页码保存在本浏览器，刷新后恢复。"],
             ["选择范围", "表头仅选择当前页。选择全部匹配记录则覆盖当前查询的所有页。更改查询会清除跨页全选，逐条选择按设备保留。"],
             ["失败恢复", "模拟读取失败后可重试同一查询。首次批量复核模拟失败，保留选择，重试提交已选设备。"],
-            ["主题差异", "MD3 用着色区分查询和批量动作，macOS 采用紧凑行密度，shadcn/ui 用中性边界突出列管理。"],
         ]}>
         <div className="crab-data-actions">
             <Button appearance="primary" disabled={!selectedRows.length} loading={batch !== null} onClick={confirm}>
@@ -138,7 +135,7 @@ export default function TableProPrototype() {
         <p className="crab-data-status" role="status" data-batch-result>{notice}</p>
         <div className="crab-data-viewport">
             <TablePro ref={table} className="crab-data-table-pro" aria-label="设备复核结果" fetchColumns={fetchColumns} request={request}
-                density={designSystem === "macos" ? "compact" : "standard"} showRowNumber={false} showSearchBar searchMode="server"
+                density={"standard"} showRowNumber={false} showSearchBar searchMode="server"
                 sortMode="server" pagination={{ defaultPageSize: 4, pageSizeOptions: [4, 6, 12], showSizeChanger: false }}
                 typeLoaders={loaders} sideBar resizable initialState={initial} onStateChange={(newState) => {
                     setView(newState);

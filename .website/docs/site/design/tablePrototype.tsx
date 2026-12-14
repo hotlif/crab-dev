@@ -1,8 +1,7 @@
-import { type Key, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Key } from "@crab-dev/aot-dom";
 import Alert from "@crab-dev/rc-alert";
 import AutoSizer from "@crab-dev/rc-auto-sizer";
 import Button from "@crab-dev/rc-button";
-import { useConfig } from "@crab-dev/rc-config-provider";
 import LineEdit from "@crab-dev/rc-line-edit";
 import Spin from "@crab-dev/rc-spin";
 import Table, { type ColumnType, type Row, type SortColumn } from "@crab-dev/rc-table";
@@ -24,7 +23,7 @@ function NoteEditor({ initial, name, onCommit, onCancel }: { initial: string; na
     return <LineEdit size="small" bordered={false} autoFocus defaultValue={initial} maxLength={60} aria-label={name}
         onBlur={(event) => { if (!canceled.current) onCommit(event.currentTarget.value.trim()); }}
         onKeyDown={(event) => {
-            if (event.nativeEvent.isComposing) return;
+            if (event.isComposing) return;
             if (event.key === "Escape") {
                 event.preventDefault();
                 event.stopPropagation();
@@ -39,7 +38,6 @@ function NoteEditor({ initial, name, onCommit, onCancel }: { initial: string; na
 }
 
 export default function TablePrototype() {
-    const { designSystem } = useConfig();
     const [rows, setRows] = useState(initialRows);
     const [selected, setSelected] = useState(new Set<Key>());
     const [sort, setSort] = useState<SortColumn[]>([]);
@@ -50,7 +48,7 @@ export default function TablePrototype() {
         if (phase !== "loading") return;
         const finish = setTimeout(() => setPhase("ready"), 800);
         return () => clearTimeout(finish);
-    }, [phase]);
+    });
 
     const columns: ColumnType<Equipment>[] = [
         { name: "$.id", title: "设备号", width: 90 },
@@ -74,7 +72,6 @@ export default function TablePrototype() {
             ["基础职责", "Table 管理当前设备清单的排序、选择和单元格编辑。跨页查询和批量范围由 TablePro 承载。"],
             ["单元格编辑", "双击备注或通过键盘进入编辑。Enter 和失焦保存文字，Esc 保留原备注。空备注标为未记录，次数为零时显示 0。"],
             ["窄屏与状态", "表格在自己的区域水平滚动。读取、无匹配和加载失败各自有可读提示，重试保持当前列表草稿。"],
-            ["主题差异", "MD3 使用清晰表头状态，macOS 使用紧凑行密度，shadcn/ui 用中性边界和容易区分的选择反馈。"],
         ]}>
         <div className="crab-data-actions">
             <Button appearance="primary" loading={phase === "loading"} onClick={() => setPhase("loading")}>重新读取</Button>
@@ -87,7 +84,7 @@ export default function TablePrototype() {
             <AutoSizer disableHeight defaultWidth={360}>
                 {({ width }) => <Spin spinning={phase === "loading"} delay={140} tip="正在读取设备清单">
                     <Table width={width} height={260} aria-label="设备巡检清单" editType="cell"
-                        density={designSystem === "macos" ? "compact" : "standard"}
+                        density={"standard"}
                         columns={columns} rows={phase === "empty" || phase === "failed" ? [] : rows}
                         empty={<span>{phase === "failed" ? "暂无可用设备数据。" : "当前没有匹配的设备。"}</span>}
                         sortColumns={sort} onSortColumnsChange={setSort}

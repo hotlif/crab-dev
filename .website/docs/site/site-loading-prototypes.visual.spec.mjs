@@ -149,14 +149,14 @@ for (const designSystem of designIds) {
 
 test('animation preferences preserve readable waiting and placeholder state', options, async ({ page, previewOrigin }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
-    await openSite(page, previewOrigin, pages.skeleton, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, pages.skeleton, { designSystem: 'crab', colorMode: 'light' });
     await page.getByRole('button', { name: '模拟首次加载' }).press('Enter');
     const placeholder = page.locator('[data-skeleton-placeholder]');
     await expect(placeholder).toBeVisible();
     expect(await placeholder.evaluate(node => node.getAnimations({ subtree: true }).filter(animation => animation.effect.getTiming().iterations === Infinity).length)).toBe(0);
     await expect(page.locator('[data-skeleton-status]')).toContainText('正在加载');
 
-    await openSite(page, previewOrigin, pages.spin, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, pages.spin, { designSystem: 'crab', colorMode: 'light' });
     await page.getByRole('radio', { name: '局部面板' }).press('Space');
     await page.getByRole('button', { name: '模拟慢请求' }).press('Enter');
     const tip = page.getByRole('status').filter({ hasText: '正在读取设备列表' });

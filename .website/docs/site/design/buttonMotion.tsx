@@ -1,6 +1,5 @@
-import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useState, type CSSProperties, type DOMEvent, type Child } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
-import { useConfig } from "@crab-dev/rc-config-provider";
 import SiteIcon from "../siteIcon.js";
 import { buttonExamples, type ButtonKind } from "./buttonKinds.js";
 import "./buttonMotion.styles.js";
@@ -18,12 +17,11 @@ type SampleProps = {
 };
 
 export function SampleButton({ children, kind = "primary", busy, disabled, selected, expanded, controls, type = "button", onClick }: SampleProps & {
-    onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+    onClick?: (event: DOMEvent<HTMLButtonElement, MouseEvent>) => void;
 }) {
-    const { designSystem } = useConfig();
     const { appearance } = buttonExamples[kind];
     const iconOnly = kind === "icon";
-    const round = !iconOnly && designSystem === "md3";
+    const round = !iconOnly;
     return <Button type={type} appearance={appearance} danger={kind === "danger"}
         shape={iconOnly ? "circle" : round ? "round" : undefined}
         icon={iconOnly ? <SiteIcon name="refresh" /> : undefined} aria-label={iconOnly ? children : undefined}
@@ -35,7 +33,7 @@ export function SampleButton({ children, kind = "primary", busy, disabled, selec
 
 export function MotionButton({ onActivate, ...props }: SampleProps & { onActivate?: () => void }) {
     const [pulse, setPulse] = useState<{ sequence: number; x: number; y: number; color: string; radius: string } | null>(null);
-    function activate(event: MouseEvent<HTMLButtonElement>) {
+    function activate(event: DOMEvent<HTMLButtonElement, MouseEvent>) {
         if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
             const rect = event.currentTarget.getBoundingClientRect();
             const x = event.detail && rect.width ? (event.clientX - rect.left) * 100 / rect.width : 50;
@@ -55,7 +53,7 @@ export function MotionButton({ onActivate, ...props }: SampleProps & { onActivat
     </span>;
 }
 
-export function MotionFeedback({ phase, children }: { phase: SavePhase; children: ReactNode }) {
+export function MotionFeedback({ phase, children }: { phase: SavePhase; children: Child }) {
     const result = phase === "success" || phase === "failed";
     return <p className="crab-design-feedback" role="status" data-phase={phase} data-motion-result={result || undefined}>
         {result && <svg key={phase} className="crab-design-result-icon" viewBox="0 0 20 20" aria-hidden="true">

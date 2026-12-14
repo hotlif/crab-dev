@@ -17,7 +17,7 @@ const examplesDirectory = path.join(websiteDirectory, "docs/examples");
 const manifestFilename = "library.manifest.json";
 const require = createRequire(import.meta.url);
 const wakeDirectory = path.dirname(require.resolve("@crab-dev/wake/package.json"));
-const wakeBin = path.join(wakeDirectory, "bin/wake.mjs");
+const wakeBin = path.resolve(wakeDirectory, require("@crab-dev/wake/package.json").bin);
 const REGENERATE_DEBOUNCE_MS = 120;
 
 await generateDocs();

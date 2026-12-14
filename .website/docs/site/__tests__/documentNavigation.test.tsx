@@ -1,28 +1,28 @@
 import { afterEach, describe, expect, it } from "@crab-dev/wake/test";
-import { act, fireEvent, render, screen, within } from "@crab-dev/wake/test/react";
+import { fireEvent, render, screen, within } from "@crab-dev/wake/test/dom";
 import type { PageProps } from "@crab-dev/wake/docs";
 import { categoryForPath, groupsForCategory, PageSections } from "../documentNavigation.js";
+import { flushSync } from "@crab-dev/aot-dom";
 
 const initialViewport = window.innerWidth;
 afterEach(() => { Object.defineProperty(window, "innerWidth", { configurable: true, value: initialViewport }); });
 
 describe("文档导航", () => {
-    it("分类从现有导航数据划分，组件目录不混入实战", () => {
+    it("分类从现有导航数据划分，组件目录不混入指南", () => {
         const page = (slug: string) => ({ slug, href: `/docs${slug}`, title: slug });
         const groups = [
             { id: "project", title: "项目", pages: [page("/")], sections: [{ id: "learning", title: "学习", expanded: true, active: false,
-                pages: [page("/learn/components"), page("/learn"), page("/learn/practice-profile"), page("/guides/getting-started"), page("/guides/toolchain")] }] },
+                pages: [page("/learn/components"), page("/guides/getting-started"), page("/guides/toolchain")] }] },
             { id: "components", title: "组件", pages: [], sections: [{ id: "inputs", title: "输入", expanded: true, active: true, pages: [page("/components/rc-radio")] }] },
             { id: "design", title: "设计", pages: [page("/design")], sections: [
                 { id: "design-prototypes", title: "组件原型", expanded: true, active: true, pages: [page("/design/button")] },
                 { id: "design-foundations", title: "设计基础", expanded: true, active: false, pages: [page("/guides/design-styles")] },
             ] },
         ];
-        expect(groupsForCategory(groups, "learn")[0].pages.map(item => item.slug)).toEqual(["/learn", "/learn/practice-profile"]);
         expect(groupsForCategory(groups, "components")[0].pages[0].slug).toBe("/learn/components");
         expect(groupsForCategory(groups, "components")[0].sections[0].pages[0].slug).toBe("/components/rc-radio");
         expect(groupsForCategory(groups, "tools")[0].pages.map(item => item.slug)).toEqual(["/guides/toolchain"]);
-        expect(categoryForPath("/learn/")).toBe("learn");
+        expect(categoryForPath("/learn/")).toBeNull();
         expect(categoryForPath("/")).toBeNull();
         expect(categoryForPath("/guides/design-styles")).toBe("design");
         expect(categoryForPath("/guides/dependencies")).toBe("tools");
@@ -72,7 +72,11 @@ describe("文档导航", () => {
         expect(initial?.getAttribute("aria-current")).toBe("location");
         await fireEvent.click(api);
         expect(api.getAttribute("aria-current")).toBe("location");
+        expect(toggle.getAttribute("aria-expanded")).toBe("false");
+        expect(toggle.textContent).toContain("API");
+        expect(document.activeElement).toBe(document.getElementById("section-4"));
         expect(screen.getAllByRole("heading").length).toBe(6);
+        await fireEvent.click(toggle);
         expect(chapters.getAllByRole("link").length).toBe(6);
         await fireEvent.click(toggle);
         expect(screen.queryByRole("navigation", { name: "章节导航" })).toBeNull();
@@ -82,6 +86,21 @@ describe("文档导航", () => {
         await fireEvent.click(toggle);
         expect(screen.getByRole("navigation", { name: "章节导航" })).toBe(navigation);
         expect(navigation.closest('[inert]')).toBeNull();
+    });
+
+    it("窄屏展开目录后按 Escape 可退回原按钮，继续阅读当前示例", async () => {
+        const page: PageProps["page"] = {
+            slug: "/components/rc-button", href: "/components/rc-button", title: "Button", description: "", status: "stable", draft: false,
+            headings: [{ title: "示例", id: "examples", depth: 2, href: "/components/rc-button#examples" }],
+        };
+        await render(<PageSections page={page}><h2 id="examples">示例</h2></PageSections>);
+        const toggle = screen.getByRole("button", { name: "本页内容" });
+        await fireEvent.click(toggle);
+        const link = screen.getByRole("link", { name: "示例" });
+        link.focus();
+        await fireEvent.keyDown(link, { key: "Escape" });
+        expect(toggle.getAttribute("aria-expanded")).toBe("false");
+        expect(document.activeElement).toBe(toggle);
     });
 
     it("宽窄布局切换移动目录但保留正文中的输入与实例", async () => {
@@ -95,14 +114,13 @@ describe("文档导航", () => {
         </PageSections></div>);
         const draft = screen.getByRole("textbox", { name: "未提交的草稿" });
         if (!(draft instanceof HTMLInputElement)) throw new Error("草稿应当是输入框");
-        await fireEvent.change(draft, { target: { value: "保留内容" } });
+        await fireEvent.input(draft, { target: { value: "保留内容" } });
         const content = view.container.querySelector(".crab-docs-content")!;
         for (const width of [1000, 999, 700, 1200]) {
             Object.defineProperty(content, "clientWidth", { configurable: true, value: width });
-            await act(async () => {
-                window.dispatchEvent(new Event("resize"));
-                await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-            });
+            window.dispatchEvent(new Event("resize"));
+            await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+            flushSync();
             expect(screen.getByRole("textbox", { name: "未提交的草稿" })).toBe(draft);
             expect(draft.value).toBe("保留内容");
             if (width >= 1000) {
@@ -114,10 +132,9 @@ describe("文档导航", () => {
             }
         }
         Object.defineProperty(window, "innerWidth", { configurable: true, value: 1100 });
-        await act(async () => {
-            window.dispatchEvent(new Event("resize"));
-            await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-        });
+        window.dispatchEvent(new Event("resize"));
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        flushSync();
         expect(screen.queryByRole("navigation", { name: "章节导航" })).toBeNull();
         expect(screen.getByRole("button", { name: "本页内容" })).toBeTruthy();
         expect(screen.getByRole("textbox", { name: "未提交的草稿" })).toBe(draft);
@@ -145,12 +162,11 @@ describe("文档导航", () => {
             const content = view.container.querySelector(".crab-docs-content")!;
             const input = screen.getByRole("textbox", { name: "目录旁的草稿" });
             Object.defineProperty(content, "clientWidth", { configurable: true, value: 1100 });
-            await act(async () => {
-                input.focus();
-                notify(); notify(); notify();
-                expect(screen.getByRole("button", { name: "本页内容" })).toBeTruthy();
-                await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-            });
+            input.focus();
+            notify(); notify(); notify();
+            expect(screen.getByRole("button", { name: "本页内容" })).toBeTruthy();
+            await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+            flushSync();
             expect(screen.getByRole("navigation", { name: "章节导航" })).toBeTruthy();
             expect(screen.getByRole("textbox", { name: "目录旁的草稿" })).toBe(input);
             expect(document.activeElement).toBe(input);

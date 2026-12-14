@@ -1,8 +1,8 @@
 import { test, expect, settleFiniteAnimations } from '../../../test/visual/component-fixture.mjs';
-import { chooseDesign, openSite } from './site-visual-support.mjs';
+import { toggleMode, openSite } from './site-visual-support.mjs';
 
 const definition = { path: '/design/segmented', heading: 'Segmented 分段控制器' };
-const designs = ['md3', 'macos', 'shadcn'];
+const designs = ['crab'];
 const trend = page => page.locator('#segmented-trend');
 const overflow = page => page.locator('#segmented-overflow');
 const period = (page, name) => trend(page).getByRole('radio', { name, exact: true });
@@ -14,12 +14,13 @@ async function tabToTrend(page) {
 }
 
 test('Segmented prototype is linked from the design overview and component docs', { tag: ['@website'] }, async ({ page, previewOrigin }) => {
-    await openSite(page, previewOrigin, { path: '/design', heading: '设计' }, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, { path: '/design', heading: '设计' }, { designSystem: 'crab', colorMode: 'light' });
     await page.getByRole('link', { name: '体验分段控制器原型' }).click();
     await expect(page.getByRole('heading', { name: definition.heading, level: 1 })).toBeVisible();
     await page.getByRole('link', { name: /查看 Segmented 组件文档/ }).click();
     await expect(page).toHaveURL(/\/components\/rc-segmented\/?$/);
-    await expect(page.getByRole('link', { name: '查看设计原型' })).toHaveAttribute('href', /\/design\/segmented\/?$/);
+    await page.getByRole('tab', { name: '设计原型', exact: true }).click();
+    await expect(page.getByRole('link', { name: '独立查看原型' })).toHaveAttribute('href', /\/design\/segmented\/?$/);
 });
 
 for (const designSystem of designs) {
@@ -94,9 +95,9 @@ for (const designSystem of designs) {
 }
 
 for (const [colorMode, width] of [['light', 1440], ['dark', 320]]) {
-    test(`MD3 outlined segments keep their label centers and geometry in ${colorMode}`, { tag: ['@website'] }, async ({ page, previewOrigin }) => {
+    test(`crab outlined segments keep their label centers and geometry in ${colorMode}`, { tag: ['@website'] }, async ({ page, previewOrigin }) => {
         await page.setViewportSize({ width, height: 950 });
-        await openSite(page, previewOrigin, definition, { designSystem: 'md3', colorMode });
+        await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode });
         const group = trend(page).getByRole('radiogroup', { name: '巡检时间范围' });
         const day = period(page, '日视图');
         const week = period(page, '周视图');
@@ -151,11 +152,11 @@ for (const [colorMode, width] of [['light', 1440], ['dark', 320]]) {
 }
 
 test('changing design preserves both selection groups', { tag: ['@website'] }, async ({ page, previewOrigin }) => {
-    await openSite(page, previewOrigin, definition, { designSystem: 'md3', colorMode: 'dark' });
+    await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode: 'dark' });
     await period(page, '周视图').press('Space');
     await scope(page, '跨班组交接巡检记录').press('Enter');
-    for (const design of ['macos', 'shadcn', 'md3']) {
-        await chooseDesign(page, design);
+    for (const design of ['crab']) {
+        await toggleMode(page);
         await expect(page.locator('[data-segmented-prototype]')).toHaveAttribute('data-prototype-design', design);
         await expect(period(page, '周视图')).toBeChecked();
         await expect(scope(page, '跨班组交接巡检记录')).toBeChecked();
@@ -165,9 +166,9 @@ test('changing design preserves both selection groups', { tag: ['@website'] }, a
 
 test('selection and keyboard focus remain visible in forced colors and reduced motion', { tag: ['@website', '@chromium-only'] }, async ({ page, previewOrigin }) => {
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
-    await openSite(page, previewOrigin, definition, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode: 'light' });
     for (const design of designs) {
-        if (design !== 'md3') await chooseDesign(page, design);
+
         await tabToTrend(page);
         await page.keyboard.press('ArrowRight');
         const focused = trend(page).locator('input:focus:checked');
@@ -183,9 +184,9 @@ test.describe('Segmented touch targets', () => {
     test.use({ hasTouch: true });
     test('tap selects different time ranges across the three themes', { tag: ['@website'] }, async ({ page, previewOrigin }) => {
         await page.setViewportSize({ width: 320, height: 900 });
-        await openSite(page, previewOrigin, definition, { designSystem: 'md3', colorMode: 'light' });
+        await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode: 'light' });
         for (const design of designs) {
-            if (design !== 'md3') await chooseDesign(page, design);
+
             await period(page, '日视图').locator('..').tap();
             await expect(period(page, '日视图')).toBeChecked();
             await period(page, '月视图').locator('..').tap();

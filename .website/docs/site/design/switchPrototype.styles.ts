@@ -96,42 +96,18 @@ globalStyle`
 .crab-switch-rules dt { font-size: .875rem; font-weight: 650; }
 .crab-switch-rules dd { margin: 0; }
 
-[data-switch-prototype][data-prototype-design="md3"] .crab-switch-panel {
+[data-switch-prototype][data-prototype-design="crab"] .crab-switch-panel {
     border-color: transparent;
     border-radius: 1.35rem;
     background: ${token.color.surface.low};
 }
-[data-switch-prototype][data-prototype-design="md3"] .crab-switch-setting { padding: .95rem clamp(.7rem, 3cqi, 1.35rem); }
-[data-switch-prototype][data-prototype-design="md3"] .crab-switch-result {
+[data-switch-prototype][data-prototype-design="crab"] .crab-switch-setting { padding: .95rem clamp(.7rem, 3cqi, 1.35rem); }
+[data-switch-prototype][data-prototype-design="crab"] .crab-switch-result {
     border-color: transparent;
     background: ${token.color.surface.container};
 }
 
-[data-switch-prototype][data-prototype-design="macos"] { max-inline-size: 44rem; }
-[data-switch-prototype][data-prototype-design="macos"] .crab-switch-setting { padding: .6rem .9rem; }
-[data-switch-prototype][data-prototype-design="macos"] .crab-switch-detail { font-size: .8125rem; }
-[data-switch-prototype][data-prototype-design="macos"] .crab-switch-result {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: .25rem .85rem;
-    padding: .45rem .9rem;
-    background: ${token.color.surface.low};
-}
-[data-switch-prototype][data-prototype-design="macos"] .crab-switch-simulator { padding: .6rem .9rem; }
 
-[data-switch-prototype][data-prototype-design="shadcn"] .crab-switch-setting { padding-block: .7rem; }
-[data-switch-prototype][data-prototype-design="shadcn"] .crab-switch-feedback {
-    box-sizing: border-box;
-    padding: .35rem .5rem;
-    border: 1px solid transparent;
-    border-radius: ${token.shape.control};
-}
-[data-switch-prototype][data-prototype-design="shadcn"] .crab-switch-panel[data-phase="failed"] .crab-switch-feedback {
-    border-color: ${token.color.feedback.error.border};
-    background: ${token.color.feedback.error.background};
-}
 
 @container (max-width: 24rem) {
     .crab-switch-rules dl { grid-template-columns: minmax(0, 1fr); gap: .25rem; }

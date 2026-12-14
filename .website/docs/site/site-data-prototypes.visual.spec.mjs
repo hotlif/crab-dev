@@ -121,7 +121,7 @@ for (const designSystem of designIds) {
             await expect(night).toHaveAttribute('aria-pressed', 'true');
             await value.press('Enter');
             await expect(reading).toHaveText('北区输水泵 · 日班 · 24 m³');
-            const forward = width < 440 || designSystem === 'macos' ? 'ArrowDown' : 'ArrowRight';
+            const forward = width < 440 ? 'ArrowDown' : 'ArrowRight';
             await value.press(forward);
             await expect(chart.getByRole('button', { name: '北区输水泵 夜班 19' })).toBeFocused();
             await page.getByRole('button', { name: '按班次堆叠' }).press('Enter');

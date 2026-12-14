@@ -2,11 +2,12 @@ import { css } from "@crab-dev/css";
 import Button from "@crab-dev/rc-button";
 import { EmptyFeedback, ErrorFeedback } from "./ui/feedback.js";
 import { SpinIndicator } from "@crab-dev/rc-spin";
-import { useConfig, type ConfigValue } from "@crab-dev/rc-config-provider";
+import { useConfig } from "@crab-dev/rc-config-provider";
 import token from "@crab-dev/rc-token-semantic";
 import { getFederationRuntime, type FederationRemoteLock } from "@crab-dev/wake/federation";
-import { createFederatedIsolatedBridge, type IsolatedBridgeController } from "@crab-dev/wake/federation/react";
-import { createContext, use, useEffect, useRef, useState, type ReactNode } from "react";
+import { createFederatedIsolatedBridge, type IsolatedBridgeController } from "@crab-dev/wake/federation/dom";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type Child } from "@crab-dev/aot-dom";
+import type { DemoProps as RemoteProps } from "./demoLifecycle.js";
 import type { ComponentDemoRecord } from "./componentDemos.js";
 import { useSiteHref } from "./siteContext.js";
 import { isStandaloneDemo } from "./demoDelivery.mjs";
@@ -23,7 +24,6 @@ interface ComponentDemoProps {
     readonly onThemeChange?: (theme: ComponentDemoCodeTheme) => void;
 }
 
-type RemoteProps = Omit<ConfigValue, "nonce"> & { id: string; nonce: string | null };
 type DemoBridge = IsolatedBridgeController<RemoteProps>;
 
 const remoteName = "crab_docs_demos";
@@ -82,12 +82,12 @@ const DemoPreloadContext = createContext<{
 
 export function ComponentDemoScope({ hasHero, children }: {
     readonly hasHero: boolean;
-    readonly children: ReactNode;
+    readonly children: Child;
 }) {
     const [heroSettled, setHeroSettled] = useState(false);
-    return <DemoPreloadContext value={{ allowPreload: !hasHero || heroSettled, setHeroSettled }}>
+    return <DemoPreloadContext.Provider value={{ allowPreload: !hasHero || heroSettled, setHeroSettled }}>
         {children}
-    </DemoPreloadContext>;
+    </DemoPreloadContext.Provider>;
 }
 
 function releaseVisibilityObserver(visibility: DemoVisibility) {
@@ -195,7 +195,7 @@ export function EmptyComponentDemos() {
 export default function ComponentDemo({ demo, presentation = "interactive", onThemeChange }: ComponentDemoProps) {
     const href = useSiteHref();
     const config = useConfig();
-    const policy = use(DemoPreloadContext);
+    const policy = useContext(DemoPreloadContext);
     const allowPreload = policy?.allowPreload ?? true;
     const setHeroSettled = policy?.setHeroSettled;
     const artwork = presentation === "artwork";
@@ -215,19 +215,19 @@ export default function ComponentDemo({ demo, presentation = "interactive", onTh
 
     useEffect(() => {
         if (onThemeChange) return subscribeTheme(onThemeChange);
-    }, [onThemeChange]);
+    });
 
     useEffect(() => {
         const element = container.current;
         if (visible || standalone || !element) return;
         return observeVisibility(element, () => setVisible(true), allowPreload);
-    }, [visible, standalone, allowPreload]);
+    });
 
     useEffect(() => {
         if (artwork && (ready || error)) setHeroSettled?.(true);
-    }, [artwork, ready, error, setHeroSettled]);
+    });
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const props = { ...config, id, nonce: config.nonce ?? null };
         remoteProps.current = props;
         const bridge = currentBridge.current;
@@ -235,9 +235,10 @@ export default function ComponentDemo({ demo, presentation = "interactive", onTh
             if (currentBridge.current !== bridge) return;
             setError(cause instanceof Error ? cause.message : String(cause));
         });
-    }, [config, id]);
+    }, () => [id, config.designSystem, config.colorMode, config.size, config.density,
+        config.locale, config.direction, config.brandColor, config.nonce]);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const element = host.current;
         if (!visible || standalone || !element) return;
         let cancelled = false;
@@ -270,7 +271,7 @@ export default function ComponentDemo({ demo, presentation = "interactive", onTh
             currentBridge.current = null;
             if (bridge) void bridge.unmount().catch(console.error);
         };
-    }, [attempt, id, lockHref, standalone, visible]);
+    }, () => [attempt, id, lockHref, standalone, visible]);
 
     function retry() {
         container.current?.focus({ preventScroll: true });
@@ -283,9 +284,8 @@ export default function ComponentDemo({ demo, presentation = "interactive", onTh
 
     return (
         <div ref={container} data-presentation={presentation} data-demo-id={demo.id} data-wake-demo
-            inert={artwork || undefined} aria-hidden={artwork || undefined}
-            role={artwork ? undefined : "group"} tabIndex={artwork ? undefined : -1}
-            aria-label={artwork ? undefined : demo.title + " 交互演示"}>
+            role="group" tabIndex={-1}
+            aria-label={demo.title + (artwork ? " 快速预览" : " 交互演示")}>
             {standalone ? (
                 <Button appearance="outlined" href={workbench} target="_blank" rel="noreferrer">
                     在工作台中打开（新窗口）

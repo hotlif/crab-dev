@@ -1,12 +1,12 @@
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, fireEvent, render, screen, within } from "@crab-dev/wake/test/react";
-import type { ComponentType, ReactNode } from "react";
+import { fireEvent, render, renderComponent, screen, within } from "@crab-dev/wake/test/dom";
+import { flushSync, type ComponentType, type Child } from "@crab-dev/aot-dom";
 import ConfigProvider from "@crab-dev/rc-config-provider";
 
 mock.module("@crab-dev/rc-segmented", () => ({
     __esModule: true,
     default: ({ options, value, onValueChange, "aria-labelledby": labelledBy }: {
-        options: Array<string | number | { label: ReactNode; value: string | number }>;
+        options: Array<string | number | { label: Child; value: string | number }>;
         value?: string | number;
         onValueChange?: (value: string | number) => void;
         "aria-labelledby"?: string;
@@ -47,6 +47,19 @@ beforeAll(async () => {
 });
 
 describe("HomeComponentShowcase", () => {
+    it("预览设置可以在一处恢复默认值，保留编辑中的内容", async () => {
+        await render(<HomeComponentShowcase />);
+        const input = screen.getByRole("textbox", { name: "工作区名称" });
+        await fireEvent.click(screen.getByRole("radio", { name: "暗色" }));
+        await fireEvent.click(screen.getByRole("radio", { name: "大" }));
+        await fireEvent.click(screen.getByRole("radio", { name: "葡萄紫" }));
+        await fireEvent.click(screen.getByRole("button", { name: "重置外观" }));
+        for (const name of ["跟随全站", "中", "默认"]) {
+            expect(screen.getByRole("radio", { name }).getAttribute("aria-checked")).toBe("true");
+        }
+        expect(screen.getByRole("textbox", { name: "工作区名称" })).toBe(input);
+    });
+
     it("可见标签命名复合控件，组名不混入选项名称", async () => {
         const { container } = await render(<HomeComponentShowcase />);
         for (const [name, option] of [["主题", "跟随全站"], ["尺寸", "小"], ["品牌色", "默认"], ["视图设置", "概览"]]) {
@@ -62,12 +75,13 @@ describe("HomeComponentShowcase", () => {
     });
 
     it("默认继承全站风格和明暗，局部覆盖后可以恢复跟随", async () => {
-        const view = await render(<ConfigProvider designSystem="md3" colorMode="dark"><HomeComponentShowcase /></ConfigProvider>);
+        const children = <HomeComponentShowcase />;
+        const view = await renderComponent(ConfigProvider, { designSystem: "crab", colorMode: "dark", children });
         const preview = () => document.querySelector(".crab-home-demo-surface");
-        expect(preview()?.getAttribute("data-crab-design")).toBe("md3");
+        expect(preview()?.getAttribute("data-crab-design")).toBe("crab");
         expect(preview()?.getAttribute("data-theme")).toBe("dark");
-        await view.rerender(<ConfigProvider designSystem="shadcn" colorMode="light"><HomeComponentShowcase /></ConfigProvider>);
-        expect(preview()?.getAttribute("data-crab-design")).toBe("shadcn");
+        await view.updateProps({ designSystem: "crab", colorMode: "light", children });
+        expect(preview()?.getAttribute("data-crab-design")).toBe("crab");
         expect(preview()?.getAttribute("data-theme")).toBe("light");
         await fireEvent.click(screen.getByRole("radio", { name: "暗色" }));
         expect(preview()?.getAttribute("data-theme")).toBe("dark");
@@ -86,14 +100,12 @@ describe("HomeComponentShowcase", () => {
         await fireEvent.click(notifications);
         expect(notifications.getAttribute("aria-checked")).toBe("false");
 
-        await act(async () => {
-            await fireEvent.click(screen.getByText("暗色"));
-        });
+        await fireEvent.click(screen.getByText("暗色"));
+        flushSync();
         expect(document.querySelector(".crab-home-demo-surface")?.getAttribute("data-theme")).toBe("dark");
 
-        await act(async () => {
-            await fireEvent.click(screen.getByText("葡萄紫"));
-        });
+        await fireEvent.click(screen.getByText("葡萄紫"));
+        flushSync();
         expect(document.querySelector(".crab-home-demo-surface")?.getAttribute("data-crab-brand")).toBeTruthy();
 
         await fireEvent.click(screen.getByRole("button", { name: "保存" }));

@@ -1,4 +1,4 @@
-import { type FormEvent, useRef, useState } from "react";
+import { useRef, useState, type DOMEvent } from "@crab-dev/aot-dom";
 import Alert from "@crab-dev/rc-alert";
 import Button from "@crab-dev/rc-button";
 import LineEdit from "@crab-dev/rc-line-edit";
@@ -18,7 +18,7 @@ export default function AlertPrototype() {
     const saveRef = useRef<HTMLButtonElement>(null);
     const error = feedback === "error";
 
-    function save(event: FormEvent<HTMLFormElement>) {
+    function save(event: DOMEvent<HTMLFormElement>) {
         event.preventDefault();
         const proposed = path.trim();
         const valid = proposed.startsWith(workspacePrefix) && proposed.length > workspacePrefix.length;
@@ -38,7 +38,6 @@ export default function AlertPrototype() {
             ["严重程度", "共享目录是可关闭的警告。保存遇到权限错误时保留正文与草稿，直到重新校验。成功反馈保持轻量。"],
             ["恢复入口", "校验失败后可写入工作区目录，再次保存。关闭普通提醒后，焦点回到保存按钮。"],
             ["读屏时机", "保存失败由目录字段的关联错误播报。初始警告可直接读到，关闭和成功用礼貌播报。"],
-            ["主题差异", "MD3 用语义色区分表面，macOS 用紧凑行距和清晰图标，shadcn/ui 用描边和文字传递严重程度。"],
         ]}>
         <form className="crab-feedback-form" onSubmit={save}>
             <LineEdit ref={inputRef} label="导出目录" value={path} onValueChange={setPath}

@@ -76,15 +76,12 @@ globalStyle`
     font-size: .74rem;
 }
 .crab-loading-status { min-block-size: 1.5rem; }
-.crab-loading-prototype[data-prototype-design="md3"] .crab-loading-stage { border-color: transparent; background: ${token.color.surface.low}; }
-.crab-loading-prototype[data-prototype-design="macos"] { max-inline-size: 53rem; }
-.crab-loading-prototype[data-prototype-design="macos"] .crab-loading-stage { gap: .65rem; }
-.crab-loading-prototype[data-prototype-design="shadcn"] .crab-loading-stage { border-radius: ${token.radius.lg}; }
+.crab-loading-prototype[data-prototype-design="crab"] .crab-loading-stage { border-color: transparent; background: ${token.color.surface.low}; }
 @container (max-width: 24rem) {
     .crab-loading-rules > div { grid-template-columns: minmax(0, 1fr); }
 }
 @media (forced-colors: active) {
-    .crab-loading-prototype[data-prototype-design="md3"] .crab-loading-stage,
+    .crab-loading-prototype[data-prototype-design="crab"] .crab-loading-stage,
     .crab-loading-surface { border-color: CanvasText; }
 }
 `;

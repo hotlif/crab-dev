@@ -31,14 +31,21 @@ globalStyle`
 .crab-docs-code code { display: block; font-family: ${globalToken.font.family.mono}; }
 .crab-docs-code-line { display: block; min-height: 1.75em; }
 .crab-docs-code p { padding-inline: ${token["space"]["section-gap"]}; }
-.crab-docs-api { min-width: 0; }
+.crab-docs-api { min-width: 0; margin-block: ${token.space["group-gap"]}; overflow-wrap: anywhere; }
+.crab-docs-api-group { margin-block-start: ${token.space["group-gap"]}; }
+.crab-docs-api :is(dt, strong) > a { min-width: 0; color: inherit; text-decoration: none; }
+.crab-docs-api :is(dt, strong) > a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .2em; }
+.crab-docs-properties > div:target { background: ${token.color.background.selected}; }
 .crab-docs-api-filter { width: 100%; max-width: calc(${globalToken.space[24]} * 4); }
 .crab-docs-api { font-size: ${token.font.size.body}; line-height: 1.65; }
 .crab-docs-api-heading > strong { font-size: ${token.font.size.subhead}; font-weight: ${token.typography.title.large.emphasized['font-weight']}; }
 .crab-docs-api-heading > span { color: ${token.color.text.secondary}; font-size: ${token.font.size.caption}; font-variant-numeric: tabular-nums; }
 .crab-docs-api-heading { display: flex; flex-wrap: wrap; gap: ${token["space"]["section-gap"]}; justify-content: space-between; margin-bottom: ${token["space"]["section-gap"]}; }
-.crab-docs-properties { margin: ${token["space"]["section-gap"]} 0; }
-.crab-docs-properties > div { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr); gap: ${token["space"]["section-gap"]}; border-top: 1px solid ${token["color"]["fill"]["default"]}; padding-block: ${token["space"]["section-gap"]}; }
+.crab-docs-properties:not(:empty) { margin: ${token.space["section-gap"]} 0; border: 1px solid ${token.color.border.subtle}; border-radius: ${token.shape.card}; overflow: hidden; }
+.crab-docs-properties > div:first-child { border-top: 0; }
+.crab-docs-properties > div:hover { background: ${token.color.surface.low}; }
+.crab-docs-properties dt code { min-width: 0; color: ${token.color.text.link}; }
+.crab-docs-properties > div { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr); gap: ${token["space"]["section-gap"]}; border-top: 1px solid ${token["color"]["fill"]["default"]}; padding: ${token.space["section-gap"]}; }
 .crab-docs-properties dt { display: flex; align-items: start; flex-wrap: wrap; gap: ${token["space"]["component-gap"]}; font-weight: ${token["font"]["weight"]["strong"]}; overflow-wrap: anywhere; }
 .crab-docs-properties dt span { font-size: ${token["font"]["size"]["caption"]}; border: 1px solid ${token["color"]["fill"]["default"]}; border-radius: ${token["radius"]["sm"]}; padding-inline: ${token["space"]["inline-gap"]}; }
 .crab-docs-properties dt { font-weight: ${token.typography.title.large.emphasized['font-weight']}; }
@@ -47,6 +54,36 @@ globalStyle`
 .crab-docs-properties code { font-family: ${globalToken.font.family.mono}; font-size: ${token.font.size.body}; }
 .crab-docs-properties dd > code { color: ${token.color.text.secondary}; }
 .crab-docs-properties dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.crab-docs-properties dd > code { display: block; overflow-x: auto; white-space: pre; padding-bottom: ${token["space"]["inline-gap"]}; }
+.crab-docs-properties dd > code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; padding-bottom: ${token["space"]["inline-gap"]}; }
 .crab-docs-properties dd p { margin: ${token["space"]["component-gap"]} 0; }
+
+.crab-docs-api .crab-docs-api-heading { margin-bottom: ${globalToken.space[3]}; align-items: baseline; }
+.crab-docs-api-heading strong { font-family: ${globalToken.font.family.mono}; }
+.crab-docs-properties:not(:empty) { margin-block: ${globalToken.space[2]} ${globalToken.space[5]}; }
+.crab-docs-properties > div { grid-template-columns: minmax(10rem, 27%) minmax(0,1fr); padding: ${globalToken.space[3]} ${globalToken.space[4]}; gap: ${globalToken.space[3]}; border-color: ${token.color.border.subtle}; }
+.crab-docs-properties dd { display: grid; gap: ${globalToken.space[1]}; grid-template-columns: minmax(0,1fr); }
+.crab-docs-properties dd p { margin: 0; }
+.crab-docs-properties dd > code { font-size: .8125rem; line-height: 1.6; padding: 0; }
+.crab-docs-properties dd .crab-docs-muted code { font-size: inherit; color: ${token.color.brand.primary}; font-weight: ${token.font.weight.label}; }
+.crab-docs-properties dt [data-kind="required"] { color: ${token.color.brand.primary}; border-color: currentColor; }
+.crab-docs-prose .crab-docs-code { background: ${token.color.surface.low}; }
+.crab-docs-code figcaption { background: ${token.color.surface.content}; font-family: ${globalToken.font.family.mono}; }
+.crab-docs-code pre { scrollbar-width: thin; tab-size: 2; line-height: 1.65; }
+@media (max-width: 679px) {
+    .crab-docs-properties > div { grid-template-columns: minmax(0,1fr); gap: ${globalToken.space[1]}; padding: ${globalToken.space[3]}; }
+    .crab-docs-code pre { font-size: .8125rem; padding: ${globalToken.space[3]}; }
+}
+
+
+/* Keep the language highlighter's semantic roles, with less saturated ink on paper. */
+.crab-docs-code {
+    --code-highlight-light-control-color: color-mix(in oklch, ${token.color.code.light.control} 66%, ${token.color.text.primary});
+    --code-highlight-light-attribute-color: color-mix(in oklch, ${token.color.code.light.attribute} 62%, ${token.color.text.primary});
+    --code-highlight-light-keyword-color: color-mix(in oklch, ${token.color.code.light.keyword} 65%, ${token.color.text.primary});
+    --code-highlight-light-type-color: color-mix(in oklch, ${token.color.code.light.type} 78%, ${token.color.text.primary});
+    --code-highlight-light-string-color: color-mix(in oklch, ${token.color.code.light.string} 68%, ${token.color.text.primary});
+    --code-highlight-light-surface-color: ${token.color.surface.low};
+    --code-highlight-dark-surface-color: ${token.color.surface.low};
+}
+
 `;

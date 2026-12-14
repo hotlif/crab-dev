@@ -13,7 +13,7 @@ for (const config of configurations) for (const environment of environments) {
         await page.setViewportSize(environment.viewport ?? { width: 1440, height: 900 });
         await applyEnvironment(page, environment);
         await openSite(page, previewOrigin, home, config);
-        const section = page.getByRole('region', { name: '从常用能力开始探索。', exact: true });
+        const section = page.getByRole('region', { name: '按用途查找组件', exact: true });
         const cards = section.getByRole('article');
         const links = section.locator('.crab-home-component-links').getByRole('link');
         await expect(cards).toHaveCount(6);
@@ -58,3 +58,42 @@ for (const config of configurations) for (const environment of environments) {
         }
     });
 }
+
+test('The home preview keeps a black canvas and a single desktop control row', async ({ page, previewOrigin }) => {
+    await page.setViewportSize({ width: 1352, height: 900 });
+    await openSite(page, previewOrigin, home, { designSystem: 'crab', colorMode: 'dark' });
+    const controls = page.getByRole('group', { name: '预览外观' });
+    const rows = await controls.getByRole('radiogroup').evaluateAll(nodes =>
+        nodes.map(node => Math.round(node.getBoundingClientRect().top)));
+    expect(rows).toHaveLength(3);
+    expect(new Set(rows).size).toBe(1);
+    const surface = page.locator('.crab-home-demo-surface');
+    const name = surface.getByRole('textbox', { name: '工作区名称' });
+    await name.fill('版本规划');
+    const option = name => controls.getByRole('radio', { name, exact: true });
+    await option('葡萄紫').locator('..').click();
+    await expect(option('葡萄紫')).toBeChecked();
+    await expect(surface).toHaveAttribute('data-crab-brand', /.+/);
+    for (const element of [page.locator('.crab-docs').first(), page.locator('.crab-docs-topbar'), surface]) {
+        const bytes = await element.evaluate(node => {
+            const ctx = document.createElement('canvas').getContext('2d');
+            ctx.fillStyle = getComputedStyle(node).backgroundColor;
+            ctx.fillRect(0, 0, 1, 1);
+            return Array.from(ctx.getImageData(0, 0, 1, 1).data);
+        });
+        expect(bytes).toEqual([0, 0, 0, 255]);
+    }
+    await option('亮色').locator('..').click();
+    await expect(option('亮色')).toBeChecked();
+    await expect(surface).toHaveAttribute('data-theme', 'light');
+    await page.getByRole('button', { name: '重置外观' }).click();
+    await expect(surface).toHaveAttribute('data-theme', 'dark');
+    await expect(surface).not.toHaveAttribute('data-crab-brand', /.+/);
+    await expect(name).toHaveValue('版本规划');
+    for (const width of [360, 320]) {
+        await page.setViewportSize({ width, height: 880 });
+        const clipped = await controls.locator('[data-segment-label]').evaluateAll(nodes =>
+            nodes.filter(node => node.scrollWidth > node.clientWidth + 1).map(node => node.textContent));
+        expect(clipped).toEqual([]);
+    }
+});

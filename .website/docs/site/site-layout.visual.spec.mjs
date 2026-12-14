@@ -1,8 +1,244 @@
 import { test, expect, configurations, environmentCases, applyEnvironment, captureVisual, settleFiniteAnimations } from '../../../test/visual/component-fixture.mjs';
 import { sitePages, openSite, article, assertDocumentWidth } from './site-visual-support.mjs';
 
-// Cold MDX, real component frames and tutorial screenshots share this budget.
+// Cold MDX and real component frames share this budget.
 test.describe.configure({ timeout: 60_000 });
+test('Site header keeps primary links beside search and tools reachable on phones', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    await openSite(page, previewOrigin, { path: '/components/rc-button', heading: 'Button 按钮' },
+        { designSystem: 'crab', colorMode: 'light' });
+    const header = page.getByRole('banner');
+    const navigation = header.getByRole('navigation', { name: '主导航' });
+    const search = header.getByRole('button', { name: '搜索文档' });
+    for (const width of [1912, 1024, 320]) {
+        await page.setViewportSize({ width, height: 800 });
+        await expect(search).toBeInViewport({ ratio: 1 });
+        if (width === 320) {
+            await expect(navigation).toBeHidden();
+            await expect(header.getByRole('button', { name: '导航', exact: true })).toBeInViewport({ ratio: 1 });
+        } else {
+            await expect(navigation.locator('[aria-current]')).toHaveText('组件');
+            await expect(navigation).toBeVisible();
+            const brand = await header.getByRole('link', { name: 'Crab UI' }).boundingBox();
+            const nav = await navigation.boundingBox();
+            const gap = (await search.boundingBox()).x - nav.x - nav.width;
+            expect(gap).toBeGreaterThan(0);
+            expect(gap).toBeLessThanOrEqual(32);
+            expect(nav.x - brand.x - brand.width).toBeGreaterThan(gap);
+        }
+    }
+});
+
+test('Site demo actions appear on hover and keyboard focus without moving the next example', async ({ page, previewOrigin }) => {
+    await openSite(page, previewOrigin, { path: '/components/rc-button', heading: 'Button 按钮' },
+        { designSystem: 'crab', colorMode: 'light' });
+    const card = page.locator('#demo-basic');
+    await card.evaluate(node => node.scrollIntoView({ block: 'center' }));
+    await expect(card.locator('[data-federated-demo]')).toHaveAttribute('aria-busy', 'false');
+    const copy = card.getByRole('button', { name: '复制代码' });
+    const toolbar = card.locator('[role="group"]').filter({ has: page.getByRole('button', { name: '复制代码' }) }).last();
+    await page.mouse.move(4, 4);
+    await expect(toolbar).toHaveCSS('opacity', '0');
+    const next = page.locator('[data-component-demo-id]').nth(1);
+    const before = (await next.boundingBox()).y;
+    await card.hover();
+    await expect(toolbar).toHaveCSS('opacity', '1');
+    expect((await next.boundingBox()).y).toBeCloseTo(before, 0);
+    await page.mouse.move(4, 4);
+    await expect(toolbar).toHaveCSS('opacity', '0');
+    await page.keyboard.press('Tab');
+    await copy.focus();
+    await expect(toolbar).toHaveCSS('opacity', '1');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(card.locator('pre')).toContainText('@crab-dev/rc-button');
+});
+
+test('Site demos fill one column at every reading width', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    await openSite(page, previewOrigin, { path: '/components/rc-alert', heading: 'Alert 警告提示' },
+        { designSystem: 'crab', colorMode: 'light' });
+    const examples = page.locator('[data-design-examples]');
+    const cards = examples.locator('[data-component-demo-id]');
+    await expect(cards.first()).toBeAttached();
+    for (const width of [1912, 1024, 320]) {
+        await page.setViewportSize({ width, height: 800 });
+        await settleFiniteAnimations(page);
+        const bounds = await examples.boundingBox();
+        const boxes = await cards.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+        expect(boxes.length).toBeGreaterThan(1);
+        for (const [index, box] of boxes.entries()) {
+            expect(box.x).toBeCloseTo(bounds.x, 0);
+            expect(box.width).toBeCloseTo(bounds.width, 0);
+            if (index) expect(box.top).toBeGreaterThanOrEqual(boxes[index - 1].bottom);
+        }
+    }
+});
+
+test('Site button size labels match rendered controls', { tag: ['@website', '@site-layout', '@chromium-only'] }, async ({ page, previewOrigin }) => {
+    await openSite(page, previewOrigin, { path: '/components/rc-button', heading: 'Button 按钮' },
+        { designSystem: 'crab', colorMode: 'light' });
+    const demo = page.locator('[data-component-demo-id$="/size.demo.tsx"]').first();
+    await demo.scrollIntoViewIfNeeded();
+    for (const size of ['xs', 's', 'm', 'l', 'xl']) {
+        const row = demo.locator('section[aria-label="' + size + ' 尺寸对照"]');
+        const button = row.locator('button').first();
+        await expect(button).toBeVisible();
+        const height = await button.evaluate(node => Math.round(node.getBoundingClientRect().height));
+        await expect(row.locator('strong').first()).toContainText(height + 'px');
+    }
+});
+
+test('Site flow diagram preview links to a working keyboard example', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    await openSite(page, previewOrigin, { path: '/components/rc-flow-diagram', heading: 'FlowDiagram 流程图' },
+        { designSystem: 'crab', colorMode: 'light' });
+    const hero = page.locator('[data-component-hero]');
+    await expect(hero.locator('canvas').first()).toBeVisible();
+    await hero.getByRole('link', { name: '全部示例' }).click();
+    const example = page.locator('[data-component-demo-id="docs/demos/keyboard.demo.tsx"]');
+    const node = example.getByRole('button', { name: '进水监测' });
+    await expect(node).toBeInViewport();
+    await node.press('Enter');
+    await expect(example.locator('output')).toContainText('进水监测');
+});
+
+test('Site component navigation aligns bilingual labels without clipping', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    await openSite(page, previewOrigin, { path: '/components/rc-auto-sizer', heading: 'AutoSizer 自适应容器' },
+        { designSystem: 'crab', colorMode: 'light' });
+    const sidebar = page.locator('.crab-docs-sidebar');
+    const current = sidebar.getByRole('link', { name: 'AutoSizer 自适应容器' });
+    await expect(current).toHaveAttribute('aria-current', 'page');
+    await sidebar.getByRole('button', { name: '组合组件' }).click();
+    await settleFiniteAnimations(page);
+    await expect(sidebar.getByRole('link', { name: /^CronPicker / })).toBeVisible();
+    const labels = sidebar.locator('.crab-docs-section-collapse[aria-hidden="false"] .crab-docs-nav-label');
+    const rows = await labels.evaluateAll(nodes => nodes.map(node => {
+        const name = node.querySelector('.crab-docs-nav-name');
+        const translation = node.querySelector('.crab-docs-nav-translation');
+        // scrollWidth rounds away fractional overflows that still cause an ellipsis.
+        const text = node.ownerDocument.createRange();
+        text.selectNodeContents(translation);
+        return {
+            title: node.textContent,
+            start: name.getBoundingClientRect().left,
+            end: translation.getBoundingClientRect().right,
+            clipped: name.scrollWidth > name.clientWidth || text.getBoundingClientRect().width > translation.getBoundingClientRect().width,
+        };
+    }));
+    expect(rows.length).toBeGreaterThan(1);
+    for (const row of rows) {
+        expect(row.start, row.title).toBeCloseTo(rows[0].start, 0);
+        expect(row.end, row.title).toBeCloseTo(rows[0].end, 0);
+        expect(row.clipped, row.title).toBe(false);
+    }
+});
+
+test('Site component navigation has no hierarchy line or selection bar', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    await openSite(page, previewOrigin, { path: '/components/rc-auto-sizer', heading: 'AutoSizer 自适应容器' },
+        { designSystem: 'crab', colorMode: 'light' });
+    for (const width of [1440, 320]) {
+        await page.setViewportSize({ width, height: 812 });
+        if (width === 320) await page.getByRole('button', { name: '导航', exact: true }).click();
+        const navigation = width === 320 ? page.getByRole('dialog', { name: '文档导航' }) : page.locator('.crab-docs-sidebar');
+        const current = navigation.getByRole('link', { name: 'AutoSizer 自适应容器' });
+        await expect(current).toHaveAttribute('aria-current', 'page');
+        await settleFiniteAnimations(page);
+        const decorations = await current.evaluate(link => ({
+            groupBorder: getComputedStyle(link.closest('.crab-docs-section-pages')).borderInlineStartWidth,
+            linkBorder: getComputedStyle(link).borderInlineStartWidth,
+            marker: getComputedStyle(link, '::after').content,
+        }));
+        expect(decorations).toEqual({ groupBorder: '0px', linkBorder: '0px', marker: 'none' });
+    }
+});
+
+test('Site component navigation separates the open group and keeps collapsed groups compact', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    await page.setViewportSize({ width: 1440, height: 720 });
+    await openSite(page, previewOrigin, { path: '/components/rc-auto-sizer', heading: 'AutoSizer 自适应容器' },
+        { designSystem: 'crab', colorMode: 'light' });
+    const sidebar = page.locator('.crab-docs-sidebar');
+    const group = sidebar.getByRole('button', { name: '基础支撑' });
+    const current = sidebar.getByRole('link', { name: 'AutoSizer 自适应容器' });
+    const heading = await group.boundingBox();
+    const selected = await current.boundingBox();
+    expect(selected.y).toBeGreaterThan(heading.y + heading.height);
+    const base = sidebar.getByRole('button', { name: '基础组件' });
+    const composite = sidebar.getByRole('button', { name: '组合组件' });
+    const first = await base.boundingBox();
+    const second = await composite.boundingBox();
+    expect(second.y - first.y - first.height).toBeLessThan(first.height / 2);
+    await expect(sidebar.getByRole('button', { name: '开发支持' })).toBeInViewport({ ratio: 1 });
+    // Wake keeps the current page's group open. Toggle a neighboring group.
+    await group.press('ArrowDown');
+    await expect(current).toBeFocused();
+    await base.press('Enter');
+    await expect(base).toHaveAttribute('aria-expanded', 'true');
+    await base.press('Enter');
+    await expect(base).toHaveAttribute('aria-expanded', 'false');
+    await base.press('ArrowDown');
+    await expect(composite).toBeFocused();
+    await expect(group).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('Site sidebar keeps the catalog and filters on one row and restores focus', async ({ page, previewOrigin }) => {
+    await page.setViewportSize({ width: 1982, height: 841 });
+    await openSite(page, previewOrigin, { path: '/components/rc-button', heading: 'Button 按钮' },
+        { designSystem: 'crab', colorMode: 'light' });
+    const sidebar = page.locator('.crab-docs-sidebar');
+    const catalog = sidebar.getByRole('link', { name: '组件目录' });
+    const trigger = sidebar.getByRole('button', { name: '筛选组件', exact: true });
+    const byUsage = sidebar.getByRole('button', { name: '按用途分类' });
+    const input = sidebar.getByRole('textbox', { name: '筛选组件' });
+    await expect(input).toBeHidden();
+    const center = async element => {
+        const box = await element.boundingBox();
+        return box.y + box.height / 2;
+    };
+    expect(await center(trigger)).toBeCloseTo(await center(catalog), 0);
+    expect(await center(byUsage)).toBeCloseTo(await center(catalog), 0);
+    await trigger.click();
+    await expect(input).toBeFocused();
+    await input.fill('按钮');
+    const rings = await input.evaluate(node => {
+        const field = node.closest('.crab-docs-filter-field');
+        const widths = [];
+        for (let item = node; item && item !== field.parentElement; item = item.parentElement) {
+            if (getComputedStyle(item).outlineStyle !== 'none') widths.push(item.getBoundingClientRect().width);
+        }
+        return { widths, available: field.getBoundingClientRect().width };
+    });
+    expect(rings.widths).toEqual([rings.available]);
+    await expect(sidebar.getByRole('link', { name: 'Button 按钮' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Alert 警告提示' })).toBeHidden();
+    await input.press('Escape');
+    await expect(trigger).toBeFocused();
+    await expect(input).toBeHidden();
+    await expect(sidebar.getByRole('link', { name: 'Alert 警告提示' })).toBeVisible();
+    await sidebar.getByRole('link', { name: 'Button 按钮' }).focus();
+    await page.keyboard.press('End');
+    await expect(trigger).toBeInViewport({ ratio: 1 });
+});
+
+test('Site catalog first row and component reading alignment', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    await page.setViewportSize({ width: 1440, height: 720 });
+    const config = { designSystem: 'crab', colorMode: 'light' };
+    await openSite(page, previewOrigin, sitePages.find(item => item.id === 'catalog'), config);
+    await expect.soft(page.locator('.crab-catalog-item').first()).toBeInViewport({ ratio: 1, timeout: 1500 });
+    await openSite(page, previewOrigin, sitePages.find(item => item.id === 'component'), config);
+    const preview = await page.locator('[data-component-hero]').boundingBox();
+    const text = await page.locator('.crab-docs-reading-body > .crab-docs-prose').boundingBox();
+    expect(preview.x).toBeCloseTo(text.x, 0);
+    const sidebar = page.locator('.crab-docs-sidebar');
+    await expect(sidebar.locator('a[aria-current="page"]')).toBeInViewport({ ratio: 1 });
+    await page.setViewportSize({ width: 1910, height: 920 });
+    await settleFiniteAnimations(page);
+    const brand = await page.locator('.crab-docs-brand').boundingBox();
+    const directory = await sidebar.getByRole('link', { name: '组件目录' }).locator('.crab-docs-nav-name').boundingBox();
+    const panel = await sidebar.boundingBox();
+    const title = await page.locator('.crab-docs-page-heading').boundingBox();
+    expect(brand.x).toBeCloseTo(directory.x, 0);
+    expect(title.x - panel.x - panel.width).toBeGreaterThan(0);
+    expect(title.x - panel.x - panel.width).toBeLessThanOrEqual(64);
+});
+
 const viewports=environmentCases.filter(environment => ['narrow','tablet','desktop'].includes(environment.id));
 for(const config of configurations) for(const environment of viewports) for(const definition of sitePages) {
     const crossEngine=environment.id==='desktop';
@@ -21,11 +257,12 @@ for(const config of configurations) for(const environment of viewports) for(cons
         await expect(article(page)).toBeVisible();
         await assertDocumentWidth(page,info);
         if(definition.id==='home') {
-            const labels=await page.getByRole('radiogroup',{name:'首页设计体系',exact:true}).getByRole('radio').evaluateAll(nodes=>nodes.map(node=>{
-                const label=node.parentElement.lastElementChild;
-                return {text:label.textContent,client:label.clientWidth,scroll:label.scrollWidth};
-            }));
-            for(const label of labels) expect(label.scroll,label.text+' stays readable').toBeLessThanOrEqual(label.client+1);
+            const row = page.locator('.crab-home-preview-option');
+            const title = await row.getByText('团队协作', { exact: true }).boundingBox();
+            const control = await row.getByRole('switch').boundingBox();
+            expect(title.x + title.width).toBeLessThan(control.x);
+            await expect(page.getByRole('radiogroup',{name:'首页设计体系',exact:true})).toHaveCount(0);
+            await expect(page.getByRole('button',{name:'重置示例',exact:true})).toBeVisible();
         }
         if(definition.id==='catalog') {
             const columns=await page.locator('.crab-catalog-grid').first().evaluate(node=>getComputedStyle(node).gridTemplateColumns.split(' ').length);
@@ -35,14 +272,5 @@ for(const config of configurations) for(const environment of viewports) for(cons
         // Page captures are the visible viewport. Component states have separate
         // owner matrices and are never inferred from this site-level screenshot.
         await captureVisual(page,[definition.id,config.designSystem,config.colorMode,environment.id,'viewport'].join('-')+'.png',info,browserName);
-        if(definition.id==='tutorial') {
-            const lesson=page.locator('[data-tutorial="practice-profile"]');
-            const input=lesson.getByRole('textbox',{name:'姓名',exact:true});
-            await input.scrollIntoViewIfNeeded();
-            await input.fill('现场教学示例');
-            await expect(input).toHaveValue('现场教学示例');
-            await settleFiniteAnimations(page);
-            await captureVisual(lesson.locator('[data-wake-demo]').first(),[definition.id,config.designSystem,config.colorMode,environment.id,'runtime-boundary'].join('-')+'.png',info,browserName);
-        }
     });
 }

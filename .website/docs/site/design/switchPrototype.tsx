@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import Switch from "@crab-dev/rc-switch";
@@ -7,17 +7,9 @@ import { DesignHero } from "./hero.js";
 import "./switchPrototype.styles.js";
 
 const designs = {
-    md3: {
+    crab: {
         size: "medium",
         decision: "用色调面板区分刷新设置和保存反馈。轨道与滑块显示开启或关闭，失败信息放在开关下方并提供重试。",
-    },
-    macos: {
-        size: "small",
-        decision: "使用紧凑的设置行，名称与说明靠左，小开关靠右。细分隔线下显示刷新方式与保存反馈。",
-    },
-    shadcn: {
-        size: "medium",
-        decision: "用中性描边组织设置行和权限说明。保存失败时在设置下方显示错误与重试，保留原来的开关位置。",
     },
 } as const;
 

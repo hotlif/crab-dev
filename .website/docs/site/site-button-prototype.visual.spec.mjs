@@ -40,9 +40,9 @@ async function pressWithFixedShape(page, button) {
 }
 
 for (const { width, colorMode } of [{ width: 1440, colorMode: 'light' }, { width: 360, colorMode: 'dark' }]) {
-    test(`MD3 Button prototype keeps its corners and label offset at ${width}px`, { tag: ['@website'] }, async ({ page, previewOrigin }) => {
+    test(`crab Button prototype keeps its corners and label offset at ${width}px`, { tag: ['@website'] }, async ({ page, previewOrigin }) => {
         await page.setViewportSize({ width, height: 900 });
-        await openSite(page, previewOrigin, definition, { designSystem: 'md3', colorMode });
+        await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode });
         const states = page.locator('#button-states');
         const sample = states.getByRole('group', { name: '可操作样本' }).getByRole('button');
         const swatch = state => states.locator(`.crab-design-swatch[data-state="${state}"] button`);
@@ -77,9 +77,9 @@ for (const { width, colorMode } of [{ width: 1440, colorMode: 'light' }, { width
     });
 }
 
-test('MD3 large samples keep the full action label in narrow containers', { tag: ['@website'] }, async ({ page, previewOrigin }) => {
+test('crab large samples keep the full action label in narrow containers', { tag: ['@website'] }, async ({ page, previewOrigin }) => {
     await page.setViewportSize({ width: 320, height: 850 });
-    await openSite(page, previewOrigin, definition, { designSystem: 'md3', colorMode: 'light' });
+    await openSite(page, previewOrigin, definition, { designSystem: 'crab', colorMode: 'light' });
     const matrix = page.locator('#button-states');
     await matrix.getByRole('button', { name: '危险操作', exact: true }).click();
     const sample = matrix.getByRole('group', { name: '可操作样本' }).getByRole('button', { name: '删除测试配置' });
@@ -106,7 +106,7 @@ test('MD3 large samples keep the full action label in narrow containers', { tag:
 });
 
 for (const [designSystem, textKind] of [
-    ['md3', '文字按钮'], ['macos', '无背板按钮'], ['shadcn', '幽灵按钮'],
+    ['crab', '文字按钮'], ['crab', '无背板按钮'], ['crab', '幽灵按钮'],
 ]) {
     test(`Button prototype save focus and live states agree in ${designSystem}`, { tag: ['@website'] }, async ({ page, previewOrigin }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
@@ -121,7 +121,7 @@ for (const [designSystem, textKind] of [
         await save.press('Enter');
         await expect(scene.getByRole('status')).toContainText('保存失败');
         await expect(save).toBeFocused();
-        await save.press(designSystem === 'macos' ? 'Meta+s' : 'Space');
+        await save.press('Space');
         await expect(save).toBeDisabled();
         await expect(input).toBeFocused();
 

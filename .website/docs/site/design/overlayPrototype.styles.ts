@@ -103,18 +103,15 @@ globalStyle`
     outline: 2px solid ${token.color.border.focus};
     outline-offset: -2px;
 }
-.crab-overlay-prototype[data-prototype-design="md3"] .crab-overlay-stage {
+.crab-overlay-prototype[data-prototype-design="crab"] .crab-overlay-stage {
     border-color: transparent;
     background: ${token.color.surface.low};
 }
-.crab-overlay-prototype[data-prototype-design="macos"] { max-inline-size: 54rem; }
-.crab-overlay-prototype[data-prototype-design="macos"] .crab-overlay-stage { gap: .6rem; }
-.crab-overlay-prototype[data-prototype-design="shadcn"] .crab-overlay-stage { border-radius: ${token.radius.lg}; }
 @container (max-width: 25rem) {
     .crab-overlay-rules > div { grid-template-columns: minmax(0, 1fr); }
 }
 @media (forced-colors: active) {
-    .crab-overlay-prototype[data-prototype-design="md3"] .crab-overlay-stage { border-color: CanvasText; }
+    .crab-overlay-prototype[data-prototype-design="crab"] .crab-overlay-stage { border-color: CanvasText; }
     .crab-overlay-command[aria-disabled="true"]:focus-visible { outline-color: Highlight; }
 }
 `;

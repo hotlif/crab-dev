@@ -98,32 +98,21 @@ globalStyle`
 .crab-segmented-rules dt { font-size: .875rem; font-weight: 650; }
 .crab-segmented-rules dd { margin: 0; }
 
-[data-segmented-prototype][data-prototype-design="md3"] .crab-segmented-panel {
+[data-segmented-prototype][data-prototype-design="crab"] .crab-segmented-panel {
     border-color: transparent;
     border-radius: 1.35rem;
     background: ${token.color.surface.low};
 }
-[data-segmented-prototype][data-prototype-design="md3"] .crab-segmented-toolbar {
+[data-segmented-prototype][data-prototype-design="crab"] .crab-segmented-toolbar {
     border-color: transparent;
     border-start-start-radius: inherit;
     border-start-end-radius: inherit;
     background: ${token.color.surface.container};
 }
-[data-segmented-prototype][data-prototype-design="md3"] .crab-segmented-data { padding: 1rem clamp(.65rem, 3cqi, 1.4rem); }
-[data-segmented-prototype][data-prototype-design="md3"] .crab-segmented-period { min-inline-size: min(100%, 12rem); }
+[data-segmented-prototype][data-prototype-design="crab"] .crab-segmented-data { padding: 1rem clamp(.65rem, 3cqi, 1.4rem); }
+[data-segmented-prototype][data-prototype-design="crab"] .crab-segmented-period { min-inline-size: min(100%, 12rem); }
 
-[data-segmented-prototype][data-prototype-design="macos"] { max-inline-size: 44rem; }
-[data-segmented-prototype][data-prototype-design="macos"] .crab-segmented-toolbar {
-    padding: .65rem .9rem;
-    border-start-start-radius: inherit;
-    border-start-end-radius: inherit;
-    background: ${token.color.surface.low};
-}
-[data-segmented-prototype][data-prototype-design="macos"] .crab-segmented-data { gap: .6rem; padding: .75rem .9rem; }
-[data-segmented-prototype][data-prototype-design="macos"] .crab-segmented-bar { inline-size: clamp(.45rem, 46%, 1.75rem); }
 
-[data-segmented-prototype][data-prototype-design="shadcn"] .crab-segmented-bar { background: ${token.color.text.primary}; }
-[data-segmented-prototype][data-prototype-design="shadcn"] .crab-segmented-data { gap: .75rem; }
 
 @container (max-width: 24rem) {
     [data-segmented-prototype] .crab-segmented-toolbar { padding: .7rem; }

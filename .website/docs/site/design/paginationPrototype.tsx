@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import Pagination from "@crab-dev/rc-pagination";
@@ -12,9 +12,7 @@ const entries = Array.from({ length: initialPage.count }, (_, index) => ({
     name: devices[index % devices.length],
 }));
 const notes = {
-    md3: "MD3 用着色圆形标出当前页，保留稳定的页码触达区域和结果反馈位置。",
-    macos: "macOS 使用紧凑的箭头与页数选择器，分页区与巡检结果在同一表面上对齐。",
-    shadcn: "shadcn/ui 用中性描边突出页码，加载反馈与结果数保持连续可见。",
+    crab: "Crab UI 用着色圆形标出当前页，保留稳定的页码触达区域和结果反馈位置。",
 };
 
 export default function PaginationPrototype() {
@@ -27,11 +25,11 @@ export default function PaginationPrototype() {
     const start = (current.page - 1) * current.pageSize;
     const rows = entries.slice(start, Math.min(current.count, start + current.pageSize));
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!busy) return;
         const timer = window.setTimeout(() => setCurrent(request), 650);
         return () => window.clearTimeout(timer);
-    }, [busy, request]);
+    }, () => [busy, request]);
 
     return <NavigationPrototype route="pagination" title="Pagination 分页" scene="巡检结果列表"
         description="切换页码和每页条数，删除末页记录并核对页码修正。"
@@ -58,7 +56,7 @@ export default function PaginationPrototype() {
             {rows.map(row => <li key={row.id}><span>{row.id}</span><strong>{row.name}</strong></li>)}
         </ul>
         <Pagination value={request.page} total={request.count} pageSize={request.pageSize}
-            size={designSystem === "macos" ? "small" : "medium"} pageLabel={page => `第 ${page} 页`}
+            size={"medium"} pageLabel={page => `第 ${page} 页`}
             showSizeChanger pageSizeOptions={pageSizes}
             onValueChange={(page, { pageSize, reason }) => {
                 const desired = reason === "page-size" ? Math.floor(((request.page - 1) * request.pageSize) / pageSize) + 1 : page;

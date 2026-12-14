@@ -1,5 +1,4 @@
-import { useId, useState } from "react";
-import { createPortal } from "react-dom";
+import { useId, useState, createPortal } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { ConfigBoundary, useConfig } from "@crab-dev/rc-config-provider";
 import DropdownContainer, { useDropdownContext } from "@crab-dev/rc-dropdown-container";
@@ -13,16 +12,14 @@ const edges = [
     { key: "bottom-end", text: "右下角" },
 ] as const;
 const notes = {
-    md3: "MD3 以着色弹层区分工具内容与页面，柔和的展开反馈跟随最终放置方向。",
-    macos: "macOS 浮层紧凑，表面和阴影向桌面弹出面板靠拢，焦点边界清晰。",
-    shadcn: "shadcn/ui 浮层用中性描边和小圆角承载工具，触发器和正文保持视觉独立。",
+    crab: "Crab UI 以着色弹层区分工具内容与页面，柔和的展开反馈跟随最终放置方向。",
 };
 
 function Trigger({ id, fixed }: { id: string; fixed: boolean }) {
     const { state, refs, dispatch } = useDropdownContext<HTMLButtonElement>();
     return <Button ref={refs.setReference} id={`${id}-trigger`} size="s" appearance="outlined" aria-haspopup="dialog"
         aria-expanded={state.open} aria-controls={state.open ? id : undefined}
-        onClick={event => dispatch({ type: "setOpen", payload: !state.open, details: { reason: "trigger", event: event.nativeEvent } })}>
+        onClick={event => dispatch({ type: "setOpen", payload: !state.open, details: { reason: "trigger", event } })}>
         {fixed ? "测试浮层" : "打开巡检工具"}
     </Button>;
 }
@@ -36,7 +33,7 @@ function Inspector({ id, draft, update }: { id: string; draft: string; update: (
         <p>滚动或缩窄窗口。浮层会根据可用空间翻转，筛选词保留。</p>
         <Button size="s" appearance="text" onClick={event => {
             event.currentTarget.ownerDocument.getElementById(`${id}-trigger`)?.focus();
-            dispatch({ type: "setOpen", payload: false, details: { reason: "trigger", event: event.nativeEvent } });
+            dispatch({ type: "setOpen", payload: false, details: { reason: "trigger", event } });
         }}>收起巡检工具</Button>
     </div>;
 }

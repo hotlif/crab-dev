@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { Child } from "@crab-dev/aot-dom";
 import Alert from "@crab-dev/rc-alert";
 import Empty from "@crab-dev/rc-empty";
 
@@ -12,9 +12,9 @@ export function ErrorDetails({ detail }: { readonly detail?: string | null }) {
 
 export function ErrorFeedback({ title, children, detail, actions, tone = "error" }: {
     readonly title: string;
-    readonly children: ReactNode;
+    readonly children: Child;
     readonly detail?: string | null;
-    readonly actions?: ReactNode;
+    readonly actions?: Child;
     readonly tone?: "error" | "info";
 }) {
     return <div className="crab-docs-feedback" data-tone={tone}>
@@ -27,7 +27,7 @@ export function ErrorFeedback({ title, children, detail, actions, tone = "error"
 export function EmptyFeedback({ title, description, actions, search = false, announce = true }: {
     readonly title: string;
     readonly description: string;
-    readonly actions?: ReactNode;
+    readonly actions?: Child;
     readonly search?: boolean;
     readonly announce?: boolean;
 }) {

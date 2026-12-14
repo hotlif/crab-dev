@@ -50,16 +50,13 @@ globalStyle`
 .crab-editor-pdf-editor { block-size: 31rem; min-inline-size: 0; max-inline-size: 100%; }
 .crab-editor-pdf-shell { min-inline-size: 0; }
 .crab-editor-view-status { font-variant-numeric: tabular-nums; }
-.crab-editor-prototype[data-prototype-design="md3"] .crab-editor-stage { border-color: transparent; background: ${token.color.surface.low}; }
-.crab-editor-prototype[data-prototype-design="macos"] { max-inline-size: 63rem; }
-.crab-editor-prototype[data-prototype-design="macos"] .crab-editor-stage { gap: .6rem; }
-.crab-editor-prototype[data-prototype-design="shadcn"] .crab-editor-stage { border-radius: ${token.radius.lg}; }
+.crab-editor-prototype[data-prototype-design="crab"] .crab-editor-stage { border-color: transparent; background: ${token.color.surface.low}; }
 @container (max-width: 24rem) {
     .crab-editor-rules > div { grid-template-columns: minmax(0, 1fr); }
     .crab-editor-pdf-editor { block-size: 24rem; }
 }
 @media (forced-colors: active) {
-    .crab-editor-prototype[data-prototype-design="md3"] .crab-editor-stage, .crab-editor-viewport { border-color: CanvasText; }
+    .crab-editor-prototype[data-prototype-design="crab"] .crab-editor-stage, .crab-editor-viewport { border-color: CanvasText; }
     .crab-editor-viewport:focus-visible, .crab-editor-node:focus-visible { outline-color: Highlight; }
 }
 `;

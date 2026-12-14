@@ -1,11 +1,10 @@
-import { createContext } from "react";
-import type { KeyboardEvent, RefObject } from "react";
+import { createContext, type DOMEvent, type Ref } from "@crab-dev/aot-dom";
 
 // One focus request can outlive the surface that opened search. Keep it in the
 // stable layout, so native close timing and reduced motion cannot change it.
-export const SearchReturnFocusContext = createContext<RefObject<boolean> | null>(null);
+export const SearchReturnFocusContext = createContext<Ref<boolean> | null>(null);
 
-export function isSearchShortcut(event: KeyboardEvent<HTMLElement>) {
+export function isSearchShortcut(event: DOMEvent<HTMLElement, KeyboardEvent>) {
     return (event.ctrlKey || event.metaKey) && !event.altKey
-        && !event.nativeEvent.isComposing && event.key.toLowerCase() === "k";
+        && !event.isComposing && event.key.toLowerCase() === "k";
 }

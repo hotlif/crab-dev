@@ -1,30 +1,29 @@
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, fireEvent, render, screen } from "@crab-dev/wake/test/react";
-import { useState } from "react";
-import type { ReactNode } from "react";
+import { fireEvent, render, screen } from "@crab-dev/wake/test/dom";
+import { useState, flushSync, type Child } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import type { TutorialRecord } from "../tutorial.js";
 
 // 源码高亮与复制由 Preview 自身负责；这里保留源码和预览的关联，避免高亮库干扰懒加载边界测试。
 mock.module("@crab-dev/rc-component-preview", () => ({
     __esModule: true,
-    default: ({
+    default: function PreviewFixture({
         children,
         sourceCode,
         codeTheme,
         title,
     }: {
-        children: ReactNode;
+        children: Child;
         sourceCode: string;
         codeTheme: string;
-        title: ReactNode;
-    }) => (
-        <article data-code-theme={codeTheme}>
+        title: Child;
+    }) {
+        return <article data-code-theme={codeTheme}>
             {title}
             {children}
             <pre>{sourceCode}</pre>
-        </article>
-    ),
+        </article>;
+    },
 }));
 
 let Tutorial: (typeof import("../tutorial.js"))["default"];
@@ -74,14 +73,12 @@ function makeTutorial(second = async () => ({ default: Counter })): TutorialReco
 }
 
 async function click(name: string) {
-    await act(async () => {
-        await fireEvent.click(screen.getByRole("button", { name }));
-    });
+    await fireEvent.click(screen.getByRole("button", { name }));
+    flushSync();
 }
 async function show(tutorial: TutorialRecord) {
-    await act(async () => {
-        await render(<Tutorial tutorial={tutorial} />);
-    });
+    await render(<Tutorial tutorial={tutorial} />);
+    flushSync();
 }
 
 describe("教学步骤", () => {

@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type DOMEvent } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import TextEdit from "@crab-dev/rc-text-edit";
@@ -23,17 +23,9 @@ const longNote = [
 ].join("\n");
 
 const designs = {
-    md3: {
+    crab: {
         size: "medium",
-        decision: "采用单一描边形态。标签固定在轮廓缺口，空值示例从第一行开始。悬停加深边界，聚焦强化轮廓，错误同步更新标签和辅助区。",
-    },
-    macos: {
-        size: "small",
-        decision: "采用紧凑的桌面备注编辑区。静态标签在上方，文字区用轻描边和蓝色焦点环，保存与恢复集中在底部。",
-    },
-    shadcn: {
-        size: "medium",
-        decision: "采用中性边界、静态标签和下方说明。聚焦显示外侧焦点环，校验错误同时标记字段并给出修正提示。",
+        decision: "采用单一描边形态。标签固定在编辑区上方，空值示例从第一行开始。悬停加深边界，聚焦强化轮廓，错误原因显示在下方，计数保持可见。",
     },
 } as const;
 
@@ -60,7 +52,7 @@ export default function TextEditPrototype() {
         if (resizeEditor.current) resizeEditor.current.style.height = height;
     }
 
-    function save(event: FormEvent<HTMLFormElement>) {
+    function save(event: DOMEvent<HTMLFormElement>) {
         event.preventDefault();
         if (!draft.trim()) {
             setResult("invalid");

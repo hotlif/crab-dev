@@ -23,6 +23,17 @@ for(const config of configurations) for(const environment of environments) {
         const documentInstance=await article(page).elementHandle();
         const initialScroll=await page.evaluate(()=>globalThis.scrollY);
         const searchTrigger=page.getByRole('button',{name:'搜索文档',exact:true});
+        const searchBox = await searchTrigger.boundingBox();
+        const glyph = await searchTrigger.locator('svg').boundingBox();
+        if (environment.viewport.width < 600) {
+            await expect(searchTrigger.locator('.crab-docs-rail-search-label')).toBeHidden();
+            expect(glyph.x + glyph.width / 2).toBeCloseTo(searchBox.x + searchBox.width / 2, 0);
+        } else {
+            const label=searchTrigger.locator('.crab-docs-rail-search-label');
+            await expect(label).toBeVisible();
+            expect(glyph.x + glyph.width).toBeLessThan((await label.boundingBox()).x);
+        }
+        expect(glyph.y + glyph.height / 2).toBeCloseTo(searchBox.y + searchBox.height / 2, 0);
         const navigationTrigger=page.getByRole('button',{name:'导航',exact:true});
         for(const control of [searchTrigger,appearanceTrigger(page),navigationTrigger]) {
             const bounds=await control.boundingBox();
@@ -35,7 +46,7 @@ for(const config of configurations) for(const environment of environments) {
         const drawer=page.getByRole('dialog',{name:'文档导航',exact:true});
         const current=drawer.getByRole('link',{name:component.heading,exact:true});
         await expect(current).toBeFocused();
-        await expect(current).toBeInViewport();
+        await expect(current).toBeInViewport({ratio:1});
         await current.press('ArrowDown');
         await page.keyboard.press('ArrowUp');
         await expect(current).toBeFocused();
@@ -87,7 +98,7 @@ for(const config of configurations) for(const environment of environments) {
 
         const menu=await openAppearance(page,{keyboard:true});
         const labels=await menu.locator('.crab-docs-theme-option-label').evaluateAll(nodes=>nodes.map(node=>({text:node.textContent,client:node.clientWidth,scroll:node.scrollWidth})));
-        expect(labels).toHaveLength(6);
+        expect(labels.map(label=>label.text)).toEqual(['浅色','深色','跟随系统']);
         for(const label of labels) expect(label.scroll,label.text+' must stay readable').toBeLessThanOrEqual(label.client+1);
         for(const option of await menu.getByRole('menuitemradio').all()) expect((await option.boundingBox()).height).toBeGreaterThanOrEqual(44);
         await settleFiniteAnimations(page);
@@ -134,10 +145,10 @@ for(const config of configurations) for(const environment of environments) {
         await expect(page.locator('dialog[open]')).toHaveCount(0);
         expect(await article(page).evaluate((node,previous)=>node===previous,documentInstance)).toBe(true);
         const rail=page.getByRole('navigation',{name:'主导航',exact:true});
-        await rail.getByRole('link',{name:'设计',exact:true}).click();
-        await expect(rail.getByRole('link',{name:'设计',exact:true})).toHaveAttribute('data-active','true');
+        await rail.getByRole('link',{name:'开始',exact:true}).click();
+        await expect(rail.getByRole('link',{name:'开始',exact:true})).toHaveAttribute('data-active','true');
         await expect(rail.getByRole('link',{name:'组件',exact:true})).toHaveAttribute('data-active','false');
-        await expect(rail.getByRole('link',{name:'设计',exact:true})).toHaveAttribute('aria-current','true');
+        await expect(rail.getByRole('link',{name:'开始',exact:true})).toHaveAttribute('aria-current','true');
         await assertDocumentWidth(page,info);
     });
 }

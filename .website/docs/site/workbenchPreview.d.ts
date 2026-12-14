@@ -1,4 +1,4 @@
-import type { ComponentType, ReactElement, ReactNode } from "react";
+import type { ComponentType, Mountable, Child } from "@crab-dev/aot-dom";
 import type { ConfigColorMode, ConfigDensity, ConfigDesignSystem, ConfigDirection, ConfigLocale, ConfigProviderProps, ConfigSize, ConfigValue } from "@crab-dev/rc-config-provider";
 
 /** Same-origin parent configuration. Omitted optional axes retain the current preview values. */
@@ -17,11 +17,11 @@ export interface WorkbenchPreviewConfigurationMessage {
 }
 
 export interface WorkbenchPreviewProps {
-    readonly children: ReactNode;
+    readonly children: Child;
     /** Additional preview classes; the shared demo-default-preview boundary is always retained. */
     readonly className?: string;
     /** Use the same provider module identity as an owner package's demos. */
     readonly boundary?: ComponentType<ConfigProviderProps>;
 }
 
-export default function WorkbenchPreview(props: WorkbenchPreviewProps): ReactElement;
+export default function WorkbenchPreview(props: WorkbenchPreviewProps): Mountable;

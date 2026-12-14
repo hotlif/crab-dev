@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState } from "@crab-dev/aot-dom";
 import Prose, { type ProseSize } from "@crab-dev/rc-prose";
 import Segmented from "@crab-dev/rc-segmented";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -22,7 +22,6 @@ export default function ProsePrototype() {
             ["阅读结构", "标题、步骤、引用和表格连续使用各自语义。章节链接进入对应标题，可从那里继续沿正文操作。"],
             ["行宽", "正文保持适合阅读的列宽。放大字号时行数自然变化，段落内容完整可见。"],
             ["窄屏", "目录移到正文上方。宽表和代码分别在自己的区域滚动，可通过 Tab 进入并用方向键查看后半段。"],
-            ["主题差异", "MD3 采用清晰的圆角信息表面，macOS 使用紧凑系统字面，shadcn/ui 以清楚的标题和中性描边保持文档节奏。"],
         ]}>
         <div className="crab-content-actions">
             <Segmented aria-label="阅读字号" options={readingSizes} value={size} onValueChange={(next) => {
