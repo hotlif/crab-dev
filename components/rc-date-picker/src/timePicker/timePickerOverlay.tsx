@@ -1,7 +1,6 @@
 import { usePickerLocale } from '../locale.js';
-import { useConfig } from '@crab-dev/rc-config-provider';
 import { nowZonedDateTime } from '../temporal.js';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from '@crab-dev/aot-dom';
 import Button from '@crab-dev/rc-button';
 import { useDropdownContext } from '@crab-dev/rc-dropdown-container';
 import TimePickerPanel, { type TimePickerPanelProps, type TimePickerValue } from '../panels/timePickerPanel.js';
@@ -10,8 +9,7 @@ interface TimePickerOverlayProps extends Omit<TimePickerPanelProps, 'actions' | 
     onClose: () => void;
 }
 export default function TimePickerOverlay({ value, onValueChange, onClose, ...restProps }: TimePickerOverlayProps) {
-    const macos = useConfig().designSystem === 'macos';
-    const { messages } = usePickerLocale(restProps.locale);
+    const { messages } = usePickerLocale(() => restProps.locale);
     const { dispatch } = useDropdownContext();
     // Keep the mounted panel node for initial focus; focus may leave this non-modal layer.
     const containerRef = useRef<HTMLDivElement>(null);
@@ -36,7 +34,7 @@ export default function TimePickerOverlay({ value, onValueChange, onClose, ...re
     return <div ref={containerRef}><TimePickerPanel {...restProps} value={draft} onValueChange={next => { if (next) setDraft(next); }} onValidityChange={setValid}
         onKeyDown={event => {
             restProps.onKeyDown?.(event);
-            if (event.defaultPrevented || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+            if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
             if (event.key === 'Escape') {
                 event.preventDefault();
                 event.stopPropagation();
@@ -47,7 +45,7 @@ export default function TimePickerOverlay({ value, onValueChange, onClose, ...re
             }
         }}
         actions={<>
-            <Button type="button" appearance={macos ? 'outlined' : 'text'} onClick={close}>{messages.cancel}</Button>
-            <Button type="button" appearance={macos ? 'primary' : 'text'} disabled={!valid} onClick={confirm}>{messages.confirm}</Button>
+            <Button type="button" appearance={'text'} onClick={close}>{messages.cancel}</Button>
+            <Button type="button" appearance={'text'} disabled={!valid} onClick={confirm}>{messages.confirm}</Button>
         </>} /></div>;
 }

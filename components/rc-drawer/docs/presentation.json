@@ -1,14 +1,7 @@
 {
-    "layout": "wide",
+    "heroDemo": "basic.demo.tsx",
     "previewDensity": "regular",
     "groups": [
-        {
-            "title": "规格验收",
-            "demos": [
-                "visual-matrix.demo.tsx",
-                "document-boundaries.demo.tsx"
-            ]
-        },
         {
             "title": "功能演示",
             "demos": [
@@ -16,6 +9,13 @@
                 "placement.demo.tsx",
                 "nested.demo.tsx",
                 "with-footer.demo.tsx"
+            ]
+        },
+        {
+            "title": "嵌套与跨文档",
+            "demos": [
+                "visual-matrix.demo.tsx",
+                "document-boundaries.demo.tsx"
             ]
         }
     ]

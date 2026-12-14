@@ -1,11 +1,12 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
-import { useState } from 'react';
+import { fireEvent, render, renderComponent, screen } from '@crab-dev/wake/test/dom';
+import { useState } from '@crab-dev/aot-dom';
 import type { TimePickerValue } from '../panels/timePickerPanel.js';
-import { enterTime, setupTimePickerDOM } from './timePicker-test-helpers.js';
+import { enterTime, setupTimePickerDOM, settleFocusChange } from './timePicker-test-helpers.js';
 
-mock.module('@floating-ui/react', async () => {
-    const actual = await mock.actual<typeof import('@floating-ui/react')>('@floating-ui/react');
+mock.module('@floating-ui/dom', async () => {
+    const actual = await mock.actual<typeof import('@floating-ui/dom')>('@floating-ui/dom');
     // Geometry is verified in the browser; keep the real portal, context and outside dismissal.
     return { ...actual, autoUpdate: () => () => {} };
 });
@@ -17,12 +18,12 @@ beforeAll(async () => {
 describe('TimePicker dropdown interaction', () => {
     it('supports default value and default open without rereading changed defaults', async () => {
         const changed = mock.fn();
-        const view = await render(<TimePicker aria-label="时间" defaultOpen defaultValue={{ hour: 9, minute: 30, second: 0 }} panelProps={{ defaultMode: 'input' }} onValueChange={changed} />);
+        const view = await renderComponent(TimePicker, { "aria-label": "时间", defaultOpen: true, defaultValue: { hour: 9, minute: 30, second: 0 }, panelProps: { defaultMode: "input" }, onValueChange: changed });
         await enterTime(screen.getByRole('textbox', { name: '小时' }), '10');
         await fireEvent.click(screen.getByRole('button', { name: '确定' }));
         expect(changed).toHaveBeenCalledWith({ hour: 10, minute: 30, second: 0 }, { reason: 'confirm' });
         expect((screen.getByRole('textbox', { name: '时间' }) as HTMLInputElement).value).toBe('10:30');
-        await view.rerender(<TimePicker aria-label="时间" defaultValue={{ hour: 15, minute: 20, second: 0 }} panelProps={{ defaultMode: 'input' }} onValueChange={changed} />);
+        await view.updateProps({ "aria-label": "时间", defaultValue: { hour: 15, minute: 20, second: 0 }, panelProps: { defaultMode: "input" }, onValueChange: changed });
         expect((screen.getByRole('textbox', { name: '时间' }) as HTMLInputElement).value).toBe('10:30');
     });
 
@@ -51,8 +52,8 @@ describe('TimePicker dropdown interaction', () => {
         await render(<TimePicker aria-label="时间" panelProps={{ defaultMode: 'input' }} value={{ hour: 9, minute: 30, second: 0 }} onValueChange={onValueChange} />);
         await fireEvent.click(screen.getByRole('textbox', { name: '时间' }));
         const hour = screen.getByRole('textbox', { name: '小时' });
-        await act(() => hour.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true })));
-        await act(() => hour.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 229, bubbles: true })));
+        flushSync(() => hour.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true })));
+        flushSync(() => hour.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 229, bubbles: true })));
         expect(onValueChange).not.toHaveBeenCalled();
         expect(screen.getByRole('dialog', { name: '选择时间' }).getAttribute('aria-modal')).toBe('false');
         await fireEvent.keyDown(hour, { key: 'Enter' });
@@ -65,12 +66,13 @@ describe('TimePicker dropdown interaction', () => {
         const hour = screen.getByRole('textbox', { name: '小时' });
         await enterTime(hour, '10');
         const confirm = screen.getByRole('button', { name: '确定' });
-        await act(() => confirm.focus());
+        flushSync(() => confirm.focus());
         const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
-        await act(() => confirm.dispatchEvent(tab));
+        flushSync(() => confirm.dispatchEvent(tab));
         expect(tab.defaultPrevented).toBe(false);
         const outside = screen.getByRole('button', { name: '后续操作' });
-        await act(() => outside.focus());
+        outside.focus();
+        await settleFocusChange();
         expect(screen.queryByRole('dialog', { name: '选择时间' })).toBeNull();
         expect(document.activeElement).toBe(outside);
         expect(onValueChange).not.toHaveBeenCalled();
@@ -96,7 +98,8 @@ describe('TimePicker dropdown interaction', () => {
         await fireEvent.click(screen.getByRole('textbox', { name: '时间' }));
         const hour = screen.getByRole('textbox', { name: '小时' });
         await enterTime(hour, '10');
-        await act(() => hour.blur());
+        hour.blur();
+        await settleFocusChange();
         expect(screen.queryByRole('dialog', { name: '选择时间' })).toBeNull();
         expect(document.activeElement).toBe(document.body);
         expect(onValueChange).not.toHaveBeenCalled();
@@ -105,7 +108,7 @@ describe('TimePicker dropdown interaction', () => {
         const onValueChange = mock.fn();
         await render(<TimePicker panelProps={{ defaultMode: 'input' }} aria-label="时间" value={null} onValueChange={onValueChange} />);
         const field = screen.getByRole('textbox', { name: '时间' });
-        await act(() => field.focus());
+        flushSync(() => field.focus());
         expect(screen.queryByRole('dialog', { name: '选择时间' })).toBeNull();
         await fireEvent.keyDown(field, { key: 'Enter' });
         expect(screen.getByRole('dialog', { name: '选择时间' })).toBeTruthy();
@@ -130,14 +133,14 @@ describe('TimePicker dropdown interaction', () => {
         const input = screen.getByRole('textbox', { name: '时间' }) as HTMLInputElement;
         await fireEvent.click(input);
         const hour = screen.getByRole('textbox', { name: '小时' });
-        await act(() => hour.focus());
+        flushSync(() => hour.focus());
         await enterTime(hour, '10');
         await fireEvent.click(screen.getByRole('button', { name: '确定' }));
         expect(input.value).toBe('10:30');
         await fireEvent.click(input);
         expect((screen.getByRole('textbox', { name: '小时' }) as HTMLInputElement).value).toBe('10');
         await fireEvent.click(screen.getByRole('button', { name: '取消' }));
-        await act(() => input.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+        flushSync(() => input.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
         await fireEvent.click(screen.getByRole('button', { name: '清除时间' }));
         expect(input.value).toBe('');
         expect(screen.queryByRole('dialog', { name: '选择时间' })).toBeNull();
@@ -146,13 +149,13 @@ describe('TimePicker dropdown interaction', () => {
 
     it('discards cancel and Escape drafts and uses fresh controlled values', async () => {
         const onValueChange = mock.fn();
-        const view = await render(<TimePicker panelProps={{ defaultMode: 'input' }} aria-label="时间" value={{ hour: 9, minute: 30, second: 0 }} onValueChange={onValueChange} />);
+        const view = await renderComponent(TimePicker, { "aria-label": "时间", value: { hour: 9, minute: 30, second: 0 }, panelProps: { defaultMode: "input" }, onValueChange });
         const field = screen.getByRole('textbox', { name: '时间' });
         await fireEvent.click(field);
         await enterTime(screen.getByRole('textbox', { name: '小时' }), '10');
         await fireEvent.click(screen.getByRole('button', { name: '取消' }));
         expect(onValueChange).not.toHaveBeenCalled();
-        await view.rerender(<TimePicker panelProps={{ defaultMode: 'input' }} aria-label="时间" value={{ hour: 12, minute: 0, second: 0 }} onValueChange={onValueChange} />);
+        await view.updateProps({ "aria-label": "时间", value: { hour: 12, minute: 0, second: 0 }, panelProps: { defaultMode: "input" }, onValueChange });
         await fireEvent.click(field);
         expect((screen.getByRole('textbox', { name: '小时' }) as HTMLInputElement).value).toBe('12');
         await enterTime(screen.getByRole('textbox', { name: '分钟' }), '25');

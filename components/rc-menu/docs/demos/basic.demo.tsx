@@ -4,7 +4,7 @@ export const meta = {
     description: "基础的垂直菜单，支持展开/收起子菜单和选中菜单项",
 };
 
-import { Key, useState } from "react";
+import { type Key, useState } from '@crab-dev/aot-dom';
 import { css } from "@crab-dev/css";
 import RcMenu, { MenuItemType } from "../../src/index.js";
 
@@ -20,7 +20,7 @@ const BasicDemo = () => {
             `}
         >
             <RcMenu
-                style={{ width: 250 }}
+                style={{ width: '250px' }}
                 mode="vertical"
                 selectedKeys={selectKeys}
                 onSelectedKeysChange={(selectedKeys) => {

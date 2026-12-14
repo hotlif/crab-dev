@@ -2,7 +2,7 @@ import type { DropdownOpenChangeDetails } from '@crab-dev/rc-dropdown-container'
 import { nowZonedDateTime, temporal } from '../temporal.js';
 import { useControllableValue, useControllableOpen } from '@crab-dev/rc-hooks';
 import { usePickerLocale } from '../locale.js';
-import { useId, useRef, useState, type FC } from 'react';
+import { useId, useRef, useState } from '@crab-dev/aot-dom';
 import RcDropdownContainer from "@crab-dev/rc-dropdown-container";
 import { type LineEditProps } from "@crab-dev/rc-line-edit"
 import { formatTemporal, isWithinDateRange } from "../util.js"
@@ -61,7 +61,7 @@ interface DatePickerBaseProps extends PickerFieldProps {
 
 export type DatePickerProps = DatePickerBaseProps & PickerValueProps<Temporal.ZonedDateTime> & PickerOpenProps;
 
-const DatePicker: FC<DatePickerProps> = ({
+const DatePicker = ({
     value: valueProp,
     defaultValue,
     open,
@@ -74,11 +74,11 @@ const DatePicker: FC<DatePickerProps> = ({
     range,
     panelProps,
     editable = false,
-    renderDisplayString = (value) => formatTemporal(value, "yyyy-MM-dd"),
+    renderDisplayString,
     ...restProps
-}) => {
+}: DatePickerProps) => {
 
-    const { locale, messages } = usePickerLocale(localeProp);
+    const { locale, messages } = usePickerLocale(() => localeProp);
     const popupId = useId();
     const [value, setValue] = useControllableValue<Temporal.ZonedDateTime | null, [PickerValueChangeDetails]>({ value: valueProp, defaultValue: defaultValue ?? null, onValueChange });
     const [isOpen, setOpen] = useControllableOpen<DropdownOpenChangeDetails>({ open, defaultOpen, onOpenChange });
@@ -89,7 +89,7 @@ const DatePicker: FC<DatePickerProps> = ({
     const displayedValue = editable && value ? value.withTimeZone(entryZone) : value;
     const chinese = locale.toLowerCase().startsWith('zh');
     const textEntry = editable ? {
-        value: displayedValue?.toPlainDate().withCalendar('iso8601').toString() ?? '',
+        get value() { return displayedValue?.toPlainDate().withCalendar('iso8601').toString() ?? ''; },
         confirm: (raw: string, event: PickerValueChangeDetails['event']): string | undefined => {
             const text = raw.trim();
             if (!text) {
@@ -137,7 +137,7 @@ const DatePicker: FC<DatePickerProps> = ({
             )}
         >
             <DatePickerInput locale={locale} popupId={popupId}
-                value={renderDisplayString(displayedValue)}
+                value={renderDisplayString ? renderDisplayString(displayedValue) : formatTemporal(displayedValue, "yyyy-MM-dd")}
                 textEntry={textEntry}
                 onValueChange={changeValue}
                 instance={datePickerPanelInstance}

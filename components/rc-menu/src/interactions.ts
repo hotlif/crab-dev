@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type Key, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type Key, type Ref } from '@crab-dev/aot-dom';
 import { useEventCallback } from '@crab-dev/rc-hooks';
 import type { MenuProps, MenuOpenKeysChangeDetails } from './menu.js';
 import type { Item } from './type.js';
@@ -7,14 +7,14 @@ interface PendingDismiss { keys: Set<Key>; all: boolean; item: Item; depth: numb
 function branchKeys(item: Item): Key[] { return [item.key, ...(item.children ?? []).flatMap(branchKeys)]; }
 
 /** Merge one native dismissal before notifying, so sibling/ancestor callbacks cannot restore stale keys. */
-export function useMenuDisclosure(openKeys: Key[], onChange: MenuProps['onOpenKeysChange'], root: RefObject<HTMLElement | null>) {
+export function useMenuDisclosure(openKeys: () => Key[], onChange: MenuProps['onOpenKeysChange'], root: Ref<HTMLElement | null>) {
     const pending = useRef(new WeakMap<Event, PendingDismiss>());
     const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
     const hoverOpened = useRef(new Set<Key>());
     const mounted = useRef(true);
     useLayoutEffect(() => {
-        for (const key of hoverOpened.current) if (!openKeys.includes(key)) hoverOpened.current.delete(key);
-    }, [openKeys]);
+        for (const key of hoverOpened.current) if (!openKeys().includes(key)) hoverOpened.current.delete(key);
+    }, () => [openKeys()]);
     useEffect(() => {
         mounted.current = true;
         return () => {
@@ -28,11 +28,11 @@ export function useMenuDisclosure(openKeys: Key[], onChange: MenuProps['onOpenKe
     // Queued native events need the latest committed collection, outside an Effect.
     const flush = useEventCallback((event: Event, request: PendingDismiss) => {
         if (!mounted.current) return;
-        const next = request.all ? [] : openKeys.filter(key => !request.keys.has(key));
-        if (next.length !== openKeys.length) onChange?.(next, { reason: 'collapse', item: request.item, event });
+        const next = request.all ? [] : openKeys().filter(key => !request.keys.has(key));
+        if (next.length !== openKeys().length) onChange?.(next, { reason: 'collapse', item: request.item, event });
     });
     const requestOpen = (item: Item, depth: number, next: boolean, event?: MenuOpenKeysChangeDetails['event'], dismissal?: 'hover' | 'outside-press') => {
-        if (next === openKeys.includes(item.key)) return;
+        if (next === openKeys().includes(item.key)) return;
         const keys = branchKeys(item);
         if (next) {
             if (dismissal === 'hover') hoverOpened.current.add(item.key);
@@ -44,7 +44,7 @@ export function useMenuDisclosure(openKeys: Key[], onChange: MenuProps['onOpenKe
             keys.forEach(key => hoverOpened.current.delete(key));
         }
         if (!next && dismissal && event) {
-            const nativeEvent = 'nativeEvent' in event ? event.nativeEvent : event;
+            const nativeEvent = event;
             const outside = dismissal === 'outside-press' && (!root.current || !nativeEvent.composedPath().includes(root.current));
             const previous = pending.current.get(nativeEvent);
             if (previous) {
@@ -67,11 +67,11 @@ export function useMenuDisclosure(openKeys: Key[], onChange: MenuProps['onOpenKe
             timers.current.add(timer);
             return;
         }
-        onChange?.(next ? [...openKeys, item.key] : openKeys.filter(key => !keys.includes(key)), { reason: next ? 'expand' : 'collapse', item, event });
+        onChange?.(next ? [...openKeys(), item.key] : openKeys().filter(key => !keys.includes(key)), { reason: next ? 'expand' : 'collapse', item, event });
     };
     const closeAll = (item: Item, event?: MenuOpenKeysChangeDetails['event']) => {
         hoverOpened.current.clear();
-        if (openKeys.length) onChange?.([], { reason: 'collapse', item, event });
+        if (openKeys().length) onChange?.([], { reason: 'collapse', item, event });
     };
     return { requestOpen, closeAll };
 }
@@ -89,15 +89,15 @@ export function activeElementFor(node: HTMLElement): Element | null {
 function isShadowRoot(node: Node): node is ShadowRoot { return node.nodeType === 11 && 'host' in node; }
 
 /** Restore only after accepted leaf dismissal, never over an external focus decision. */
-export function useMenuSelectionFocus(openKeys: Key[], root: RefObject<HTMLElement | null>) {
+export function useMenuSelectionFocus(openKeys: () => Key[], root: Ref<HTMLElement | null>) {
     const returnFocus = useRef<HTMLElement | null>(null);
-    useEffect(() => {
+    useLayoutEffect(() => {
         const target = returnFocus.current;
-        if (!target || openKeys.length) return;
+        if (!target || openKeys().length) return;
         returnFocus.current = null;
         const active = activeElementFor(target);
         if (target.isConnected && (!active || active === target.ownerDocument.body)) target.focus();
-    }, [openKeys]);
+    }, () => [openKeys()]);
     return (node: HTMLElement) => {
         if (!node.contains(activeElementFor(node))) return;
         let owner = node.closest('li');

@@ -5,7 +5,7 @@ export const meta = {
     description: "一个基础的时间选择面板组件",
 };
 
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import TimePickerPanel, { type TimePickerValue } from "../../src/panels/timePickerPanel.js";
 
 

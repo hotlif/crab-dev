@@ -1,6 +1,7 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen, userEvent } from '@crab-dev/wake/test/react';
-import { useState } from 'react';
+import { fireEvent, render, screen, userEvent } from '@crab-dev/wake/test/dom';
+import { useState } from '@crab-dev/aot-dom';
 
 const dispatch = mock.fn();
 const originalMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
@@ -10,12 +11,12 @@ mock.module('@crab-dev/rc-dropdown-container/internal', () => ({
     useDropdownPositionReference: () => () => {},
 }));
 mock.module('@crab-dev/rc-dropdown-container', async () => {
-    const React = await mock.actual<typeof import('react')>('react');
+    const dom = await mock.actual<typeof import('@crab-dev/aot-dom')>('@crab-dev/aot-dom');
     return {
         useDropdownContext: () => {
-            const [open, setOpen] = React.useState(false);
+            const [open, setOpen] = dom.useCell(false);
             return {
-                state: { open },
+                state: { get open() { return open(); } },
                 refs: { setReference: () => {} },
                 dispatch: (action: { type: 'setOpen'; payload: boolean }) => {
                     dispatch(action);
@@ -44,7 +45,7 @@ beforeEach(async () => {
     ) });
     // 真实浏览器保留鼠标位置，先移出测试内容，避免新字段挂载即悬停。
     const origin = await render(<button type="button">pointer origin</button>);
-    await act(async () => { await userEvent.setup().unhover(screen.getByRole('button', { name: 'pointer origin' })); });
+    await userEvent.setup().unhover(screen.getByRole('button', { name: 'pointer origin' }));
     await origin.unmount();
     dispatch.clear();
 });
@@ -60,6 +61,17 @@ for (const kind of ['date', 'datetime', 'time'] as const) {
         const openLabel = kind === 'time' ? '选择时间' : '打开日历';
         const value = kind === 'time' ? '09:30:00' : '2026-09-24';
 
+        it('keeps the visible calendar or clock action when pointing directly at its icon', async () => {
+            const Input = getInput();
+            const onValueChange = mock.fn();
+            const onOpen = mock.fn();
+            await render(<Input value={value} hasValue onOpen={onOpen} onValueChange={onValueChange} />);
+            const action = screen.getByRole('button', { name: openLabel });
+            await userEvent.setup().click(action);
+            expect(onValueChange).not.toHaveBeenCalled();
+            expect(onOpen).toHaveBeenCalledTimes(1);
+        });
+
         it('switches one action slot on field hover and keeps clear while moving onto its icon', async () => {
             const Input = getInput();
             const onValueChange = mock.fn();
@@ -67,31 +79,33 @@ for (const kind of ['date', 'datetime', 'time'] as const) {
             const onPointerLeave = mock.fn();
             await render(<Input value={value} hasValue onValueChange={onValueChange} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave} />);
             const input = screen.getByRole('textbox');
-            await act(async () => { await userEvent.setup().unhover(input.parentElement!); });
+            await userEvent.setup().unhover(input.parentElement!);
             onPointerEnter.clear();
             onPointerLeave.clear();
             const action = screen.getByRole('button', { name: openLabel });
             expect(screen.queryByRole('button', { name: clearLabel })).toBeNull();
-            await act(() => input.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+            flushSync(() => input.dispatchEvent(new PointerEvent('pointerenter')));
+            flushSync(() => input.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
             const clear = screen.getByRole('button', { name: clearLabel });
             expect(clear).toBe(action);
             expect(screen.queryByRole('button', { name: openLabel })).toBeNull();
-            await act(() => input.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: clear })));
-            await act(() => clear.dispatchEvent(new MouseEvent('pointerover', { bubbles: true, relatedTarget: input })));
+            flushSync(() => input.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: clear })));
+            flushSync(() => clear.dispatchEvent(new MouseEvent('pointerover', { bubbles: true, relatedTarget: input })));
+            flushSync(() => input.dispatchEvent(new PointerEvent('pointerleave', { relatedTarget: clear })));
             expect(onPointerEnter).toHaveBeenCalledTimes(1);
             expect(onPointerLeave).toHaveBeenCalledTimes(1);
             expect(screen.getByRole('button', { name: clearLabel })).toBe(clear);
             const icon = clear.querySelector('svg')!;
-            await act(() => clear.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: icon })));
+            flushSync(() => clear.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: icon })));
             expect(screen.getByRole('button', { name: clearLabel })).toBe(action);
-            await act(() => icon.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: document.body })));
+            flushSync(() => icon.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: document.body })));
             expect(screen.getByRole('button', { name: openLabel })).toBe(action);
             expect(screen.queryByRole('button', { name: clearLabel })).toBeNull();
-            await act(() => input.parentElement!.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+            flushSync(() => input.parentElement!.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
             expect(screen.getByRole('button', { name: clearLabel })).toBe(action);
             await fireEvent.click(clear);
             expect(onValueChange).toHaveBeenCalledTimes(1);
-            expect(onValueChange).toHaveBeenCalledWith(null, expect.objectContaining({ nativeEvent: expect.any(MouseEvent) }));
+            expect(onValueChange).toHaveBeenCalledWith(null, expect.any(MouseEvent));
             expect(dispatch).not.toHaveBeenCalledWith({ type: 'setOpen', payload: true });
         });
 
@@ -112,22 +126,22 @@ for (const kind of ['date', 'datetime', 'time'] as const) {
                 await render(<Example />);
                 const user = userEvent.setup();
                 const input = screen.getByRole('textbox');
-                await act(async () => { await user.click(input); });
+                await user.click(input);
                 const action = screen.getByRole('button');
                 expect(dispatch).toHaveBeenCalledWith({ type: 'setOpen', payload: true });
                 if (method === 'click') {
-                    await act(() => input.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+                    flushSync(() => input.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
                     dispatch.clear();
-                    await act(async () => { await user.click(screen.getByRole('button', { name: clearLabel })); });
+                    await user.click(screen.getByRole('button', { name: clearLabel }));
                 } else {
-                    await act(async () => { await user.tab(); });
+                    await user.tab();
                     expect(document.activeElement).toBe(screen.getByRole('button', { name: clearLabel }));
                     dispatch.clear();
                     const clear = screen.getByRole('button', { name: clearLabel });
                     const activation = new KeyboardEvent('keydown', {
                         key: method === 'Enter' ? 'Enter' : ' ', bubbles: true, cancelable: true,
                     });
-                    await act(() => clear.dispatchEvent(activation));
+                    flushSync(() => clear.dispatchEvent(activation));
                     expect(activation.defaultPrevented).toBe(false);
                     // Wake DOM 不合成原生按钮的键盘 click；Enter / Space 另在浏览器验证。
                     await fireEvent.click(clear);
@@ -147,9 +161,9 @@ for (const kind of ['date', 'datetime', 'time'] as const) {
             const Input = getInput();
             const onValueChange = mock.fn();
             await render(<Input value="" hasValue={false} onValueChange={onValueChange} />);
-            await act(() => screen.getByRole('textbox').dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+            flushSync(() => screen.getByRole('textbox').dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
             expect(screen.queryByRole('button', { name: clearLabel })).toBeNull();
-            await act(async () => { await userEvent.setup().click(screen.getByRole('button', { name: openLabel })); });
+            await userEvent.setup().click(screen.getByRole('button', { name: openLabel }));
             expect(dispatch).toHaveBeenCalledWith({ type: 'setOpen', payload: true });
             expect(document.activeElement).toBe(screen.getByRole('textbox'));
             expect(onValueChange).not.toHaveBeenCalled();
@@ -159,9 +173,9 @@ for (const kind of ['date', 'datetime', 'time'] as const) {
             const Input = getInput();
             const onBlur = mock.fn();
             await render(<><Input value={value} hasValue onBlur={onBlur} /><input aria-label="面板输入" /></>);
-            await act(() => screen.getAllByRole('textbox')[0]!.focus());
+            flushSync(() => screen.getAllByRole('textbox')[0]!.focus());
             dispatch.clear();
-            await act(() => screen.getByRole('textbox', { name: '面板输入' }).focus());
+            flushSync(() => screen.getByRole('textbox', { name: '面板输入' }).focus());
             expect(onBlur).toHaveBeenCalledTimes(1);
             expect(dispatch).not.toHaveBeenCalledWith({ type: 'setOpen', payload: false });
         });
@@ -177,7 +191,7 @@ for (const kind of ['date', 'datetime', 'time'] as const) {
                 const onValueChange = mock.fn();
                 const view = await render(<Input value={value} hasValue onValueChange={onValueChange} />);
                 await fireEvent.click(screen.getByRole('button', { name: clearLabel }));
-                expect(onValueChange).toHaveBeenCalledWith(null, expect.objectContaining({ nativeEvent: expect.any(MouseEvent) }));
+                expect(onValueChange).toHaveBeenCalledWith(null, expect.any(MouseEvent));
                 expect(dispatch).not.toHaveBeenCalledWith({ type: 'setOpen', payload: true });
                 await view.unmount();
                 expect(removeEventListener).toHaveBeenCalled();
@@ -191,11 +205,11 @@ for (const kind of ['date', 'datetime', 'time'] as const) {
             const Input = getInput();
             const onValueChange = mock.fn();
             await render(<Input value={value} hasValue disabled onValueChange={onValueChange} />);
-            await act(() => screen.getByRole('textbox').dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+            flushSync(() => screen.getByRole('textbox').dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
             expect(screen.queryByRole('button', { name: clearLabel })).toBeNull();
             const calendar = screen.getByRole('button', { name: openLabel });
             expect(calendar.hasAttribute('disabled')).toBe(true);
-            await act(async () => { await userEvent.setup().click(calendar); });
+            await userEvent.setup().click(calendar);
             expect(onValueChange).not.toHaveBeenCalled();
             expect(dispatch).not.toHaveBeenCalled();
         });

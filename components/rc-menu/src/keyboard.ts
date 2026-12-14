@@ -1,16 +1,16 @@
-import type { KeyboardEvent } from 'react';
+import type { DOMEvent } from '@crab-dev/aot-dom';
 
 // Synchronous activation metadata is scoped to the actual DOM trigger and cleared
 // in finally; it never stores component state or changes during rendering.
-const activations = new WeakMap<HTMLElement, KeyboardEvent<HTMLElement>>();
-export function menuActivationEvent(target: HTMLElement): KeyboardEvent<HTMLElement> | undefined { return activations.get(target); }
-function activate(target: HTMLElement, event: KeyboardEvent<HTMLElement>) {
+const activations = new WeakMap<HTMLElement, DOMEvent<HTMLElement, KeyboardEvent>>();
+export function menuActivationEvent(target: HTMLElement): DOMEvent<HTMLElement, KeyboardEvent> | undefined { return activations.get(target); }
+function activate(target: HTMLElement, event: DOMEvent<HTMLElement, KeyboardEvent>) {
     activations.set(target, event);
     try { target.click(); } finally { activations.delete(target); }
 }
 
 /** Disclosure navigation keeps normal Tab order and adds layout-matched arrow keys. */
-export function navigateMenu(event: KeyboardEvent<HTMLElement>, horizontal = false): void {
+export function navigateMenu(event: DOMEvent<HTMLElement, KeyboardEvent>, horizontal = false): void {
     const view = event.currentTarget.ownerDocument.defaultView;
     if (event.defaultPrevented || !view || !(event.target instanceof view.HTMLElement)) return;
     const target = event.target.closest<HTMLElement>('[data-menu-item]');

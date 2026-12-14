@@ -1,8 +1,10 @@
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, fireEvent, render, screen, userEvent } from "@crab-dev/wake/test/react";
-import type { ReactNode } from 'react';
+import { fireEvent, render, screen, userEvent } from "@crab-dev/wake/test/dom";
+import type { Child } from "@crab-dev/aot-dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import type { SelectChangeDetails } from '../types.js';
+import { flushSync } from "@crab-dev/aot-dom";
+import { renderComponent } from "@crab-dev/wake/test/dom";
 // Positioning geometry is verified by the published-CSS browser suite; this
 // lightweight suite deliberately replaces the entire dropdown renderer.
 mock.module('@crab-dev/rc-dropdown-container/internal', () => ({
@@ -19,25 +21,27 @@ beforeAll(() => {
 });
 mock.module('@crab-dev/rc-virtual', () => ({
     __esModule: true,
-    default: ({ renderRows, gridTemplateRows, gridTemplateColumns }: {
+    default: (props: {
         renderRows: (rowRange: [
             number,
             number
         ], columnRange: [
             number,
             number
-        ]) => ReactNode;
+        ]) => Child;
         gridTemplateRows: number[];
         gridTemplateColumns: number[];
     }) => {
-        virtualRowHeights = gridTemplateRows;
-        virtualColumnWidths = gridTemplateColumns;
-        const lastRowIndex = Math.max(gridTemplateRows.length - 1, 0);
-        return <div>{renderRows([0, lastRowIndex], [0, 0])}</div>;
+        return <div>{() => {
+            virtualRowHeights = props.gridTemplateRows;
+            virtualColumnWidths = props.gridTemplateColumns;
+            const lastRowIndex = Math.max(props.gridTemplateRows.length - 1, 0);
+            return props.renderRows([0, lastRowIndex], [0, 0]);
+        }}</div>;
     },
 }));
 mock.module('@crab-dev/rc-dropdown-container', async () => {
-    const mockReact = await mock.actual<typeof import("react")>("react");
+    const dom = await mock.actual<typeof import("@crab-dev/aot-dom")>("@crab-dev/aot-dom");
     type MockDropdownContextValue = {
         state: {
             open: boolean;
@@ -50,38 +54,38 @@ mock.module('@crab-dev/rc-dropdown-container', async () => {
             setReference: () => void;
         };
     };
-    const DropdownContext = mockReact.createContext<MockDropdownContextValue | null>(null);
+    const DropdownContext = dom.createContext<MockDropdownContextValue | null>(null);
     function MockDropdownContainer({ children, overlay, open: controlledOpen, defaultOpen = false, onOpenChange }: {
-        children: ReactNode;
-        overlay: ReactNode;
+        children: Child;
+        overlay: Child;
         open?: boolean;
         defaultOpen?: boolean;
         onOpenChange?: (open: boolean, details: { reason: 'trigger' }) => void;
     }) {
-        const [internalOpen, setOpen] = mockReact.useState(defaultOpen);
-        const open = controlledOpen ?? internalOpen;
+        const [internalOpen, setOpen] = dom.useCell(defaultOpen);
+        const open = () => controlledOpen ?? internalOpen();
         const ctx = {
-            state: { open },
+            state: { get open() { return open(); } },
             dispatch: (action: {
                 type: 'setOpen';
                 payload: boolean;
             }) => {
                 if (action.type === 'setOpen') {
+                    if (action.payload !== open()) onOpenChange?.(action.payload, { reason: 'trigger' });
                     if (controlledOpen === undefined) setOpen(action.payload);
-                    if (action.payload !== open) onOpenChange?.(action.payload, { reason: 'trigger' });
                 }
             },
             refs: { setReference: () => { } },
         };
         return (<div>
-            <DropdownContext value={ctx}>
+            <DropdownContext.Provider value={ctx}>
                 {children}
-                {open ? overlay : null}
-            </DropdownContext>
+                {() => open() ? overlay : null}
+            </DropdownContext.Provider>
         </div>);
     }
     function useDropdownContext() {
-        const context = mockReact.use(DropdownContext);
+        const context = dom.useContext(DropdownContext);
         if (!context) {
             throw new Error('useDropdownContext must be used within a DropdownContainer');
         }
@@ -98,9 +102,7 @@ beforeAll(async () => {
     const selectModule = await mock.import<typeof import("../select.js")>("../select.js");
     Select = selectModule.default;
 });
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+
 const inputValueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
 const changeInputValue = async (input: HTMLInputElement, value: string) => {
     if (!inputValueSetter) {
@@ -128,7 +130,7 @@ describe('Select', () => {
             Object.defineProperty(overlay, 'clientWidth', { configurable: true, value: 130 });
             const notifyResize = observers.get(overlay);
             expect(notifyResize).toBeDefined();
-            await act(() => notifyResize?.());
+            flushSync(() => notifyResize?.());
             expect(virtualColumnWidths).toEqual([130]);
             expect(screen.getByRole('option', { name: 'Alpha' }).getAttribute('aria-selected')).toBe('true');
         } finally {
@@ -176,11 +178,12 @@ describe('Select', () => {
             tagRender={(option, onClose) => <button type="button" onClick={onClose}>移除自定义 {option.value}</button>} />);
         const button = screen.getByRole('button', { name: '移除自定义 a' });
         const click = new MouseEvent('click', { bubbles: true });
-        await act(() => button.dispatchEvent(click));
+        flushSync(() => button.dispatchEvent(click));
+        expect(onValueChange.calls.calls.at(-1)![1].event?.type).toBe('click');
         expect(onValueChange).toHaveBeenCalledWith([], {
-            reason: 'remove', options: [], event: expect.objectContaining({ type: 'click' }),
+            reason: 'remove', options: [], event: expect.any(Event),
         });
-        expect(onValueChange.calls.calls[0][1].event?.nativeEvent).toBe(click);
+        expect(onValueChange.calls.calls[0][1].event).toBe(click);
         expect(onValueChange.calls.calls[0][1].event?.target).toBe(button);
     });
 
@@ -190,7 +193,7 @@ describe('Select', () => {
         await render(<Select aria-label="主动关闭标签" multiple defaultValue={['a']}
             onValueChange={onValueChange} options={[{ label: 'Alpha', value: 'a' }]}
             tagRender={(option, onClose) => { closeTag = onClose; return <span>{option.label}</span>; }} />);
-        await act(() => closeTag?.());
+        flushSync(() => closeTag?.());
         expect(onValueChange).toHaveBeenCalledWith([], { reason: 'remove', options: [], event: undefined });
     });
 
@@ -198,9 +201,9 @@ describe('Select', () => {
         const onOpenChange = mock.fn();
         const onValueChange = mock.fn<(value: string | string[] | null, details: SelectChangeDetails) => void>();
         const options = [{ label: 'Alpha', value: 'a' }, { label: 'Beta', value: 'b' }];
-        const field = (open: boolean) => <Select aria-label="受控展开" open={open} searchable options={options}
+        const Field = ({ open }: { open: boolean }) => <Select aria-label="受控展开" open={open} searchable options={options}
             onOpenChange={onOpenChange} onValueChange={onValueChange} />;
-        const view = await render(field(true));
+        const view = await renderComponent(Field, { open: true });
         const control = screen.getByRole('combobox', { name: '受控展开' });
         const input = screen.getByRole('textbox') as HTMLInputElement;
         await changeInputValue(input, 'Beta');
@@ -217,35 +220,36 @@ describe('Select', () => {
         expect(onOpenChange).toHaveBeenCalledTimes(2);
         expect(input.value).toBe('Beta');
         expect(control.getAttribute('aria-activedescendant')).toBe(beta.id);
-        await view.rerender(field(false));
+        await view.updateProps({ open: false });
         expect(screen.queryByRole('textbox')).toBeNull();
-        await view.rerender(field(true));
+        await view.updateProps({ open: true });
         expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('');
         expect(screen.getByRole('option', { name: 'Alpha' })).toBeTruthy();
         expect(onOpenChange).toHaveBeenCalledTimes(2);
     });
 
     it('updates tag removal names when the locale changes without resetting values', async () => {
-        const field = (locale: 'zh-CN' | 'en-US') => <ConfigProvider locale={locale}>
+        const Field = ({ locale }: { locale: 'zh-CN' | 'en-US' }) => <ConfigProvider locale={locale}>
             <Select aria-label="locale-tags" multiple defaultValue={['a']} options={[{ label: 'Alpha', value: 'a' }]} />
         </ConfigProvider>;
-        const view = await render(field('zh-CN'));
+        const view = await renderComponent(Field, { locale: 'zh-CN' });
         const control = screen.getByRole('combobox', { name: 'locale-tags' });
         expect(screen.getByRole('button', { name: '移除 Alpha' })).toBeTruthy();
-        await view.rerender(field('en-US'));
+        await view.updateProps({ locale: 'en-US' });
         expect(screen.getByRole('combobox', { name: 'locale-tags' })).toBe(control);
         expect(screen.getByRole('button', { name: 'Remove Alpha' })).toBeTruthy();
     });
 
     it('preserves a named open field and selection when its design boundary changes', async () => {
         const options = [{ label: 'Alpha', value: 'a' }, { label: 'Beta', value: 'b' }];
-        const view = await render(<div data-crab-design="md3"><Select label="工作区" required searchable defaultValue="a" options={options} /></div>);
+        const Field = ({ design }: { design: string }) => <div data-crab-design={design}><Select label="工作区" required searchable defaultValue="a" options={options} /></div>;
+        const view = await renderComponent(Field, { design: "crab" });
         const control = screen.getByRole('combobox', { name: '工作区' });
         await fireEvent.click(control);
         const input = screen.getByRole('textbox', { name: '工作区' });
         await changeInputValue(input as HTMLInputElement, 'Beta');
-        for (const design of ['apple', 'shadcn']) {
-            await view.rerender(<div data-crab-design={design}><Select label="工作区" required searchable defaultValue="a" options={options} /></div>);
+        for (const design of ['apple', 'crab']) {
+            await view.updateProps({ design });
             expect(screen.getByRole('combobox', { name: '工作区' })).toBe(control);
             expect(screen.getByRole('textbox', { name: '工作区' })).toBe(input);
             expect((input as HTMLInputElement).value).toBe('Beta');
@@ -290,13 +294,12 @@ describe('Select', () => {
 
     it('forwards an external label to the combobox in both search modes', async () => {
         const labelId = 'external-select-label';
-        const view = await render(<><span id={labelId}>应用类型</span>
-            <Select aria-labelledby={labelId} options={[{ label: '设计系统', value: 'design' }]} />
-        </>);
+        const Field = ({ searchable }: { searchable: boolean }) => <><span id={labelId}>应用类型</span>
+            <Select searchable={searchable} aria-labelledby={labelId} label={searchable ? '内部标签' : undefined} options={[{ label: '设计系统', value: 'design' }]} />
+        </>;
+        const view = await renderComponent(Field, { searchable: false });
         expect(screen.getByRole('combobox', { name: '应用类型' }).getAttribute('aria-labelledby')).toBe(labelId);
-        await view.rerender(<><span id={labelId}>应用类型</span>
-            <Select searchable aria-labelledby={labelId} label="内部标签" options={[{ label: '设计系统', value: 'design' }]} />
-        </>);
+        await view.updateProps({ searchable: true });
         expect(screen.getByRole('combobox', { name: '应用类型' }).getAttribute('aria-labelledby')).toBe(labelId);
     });
 
@@ -341,9 +344,10 @@ describe('Select', () => {
         await fireEvent.click(combobox);
         const option = screen.getByRole('option', { name: 'Shanghai' });
         const click = new MouseEvent('click', { bubbles: true });
-        await act(() => option.dispatchEvent(click));
-        expect(onChange).toHaveBeenCalledWith('shanghai', expect.objectContaining({ reason: 'select', option: expect.objectContaining({ value: 'shanghai' }), event: expect.objectContaining({ type: 'click' }) }));
-        expect(onChange.calls.calls[0][1].event?.nativeEvent).toBe(click);
+        flushSync(() => option.dispatchEvent(click));
+        expect(onChange).toHaveBeenCalledWith('shanghai', expect.objectContaining({ reason: 'select', option: expect.objectContaining({ value: 'shanghai' }), event: expect.any(Event) }));
+        expect(onChange.calls.calls.at(-1)![1].event?.type).toBe('click');
+        expect(onChange.calls.calls[0][1].event).toBe(click);
         expect(onChange.calls.calls[0][1].event?.target).toBe(option);
         expect(combobox.textContent).toContain('Shanghai');
     });
@@ -361,7 +365,8 @@ describe('Select', () => {
         await changeInputValue(input as HTMLInputElement, 'type');
         const option = screen.getByRole('option', { name: 'TypeScript' });
         await fireEvent.click(option);
-        expect(onChange).toHaveBeenCalledWith(['typescript'], { reason: 'select', options: [expect.objectContaining({ value: 'typescript' })], event: expect.objectContaining({ type: 'click' }) });
+        expect(onChange).toHaveBeenCalledWith(['typescript'], { reason: 'select', options: [expect.objectContaining({ value: 'typescript' })], event: expect.any(Event) });
+        expect(onChange.calls.calls.at(-1)![1].event?.type).toBe('click');
         expect(onChange.calls.calls[0][1].event?.target).toBe(option);
     });
     it('renders a checkbox indicator reflecting selected state in multiple mode', async () => {
@@ -382,7 +387,8 @@ describe('Select', () => {
         expect(onChange).toHaveBeenCalledWith(['javascript', 'typescript'], { reason: 'select', options: [
             expect.objectContaining({ value: 'javascript' }),
             expect.objectContaining({ value: 'typescript' }),
-        ], event: expect.objectContaining({ type: 'click' }) });
+        ], event: expect.any(Event) });
+        expect(onChange.calls.calls.at(-1)![1].event?.type).toBe('click');
         expect(onChange.calls.calls[0][1].event?.target).toBe(unselectedOption);
     });
 
@@ -392,9 +398,10 @@ describe('Select', () => {
             onValueChange={onChange} options={[{ label: 'Alpha', value: 'a' }]} />);
         const option = screen.getByRole('option', { name: 'Alpha' });
         const click = new MouseEvent('click', { bubbles: true });
-        await act(() => option.dispatchEvent(click));
-        expect(onChange).toHaveBeenCalledWith([], { reason: 'deselect', options: [], event: expect.objectContaining({ type: 'click' }) });
-        expect(onChange.calls.calls[0][1].event?.nativeEvent).toBe(click);
+        flushSync(() => option.dispatchEvent(click));
+        expect(onChange).toHaveBeenCalledWith([], { reason: 'deselect', options: [], event: expect.any(Event) });
+        expect(onChange.calls.calls.at(-1)![1].event?.type).toBe('click');
+        expect(onChange.calls.calls[0][1].event).toBe(click);
         expect(onChange.calls.calls[0][1].event?.target).toBe(option);
     });
     // ─── Disabled ────────────────────────────────────────────────────────
@@ -435,9 +442,12 @@ describe('Select', () => {
         await fireEvent.keyDown(combobox, { key: 'ArrowDown' });
         // Enter selects highlighted
         const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true });
-        await act(() => combobox.dispatchEvent(enter));
-        expect(onChange).toHaveBeenCalledWith('beta', expect.objectContaining({ reason: 'select', option: expect.objectContaining({ value: 'beta' }), event: expect.objectContaining({ type: 'keydown', key: 'Enter' }) }));
-        expect(onChange.calls.calls[0][1].event?.nativeEvent).toBe(enter);
+        flushSync(() => combobox.dispatchEvent(enter));
+        expect(onChange).toHaveBeenCalledWith('beta', expect.objectContaining({ reason: 'select', option: expect.objectContaining({ value: 'beta' }), event: expect.any(Event) }));
+        expect(onChange.calls.calls.at(-1)![1].event?.type).toBe('keydown');
+        const keyEvent = onChange.calls.calls.at(-1)![1].event;
+        expect(keyEvent instanceof KeyboardEvent && keyEvent.key).toBe('Enter');
+        expect(onChange.calls.calls[0][1].event).toBe(enter);
     });
     it('closes dropdown on Escape', async () => {
         await render(<Select aria-label='esc-select' options={[{ label: 'A', value: 'a' }]}/>);
@@ -456,7 +466,7 @@ describe('Select', () => {
             const control = screen.getByRole('combobox', { name: '团队' });
             await fireEvent.click(control);
             const search = screen.getByRole('textbox', { name: '团队' });
-            await act(() => search.focus());
+            flushSync(() => search.focus());
             await changeInputValue(search as HTMLInputElement, 'Beta');
             expect(document.activeElement).toBe(search);
 
@@ -476,18 +486,20 @@ describe('Select', () => {
     it('keeps null controlled and lets the parent accept or reject selection and clear', async () => {
         const onChange = mock.fn<(value: string | string[] | null, details: SelectChangeDetails) => void>();
         const options = [{ label: 'Alpha', value: 'a' }];
-        const view = await render(<Select aria-label='controlled' value={null} allowClear onValueChange={onChange} options={options} />);
+        const view = await renderComponent(Select, { "aria-label": "controlled", value: null, allowClear: true, onValueChange: onChange, options });
         const combobox = screen.getByRole('combobox');
         await fireEvent.click(combobox);
         await fireEvent.click(screen.getByRole('option', { name: 'Alpha' }));
-        expect(onChange).toHaveBeenCalledWith('a', { reason: 'select', option: options[0], options, event: expect.objectContaining({ type: 'click' }) });
+        expect(onChange).toHaveBeenCalledWith('a', { reason: 'select', option: options[0], options, event: expect.any(Event) });
+        expect(onChange.calls.calls.at(-1)![1].event?.type).toBe('click');
         expect(combobox.textContent).toContain('请选择');
-        await view.rerender(<Select aria-label='controlled' value='a' allowClear onValueChange={onChange} options={options} />);
-        await act(() => combobox.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+        await view.updateProps({ "aria-label": "controlled", value: "a", allowClear: true, onValueChange: onChange, options });
+        flushSync(() => combobox.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
         await fireEvent.click(screen.getByRole('button', { name: '清除' }));
-        expect(onChange).toHaveBeenCalledWith(null, { reason: 'clear', option: undefined, options: [], event: expect.objectContaining({ type: 'click' }) });
+        expect(onChange).toHaveBeenCalledWith(null, { reason: 'clear', option: undefined, options: [], event: expect.any(Event) });
+        expect(onChange.calls.calls.at(-1)![1].event?.type).toBe('click');
         expect(combobox.textContent).toContain('Alpha');
-        await view.rerender(<Select aria-label='controlled' value={null} allowClear onValueChange={onChange} options={options} />);
+        await view.updateProps({ "aria-label": "controlled", value: null, allowClear: true, onValueChange: onChange, options });
         expect(combobox.textContent).toContain('请选择');
     });
     it('clears value when clear button is clicked', async () => {
@@ -498,16 +510,17 @@ describe('Select', () => {
         ]}/>);
         const combobox = screen.getByRole('combobox', { name: 'clear-select' });
         expect(combobox.textContent).toContain('Beijing');
-        await act(() => combobox.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+        flushSync(() => combobox.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
         const clearBtn = screen.getByRole('button', { name: '清除' });
         const click = new MouseEvent('click', { bubbles: true });
-        await act(() => clearBtn.dispatchEvent(click));
-        expect(onChange).toHaveBeenCalledWith(null, { reason: 'clear', option: undefined, options: [], event: expect.objectContaining({ type: 'click' }) });
-        expect(onChange.calls.calls[0][1].event?.nativeEvent).toBe(click);
+        flushSync(() => clearBtn.dispatchEvent(click));
+        expect(onChange).toHaveBeenCalledWith(null, { reason: 'clear', option: undefined, options: [], event: expect.any(Event) });
+        expect(onChange.calls.calls.at(-1)![1].event?.type).toBe('click');
+        expect(onChange.calls.calls[0][1].event).toBe(click);
         expect(onChange.calls.calls[0][1].event?.target).toBe(clearBtn);
         expect(combobox.textContent).toContain('请选择');
     });
-    it('renders a Material field label, supporting text, and required semantics', async () => {
+    it('renders a fixed field label, supporting text, and required semantics', async () => {
         const { container } = await render(<Select
             label='工作城市'
             supportingText='用于安排线下办公地点'
@@ -521,6 +534,29 @@ describe('Select', () => {
         expect(document.getElementById(combobox.getAttribute('aria-labelledby') ?? '')?.textContent).toBe('工作城市');
         expect(document.getElementById(combobox.getAttribute('aria-describedby') ?? '')?.textContent).toBe('用于安排线下办公地点');
     });
+    it('错误优先于警告和帮助，恢复后保留字段、关联和计数', async () => {
+        const props = { label: "项目", supportingText: "填写项目", options: [] };
+        const view = await renderComponent(Select, props);
+        const field = screen.getByRole("combobox", { name: "项目" });
+        const association = field.getAttribute("aria-describedby")!;
+        const message = () => document.getElementById(association.split(" ")[0])!;
+        const warning = { ...props, warningText: "名称相似" };
+        await view.updateProps(warning);
+        expect(message().textContent).toBe("名称相似");
+        expect(message().querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+        expect(field.getAttribute("aria-invalid")).toBeNull();
+        await view.updateProps({ ...warning, errorText: "名称已被占用" });
+        expect(message().textContent).toBe("名称已被占用");
+        expect(message().getAttribute("role")).toBe("alert");
+        expect(message().querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+        expect(field.getAttribute("aria-invalid")).toBe("true");
+        await view.updateProps(props);
+        expect(message().textContent).toBe("填写项目");
+        expect(message().querySelector("svg")).toBeNull();
+        expect(field.getAttribute("aria-describedby")).toBe(association);
+        expect(field.getAttribute("aria-invalid")).toBeNull();
+        expect(field.isConnected).toBe(true);
+    });
     it('uses errorText as the field error and invalid state', async () => {
         const { container } = await render(<Select
             label='工作城市'
@@ -529,9 +565,21 @@ describe('Select', () => {
             options={[]}
         />);
         const combobox = container.querySelector('[role="combobox"]') as HTMLElement;
+        expect(combobox.querySelector('fieldset, legend')).toBeNull();
         expect(combobox.getAttribute('aria-invalid')).toBe('true');
         expect(document.getElementById(combobox.getAttribute('aria-describedby') ?? '')?.textContent).toBe('请选择一个城市');
         expect(screen.queryByText('选择常驻地点')).toBeNull();
+    });
+    it('opens without clearing when the pointer lands directly on the visible caret', async () => {
+        const onValueChange = mock.fn();
+        await render(<Select aria-label="城市" allowClear defaultValue="beijing" onValueChange={onValueChange}
+            options={[{ label: '北京', value: 'beijing' }]} />);
+        const combo = screen.getByRole('combobox', { name: '城市' });
+        const caret = combo.querySelector<HTMLButtonElement>('[data-role="select-caret"]')!;
+        flushSync(() => caret.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+        await fireEvent.click(caret);
+        expect(onValueChange).not.toHaveBeenCalled();
+        expect(combo.getAttribute('aria-expanded')).toBe('true');
     });
     it('switches the same slot on hover, preserves clear across descendants and restores the caret on exit', async () => {
         const onChange = mock.fn<(value: string | string[] | null, details: SelectChangeDetails) => void>();
@@ -542,22 +590,23 @@ describe('Select', () => {
         const caret = combobox.querySelector('[data-role="select-caret"]')!;
         expect(screen.queryByRole('button', { name: '清除' })).toBeNull();
         const value = combobox.querySelector('[data-role="select-value"]')!;
-        await act(() => value.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+        flushSync(() => value.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
         expect(screen.getByRole('button', { name: '清除' })).toBe(caret);
         expect(combobox.querySelector('[data-role="select-caret"]')).toBeNull();
-        await act(() => value.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: caret })));
-        await act(() => caret.dispatchEvent(new MouseEvent('pointerover', { bubbles: true, relatedTarget: value })));
+        flushSync(() => value.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: caret })));
+        flushSync(() => caret.dispatchEvent(new MouseEvent('pointerover', { bubbles: true, relatedTarget: value })));
         const icon = caret.querySelector('svg')!;
-        await act(() => caret.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: icon })));
+        flushSync(() => caret.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: icon })));
         expect(screen.getByRole('button', { name: '清除' })).toBe(caret);
-        await act(() => icon.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: document.body })));
+        flushSync(() => icon.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: document.body })));
         expect(combobox.querySelector('[data-role="select-caret"]')).toBe(caret);
         await fireEvent.click(combobox);
         expect(combobox.getAttribute('aria-expanded')).toBe('true');
         expect(onChange).not.toHaveBeenCalled();
-        await act(() => combobox.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+        flushSync(() => combobox.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
         await fireEvent.click(screen.getByRole('button', { name: '清除' }));
-        expect(onChange).toHaveBeenCalledWith(null, { reason: 'clear', option: undefined, options: [], event: expect.objectContaining({ type: 'click' }) });
+        expect(onChange).toHaveBeenCalledWith(null, { reason: 'clear', option: undefined, options: [], event: expect.any(Event) });
+        expect(onChange.calls.calls.at(-1)![1].event?.type).toBe('click');
         expect(combobox.getAttribute('aria-expanded')).toBe('false');
         expect(combobox.contains(caret)).toBe(true);
         await fireEvent.click(caret);
@@ -575,20 +624,21 @@ describe('Select', () => {
                 ]} />
             </form>);
             const combobox = screen.getByRole('combobox', { name: '城市' });
-            await act(() => combobox.focus());
-            await act(async () => { await user.tab(); });
+            flushSync(() => combobox.focus());
+            await (async () => { await user.tab(); })(); flushSync();
             const clearButton = screen.getByRole('button', { name: '清除' });
             expect(document.activeElement).toBe(clearButton);
             expect(clearButton.tagName).toBe('BUTTON');
             expect(clearButton.getAttribute('type')).toBe('button');
             const activation = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-            await act(() => clearButton.dispatchEvent(activation));
+            flushSync(() => clearButton.dispatchEvent(activation));
             expect(activation.defaultPrevented).toBe(false);
             expect(combobox.getAttribute('aria-expanded')).toBe('false');
             // Wake DOM 不合成原生按钮的键盘 click；浏览器另行验证 Enter / Space。
             await fireEvent.click(clearButton);
             expect(onChange).toHaveBeenCalledTimes(1);
-            expect(onChange).toHaveBeenCalledWith(null, { reason: 'clear', option: undefined, options: [], event: expect.objectContaining({ type: 'click' }) });
+            expect(onChange).toHaveBeenCalledWith(null, { reason: 'clear', option: undefined, options: [], event: expect.any(Event) });
+            expect(onChange.calls.calls.at(-1)![1].event?.type).toBe('click');
             expect(onSubmit).not.toHaveBeenCalled();
             expect(screen.queryByRole('button', { name: '清除' })).toBeNull();
             expect(document.activeElement).toBe(combobox);
@@ -604,15 +654,16 @@ describe('Select', () => {
         const control = screen.getByRole('combobox', { name: '多选' });
         await fireEvent.click(control);
         const input = screen.getByRole('textbox');
-        await act(() => input.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+        flushSync(() => input.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
         const clear = screen.getByRole('button', { name: '清除' });
-        await act(() => input.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: clear })));
+        flushSync(() => input.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: clear })));
         expect(screen.getByRole('button', { name: '清除' })).toBe(clear);
         expect(control.querySelector('[data-role="select-suffix"]')?.querySelectorAll('button')).toHaveLength(1);
         expect(control.getAttribute('aria-busy')).toBe('true');
-        await act(async () => { await userEvent.setup().click(clear); });
+        await (async () => { await userEvent.setup().click(clear); })(); flushSync();
         expect(onChange).toHaveBeenCalledTimes(1);
-        expect(onChange).toHaveBeenCalledWith([], { reason: 'clear', options: [], event: expect.objectContaining({ type: 'click' }) });
+        expect(onChange).toHaveBeenCalledWith([], { reason: 'clear', options: [], event: expect.any(Event) });
+        expect(onChange.calls.calls.at(-1)![1].event?.type).toBe('click');
         expect(document.activeElement).toBe(control);
         expect(control.getAttribute('aria-expanded')).toBe('false');
     });
@@ -623,10 +674,10 @@ describe('Select', () => {
             await render(<Select aria-label="不可清除" allowClear={mode !== 'no-clear'} disabled={mode === 'disabled'}
                 defaultValue={mode === 'empty' ? undefined : 'a'} onValueChange={onChange} options={[{ label: 'Alpha', value: 'a' }]} />);
             const control = screen.getByRole('combobox', { name: '不可清除' });
-            await act(() => control.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+            flushSync(() => control.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
             expect(screen.queryByRole('button', { name: '清除' })).toBeNull();
             const action = screen.getByRole('button', { name: '展开选项' });
-            await act(async () => { await userEvent.setup().click(action); });
+            await (async () => { await userEvent.setup().click(action); })(); flushSync();
             expect(control.getAttribute('aria-expanded')).toBe(mode === 'disabled' ? 'false' : 'true');
             expect(onChange).not.toHaveBeenCalled();
         });
@@ -642,7 +693,8 @@ describe('Select', () => {
             const onChange = mock.fn<(value: string | string[] | null, details: SelectChangeDetails) => void>();
             const view = await render(<Select aria-label="触屏" allowClear defaultValue="a" onValueChange={onChange} options={[{ label: 'Alpha', value: 'a' }]} />);
             await fireEvent.click(screen.getByRole('button', { name: '清除' }));
-            expect(onChange).toHaveBeenCalledWith(null, { reason: 'clear', option: undefined, options: [], event: expect.objectContaining({ type: 'click' }) });
+            expect(onChange).toHaveBeenCalledWith(null, { reason: 'clear', option: undefined, options: [], event: expect.any(Event) });
+            expect(onChange.calls.calls.at(-1)![1].event?.type).toBe('click');
             expect(screen.getByRole('button', { name: '展开选项' })).toBeTruthy();
             await view.unmount();
             expect(removeEventListener).toHaveBeenCalled();
@@ -662,7 +714,8 @@ describe('Select', () => {
         ]}/>);
         const removeBtn = screen.getByRole('button', { name: '移除 ItemA' });
         await fireEvent.click(removeBtn);
-        expect(onChange).toHaveBeenCalledWith(['b'], { reason: 'remove', options: [expect.objectContaining({ value: 'b' })], event: expect.objectContaining({ type: 'click' }) });
+        expect(onChange).toHaveBeenCalledWith(['b'], { reason: 'remove', options: [expect.objectContaining({ value: 'b' })], event: expect.any(Event) });
+        expect(onChange.calls.calls.at(-1)![1].event?.type).toBe('click');
         expect(onChange.calls.calls[0][1].event?.target).toBe(removeBtn);
     });
     // ─── Backspace removes last tag ──────────────────────────────────────
@@ -676,9 +729,12 @@ describe('Select', () => {
         await fireEvent.click(combobox);
         // Backspace with empty search text → removes last tag "b"
         const backspace = new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true });
-        await act(() => combobox.dispatchEvent(backspace));
-        expect(onChange).toHaveBeenCalledWith(['a'], { reason: 'remove', options: [expect.objectContaining({ value: 'a' })], event: expect.objectContaining({ type: 'keydown', key: 'Backspace' }) });
-        expect(onChange.calls.calls[0][1].event?.nativeEvent).toBe(backspace);
+        flushSync(() => combobox.dispatchEvent(backspace));
+        expect(onChange).toHaveBeenCalledWith(['a'], { reason: 'remove', options: [expect.objectContaining({ value: 'a' })], event: expect.any(Event) });
+        expect(onChange.calls.calls.at(-1)![1].event?.type).toBe('keydown');
+        const keyEvent = onChange.calls.calls.at(-1)![1].event;
+        expect(keyEvent instanceof KeyboardEvent && keyEvent.key).toBe('Backspace');
+        expect(onChange.calls.calls[0][1].event).toBe(backspace);
     });
     // ─── Option Groups ──────────────────────────────────────────────────
     it('renders grouped options', async () => {
@@ -726,10 +782,10 @@ describe('Select', () => {
     // ─── Controlled Mode ─────────────────────────────────────────────────
     it('works in controlled mode', async () => {
         const onChange = mock.fn<(value: string | string[] | null, details: SelectChangeDetails) => void>();
-        const { rerender } = await render(<Select aria-label='controlled' value='a' onValueChange={onChange} options={[
+        const { updateProps } = await renderComponent(Select, { "aria-label": "controlled", value: "a", onValueChange: onChange, options: [
             { label: 'A', value: 'a' },
             { label: 'B', value: 'b' },
-        ]}/>);
+        ] });
         const combobox = screen.getByRole('combobox', { name: 'controlled' });
         expect(combobox.textContent).toContain('A');
         await fireEvent.click(combobox);
@@ -738,10 +794,10 @@ describe('Select', () => {
         // Value doesn't change without parent update (controlled)
         expect(combobox.textContent).toContain('A');
         // Parent updates value
-        await rerender(<Select aria-label='controlled' value='b' onValueChange={onChange} options={[
+        await updateProps({ "aria-label": "controlled", value: "b", onValueChange: onChange, options: [
             { label: 'A', value: 'a' },
             { label: 'B', value: 'b' },
-        ]}/>);
+        ] });
         expect(combobox.textContent).toContain('B');
     });
     // ─── Empty Options ───────────────────────────────────────────────────

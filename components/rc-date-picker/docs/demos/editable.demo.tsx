@@ -1,7 +1,6 @@
 import { css } from '@crab-dev/css';
-import { useState } from 'react';
-import DatePicker from '../../src/index.js';
-import { temporal } from '../../src/temporal.js';
+import { useState } from '@crab-dev/aot-dom';
+import DatePicker, { toPickerDateTime } from '@crab-dev/rc-date-picker';
 
 export const meta = {
     title: '手输日期与可选范围',
@@ -10,8 +9,8 @@ export const meta = {
 
 const scene = css`display: grid; gap: 0.5rem; inline-size: min(100%, 23rem);`;
 const zone = 'Asia/Shanghai';
-const start = temporal.ZonedDateTime.from('2024-02-01T00:00+08:00[Asia/Shanghai]');
-const end = temporal.ZonedDateTime.from('2024-03-31T00:00+08:00[Asia/Shanghai]');
+const start = toPickerDateTime('2024-02-01T00:00+08:00[Asia/Shanghai]');
+const end = toPickerDateTime('2024-03-31T00:00+08:00[Asia/Shanghai]');
 
 export default function EditableDate() {
     const [value, setValue] = useState<Temporal.ZonedDateTime | null>(start);

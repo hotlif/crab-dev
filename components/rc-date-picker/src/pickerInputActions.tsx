@@ -3,7 +3,7 @@ import { css } from '@crab-dev/css';
 import Button from '@crab-dev/rc-button';
 import { TokenVars as lineEditVars } from '@crab-dev/rc-line-edit';
 import { useDropdownPositionReference } from '@crab-dev/rc-dropdown-container/internal';
-import { useCallback, useEffect, useState, type MouseEvent, type Ref } from 'react';
+import { bind, useCell, useEffect, useLayoutEffect, useState, type DOMEvent, type RefTarget } from '@crab-dev/aot-dom';
 
 import { Calendar, Clock, XCircleFill } from './icons.js';
 import token from './token.js';
@@ -39,29 +39,24 @@ interface PickerInputActionsProps {
     hovered: boolean;
     disabled?: boolean;
     open: boolean;
-    onClear: (event: MouseEvent<HTMLButtonElement>) => void;
+    onClear: (event: DOMEvent<HTMLButtonElement, MouseEvent>) => void;
     onOpen: () => void;
 }
 
 /** 悬停边界是整个 LineEdit 容器，输入框与尾部按钮之间的移动不算离开。 */
-export function usePickerFieldHover(reference: Ref<HTMLDivElement>) {
+export function usePickerFieldHover(reference: RefTarget<HTMLDivElement>) {
     const [hovered, setHovered] = useState(false);
     const setPositionReference = useDropdownPositionReference();
-    // Ref identity must remain stable even without React Compiler: Floating UI
-    // creates a new virtual reference on every setPositionReference(element).
-    // An inline ref would detach/attach and schedule another render indefinitely.
-    const containerRef = useCallback((node: HTMLDivElement | null) => {
-        const cleanup = typeof reference === 'function' ? reference(node) : undefined;
-        if (reference && typeof reference !== 'function') reference.current = node;
-        if (!node) {
-            setPositionReference(null);
-            return;
-        }
+    const [readControl, setControl] = useCell<HTMLDivElement | null>(null);
+    // Parent attributes and supporting text are ready after the complete field mounts.
+    useLayoutEffect(() => {
+        const node = readControl();
+        if (!node) return;
         // LineEdit's immediate field root contains only this control's label and
         // support/error text. Never climb to a Form row or a neighboring field.
         // Keep the inner DOM reference for hover, focus, dismissal and width.
-        const parent = node.parentElement;
-        const field = parent?.hasAttribute('data-field-root') ? parent : null;
+        // A bare LineEdit gains or drops its field box without remounting the input.
+        const field = node.parentElement;
         let stopFieldObservation: (() => void) | undefined;
         if (field) {
             const ownText = () => field.querySelectorAll<HTMLElement>(':scope > label, :scope > [data-field-support]');
@@ -82,19 +77,39 @@ export function usePickerFieldHover(reference: Ref<HTMLDivElement>) {
             // A floating label may paint outside its layout box. Read its actual
             // current rect rather than adding a design-specific pixel margin.
             // contextElement retains Floating UI's document/scroll observers.
-            const updatePosition = () => setPositionReference({ contextElement: field, controlElement: node, getBoundingClientRect: bounds });
+            let lastBounds: DOMRect | undefined;
+            let lastControlLeft: number | undefined;
+            let lastControlRight: number | undefined;
+            const updatePosition = () => {
+                const next = bounds();
+                const control = node.getBoundingClientRect();
+                // A ref update also commits the field. Ignore redundant observer
+                // deliveries so that an unchanged label cannot trigger a loop.
+                if (lastBounds && next.x === lastBounds.x && next.y === lastBounds.y &&
+                    next.width === lastBounds.width && next.height === lastBounds.height &&
+                    lastControlLeft === control.left && lastControlRight === control.right) return;
+                lastBounds = next;
+                lastControlLeft = control.left;
+                lastControlRight = control.right;
+                setPositionReference({ contextElement: field, controlElement: node, getBoundingClientRect: bounds });
+            };
             // Root ResizeObserver alone cannot see a transformed label. Observe
             // only our direct text boxes and their transitions; no Form siblings.
             const resize = new ResizeObserver(updatePosition);
             const observeText = () => {
                 resize.disconnect();
+                if (!field.hasAttribute('data-field-root')) {
+                    lastBounds = undefined;
+                    setPositionReference(node);
+                    return;
+                }
                 resize.observe(node);
                 for (const text of ownText()) resize.observe(text);
                 updatePosition();
             };
             observeText();
             const children = new MutationObserver(observeText);
-            children.observe(field, { childList: true, attributes: true, attributeFilter: ['data-appearance', 'data-labeled'] });
+            children.observe(field, { childList: true, attributes: true, attributeFilter: ['data-field-root', 'data-appearance', 'data-labeled'] });
             const onTextTransition = (event: TransitionEvent) => {
                 if (Array.from(ownText()).some(text => text === event.target)) updatePosition();
             };
@@ -109,7 +124,21 @@ export function usePickerFieldHover(reference: Ref<HTMLDivElement>) {
         } else {
             setPositionReference(node);
         }
+        return () => {
+            stopFieldObservation?.();
+            setPositionReference(null);
+        };
+    }, () => [readControl()]);
+
+    // Floating UI 每次设置都会建立新的虚拟参照，实例内复用同一个 ref 回调。
+    const containerRef = (node: HTMLDivElement | null) => {
+        const cleanup = typeof reference === 'function' ? reference(node) : undefined;
+        if (reference && typeof reference !== 'function') reference.current = node;
+        setControl(node);
+        if (!node) return;
         const onPointerOver = (event: PointerEvent) => {
+            // Preserve the visible action when the pointer enters through the icon.
+            if (event.target instanceof Element && event.target.closest('[data-field-suffix]')) return;
             if (event.pointerType !== 'touch') setHovered(true);
         };
         const onPointerOut = (event: PointerEvent) => {
@@ -122,18 +151,17 @@ export function usePickerFieldHover(reference: Ref<HTMLDivElement>) {
         return () => {
             node.removeEventListener('pointerover', onPointerOver);
             node.removeEventListener('pointerout', onPointerOut);
-            stopFieldObservation?.();
-            setPositionReference(null);
+            setControl(null);
             if (cleanup) cleanup();
             else if (typeof reference === 'function') reference(null);
             else if (reference) reference.current = null;
         };
-    }, [reference, setPositionReference]);
+    };
     return { hovered, containerRef };
 }
 
 export default function PickerInputActions({ locale, kind = 'date', hasValue, hovered, disabled, open, onClear, onOpen }: PickerInputActionsProps) {
-    const { messages } = usePickerLocale(locale);
+    const { messages } = usePickerLocale(() => locale);
     const [focused, setFocused] = useState(false);
     const [withoutHover, setWithoutHover] = useState(false);
     useEffect(() => {
@@ -146,6 +174,7 @@ export default function PickerInputActions({ locale, kind = 'date', hasValue, ho
     }, []);
     const showClear = hasValue && !disabled && (hovered || focused || withoutHover);
 
+    const icon = <>{bind(() => showClear ? <XCircleFill aria-hidden="true" /> : kind === 'time' ? <Clock aria-hidden="true" /> : <Calendar aria-hidden="true" />, () => [showClear, kind])}</>;
     // 保留同一个按钮节点与命中区域，只切换图标、名称和动作，避免切换时丢失焦点。
     return <Button
         type="button"
@@ -157,7 +186,8 @@ export default function PickerInputActions({ locale, kind = 'date', hasValue, ho
         aria-label={showClear ? (kind === 'time' ? messages.clearTime : messages.clearDate) : (kind === 'time' ? messages.chooseTime : messages.openCalendar)}
         aria-expanded={showClear ? undefined : open}
         disabled={disabled}
-        icon={showClear ? <XCircleFill aria-hidden="true" /> : kind === 'time' ? <Clock aria-hidden="true" /> : <Calendar aria-hidden="true" />}
+        icon={icon}
+        onMouseDown={event => event.preventDefault()}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         onClick={(event) => {

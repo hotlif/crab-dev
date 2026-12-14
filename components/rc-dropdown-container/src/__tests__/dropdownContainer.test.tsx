@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, render, fireEvent, screen } from "@crab-dev/wake/test/react";
-import React from "react";
+import { render, fireEvent, screen } from "@crab-dev/wake/test/dom";
+import { bind, flushSync, useCell } from '@crab-dev/aot-dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 
 let sizeMiddlewareOptions: {
@@ -10,63 +10,15 @@ let sizeMiddlewareOptions: {
     }) => void;
 } | undefined;
 
-mock.module("@floating-ui/react", async () => {
-    const { createPortal } = await mock.actual<typeof import("react-dom")>("react-dom");
-    const mockReact = await mock.actual<typeof import("react")>("react");
+// Observe the real size middleware while keeping the DOM positioning engine intact.
+mock.module('@floating-ui/dom', async () => {
+    const actual = await mock.actual<typeof import('@floating-ui/dom')>('@floating-ui/dom');
     return {
-        useFloating: (options: {
-            open?: boolean;
-            onOpenChange?: (open: boolean) => void;
-        }) => {
-            const floating = mockReact.useRef<HTMLElement | null>(null);
-            const domReference = mockReact.useRef<HTMLElement | null>(null);
-            return ({
-            elements: {
-                get floating() { return floating.current; },
-                get domReference() { return domReference.current; },
-            },
-            refs: {
-                domReference,
-                setReference: (node: HTMLElement | null) => { domReference.current = node; },
-                floating,
-                setFloating: (node: HTMLElement | null) => { floating.current = node; },
-            },
-            floatingStyles: {},
-            // 本文件不测试真实的 dismiss 机制(那由 dropdownContainer.nested.test.tsx 覆盖,
-            // 使用未 mock 的真实 @floating-ui/react),这里只需把 open/onOpenChange 原样透出，
-            // 供 useDismiss 的 mock 读取即可。
-            context: { open: options?.open, onOpenChange: options?.onOpenChange },
-        }); },
-        autoUpdate: mock.fn(),
-        offset: mock.fn(),
-        flip: mock.fn(),
-        shift: mock.fn(),
-        size: (options: typeof sizeMiddlewareOptions) => {
-            sizeMiddlewareOptions = options;
-            return { name: "size" };
+        ...actual,
+        size: (options: Parameters<typeof actual.size>[0]) => {
+            sizeMiddlewareOptions = options as typeof sizeMiddlewareOptions;
+            return actual.size(options);
         },
-        useDismiss: () => ({}),
-        useInteractions: () => ({
-            getReferenceProps: (props?: Record<string, unknown>) => props ?? {},
-            getFloatingProps: (props?: Record<string, unknown>) => props ?? {},
-        }),
-        useFloatingNodeId: () => undefined,
-        useFloatingParentNodeId: () => null,
-        // This renderer suite isolates tree membership; real focus branches
-        // are covered by the non-mocked focus and native browser suites.
-        useFloatingTree: () => null,
-        FloatingTree: ({ children }: {
-            children: React.ReactNode;
-        }) => children,
-        FloatingNode: ({ children }: {
-            children: React.ReactNode;
-        }) => children,
-        // 与真实 FloatingPortal 对齐：root === null 表示"等待 root 就绪"，不渲染任何内容；
-        // undefined 挂默认 body；指定 root 时 portal 到 root
-        FloatingPortal: ({ children, root }: {
-            children: React.ReactNode;
-            root?: HTMLElement | null;
-        }) => (root === null ? null : createPortal(children, root ?? globalThis.document.body)),
     };
 });
 import type { DropdownContainerProps } from "../index.js";
@@ -82,16 +34,13 @@ beforeAll(async () => {
     dropdownReducer = reducerModule.dropdownReducer;
     initialDropdownState = reducerModule.initialDropdownState;
 });
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
 /**
  * A trigger button that uses DropdownContext to open/close the dropdown.
  */
 const Trigger = () => {
     const { state, dispatch, refs } = useDropdownContext<HTMLButtonElement>();
     return (<button ref={refs.setReference} data-testid="trigger" onFocus={() => dispatch({ type: "setOpen", payload: true })} onBlur={() => dispatch({ type: "setOpen", payload: false })}>
-        {state.open ? "open" : "closed"}
+        {() => state.open ? "open" : "closed"}
     </button>);
 };
 const renderDropdown = async (props: Partial<DropdownContainerProps> = {}) => {
@@ -104,6 +53,25 @@ const renderDropdown = async (props: Partial<DropdownContainerProps> = {}) => {
     </DropdownContainer>);
 };
 describe("DropdownContainer", () => {
+    it("applies the measured trigger width when opening and resizing the panel", async () => {
+        let resize!: (width: number) => void;
+        function MeasuredDropdown() {
+            const [width, setWidth] = useCell(0);
+            resize = setWidth;
+            return <DropdownContainer overlay={<div>Options</div>}
+                floatingContainerProps={bind(() => ({ 'data-testid': 'panel', style: { width: width() + 'px' } }))}>
+                <Trigger />
+            </DropdownContainer>;
+        }
+        await render(<MeasuredDropdown />);
+        flushSync(() => resize(240));
+        await fireEvent(screen.getByTestId('trigger'), new FocusEvent('focus', { bubbles: true }));
+        const panel = screen.getByTestId('panel');
+        expect(panel.style.width).toBe('240px');
+        flushSync(() => resize(320));
+        expect(panel.style.width).toBe('320px');
+    });
+
     it('preserves an explicit semantic close reason and native event from its consumer', async () => {
         const changed = mock.fn();
         const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
@@ -121,22 +89,36 @@ describe("DropdownContainer", () => {
     it('keeps the configured design on a portal panel and follows changes', async () => {
         const overlay = <div data-testid="design-overlay">Options</div>;
         const content = <DropdownContainer overlay={overlay}><Trigger /></DropdownContainer>;
-        const view = await render(<ConfigProvider designSystem="shadcn">{content}</ConfigProvider>);
-        await fireEvent(screen.getByTestId('trigger'), new FocusEvent('focusin', { bubbles: true }));
+        let change!: () => void;
+        function Page() {
+            const [design, setDesign] = useCell<'crab'>('crab');
+            change = () => setDesign('crab');
+            return <ConfigProvider designSystem={bind(design)}>{content}</ConfigProvider>;
+        }
+        await render(<Page />);
+        await fireEvent(screen.getByTestId('trigger'), new FocusEvent('focus', { bubbles: true }));
         const panel = () => screen.getByTestId('design-overlay').parentElement?.parentElement;
-        expect(panel()?.getAttribute('data-crab-design')).toBe('shadcn');
+        expect(panel()?.getAttribute('data-crab-design')).toBe('crab');
         expect(screen.getByTestId('trigger').parentElement?.contains(panel() ?? null)).toBe(false);
-        await view.rerender(<ConfigProvider designSystem="md3">{content}</ConfigProvider>);
-        expect(panel()?.getAttribute('data-crab-design')).toBe('md3');
+        const original = panel();
+        flushSync(change);
+        expect(panel()).toBe(original);
+        expect(panel()?.getAttribute('data-crab-design')).toBe('crab');
     });
     it('restores inherited control size in a portalled panel and honors a local override', async () => {
         const overlay = <div data-testid="size-overlay">Options</div>;
-        const view = await render(<ConfigProvider size="small"><DropdownContainer overlay={overlay}><Trigger /></DropdownContainer></ConfigProvider>);
-        await fireEvent(screen.getByTestId('trigger'), new FocusEvent('focusin', { bubbles: true }));
+        let enlarge!: () => void;
+        function Field() {
+            const [size, setSize] = useCell<'large' | undefined>();
+            enlarge = () => setSize('large');
+            return <ConfigProvider size="small"><DropdownContainer size={bind(size)} overlay={overlay}><Trigger /></DropdownContainer></ConfigProvider>;
+        }
+        await render(<Field />);
+        await fireEvent(screen.getByTestId('trigger'), new FocusEvent('focus', { bubbles: true }));
         const panel = () => screen.getByTestId('size-overlay').closest<HTMLElement>('[data-crab-size]');
         expect(panel()?.dataset.crabSize).toBe('small');
         expect(screen.getByTestId('trigger').parentElement?.contains(panel())).toBe(false);
-        await view.rerender(<ConfigProvider size="small"><DropdownContainer size="large" overlay={overlay}><Trigger /></DropdownContainer></ConfigProvider>);
+        flushSync(enlarge);
         expect(panel()?.dataset.crabSize).toBe('large');
     });
     it("renders children", async () => {
@@ -149,21 +131,15 @@ describe("DropdownContainer", () => {
     });
     it("renders overlay when opened via dispatch", async () => {
         await renderDropdown();
-        await act(async () => {
-            await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focusin", { bubbles: true }));
-        });
+        await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focus", { bubbles: true }));
         expect(screen.getByTestId("trigger").textContent).toBe("open");
         expect(screen.queryByTestId("overlay")).toBeTruthy();
     });
     it("hides overlay when closed via dispatch", async () => {
         await renderDropdown();
-        await act(async () => {
-            await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focusin", { bubbles: true }));
-        });
+        await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focus", { bubbles: true }));
         expect(screen.queryByTestId("overlay")).toBeTruthy();
-        await act(async () => {
-            await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focusout", { bubbles: true }));
-        });
+        await fireEvent(screen.getByTestId("trigger"), new FocusEvent("blur", { bubbles: true }));
         expect(screen.getByTestId("trigger").textContent).toBe("closed");
     });
     it("applies className to container", async () => {
@@ -172,7 +148,7 @@ describe("DropdownContainer", () => {
         expect(wrapper.className).toContain("custom-class");
     });
     it("passes restProps to container div", async () => {
-        const { container } = await renderDropdown({ "data-testid": "container" } as Record<string, unknown> & Partial<DropdownContainerProps>);
+        const { container } = await renderDropdown({ "data-testid": "container" });
         expect(container.querySelector("[data-testid='container']")).toBeTruthy();
     });
     it("calls floatingContainerProps.onMouseDown and prevents default", async () => {
@@ -180,16 +156,12 @@ describe("DropdownContainer", () => {
         await renderDropdown({
             floatingContainerProps: { onMouseDown },
         });
-        await act(async () => {
-            await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focusin", { bubbles: true }));
-        });
+        await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focus", { bubbles: true }));
         const floatingWrapper = screen.getByTestId("overlay").parentElement?.parentElement as HTMLElement;
         const preventDefault = mock.fn();
-        await act(() => {
-            floatingWrapper.dispatchEvent(Object.assign(new MouseEvent("mousedown", { bubbles: true }), {
-                preventDefault,
-            }));
-        });
+        floatingWrapper.dispatchEvent(Object.assign(new MouseEvent("mousedown", { bubbles: true }), {
+            preventDefault,
+        }));
         expect(onMouseDown).toHaveBeenCalled();
     });
     it("prevents default mousedown on non-control area but allows focusing form controls", async () => {
@@ -199,9 +171,7 @@ describe("DropdownContainer", () => {
                 <input data-testid="field"/>
             </div>),
         });
-        await act(async () => {
-            await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focusin", { bubbles: true }));
-        });
+        await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focus", { bubbles: true }));
         // 点击浮层空白 / 列表项仍阻止默认(不抢触发器焦点),
         // 点击表单控件必须放行默认行为,否则控件无法通过点击进入编辑态
         const plainEvent = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
@@ -213,25 +183,19 @@ describe("DropdownContainer", () => {
     });
     it("works without floatingContainerProps.onMouseDown", async () => {
         await renderDropdown();
-        await act(async () => {
-            await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focusin", { bubbles: true }));
-        });
+        await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focus", { bubbles: true }));
         const floatingWrapper = screen.getByTestId("overlay").parentElement?.parentElement as HTMLElement;
-        await act(async () => {
-            await fireEvent(floatingWrapper, new MouseEvent("mousedown", { bubbles: true }));
-        });
+        await fireEvent(floatingWrapper, new MouseEvent("mousedown", { bubbles: true }));
     });
     it("renders custom overlay content", async () => {
         await renderDropdown({
             overlay: <span>Custom Overlay</span>,
         });
-        await act(async () => {
-            await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focusin", { bubbles: true }));
-        });
+        await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focus", { bubbles: true }));
         expect(screen.getByText("Custom Overlay")).toBeTruthy();
     });
     it("limits tall overlays to the available viewport height", async () => {
-        await renderDropdown();
+        await renderDropdown({ defaultOpen: true });
         expect(sizeMiddlewareOptions).toBeTruthy();
 
         const floating = document.createElement("div");
@@ -249,9 +213,7 @@ describe("DropdownContainer", () => {
                 <Trigger />
             </DropdownContainer>
         </dialog>);
-        await act(async () => {
-            await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focusin", { bubbles: true }));
-        });
+        await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focus", { bubbles: true }));
         const overlay = screen.getByTestId("overlay");
         const dialog = container.querySelector("dialog") as HTMLDialogElement;
         // 浮层必须位于 dialog 子树内，否则会被 showModal 的 inert 机制屏蔽交互
@@ -259,23 +221,21 @@ describe("DropdownContainer", () => {
     });
     it('preserves a local theme and brand boundary inside a modal dialog', async () => {
         const { container } = await render(<dialog open>
-            <ConfigProvider designSystem="shadcn" colorMode="dark" brandColor="#6750a4">
+            <ConfigProvider designSystem="crab" colorMode="dark" brandColor="#6750a4">
                 <DropdownContainer overlay={<div data-testid="overlay">Dropdown Content</div>}><Trigger /></DropdownContainer>
             </ConfigProvider>
         </dialog>);
-        await fireEvent(screen.getByTestId('trigger'), new FocusEvent('focusin', { bubbles: true }));
+        await fireEvent(screen.getByTestId('trigger'), new FocusEvent('focus', { bubbles: true }));
         const overlay = screen.getByTestId('overlay');
         const boundary = container.querySelector('[data-crab-brand]');
         expect(boundary?.contains(overlay)).toBe(true);
         expect(overlay.closest('[data-theme]')?.getAttribute('data-theme')).toBe('dark');
         expect(overlay.closest('[data-theme]')?.querySelector('style')?.textContent).toContain('--token-semantic-color-brand-primary:');
-        expect(overlay.closest('[data-crab-design]')?.getAttribute('data-crab-design')).toBe('shadcn');
+        expect(overlay.closest('[data-crab-design]')?.getAttribute('data-crab-design')).toBe('crab');
     });
     it("does not portal into a dialog when trigger is outside of one", async () => {
         await renderDropdown();
-        await act(async () => {
-            await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focusin", { bubbles: true }));
-        });
+        await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focus", { bubbles: true }));
         const overlay = screen.getByTestId("overlay");
         expect(overlay.closest("dialog")).toBeNull();
     });
@@ -285,7 +245,7 @@ describe("DropdownContainer", () => {
                 <Trigger />
             </DropdownContainer>
         </div>);
-        await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focusin", { bubbles: true }));
+        await fireEvent(screen.getByTestId("trigger"), new FocusEvent("focus", { bubbles: true }));
         expect(screen.getByTestId("overlay").closest('[data-theme]')).toBe(container.querySelector('[data-theme]'));
     });
 });

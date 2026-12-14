@@ -17,7 +17,9 @@ status = "experimental"
 
 ## 状态契约
 
-`selectedKeys / defaultSelectedKeys / onSelectedKeysChange(next, details)` 管理选中集合；`openKeys / defaultOpenKeys / onOpenKeysChange(next, details)` 在全部模式下管理展开集合。受控值与默认值互斥，默认值仅初始化；外部属性更新不触发操作回调。受控模式只展示传入的集合，回调请求不会自行改变展开状态。选择详情包含 `select / deselect` 原因和原始 React 鼠标或键盘事件；展开详情包含 `expand / collapse` 原因，以及可选的 React 鼠标/键盘事件或原生 DOM 事件。点击、悬停、外部关闭和 Escape 保留各自的真实操作事件。组件不会修改传入的数组。
+Menu 由 AOT DOM 直接绑定原生元素。通过属性更新选中键或展开键时，仍在菜单中的触发项保留节点和焦点。浮层使用 Floating UI DOM 定位，组件在移除时释放文档监听、悬停延迟和定位观察器。
+
+`selectedKeys / defaultSelectedKeys / onSelectedKeysChange(next, details)` 管理选中集合；`openKeys / defaultOpenKeys / onOpenKeysChange(next, details)` 在全部模式下管理展开集合。受控值与默认值互斥，默认值仅初始化；外部属性更新不触发操作回调。受控模式只展示传入的集合，回调请求不会自行改变展开状态。选择详情包含 `select / deselect` 原因和原始 DOM 鼠标或键盘事件；展开详情包含 `expand / collapse` 原因，以及可选的原生 DOM 事件。点击、悬停、外部关闭和 Escape 保留各自的真实操作事件。组件不会修改传入的数组。
 
 水平菜单在可用宽度不足时换行，长标题省略但保留完整可访问名称与标题提示；根容器不采用会裁剪子菜单的横向滚动。水平子菜单支持悬停、点击、Enter/Space 展开，方向键按层级导航并适配 RTL。Escape 每次只关闭最上层并恢复其触发项焦点；选择叶项或点击整个菜单外部关闭全部已展开分支，同一次原生关闭事件只报告一次合并后的集合。外部已明确移动的焦点不会被叶项关闭抢回。
 
@@ -33,43 +35,15 @@ status = "experimental"
 
 收起为图标栏时，`openKeys` 仍表示当前模式下实际展开的子菜单，不会由 Menu 自动清空。如果应用希望保留内联分支的展开记忆，同时让浮层只在用户悬停或操作后打开，应像“收起内嵌菜单”示例一样分别维护 `inlineOpenKeys` 与 `popupOpenKeys`：切换模式时清空浮层集合，展开时恢复内联集合；浮层的 Escape、外部关闭和叶项选择只更新临时浮层状态，不覆盖内联记忆。两种模式共用的 `selectedKeys` 独立保留当前选择。
 
-## 三套风格
+## 使用注意事项
 
-| 风格 | 导航项 | 选中状态 |
-| --- | --- | --- |
-| macOS | 6px 圆角、16px 图标 | 强调色背景与配对前景色 |
-| Material Design 3 Expressive | 胶囊形导航容器、24px 图标 | Secondary container / On secondary container |
-| shadcn/ui | 8px 圆角、16px 图标 | 中性选中背景与常规前景色 |
-
-横向、纵向和折叠导航共用选中角色；选中项悬停、按压仍保持配对前景色。当前项不额外叠加下划线或侧边竖条，键盘焦点独立显示。导航与浮层分别保留现有的方向键、展开和关闭交互。
-
-强制颜色模式保留系统选中背景与配对文字色，选中项局部保护这组系统色，避免浏览器文字背板遮住文字；其他项继续使用自动颜色调整。展开箭头使用真实边框笔画，避免背景填充被系统替换后消失。横向未选中项没有透明底边，系统不会把它转换为额外的选中线；菜单整体分隔线使用 CanvasText，与当前项状态相互独立。
-
-参考核对日期：2026-10-22。持久导航依据 [M3 Navigation drawer](https://m3.material.io/components/navigation-drawer/overview)（[使用](https://m3.material.io/components/navigation-drawer/guidelines)、[规格](https://m3.material.io/components/navigation-drawer/specs)、[无障碍](https://m3.material.io/components/navigation-drawer/accessibility)）；Material Web 没有对应 drawer，弹出子菜单参考其 [Menu 文档](https://material-web.dev/components/menu/)和 [Menu 样式](https://github.com/material-components/material-web/blob/main/menu/internal/_menu.scss)。macOS 参考 [macOS Sidebars](https://developer.apple.com/design/human-interface-guidelines/sidebars)，shadcn 对照 [Sidebar](https://ui.shadcn.com/docs/components/radix/sidebar)与 [Sidebar 实现](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/ui/sidebar.tsx)。树状展开是本项目导航扩展。
-
-md3 当前导航实现采用 baseline navigation drawer 的视觉角色并应用桌面密度：导航行默认 36px，区别于规范的 56px indicator；粗指针另提供至少 48px 目标。未迁移为 Expressive navigation rail。macOS 非选中导航图标使用强调色，选中时采用配对前景色。
+当前页面用 `aria-current` 表达，子菜单展开用 `aria-expanded` 表达。键盘焦点移动到其他项时，当前页面仍应保持选中。
 
 ## 代码演示
 
 `CommandMenu` 提供有分组的操作入口。每个分支在同一浮层里显示一级子命令。Tab 离开时关闭，Enter 和 Space 执行，方向键与 Home、End 移动焦点。Escape 先返回上一级，再关闭浮层。权限禁用项仍可用方向键读到。
 
-<Demos glob="./demos/*.demo.tsx" columns={2} />
-
-## 三体系规格与验收矩阵（2026-10-29）
-
-| 体系 | 导航规格 | 扩展依据 |
-| --- | --- | --- |
-| MD3 Expressive | 色调选中容器、语义前景、清晰层级与独立焦点 | 本包是 disclosure navigation；不能将 action menu 的键盘模型强加到站点导航 |
-| macOS | 内容优先、精确对齐、可发现的展开层级与清晰选中 | 根据 sidebar/disclosure 原则自主实现 Web 导航，不复制 Liquid Glass |
-| shadcn New York V4 | 中性表面、紧凑导航与明确焦点/活动状态 | 参照 navigation-menu；垂直、内嵌和折叠组合保留本库协议 |
-
-导航几何和布局测量共用 L2 `density.navigation`；small/medium/large 没有本包公开几何变体，compact/standard/comfortable 独立改变导航行。选中内容通过 aria-current 表达，展开通过 aria-expanded 表达；当前页面、悬停、按下和键盘焦点分别可辨。图标沿选中前景继承，长标签截断不挤走展开入口。
-
-`visual.json` 展开三体系浅深色 × 三密度 × default、hover、focus-visible、pressed、selected、expanded、horizontal、inline、collapsed、horizontal-expanded、collapsed-expanded。真实 Tab/方向键、点击和展开进入状态；Firefox/WebKit 的 standard 默认、焦点、选中、展开、水平与折叠子集在 `crossEngine` 声明。items 没有 disabled 属性，API 不存在的状态不静默伪造。
-
-来源：[Material Web menus](https://material-web.dev/components/menu/) 与 [navigation drawer](https://developer.android.com/develop/ui/compose/components/drawer) 的语义区分；[macOS sidebars](https://developer.apple.com/design/human-interface-guidelines/sidebars)；[shadcn 固定 Navigation Menu 源码](https://github.com/shadcn-ui/ui/blob/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4/ui/navigation-menu.tsx)。持久导航、多种模式和键集合为明确的项目组合扩展。
-
-额外场景检查配置切换保留选中与 DOM、键盘顺序、320/768px、长中英文、RTL、品牌、强制颜色和减少动画。horizontal-expanded/collapsed-expanded 通过真实交互打开两种子菜单，200% 分别核对水平和折叠浮层的内容与焦点；新增范围在实际运行和复审前仍待验。Menu 当前子菜单留在本地 DOM 中定位，不宣称使用 Portal。已有登记 browser 检查另保留 iframe 键盘 realm 和折叠几何，Shadow 焦点回归使用 DOM 环境，不能改称真实浏览器视觉通过。真实构建截图、几何和人工复审共同形成证据，未核对部分仍为 partial。
+<Demos glob="./demos/*.demo.tsx" columns={1} />
 
 ## API
 

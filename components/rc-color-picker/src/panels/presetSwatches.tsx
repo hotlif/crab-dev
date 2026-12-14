@@ -1,7 +1,6 @@
 import RcMasonry from "@crab-dev/rc-masonry";
 import Button from "@crab-dev/rc-button";
 import { css } from "@crab-dev/css";
-import type { FC } from "react";
 import token from "../token.js";
 import type { ColorPreset, OKLCHValue } from "../types.js";
 import { oklchToHex } from "../utils/color.js";
@@ -67,7 +66,7 @@ const groupListStyle = css`
     gap: ${token.swatch.gap};
 `;
 
-const Swatch: FC<{ color: OKLCHValue; onSelect: (v: OKLCHValue) => void }> = ({ color, onSelect }) => (
+const Swatch = ({ color, onSelect }: { color: OKLCHValue; onSelect: (v: OKLCHValue) => void }) => (
     <Button
         type="button"
         appearance="text"
@@ -82,7 +81,7 @@ const Swatch: FC<{ color: OKLCHValue; onSelect: (v: OKLCHValue) => void }> = ({ 
     </Button>
 );
 
-const PresetSwatches: FC<PresetSwatchesProps> = ({ presets, columns = 4, onSelect }) => {
+const PresetSwatches = ({ presets, columns = 4, onSelect }: PresetSwatchesProps) => {
     const groups = normalize(presets);
     if (!groups.length) return null;
 

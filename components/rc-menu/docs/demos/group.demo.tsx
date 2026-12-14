@@ -4,7 +4,7 @@ export const meta = {
     description: "使用 `ItemGroup` 类型对菜单项进行分组",
 };
 
-import { Key, useState } from "react";
+import { type Key, useState } from '@crab-dev/aot-dom';
 import RcMenu, { MenuItemType } from "../../src/index.js";
 
 const GroupDemo = () => {
@@ -13,7 +13,7 @@ const GroupDemo = () => {
 
     return (
         <RcMenu
-            style={{ width: 250 }}
+            style={{ width: '250px' }}
             mode="vertical"
             selectedKeys={selectKeys}
             onSelectedKeysChange={(selectedKeys) => {

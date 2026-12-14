@@ -1,7 +1,7 @@
 import { useComponentSize } from '@crab-dev/rc-config-provider';
 import RcDropdownContainer from "@crab-dev/rc-dropdown-container";
 import { css } from "@crab-dev/css";
-import { useRef, type HTMLAttributes, type Ref } from "react";
+import { useRef, type HTMLAttributes, type RefTarget } from "@crab-dev/aot-dom";
 import { useControllableValue, useControllableOpen, type ControlledValueProps, type ControlledOpenProps } from "@crab-dev/rc-hooks";
 import type { DropdownOpenChangeDetails } from '@crab-dev/rc-dropdown-container';
 import ColorPickerInput from "./colorPickerInput.js";
@@ -26,7 +26,7 @@ interface ColorPickerBaseProps
     showEyeDropper?: boolean;
     /** 是否显示「重置」按钮,默认 false。 */
     allowClear?: boolean;
-    ref?: Ref<HTMLDivElement>;
+    ref?: RefTarget<HTMLDivElement>;
 }
 
 export type ColorPickerProps = ColorPickerBaseProps

@@ -1,5 +1,6 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, render, userEvent } from '@crab-dev/wake/test/react';
+import { render, userEvent } from '@crab-dev/wake/test/dom';
+import { bind } from '@crab-dev/aot-dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import DropdownContainer, { useDropdownContext } from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
@@ -7,24 +8,24 @@ import compiledCss from '../../../.cache/browser-css.json';
 function Trigger({ name }: { name: string }) {
     const { refs, dispatch, state } = useDropdownContext<HTMLDivElement>();
     return <div ref={refs.setReference}>
-        <input aria-label={name} aria-haspopup="dialog" aria-expanded={state.open}
+        <input aria-label={name} aria-haspopup="dialog" aria-expanded={bind(() => state.open)}
             onFocus={() => dispatch({ type: 'setOpen', payload: true })} />
         <button type="button" aria-label={`${name} action`}>Open</button>
     </div>;
 }
 
-const settle = () => act(async () => {
+const settle = async () => {
     // Observe normal browser commits/positioning, without finishing animations,
     // setting reduced motion or synthesizing destination focus events.
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-});
+};
 function required<T extends HTMLElement>(selector: string): T {
     const element = document.querySelector<T>(selector);
     if (!element) throw new Error(`Missing published focus fixture: ${selector}`);
     return element;
 }
 async function release(view: { unmount: () => void | Promise<void> }) {
-    await act(async () => { await view.unmount(); });
+    await view.unmount();
     await settle();
 }
 
@@ -42,12 +43,12 @@ describe('Published Dropdown native Tab and Escape', () => {
         </ConfigProvider>);
         try {
             const user = userEvent.setup();
-            await act(() => required('[data-testid="before"]').focus());
-            await act(() => user.tab());
+            required('[data-testid="before"]').focus();
+            await user.tab();
             await settle();
             const outer = required<HTMLInputElement>('input[aria-label="Outer"]');
             for (let step = 0; step < 12 && !(document.activeElement instanceof HTMLElement && document.activeElement.matches('[data-testid="inner-action"]')); step += 1) {
-                await act(() => user.tab());
+                await user.tab();
                 await settle();
                 expect(outer.getAttribute('aria-expanded')).toBe('true');
             }
@@ -56,7 +57,7 @@ describe('Published Dropdown native Tab and Escape', () => {
             expect(inner.getAttribute('aria-expanded')).toBe('true');
             expect(outerChange).toHaveBeenCalledTimes(1);
             expect(innerChange).toHaveBeenCalledTimes(1);
-            await act(() => user.keyboard('{Escape}'));
+            await user.keyboard('{Escape}');
             await settle();
             expect(document.activeElement).toBe(inner);
             expect(inner.getAttribute('aria-expanded')).toBe('false');
@@ -64,7 +65,7 @@ describe('Published Dropdown native Tab and Escape', () => {
             expect(innerChange).toHaveBeenCalledTimes(2);
             expect(innerChange).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: 'escape' }));
             expect(outerChange).toHaveBeenCalledTimes(1);
-            await act(() => user.keyboard('{Escape}'));
+            await user.keyboard('{Escape}');
             await settle();
             expect(document.activeElement).toBe(outer);
             expect(outer.getAttribute('aria-expanded')).toBe('false');
@@ -73,7 +74,7 @@ describe('Published Dropdown native Tab and Escape', () => {
         } finally { await release(view); }
     });
 
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`${designSystem}/${colorMode}: tabs through suffix and portalled panel, then restores without reopening`, async () => {
                 const changed = mock.fn();
@@ -92,24 +93,24 @@ describe('Published Dropdown native Tab and Escape', () => {
                     const user = userEvent.setup();
                     // Establish only the starting point; all branch movement uses
                     // Wake browser userEvent's trusted CDP keyboard input.
-                    await act(() => required('[data-testid="before"]').focus());
-                    await act(() => user.tab());
+                    required('[data-testid="before"]').focus();
+                    await user.tab();
                     await settle();
                     const input = required<HTMLInputElement>('input[aria-label="Picker"]');
                     expect(document.activeElement).toBe(input);
                     expect(input.getAttribute('aria-expanded')).toBe('true');
-                    await act(() => user.tab());
+                    await user.tab();
                     expect(document.activeElement).toBe(required('button[aria-label="Picker action"]'));
                     expect(input.getAttribute('aria-expanded')).toBe('true');
                     const cancel = required('[data-testid="cancel"]');
                     for (let step = 0; step < 8 && document.activeElement !== cancel; step += 1) {
-                        await act(() => user.tab());
+                        await user.tab();
                         expect(input.getAttribute('aria-expanded')).toBe('true');
                     }
                     expect(document.activeElement).toBe(cancel);
                     expect(cancel.matches(':focus-visible')).toBe(true);
                     expect(changed).toHaveBeenCalledTimes(1);
-                    await act(() => user.keyboard('{Escape}'));
+                    await user.keyboard('{Escape}');
                     await settle();
                     expect(document.activeElement).toBe(input);
                     expect(input.getAttribute('aria-expanded')).toBe('false');
@@ -117,12 +118,12 @@ describe('Published Dropdown native Tab and Escape', () => {
                     expect(changed).toHaveBeenCalledTimes(2);
                     expect(changed).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: 'escape' }));
                     // A later genuine focus entry still opens normally.
-                    await act(() => user.tab({ shift: true }));
-                    await act(() => user.tab());
+                    await user.tab({ shift: true });
+                    await user.tab();
                     await settle();
                     expect(input.getAttribute('aria-expanded')).toBe('true');
                     const after = required('[data-testid="after"]');
-                    for (let step = 0; step < 10 && document.activeElement !== after; step += 1) await act(() => user.tab());
+                    for (let step = 0; step < 10 && document.activeElement !== after; step += 1) await user.tab();
                     await settle();
                     expect(document.activeElement).toBe(after);
                     expect(input.getAttribute('aria-expanded')).toBe('false');

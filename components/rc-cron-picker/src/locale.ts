@@ -1,3 +1,4 @@
+import { bind } from '@crab-dev/aot-dom';
 import { useLocale, type ConfigLocale } from '@crab-dev/rc-config-provider';
 import type { CronFieldKind } from './cron.js';
 
@@ -56,5 +57,7 @@ export function getCronLocale(locale: ConfigLocale) {
 }
 
 export function useCronLocale() {
-    return getCronLocale(useLocale().locale);
+    const config = useLocale();
+    const read = bind(() => getCronLocale(config.locale), () => [config.locale]);
+    return { get messages() { return read(); } };
 }

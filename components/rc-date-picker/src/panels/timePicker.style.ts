@@ -23,6 +23,10 @@ export const timeFieldsStyle = css`
     flex-wrap: wrap;
     row-gap: ${token.time.input.gap};
     direction: ltr;
+    &[data-mode='input'][data-hour-cycle='12'] { width: ${token.time.dial.width}; max-width: 100%; }
+    &[data-mode='input'] > div > [aria-hidden='true'] {
+        margin-block-start: calc(${token.time.input.label.height} + ${token.time.input.label.gap});
+    }
     &[data-mode='dial'][data-hour-cycle='24'] [data-time-field] { width: ${token.time.dial.field['24h'].width}; }
     &[data-mode='dial'] [data-time-field], &[data-mode='dial'] [data-period] { height: ${token.time.dial.field.height}; }
     &[data-mode='dial'] [data-time-field] { font-size: ${token.time.dial['font-size']}; line-height: ${token.time.dial['line-height']}; }
@@ -48,24 +52,10 @@ export const timeFieldStyle = css`
         font-weight: ${token.time.input['font-weight']};
         line-height: ${token.time.input['line-height']};
     }
-    & input {
-        height: 100%;
-        width: 100%;
-        padding: 0;
-        font: inherit;
-        text-align: center;
-        color: inherit;
-        caret-color: ${token.time.input['outline-color']};
-    }
-    &:focus-within, &[aria-pressed='true'] {
+    &&[aria-pressed='true'] {
         background: ${token.time.input['background-selected']};
         color: ${token.time.input['color-selected']};
     }
-    &:has(input:focus-visible) {
-        outline: ${token.time.input['outline-width']} solid ${token.time.input['outline-color']};
-        outline-offset: calc(${token.time.input['outline-width']} * -1);
-    }
-    &:has(input[aria-invalid='true']) { outline: ${token.time.input['outline-width']} solid ${token.time.input['color-error']}; }
     ${buttonVars['text.color']}: inherit;
     ${buttonVars['text.background-color-hover']}: color-mix(in srgb, currentColor calc(${token.time['opacity-hover']} * 100%), ${token.time.input.background});
     ${buttonVars['text.background-color-focus']}: ${token.time.input['background-selected']};
@@ -75,18 +65,12 @@ export const timeFieldStyle = css`
         ${buttonVars['text.background-color-active']}: color-mix(in srgb, ${token.time.input['color-selected']} calc(${token.time.pressed.opacity} * 100%), ${token.time.input['background-selected']});
     }
 `;
-export const timeSupportStyle = css`
-    display: block;
-    margin-top: ${token.time.support.gap};
-    color: ${token.time.support.color};
-    font-size: ${token.time.support['font-size']};
-    line-height: ${token.time.support['line-height']};
-`;
-export const timeErrorStyle = css`
-    margin: 0;
-    color: ${token.time.input['color-error']};
-    font-size: ${token.time.support['font-size']};
-    line-height: ${token.time.support['line-height']};
+export const timeEditorStyle = css`
+    width: ${token.time.input.width};
+    & input {
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+    }
 `;
 export const timeSeparatorStyle = css`
     display: grid;
@@ -130,6 +114,14 @@ export const timePeriodStyle = css`
         ${buttonVars['text.background-color-hover']}: color-mix(in srgb, currentColor calc(${token.time['opacity-hover']} * 100%), ${token.time.period['background-selected']});
         ${buttonVars['text.background-color-focus']}: ${token.time.period['background-selected']};
         ${buttonVars['text.background-color-active']}: color-mix(in srgb, currentColor calc(${token.time.pressed.opacity} * 100%), ${token.time.period['background-selected']});
+    }
+    [data-mode='input'] > & {
+        flex-direction: row;
+        width: ${token.time.period.horizontal.width};
+        min-height: ${token.time.period.horizontal.height};
+        margin-inline-start: 0;
+        & button:first-child { border-radius: 0; border-start-start-radius: inherit; border-end-start-radius: inherit; border-bottom: 0; border-inline-end: ${token.time.period['outline-width']} solid ${token.time.period['outline-color']}; }
+        & button:last-child { border-radius: 0; border-start-end-radius: inherit; border-end-end-radius: inherit; }
     }
     @media (pointer: coarse), (max-width: 359px) {
         flex-direction: row;

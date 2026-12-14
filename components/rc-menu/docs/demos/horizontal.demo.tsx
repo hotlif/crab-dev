@@ -4,7 +4,7 @@ export const meta = {
     description: "水平菜单支持图标与子菜单分组；切换方向后，图标间距与分组缩进跟随文字起点。",
 };
 
-import { Key, useState } from "react";
+import { type Key, useState } from '@crab-dev/aot-dom';
 import RcMenu, { MenuItemType } from "../../src/index.js";
 
 const NavigationIcon = () => (

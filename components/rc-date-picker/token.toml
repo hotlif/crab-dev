@@ -7,14 +7,6 @@ imports = [
 
 [token]
 
-# Independent Tahoe controls; Web adaptation of AppKit.
-macos.time.background-color = "$ref(color.surface.content)"
-macos.time.color = "$ref(color.text.primary)"
-macos.time.border-color = "$ref(color.border.default)"
-macos.time.box-shadow = "$ref(field.control.shadow)"
-macos.period.min-width = "$ref(size.40)"
-
-
 root.background-color-selected = "$ref(color.brand.primary)"
 root.color-selected = "$ref(color.text.on-brand)"
 cell.background-color-hover = "$ref(color.state.hover)"
@@ -59,8 +51,10 @@ panel.background-color = "$ref(picker.panel.background)"
 panel.border-radius = "$ref(picker.panel.radius)"
 cell.touch.width = "$ref(size.48)"
 
-# M3 baseline Time picker (input / vertical dial), dp mapped to CSS px.
-time.padding = "$ref(size.24)"
+# Time segments follow the large field rhythm.
+time.padding = "$ref(space.section-gap)"
+time.input.label.height = "$ref(field.label.line-height)"
+time.input.label.gap = "$ref(field.layout.row-gap)"
 time.input.width = "$ref(picker.time.input.width)"
 time.input.height = "$ref(picker.time.input.height)"
 time.input.gap = "$ref(space.component-gap)"
@@ -68,7 +62,7 @@ time.input.font-size = "$ref(picker.time.input.font-size)"
 time.input.font-weight = "$ref(picker.time.input.font-weight)"
 time.input.line-height = "$ref(picker.time.input.line-height)"
 time.input.border-radius = "$ref(picker.time.input.radius)"
-time.input.background = "$ref(color.surface.highest)"
+time.input.background = "$ref(color.surface.low)"
 time.input.color = "$ref(color.text.primary)"
 time.input.background-selected = "$ref(color.brand.container)"
 time.input.color-selected = "$ref(color.brand.on-container)"
@@ -101,8 +95,8 @@ time.period.horizontal.width = "$ref(picker.time.period.horizontal-width)"
 time.period.horizontal.height = "$ref(picker.time.period.horizontal-height)"
 time.period.touch.height = "$ref(size.touch-target)"
 time.period.color = "$ref(color.text.secondary)"
-time.period.background-selected = "$ref(color.tertiary.container)"
-time.period.color-selected = "$ref(color.tertiary.on-container)"
+time.period.background-selected = "$ref(color.brand.container)"
+time.period.color-selected = "$ref(color.brand.on-container)"
 time.period.outline-color = "$ref(color.border.default)"
 time.period.outline-width = "1px"
 time.period.font-size = "$ref(typography.title.medium.font-size)"

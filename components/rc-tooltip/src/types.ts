@@ -1,6 +1,10 @@
 import type { ControlledOpenProps } from '@crab-dev/rc-hooks';
-import type { Placement } from '@floating-ui/react';
-import type { ReactElement, ReactNode } from 'react';
+import type { Placement } from '@floating-ui/dom';
+import type { Child, Mountable } from '@crab-dev/aot-dom';
+
+export interface TooltipTriggerProps {
+    ref: (element: HTMLElement | null) => void;
+}
 
 export interface TooltipOpenChangeDetails {
     reason: 'hover' | 'focus' | 'escape' | 'outside-press' | 'trigger';
@@ -11,12 +15,12 @@ interface TooltipBaseProps {
     /**
      * 提示文字内容
      */
-    title: ReactNode;
+    title: Child;
 
     /**
-     * 触发元素，必须是单个可接受 ref 的 React 元素
+     * 单个触发元素，或将 trigger.ref 交给原生控件的渲染函数
      */
-    children: ReactElement;
+    children: Mountable | ((trigger: TooltipTriggerProps) => Mountable);
 
     /**
      * 气泡相对于触发元素的位置

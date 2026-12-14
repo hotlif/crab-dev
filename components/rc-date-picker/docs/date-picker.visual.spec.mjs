@@ -2,24 +2,24 @@ import { test, expect, configurations, openDemo, readVisualSpec, settleFiniteAni
 
 const spec = await readVisualSpec(import.meta.url);
 for (const colorMode of ['light', 'dark']) {
-    test(`macos ${colorMode} Tahoe digital time and live design switching`, async ({ page, previewOrigin }, info) => {
-        await openDemo(page, previewOrigin, 'rc-date-picker', 'desktop-time.demo.tsx', { designSystem: 'macos', colorMode });
+    test(`crab ${colorMode} digital time and live mode switching`, async ({ page, previewOrigin }, info) => {
+        await openDemo(page, previewOrigin, 'rc-date-picker', 'desktop-time.demo.tsx', { designSystem: 'crab', colorMode });
         await page.getByRole('textbox', { name: '开始时间' }).click();
         const hour = page.getByRole('textbox', { name: '小时', exact: true });
         await expect(hour).toBeVisible();
         await expect(page.getByRole('group', { name: '小时表盘' })).toHaveCount(0);
         await hour.fill('');
-        await hour.evaluate(node => { globalThis.__tahoeTimeField = node; });
-        for (const designSystem of ['md3', 'macos']) {
-            await page.evaluate(config => globalThis.postMessage({ type: 'crab:preview-config', size: 'medium', density: 'standard', locale: 'zh-CN', direction: 'ltr', brandColor: null, ...config }, globalThis.location.origin), { designSystem, colorMode });
-            await expect(page.locator('.demo-default-preview').first()).toHaveAttribute('data-crab-design', designSystem);
+        await hour.evaluate(node => { globalThis.__crabTimeField = node; });
+        for (const mode of [colorMode === 'light' ? 'dark' : 'light', colorMode]) {
+            await page.evaluate(config => globalThis.postMessage({ type: 'crab:preview-config', size: 'medium', density: 'standard', locale: 'zh-CN', direction: 'ltr', brandColor: null, ...config }, globalThis.location.origin), { designSystem: 'crab', colorMode: mode });
+            await expect(page.locator('.demo-default-preview').first()).toHaveAttribute('data-theme', mode);
             await expect(hour).toHaveValue('');
             await expect(hour).toBeFocused();
-            expect(await hour.evaluate(node => node === globalThis.__tahoeTimeField)).toBe(true);
+            expect(await hour.evaluate(node => node === globalThis.__crabTimeField)).toBe(true);
         }
         await hour.fill('09');
         await settleFiniteAnimations(page);
-        await captureVisual(page, `macos-${colorMode}-digital-time.png`, info);
+        await captureVisual(page, `crab-${colorMode}-digital-time.png`, info);
     });
 }
 for (const config of configurations) for (const size of spec.sizes) for (const density of spec.densities) for (const state of spec.states) {

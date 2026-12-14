@@ -1,11 +1,12 @@
 import { beforeAll, beforeEach, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, render } from "@crab-dev/wake/test/react";
-import { StrictMode, useEffect } from "react";
+import { render, renderComponent } from "@crab-dev/wake/test/dom";
+import { bind, flushSync, useEffect } from "@crab-dev/aot-dom";
+import useConfirm from "../hooks/useConfirm.js";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 const cssExitTestState: { deferExit: boolean; finishExit?: () => void } = { deferExit: false };
 import type { DialogProps } from "../dialog.js";
-let Dialog: (typeof import("../dialog.js"))["default"];
-beforeAll(async () => {
+import Dialog from "../dialog.js";
+beforeAll(() => {
     // The DOM runner has no CSS engine: model only native animation completion.
     Object.defineProperty(HTMLElement.prototype, "getAnimations", {
         configurable: true,
@@ -16,12 +17,14 @@ beforeAll(async () => {
             }),
         }] : [],
     });
-    const dialogModule = await mock.import<typeof import("../dialog.js")>("../dialog.js");
-    Dialog = dialogModule.default;
 });
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+
+async function finishAnimation(finish?: () => void) {
+    finish?.();
+    await Promise.resolve();
+    await Promise.resolve();
+    flushSync();
+}
 type ControlledDialogProps = Omit<DialogProps, "open" | "defaultOpen"> & { open: boolean };
 type PartialDialogProps = Partial<ControlledDialogProps>;
 interface RenderDialogResult {
@@ -31,10 +34,8 @@ interface RenderDialogResult {
     getDialog: () => HTMLDialogElement;
 }
 const flush = async () => {
-    await act(async () => {
-        await Promise.resolve();
-        await Promise.resolve();
-    });
+    await Promise.resolve();
+    flushSync();
 };
 const findButton = (container: HTMLElement, text: string): HTMLButtonElement => {
     const buttons = Array.from(container.querySelectorAll("button"));
@@ -52,12 +53,7 @@ const renderDialog = async (props: PartialDialogProps = {}): Promise<RenderDialo
         children: <div>Dialog Content</div>,
         ...props,
     };
-    const renderResult = await render(<Dialog {...currentProps}/>);
-    const doRender = async () => {
-        await act(async () => {
-            await renderResult.rerender(<Dialog {...currentProps}/>);
-        });
-    };
+    const renderResult = await renderComponent(Dialog, currentProps);
     return {
         container: renderResult.container as HTMLDivElement,
         rerender: async (nextProps = {}) => {
@@ -65,7 +61,8 @@ const renderDialog = async (props: PartialDialogProps = {}): Promise<RenderDialo
                 ...currentProps,
                 ...nextProps,
             };
-            await doRender();
+            await renderResult.updateProps(currentProps);
+            flushSync();
         },
         unmount: async () => {
             await renderResult.unmount();
@@ -82,17 +79,18 @@ beforeEach(() => {
     if (!HTMLDialogElement.prototype.close) {
         HTMLDialogElement.prototype.close = () => { };
     }
-    mock.spyOn(HTMLDialogElement.prototype, "showModal").implement(() => { });
-    mock.spyOn(HTMLDialogElement.prototype, "close").implement(() => { });
+    mock.spyOn(HTMLDialogElement.prototype, "showModal").implement(function (this: HTMLDialogElement) { this.open = true; });
+    mock.spyOn(HTMLDialogElement.prototype, "close").implement(function (this: HTMLDialogElement) { this.open = false; });
 });
 describe("Dialog", () => {
     it('keeps the configured design on its top-layer element', async () => {
         const content = <Dialog open onOpenChange={() => {}} title="Scoped dialog">Content</Dialog>;
-        const view = await render(<ConfigProvider designSystem="shadcn">{content}</ConfigProvider>);
+        const view = await renderComponent((props: { design: 'crab' }) =>
+            <ConfigProvider designSystem={bind(() => props.design)}>{content}</ConfigProvider>, { design: "crab" });
         const boundary = view.container.querySelector('dialog');
-        expect(boundary?.getAttribute('data-crab-design')).toBe('shadcn');
-        await view.rerender(<ConfigProvider designSystem="md3">{content}</ConfigProvider>);
-        expect(boundary?.getAttribute('data-crab-design')).toBe('md3');
+        expect(boundary?.getAttribute('data-crab-design')).toBe('crab');
+        await view.updateProps({ design: "crab" });
+        expect(boundary?.getAttribute('data-crab-design')).toBe('crab');
     });
     it("supports composed header and actions without leaking default controls", async () => {
         const { container, getDialog, rerender } = await renderDialog({ open: true, header: null, footer: null, 'aria-label': '选择时间' });
@@ -121,6 +119,7 @@ describe("Dialog", () => {
         });
         expect(container.textContent).toContain("Cancel");
         expect(container.textContent).toContain("Confirm");
+        expect(container.querySelector('svg[data-icon="close"]')?.closest('button')?.getAttribute('aria-label')).toBe('关闭');
     });
     it("keeps default texts when i18n is partially provided", async () => {
         const { container } = await renderDialog({
@@ -141,7 +140,7 @@ describe("Dialog", () => {
         expect(titleElement?.textContent).toBe("Dialog Title");
         const closeIcon = container.querySelector('svg[data-icon="close"]') as SVGElement;
         const closeTrigger = closeIcon.closest("button") as HTMLButtonElement;
-        expect(closeTrigger.getAttribute("aria-label")).toBe("取消");
+        expect(closeTrigger.getAttribute("aria-label")).toBe("关闭");
         expect(closeTrigger.tabIndex).toBe(0);
         expect(closeTrigger.closest('[aria-hidden="true"]')).toBe(null);
     });
@@ -174,7 +173,7 @@ describe("Dialog", () => {
         expect(document.body.style.overflow).toBe("hidden");
         expect(HTMLDialogElement.prototype.close).not.toHaveBeenCalled();
         expect(cssExitTestState.finishExit).toBeDefined();
-        await act(async () => cssExitTestState.finishExit?.());
+        await finishAnimation(cssExitTestState.finishExit);
         expect(document.body.style.overflow).toBe("");
         expect(HTMLDialogElement.prototype.close).toHaveBeenCalled();
         await rerender({ open: true });
@@ -187,7 +186,7 @@ describe("Dialog", () => {
         const { container } = await renderDialog({ open: true, onOpenChange });
         const closeIcon = container.querySelector('svg[data-icon="close"]') as SVGElement;
         const closeTrigger = closeIcon.closest("button") as HTMLButtonElement;
-        await act(() => {
+        flushSync(() => {
             closeTrigger.click();
         });
         await flush();
@@ -199,12 +198,12 @@ describe("Dialog", () => {
             .resolveOnce(false)
             .resolveOnce(true);
         const { container } = await renderDialog({ open: true, onOpenChange, onCancel });
-        await act(() => {
+        flushSync(() => {
             findButton(container, "取消").click();
         });
         await flush();
         expect(onOpenChange).not.toHaveBeenCalled();
-        await act(() => {
+        flushSync(() => {
             findButton(container, "取消").click();
         });
         await flush();
@@ -216,12 +215,12 @@ describe("Dialog", () => {
             .resolveOnce(false)
             .resolveOnce(true);
         const { container } = await renderDialog({ open: true, onOpenChange, onConfirm });
-        await act(() => {
+        flushSync(() => {
             findButton(container, "确定").click();
         });
         await flush();
         expect(onOpenChange).not.toHaveBeenCalled();
-        await act(() => {
+        flushSync(() => {
             findButton(container, "确定").click();
         });
         await flush();
@@ -234,7 +233,7 @@ describe("Dialog", () => {
             onOpenChange,
             onConfirm: undefined,
         });
-        await act(() => {
+        flushSync(() => {
             findButton(container, "确定").click();
         });
         await flush();
@@ -247,7 +246,7 @@ describe("Dialog", () => {
             resolveConfirm = resolve;
         }));
         const { container, getDialog } = await renderDialog({ open: true, onOpenChange, onConfirm });
-        await act(() => {
+        flushSync(() => {
             findButton(container, "确定").focus();
             findButton(container, "确定").click();
         });
@@ -256,15 +255,15 @@ describe("Dialog", () => {
         expect(findButton(container, "确定").disabled).toBe(false);
         expect(findButton(container, "确定").getAttribute("aria-disabled")).toBe("true");
         expect(document.activeElement).toBe(findButton(container, "确定"));
-        await act(() => { findButton(container, "确定").click(); });
+        flushSync(() => { findButton(container, "确定").click(); });
         expect(findButton(container, "取消").disabled).toBe(true);
         // pending 期间 ESC（原生 cancel）也应被忽略
-        await act(() => {
+        flushSync(() => {
             getDialog().dispatchEvent(new Event("cancel", { bubbles: false, cancelable: true }));
         });
         await flush();
         expect(onOpenChange).not.toHaveBeenCalled();
-        await act(() => {
+        flushSync(() => {
             resolveConfirm(true);
         });
         await flush();
@@ -279,10 +278,10 @@ describe("Dialog", () => {
         const onOpenChange = mock.fn();
         const { container, getDialog } = await renderDialog({ open: true, onCancel, onOpenChange });
         const cancelButton = findButton(container, "取消");
-        await act(() => {
+        flushSync(() => {
             cancelButton.focus();
             cancelButton.click();
-            // A second event in the same React batch must not start a second request.
+            // A second event before the next DOM update must not start a second request.
             cancelButton.click();
         });
         await flush();
@@ -291,19 +290,19 @@ describe("Dialog", () => {
         expect(cancelButton.disabled).toBe(false);
         expect(cancelButton.getAttribute("aria-busy")).toBe("true");
         expect(findButton(container, "确定").disabled).toBe(true);
-        await act(() => resolveCancel(false));
+        flushSync(() => resolveCancel(false));
         await flush();
         expect(onOpenChange).not.toHaveBeenCalled();
         expect(cancelButton.getAttribute("aria-busy")).toBe("false");
         expect(document.activeElement).toBe(cancelButton);
-        await act(() => {
+        flushSync(() => {
             findButton(container, "确定").focus();
             getDialog().dispatchEvent(new Event("cancel", { cancelable: true }));
         });
         await flush();
         expect(document.activeElement).toBe(cancelButton);
         expect(cancelButton.getAttribute("aria-busy")).toBe("true");
-        await act(() => resolveCancel(false));
+        flushSync(() => resolveCancel(false));
         await flush();
     });
     it("pressing ESC (native cancel) is intercepted and routed through onOpenChange", async () => {
@@ -311,7 +310,7 @@ describe("Dialog", () => {
         const { getDialog } = await renderDialog({ open: true, onOpenChange });
         const dialog = getDialog();
         const cancelEvent = new Event("cancel", { bubbles: false, cancelable: true });
-        await act(() => {
+        flushSync(() => {
             dialog.dispatchEvent(cancelEvent);
         });
         await flush();
@@ -323,7 +322,7 @@ describe("Dialog", () => {
         const onOpenChange = mock.fn();
         const onCancel = mock.fn<() => Promise<boolean>>().resolve(false);
         const { getDialog } = await renderDialog({ open: true, onOpenChange, onCancel });
-        await act(() => {
+        flushSync(() => {
             getDialog().dispatchEvent(new Event("cancel", { bubbles: false, cancelable: true }));
         });
         await flush();
@@ -334,7 +333,7 @@ describe("Dialog", () => {
         const onOpenChange = mock.fn();
         const { getDialog } = await renderDialog({ open: true, onOpenChange });
         // Chrome 连续第二次 ESC 会强制关闭且不可 preventDefault，只会触发 close 事件
-        await act(() => {
+        flushSync(() => {
             getDialog().dispatchEvent(new Event("close", { bubbles: false }));
         });
         await flush();
@@ -346,7 +345,7 @@ describe("Dialog", () => {
         const onCancel = mock.fn<() => Promise<boolean>>().resolve(true);
         const { getDialog } = await renderDialog({ open: true, onClick, onOpenChange, onCancel });
         const overlay = getDialog().firstElementChild as HTMLElement;
-        await act(() => {
+        flushSync(() => {
             overlay.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
         });
         await flush();
@@ -365,7 +364,7 @@ describe("Dialog", () => {
             maskClosable: true,
         });
         const overlay = getDialog().firstElementChild as HTMLElement;
-        await act(() => {
+        flushSync(() => {
             overlay.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
         });
         await flush();
@@ -377,7 +376,7 @@ describe("Dialog", () => {
         const onOpenChange = mock.fn();
         const { getDialog } = await renderDialog({ open: true, onClick, onOpenChange });
         const content = getDialog().children[1] as HTMLElement;
-        await act(() => {
+        flushSync(() => {
             content.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
         });
         await flush();
@@ -420,28 +419,33 @@ describe("Dialog", () => {
 describe('shared modal lifecycle', () => {
     it('notifies typed user requests in uncontrolled mode and reads defaultOpen once', async () => {
         const onOpenChange = mock.fn();
-        const view = await render(<Dialog defaultOpen title="Uncontrolled" onOpenChange={onOpenChange}>Content</Dialog>);
-        await view.rerender(<Dialog defaultOpen={false} title="Uncontrolled" onOpenChange={onOpenChange}>Content</Dialog>);
+        const view = await renderComponent(Dialog, { defaultOpen: true, title: "Uncontrolled", onOpenChange, children: "Content" });
+        await view.updateProps({ defaultOpen: false, title: "Uncontrolled", onOpenChange, children: "Content" });
         expect(onOpenChange).not.toHaveBeenCalled();
         expect(document.body.style.overflow).toBe('hidden');
-        await act(async () => { findButton(view.container, '确定').click(); await Promise.resolve(); });
+        findButton(view.container, '确定').click();
+        await flush();
         expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: 'confirm' }));
         expect(HTMLDialogElement.prototype.close).toHaveBeenCalled();
     });
-    it('keeps StrictMode scroll ownership valid through effect cleanup and unmount', async () => {
+    it('balances scroll ownership across repeated mounts and disposal', async () => {
         const previous = document.body.style.overflow;
-        const view = await render(<StrictMode><Dialog open title="Strict modal" /></StrictMode>);
-        expect(document.body.style.overflow).toBe('hidden');
-        await view.unmount();
-        expect(document.body.style.overflow).toBe(previous);
+        for (let cycle = 0; cycle < 2; cycle++) {
+            const view = await render(<Dialog open title="Modal" />);
+            expect(document.body.style.overflow).toBe("hidden");
+            await view.unmount();
+            expect(document.body.style.overflow).toBe(previous);
+        }
     });
     it('closes only the top modal and keeps locks during an out-of-order parent exit', async () => {
         const outer = mock.fn(); const inner = mock.fn();
-        const view = await render(<><Dialog open onOpenChange={outer} title="Outer" /><Dialog open onOpenChange={inner} title="Inner" /></>);
-        await act(async () => { view.container.querySelectorAll('dialog')[1]?.dispatchEvent(new Event('cancel', { cancelable: true })); await Promise.resolve(); });
+        const view = await renderComponent((props: { outerOpen: boolean }) =>
+            <><Dialog open={props.outerOpen} onOpenChange={outer} title="Outer" /><Dialog open onOpenChange={inner} title="Inner" /></>, { outerOpen: true });
+        view.container.querySelectorAll('dialog')[1]?.dispatchEvent(new Event('cancel', { cancelable: true }));
+        await flush();
         expect(inner).toHaveBeenCalledWith(false, expect.objectContaining({ reason: 'escape', event: expect.any(Event) }));
         expect(outer).not.toHaveBeenCalled();
-        await view.rerender(<><Dialog open={false} onOpenChange={outer} title="Outer" /><Dialog open onOpenChange={inner} title="Inner" /></>);
+        await view.updateProps({ outerOpen: false });
         expect(document.body.style.overflow).toBe('hidden');
         await view.unmount();
         expect(document.body.style.overflow).toBe('');
@@ -458,16 +462,18 @@ describe('shared modal lifecycle', () => {
 
 describe('nested native events', () => {
     it('re-establishes custom brand and density on a native dialog and clears an explicit brand reset', async () => {
-        const view = await render(<ConfigProvider designSystem="macos" brandColor="#6750a4" density="compact" nonce="brand-modal"><Dialog open title="Branded" /></ConfigProvider>);
+        const view = await renderComponent((props: { brand: string | null }) =>
+            <ConfigProvider designSystem="crab" brandColor={bind(() => props.brand)} density="compact" nonce="brand-modal"><Dialog open title="Branded" /></ConfigProvider>,
+        { brand: "#6750a4" });
         const modal = view.container.querySelector('dialog');
         const scope = modal?.getAttribute('data-crab-brand');
         const sheet = modal?.querySelector('style[data-crab-brand-style]');
         expect(scope).toBeTruthy();
         expect(sheet?.getAttribute('data-crab-brand-style')).toBe(scope);
         expect(sheet?.getAttribute('nonce')).toBe('brand-modal');
-        expect(sheet?.textContent).toContain(`[data-crab-brand="${scope}"][data-theme="light"][data-crab-design="macos"]`);
+        expect(sheet?.textContent).toContain(`[data-crab-brand="${scope}"][data-theme="light"][data-crab-design="crab"]`);
         expect(modal?.getAttribute('data-crab-density')).toBe('compact');
-        await view.rerender(<ConfigProvider designSystem="macos" brandColor={null}><Dialog open title="Branded" /></ConfigProvider>);
+        await view.updateProps({ brand: null });
         expect(modal?.getAttribute('data-crab-brand')).toBeNull();
         expect(modal?.querySelector('style[data-crab-brand-style]')).toBeNull();
     });
@@ -475,7 +481,63 @@ describe('nested native events', () => {
         const onOpenChange = mock.fn();
         const view = await render(<Dialog open onOpenChange={onOpenChange} title="Parent"><dialog data-testid="nested-native" /></Dialog>);
         const child = view.container.querySelector('[data-testid="nested-native"]');
-        await act(() => { child?.dispatchEvent(new Event('close', { bubbles: true })); });
+        flushSync(() => { child?.dispatchEvent(new Event('close', { bubbles: true })); });
         expect(onOpenChange).not.toHaveBeenCalled();
+    });
+});
+
+describe('native modal ownership', () => {
+    it('restores the opener and ignores a pending action on unmount', async () => {
+        const trigger = document.createElement('button');
+        document.body.append(trigger);
+        trigger.focus();
+        try {
+            let finish!: (allow: boolean) => void;
+            const onOpenChange = mock.fn();
+            const request = () => new Promise<boolean>(resolve => { finish = resolve; });
+            const view = await render(<Dialog open title="Pending" onConfirm={request} onOpenChange={onOpenChange} />);
+            const action = findButton(view.container, '确定');
+            action.focus();
+            action.click();
+            expect(document.activeElement).toBe(action);
+            expect(document.body.style.overflow).toBe('hidden');
+            await view.unmount();
+            expect(document.activeElement).toBe(trigger);
+            expect(document.body.style.overflow).toBe('');
+            finish(true);
+            await Promise.resolve();
+            flushSync();
+            expect(onOpenChange).not.toHaveBeenCalled();
+        } finally {
+            trigger.remove();
+        }
+    });
+});
+
+describe('useConfirm ownership', () => {
+    it('settles an interrupted request and cancels the current request on unmount', async () => {
+        let confirm!: ReturnType<typeof useConfirm>[1];
+        function Host() {
+            const [content, request] = useConfirm();
+            confirm = request;
+            return content;
+        }
+        const view = await render(<Host />);
+        let resolveFirst!: (allow: boolean) => void;
+        const first = flushSync(() => confirm({ title: 'First', content: 'Old',
+            onConfirm: () => new Promise<boolean>(resolve => { resolveFirst = resolve; }),
+        }));
+        expect(view.container.textContent).toContain('Old');
+        flushSync(() => findButton(view.container, '确定').click());
+        const second = flushSync(() => confirm({ title: 'Second', content: 'Current' }));
+        expect(await first).toBe(false);
+        resolveFirst(true);
+        await flush();
+        await flush();
+        expect(view.container.textContent).toContain('Current');
+        expect(view.container.textContent).not.toContain('Old');
+        await view.unmount();
+        expect(await second).toBe(false);
+        expect(document.body.style.overflow).toBe('');
     });
 });

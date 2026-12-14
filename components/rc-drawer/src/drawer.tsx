@@ -1,8 +1,7 @@
 import { acquireScrollLock, registerOverlayLayer, type OverlayLayer } from '@crab-dev/rc-hooks/internal';
-import { useComponentSize, useLocale } from '@crab-dev/rc-config-provider';
+import { useConfig, useLocale } from '@crab-dev/rc-config-provider';
 import { useConfigStyleBoundary } from '@crab-dev/rc-config-provider/internal';
-import { useEffect, useId, useLayoutEffect, useRef } from "react";
-import type { FC, HTMLAttributes, MouseEvent, ReactNode, SyntheticEvent } from "react";
+import { bind, mergeProps, mergeRefs, useEffect, useId, useLayoutEffect, useRef, type Child, type ComponentProps, type DOMEvent } from "@crab-dev/aot-dom";
 import { cx } from "@crab-dev/css";
 import { useControllableOpen, type ControlledOpenProps, usePresence } from "@crab-dev/rc-hooks";
 import Button from "@crab-dev/rc-button";
@@ -13,34 +12,24 @@ export type DrawerSize = "small" | "medium" | "large";
 
 export interface DrawerOpenChangeDetails {
     reason: 'close-button' | 'escape' | 'outside-press';
-    event: SyntheticEvent | KeyboardEvent;
+    event: Event;
 }
 
-interface DrawerBaseProps extends Omit<HTMLAttributes<HTMLDialogElement>, "title"> {
-    /**
-     * 是否打开抽屉
-     */
-
-
-    /**
-     * 打开状态改变时触发
-     */
-
-
+interface DrawerBaseProps extends Omit<ComponentProps<"dialog">, "title" | "open" | "onClose" | "onCancel"> {
     /**
      * 关闭前回调。返回 `false` 或 resolve 为 `false` 时可阻止关闭。
      */
-    onClose?: (event: SyntheticEvent | KeyboardEvent) => boolean | Promise<boolean> | void | Promise<void>;
+    onClose?: (event: Event) => boolean | Promise<boolean> | void | Promise<void>;
 
     /**
      * 抽屉标题
      */
-    title?: ReactNode;
+    title?: Child;
 
     /**
      * 抽屉底部操作区
      */
-    footer?: ReactNode;
+    footer?: Child;
 
     /**
      * 弹出位置
@@ -129,31 +118,25 @@ const getSizeStyle = (placement: DrawerPlacement, size: DrawerSize): string => {
  *
  * 基于原生 `<dialog>` 的 `showModal()` 实现，天然具备焦点陷阱与 ESC 关闭支持。
  */
-const Drawer: FC<DrawerProps> = ({
-    className,
-    open: controlledOpen,
-    defaultOpen,
-    onOpenChange,
-    onClose,
-    title,
-    footer,
-    children,
-    placement = "right",
-    size: sizeProp,
-    closable = true,
-    maskClosable = true,
-    shouldResetContent = true,
-    closeLabel,
-    onClick,
-    onFocusCapture,
-    ...restProps
-}) => {
+function Drawer(props: DrawerProps) {
     const boundary = useConfigStyleBoundary();
-    const { messages } = useLocale();
-    const [open, setOpen] = useControllableOpen<DrawerOpenChangeDetails>({ open: controlledOpen, defaultOpen, onOpenChange });
-    const configuredSize = useComponentSize(sizeProp);
-    const size = configuredSize;
+    const config = useConfig();
+    const language = useLocale();
+    const control = useControllableOpen<DrawerOpenChangeDetails>({
+        get open() { return props.open; },
+        defaultOpen: props.defaultOpen,
+        get onOpenChange() { return props.onOpenChange; },
+    });
+    const open = () => control[0];
+    const placement = () => props.placement ?? "right";
+    const size = () => props.size ?? config.size;
     const dialogRef = useRef<HTMLDialogElement>(null);
+    const attach = mergeRefs(dialogRef, props.ref);
+    const native = mergeProps(() => {
+        const { ref: _ref, className: _className, open: _open, defaultOpen: _defaultOpen, onOpenChange: _onOpenChange, onClose: _onClose, title: _title, footer: _footer, children: _children,
+            placement: _placement, size: _size, closable: _closable, maskClosable: _maskClosable, shouldResetContent: _shouldResetContent, closeLabel: _closeLabel, onFocusCapture: _onFocusCapture, ...rest } = props;
+        return rest;
+    });
     const titleId = useId();
     // Mutable instance state: retain the background lock until the panel has left.
     const restoreScroll = useRef<(() => void) | null>(null);
@@ -172,7 +155,7 @@ const Drawer: FC<DrawerProps> = ({
     // Enter the top layer before painting so the panel and mask start together.
     useLayoutEffect(() => {
         const node = dialogRef.current;
-        if (!node || !open) return;
+        if (!node || !open()) return;
         restoreScroll.current ??= acquireScrollLock(node);
         layer.current ??= registerOverlayLayer(node);
         if (!node.open) node.showModal();
@@ -180,65 +163,66 @@ const Drawer: FC<DrawerProps> = ({
             && focusedContent.current?.isConnected && !focusedContent.current.closest('[inert]')) {
             focusedContent.current.focus({ preventScroll: true });
         }
-    }, [open]);
+    }, () => [open()]);
 
+    let disposed = false;
     useEffect(() => () => {
+        disposed = true;
         restoreScroll.current?.();
         restoreScroll.current = null;
         layer.current?.release();
         layer.current = null;
     }, []);
 
-    const requestClose = (event: SyntheticEvent | KeyboardEvent, reason: DrawerOpenChangeDetails["reason"]) => {
-        const result = onClose?.(event);
+    const requestClose = (event: Event, reason: DrawerOpenChangeDetails["reason"]) => {
+        const result = props.onClose?.(event);
         Promise.resolve(result).then((resolved) => {
-            if (resolved === false) return;
-            setOpen(false, { reason, event });
+            if (disposed || resolved === false || !open()) return;
+            control[1](false, { reason, event });
         });
     };
 
-    const handleMaskClick = (event: MouseEvent<HTMLDivElement>) => {
-        if (!maskClosable) return;
+    const handleMaskClick = (event: DOMEvent<HTMLDivElement, MouseEvent>) => {
+        if (props.maskClosable === false) return;
         if (layer.current?.isTop()) requestClose(event, "outside-press");
     };
 
-    const handleCloseButtonClick = (event: MouseEvent<HTMLButtonElement>) => {
+    const handleCloseButtonClick = (event: DOMEvent<HTMLButtonElement, MouseEvent>) => {
         requestClose(event, "close-button");
     };
 
-    const handleDialogCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
+    const handleDialogCancel = (event: DOMEvent<HTMLDialogElement>) => {
         if (event.target !== event.currentTarget) return;
         // 原生 dialog 在 ESC 键下触发 cancel 事件；拦截后走统一关闭流程，保留动画
         event.preventDefault();
         if (layer.current?.isTop()) requestClose(event, "escape");
     };
 
-    const placementStyle = getPlacementStyle(placement);
-    const sizeStyle = getSizeStyle(placement, size);
+    const visible = () => presence.present || props.shouldResetContent === false;
+    const hasHeader = () => Boolean(props.title) || props.closable !== false;
 
     return (
         <dialog
             {...boundary.attributes}
-            ref={dialogRef}
-            className={cx(dialogResetStyle, boundary.className, className)}
-            onClick={onClick}
+            ref={attach}
+            className={bind(() => cx(dialogResetStyle, boundary.className, props.className))}
             onCancel={handleDialogCancel}
             aria-modal="true"
-            aria-labelledby={title && !restProps['aria-label'] ? titleId : undefined}
-            {...restProps}
+            aria-labelledby={bind(() => props.title && !props['aria-label'] ? titleId : undefined)}
+            {...native}
             onFocusCapture={event => {
                 const ElementClass = event.currentTarget.ownerDocument.defaultView?.HTMLElement;
                 if (ElementClass && event.target instanceof ElementClass) focusedContent.current = event.target;
-                onFocusCapture?.(event);
+                props.onFocusCapture?.(event);
             }}
         >
             {boundary.brandStyle}
-            {(presence.present || !shouldResetContent) && (
+            {bind(() => visible() && (
                 <>
                     <div
                         key="overlay"
-                        data-state={presence.state}
-                        inert={!open}
+                        data-state={bind(() => presence.state)}
+                        inert={bind(() => !open())}
                         className={overlayStyle}
                         onClick={handleMaskClick}
                         role="presentation"
@@ -247,39 +231,40 @@ const Drawer: FC<DrawerProps> = ({
                     <div
                         key="panel"
                         ref={presence.ref}
-                        data-state={presence.state}
-                        inert={!open}
-                        className={cx(panelBaseStyle, placementStyle, sizeStyle)}
+                        data-state={bind(() => presence.state)}
+                        inert={bind(() => !open())}
+                        className={bind(() => cx(panelBaseStyle, getPlacementStyle(placement()), getSizeStyle(placement(), size())))}
                         role="document"
-                        data-placement={placement}
-                        data-size={size}
+                        data-placement={bind(placement)}
+                        data-size={bind(size)}
                     >
-                        {(title || closable) && (
+                        {bind(() => hasHeader() && (
                             <div className={headerStyle}>
-                                <div id={titleId} className={titleStyle} title={typeof title === "string" ? title : undefined}>
-                                    {title}
+                                <div id={titleId} className={titleStyle} title={bind(() => typeof props.title === "string" ? props.title : undefined)}>
+                                    {() => props.title}
                                 </div>
-                                {closable && (
+                                {bind(() => props.closable !== false && (
                                     <Button
                                         type="button"
                                         appearance="text"
                                         className={closeButtonStyle}
                                         onClick={handleCloseButtonClick}
-                                        aria-label={closeLabel ?? messages.common.close}
+                                        aria-label={bind(() => props.closeLabel ?? language.messages.common.close)}
                                         icon={<CloseIcon />}
                                     />
-                                )}
+                                ), () => [props.closable !== false])}
                             </div>
-                        )}
+                        ), () => [hasHeader()])}
                         <div className={bodyStyle}>
-                            {children}
+                            {() => props.children}
                         </div>
-                        {footer ? <div className={footerStyle}>{footer}</div> : null}
+                        {bind(() => props.footer ? <div className={footerStyle}>{() => props.footer}</div> : null,
+                            () => [Boolean(props.footer)])}
                     </div>
                 </>
-            )}
+            ), () => [visible()])}
         </dialog>
     );
-};
+}
 
 export default Drawer;

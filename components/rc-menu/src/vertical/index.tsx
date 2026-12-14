@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type FC } from "react";
+import { bind, useLayoutEffect, useCell } from '@crab-dev/aot-dom';
 import { useMediaQuery } from '@crab-dev/rc-hooks';
 
 import { type MenuProps } from "../menu.js";
@@ -8,9 +8,9 @@ import VerticalCollapsedMenu from "./collapsed.js";
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface VerticalMenuProps extends Omit<MenuProps, "mode"> {}
 
-const VerticalMenu: FC<VerticalMenuProps> = (props) => {
-    const [showCollapsed, setShowCollapsed] = useState(Boolean(props.inlineCollapsed));
-    const [element, setElement] = useState<HTMLUListElement | null>(null);
+function VerticalMenu(props: VerticalMenuProps) {
+    const [showCollapsed, setShowCollapsed] = useCell(Boolean(props.inlineCollapsed));
+    const [element, setElement] = useCell<HTMLUListElement | null>(null);
     const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 
     useLayoutEffect(() => {
@@ -26,7 +26,7 @@ const VerticalMenu: FC<VerticalMenuProps> = (props) => {
         const observe = () => {
             if (cancelled) return;
             const pending: Promise<Animation>[] = [];
-            for (let node: HTMLElement | null = element; node && !reducedMotion; node = node.parentElement) {
+            for (let node: HTMLElement | null = element(); node && !reducedMotion(); node = node.parentElement) {
                 for (const animation of node.getAnimations?.() ?? []) {
                     if ('transitionProperty' in animation
                         && /^(width|inline-size|padding(?:-.+)?|grid-template-columns)$/.test(String(animation.transitionProperty))
@@ -43,12 +43,11 @@ const VerticalMenu: FC<VerticalMenuProps> = (props) => {
         };
         observe();
         return () => { cancelled = true; };
-    }, [props.inlineCollapsed, element, reducedMotion]);
+    }, () => [props.inlineCollapsed, element(), reducedMotion()]);
 
-    if (showCollapsed) {
-        return <VerticalCollapsedMenu {...props} />;
-    }
-    return <VerticalNormalMenu {...props} motionRef={setElement} />;
-};
+    return <>{bind(() => showCollapsed()
+        ? <VerticalCollapsedMenu {...props} />
+        : <VerticalNormalMenu {...props} motionRef={setElement} />, () => [showCollapsed()])}</>;
+}
 
 export default VerticalMenu;

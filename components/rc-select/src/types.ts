@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode, Ref, SyntheticEvent } from "react";
+import type { HTMLAttributes, Child, RefTarget, DOMEvent } from "@crab-dev/aot-dom";
 import type { DropdownOpenChangeDetails } from '@crab-dev/rc-dropdown-container';
 import type { ControlledValueProps, ControlledOpenProps } from '@crab-dev/rc-hooks';
 
@@ -11,12 +11,12 @@ import type { ControlledValueProps, ControlledOpenProps } from '@crab-dev/rc-hoo
 
 /**
  * 单个选项
- * - `label`: 渲染时显示的内容（可以是字符串或 React 节点）
+ * - `label`: 渲染时显示的内容（可以是字符串或 AOT DOM 节点）
  * - `value`: 选项的唯一标识（字符串）
  * - `disabled`: 可选，是否禁用该选项
  */
 export interface SelectOption {
-    label: ReactNode;
+    label: Child;
     value: string;
     disabled?: boolean;
 }
@@ -27,7 +27,7 @@ export interface SelectOption {
  * - `options`: 该分组包含的多个 `SelectOption`
  */
 export interface SelectOptionGroup {
-    label: ReactNode;
+    label: Child;
     options: SelectOption[];
 }
 
@@ -40,7 +40,7 @@ export type SelectOptionOrGroup = SelectOption | SelectOptionGroup;
  * - 当 `isGroupLabel` 为 true 时，该项表示一个分组标题行（不可选中）
  */
 export interface FlatOption {
-    label: ReactNode;
+    label: Child;
     value: string;
     disabled?: boolean;
     isGroupLabel?: boolean;
@@ -53,18 +53,23 @@ export interface FlatOption {
  * `defaultValue`；原生事件保持 DOM 签名，业务值使用 onValueChange。
  */
 interface BaseSelectProps extends Omit<HTMLAttributes<HTMLDivElement>, "defaultValue"> {
+    'aria-label'?: string;
+    'aria-labelledby'?: string;
+    'aria-describedby'?: string;
     // 字段外观，默认 outlined
     appearance?: "outlined" | "filled";
-    // 可见的浮动字段标签
+    // 始终显示在选择框上方的标签
     label?: string;
     // 字段下方的辅助说明
     supportingText?: string;
     // 错误说明；提供时自动启用 error 状态并替换辅助说明
     errorText?: string;
+    /** 警告会替换帮助文字，保留有效输入，允许继续提交。 */
+    warningText?: string;
     // 表单必填语义与标签星号
     required?: boolean;
     // combobox 容器 DOM 节点的 ref
-    ref?: Ref<HTMLDivElement>;
+    ref?: RefTarget<HTMLDivElement>;
     // 数据源：支持扁平选项数组或分组数组
     options: SelectOptionOrGroup[];
     // 占位符文本
@@ -86,17 +91,17 @@ interface BaseSelectProps extends Omit<HTMLAttributes<HTMLDivElement>, "defaultV
     // 是否自动聚焦输入
     autoFocus?: boolean;
     // 无匹配项时的自定义渲染内容
-    notFoundContent?: ReactNode;
+    notFoundContent?: Child;
     // 下拉菜单额外 className
     popupClassName?: string;
     // 下拉宽度是否与 Select 宽度保持一致
     popupMatchSelectWidth?: boolean;
     // 自定义选项渲染函数，提供当前选项及其选中状态
-    optionRender?: (option: SelectOption, info: { selected: boolean }) => ReactNode;
+    optionRender?: (option: SelectOption, info: { selected: boolean }) => Child;
     // 自定义 tag 渲染（多选时）
-    tagRender?: (option: SelectOption, onClose: (event?: SyntheticEvent<HTMLElement>) => void) => ReactNode;
+    tagRender?: (option: SelectOption, onClose: (event?: DOMEvent<HTMLElement>) => void) => Child;
     // 自定义下拉菜单整体渲染（包裹原始菜单）
-    dropdownRender?: (menu: ReactNode) => ReactNode;
+    dropdownRender?: (menu: Child) => Child;
 }
 
 /**
@@ -125,5 +130,5 @@ export interface SelectChangeDetails {
     options: readonly SelectOption[];
     option?: SelectOption;
     /** 由用户交互触发时保留原事件；自定义标签也可主动调用无事件的关闭命令。 */
-    event?: SyntheticEvent<HTMLElement>;
+    event?: DOMEvent<HTMLElement>;
 }

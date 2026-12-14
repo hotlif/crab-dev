@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type RefObject } from 'react';
+import { bind, useId, useLayoutEffect, useRef, useCell, type DOMEvent, type Ref } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import Button from '@crab-dev/rc-button';
 import { useConfig, useLocale } from '@crab-dev/rc-config-provider';
@@ -14,7 +14,7 @@ interface CommandEntryBase {
 }
 
 export interface CommandMenuAction extends CommandEntryBase {
-    onSelect: (event: MouseEvent<HTMLButtonElement>) => void;
+    onSelect: (event: DOMEvent<HTMLButtonElement, MouseEvent>) => void;
 }
 
 export interface CommandMenuBranch extends CommandEntryBase {
@@ -69,12 +69,12 @@ function Trigger({ label, menuId, onOpen, ref }: {
     label: string;
     menuId: string;
     onOpen: (target: FocusTarget) => void;
-    ref: RefObject<HTMLButtonElement | null>;
+    ref: Ref<HTMLButtonElement | null>;
 }) {
     const { refs, state, dispatch } = useDropdownContext<HTMLSpanElement>();
     return <span ref={refs.setReference}><Button type="button" appearance="outlined"
         ref={ref}
-        aria-haspopup="menu" aria-expanded={state.open} aria-controls={state.open ? menuId : undefined}
+        aria-haspopup="menu" aria-expanded={bind(() => state.open)} aria-controls={bind(() => state.open ? menuId : undefined)}
         onClick={event => {
             if (state.open) dispatch({ type: 'setOpen', payload: false });
             else {
@@ -89,39 +89,36 @@ function Trigger({ label, menuId, onOpen, ref }: {
         }}>{label}</Button></span>;
 }
 
-function CommandMenuPopup({ menuId, label, groups, branch, target, triggerRef, onBranch, onBack, onExit, onExecute }: {
+function CommandMenuPopup(props: {
     menuId: string;
     label: string;
     groups: readonly CommandMenuGroup[];
     branch: CommandMenuBranch | null;
     target: FocusTarget;
-    triggerRef: RefObject<HTMLButtonElement | null>;
+    triggerRef: Ref<HTMLButtonElement | null>;
     onBranch: (entry: CommandMenuBranch) => void;
     onBack: () => void;
     onExit: () => void;
-    onExecute: (action: CommandMenuAction, event: MouseEvent<HTMLButtonElement>) => void;
+    onExecute: (action: CommandMenuAction, event: DOMEvent<HTMLButtonElement, MouseEvent>) => void;
 }) {
     const node = useRef<HTMLDivElement>(null);
-    const { direction } = useConfig();
-    const { locale } = useLocale();
-    const toward = direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
-    const away = direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+    const config = useConfig();
+    const locale = useLocale();
     const { state } = useDropdownContext();
-    const branchId = branch?.id;
     const back = () => {
         node.current?.focus({ preventScroll: true });
-        onBack();
+        props.onBack();
     };
-    const backFromEscape = useEffectEvent(back);
 
     useLayoutEffect(() => {
         const menu = node.current;
         if (!menu || !state.open) return;
+        const target = props.target;
         let frame = 0;
         const focus = () => {
             const active = activeElementFor(menu);
             // Placement may finish after the user has already left the menu.
-            if (active !== triggerRef.current && !menu.contains(active)) return;
+            if (active !== props.triggerRef.current && !menu.contains(active)) return;
             if (getComputedStyle(menu).visibility === 'hidden') {
                 frame = requestAnimationFrame(focus);
                 return;
@@ -133,19 +130,21 @@ function CommandMenuPopup({ menuId, label, groups, branch, target, triggerRef, o
         };
         focus();
         return () => cancelAnimationFrame(frame);
-    }, [state.open, target, branchId, triggerRef]);
+    }, () => [state.open, props.target, props.branch?.id, props.triggerRef]);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const menu = node.current;
-        if (!menu || !state.open || branchId === undefined) return;
-        const layer = registerOverlayLayer(menu, backFromEscape);
+        if (!menu || !state.open || !props.branch) return;
+        const layer = registerOverlayLayer(menu, back);
         return () => layer.release({ restoreFocus: false });
-    }, [state.open, branchId]);
+    }, () => [state.open, props.branch?.id]);
 
-    const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const onKeyDown = (event: DOMEvent<HTMLDivElement, KeyboardEvent>) => {
+        const toward = config.direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+        const away = config.direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
         if (event.defaultPrevented) return;
         if (event.key === 'Tab') {
-            onExit();
+            props.onExit();
             return;
         }
         const rows = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
@@ -160,7 +159,7 @@ function CommandMenuPopup({ menuId, label, groups, branch, target, triggerRef, o
         } else if (event.key === toward && rows[current]?.getAttribute('aria-haspopup') === 'menu') {
             event.preventDefault();
             rows[current].click();
-        } else if (event.key === away && branch) {
+        } else if (event.key === away && props.branch) {
             event.preventDefault();
             back();
         }
@@ -174,35 +173,37 @@ function CommandMenuPopup({ menuId, label, groups, branch, target, triggerRef, o
                 if (entry.disabled) return;
                 if (expandable) {
                     node.current?.focus({ preventScroll: true });
-                    onBranch(entry);
-                } else onExecute(entry, event);
+                    props.onBranch(entry);
+                } else props.onExecute(entry, event);
             }}>
-            {entry.label}{expandable && <span aria-hidden="true">{direction === 'rtl' ? '‹' : '›'}</span>}
+            {entry.label}{expandable && <span aria-hidden="true">{() => config.direction === 'rtl' ? '‹' : '›'}</span>}
         </button>;
     };
-    return <div id={menuId} className={menuStyle} role="menu" aria-label={branch?.label ?? label}
+    return <div id={props.menuId} className={menuStyle} role="menu" aria-label={bind(() => props.branch?.label ?? props.label)}
         tabIndex={-1} ref={node} onKeyDown={onKeyDown}>
-        {branch ? <>
+        {bind(() => props.branch ? <>
             <button type="button" tabIndex={-1} role="menuitem" className={rowStyle} onClick={back}>
-                {locale === 'en-US' ? 'Back' : '返回上一级'}
+                {() => locale.locale === 'en-US' ? 'Back' : '返回上一级'}
             </button>
-            {branch.items.map(renderRow)}
-        </> : groups.map((group, index) => <div key={group.label ?? index} role="group" aria-label={group.label}>
+            {props.branch.items.map(renderRow)}
+        </> : props.groups.map((group, index) => <div key={group.label ?? index} role="group" aria-label={group.label}>
             {group.label && <span className={groupLabelStyle} aria-hidden="true">{group.label}</span>}
             {group.items.map(renderRow)}
-        </div>)}
+        </div>), () => [props.branch, props.groups])}
     </div>;
 }
 
 /** 设备、文件和操作命令的同锚点菜单。 */
-export function CommandMenu({ label, groups }: CommandMenuProps) {
+export function CommandMenu(props: CommandMenuProps) {
     const menuId = useId();
     const trigger = useRef<HTMLButtonElement>(null);
-    const [open, setOpen] = useState(false);
-    const [branchId, setBranchId] = useState<string>();
-    const candidate = groups.flatMap(group => group.items).find(entry => entry.id === branchId);
-    const branch = candidate && 'items' in candidate && !candidate.disabled ? candidate : null;
-    const [target, setTarget] = useState<FocusTarget>({ edge: 'first' });
+    const [open, setOpen] = useCell(false);
+    const [branchId, setBranchId] = useCell<string>();
+    const branch = () => {
+        const candidate = props.groups.flatMap(group => group.items).find(entry => entry.id === branchId());
+        return candidate && 'items' in candidate && !candidate.disabled ? candidate : null;
+    };
+    const [target, setTarget] = useCell<FocusTarget>({ edge: 'first' });
     const handleOpen = (next: boolean) => {
         setOpen(next);
         if (!next) setBranchId(undefined);
@@ -211,15 +212,16 @@ export function CommandMenu({ label, groups }: CommandMenuProps) {
         handleOpen(false);
         trigger.current?.focus({ preventScroll: true });
     };
-    return <DropdownContainer open={open} onOpenChange={handleOpen} closeOnFocusOut
+    return <DropdownContainer open={bind(open)} onOpenChange={handleOpen} closeOnFocusOut
         floatingContainerProps={{ className: layerStyle }}
-        overlay={<CommandMenuPopup menuId={menuId} label={label} groups={groups} branch={branch} target={target} triggerRef={trigger}
+        overlay={<CommandMenuPopup menuId={menuId} label={bind(() => props.label)} groups={bind(() => props.groups)} branch={bind(branch)} target={bind(target)} triggerRef={trigger}
             onBranch={entry => {
                 setBranchId(entry.id);
                 setTarget(entry.items.length ? { id: entry.items[0].id } : { edge: 'first' });
             }}
             onBack={() => {
-                if (branch) setTarget({ id: branch.id });
+                const current = branch();
+                if (current) setTarget({ id: current.id });
                 setBranchId(undefined);
             }}
             onExit={returnToTrigger}
@@ -227,7 +229,7 @@ export function CommandMenu({ label, groups }: CommandMenuProps) {
                 action.onSelect(event);
                 if (!event.defaultPrevented) returnToTrigger();
             }}/>}>
-        <Trigger label={label} menuId={menuId} ref={trigger}
+        <Trigger label={props.label} menuId={menuId} ref={trigger}
             onOpen={next => { setTarget(next); setOpen(true); }}/>
     </DropdownContainer>;
 }

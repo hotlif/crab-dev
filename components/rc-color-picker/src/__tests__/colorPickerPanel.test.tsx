@@ -1,5 +1,6 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { fireEvent, render, screen, act } from '@crab-dev/wake/test/react';
+import { fireEvent, render, renderComponent, screen } from '@crab-dev/wake/test/dom';
 
 import type { ColorPickerPanelLocale, OKLCHValue, ColorValueChangeDetails } from '../types.js';
 let ColorPickerPanel: (typeof import('../panels/colorPickerPanel.js'))['default'];
@@ -7,9 +8,6 @@ beforeAll(async () => {
     const panelModule = await mock.import<typeof import('../panels/colorPickerPanel.js')>('../panels/colorPickerPanel.js');
     ColorPickerPanel = panelModule.default;
 });
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
 // jsdom 未内置 ResizeObserver;rc-masonry(预设色板布局)依赖它。
 (globalThis as typeof globalThis & {
     ResizeObserver?: unknown;
@@ -25,7 +23,7 @@ beforeEach(() => {
     // wake-lint-disable-next-line ts/no-explicit-any -- Existing test mock boundary.
     Element.prototype.releasePointerCapture = mock.fn() as any;
     Element.prototype.getBoundingClientRect = (() => ({
-        left: 0, width: 200, top: 0, height: 20, right: 200, bottom: 20, x: 0, y: 0, toJSON() { },
+        left: 0, width: '200px', top: 0, height: '20px', right: 200, bottom: 20, x: 0, y: 0, toJSON() { },
         // wake-lint-disable-next-line ts/no-explicit-any -- Existing test mock boundary.
     })) as any;
 });
@@ -53,17 +51,17 @@ const renderPanel = async (props: Partial<Omit<Parameters<typeof ColorPickerPane
     return { ...renderResult, onValueChange };
 };
 const pointerDown = async (el: HTMLElement, clientX: number) => {
-    await act(() => {
+    flushSync(() => {
         el.dispatchEvent(new PointerEvent('pointerdown', { clientX, bubbles: true, cancelable: true }));
     });
 };
 const pointerMove = async (el: HTMLElement, clientX: number) => {
-    await act(() => {
+    flushSync(() => {
         el.dispatchEvent(new PointerEvent('pointermove', { clientX, bubbles: true, cancelable: true }));
     });
 };
 const pointerUp = async (el: HTMLElement, clientX: number) => {
-    await act(() => {
+    flushSync(() => {
         el.dispatchEvent(new PointerEvent('pointerup', { clientX, bubbles: true, cancelable: true }));
     });
 };
@@ -86,12 +84,12 @@ describe('ColorPickerPanel', () => {
     });
     it('owns a default color once and reports semantic selection details', async () => {
         const changed = mock.fn<(next: OKLCHValue, details: ColorValueChangeDetails) => void>();
-        const view = await render(<ColorPickerPanel defaultValue={defaultValue} onValueChange={changed} />);
+        const view = await renderComponent(ColorPickerPanel, { defaultValue, onValueChange: changed });
         await fireEvent.keyDown(screen.getByRole('slider', { name: '亮度' }), { key: 'ArrowRight' });
         expect(changed.calls.calls[0][1]).toEqual({ reason: 'choose' });
         const selected = screen.getByRole('slider', { name: '亮度' }).getAttribute('aria-valuenow');
         expect(selected).toBe('0.51');
-        await view.rerender(<ColorPickerPanel defaultValue={{ ...defaultValue, lightness: 0.1 }} onValueChange={changed} />);
+        await view.updateProps({ defaultValue: { ...defaultValue, lightness: 0.1 }, onValueChange: changed });
         expect(screen.getByRole('slider', { name: '亮度' }).getAttribute('aria-valuenow')).toBe(selected);
     });
 
@@ -184,7 +182,7 @@ describe('ColorPickerPanel', () => {
         expect(swatches.length).toBe(2);
     });
     it('passes through additional HTML attributes', async () => {
-        const { container } = await renderPanel({ 'data-testid': 'custom-panel' } as Record<string, unknown>);
+        const { container } = await renderPanel({ 'data-testid': 'custom-panel' });
         expect(container.querySelector('[data-testid="custom-panel"]')).toBeTruthy();
     });
 });

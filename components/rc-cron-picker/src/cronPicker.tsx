@@ -1,7 +1,7 @@
 import RcDropdownContainer from '@crab-dev/rc-dropdown-container';
-import { useComponentSize } from '@crab-dev/rc-config-provider';
+import { useConfig } from '@crab-dev/rc-config-provider';
 import { useControllableValue } from '@crab-dev/rc-hooks';
-import { useId } from 'react';
+import { useId } from '@crab-dev/aot-dom';
 import { useCronLocale } from './locale.js';
 
 import {
@@ -37,6 +37,7 @@ function CronPicker({
     label,
     supportingText,
     errorText,
+    warningText,
     appearance,
     id,
     name,
@@ -47,11 +48,11 @@ function CronPicker({
     'aria-busy': ariaBusy,
     'aria-label': ariaLabel,
 }: CronPickerProps) {
-    const size = useComponentSize(sizeProp);
-    const openProps = open === undefined ? { defaultOpen } : { open };
+    const config = useConfig();
+    const size = sizeProp ?? config.size;
     const overlayId = useId();
     const triggerId = id ?? `${overlayId}-trigger`;
-    const messages = useCronLocale();
+    const { messages } = useCronLocale();
     const [expression, setExpression] = useControllableValue<string, [CronPickerChangeDetails]>({
         value,
         defaultValue: defaultValue ?? DEFAULT_CRON_EXPRESSION,
@@ -83,7 +84,7 @@ function CronPicker({
 
     return (
         <RcDropdownContainer
-            {...openProps}
+            {...(open === undefined ? { defaultOpen } : { open })}
             onOpenChange={onOpenChange}
             size={size}
             className={className}
@@ -109,6 +110,7 @@ function CronPicker({
                 aria-busy={ariaBusy}
                 label={label}
                 supportingText={supportingText}
+                warningText={warningText}
                 errorText={errorText}
                 appearance={appearance}
                 expression={expression}

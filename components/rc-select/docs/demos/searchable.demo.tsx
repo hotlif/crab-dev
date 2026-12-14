@@ -1,27 +1,26 @@
+import { css } from "@crab-dev/css";
+import Select from "@crab-dev/rc-select";
+
 export const meta = {
-    title: "可搜索",
-    description: "设置 searchable 支持关键字过滤",
+    title: "搜索城市",
+    description: "设置 searchable 后，输入城市名称就能筛选已有选项。选择后可用清除按钮重新选择。",
     group: "数据录入",
     component: "Select 选择器",
     order: 30,
 };
 
-import Select from '../../src/index.js';
+const field = css`width: min(100%, 20rem); margin-inline: auto;`;
+const cities = [
+    { value: "hz", label: "杭州" },
+    { value: "sh", label: "上海" },
+    { value: "sg", label: "新加坡" },
+    { value: "sz", label: "深圳" },
+    { value: "gz", label: "广州" },
+];
 
-const options = Array.from({ length: 1000 }, (_, i) => ({
-    label: `Language ${i + 1}`,
-    value: `lang-${i + 1}`,
-}));
-
-const SearchableDemo = () => {
-    return (
-        <Select
-            aria-label="language"
-            searchable
-            options={options}
-            placeholder="输入关键字筛选"
-        />
-    );
-};
-
-export default SearchableDemo;
+export default function SearchableDemo() {
+    return <div className={field}>
+        <Select label="工作城市" placeholder="搜索城市" options={cities}
+            defaultValue="sh" searchable allowClear />
+    </div>;
+}

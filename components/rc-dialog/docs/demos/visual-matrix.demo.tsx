@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
+import { flushSync } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
 import Dialog from "@crab-dev/rc-dialog";
@@ -18,13 +18,11 @@ export default function VisualMatrixDemo() {
     useEffect(() => () => { complete.current?.(false); }, []);
     const request = (action: "confirm" | "cancel") => {
         if (state !== `pending-${action}`) return action === "confirm" ? false : undefined;
-        // Dialog calls this inside its transition. Keep the real request counter
-        // and completion control observable while the returned promise is pending.
         flushSync(() => { setRequests(count => count + 1); setPending(true); });
         return new Promise<boolean>(resolve => { complete.current = resolve; });
     };
     return <section aria-label="Dialog visual matrix" className={layout}>
-        <label>验收状态<select aria-label="验收状态" value={state} onChange={event => setState(event.target.value)}><option>default</option><option>long-content</option><option>error</option><option>pending-confirm</option><option>pending-cancel</option></select></label>
+        <label>验收状态<select aria-label="验收状态" value={state} onChange={event => setState(event.currentTarget.value)}><option>default</option><option>long-content</option><option>error</option><option>pending-confirm</option><option>pending-cancel</option></select></label>
         <Button onClick={() => setOpen(true)}>打开验收对话框</Button>
         <Dialog title="保存工作区 Save workspace" open={open} onOpenChange={setOpen} shouldResetContent={false} onConfirm={() => request("confirm")} onCancel={() => request("cancel")}>
             <div className={content}>

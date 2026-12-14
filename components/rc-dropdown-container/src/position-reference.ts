@@ -1,5 +1,5 @@
-import { createContext, use, type Context } from 'react';
-import type { Middleware, VirtualElement } from '@floating-ui/react';
+import { createContext, useContext, type Context } from '@crab-dev/aot-dom';
+import type { Middleware, VirtualElement } from '@floating-ui/dom';
 
 interface FieldPositionReference extends VirtualElement {
     controlElement?: HTMLElement;
@@ -27,7 +27,7 @@ export const alignFieldControl: Middleware = {
 export const DropdownPositionReference: Context<PositionReferenceSetter | null> = createContext<PositionReferenceSetter | null>(null);
 
 export function useDropdownPositionReference(): PositionReferenceSetter {
-    const setPositionReference = use(DropdownPositionReference);
+    const setPositionReference = useContext(DropdownPositionReference);
     if (!setPositionReference) throw new Error('Position reference requires a DropdownContainer');
     return setPositionReference;
 }

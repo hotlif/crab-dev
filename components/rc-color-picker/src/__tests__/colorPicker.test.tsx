@@ -1,6 +1,7 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { fireEvent, render, screen, act } from '@crab-dev/wake/test/react';
-import type { ReactNode } from "react";
+import { fireEvent, render, screen } from '@crab-dev/wake/test/dom';
+import type { Child } from "@crab-dev/aot-dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 /**
  * Mock @crab-dev/rc-dropdown-container to avoid transitive floating-ui deps in jsdom.
@@ -14,28 +15,30 @@ mock.module('@crab-dev/rc-dropdown-container/internal', () => ({
 }));
 mock.module('@crab-dev/rc-dropdown-container', async () => {
 
-    const mockReact = await mock.actual<typeof import("react")>("react");
-    // wake-lint-disable-next-line ts/no-explicit-any -- Existing test mock boundary.
-    const DropdownContext = mockReact.createContext(null as any);
+    const dom = await mock.actual<typeof import("@crab-dev/aot-dom")>("@crab-dev/aot-dom");
+    const DropdownContext = dom.createContext<{
+        state: { readonly open: boolean };
+        dispatch: (action: { type: 'setOpen'; payload: boolean }) => void;
+        refs: { setReference: () => void };
+    } | null>(null);
 
     function MockDropdownContainer({ children, overlay }: {
-        children: ReactNode;
-        overlay: ReactNode;
+        children: Child;
+        overlay: Child;
     }) {
-        const [open, setOpen] = mockReact.useState(false);
+        const [open, setOpen] = dom.useCell(false);
         const ctx = {
-            state: { open },
-            // wake-lint-disable-next-line ts/no-explicit-any -- Existing test mock boundary.
-            dispatch: (action: any) => {
+            state: { get open() { return open(); } },
+            dispatch: (action: { type: 'setOpen'; payload: boolean }) => {
                 if (action.type === 'setOpen')
                     setOpen(action.payload);
             },
             refs: { setReference: () => { } },
         };
-        return mockReact.createElement('div', null, mockReact.createElement(DropdownContext, { value: ctx }, children, open ? overlay : null));
+        return <div><DropdownContext.Provider value={ctx}>{children}{() => open() ? overlay : null}</DropdownContext.Provider></div>;
     }
     function useDropdownContext() {
-        const ctx = mockReact.use(DropdownContext);
+        const ctx = dom.useContext(DropdownContext);
         if (!ctx)
             throw new Error('useDropdownContext must be used within a DropdownContainer');
         return ctx;
@@ -54,9 +57,6 @@ beforeAll(async () => {
 });
 import type { ColorPickerProps } from "../colorPicker/colorPicker.js";
 // Wake 模块替身不提升，因此被测模块必须在 mock.module 之后加载。
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
 // jsdom 未内置 ResizeObserver;面板内的 RcSelect(颜色格式选择器)依赖它测量触发器宽度。
 (globalThis as typeof globalThis & {
     ResizeObserver?: unknown;
@@ -72,7 +72,7 @@ beforeEach(() => {
     // wake-lint-disable-next-line ts/no-explicit-any -- Existing test mock boundary.
     Element.prototype.releasePointerCapture = mock.fn() as any;
     Element.prototype.getBoundingClientRect = (() => ({
-        left: 0, width: 200, top: 0, height: 20, right: 200, bottom: 20, x: 0, y: 0, toJSON() { },
+        left: 0, width: '200px', top: 0, height: '20px', right: 200, bottom: 20, x: 0, y: 0, toJSON() { },
         // wake-lint-disable-next-line ts/no-explicit-any -- Existing test mock boundary.
     })) as any;
 });
@@ -117,46 +117,34 @@ describe('ColorPicker', () => {
     it('opens the overlay on click', async () => {
         const { trigger } = await renderColorPicker();
         expect(screen.queryByText('确定')).toBeNull();
-        await act(async () => {
-            await fireEvent.click(trigger);
-        });
+        await fireEvent.click(trigger);
         expect(screen.getByText('确定')).toBeTruthy();
         expect(screen.getByText('取消')).toBeTruthy();
     });
     it('opens the overlay via keyboard (Enter)', async () => {
         const { trigger } = await renderColorPicker();
-        await act(async () => {
-            await fireEvent.keyDown(trigger, { key: 'Enter' });
-        });
+        await fireEvent.keyDown(trigger, { key: 'Enter' });
         expect(screen.getByText('确定')).toBeTruthy();
     });
     it('does NOT open on focus (focus must not auto-open)', async () => {
         const { trigger } = await renderColorPicker();
-        await act(async () => {
-            await fireEvent(trigger, new FocusEvent("focusin", { bubbles: true }));
-        });
+        await fireEvent(trigger, new FocusEvent("focusin", { bubbles: true }));
         expect(screen.queryByText('确定')).toBeNull();
     });
     it('shows four sliders (incl. alpha) in the overlay by default', async () => {
         const { trigger } = await renderColorPicker();
-        await act(async () => {
-            await fireEvent.click(trigger);
-        });
+        await fireEvent.click(trigger);
         expect(screen.getAllByRole('slider')).toHaveLength(4);
     });
     it('shows three sliders when showAlpha is false', async () => {
         const { trigger } = await renderColorPicker({ showAlpha: false });
-        await act(async () => {
-            await fireEvent.click(trigger);
-        });
+        await fireEvent.click(trigger);
         expect(screen.getAllByRole('slider')).toHaveLength(3);
     });
     it('commits the value and closes on confirm', async () => {
         const { trigger, onValueChange } = await renderColorPicker();
-        await act(async () => {
-            await fireEvent.click(trigger);
-        });
-        await act(async () => {
+        await fireEvent.click(trigger);
+        await flushSync(async () => {
             screen.getByText('确定').focus();
             await fireEvent.click(screen.getByText('确定'));
         });
@@ -166,10 +154,8 @@ describe('ColorPicker', () => {
     });
     it('does not call onValueChange on cancel', async () => {
         const { trigger, onValueChange } = await renderColorPicker();
-        await act(async () => {
-            await fireEvent.click(trigger);
-        });
-        await act(async () => {
+        await fireEvent.click(trigger);
+        await flushSync(async () => {
             screen.getByText('取消').focus();
             await fireEvent.click(screen.getByText('取消'));
         });
@@ -180,16 +166,12 @@ describe('ColorPicker', () => {
     it('does not open when disabled', async () => {
         const { trigger } = await renderColorPicker({ disabled: true });
         expect(trigger.getAttribute('aria-disabled')).toBe('true');
-        await act(async () => {
-            await fireEvent.click(trigger);
-        });
+        await fireEvent.click(trigger);
         expect(screen.queryByText('确定')).toBeNull();
     });
     it('shows the reset button only when allowClear is set', async () => {
         const { trigger } = await renderColorPicker({ allowClear: true });
-        await act(async () => {
-            await fireEvent.click(trigger);
-        });
+        await fireEvent.click(trigger);
         expect(screen.getByText('重置')).toBeTruthy();
     });
     it('renders with a custom locale', async () => {
@@ -199,9 +181,7 @@ describe('ColorPicker', () => {
                 panel: { labelLightness: 'L', labelChroma: 'C', labelHue: 'H', labelAlpha: 'A' },
             },
         });
-        await act(async () => {
-            await fireEvent.click(trigger);
-        });
+        await fireEvent.click(trigger);
         expect(screen.getByText('OK')).toBeTruthy();
         expect(screen.getByText('Cancel')).toBeTruthy();
         expect(screen.getByText('L')).toBeTruthy();
@@ -209,9 +189,7 @@ describe('ColorPicker', () => {
     it('works uncontrolled via defaultValue', async () => {
         await render(<ColorPicker defaultValue={defaultValue}/>);
         const trigger = screen.getByRole('button', { name: '选择颜色' });
-        await act(async () => {
-            await fireEvent.click(trigger);
-        });
+        await fireEvent.click(trigger);
         expect(screen.getByText('确定')).toBeTruthy();
     });
     // "点击外部关闭 / 点击内部不关闭" 现由 @crab-dev/rc-dropdown-container 统一收口并覆盖测试
@@ -222,9 +200,7 @@ describe('ColorPicker', () => {
         const { trigger } = await renderColorPicker({
             locale: { panel: { labelLightness: 'L', labelChroma: 'C', labelHue: 'H' } },
         });
-        await act(async () => {
-            await fireEvent.click(trigger);
-        });
+        await fireEvent.click(trigger);
         // overlay 文案与可选的 labelAlpha 均回退默认
         expect(screen.getByText('确定')).toBeTruthy();
         expect(screen.getByText('取消')).toBeTruthy();
@@ -234,9 +210,7 @@ describe('ColorPicker', () => {
     it('merges a user className instead of replacing the trigger style', async () => {
         const { trigger } = await renderColorPicker({ className: 'my-custom' });
         expect(trigger.classList.contains('my-custom')).toBe(true);
-        await act(async () => {
-            await fireEvent.click(trigger);
-        });
+        await fireEvent.click(trigger);
         expect(screen.getByText('确定')).toBeTruthy();
     });
 });

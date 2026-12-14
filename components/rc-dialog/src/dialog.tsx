@@ -1,17 +1,10 @@
 import { acquireScrollLock, registerOverlayLayer, type OverlayLayer } from '@crab-dev/rc-hooks/internal';
 
 import { css, cx } from "@crab-dev/css";
-import {
-    useEffect,
-    useId,
-    useRef,
-    useState,
-    useTransition,
-} from "react";
-import type { DialogHTMLAttributes, ReactNode, MouseEvent, Ref } from "react";
+import { bind, mergeProps, mergeRefs, useCell, useEffect, useId, useLayoutEffect, useRef, type Child, type ComponentProps, type DOMEvent, type RefTarget } from "@crab-dev/aot-dom";
 import RcButton, { TokenVars as buttonVars } from "@crab-dev/rc-button";
 import { usePresence, useControllableOpen, type ControlledOpenProps } from "@crab-dev/rc-hooks";
-import { useLocale, useConfig } from "@crab-dev/rc-config-provider";
+import { useLocale } from "@crab-dev/rc-config-provider";
 import { useConfigStyleBoundary } from '@crab-dev/rc-config-provider/internal';
 
 import token from "./token.js";
@@ -32,23 +25,23 @@ interface DialogI18n {
 }
 
 type DialogResultHandler = (
-    event?: MouseEvent<HTMLElement, globalThis.MouseEvent>,
+    event?: DOMEvent<HTMLElement, MouseEvent>,
 ) => boolean | void | Promise<boolean | void>;
 
 export interface DialogOpenChangeDetails {
     reason: 'confirm' | 'cancel' | 'close' | 'escape' | 'outside-press' | 'native-close';
-    event?: MouseEvent<HTMLElement, globalThis.MouseEvent> | KeyboardEvent | Event;
+    event?: DOMEvent<HTMLElement, MouseEvent> | KeyboardEvent | Event;
 }
 
 interface DialogBaseProps extends Omit<
-    DialogHTMLAttributes<HTMLDialogElement>,
+    ComponentProps<"dialog">,
     "title" | "open" | "onCancel" | "onClose"
 > {
 
     /**
      * 对话框根元素（原生 dialog）的 ref
      */
-    ref?: Ref<HTMLDialogElement>;
+    ref?: RefTarget<HTMLDialogElement>;
 
     /**
      * 国际化内容
@@ -58,18 +51,13 @@ interface DialogBaseProps extends Omit<
     /**
      *  标题
      */
-    title?: ReactNode;
+    title?: Child;
 
     /** 自定义标题区；undefined 使用默认标题和关闭按钮，null 隐藏。自定义时需提供可访问名称。 */
-    header?: ReactNode;
+    header?: Child;
 
     /** 自定义操作区；undefined 使用默认取消和确定按钮，null 隐藏。 */
-    footer?: ReactNode;
-
-    /**
-     * 是否开启
-     */
-
+    footer?: Child;
 
     /**
      * 是否在关闭的时候重置内容
@@ -80,11 +68,6 @@ interface DialogBaseProps extends Omit<
      * 点击遮罩（对话框外部区域）是否触发取消并关闭，默认 `false`
      */
     maskClosable?: boolean
-
-    /**
-     * 状态发生改变的时候触发的事件
-     */
-
 
     /**
      * 确定按钮点击时触发的事件，返回 `false` 则保持对话框打开，其余情况关闭
@@ -150,39 +133,31 @@ const dialogReset = css`
   outline: none;
 `
 
-function Dialog({
-    ref,
-    className,
-    open: controlledOpen,
-    defaultOpen,
-    onOpenChange,
-    title,
-    header,
-    footer,
-    children,
-    shouldResetContent = true,
-    maskClosable = false,
-    onConfirm,
-    onCancel,
-    onFocusCapture,
-    i18n = {},
-    ...restProps
-}: DialogProps) {
+function Dialog(props: DialogProps) {
     const boundary = useConfigStyleBoundary();
-    const macos = useConfig().designSystem === 'macos';
-    const { messages } = useLocale();
-    const [open, setOpen] = useControllableOpen<DialogOpenChangeDetails>({ open: controlledOpen, defaultOpen, onOpenChange });
+    const language = useLocale();
+    const control = useControllableOpen<DialogOpenChangeDetails>({
+        get open() { return props.open; },
+        defaultOpen: props.defaultOpen,
+        get onOpenChange() { return props.onOpenChange; },
+    });
+    const open = () => control[0];
     const dialogRef = useRef<HTMLDialogElement>(null);
+    const attach = mergeRefs(dialogRef, props.ref);
+    const native = mergeProps(() => {
+        const { ref: _ref, className: _className, open: _open, defaultOpen: _defaultOpen, onOpenChange: _onOpenChange, title: _title, header: _header, footer: _footer, children: _children,
+            shouldResetContent: _shouldResetContent, maskClosable: _maskClosable, onConfirm: _onConfirm, onCancel: _onCancel, onFocusCapture: _onFocusCapture, i18n: _i18n, ...rest } = props;
+        return rest;
+    });
     // Mutable instance state: hold the scroll restoration through the entire exit.
     const restoreScroll = useRef<(() => void) | null>(null);
     const layer = useRef<OverlayLayer | null>(null);
     // Mutable instance: restore an in-panel focus displaced by inert on a reversal.
     const focusedContent = useRef<HTMLElement | null>(null);
-    const [contentHidden, setContentHidden] = useState(false);
-    const [isPending, startTransition] = useTransition();
-    const [pendingAction, setPendingAction] = useState<"confirm" | "cancel" | "close" | null>(null);
-    // Mutable instance guard: re-entry can happen before React renders pending.
-    const inFlight = useRef(false);
+    const [pendingAction, setPendingAction] = useCell<"confirm" | "cancel" | "close" | null>(null);
+    const pending = () => pendingAction() !== null;
+    const cancelText = () => props.i18n?.cancelText ?? language.messages.common.cancel;
+    const confirmText = () => props.i18n?.confirmText ?? language.messages.common.confirm;
     const titleId = useId();
     const presence = usePresence<HTMLDivElement>(open, () => {
         dialogRef.current?.close();
@@ -191,17 +166,11 @@ function Dialog({
         layer.current?.release();
         layer.current = null;
         focusedContent.current = null;
-        if (shouldResetContent) setContentHidden(true);
     });
-    const {
-        cancelText = messages.common.cancel,
-        confirmText = messages.common.confirm
-    } = i18n;
+    const visible = () => presence.present || props.shouldResetContent === false;
 
-    useEffect(() => {
-        if (!open) {
-            return;
-        }
+    useLayoutEffect(() => {
+        if (!open()) return;
         const node = dialogRef.current;
         if (!node) return;
         restoreScroll.current ??= acquireScrollLock(node);
@@ -211,92 +180,61 @@ function Dialog({
             && focusedContent.current?.isConnected && !focusedContent.current.closest('[inert]')) {
             focusedContent.current.focus({ preventScroll: true });
         }
-    }, [open])
+    }, () => [open()]);
 
+    let disposed = false;
     useEffect(() => () => {
+        disposed = true;
         restoreScroll.current?.();
         restoreScroll.current = null;
         layer.current?.release();
         layer.current = null;
     }, []);
 
-    // 打开时恢复内容渲染；关闭时的重置延后到 CSS 退场结束，
-    // 避免关闭动画播放期间内容提前消失。
-    useEffect(() => {
-        if (open) {
-            setContentHidden(false);
-        }
-    }, [open])
-
-
-    const settle = (
+    const settle = async (
         action: "confirm" | "cancel" | "close",
         handler: DialogResultHandler | undefined,
-        event?: MouseEvent<HTMLElement, globalThis.MouseEvent>,
+        event?: DOMEvent<HTMLElement, MouseEvent>,
         reason: DialogOpenChangeDetails["reason"] = action,
         nativeEvent?: Event,
     ) => {
         // 回调在途时忽略再次触发（ESC / 遮罩点击不受按钮 disabled 保护）
-        if (inFlight.current) {
-            return;
-        }
-        inFlight.current = true;
+        if (pending() || disposed || !open()) return;
         setPendingAction(action);
-        startTransition(async () => {
-            try {
-                const result = await handler?.(event);
-                if (result !== false) {
-                    setOpen(false, { reason, event: nativeEvent ?? event });
-                }
-            } finally {
-                inFlight.current = false;
-                setPendingAction(null);
+        try {
+            const result = await handler?.(event);
+            if (result !== false && !disposed && open()) {
+                control[1](false, { reason, event: nativeEvent ?? event });
             }
-        });
+        } finally {
+            setPendingAction(null);
+        }
     }
 
-    const cancel = (event?: MouseEvent<HTMLElement, globalThis.MouseEvent>, reason: DialogOpenChangeDetails["reason"] = "cancel", nativeEvent?: Event) => {
-        if (inFlight.current) return;
+    const cancel = (event?: DOMEvent<HTMLElement, MouseEvent>, reason: DialogOpenChangeDetails["reason"] = "cancel", nativeEvent?: Event) => {
+        if (pending()) return;
         // Escape / backdrop have no button initiator. Move to the matching action
         // before its siblings become disabled, so an async cancellation keeps focus.
         if (event?.currentTarget.tagName !== "BUTTON") {
             dialogRef.current?.querySelector<HTMLButtonElement>('[data-dialog-action="cancel"]')?.focus();
         }
-        settle("cancel", onCancel, event, reason, nativeEvent);
+        void settle("cancel", props.onCancel, event, reason, nativeEvent);
     };
 
-    const confirm = (event?: MouseEvent<HTMLElement, globalThis.MouseEvent>) => settle("confirm", onConfirm, event);
+    const confirm = (event?: DOMEvent<HTMLElement, MouseEvent>) => void settle("confirm", props.onConfirm, event);
 
     return (
         <dialog
             {...boundary.attributes}
-            ref={(node) => {
-                // 例外 1（可变实例状态 ref）：内部需要持有 dialog 节点以驱动 showModal/close，
-                // 同时把节点透传给外部 ref prop（React 19 ref-as-prop）。
-                dialogRef.current = node;
-                const cleanup = typeof ref === "function" ? ref(node) : undefined;
-                if (ref && typeof ref !== "function") {
-                    ref.current = node;
-                }
-                return () => {
-                    dialogRef.current = null;
-                    if (typeof cleanup === "function") {
-                        cleanup();
-                    } else if (typeof ref === "function") {
-                        ref(null);
-                    } else if (ref) {
-                        ref.current = null;
-                    }
-                };
-            }}
-            aria-labelledby={header === undefined && title ? titleId : undefined}
-            aria-busy={isPending || undefined}
+            ref={attach}
+            aria-labelledby={bind(() => props.header === undefined && props.title && !props["aria-label"] ? titleId : undefined)}
+            aria-busy={bind(() => pending() || undefined)}
             onFocusCapture={event => {
                 const ElementClass = event.currentTarget.ownerDocument.defaultView?.HTMLElement;
                 if (ElementClass && event.target instanceof ElementClass) focusedContent.current = event.target;
-                onFocusCapture?.(event);
+                props.onFocusCapture?.(event);
             }}
-            className={cx(css`
+            className={bind(() => cx(css`
                 position: fixed;
                 top: ${top};
                 bottom: auto;
@@ -311,37 +249,37 @@ function Dialog({
                 &::backdrop {
                     background-color: transparent;
                 }
-            `, dialogReset, boundary.className, className)}
+            `, dialogReset, boundary.className, props.className))}
             // 原生 <dialog>（showModal 打开）在按 ESC 时会触发 cancel 事件并直接关闭，绕过受控的 open 状态。
             // 这里拦截原生 cancel，改走受控关闭流程（同时保留退场动画）。
             onCancel={(event) => {
                 if (event.target !== event.currentTarget) return;
                 event.preventDefault();
-                if (layer.current?.isTop()) cancel(undefined, "escape", event.nativeEvent);
+                if (layer.current?.isTop()) cancel(undefined, "escape", event);
             }}
             // 兜底：Chrome 对连续第二次 ESC 的关闭不可取消（preventDefault 无效），
             // DOM 已关闭而 open 仍为 true 时在此同步受控状态，避免之后无法再次打开。
             onClose={(event) => {
                 if (event.target !== event.currentTarget) return;
-                if (open) {
-                    setOpen(false, { reason: "native-close", event: event.nativeEvent });
+                if (open()) {
+                    control[1](false, { reason: "native-close", event: event });
                 }
             }}
-            {...restProps}
+            {...native}
         >
             {boundary.brandStyle}
-            {(presence.present || !shouldResetContent) && (
+            {bind(() => visible() && (
                 <>
                     <div
                         key="overlay"
-                        data-state={presence.state}
-                        inert={!open}
+                        data-state={bind(() => presence.state)}
+                        inert={bind(() => !open())}
                         onClick={(event) => {
                             // 遮罩点击属于「外部点击」，阻止冒泡以免触发透传给 <dialog> 的 onClick。
                             event.stopPropagation();
                             // 与 antd Modal 的 maskClosable 对齐：默认点击遮罩不关闭，
                             // 避免表单场景误触丢失内容；需要时显式开启。
-                            if (maskClosable) {
+                            if (props.maskClosable) {
                                 if (layer.current?.isTop()) cancel(event, "outside-press");
                             }
                         }}
@@ -354,8 +292,8 @@ function Dialog({
                     <div
                         key="content"
                         ref={presence.ref}
-                        data-state={presence.state}
-                        inert={!open}
+                        data-state={bind(() => presence.state)}
+                        inert={bind(() => !open())}
                         className={cx(contentMotionStyle, css`
                             position: relative;
                             transform: ${token.root.transform};
@@ -374,7 +312,7 @@ function Dialog({
                             @media (forced-colors: active) { outline: 1px solid CanvasText; box-shadow: none; }
                         `)}
                     >
-                        {header !== undefined ? header : <div
+                        {bind(() => props.header !== undefined ? props.header : <div
                             className={css`
                                 display: flex;
                                 align-items: flex-start;
@@ -392,14 +330,14 @@ function Dialog({
                                     min-width: 0;
                                 `}
                             >
-                                {title}
+                                {() => props.title}
                             </div>
                             <RcButton
                                 type="button"
                                 appearance="text"
-                                aria-label={cancelText}
-                                disabled={isPending && pendingAction !== "close"}
-                                loading={isPending && pendingAction === "close"}
+                                aria-label={bind(() => language.messages.common.close)}
+                                disabled={bind(() => pending() && pendingAction() !== "close")}
+                                loading={bind(() => pending() && pendingAction() === "close")}
                                 className={css`
                                     flex-shrink: 0;
                                     width: ${token.close.width};
@@ -410,7 +348,7 @@ function Dialog({
                                         height: ${token.close.touch['min-height']};
                                     }
                                 `}
-                                onClick={(event) => settle("close", onCancel, event)}
+                                onClick={(event) => void settle("close", props.onCancel, event)}
                                 icon={(
                                     <svg
                                         fillRule="evenodd"
@@ -428,11 +366,11 @@ function Dialog({
                                     </svg>
                                 )}
                             />
-                        </div>}
+                        </div>, () => [props.header])}
                         <div>
-                            {!contentHidden && children}
+                            {() => props.children}
                         </div>
-                        {footer !== undefined ? footer : <div
+                        {bind(() => props.footer !== undefined ? props.footer : <div
                             className={css`
                                 display: flex;
                                 flex-wrap: wrap;
@@ -455,7 +393,7 @@ function Dialog({
                         >
                             <RcButton
                                 data-dialog-action="cancel"
-                                appearance={macos ? "outlined" : "text"}
+                                appearance={bind(() => "text")}
                                 className={css`
                                     ${buttonVars['text.color']}: ${token.footer.cancel.color};
                                     ${buttonVars['text.background-color-hover']}: ${token.footer.cancel['background-color-hover']};
@@ -467,15 +405,15 @@ function Dialog({
                                         border-color: ${token.footer.cancel['border-color']};
                                     }
                                 `}
-                                disabled={isPending && pendingAction !== "cancel"}
-                                loading={isPending && pendingAction === "cancel"}
+                                disabled={bind(() => pending() && pendingAction() !== "cancel")}
+                                loading={bind(() => pending() && pendingAction() === "cancel")}
                                 onClick={cancel}
                             >
                                 {cancelText}
                             </RcButton>
                             <RcButton
                                 data-dialog-action="confirm"
-                                appearance={macos ? "primary" : "text"}
+                                appearance={bind(() => "text")}
                                 className={css`
                                     ${buttonVars['text.color']}: ${token.footer.confirm.color};
                                     ${buttonVars['text.background-color-hover']}: ${token.footer.confirm['background-color-hover']};
@@ -487,16 +425,16 @@ function Dialog({
                                         border-color: ${token.footer.confirm['border-color']};
                                     }
                                 `}
-                                disabled={isPending && pendingAction !== "confirm"}
-                                loading={isPending && pendingAction === "confirm"}
+                                disabled={bind(() => pending() && pendingAction() !== "confirm")}
+                                loading={bind(() => pending() && pendingAction() === "confirm")}
                                 onClick={confirm}
                             >
                                 {confirmText}
                             </RcButton>
-                        </div>}
+                        </div>, () => [props.footer])}
                     </div>
                 </>
-            )}
+            ), () => [visible()])}
         </dialog>
     )
 }

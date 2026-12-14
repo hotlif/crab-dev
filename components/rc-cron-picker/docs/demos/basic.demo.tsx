@@ -3,7 +3,7 @@ export const meta = {
     description: "点击输入框打开可视化面板;也可直接手输表达式,回车提交(非法输入会以 error 边框提示并在失焦时回退)",
 };
 
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import token from '@crab-dev/rc-token-semantic';
 import CronPicker, { describeCron, parseCron } from '../../src/index.js';

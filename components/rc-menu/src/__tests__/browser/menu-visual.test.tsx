@@ -1,24 +1,25 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
+import { fireEvent, render, renderComponent } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 // Geometry regressions consume the published renderer and its extracted CSS.
 // A css() mock cannot reveal physical margins or split RTL pseudo-elements.
 import Menu, { MenuItemType } from '../../../esm/index.mjs';
 import { vars as menuVars } from '../../token.js';
 import compiledCss from '../../../.cache/browser-css.json';
+import { bind, flushSync } from "@crab-dev/aot-dom";
 
 type Direction = 'ltr' | 'rtl';
 type Point = { x: number; y: number };
 type Stroke = { endpoints: [Point, Point]; thickness: number };
 
 async function settleLayout(): Promise<void> {
-    await act(async () => {
+    await (async () => {
         await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
         for (const animation of document.getAnimations()) {
             if (animation.effect?.getComputedTiming().iterations !== Infinity) animation.finish();
         }
         await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-    });
+    })(); flushSync();
 }
 
 function requireElement<T extends Element>(root: ParentNode, selector: string): T {
@@ -128,7 +129,7 @@ function assertInlineEndPopup(trigger: HTMLElement, popup: HTMLElement, directio
     expect(getComputedStyle(popup).direction).toBe(direction);
     const gap = direction === 'rtl' ? referenceBounds.left - popupBounds.right : popupBounds.left - referenceBounds.right;
     expect(gap).toBeGreaterThan(0);
-    // @floating-ui/react-dom 2.1.9 rounds the final fixed-position x/y with
+    // Menu rounds the final fixed-position x/y with
     // Math.round(value * DPR) / DPR. The reference edge can remain fractional,
     // so the exact offset(8) may differ by half a device pixel in CSS pixels.
     // The 1e-6 allowance only covers decimal transform serialization, not layout.
@@ -156,19 +157,18 @@ async function hoverCollapsedReference(trigger: HTMLElement): Promise<void> {
     const coordinates = { clientX: bounds.left + bounds.width / 2, clientY: bounds.top + bounds.height / 2 };
     await fireEvent(reference, new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse', ...coordinates }));
     await fireEvent(reference, new MouseEvent('mouseover', { bubbles: true, ...coordinates }));
-    // Floating UI also listens to native mouseenter on its actual reference.
     await fireEvent(reference, new MouseEvent('mouseenter', coordinates));
-    await act(async () => { await new Promise<void>(resolve => setTimeout(resolve, 120)); });
+    await (async () => { await new Promise<void>(resolve => setTimeout(resolve, 120)); })(); flushSync();
     await settleLayout();
 }
 
 describe('Menu published CSS geometry across designs, modes and inline directions', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`contains keyboard focus inside clipped selected leaves (${designSystem}/${colorMode})`, async () => {
                 const view = await render(<ConfigProvider designSystem={designSystem} colorMode={colorMode}>
                     <style>{compiledCss}</style>
-                    <Menu style={{ width: 250 }} defaultOpenKeys={['root']} defaultSelectedKeys={['leaf']} items={[
+                    <Menu style={{ width: '250px' }} defaultOpenKeys={['root']} defaultSelectedKeys={['leaf']} items={[
                         { type: MenuItemType.Item, key: 'root', title: 'Root', children: [
                             { type: MenuItemType.Item, key: 'leaf', title: 'Focused leaf' },
                         ] },
@@ -176,7 +176,7 @@ describe('Menu published CSS geometry across designs, modes and inline direction
                 </ConfigProvider>);
                 await settleLayout();
                 const leaf = rowWithText(view.container, 'Focused leaf');
-                await act(async () => { leaf.focus(); });
+                await (async () => { leaf.focus(); })(); flushSync();
                 expect(document.activeElement).toBe(leaf);
                 expect(leaf.matches(':focus-visible')).toBe(true);
                 for (const width of [2, 4]) {
@@ -211,7 +211,7 @@ describe('Menu published CSS geometry across designs, modes and inline direction
                 const fixture = (direction: Direction) => <>
                     <style>{compiledCss}</style>
                     <div data-crab-design={designSystem} data-theme={colorMode} dir={direction}>
-                        <Menu style={{ width: 320 }} defaultOpenKeys={['root']} items={[
+                        <Menu style={{ width: '320px' }} defaultOpenKeys={['root']} items={[
                             { type: MenuItemType.Item, key: 'root', title: 'Root', children: [
                                 { type: MenuItemType.ItemGroup, key: 'group', title: 'Group', icon: fixtureIcon('group-icon'), children: [
                                     { type: MenuItemType.Item, key: 'leaf', title: 'Leaf', icon: fixtureIcon('leaf-icon') },
@@ -244,8 +244,8 @@ describe('Menu published CSS geometry across designs, modes and inline direction
                     const groupWidth = assertIconGap(group, groupIcon, direction);
                     const leafWidth = assertIconGap(leaf, leafIcon, direction);
                     // Different navigation icon sizes prove that the real design
-                    // styles loaded, rather than the MD3 token fallback alone.
-                    expect(groupWidth).toBe(designSystem === 'md3' ? 24 : 16);
+                    // styles loaded, rather than the crab token fallback alone.
+                    expect(groupWidth).toBe(24);
                     expect(leafWidth).toBe(groupWidth);
                     expect(root.getAttribute('aria-expanded')).toBe('true');
                     const up = assertChevron(requireElement<HTMLElement>(root, 'i'), 'up');
@@ -273,7 +273,7 @@ describe('Menu published CSS geometry across designs, modes and inline direction
             it(`keeps logical content insets around horizontal parent and leaf text (${designSystem}/${colorMode})`, async () => {
                 const fixture = (direction: Direction) => <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction}>
                     <style>{compiledCss}</style>
-                    <Menu data-testid="spacing-menu" mode="horizontal" style={{ width: 640 }} openKeys={['root']}
+                    <Menu data-testid="spacing-menu" mode="horizontal" style={{ width: '640px' }} openKeys={['root']}
                         selectedKeys={['current', 'selected-child', 'selected-branch']} items={[
                             { type: MenuItemType.Item, key: 'current', title: 'Current' },
                             { type: MenuItemType.Item, key: 'idle', title: 'Idle' },
@@ -344,7 +344,7 @@ describe('Menu published CSS geometry across designs, modes and inline direction
                 const fixture = (direction: Direction) => <>
                     <style>{compiledCss}</style>
                     <div data-crab-design={designSystem} data-theme={colorMode} dir={direction}>
-                        <Menu mode="horizontal" style={{ width: 480 }} defaultOpenKeys={['horizontal-root']} items={[
+                        <Menu mode="horizontal" style={{ width: '480px' }} defaultOpenKeys={['horizontal-root']} items={[
                             { type: MenuItemType.Item, key: 'horizontal-root', title: 'Horizontal root', children: [
                                 { type: MenuItemType.Item, key: 'branch', title: 'Branch', children: [
                                     { type: MenuItemType.Item, key: 'horizontal-leaf', title: 'Horizontal leaf' },
@@ -373,15 +373,15 @@ describe('Menu published CSS geometry across designs, modes and inline direction
 });
 
 describe('Collapsed Menu published popup placement follows the nearest direction', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`repositions submenus and real hover hints across configuration and explicit dir changes (${designSystem}/${colorMode})`, async () => {
-                const fixture = (outer: Direction, nearest: Direction, explicit?: Direction) => <>
+                const Fixture = (props: { outer: Direction; nearest: Direction; explicit?: Direction }) => <>
                     <style>{compiledCss}</style>
-                    <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={outer} data-testid="outer-direction">
-                        <ConfigProvider direction={nearest} data-testid="nearest-direction" style={{ paddingBlock: 64 }}>
-                            <div style={{ width: 64, marginInline: 'auto' }}>
-                                <Menu inlineCollapsed dir={explicit} style={{ width: 64 }} defaultOpenKeys={['collapsed-parent']} items={[
+                    <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={bind(() => props.outer)} data-testid="outer-direction">
+                        <ConfigProvider direction={bind(() => props.nearest)} data-testid="nearest-direction" style={{ paddingBlock: '64px' }}>
+                            <div style={{ width: '64px', marginInline: 'auto' }}>
+                                <Menu inlineCollapsed dir={bind(() => props.explicit)} style={{ width: '64px' }} defaultOpenKeys={['collapsed-parent']} items={[
                                     { type: MenuItemType.Item, key: 'collapsed-parent', title: 'Collapsed parent', icon: fixtureIcon('collapsed-parent-icon'), children: [
                                         { type: MenuItemType.Item, key: 'collapsed-child', title: 'Popup child' },
                                     ] },
@@ -397,13 +397,13 @@ describe('Collapsed Menu published popup placement follows the nearest direction
                     { outer: 'rtl', nearest: 'rtl', explicit: 'ltr', expected: 'ltr' },
                     { outer: 'ltr', nearest: 'ltr', explicit: 'rtl', expected: 'rtl' },
                 ];
-                const view = await render(fixture('ltr', 'rtl'));
+                const view = await renderComponent(Fixture, { outer: 'ltr', nearest: 'rtl' });
                 const initialParent = requireElement<HTMLElement>(view.container, '[data-menu-item][aria-label="Collapsed parent"]');
                 const initialHint = requireElement<HTMLElement>(view.container, '[data-menu-item][aria-label="Leaf hint"]');
                 const initialSubmenu = associatedPopup(initialParent, 'aria-controls');
                 let initialTooltip: HTMLElement | undefined;
                 for (const scenario of scenarios) {
-                    await view.rerender(fixture(scenario.outer, scenario.nearest, scenario.explicit));
+                    await view.updateProps(scenario);
                     await settleLayout();
                     expect(requireElement<HTMLElement>(view.container, '[data-testid="outer-direction"]').dir).toBe(scenario.outer);
                     expect(requireElement<HTMLElement>(view.container, '[data-testid="nearest-direction"]').dir).toBe(scenario.nearest);

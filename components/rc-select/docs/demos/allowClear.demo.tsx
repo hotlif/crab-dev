@@ -11,7 +11,7 @@ import Button from '@crab-dev/rc-button';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import { css } from '@crab-dev/css';
 import token from '@crab-dev/rc-token-semantic';
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 
 const previewStyle = css`
     display: flex;

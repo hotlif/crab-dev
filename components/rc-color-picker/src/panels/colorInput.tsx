@@ -4,7 +4,7 @@ import RcSelect from "@crab-dev/rc-select";
 import Button from "@crab-dev/rc-button";
 import { useEventCallback } from "@crab-dev/rc-hooks";
 import { css } from "@crab-dev/css";
-import { type FC, type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { type RefTarget, useEffect, useImperativeHandle, useRef, useState } from "@crab-dev/aot-dom";
 import token from "../token.js";
 import type { ColorFormat, OKLCHValue } from "../types.js";
 import { formatColor, parseColor } from "../utils/color.js";
@@ -19,7 +19,7 @@ export interface ColorInputProps {
     showEyeDropper?: boolean;
     onFormatChange: (format: ColorFormat) => void;
     onValueChange: (value: OKLCHValue) => void;
-    editorRef?: Ref<ColorInputEditor>;
+    editorRef?: RefTarget<ColorInputEditor>;
 }
 
 /** 面板动作可确认或撤回文本草稿。 */
@@ -52,14 +52,14 @@ const inputStyle = css`
     min-width: min(100%, ${token.input.value['min-width']});
 `;
 
-const ColorInput: FC<ColorInputProps> = ({
+const ColorInput = ({
     value,
     format,
     showEyeDropper = true,
     onFormatChange,
     onValueChange,
     editorRef,
-}) => {
+}: ColorInputProps) => {
     const { locale, messages } = useLocale();
     // 本地编辑草稿:输入期间不即时 parse,失焦 / Enter 才提交;draft 为 null 时跟随外部 value
     const [draft, setDraft] = useState<string | null>(null);
@@ -176,7 +176,7 @@ const ColorInput: FC<ColorInputProps> = ({
                     confirmDraft();
                 }}
                 onKeyDown={(e) => {
-                    if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
+                    if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
                     if (e.key === "Enter") {
                         e.preventDefault();
                         confirmDraft();

@@ -7,13 +7,12 @@ export type PickerFieldProps = Omit<
     'allowClear' | 'onClear' | 'containerRef'
 >;
 
-import type { SyntheticEvent } from 'react';
 import type { DropdownOpenChangeDetails } from '@crab-dev/rc-dropdown-container';
 import type { ControlledValueProps, ControlledOpenProps } from '@crab-dev/rc-hooks';
 
 export interface PickerValueChangeDetails {
     reason: 'choose' | 'clear' | 'confirm';
-    event?: SyntheticEvent | Event;
+    event?: Event;
 }
 
 export type PickerValueProps<T> = ControlledValueProps<T | null, PickerValueChangeDetails>;

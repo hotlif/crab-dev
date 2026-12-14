@@ -1,12 +1,13 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, render, userEvent } from '@crab-dev/wake/test/react';
+import { render, renderComponent, userEvent } from '@crab-dev/wake/test/dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 // Geometry exception: published ESM + compiled CSS, with real Floating UI.
 // The DOM suite's positioning substitute cannot prove text remains uncovered.
 import CronPicker from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
 
-const settleLayout = () => act(async () => {
+const settleLayout = () => flushSync(async () => {
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 });
 
@@ -41,27 +42,27 @@ function expectDescriptionOutsidePanel(input: HTMLInputElement, dialog: HTMLElem
 }
 
 describe('CronPicker published validation placement', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const locale of ['zh-CN', 'en-US'] as const) {
             it(`keeps ${designSystem} ${locale} field text visible while an invalid draft preserves the committed plan`, async () => {
                 const changed = mock.fn();
                 const view = await render(<ConfigProvider designSystem={designSystem} locale={locale}>
                     <style>{compiledCss}</style>
                     {/* Host width exercises wrapping without recreating component CSS. */}
-                    <div style={{ width: 240, margin: 24 }}>
+                    <div style={{ width: '240px', margin: '24px' }}>
                         <CronPicker label="Schedule" defaultValue="30 9 * * 1-5" previewCount={0} onValueChange={changed} />
                     </div>
                 </ConfigProvider>);
                 const input = requiredElement<HTMLInputElement>(view.container, 'input[aria-haspopup="dialog"]');
                 const user = userEvent.setup();
-                await act(() => input.focus());
-                await act(async () => { await user.click(input); });
+                flushSync(() => input.focus());
+                await user.click(input);
                 await settleLayout();
                 const dialog = requiredElement<HTMLElement>(document, '[role="dialog"]');
                 expectDescriptionOutsidePanel(input, dialog);
                 // Exercise the browser input path rather than changing the DOM
-                // value outside React and manufacturing one input event.
-                await act(async () => {
+                // value from script and manufacturing one input event.
+                await flushSync(async () => {
                     await user.clear(input);
                     await user.type(input, 'invalid-cron');
                 });
@@ -73,7 +74,7 @@ describe('CronPicker published validation placement', () => {
                 expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(error.id);
                 const expressionLabel = locale === 'zh-CN' ? '生成的 Cron 表达式' : 'Generated Cron expression';
                 expect(requiredElement<HTMLElement>(dialog, `[aria-label="${expressionLabel}"]`).textContent).toBe('30 9 * * 1-5');
-                await act(async () => { await user.keyboard('{Enter}'); });
+                await user.keyboard('{Enter}');
                 expect(input.value).toBe('invalid-cron');
                 expect(changed).not.toHaveBeenCalled();
                 expectDescriptionOutsidePanel(input, dialog);
@@ -83,21 +84,21 @@ describe('CronPicker published validation placement', () => {
 });
 
 describe('CronPicker published syntax direction', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`keeps ${designSystem} ${colorMode} Cron fields in syntax order across direction changes`, async () => {
                 const changed = mock.fn();
-                const fixture = (direction: 'ltr' | 'rtl') => (
+                const Fixture = ({ direction }: { direction: 'ltr' | 'rtl' }) => (
                     <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction}>
                         <style>{compiledCss}</style>
                         <CronPicker label="Schedule" defaultValue="30 9 * * 1-5" open previewCount={0} onValueChange={changed} />
                     </ConfigProvider>
                 );
-                const view = await render(fixture('ltr'));
+                const view = await renderComponent(Fixture, { direction: 'ltr' });
                 const input = requiredElement<HTMLInputElement>(view.container, 'input[aria-haspopup="dialog"]');
                 let firstExpression: HTMLElement | undefined;
                 for (const direction of ['ltr', 'rtl', 'ltr'] as const) {
-                    await view.rerender(fixture(direction));
+                    await view.updateProps({ direction });
                     await settleLayout();
                     const dialog = requiredElement<HTMLElement>(document, '[role="dialog"]');
                     const expression = requiredElement<HTMLElement>(dialog, '[aria-label="生成的 Cron 表达式"]');
@@ -128,6 +129,8 @@ describe('CronPicker published syntax direction', () => {
                     }
                 }
                 expect(changed).not.toHaveBeenCalled();
+                await view.unmount();
+                await settleLayout();
             });
         }
     }

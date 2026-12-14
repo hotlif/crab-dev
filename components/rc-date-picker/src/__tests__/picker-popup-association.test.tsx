@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { fireEvent, render, screen } from '@crab-dev/wake/test/react';
+import { fireEvent, render, renderComponent, screen } from '@crab-dev/wake/test/dom';
 import { setupTimePickerDOM } from './timePicker-test-helpers.js';
 
-mock.module('@floating-ui/react', async () => {
-    const actual = await mock.actual<typeof import('@floating-ui/react')>('@floating-ui/react');
+mock.module('@floating-ui/dom', async () => {
+    const actual = await mock.actual<typeof import('@floating-ui/dom')>('@floating-ui/dom');
     // 保留真实弹层、Portal 与上下文，仅停止测试宿主中的持续尺寸监听。
     return { ...actual, autoUpdate: () => () => {} };
 });
@@ -21,7 +21,8 @@ describe('Picker popup association', () => {
         it(`associates the ${kind} field with its named dialog through reopening and rerendering`, async () => {
             const Picker = kind === 'date' ? DatePicker : DateTimePicker;
             const dialogName = kind === 'date' ? 'Choose date' : 'Choose date and time';
-            const view = await render(<Picker value={null} locale="en-US" aria-label="Picker field" />);
+            const Field = (props: { disabled?: boolean }) => <Picker value={null} locale="en-US" aria-label="Picker field" disabled={props.disabled} />;
+            const view = await renderComponent(Field, {});
             const field = screen.getByRole('textbox', { name: 'Picker field' });
             const popupId = field.getAttribute('aria-controls');
             expect(Boolean(popupId)).toBe(true);
@@ -35,7 +36,7 @@ describe('Picker popup association', () => {
             expect(popup.getAttribute('aria-modal')).toBe('false');
             await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
             expect(field.getAttribute('aria-expanded')).toBe('false');
-            await view.rerender(<Picker value={null} locale="en-US" aria-label="Picker field" disabled={false} />);
+            await view.updateProps({ disabled: false });
             expect(field.getAttribute('aria-controls')).toBe(popupId);
             await fireEvent.click(field);
             expect(screen.getByRole('dialog', { name: dialogName }).id).toBe(popupId);

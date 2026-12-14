@@ -1,5 +1,4 @@
 {
-    "layout": "grid",
     "previewDensity": "compact",
     "groups": [
         { "title": "规格验收", "demos": ["visual-matrix.demo.tsx"] },

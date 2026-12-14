@@ -7,3 +7,12 @@ export const initialDialog: DialogProps = { defaultOpen: true };
 export const conflictingDialog: DialogProps = { open: true, defaultOpen: false };
 // @ts-expect-error Confirm owns its initial and current open state.
 export const conflictingConfirm: ConfirmProps = { defaultOpen: true };
+
+export const nativeDialogAction: DialogProps = {
+    onConfirm(event) {
+        const target: HTMLElement | undefined = event?.currentTarget;
+        // @ts-expect-error Action callbacks receive the browser event itself.
+        event?.nativeEvent;
+        return Boolean(target);
+    },
+};

@@ -6,7 +6,7 @@ export const meta = {
     order: 70,
 };
 
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import Select from '../../src/index.js';
 import type { SelectOption } from '../../src/index.js';
 

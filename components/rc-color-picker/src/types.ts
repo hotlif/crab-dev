@@ -1,4 +1,3 @@
-import type { SyntheticEvent } from 'react';
 
 /** OKLCH 颜色值。lightness 0–1、chroma 0–~0.4、hue 0–360、alpha 0–1(缺省视为 1)。 */
 export interface OKLCHValue {
@@ -60,5 +59,5 @@ declare global {
 
 export interface ColorValueChangeDetails {
     reason: 'choose' | 'clear' | 'confirm';
-    event?: SyntheticEvent | Event;
+    event?: Event;
 }

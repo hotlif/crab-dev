@@ -1,17 +1,16 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
+import { fireEvent, render, renderComponent } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Select from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
 async function settle() {
-    await act(async () => {
-        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-        for (const animation of document.getAnimations()) {
-            if (animation.effect?.getComputedTiming().iterations !== Infinity) animation.finish();
-        }
-        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-    });
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    for (const animation of document.getAnimations()) {
+        if (animation.effect?.getComputedTiming().iterations !== Infinity) animation.finish();
+    }
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 }
 
 function geometry(container: HTMLElement) {
@@ -24,22 +23,22 @@ function geometry(container: HTMLElement) {
 }
 
 describe('Select own field positioning and actual focus reference', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             for (const direction of ['ltr', 'rtl'] as const) {
                 it(`clears own help, long help and errors (${designSystem}/${colorMode}/${direction})`, async () => {
                     const changed = mock.fn();
-                    const fixture = (supportingText?: string, errorText?: string) => <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction}>
+                    const Fixture = ({ supportingText, errorText }: { supportingText?: string; errorText?: string }) => <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction}>
                         <style>{compiledCss}</style>
-                        <div style={{ position: 'fixed', top: 32, insetInlineStart: 32, width: 240 }}>
+                        <div style={{ position: 'fixed', top: '32px', insetInlineStart: '32px', width: '240px' }}>
                             <Select label="Project" supportingText={supportingText} errorText={errorText} defaultOpen
                                 onOpenChange={changed} options={[{ value: 'one', label: 'One' }, { value: 'two', label: 'Two' }]} />
                         </div>
                     </ConfigProvider>;
-                    const view = await render(fixture());
+                    const view = await renderComponent(Fixture, {});
                     let previousHeight = 0;
                     for (const [support, error] of [[undefined, undefined], ['Choose a project', undefined], ['说明文字会换行。Long supporting text must remain readable above the open popup. '.repeat(3), undefined], [undefined, 'Choose an available project before continuing.']] as const) {
-                        await view.rerender(fixture(support, error));
+                        await view.updateProps({ supportingText: support, errorText: error });
                         await settle();
                         const { control, field, popup } = geometry(view.container);
                         const bounds = field.getBoundingClientRect();
@@ -52,7 +51,7 @@ describe('Select own field positioning and actual focus reference', () => {
                         previousHeight = bounds.height;
                     }
                     const { control } = geometry(view.container);
-                    await act(async () => { control.focus(); });
+                    flushSync(() => { control.focus(); });
                     const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
                     await fireEvent(control, escape);
                     await settle();
@@ -67,7 +66,7 @@ describe('Select own field positioning and actual focus reference', () => {
             it(`flips above the whole field near the viewport bottom (${designSystem}/${colorMode})`, async () => {
                 const view = await render(<ConfigProvider designSystem={designSystem} colorMode={colorMode}>
                     <style>{compiledCss}</style>
-                    <div style={{ position: 'fixed', bottom: 16, left: 32, width: 240 }}>
+                    <div style={{ position: 'fixed', bottom: '16px', left: '32px', width: '240px' }}>
                         <Select label="Project" supportingText="Own supporting text" defaultOpen options={[{ value: 'one', label: 'One' }]} />
                     </div>
                 </ConfigProvider>);

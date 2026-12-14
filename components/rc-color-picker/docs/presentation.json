@@ -1,5 +1,4 @@
 {
-    "layout": "wide",
     "previewDensity": "regular",
     "groups": [
         {
@@ -11,8 +10,8 @@
         {
             "title": "功能演示",
             "demos": [
-                "validation.demo.tsx",
                 "colorPicker.demo.tsx",
+                "validation.demo.tsx",
                 "colorPickerPanel.demo.tsx"
             ]
         }

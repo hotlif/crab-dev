@@ -29,8 +29,8 @@ export const vars = defineTokens({
 
 const token = defineTokens({
     'root': {
-        'background-color': `var(${vars['root.background-color']}, var(--token-semantic-overlay-tooltip-background, var(--token-semantic-color-background-inverse, var(--token-global-material-neutral-20, oklch(0.31065597 0.01134802 308.055889)))))`,
-        'color': `var(${vars['root.color']}, var(--token-semantic-overlay-tooltip-foreground, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090)))))`,
+        'background-color': `var(${vars['root.background-color']}, var(--token-semantic-overlay-tooltip-background, var(--token-semantic-color-background-inverse, var(--token-global-ink-20, oklch(0.303 0.016 208)))))`,
+        'color': `var(${vars['root.color']}, var(--token-semantic-overlay-tooltip-foreground, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208)))))`,
         'border-color': `var(${vars['root.border-color']}, var(--token-semantic-overlay-tooltip-border, transparent))`,
         'padding-inline': `var(${vars['root.padding-inline']}, var(--token-semantic-space-component-gap, var(--token-global-space-2, 8px)))`,
         'padding-block': `var(${vars['root.padding-block']}, var(--token-semantic-space-inline-gap, var(--token-global-space-1, 4px)))`,
@@ -44,7 +44,7 @@ const token = defineTokens({
     },
     'motion': {
         'interaction': {
-            'transition': `var(${vars['motion.interaction.transition']}, var(--token-semantic-motion-interaction, var(--token-global-duration-150, 150ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`
+            'transition': `var(${vars['motion.interaction.transition']}, var(--token-semantic-motion-interaction, var(--token-global-duration-fast, 100ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`
         }
     },
     'interaction': {
@@ -52,7 +52,7 @@ const token = defineTokens({
             'min-width': `var(${vars['interaction.touch.min-width']}, var(--token-semantic-size-touch-target, var(--token-global-size-48, 48px)))`,
             'min-height': `var(${vars['interaction.touch.min-height']}, var(--token-semantic-size-touch-target, var(--token-global-size-48, 48px)))`
         },
-        'outline-color-focus': `var(${vars['interaction.outline-color-focus']}, var(--token-semantic-color-focus-ring, var(--token-semantic-color-border-focus, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078)))))`,
+        'outline-color-focus': `var(${vars['interaction.outline-color-focus']}, var(--token-semantic-color-focus-ring, var(--token-semantic-color-border-focus, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`,
         'outline-width-focus': `var(${vars['interaction.outline-width-focus']}, 2px)`,
         'outline-offset-focus': `var(${vars['interaction.outline-offset-focus']}, 2px)`
     },

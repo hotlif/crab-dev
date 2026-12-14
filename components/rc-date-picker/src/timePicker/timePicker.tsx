@@ -3,7 +3,7 @@ import { useControllableValue, useControllableOpen } from '@crab-dev/rc-hooks';
 import { usePickerLocale } from '../locale.js';
 import { css } from '@crab-dev/css';
 import DropdownContainer from '@crab-dev/rc-dropdown-container';
-import { useId, useRef, useState } from 'react';
+import { bind, useId, useRef, useState } from '@crab-dev/aot-dom';
 import TimePickerOverlay from './timePickerOverlay.js';
 import { type TimePickerPanelProps } from '../panels/timePickerPanel.js';
 import TimePickerInput from './timePickerInput.js';
@@ -26,7 +26,7 @@ const popupContentStyle = css`
     border-radius: inherit;
 `;
 export default function TimePicker({ value: valueProp, defaultValue, onValueChange, open, defaultOpen, onOpenChange, locale: localeProp, panelProps, renderDisplayString, ref, ...restProps }: TimePickerProps) {
-    const { locale, messages } = usePickerLocale(localeProp);
+    const { locale, messages } = usePickerLocale(() => localeProp);
     const [value, setValue] = useControllableValue<NonNullable<TimePickerPanelProps['value']> | null, [PickerValueChangeDetails]>({ value: valueProp, defaultValue: defaultValue ?? null, onValueChange });
     const [isOpen, setOpen] = useControllableOpen<DropdownOpenChangeDetails>({ open, defaultOpen, onOpenChange });
     const changeValue = (next: NonNullable<TimePickerPanelProps['value']> | null, event?: PickerValueChangeDetails['event']) => setValue(next, { reason: next === null ? 'clear' : 'confirm', ...(event ? { event } : {}) });
@@ -34,9 +34,9 @@ export default function TimePicker({ value: valueProp, defaultValue, onValueChan
     const popupId = useId();
     // Keep the field node across events to restore focus after an explicit close.
     const inputRef = useRef<HTMLInputElement>(null);
-    const display = renderDisplayString ? renderDisplayString(value) : value
+    const display = bind(() => renderDisplayString ? renderDisplayString(value) : value
         ? `${String(panelProps?.hourCycle === 12 ? value.hour % 12 || 12 : value.hour).padStart(2, '0')}:${String(value.minute).padStart(2, '0')}${panelProps?.showSeconds ? `:${String(value.second).padStart(2, '0')}` : ''}${panelProps?.hourCycle === 12 ? value.hour >= 12 ? ' ' + messages.pm : ' ' + messages.am : ''}`
-        : '';
+        : '');
     return <DropdownContainer closeOnFocusOut open={isOpen} onOpenChange={setOpen}
         floatingContainerProps={{ id: popupId, role: 'dialog', 'aria-label': messages.chooseTime, 'aria-modal': false, className: popupFrameStyle }}
         overlayClassName={popupContentStyle}

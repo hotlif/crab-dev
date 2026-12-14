@@ -3,7 +3,7 @@ export const meta = {
     description: "通过 inlineCollapsed 收起为图标栏，分别保存内联展开记忆与临时浮层状态；切换模式关闭浮层，展开时恢复原有分支。",
 };
 
-import { Key, useState } from "react";
+import { type Key, useState } from '@crab-dev/aot-dom';
 import { css, cx } from "@crab-dev/css";
 import Button from "@crab-dev/rc-button";
 import token from "@crab-dev/rc-token-semantic";

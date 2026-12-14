@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, render } from '@crab-dev/wake/test/react';
-import { createPortal } from 'react-dom';
+import { render } from '@crab-dev/wake/test/dom';
+import { createPortal, flushSync } from '@crab-dev/aot-dom';
 import type { DropdownOpenChangeDetails } from '../../dropdownContainer.js';
 
 // Real Window/Document focus and all actual Floating UI code, including
@@ -17,18 +17,17 @@ function Trigger({ name }: { name: string }) {
     return <button type="button" ref={refs.setReference} onFocus={() => dispatch({ type: 'setOpen', payload: true })}>{name}</button>;
 }
 const focus = async (element: HTMLElement) => {
-    await act(async () => { element.focus(); });
+    element.focus();
     // Drain the actual browser's position computation after the opening commit.
-    await act(async () => {});
+    await Promise.resolve();
+    flushSync();
 };
 const releaseView = async (view: { unmount: () => void | Promise<void> }) => {
-    await act(async () => {
-        await view.unmount();
-        // Drain native ResizeObserver/Floating UI work already queued by the
-        // last layout before unmount. Recurring frames still fail leak checks.
-        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-        await new Promise<void>(resolve => setTimeout(resolve, 0));
-    });
+    await view.unmount();
+    // Drain native ResizeObserver/Floating UI work already queued by the
+    // last layout before unmount. Recurring frames still fail leak checks.
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
 };
 
 describe('Dropdown focus across actual document realms', () => {
@@ -42,14 +41,12 @@ describe('Dropdown focus across actual document realms', () => {
             <InitialTrigger />
         </DropdownContainer>);
         try {
-            await act(async () => {
-                await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-            });
+            await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
             const editor = document.querySelector<HTMLInputElement>('input[aria-label="Initially open editor"]')!;
             expect(editor).toBeTruthy();
             await focus(editor);
             const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
-            await act(() => { editor.dispatchEvent(escape); });
+            editor.dispatchEvent(escape);
             expect(escape.defaultPrevented).toBe(true);
             expect(changed).toHaveBeenCalledTimes(1);
             expect(changed.calls.calls[0][0]).toBe(false);

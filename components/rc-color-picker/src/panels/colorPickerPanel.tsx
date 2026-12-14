@@ -2,7 +2,7 @@ import { useLocale } from '@crab-dev/rc-config-provider';
 import { useControllableValue, type ControlledValueProps } from '@crab-dev/rc-hooks';
 import { cx } from "@crab-dev/css";
 import RcSlider, { CanonicalTokenVars as TokenVars } from '@crab-dev/rc-slider';
-import { type HTMLAttributes, type RefObject, useRef, useState } from "react";
+import { bind, type HTMLAttributes, type Ref, useRef, useState } from "@crab-dev/aot-dom";
 import token from "../token.js";
 import type { ColorFormat, ColorPickerPanelLocale, ColorPreset, OKLCHValue, ColorValueChangeDetails } from "../types.js";
 import ColorInput, { type ColorInputEditor } from "./colorInput.js";
@@ -33,7 +33,7 @@ export function ColorPickerPanelContent({
     presets,
     editorRef,
     ...restProps
-}: ColorPickerPanelProps & { editorRef?: RefObject<ColorInputEditor | null> }) {
+}: ColorPickerPanelProps & { editorRef?: Ref<ColorInputEditor | null> }) {
     const { messages } = useLocale();
     const copy = messages.colorPicker;
     const [value, setValue] = useControllableValue<OKLCHValue, [ColorValueChangeDetails]>({ value: valueProp, defaultValue: defaultValue ?? { lightness: 0.6, chroma: 0, hue: 0 }, onValueChange: notifyValueChange });
@@ -45,8 +45,6 @@ export function ColorPickerPanelContent({
         onValueChange(next);
     };
     const [currentFormat, setCurrentFormat] = useState<ColorFormat>(format);
-    // 字段级合并:可选的 labelAlpha 缺省时回退默认文案,避免空 label / aria-label
-    const mergedLocale = { labelLightness: copy.lightness, labelChroma: copy.chroma, labelHue: copy.hue, labelAlpha: copy.alpha, ...locale };
     const opaque = `oklch(${value.lightness} ${value.chroma} ${value.hue})`;
 
     return (
@@ -59,9 +57,9 @@ export function ColorPickerPanelContent({
             />
 
             <div className={sliderContainerStyle}>
-                <label>{mergedLocale.labelLightness}</label>
+                <label>{locale?.labelLightness ?? copy.lightness}</label>
                 <RcSlider
-                    aria-label={mergedLocale.labelLightness}
+                    aria-label={locale?.labelLightness ?? copy.lightness}
                     style={{
                         [TokenVars['rail.fill-inactive']]: `linear-gradient(var(--color-picker-gradient-direction),
                             oklch(0 ${value.chroma} ${value.hue}),
@@ -80,9 +78,9 @@ export function ColorPickerPanelContent({
             </div>
 
             <div className={sliderContainerStyle}>
-                <label>{mergedLocale.labelChroma}</label>
+                <label>{locale?.labelChroma ?? copy.chroma}</label>
                 <RcSlider
-                    aria-label={mergedLocale.labelChroma}
+                    aria-label={locale?.labelChroma ?? copy.chroma}
                     style={{
                         [TokenVars['rail.fill-inactive']]: `linear-gradient(var(--color-picker-gradient-direction),
                             oklch(0.6 0 ${value.hue}),
@@ -101,9 +99,9 @@ export function ColorPickerPanelContent({
             </div>
 
             <div className={sliderContainerStyle}>
-                <label>{mergedLocale.labelHue}</label>
+                <label>{locale?.labelHue ?? copy.hue}</label>
                 <RcSlider
-                    aria-label={mergedLocale.labelHue}
+                    aria-label={locale?.labelHue ?? copy.hue}
                     style={{
                         [TokenVars["thumb.fill"]]: `oklch(0.7 0.25 ${value.hue})`,
                         [TokenVars["thumb.halo.fill"]]: `var(${TokenVars["thumb.fill"]})`,
@@ -117,11 +115,11 @@ export function ColorPickerPanelContent({
                 />
             </div>
 
-            {showAlpha && (
+            {bind(() => showAlpha && (
                 <div className={sliderContainerStyle}>
-                    <label>{mergedLocale.labelAlpha}</label>
+                    <label>{locale?.labelAlpha ?? copy.alpha}</label>
                     <RcSlider
-                        aria-label={mergedLocale.labelAlpha}
+                        aria-label={locale?.labelAlpha ?? copy.alpha}
                         style={{
                             [TokenVars['rail.fill-inactive']]:
                                 `linear-gradient(var(--color-picker-gradient-direction), transparent, ${opaque}), ` +
@@ -137,7 +135,7 @@ export function ColorPickerPanelContent({
                         onValueChange={(v) => selectColor({ ...value, alpha: v })}
                     />
                 </div>
-            )}
+            ), () => [showAlpha])}
 
             <ColorInput
                 editorRef={textEditor}

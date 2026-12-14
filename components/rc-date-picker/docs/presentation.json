@@ -3,8 +3,8 @@
         {
             "title": "日期选择",
             "demos": [
-                "editable.demo.tsx",
                 "datePicker.demo.tsx",
+                "editable.demo.tsx",
                 "datePickerRange.demo.tsx",
                 "datePickerPanel.demo.tsx"
             ]

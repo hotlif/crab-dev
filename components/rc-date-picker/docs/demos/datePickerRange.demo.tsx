@@ -1,4 +1,4 @@
-import { toPickerDateTime } from '@crab-dev/rc-date-picker';
+import DatePicker, { toPickerDateTime } from '@crab-dev/rc-date-picker';
 
 export const meta = {
     title: "可选日期范围",
@@ -6,10 +6,7 @@ export const meta = {
 };
 
 import { css } from "@crab-dev/css";
-import { useState } from "react";
-
-import DatePicker from "../../src/datePicker/datePicker.js";
-import { formatTemporal } from "../../src/util.js";
+import { useState } from "@crab-dev/aot-dom";
 
 const now = toPickerDateTime(`${new Date().toISOString()}[${Intl.DateTimeFormat().resolvedOptions().timeZone}]`);
 
@@ -27,7 +24,7 @@ const SizeDemo = () => {
                 label="计划日期"
                 supportingText="只能选择今天前后 7 天内的一个日期。"
                 value={value}
-                renderDisplayString={(value) => formatTemporal(value, "yyyy-MM-dd")}
+                renderDisplayString={date => date?.toPlainDate().toString() ?? ""}
                 range={{
                     start: now.subtract({ days: 7 }),
                     end: now.add({ days: 7 }),

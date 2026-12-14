@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { fireEvent, render, screen } from "@crab-dev/wake/test/react";
-import type { ReactNode } from 'react';
+import { fireEvent, render, screen } from "@crab-dev/wake/test/dom";
+import type { Child } from "@crab-dev/aot-dom";
 mock.module('@crab-dev/rc-dropdown-container/internal', () => ({
     useDropdownPositionReference: () => () => {},
 }));
@@ -22,7 +22,7 @@ beforeAll(() => {
 // 并通过 useImperativeHandle 暴露 scrollToCell —— 正确的 Select 会拿到 gridRef
 // 并调用它,把视口外的高亮行滚进来。
 mock.module('@crab-dev/rc-virtual', async () => {
-    const mockReact = await mock.actual<typeof import("react")>("react");
+    const dom = await mock.actual<typeof import("@crab-dev/aot-dom")>("@crab-dev/aot-dom");
     function MockVirtual({ renderRows, gridTemplateRows, viewportHeight, gridRef, }: {
         renderRows: (rowRange: [
             number,
@@ -30,39 +30,37 @@ mock.module('@crab-dev/rc-virtual', async () => {
         ], columnRange: [
             number,
             number
-        ]) => ReactNode;
+        ]) => Child;
         gridTemplateRows: number[];
         viewportHeight: number;
         gridRef?: {
             current: unknown;
         };
     }) {
-        const rowCount = gridTemplateRows.length;
-        const rowHeight = gridTemplateRows[0] ?? 32;
-        const visibleCount = Math.max(1, Math.floor(viewportHeight / rowHeight));
-        const [start, setStart] = mockReact.useState(0);
-        const end = Math.min(rowCount - 1, start + visibleCount - 1);
-        mockReact.useImperativeHandle(gridRef as never, () => ({
+        const visibleCount = () => Math.max(1, Math.floor(viewportHeight / (gridTemplateRows[0] ?? 32)));
+        const [start, setStart] = dom.useCell(0);
+        const end = () => Math.min(gridTemplateRows.length - 1, start() + visibleCount() - 1);
+        dom.useImperativeHandle(gridRef as never, () => ({
             scrollToCell: ({ rowIndex }: {
                 rowIndex?: number;
             }) => {
                 if (rowIndex == null)
                     return;
-                if (rowIndex < start)
+                if (rowIndex < start())
                     setStart(rowIndex);
-                else if (rowIndex > end)
-                    setStart(rowIndex - visibleCount + 1);
+                else if (rowIndex > end())
+                    setStart(rowIndex - visibleCount() + 1);
             },
-            getScrollCellPosition: () => ({ rowIndex: start, columnIndex: 0 }),
+            getScrollCellPosition: () => ({ rowIndex: start(), columnIndex: 0 }),
         }));
-        return (<div data-testid="vlist" data-visible={`${start}-${end}`}>
-            {renderRows([start, end], [0, 0])}
+        return (<div data-testid="vlist" data-visible={() => start() + "-" + end()}>
+            {() => renderRows([start(), end()], [0, 0])}
         </div>);
     }
     return { __esModule: true, default: MockVirtual };
 });
 mock.module('@crab-dev/rc-dropdown-container', async () => {
-    const mockReact = await mock.actual<typeof import("react")>("react");
+    const dom = await mock.actual<typeof import("@crab-dev/aot-dom")>("@crab-dev/aot-dom");
     type MockDropdownContextValue = {
         state: {
             open: boolean;
@@ -75,38 +73,38 @@ mock.module('@crab-dev/rc-dropdown-container', async () => {
             setReference: () => void;
         };
     };
-    const DropdownContext = mockReact.createContext<MockDropdownContextValue | null>(null);
+    const DropdownContext = dom.createContext<MockDropdownContextValue | null>(null);
     function MockDropdownContainer({ children, overlay, open: controlledOpen, defaultOpen = false, onOpenChange }: {
-        children: ReactNode;
-        overlay: ReactNode;
+        children: Child;
+        overlay: Child;
         open?: boolean;
         defaultOpen?: boolean;
         onOpenChange?: (open: boolean, details: { reason: 'trigger' }) => void;
     }) {
-        const [internalOpen, setOpen] = mockReact.useState(defaultOpen);
-        const open = controlledOpen ?? internalOpen;
+        const [internalOpen, setOpen] = dom.useCell(defaultOpen);
+        const open = () => controlledOpen ?? internalOpen();
         const ctx = {
-            state: { open },
+            state: { get open() { return open(); } },
             dispatch: (action: {
                 type: 'setOpen';
                 payload: boolean;
             }) => {
                 if (action.type === 'setOpen') {
+                    if (action.payload !== open()) onOpenChange?.(action.payload, { reason: 'trigger' });
                     if (controlledOpen === undefined) setOpen(action.payload);
-                    if (action.payload !== open) onOpenChange?.(action.payload, { reason: 'trigger' });
                 }
             },
             refs: { setReference: () => { } },
         };
         return (<div>
-            <DropdownContext value={ctx}>
+            <DropdownContext.Provider value={ctx}>
                 {children}
-                {open ? overlay : null}
-            </DropdownContext>
+                {() => open() ? overlay : null}
+            </DropdownContext.Provider>
         </div>);
     }
     function useDropdownContext() {
-        const context = mockReact.use(DropdownContext);
+        const context = dom.useContext(DropdownContext);
         if (!context) {
             throw new Error('useDropdownContext must be used within a DropdownContainer');
         }
@@ -123,9 +121,7 @@ beforeAll(async () => {
     const selectModule = await mock.import<typeof import("../select.js")>("../select.js");
     Select = selectModule.default;
 });
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+
 const inputValueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
 const changeInputValue = async (input: HTMLInputElement, value: string) => {
     if (!inputValueSetter) {
@@ -191,7 +187,7 @@ describe('rc-select 严重问题回归', () => {
         expect(onChange).toHaveBeenCalledWith('beta', expect.objectContaining({ reason: 'select', option: expect.objectContaining({ value: 'beta' }) }));
     });
     // ── #3:分组 key 不碰撞 ─────────────────────────────────────────────────────
-    it('#3: 分组标题为 ReactNode 时不产生重复 key 警告', async () => {
+    it('#3: 分组标题为 AOT DOM 节点 时不产生重复 key 警告', async () => {
         const errorSpy = mock.spyOn(console, 'error').implement(() => { });
         await render(<Select aria-label="s3" options={[
             { label: <span>Fruits</span>, options: [{ label: 'Apple', value: 'apple' }] },

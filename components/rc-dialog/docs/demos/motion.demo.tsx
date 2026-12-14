@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from '@crab-dev/aot-dom';
 import Dialog from '@crab-dev/rc-dialog';
 import Button from '@crab-dev/rc-button';
 
@@ -13,7 +13,7 @@ export default function MotionDemo() {
     return <>
         <Button onClick={() => setOpen(true)}>打开连续性演示</Button>
         <Dialog title="动效连续性" open={open} onOpenChange={setOpen} shouldResetContent={false}>
-            <label>草稿 <input aria-label="连续性草稿" value={draft} onChange={event => setDraft(event.target.value)} /></label>
+            <label>草稿 <input aria-label="连续性草稿" value={draft} onInput={event => setDraft(event.currentTarget.value)} /></label>
             <p>点击下方按钮，面板会在关闭后 80ms 重新打开。</p>
             <Button onClick={() => {
                 clearTimeout(timer.current);

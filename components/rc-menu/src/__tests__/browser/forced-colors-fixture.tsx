@@ -1,16 +1,16 @@
-import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { mount } from '@crab-dev/aot-dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Menu, { MenuItemType } from '../../../esm/index.mjs';
 import { colorChannels, matchingPixels, screenshotPixels } from '../../../../../test/forced-color-pixels.mjs';
 
 const params = new URLSearchParams(location.search);
-const designSystem = params.get('designSystem') as 'md3' | 'macos' | 'shadcn';
+const designSystem = params.get('designSystem') as 'crab';
 const colorMode = params.get('colorMode') as 'light' | 'dark';
-if (!['md3', 'macos', 'shadcn'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw new Error('Invalid forced-color fixture configuration');
+if (!['crab'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw new Error('Invalid forced-color fixture configuration');
 const host = document.getElementById('root');
 if (!host) throw new Error('Missing fixture host');
-const root = createRoot(host);
+const container = host;
+let dispose: (() => void) | undefined;
 const directions = ['ltr', 'rtl'] as const;
 const leaf = (key: string, title: string) => ({ type: MenuItemType.Item, key, title });
 const verticalItems = [
@@ -100,18 +100,19 @@ function snapshot() {
 }
 
 async function prepare() {
-    flushSync(() => root.render(<ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-        <div style={{ minHeight: 720, background: 'Canvas', color: 'CanvasText' }}>
+    dispose?.();
+    dispose = mount(container, <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
+        <div style={{ minHeight: '720px', background: 'Canvas', color: 'CanvasText' }}>
             {directions.map((direction, index) => <ConfigProvider key={direction} direction={direction}>
-                <div data-scene={`${direction}-vertical`} style={{ position: 'absolute', left: 40 + index * 640, top: 40, width: 300 }}>
+                <div data-scene={`${direction}-vertical`} style={{ position: 'absolute', left: (40 + index * 640) + 'px', top: '40px', width: '300px' }}>
                     <Menu items={verticalItems} selectedKeys={['current']} openKeys={['open']} />
                 </div>
-                <div data-scene={`${direction}-horizontal`} style={{ position: 'absolute', left: 40 + index * 640, top: 320, width: 500 }}>
+                <div data-scene={`${direction}-horizontal`} style={{ position: 'absolute', left: (40 + index * 640) + 'px', top: '320px', width: '500px' }}>
                     <Menu mode="horizontal" items={horizontalItems} selectedKeys={['current', 'nested-current']} openKeys={['root']} />
                 </div>
             </ConfigProvider>)}
         </div>
-    </ConfigProvider>));
+    </ConfigProvider>);
     await document.fonts.ready;
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     // Wait for natural finite effects; never finish/cancel or disable motion.

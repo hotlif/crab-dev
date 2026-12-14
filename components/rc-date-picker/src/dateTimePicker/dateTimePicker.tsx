@@ -2,7 +2,7 @@ import type { DropdownOpenChangeDetails } from '@crab-dev/rc-dropdown-container'
 import { nowZonedDateTime } from '../temporal.js';
 import { useControllableValue, useControllableOpen } from '@crab-dev/rc-hooks';
 import { usePickerLocale } from '../locale.js';
-import { useId, useRef, useState, type FC } from 'react';
+import { useId, useRef, useState } from '@crab-dev/aot-dom';
 import RcDropdownContainer from "@crab-dev/rc-dropdown-container";
 import { type LineEditProps } from "@crab-dev/rc-line-edit";
 
@@ -60,7 +60,7 @@ interface DateTimePickerBaseProps extends PickerFieldProps {
 
 export type DateTimePickerProps = DateTimePickerBaseProps & PickerValueProps<Temporal.ZonedDateTime> & PickerOpenProps;
 
-const DateTimePicker: FC<DateTimePickerProps> = ({
+const DateTimePicker = ({
     value: valueProp,
     defaultValue,
     open,
@@ -72,11 +72,11 @@ const DateTimePicker: FC<DateTimePickerProps> = ({
     locale: localeProp,
     range,
     panelProps,
-    renderDisplayString = (value) => value ? formatTemporal(value, "yyyy-MM-dd HH:mm:ss") : "",
+    renderDisplayString,
     ...restProps
-}) => {
+}: DateTimePickerProps) => {
 
-    const { locale, messages } = usePickerLocale(localeProp);
+    const { locale, messages } = usePickerLocale(() => localeProp);
     const popupId = useId();
     const [value, setValue] = useControllableValue<Temporal.ZonedDateTime | null, [PickerValueChangeDetails]>({ value: valueProp, defaultValue: defaultValue ?? null, onValueChange });
     const [isOpen, setOpen] = useControllableOpen<DropdownOpenChangeDetails>({ open, defaultOpen, onOpenChange });
@@ -108,7 +108,7 @@ const DateTimePicker: FC<DateTimePickerProps> = ({
             )}
         >
             <DateTimePickerInput locale={locale} popupId={popupId}
-                value={renderDisplayString(value)}
+                value={renderDisplayString ? renderDisplayString(value) : value ? formatTemporal(value, "yyyy-MM-dd HH:mm:ss") : ""}
                 onValueChange={changeValue}
                 instance={dateTimePickerPanelInstance}
                 onOpen={() => setSelectValues([value ?? nowZonedDateTime(timeZone)])}

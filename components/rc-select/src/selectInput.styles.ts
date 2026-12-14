@@ -53,9 +53,6 @@ export const fieldControlStyle = css`
     grid-column: 1;
     grid-row: 1;
     &[data-labeled="true"] { grid-row: ${semanticToken.field.layout['control-row']}; }
-    &[data-appearance="filled"][data-labeled="true"] > [data-role="select-value"] {
-        padding-top: ${semanticToken.field.input['filled-padding-top']};
-    }
     &[data-appearance="filled"] {
         border-radius: ${semanticToken.field.filled['border-radius']};
         border-width: ${semanticToken.field.filled['border-width']};
@@ -96,45 +93,11 @@ export const fieldControlStyle = css`
             &:is(:focus-within, [aria-expanded="true"]) { box-shadow: ${semanticToken.field.outlined['shadow-warning']}; }
         }
     }
-    & > fieldset {
-        display: ${semanticToken.field.outline.display};
-        position: absolute;
-        inset: calc(0px - ${semanticToken.field.label.floating['line-height']} / 2) 0 0;
-        margin: 0;
-        padding: 0;
-        min-width: 0;
-        pointer-events: none;
-        border: ${token.root['border-width']} solid ${token.root['border-color']};
-        border-radius: inherit;
-    }
-    & > fieldset > legend {
-        visibility: hidden;
-        overflow: hidden;
-        max-width: 0;
-        height: ${semanticToken.field.label.floating['line-height']};
-        margin-inline-start: ${semanticToken.field.outline['legend-margin']};
-        padding: 0;
-        font-size: ${semanticToken.field.label.floating['font-size']};
-        line-height: 1;
-        white-space: nowrap;
-    }
-    &:is(:focus-within, [data-floating="true"]) > fieldset > legend {
-        max-width: 100%;
-        padding-inline: ${semanticToken.field.outline['legend-padding']};
-    }
-    &:hover:not([aria-disabled="true"]) > fieldset { border-color: ${token.root['border-color-hover']}; }
-    &:is(:focus-within, [aria-expanded="true"]) > fieldset {
-        border-color: ${token.root['border-color-focus']};
-        border-width: ${token.field.outline['border-width-focus']};
-    }
-    &&[data-status="error"] > fieldset { border-color: ${token.root['border-color-error']}; }
-    &&[data-status="warning"] > fieldset { border-color: ${token.root['border-color-warning']}; }
     &&[aria-disabled="true"] {
         opacity: 1;
         color: ${semanticToken.field.disabled.color};
         border-color: ${semanticToken.field.disabled['border-color']};
         box-shadow: none;
-        & > fieldset { border-color: ${semanticToken.field.disabled['border-color']}; }
         & [data-role="select-suffix"] { color: inherit; }
         & [data-role="select-value"] { color: inherit; }
         & [data-role="select-placeholder"], & [data-role="select-suffix"] button { color: inherit; }
@@ -147,7 +110,6 @@ export const fieldControlStyle = css`
     }
     @media (forced-colors: active) {
         && { border-color: CanvasText; background: Canvas; }
-        & > fieldset { display: none; }
         &[aria-disabled="true"] { border-color: GrayText; }
     }
 `;
@@ -177,6 +139,7 @@ export const fieldLayoutStyle = css`
         font-size: ${semanticToken.field.label['font-size']};
         line-height: ${semanticToken.field.label['line-height']};
         transition: ${token.field.transition};
+        font-weight: ${token.field.label['font-weight']};
         & > [data-required-marker] {
             flex-shrink: 0;
             order: ${semanticToken.field.required.order};
@@ -184,22 +147,8 @@ export const fieldLayoutStyle = css`
         }
         & > [id] { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     }
-    &:is(:focus-within, [data-floating="true"]) > [data-role="select-label"] {
-        align-self: ${semanticToken.field.label.floating.align};
-        font-size: ${semanticToken.field.label.floating['font-size']};
-        line-height: ${semanticToken.field.label.floating['line-height']};
-        transform: ${semanticToken.field.label.floating.transform};
-    }
-    &[data-appearance="filled"]:is(:focus-within, [data-floating="true"]) > [data-role="select-label"] {
-        margin-block-start: ${semanticToken.field.label.filled.offset};
-        transform: none;
-    }
-    &:is(:focus-within, [data-open="true"]) > [data-role="select-label"] { color: ${token.field.label['color-focus']}; }
-    &[data-status="error"] > [data-role="select-label"] { color: ${token.field['color-error']}; }
-    &[data-status="warning"] > [data-role="select-label"] { color: ${token.field['color-warning']}; }
     &[data-disabled="true"] > [data-role="select-label"] { color: ${semanticToken.field.disabled.color}; }
     &[data-disabled="true"] > [data-role="select-label"] > [data-required-marker] { color: inherit; }
-    &[data-labeled="true"][data-floating="false"]:not(:focus-within) [data-role="select-placeholder"] { color: ${semanticToken.field.label['empty-placeholder-color']}; }
     @media (prefers-reduced-motion: reduce) { & > [data-role="select-label"] { transition: none; } }
     @media (forced-colors: active) {
         & > [data-role="select-label"] { color: CanvasText; }

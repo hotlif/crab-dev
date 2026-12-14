@@ -1,9 +1,7 @@
 import { usePickerLocale } from '../locale.js';
-import { useConfig } from '@crab-dev/rc-config-provider';
-import RcButton from "@crab-dev/rc-button"
+import RcButton from "@crab-dev/rc-button";
 import { useDropdownContext } from "@crab-dev/rc-dropdown-container";
 import { css } from '@crab-dev/css';
-import type { FC } from "react";
 import DatePickerPanel, { type DatePickerPanelProps } from '../panels/datePickerPanel.js';
 import token from '../token.js';
 
@@ -12,15 +10,14 @@ interface DatePickerOverlayProps extends DatePickerPanelProps {
     onSelectValuesChange?: (values: Temporal.ZonedDateTime[]) => void;
 }
 
-const DatePickerOverlay: FC<DatePickerOverlayProps> = ({
+const DatePickerOverlay = ({
     value,
     selectValues,
     onValueChange,
     onSelectValuesChange,
     ...restProps
-}) => {
-    const macos = useConfig().designSystem === 'macos';
-    const { messages } = usePickerLocale(restProps.locale);
+}: DatePickerOverlayProps) => {
+    const { messages } = usePickerLocale(() => restProps.locale);
     const {
         dispatch
     } = useDropdownContext<HTMLInputElement>();
@@ -43,7 +40,7 @@ const DatePickerOverlay: FC<DatePickerOverlayProps> = ({
                 `}
             >
                 <RcButton
-                    appearance={macos ? 'outlined' : 'text'}
+                    appearance={'text'}
                     size="s"
                     onClick={() => {
                         dispatch({

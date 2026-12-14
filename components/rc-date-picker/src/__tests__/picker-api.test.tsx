@@ -1,6 +1,7 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { beforeAll, beforeEach, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
-import { createRef, type ReactNode } from 'react';
+import { fireEvent, render, renderComponent, screen } from '@crab-dev/wake/test/dom';
+import type { Child } from '@crab-dev/aot-dom';
 import type { PickerValueChangeDetails } from '../types.js';
 import { setupTimePickerDOM } from './timePicker-test-helpers.js';
 import { Temporal as TemporalValue } from '@js-temporal/polyfill';
@@ -13,7 +14,7 @@ mock.module('@crab-dev/rc-dropdown-container/internal', () => ({
 }));
 mock.module('@crab-dev/rc-dropdown-container', () => ({
     __esModule: true,
-    default: ({ children, overlay }: { children: ReactNode; overlay: ReactNode }) => <>{children}{overlay}</>,
+    default: ({ children, overlay }: { children: Child; overlay: Child }) => <>{children}{overlay}</>,
     useDropdownContext: () => ({ state: { open: false }, dispatch, refs: { setReference: () => {} } }),
 }));
 beforeEach(() => { dispatch.clear(); });
@@ -35,14 +36,14 @@ describe('Picker field and panel boundaries', () => {
         const initial = Temporal.ZonedDateTime.from('2026-10-01T12:00:00+08:00[Asia/Singapore]');
         let confirmedDay = 0;
         const changed = mock.fn<(next: Temporal.ZonedDateTime | null, details: PickerValueChangeDetails) => void>((next) => { confirmedDay = next?.day ?? 0; });
-        const view = await render(<DatePicker defaultValue={initial} onValueChange={changed} />);
+        const view = await renderComponent(DatePicker, { defaultValue: initial, onValueChange: changed });
         await fireEvent.click(screen.getByRole('button', { name: '2026-10-02' }));
         expect(changed).not.toHaveBeenCalled();
         await fireEvent.click(screen.getByRole('button', { name: '确定' }));
         expect(confirmedDay).toBe(2);
         expect(changed.calls.calls[0][1]).toEqual({ reason: 'confirm' });
         expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('2026-10-02');
-        await view.rerender(<DatePicker defaultValue={initial.add({ days: 5 })} onValueChange={changed} />);
+        await view.updateProps({ defaultValue: initial.add({ days: 5 }), onValueChange: changed });
         expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('2026-10-02');
     });
 
@@ -67,13 +68,13 @@ describe('Picker field and panel boundaries', () => {
     });
 
     it('routes field props, panel props and refs to their own elements', async () => {
-        const ref = createRef<HTMLInputElement>();
+        const ref: { current: HTMLInputElement | null } = { current: null };
         const onFocus = mock.fn();
         const view = await render(<DatePicker value={null} id='field' name='date' ref={ref} onFocus={onFocus} panelProps={{ id: 'calendar', 'aria-label': 'Panel' }} />);
         expect(ref.current?.id).toBe('field');
         expect(ref.current?.name).toBe('date');
         expect(document.getElementById('calendar')?.tagName).toBe('DIV');
-        await act(() => { ref.current!.focus(); });
+        flushSync(() => { ref.current!.focus(); });
         expect(onFocus).toHaveBeenCalled();
         expect(dispatch).toHaveBeenCalledWith({ type: 'setOpen', payload: true });
         expect(document.getElementById('calendar')?.tagName).toBe('DIV');

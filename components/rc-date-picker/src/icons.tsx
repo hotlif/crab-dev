@@ -1,4 +1,4 @@
-import type { SVGProps } from 'react';
+import type { SVGProps } from '@crab-dev/aot-dom';
 
 export const ChevronDoubleLeft = (props: SVGProps<SVGSVGElement>) => {
     return (

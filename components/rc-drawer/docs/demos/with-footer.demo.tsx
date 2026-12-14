@@ -3,7 +3,7 @@ export const meta = {
     description: "通过 `footer` 传入操作按钮，适合承载表单提交场景。",
 };
 
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 
 import Drawer from "../../src/index.js";

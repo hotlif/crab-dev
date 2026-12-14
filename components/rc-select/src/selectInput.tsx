@@ -4,20 +4,11 @@ import Button from "@crab-dev/rc-button";
 import { SpinIndicator } from '@crab-dev/rc-spin';
 import Tag from "@crab-dev/rc-tag";
 import { css, cx } from "@crab-dev/css";
-import { useLocale, useConfig } from '@crab-dev/rc-config-provider';
-import { useCallback, useEffect, useEffectEvent, useRef, useState, type FC, type FocusEventHandler, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type Ref, type RefObject } from "react";
+import { useLocale } from '@crab-dev/rc-config-provider';
+import { bind, mergeRefs, useEffect, useLayoutEffect, useRef, useState, type Component, type DOMEvent, type DOMEventHandler, type Child, type Ref, type RefTarget } from "@crab-dev/aot-dom";
 import token, { vars } from "./token.js";
 import type { FlatOption, SelectChangeDetails, SelectOption } from "./types.js";
 import { controlStyle, fieldControlStyle, fieldLayoutStyle, controlDisabledStyle, controlErrorStyle, controlWarningStyle, valueWrapStyle, singleValueStyle, placeholderStyle, searchInputStyle, caretStyle, caretOpenStyle, tagLabelStyle, suffixWrapStyle, actionStyle, loadingIconStyle } from "./selectInput.styles.js";
-// ref 可能是回调形式或 RefObject 形式，统一赋值以便与内部 ref 合并
-const setRef = (ref: Ref<HTMLDivElement> | undefined, node: HTMLDivElement | null) => {
-    if (typeof ref === "function") {
-        ref(node);
-    } else if (ref) {
-        ref.current = node;
-    }
-};
-
 // 度量(padding/字号/行高)与"高度策略"分开维护——原因见下方 sizeHeight*Map 的注释。
 const sizeMetricsMap = {
     large: css`
@@ -75,8 +66,8 @@ const ClearIcon = () => (
 // ─── Props ───────────────────────────────────────────────────────────────────
 
 interface SelectInputProps {
-    ref?: Ref<HTMLDivElement>;
-    controlRef: RefObject<HTMLDivElement | null>;
+    ref?: RefTarget<HTMLDivElement>;
+    controlRef: Ref<HTMLDivElement | null>;
     id: string;
     ariaLabel?: string;
     ariaLabelledBy?: string;
@@ -100,7 +91,7 @@ interface SelectInputProps {
     highlightIndex: number;
     highlightedOption: FlatOption | undefined;
     listboxId: string;
-    tagRender?: (option: SelectOption, onClose: (event?: SelectChangeDetails['event']) => void) => ReactNode;
+    tagRender?: (option: SelectOption, onClose: (event?: SelectChangeDetails['event']) => void) => Child;
     onSearchTextChange: (value: string) => void;
     onOpenStateChange: (nextOpen: boolean) => void;
     onWidthChange: (width: number) => void;
@@ -108,13 +99,13 @@ interface SelectInputProps {
     onSelectHighlighted: (option: FlatOption, event: SelectChangeDetails['event']) => void;
     onClear: (event: SelectChangeDetails['event']) => void;
     onRemoveTag: (value: string, event?: SelectChangeDetails['event']) => void;
-    onFocus?: FocusEventHandler<HTMLDivElement>;
-    onBlur?: FocusEventHandler<HTMLDivElement>;
+    onFocus?: DOMEventHandler<HTMLDivElement, FocusEvent>;
+    onBlur?: DOMEventHandler<HTMLDivElement, FocusEvent>;
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
-const SelectInput: FC<SelectInputProps> = ({
+const SelectInput: Component<SelectInputProps> = ({
     ref,
     controlRef,
     id,
@@ -152,10 +143,9 @@ const SelectInput: FC<SelectInputProps> = ({
     onBlur,
 }) => {
     const { state, refs, dispatch } = useDropdownContext<HTMLDivElement>();
-    const { messages } = useLocale();
-    const { designSystem } = useConfig();
+    const locale = useLocale();
     const inputRef = useRef<HTMLInputElement>(null);
-    const open = state.open;
+    const open = () => state.open;
     const [hovered, setHovered] = useState(false);
     const [actionFocused, setActionFocused] = useState(false);
     const [withoutHover, setWithoutHover] = useState(false);
@@ -169,24 +159,9 @@ const SelectInput: FC<SelectInputProps> = ({
         return () => media.removeEventListener('change', update);
     }, []);
 
-    const syncOpen = useEffectEvent(onOpenStateChange);
+    const mergeRef = mergeRefs(controlRef, refs.setReference, ref);
 
-    // 例外 1（可变实例状态 ref）：ref callback 需要稳定，避免每次渲染都以 null 触发一轮
-    // 卸载态 refs.setReference(null) / 外部 ref 清空后再重新挂载。
-    const mergeRef = useCallback(
-        (node: HTMLDivElement | null) => {
-            controlRef.current = node;
-
-            if (typeof refs.setReference === "function") {
-                refs.setReference(node);
-            }
-
-            setRef(ref, node);
-        },
-        [refs.setReference, ref, controlRef],
-    );
-
-    useEffect(() => {
+    useLayoutEffect(() => {
         const el = controlRef.current;
 
         if (!el) {
@@ -202,35 +177,35 @@ const SelectInput: FC<SelectInputProps> = ({
         observer.observe(el);
 
         return () => observer.disconnect();
-    }, [onWidthChange]);
+    }, () => [onWidthChange]);
 
     useEffect(() => {
-        if (open && searchable && !disabled) {
+        if (open() && searchable && !disabled) {
             queueMicrotask(() => inputRef.current?.focus());
         }
-    }, [disabled, open, searchable]);
+    });
 
     useEffect(() => {
         if (autoFocus && !disabled && controlRef.current) {
             controlRef.current.focus();
         }
-    }, [autoFocus, disabled]);
+    });
 
     // 仅同步容器已提交的展开状态；初始展开也需要定位当前选中项。
     // 关闭请求被受控父级拒绝时，保留搜索草稿与高亮。
-    useEffect(() => {
-        syncOpen(open);
-    }, [open]);
+    useLayoutEffect(() => {
+        onOpenStateChange(open());
+    }, () => [open()]);
 
     const handleClick = () => {
         if (disabled) {
             return;
         }
 
-        dispatch({ type: "setOpen", payload: !open });
+        dispatch({ type: "setOpen", payload: !open() });
     };
 
-    const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const handleKeyDown = (e: DOMEvent<HTMLDivElement, KeyboardEvent>) => {
         if (disabled) {
             return;
         }
@@ -239,7 +214,7 @@ const SelectInput: FC<SelectInputProps> = ({
             case "ArrowDown":
                 e.preventDefault();
 
-                if (!open) {
+                if (!open()) {
                     dispatch({ type: "setOpen", payload: true });
                 }
 
@@ -249,7 +224,7 @@ const SelectInput: FC<SelectInputProps> = ({
             case "ArrowUp":
                 e.preventDefault();
 
-                if (!open) {
+                if (!open()) {
                     dispatch({ type: "setOpen", payload: true });
                 }
 
@@ -259,23 +234,23 @@ const SelectInput: FC<SelectInputProps> = ({
             case "Enter":
                 e.preventDefault();
 
-                if (open && highlightedOption) {
+                if (open() && highlightedOption) {
                     onSelectHighlighted(highlightedOption, e);
 
                     if (!multiple) {
                         dispatch({ type: "setOpen", payload: false });
                     }
-                } else if (!open) {
+                } else if (!open()) {
                     dispatch({ type: "setOpen", payload: true });
                 }
 
                 break;
 
             case " ":
-                if (!searchable || !open) {
+                if (!searchable || !open()) {
                     e.preventDefault();
 
-                    if (!open) {
+                    if (!open()) {
                         dispatch({ type: "setOpen", payload: true });
                     }
                 }
@@ -283,10 +258,10 @@ const SelectInput: FC<SelectInputProps> = ({
                 break;
 
             case "Escape":
-                if (open) {
+                if (open()) {
                     e.preventDefault();
                     controlRef.current?.focus();
-                    dispatch({ type: "setOpen", payload: false, details: { reason: 'escape', event: e.nativeEvent } });
+                    dispatch({ type: "setOpen", payload: false, details: { reason: 'escape', event: e } });
                 }
 
                 break;
@@ -310,25 +285,25 @@ const SelectInput: FC<SelectInputProps> = ({
         controlRef.current?.focus();
         onClear(event);
 
-        if (open) {
+        if (open()) {
             dispatch({ type: "setOpen", payload: false });
         }
     };
 
-    const handleClearClick = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    const handleClearClick = (e: DOMEvent<HTMLButtonElement, MouseEvent>) => {
         e.stopPropagation();
         triggerClear(e);
     };
 
     // 交给原生按钮激活，阻止父级 combobox 把同一按键解释成展开或选择。
-    const handleClearKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const handleClearKeyDown = (e: DOMEvent<HTMLButtonElement, KeyboardEvent>) => {
         if (e.key === "Enter" || e.key === " ") {
             e.stopPropagation();
         }
     };
 
-    const canClear = allowClear && !disabled && selectedOptions.length > 0;
-    const showClear = canClear && (hovered || actionFocused || withoutHover);
+    const canClear = () => allowClear && !disabled && selectedOptions.length > 0;
+    const showClear = () => canClear() && (hovered || actionFocused || withoutHover);
 
     const renderTag = (opt: SelectOption) => {
         const handleClose = (event?: SelectChangeDetails['event']) => { if (!disabled) onRemoveTag(opt.value, event); };
@@ -342,7 +317,7 @@ const SelectInput: FC<SelectInputProps> = ({
                 key={opt.value}
                 size="small"
                 closable={!disabled}
-                closeAriaLabel={messages.select.removeTag(typeof opt.label === "string" ? opt.label : opt.value)}
+                closeAriaLabel={locale.messages.select.removeTag(typeof opt.label === "string" ? opt.label : opt.value)}
                 onClose={handleClose}
             >
                 <span className={tagLabelStyle}>{opt.label}</span>
@@ -366,49 +341,40 @@ const SelectInput: FC<SelectInputProps> = ({
         return selectedOptions.map(renderTag);
     };
 
+    // The search input remains mounted while filtering. Reusing the same
+    // branch preserves composition, focus and the current selection.
+    const search = (
+        <>
+            {() => multiple ? renderTags() : null}
+            <RcLineEdit
+                ref={inputRef}
+                aria-label={ariaLabel ?? label ?? placeholder}
+                bordered={false}
+                disabled={disabled}
+                value={searchText}
+                placeholder={multiple && selectedOptions.length > 0 ? "" : placeholder}
+                onInput={event => onSearchTextChange(event.currentTarget.value)}
+                onClick={event => event.stopPropagation()}
+                className={searchInputStyle}
+            />
+        </>
+    );
+    const empty = <span data-role="select-placeholder" className={placeholderStyle}>{placeholder}</span>;
+    const single = <span className={singleValueStyle}>{() => selectedOptions[0]?.label}</span>;
     const renderContent = () => {
-        if (searchable && open) {
-            return (
-                <>
-                    {multiple && renderTags()}
-                    <RcLineEdit
-                        ref={inputRef}
-                        aria-label={ariaLabel ?? label ?? placeholder}
-                        bordered={false}
-                        disabled={disabled}
-                        value={searchText}
-                        placeholder={multiple && selectedOptions.length > 0 ? "" : placeholder}
-                        onChange={(e) => onSearchTextChange(e.target.value)}
-                        onClick={(e) => e.stopPropagation()}
-                        className={searchInputStyle}
-                    />
-                </>
-            );
-        }
-
-        if (multiple) {
-            if (selectedOptions.length === 0) {
-                return <span data-role="select-placeholder" className={placeholderStyle}>{placeholder}</span>;
-            }
-
-            return renderTags();
-        }
-
-        if (selectedOptions.length === 0) {
-            return <span data-role="select-placeholder" className={placeholderStyle}>{placeholder}</span>;
-        }
-
-        return <span className={singleValueStyle}>{selectedOptions[0]?.label}</span>;
+        if (searchable && open()) return search;
+        if (!selectedOptions.length) return empty;
+        return multiple ? renderTags() : single;
     };
 
     // 仅在展开时暴露 aria-controls/aria-activedescendant:浮层关闭时 SelectOverlay 未挂载,
     // 引用一个不存在的 id 对屏幕阅读器没有意义(§3 触发器与目标显式关联)。
-    const activeDescendantId =
-        open && highlightIndex >= 0 ? `${listboxId}-option-${highlightIndex}` : undefined;
+    const activeDescendantId = () =>
+        open() && highlightIndex >= 0 ? `${listboxId}-option-${highlightIndex}` : undefined;
 
     return (
         <div className={fieldLayoutStyle} data-labeled={Boolean(label)} data-appearance={appearance}
-            data-floating={Boolean(open || selectedOptions.length > 0 || searchText)} data-open={open}
+            data-open={open}
             data-status={status} data-disabled={disabled || undefined}>
         {label && <span data-role="select-label"><span id={labelId}>{label}</span>{required && <span data-required-marker="" aria-hidden="true">*</span>}</span>}
         <div
@@ -424,17 +390,16 @@ const SelectInput: FC<SelectInputProps> = ({
             // 否则输入框里那枚 spinner 对读屏完全不可感知
             aria-busy={loading || undefined}
             aria-haspopup="listbox"
-            aria-controls={open ? listboxId : undefined}
+            aria-controls={() => open() ? listboxId : undefined}
             aria-activedescendant={activeDescendantId}
             aria-invalid={status === "error" ? true : undefined}
             data-appearance={appearance}
             data-clearable={canClear}
             data-labeled={Boolean(label)}
-            data-floating={Boolean(open || selectedOptions.length > 0 || searchText)}
             data-status={status}
             tabIndex={disabled ? -1 : 0}
             ref={mergeRef}
-            className={cx.call(undefined, controlStyle,
+            className={() => cx(controlStyle,
                 sizeMetricsMap[size],
                 multiple ? sizeHeightFlexibleMap[size] : sizeHeightFixedMap[size],
                 disabled && controlDisabledStyle,
@@ -447,6 +412,8 @@ const SelectInput: FC<SelectInputProps> = ({
             onFocus={onFocus}
             onBlur={onBlur}
             onPointerOver={(event) => {
+                // A pointer landing directly on the caret should still open the list.
+                if (event.target instanceof Element && event.target.closest('[data-role="select-suffix"]')) return;
                 if (event.pointerType !== 'touch') setHovered(true);
             }}
             onPointerOut={(event) => {
@@ -455,28 +422,28 @@ const SelectInput: FC<SelectInputProps> = ({
                 }
             }}
         >
-            {label && appearance === "outlined" && <fieldset aria-hidden="true"><legend>{label}{required ? " *" : ""}</legend></fieldset>}
-            <div data-role="select-value" className={valueWrapStyle}>{renderContent()}</div>
+            <div data-role="select-value" className={valueWrapStyle}>{renderContent}</div>
             <span data-role="select-suffix" className={suffixWrapStyle}>
                 {loading ? (
                     <span aria-hidden="true" className={loadingIconStyle}><SpinIndicator /></span>
                 ) : null}
                 <Button
-                    data-role={showClear ? 'select-clear' : 'select-caret'}
+                    data-role={bind(() => showClear() ? 'select-clear' : 'select-caret')}
                     className={actionStyle}
                     type="button"
-                    tabIndex={canClear ? 0 : -1}
+                    tabIndex={bind(() => canClear() ? 0 : -1)}
                     appearance="text"
                     shape="circle"
                     size={size === 'small' ? 'xs' : size === 'large' ? 'm' : 's'}
                     disabled={disabled}
-                    aria-label={showClear ? messages.common.clear : open ? messages.select.closeOptions : messages.select.openOptions}
-                    aria-expanded={showClear ? undefined : open}
-                    icon={showClear ? <ClearIcon /> : <span aria-hidden="true" className={cx.call(undefined, caretStyle, open && designSystem !== 'macos' && caretOpenStyle)}>{designSystem === 'macos' ? <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="m5 5 3-3 3 3m-6 6 3 3 3-3" /></svg> : <CaretIcon />}</span>}
+                    aria-label={bind(() => showClear() ? locale.messages.common.clear : open() ? locale.messages.select.closeOptions : locale.messages.select.openOptions)}
+                    aria-expanded={bind(() => showClear() ? undefined : open())}
+                    icon={bind(() => showClear() ? <ClearIcon /> : <span aria-hidden="true" className={cx.call(undefined, caretStyle, open() && caretOpenStyle)}>{<CaretIcon />}</span>)}
+                    onMouseDown={event => event.preventDefault()}
                     onFocus={() => setActionFocused(true)}
                     onBlur={() => setActionFocused(false)}
                     onClick={(event) => {
-                        if (showClear) handleClearClick(event);
+                        if (showClear()) handleClearClick(event);
                         else {
                             event.stopPropagation();
                             handleClick();

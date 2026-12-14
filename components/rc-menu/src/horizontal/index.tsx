@@ -1,4 +1,4 @@
-import { type ReactNode, type FC, useRef } from "react";
+import { bind, mergeProps, useRef, type Child } from '@crab-dev/aot-dom';
 import { useMenuDisclosure, useMenuSelectionFocus } from '../interactions.js';
 import { css, cx } from "@crab-dev/css";
 
@@ -6,7 +6,6 @@ import { type MenuProps } from "../menu.js";
 import { ItemType, type Item } from "../type.js";
 import ItemGroup from "./itemGroup.js";
 import ItemNormal from "./itemNormal.js";
-import { FloatingTree } from "@floating-ui/react";
 import token from "../token.js";
 import { navigateMenu } from '../keyboard.js';
 
@@ -29,35 +28,35 @@ const horizontalMenuRoot = css`
 interface HorizontalMenuProps extends Omit<MenuProps, "mode"> {
 }
 
-const HorizontalMenu: FC<HorizontalMenuProps> = ({
-    className,
-    openKeys = [],
-    selectedKeys = [],
-    items = [],
-    onSelectedKeysChange,
-    onOpenKeysChange,
-    onClick,
-    onKeyDown,
-    ...props
-}) => {
+function HorizontalMenu(props: HorizontalMenuProps) {
     const root = useRef<HTMLUListElement | null>(null);
+    const openKeys = () => props.openKeys ?? [];
+    const selected = (item: Item) => props.selectedKeys?.includes(item.key) === true;
     const captureSelectionFocus = useMenuSelectionFocus(openKeys, root);
-    const { requestOpen, closeAll } = useMenuDisclosure(openKeys, onOpenKeysChange, root);
+    const { requestOpen, closeAll } = useMenuDisclosure(openKeys, (keys, details) => props.onOpenKeysChange?.(keys, details), root);
+    const native = mergeProps(() => {
+        const {
+            className: _class, openKeys: _open, selectedKeys: _selected, items: _items,
+            onSelectedKeysChange: _selection, onOpenKeysChange: _expansion, onClick: _click,
+            inlineCollapsed: _collapsed, onKeyDown: _keys, ...attributes
+        } = props;
+        return attributes;
+    });
 
-    const renderItem = (item: Item, children: ReactNode[], depth: number) => {
+    const renderItem = (item: Item, children: Child[], depth: number) => {
         return (
             <ItemNormal
                 key={item.key}
                 item={item}
                 depth={depth}
-                selected={selectedKeys.includes(item.key)}
-                open={openKeys.includes(item.key)}
+                selected={bind(() => selected(item))}
+                open={bind(() => openKeys().includes(item.key))}
                 onOpenChange={(next, event, dismissal) => requestOpen(item, depth, next, event, dismissal)}
                 onClick={param => {
                     if (!item.children?.length) captureSelectionFocus(param.event.currentTarget);
-                    onClick?.({ event: param.event, item: param.item });
-                    onSelectedKeysChange?.(selectedKeys.includes(item.key) ? [] : [item.key], { reason: selectedKeys.includes(item.key) ? 'deselect' : 'select', item, event: param.activationEvent ?? param.event });
-                    if (!item.children?.length && openKeys.length) {
+                    props.onClick?.({ event: param.event, item: param.item });
+                    props.onSelectedKeysChange?.(selected(item) ? [] : [item.key], { reason: selected(item) ? 'deselect' : 'select', item, event: param.activationEvent ?? param.event });
+                    if (!item.children?.length && openKeys().length) {
                         closeAll(item, param.activationEvent ?? param.event);
                     }
                 }}
@@ -67,7 +66,7 @@ const HorizontalMenu: FC<HorizontalMenuProps> = ({
         );
     }
 
-    const renderItemGroup = (item: Item, children: ReactNode[], depth: number) => {
+    const renderItemGroup = (item: Item, children: Child[], depth: number) => {
         return (
             <ItemGroup
                 key={item.key}
@@ -79,7 +78,7 @@ const HorizontalMenu: FC<HorizontalMenuProps> = ({
         );
     }
 
-    const renderMenu = (items: Item[], depth: number): ReactNode[] => {
+    const renderMenu = (items: Item[], depth: number): Child[] => {
         return items.map(item => {
             if (item.type === ItemType.ItemGroup ) {
                 return renderItemGroup(item, renderMenu(item.children ?? [], depth + 1), depth);
@@ -92,16 +91,10 @@ const HorizontalMenu: FC<HorizontalMenuProps> = ({
     }
 
     return (
-        <FloatingTree>
-            <ul
-                ref={root}
-                className={cx(className, horizontalMenuRoot)}
-                {...props}
-                onKeyDown={event => { onKeyDown?.(event); navigateMenu(event, true); }}
-            >
-                {renderMenu(items, 1)}
-            </ul>
-        </FloatingTree>
+        <ul ref={root} {...native} className={bind(() => cx(props.className, horizontalMenuRoot))}
+            onKeyDown={event => { props.onKeyDown?.(event); navigateMenu(event, true); }}>
+            {bind(() => renderMenu(props.items ?? [], 1), () => [props.items])}
+        </ul>
     )
 }
 

@@ -15,7 +15,7 @@ const SizeDemo = () => {
     return (
         <div
             style={{
-                width: 250
+                width: '250px'
             }}
         >
             <DatePickerPanel

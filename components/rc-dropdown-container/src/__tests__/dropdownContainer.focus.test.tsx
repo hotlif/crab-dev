@@ -1,12 +1,10 @@
 import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
-import { StrictMode } from 'react';
+import { fireEvent, render, screen } from '@crab-dev/wake/test/dom';
+import { flushSync } from '@crab-dev/aot-dom';
 
-// DOM has no layout engine. Compute the initial position once, without starting
-// continuous resize/scroll/layout observers. Keep the actual useFloating,
-// FloatingTree, FloatingPortal, interactions and useDismiss implementation.
-mock.module('@floating-ui/react', async () => {
-    const actual = await mock.actual<typeof import('@floating-ui/react')>('@floating-ui/react');
+// Use actual positioning without continuous layout observers in DOM tests.
+mock.module('@floating-ui/dom', async () => {
+    const actual = await mock.actual<typeof import('@floating-ui/dom')>('@floating-ui/dom');
     const autoUpdate: typeof actual.autoUpdate = (_reference, _floating, update) => {
         update();
         return () => {};
@@ -29,22 +27,21 @@ function Trigger({ name }: { name: string }) {
     const { refs, dispatch } = useDropdownContext<HTMLButtonElement>();
     return <button type="button" ref={refs.setReference} onFocus={() => dispatch({ type: 'setOpen', payload: true })}>{name}</button>;
 }
-// Floating UI schedules computePosition after the opening commit. Flush that
-// separate microtask boundary before assertions or automatic React cleanup.
-// https://floating-ui.com/docs/react#testing
-const waitForPosition = () => act(async () => {});
+const waitForPosition = async () => {
+    await Promise.resolve();
+    flushSync();
+    await Promise.resolve();
+    flushSync();
+};
 const focus = async (element: HTMLElement) => {
-    await act(async () => { element.focus(); });
+    element.focus();
     await waitForPosition();
 };
 const releaseView = async (view: { unmount: () => void | Promise<void> }) => {
     // Release the real autoUpdate observer/refs before the test callback exits.
-    // One task boundary drains pending computePosition promise callbacks while
-    // cleanup is still inside act; Wake's automatic cleanup remains enabled.
-    await act(async () => {
-        await view.unmount();
-        await new Promise<void>(resolve => setTimeout(resolve, 0));
-    });
+    // Drain pending position callbacks before the next test begins.
+    await view.unmount();
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
 };
 
 describe('Dropdown non-modal focus branches', () => {
@@ -171,14 +168,14 @@ describe('Dropdown non-modal focus branches', () => {
         } finally { await releaseView(view); }
     });
 
-    it('handles a null related target and releases cleanly in StrictMode', async () => {
+    it('handles a null related target and releases cleanly on unmount', async () => {
         const changed = mock.fn();
-        const view = await render(<StrictMode><DropdownContainer closeOnFocusOut onOpenChange={changed} overlay={<input aria-label="Editor" />}><Trigger name="Trigger" /></DropdownContainer></StrictMode>);
+        const view = await render(<DropdownContainer closeOnFocusOut onOpenChange={changed} overlay={<input aria-label="Editor" />}><Trigger name="Trigger" /></DropdownContainer>);
         try {
             await focus(screen.getByRole('button', { name: 'Trigger' }));
             const editor = screen.getByRole('textbox', { name: 'Editor' });
             await focus(editor);
-            await act(async () => { editor.blur(); });
+            editor.blur();
             await waitForPosition();
             expect(changed).toHaveBeenCalledTimes(2);
             expect(changed).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: 'focus-out' }));

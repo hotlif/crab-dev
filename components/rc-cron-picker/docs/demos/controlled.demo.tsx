@@ -3,7 +3,7 @@ export const meta = {
     description: "受控模式配合快捷预设:外部一键切换常用调度周期,面板与输入框同步跟随",
 };
 
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import Button from '@crab-dev/rc-button';
 import token from '@crab-dev/rc-token-semantic';

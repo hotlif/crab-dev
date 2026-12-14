@@ -1,7 +1,7 @@
 import { usePickerLocale } from '../locale.js';
 import { temporal, nowZonedDateTime } from '../temporal.js';
-import { useState, useEffect } from 'react';
-import type { HTMLAttributes, RefObject } from 'react';
+import { useLayoutEffect, useState, useEffect } from '@crab-dev/aot-dom';
+import type { HTMLAttributes, Ref } from '@crab-dev/aot-dom';
 import { cx } from '@crab-dev/css';
 import { getCalendarMatrix, getWeekDaysHeader, isWithinDateRange } from '../util.js';
 import { ChevronDoubleLeft, ChevronDoubleRight, ChevronLeft, ChevronRight } from '../icons.js';
@@ -55,24 +55,27 @@ export interface DatePickerPanelProps extends Omit<HTMLAttributes<HTMLDivElement
     /**
      * 获取实例对象
      */
-    instance?: RefObject<DatePickerPanelInstance | null>
+    instance?: Ref<DatePickerPanelInstance | null>
 }
 
 
 const DatePickerPanel = ({
     value,
-    timeZone = temporal.Now.timeZoneId(),
+    timeZone: zone,
     weekStartDay = 1,
     locale: localeProp,
-    selectValues = [],
+    selectValues: selectedDates,
     range,
     onSelect,
     instance,
     ...restProps
 }: DatePickerPanelProps) => {
-    const { locale, messages } = usePickerLocale(localeProp);
+    const { locale, messages } = usePickerLocale(() => localeProp);
     const { direction } = useConfig();
     const isRtl = (restProps.dir ?? direction) === 'rtl';
+    const defaultZone = temporal.Now.timeZoneId();
+    const timeZone = zone ?? defaultZone;
+    const selectValues = selectedDates ?? [];
     const viewValue = value.withTimeZone(timeZone);
     const [viewDate, setViewDate] = useState(viewValue);
     const [today, setToday] = useState(() => nowZonedDateTime(timeZone).toPlainDate());
@@ -89,9 +92,9 @@ const DatePickerPanel = ({
         };
         updateToday();
         return () => clearTimeout(midnight);
-    }, [timeZone]);
+    });
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (instance) {
             instance.current = {
                 keyboardNavigate: (direction: 'left' | 'right' | 'up' | 'down') => {
@@ -121,14 +124,11 @@ const DatePickerPanel = ({
             }
         }
         return () => { if (instance) instance.current = null; };
-    }, [instance, selectValues, range, viewDate, onSelect, isRtl]);
+    }, () => [instance, selectValues, range, viewDate, onSelect, isRtl]);
 
-    const calendarMatrix = getCalendarMatrix(viewDate.year, viewDate.month, weekStartDay, timeZone);
+    const matrix = getCalendarMatrix(viewDate.year, viewDate.month, weekStartDay, timeZone);
+    const calendarRows = matrix.filter((_, index) => index % 7 === 0).map((_, index) => matrix.slice(index * 7, index * 7 + 7));
     const weekDaysHeader = getWeekDaysHeader(viewDate.year, viewDate.month, weekStartDay, locale, timeZone);
-    const calendarRows: Temporal.ZonedDateTime[][] = [];
-    for (let index = 0; index < calendarMatrix.length; index += 7) {
-        calendarRows.push(calendarMatrix.slice(index, index + 7));
-    }
 
     const isCurrentMonth = (element: Temporal.ZonedDateTime) =>
         viewDate.year === element.year && viewDate.month === element.month;
@@ -181,8 +181,8 @@ const DatePickerPanel = ({
             <table className={calendarTableStyle} aria-label={messages.chooseDate}>
                 <thead>
                     <tr>
-                        {weekDaysHeader.map((day) => (
-                            <th className={calendarCellStyle} key={day} scope="col">
+                        {weekDaysHeader.map((day, index) => (
+                            <th className={calendarCellStyle} key={(weekStartDay + index) % 7} scope="col">
                                 <div className={calendarHeaderCellContentStyle}>{day}</div>
                             </th>
                         ))}

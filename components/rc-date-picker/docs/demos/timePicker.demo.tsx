@@ -4,7 +4,7 @@ export const meta = {
 };
 import { css } from '@crab-dev/css';
 import semantic from '@crab-dev/rc-token-semantic';
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import TimePicker from '../../src/timePicker/timePicker.js';
 import type { TimePickerValue } from '../../src/panels/timePickerPanel.js';
 

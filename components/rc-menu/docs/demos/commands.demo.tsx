@@ -1,6 +1,6 @@
 import { css } from '@crab-dev/css';
 import Button from '@crab-dev/rc-button';
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import { CommandMenu } from '../../src/index.js';
 
 export const meta = {

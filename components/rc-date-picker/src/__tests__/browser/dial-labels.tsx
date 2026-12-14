@@ -1,10 +1,11 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, render } from '@crab-dev/wake/test/react';
+import { render } from '@crab-dev/wake/test/dom';
 import ConfigProvider, { type ConfigDesignSystem } from '@crab-dev/rc-config-provider';
 import { TimePicker } from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
 
-const settle = () => act(async () => {
+const settle = () => flushSync(async () => {
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 });
 

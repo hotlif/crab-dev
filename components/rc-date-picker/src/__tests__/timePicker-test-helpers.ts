@@ -1,4 +1,5 @@
-import { act, fireEvent } from '@crab-dev/wake/test/react';
+import { flushSync } from '@crab-dev/aot-dom';
+import { fireEvent } from '@crab-dev/wake/test/dom';
 import { Temporal } from '@js-temporal/polyfill';
 
 export function setupTimePickerDOM() {
@@ -23,7 +24,13 @@ export function setupTimePickerDOM() {
         } });
     }
 }
+export async function settleFocusChange() {
+    // Dropdown resolves focus transitions after the native focusout/focusin pair.
+    await Promise.resolve();
+    flushSync();
+}
+
 export async function enterTime(input: HTMLElement, text: string) {
-    await act(() => Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, text));
+    flushSync(() => Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, text));
     await fireEvent.input(input);
 }

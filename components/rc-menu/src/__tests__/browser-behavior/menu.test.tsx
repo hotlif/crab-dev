@@ -1,7 +1,9 @@
 import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
-import { flushSync } from 'react-dom';
+import { fireEvent, render } from "@crab-dev/wake/test/dom";
+import { flushSync } from "@crab-dev/aot-dom";
 import type { MenuOpenKeysChangeDetails } from '../../menu.js';
+import { flushSync as flushSync2 } from "@crab-dev/aot-dom";
+import { renderComponent } from "@crab-dev/wake/test/dom";
 
 let Menu: (typeof import('../../menu.js'))['default'];
 let ItemType: (typeof import('../../type.js'))['ItemType'];
@@ -19,13 +21,13 @@ describe('Menu across actual document realms', () => {
         const items = [{ type: ItemType.ItemGroup, key: 'group', title: 'Group heading', children: [
             { type: ItemType.Item, key: 'child', title: 'Group child' },
         ] }];
-        const result = await render(<Menu mode="horizontal" dir="ltr" items={items} />);
+        const result = await renderComponent(Menu, { mode: "horizontal", dir: "ltr", items: items });
         const title = [...result.container.querySelectorAll('span')].find(node => node.textContent === 'Group heading')!;
         const header = title.parentElement!;
         const indent = getComputedStyle(header).paddingLeft;
         expect(Number.parseFloat(indent)).toBeGreaterThan(0);
         expect(getComputedStyle(header).paddingRight).toBe('0px');
-        await result.rerender(<Menu mode="horizontal" dir="rtl" items={items} />);
+        await result.updateProps({ mode: "horizontal", dir: "rtl", items: items });
         expect(getComputedStyle(header).paddingRight).toBe(indent);
         expect(getComputedStyle(header).paddingLeft).toBe('0px');
     });
@@ -52,12 +54,12 @@ describe('Menu across actual document realms', () => {
                 const event = new view.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
                 await fireEvent(second, event);
                 const actual = changes[0].event;
-                expect(actual && 'nativeEvent' in actual ? actual.nativeEvent : actual).toBe(event);
+                expect(actual).toBe(event);
                 expect(second.getAttribute('aria-expanded')).toBe('true');
                 await fireEvent(second, new view.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
                 expect(second.getAttribute('aria-expanded')).toBe('false');
                 // Settle the native ResizeObserver delivery after actual popup dismissal.
-                await act(async () => { await new Promise<void>(resolve => view.requestAnimationFrame(() => resolve())); });
+                await (async () => { await new Promise<void>(resolve => view.requestAnimationFrame(() => resolve())); })(); flushSync2();
                 await result.unmount();
             }
         } finally { frame.remove(); }
@@ -71,12 +73,12 @@ describe('Menu across actual document realms', () => {
         const trigger = result.container.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')!;
         const outside = result.container.querySelector<HTMLButtonElement>('[data-outside]')!;
         trigger.focus();
-        await act(async () => {
+        await (async () => {
             flushSync(() => { trigger.click(); });
             expect(trigger.getAttribute('aria-expanded')).toBe('true');
             outside.focus();
             await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-        });
+        })(); flushSync2();
         expect(trigger.getAttribute('aria-expanded')).toBe('false');
         expect(document.activeElement).toBe(outside);
         await result.unmount();

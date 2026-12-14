@@ -1,5 +1,4 @@
 {
-    "layout": "wide",
     "previewDensity": "regular",
     "groups": [
         {
@@ -11,8 +10,8 @@
         {
             "title": "功能演示",
             "demos": [
-                "commands.demo.tsx",
                 "basic.demo.tsx",
+                "commands.demo.tsx",
                 "group.demo.tsx",
                 "horizontal.demo.tsx",
                 "collapsed.demo.tsx"

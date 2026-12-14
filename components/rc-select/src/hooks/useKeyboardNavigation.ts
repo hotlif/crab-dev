@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCell } from "@crab-dev/aot-dom";
 
 import type { FlatOption } from "../types.js";
 
@@ -7,10 +7,11 @@ interface UseKeyboardNavigationOptions {
     open: boolean;
 }
 
-const useKeyboardNavigation = ({ filteredOptions, open }: UseKeyboardNavigationOptions) => {
-    const [highlightIndex, setHighlightIndex] = useState(-1);
+const useKeyboardNavigation = (options: UseKeyboardNavigationOptions) => {
+    const [highlightIndex, setHighlightIndex] = useCell(-1);
 
     const findNextEnabledIndex = (startIndex: number, direction: 1 | -1): number => {
+        const { filteredOptions } = options;
         const len = filteredOptions.length;
 
         if (len === 0) {
@@ -32,7 +33,7 @@ const useKeyboardNavigation = ({ filteredOptions, open }: UseKeyboardNavigationO
     };
 
     const moveHighlight = (direction: 1 | -1) => {
-        if (!open) {
+        if (!options.open) {
             return;
         }
 
@@ -49,13 +50,9 @@ const useKeyboardNavigation = ({ filteredOptions, open }: UseKeyboardNavigationO
         setHighlightIndex(-1);
     };
 
-    const highlightedOption = highlightIndex >= 0 && highlightIndex < filteredOptions.length
-        ? filteredOptions[highlightIndex]
-        : undefined;
-
     return {
-        highlightIndex,
-        highlightedOption,
+        get highlightIndex() { return highlightIndex(); },
+        get highlightedOption() { return options.filteredOptions[highlightIndex()]; },
         moveHighlight,
         resetHighlight,
         setHighlightIndex,

@@ -1,4 +1,4 @@
-import type { Ref, SyntheticEvent } from 'react';
+import type { RefTarget } from '@crab-dev/aot-dom';
 import type { LineEditProps } from '@crab-dev/rc-line-edit';
 import type { CronFieldKind } from './cron.js';
 import type { ControlledValueProps, ControlledOpenProps } from '@crab-dev/rc-hooks';
@@ -8,13 +8,13 @@ export interface CronPickerChangeDetails {
     reason: 'input' | 'field';
     field?: CronFieldKind;
     /** 触发提交的实际事件；下层控件没有提供事件时省略。 */
-    event?: SyntheticEvent | Event;
+    event?: Event;
 }
 
 export type CronPickerFieldProps = Pick<LineEditProps,
-    'id' | 'name' | 'required' | 'readOnly' | 'label' | 'supportingText' | 'errorText' | 'appearance'
-    | 'aria-labelledby' | 'aria-describedby' | 'aria-invalid' | 'aria-busy'
-    | 'onChange' | 'onInput' | 'onFocus' | 'onBlur'>;
+    'id' | 'name' | 'required' | 'readOnly' | 'label' | 'supportingText' | 'errorText' | 'warningText' | 'appearance'
+    | 'aria-describedby'
+    | 'onChange' | 'onInput' | 'onFocus' | 'onBlur'> & Partial<Pick<LineEditProps, 'aria-labelledby' | 'aria-invalid' | 'aria-busy'>>;
 
 export type CronPickerProps = CronPickerFieldProps & ControlledValueProps<string, CronPickerChangeDetails> & ControlledOpenProps<DropdownOpenChangeDetails> & {
     /** 控件尺寸,默认 medium */
@@ -33,7 +33,7 @@ export type CronPickerProps = CronPickerFieldProps & ControlledValueProps<string
     previewCount?: number;
 
     /** 输入框元素的 ref */
-    ref?: Ref<HTMLInputElement>;
+    ref?: RefTarget<HTMLInputElement>;
 
     /** 自定义类名,作用于触发器容器 */
     className?: string;

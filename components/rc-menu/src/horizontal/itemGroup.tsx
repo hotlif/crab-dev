@@ -1,5 +1,5 @@
 import { cx } from "@crab-dev/css";
-import { type FC, type ReactNode } from "react";
+import type { Child } from '@crab-dev/aot-dom';
 
 import { type Item } from "../type.js";
 import groupStyle from "./styles/itemGroup.styles.js";
@@ -10,15 +10,15 @@ const indentScale = token.horizontal['group-item'].header['indent-scale']['paddi
 
 interface GroupItemProps {
     item: Item,
-    children: ReactNode[],
+    children: Child[],
     depth: number
 }
 
-const GroupItem: FC<GroupItemProps> = ({
+function GroupItem({
     item,
     children,
     depth
-}) => {
+}: GroupItemProps) {
     return (
         <li
             key={item.key}

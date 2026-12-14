@@ -1,23 +1,9 @@
 import { registerOverlayLayer, resolveOverlayRoot } from '@crab-dev/rc-hooks/internal';
-import { type ReactElement, type Ref, cloneElement, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { bind, createPortal, isMountable, mergeRefs, useCell, useEffect, useId, useLayoutEffect } from '@crab-dev/aot-dom';
 import { useControllableOpen, usePresence } from '@crab-dev/rc-hooks';
 import { ConfigBoundary } from '@crab-dev/rc-config-provider';
 import { css, cx } from '@crab-dev/css';
-import {
-    useFloating,
-    autoUpdate,
-    offset,
-    flip,
-    shift,
-    arrow as arrowMiddleware,
-    useHover,
-    useFocus,
-    useDismiss,
-    useRole,
-    useInteractions,
-    FloatingPortal,
-    useMergeRefs,
-} from '@floating-ui/react';
+import { computePosition, autoUpdate, offset, flip, shift, arrow as arrowMiddleware } from '@floating-ui/dom';
 import token from './token.js';
 import type { TooltipProps, TooltipOpenChangeDetails } from './types.js';
 
@@ -36,6 +22,9 @@ const OPPOSITE_SIDE: Record<string, string> = {
 // ─── 样式 ────────────────────────────────────────────────────────────────────
 
 const containerStyle = css`
+    position: fixed;
+    top: 0;
+    left: 0;
     z-index: ${token.root['z-index']};
     pointer-events: auto;
     opacity: 1;
@@ -85,124 +74,156 @@ const arrowBaseStyle = css`
 /**
  * 文字提示气泡，鼠标悬浮或聚焦时展示说明性文字。
  */
-function Tooltip({
-    title,
-    children,
-    placement = 'top',
-    open: controlledOpen,
-    defaultOpen = false,
-    onOpenChange,
-    mouseEnterDelay = 100,
-    mouseLeaveDelay = 1500,
-    arrow: showArrow = false,
-    className,
-}: TooltipProps) {
-    const [isOpen, setOpen] = useControllableOpen<TooltipOpenChangeDetails>({
-        open: controlledOpen,
-        defaultOpen,
-        onOpenChange,
-    });
+function Tooltip(props: TooltipProps) {
+    const id = useId();
+    const control = useControllableOpen<TooltipOpenChangeDetails>(props);
+    const hasTitle = () => props.title != null && props.title !== '';
+    const open = () => control[0] && hasTitle();
+    const presence = usePresence<HTMLDivElement>(open);
+    const [reference, setReference] = useCell<HTMLElement | null>(null);
+    const [panel, setPanel] = useCell<HTMLDivElement | null>(null);
+    const [arrow, setArrow] = useCell<HTMLDivElement | null>(null);
+    const attach = mergeRefs<HTMLDivElement>(setPanel, presence.ref);
+    const portal = () => {
+        const element = reference();
+        return element && resolveOverlayRoot(element);
+    };
 
-    const arrowRef = useRef<HTMLDivElement>(null);
-    const presence = usePresence<HTMLDivElement>(isOpen && title != null && title !== '');
+    // Render functions attach to the trigger directly. A plain JSX child keeps
+    // its own ref and events, with a boxless host to observe root replacement.
+    const child = props.children;
+    const [host, setHost] = useCell<HTMLSpanElement | null>(null);
+    const trigger = isMountable(child)
+        ? <span style={{ display: 'contents' }} ref={setHost}>{child}</span>
+        : child({ ref: setReference });
+    useLayoutEffect(() => {
+        const wrapper = host();
+        if (!wrapper) return;
+        const update = () => setReference(wrapper.firstElementChild as HTMLElement | null);
+        update();
+        const Observer = wrapper.ownerDocument.defaultView?.MutationObserver;
+        if (!Observer) return;
+        const observer = new Observer(update);
+        observer.observe(wrapper, { childList: true });
+        return () => observer.disconnect();
+    }, () => [host()]);
 
-    const { refs, floatingStyles, context, middlewareData, placement: resolvedPlacement } = useFloating({
-        open: isOpen,
-        onOpenChange: (next, event, reason) => setOpen(next, {
-            reason: reason === 'escape-key' ? 'escape' : reason === 'hover' ? 'hover' : reason === 'focus' || reason === 'focus-out' ? 'focus' : reason === 'outside-press' ? 'outside-press' : 'trigger', event,
-        }),
-        placement,
-        strategy: 'fixed',
-        whileElementsMounted: autoUpdate,
-        middleware: [
-            offset((showArrow ? ARROW_SIZE / 2 : 0) + GAP),
-            flip(),
-            shift({ padding: 8 }),
-            ...(showArrow ? [arrowMiddleware({ element: arrowRef, padding: 10 })] : []),
-        ],
-    });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const cancel = () => { clearTimeout(timer); timer = undefined; };
+    useEffect(() => cancel, []);
+    function request(next: boolean, reason: TooltipOpenChangeDetails['reason'], event: Event) {
+        cancel();
+        if (next === control[0] || (next && !hasTitle())) return;
+        control[1](next, { reason, event });
+    }
+    function contains(target: EventTarget | null) {
+        const NodeClass = reference()?.ownerDocument.defaultView?.Node;
+        return NodeClass && target instanceof NodeClass && (reference()?.contains(target) || panel()?.contains(target));
+    }
+    function hover(next: boolean, event: MouseEvent) {
+        cancel();
+        if (contains(event.relatedTarget) || next === control[0]) return;
+        const delay = next ? props.mouseEnterDelay ?? 100 : props.mouseLeaveDelay ?? 1500;
+        if (delay <= 0) request(next, 'hover', event);
+        else timer = setTimeout(() => request(next, 'hover', event), delay);
+    }
+    const enter = (event: MouseEvent) => hover(true, event);
+    const leave = (event: MouseEvent) => hover(false, event);
+    useLayoutEffect(() => {
+        const element = reference();
+        if (!element) return;
+        const focus = (event: FocusEvent) => request(true, 'focus', event);
+        const blur = (event: FocusEvent) => {
+            if (!contains(event.relatedTarget)) request(false, 'focus', event);
+        };
+        element.addEventListener('mouseover', enter);
+        element.addEventListener('mouseout', leave);
+        element.addEventListener('focusin', focus);
+        element.addEventListener('focusout', blur);
+        return () => {
+            cancel();
+            element.removeEventListener('mouseover', enter);
+            element.removeEventListener('mouseout', leave);
+            element.removeEventListener('focusin', focus);
+            element.removeEventListener('focusout', blur);
+        };
+    }, () => [reference()]);
 
-    const hover = useHover(context, {
-        delay: { open: mouseEnterDelay, close: mouseLeaveDelay },
-    });
-    const focus = useFocus(context);
-    const dismiss = useDismiss(context, { escapeKey: false });
-    const role = useRole(context, { role: 'tooltip' });
+    useLayoutEffect(() => {
+        const element = reference();
+        if (!element || !open()) return;
+        const descriptions = () => (element.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
+        const ids = descriptions();
+        if (!ids.includes(id)) element.setAttribute('aria-describedby', [...ids, id].join(' '));
+        const outside = (event: PointerEvent) => {
+            if (!event.composedPath().some(contains)) request(false, 'outside-press', event);
+        };
+        element.ownerDocument.addEventListener('pointerdown', outside, true);
+        return () => {
+            element.ownerDocument.removeEventListener('pointerdown', outside, true);
+            const remaining = descriptions().filter(value => value !== id);
+            if (remaining.length) element.setAttribute('aria-describedby', remaining.join(' '));
+            else element.removeAttribute('aria-describedby');
+        };
+    }, () => [open(), reference()]);
 
-    const { getReferenceProps, getFloatingProps } = useInteractions([hover, focus, dismiss, role]);
-
-    // 触发元素位于原生 <dialog>（showModal）内时，浮层必须挂载进该 dialog 子树：
-    // modal dialog 位于 top-layer 且使外部文档 inert，挂在 body 下的 tooltip 会被
-    // dialog 完全遮挡而不可见。语义与 rc-dropdown-container 的 portalRoot 一致：
-    // null = 尚未探测（浮层不渲染），undefined = 不在 dialog 内，挂默认 body。
-    const [portalRoot, setPortalRoot] = useState<HTMLElement | ShadowRoot | null>(null);
-
-    const dismissTop = useEffectEvent((event: KeyboardEvent) => setOpen(false, { reason: 'escape', event }));
-    useEffect(() => {
-        const node = refs.floating.current;
-        if (!isOpen || !node) return;
-        const layer = registerOverlayLayer(node, event => dismissTop(event), refs.domReference.current);
+    useLayoutEffect(() => {
+        const floating = panel();
+        if (!floating || !open()) return;
+        const layer = registerOverlayLayer(floating, event => request(false, 'escape', event), reference());
         return () => layer.release({ restoreFocus: false });
-    }, [isOpen, refs.floating, refs.domReference, portalRoot]);
+    }, () => [open(), panel(), reference()]);
 
-    const childRef = (children as ReactElement & { props?: { ref?: Ref<unknown> } }).props?.ref;
-    const mergedRef = useMergeRefs([
-        refs.setReference,
-        childRef,
-        (node: Element | null) => {
-            if (node) {
-                // Shadow DOM 内的提示必须保留在同一主题边界，否则会丢失隔离样式。
-                // 普通页面仍沿用 body Portal；原生模态 dialog 始终优先。
-                const dialog = resolveOverlayRoot(node);
-                // 同值复用，避免 ref 回调重复触发时产生多余渲染
-                setPortalRoot((prev) => (prev === dialog ? prev : dialog));
-            }
-        },
-    ]);
+    useLayoutEffect(() => {
+        const element = reference();
+        const floating = panel();
+        if (!element || !floating) return;
+        const pointer = arrow();
+        let revision = 0;
+        const stop = autoUpdate(element, floating, () => {
+            const current = ++revision;
+            void computePosition(element, floating, {
+                placement: props.placement ?? 'top',
+                strategy: 'fixed',
+                middleware: [
+                    offset((pointer ? ARROW_SIZE / 2 : 0) + GAP), flip(), shift({ padding: 8 }),
+                    pointer && arrowMiddleware({ element: pointer, padding: 10 }),
+                ],
+            }).then(({ x, y, placement, middlewareData }) => {
+                if (current !== revision || !floating.isConnected) return;
+                floating.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+                const coords = middlewareData.arrow;
+                if (!pointer || !coords) return;
+                const side = placement.split('-')[0]!;
+                Object.assign(pointer.style, {
+                    left: coords.x != null ? coords.x + 'px' : '',
+                    top: coords.y != null ? coords.y + 'px' : '',
+                    right: '', bottom: '',
+                    [OPPOSITE_SIDE[side]!]: (1 - ARROW_SIZE / 2) + 'px',
+                });
+            });
+        });
+        return () => { ++revision; stop(); };
+    }, () => [reference(), panel(), props.placement, arrow()]);
 
-    const side = resolvedPlacement.split('-')[0] as string;
-    const arrowData = middlewareData.arrow;
-    const arrowPositionStyle = showArrow && arrowData
-        ? {
-            left: arrowData.x != null ? `${arrowData.x}px` : undefined,
-            top: arrowData.y != null ? `${arrowData.y}px` : undefined,
-            [OPPOSITE_SIDE[side] as string]: `${-(ARROW_SIZE / 2) + 1}px`,
-        }
-        : undefined;
-
-    return (
-        <>
-            {cloneElement(
-                children,
-                getReferenceProps({ ...(children.props as Record<string, unknown>), ref: mergedRef }),
-            )}
-            <FloatingPortal root={portalRoot}>
-                {presence.present && (
-                    <ConfigBoundary
-                        ref={(node) => { refs.setFloating(node); presence.ref(node); }}
-                        data-state={presence.state}
-                        aria-hidden={!isOpen || undefined}
-                        style={floatingStyles}
-                        className={containerStyle}
-                        {...getFloatingProps()}
-                    >
-                        <div
-                            className={cx(tooltipStyle, className)}
-                        >
-                            {title}
-                            {showArrow && (
-                                <div
-                                    ref={arrowRef}
-                                    className={arrowBaseStyle}
-                                    style={arrowPositionStyle}
-                                />
-                            )}
-                        </div>
-                    </ConfigBoundary>
-                )}
-            </FloatingPortal>
-        </>
-    );
+    return <>
+        {trigger}
+        {bind(() => {
+            const target = portal();
+            if (!target || !presence.present) return null;
+            return createPortal(
+                <ConfigBoundary ref={attach} id={id} role="tooltip" className={containerStyle}
+                    data-state={bind(() => presence.state)} aria-hidden={bind(() => !open() || undefined)}
+                    onMouseOver={enter} onMouseOut={leave}
+                >
+                    <div className={bind(() => cx(tooltipStyle, props.className))}>
+                        {props.title}
+                        {bind(() => props.arrow && <div ref={setArrow} className={arrowBaseStyle} />, () => [props.arrow])}
+                    </div>
+                </ConfigBoundary>, target,
+            );
+        }, () => [portal(), presence.present])}
+    </>;
 }
 
 export default Tooltip;

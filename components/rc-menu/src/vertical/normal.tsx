@@ -1,4 +1,4 @@
-import { useId, type FC, type ReactNode, type MouseEvent } from "react";
+import { bind, mergeProps, useId, type Child, type DOMEvent } from '@crab-dev/aot-dom';
 import { css, cx } from "@crab-dev/css";
 import { usePresence } from "@crab-dev/rc-hooks";
 import { iconArrayBase, iconArrayDown, iconArrayUp } from "../icon.js";
@@ -115,71 +115,45 @@ const ulChildrenStyle = css`
     background-color: ${verticalItemChildrenBackgroundColor};
 `
 
-function Submenu({ open, children, id }: { open: boolean; children: ReactNode; id: string }) {
-    const presence = usePresence<HTMLDivElement>(open);
-    if (!presence.present) return null;
-    return <div id={id} ref={presence.ref} className={collapseStyle} data-state={presence.state} inert={!open}>
-        <div><ul className={cx(ulStyle, ulChildrenStyle)}>{children}</ul></div>
-    </div>;
+function Submenu(props: { open: boolean; children: Child; id: string }) {
+    const presence = usePresence<HTMLDivElement>(() => props.open);
+    return <>{bind(() => presence.present && (
+        <div id={props.id} ref={presence.ref} className={collapseStyle}
+            data-state={bind(() => presence.state)} inert={bind(() => !props.open)}>
+            <div><ul className={cx(ulStyle, ulChildrenStyle)}>{props.children}</ul></div>
+        </div>
+    ), () => [presence.present])}</>;
 }
 
 interface VerticalMenuProps extends Omit<MenuProps, "mode"> {
     motionRef?: (element: HTMLUListElement | null) => void;
 }
 
-const VerticalNormalMenu: FC<VerticalMenuProps> = ({
-    motionRef,
-    className,
-    openKeys,
-    selectedKeys = [],
-    items = [],
-    onSelectedKeysChange,
-    onOpenKeysChange,
-    onClick,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    inlineCollapsed,
-    onKeyDown,
-    ...props
-}) => {
+function VerticalNormalMenu(props: VerticalMenuProps) {
+    const native = mergeProps(() => {
+        const {
+            motionRef: _ref, className: _class, openKeys: _open, selectedKeys: _selected, items: _items,
+            onSelectedKeysChange: _selection, onOpenKeysChange: _expansion, onClick: _click,
+            inlineCollapsed: _collapsed, onKeyDown: _keys, ...attributes
+        } = props;
+        return attributes;
+    });
     const menuId = useId();
+    const selected = (item: Item) => props.selectedKeys?.includes(item.key) === true;
+    const expanded = (item: Item) => props.openKeys?.includes(item.key) === true;
 
-    const selectItemFunction = (item: Item, event: MouseEvent<HTMLElement>) => {
+    const selectItemFunction = (item: Item, event: DOMEvent<HTMLElement, MouseEvent>) => {
         const semanticEvent = menuActivationEvent(event.currentTarget) ?? event;
-        const keys = []
-        if (!selectedKeys.includes(item.key)) {
-            keys.push(item.key)
+        const keys = selected(item) ? [] : [item.key];
+        props.onSelectedKeysChange?.(keys, { reason: keys.length ? 'select' : 'deselect', item, event: semanticEvent });
+        if (props.openKeys && item.type !== ItemType.ItemGroup && item.children?.length) {
+            const wasOpen = expanded(item);
+            const nextKeys = wasOpen ? props.openKeys.filter(key => key !== item.key) : [...props.openKeys, item.key];
+            props.onOpenKeysChange?.(nextKeys, { reason: wasOpen ? 'collapse' : 'expand', item, event: semanticEvent });
         }
+    };
 
-        onSelectedKeysChange?.(keys, { reason: keys.length ? 'select' : 'deselect', item, event: semanticEvent });
-
-        if (openKeys && item.type != ItemType.ItemGroup && item.children?.length) {
-            const wasOpen = openKeys.includes(item.key);
-            const nextKeys = wasOpen ? openKeys.filter(key => key !== item.key) : [...openKeys, item.key];
-            onOpenKeysChange?.(nextKeys, { reason: wasOpen ? 'collapse' : 'expand', item, event: semanticEvent });
-        }
-    }
-
-    const renderChildrenStateIcon = (item: Item, children: ReactNode[]) => {
-        if (children.length > 0 && openKeys?.includes(item.key) !== true) {
-            return (
-                <i
-                    className={cx.call(undefined, stateIconStyle, iconArrayBase, iconArrayDown)}
-                >
-                </i>
-            )
-        } else if (children.length > 0 && openKeys?.includes(item.key) === true) {
-            return (
-                <i
-                    className={cx.call(undefined, stateIconStyle, iconArrayBase, iconArrayUp)}
-                >
-                </i>
-            )
-        } else {
-            return null;
-        }
-    }
-
-    const renderItem = (item: Item, children: ReactNode[], depth: number) => {
+    const renderItem = (item: Item, children: Child[], depth: number) => {
         const submenuId = `${menuId}-${encodeURIComponent(String(item.key))}`;
         return (
             <li
@@ -190,20 +164,20 @@ const VerticalNormalMenu: FC<VerticalMenuProps> = ({
                     role="button"
                     tabIndex={0}
                     data-menu-item=""
-                    aria-expanded={children.length > 0 ? openKeys?.includes(item.key) === true : undefined}
+                    aria-expanded={bind(() => children.length > 0 ? expanded(item) : undefined)}
                     aria-controls={children.length > 0 ? submenuId : undefined}
-                    aria-current={selectedKeys.includes(item.key) ? 'page' : undefined}
-                    className={cx.call(undefined, itemTitleStyle,
+                    aria-current={bind(() => selected(item) ? 'page' : undefined)}
+                    className={bind(() => cx.call(undefined, itemTitleStyle,
                         itemTitleBaseStyle,
-                        children.length > 0 && openKeys?.includes(item.key) ? itemOpenStyle : null,
-                        children.length === 0 && selectedKeys.includes(item.key) ? itemSelectStyle : null)
+                        children.length > 0 && expanded(item) ? itemOpenStyle : null,
+                        children.length === 0 && selected(item) ? itemSelectStyle : null))
                     }
                     style={{
                         paddingInlineStart: `calc(${depth} * ${verticalItemInlineIndent})`
                     }}
                     onClick={(e) => {
                         selectItemFunction(item, e);
-                        onClick?.({
+                        props.onClick?.({
                             event: e,
                             item
                         });
@@ -232,14 +206,14 @@ const VerticalNormalMenu: FC<VerticalMenuProps> = ({
                     >
                         {item.title}
                     </span>
-                    {renderChildrenStateIcon(item, children)}
+                    {children.length > 0 && <i className={bind(() => cx(stateIconStyle, iconArrayBase, expanded(item) ? iconArrayUp : iconArrayDown))} />}
                 </div>
-                <Submenu id={submenuId} open={openKeys?.includes(item.key) === true}>{children}</Submenu>
+                {children.length > 0 && <Submenu id={submenuId} open={bind(() => expanded(item))}>{children}</Submenu>}
             </li>
         );
     }
 
-    const renderItemGroup = (item: Item, children: ReactNode[], depth: number) => {
+    const renderItemGroup = (item: Item, children: Child[], depth: number) => {
         return (
             <li
                 className={itemStyle}
@@ -274,7 +248,7 @@ const VerticalNormalMenu: FC<VerticalMenuProps> = ({
         );
     }
 
-    const renderMenu = (items: Item[], depth: number): ReactNode[] => {
+    const renderMenu = (items: Item[], depth: number): Child[] => {
         return items.map(item => {
             if (item.type === ItemType.ItemGroup ) {
                 return renderItemGroup(item, renderMenu(item.children ?? [], depth + 1), depth);
@@ -288,12 +262,12 @@ const VerticalNormalMenu: FC<VerticalMenuProps> = ({
 
     return (
         <ul
-            ref={motionRef}
-            className={cx.call(undefined, className, ulStyle)}
-            {...props}
-            onKeyDown={event => { onKeyDown?.(event); navigateMenu(event); }}
+            ref={props.motionRef}
+            className={bind(() => cx(props.className, ulStyle))}
+            {...native}
+            onKeyDown={event => { props.onKeyDown?.(event); navigateMenu(event); }}
         >
-            {renderMenu(items, 1)}
+            {bind(() => renderMenu(props.items ?? [], 1), () => [props.items])}
         </ul>
     )
 }

@@ -7,11 +7,6 @@ imports = [
 
 [token]
 
-# Independent Tahoe controls; Web adaptation of AppKit.
-macos.option.color = "$ref(color.text.primary)"
-macos.option.color-active = "$ref(color.text.on-brand)"
-macos.option.background-color-active = "$ref(color.brand.primary)"
-macos.check.margin-inline-end = "$ref(space.inline-gap)"
 
 option.checkbox.width = "$ref(size.icon)"
 root.transition = "background-color $ref(motion.interaction), border-color $ref(motion.interaction), color $ref(motion.interaction), box-shadow $ref(motion.interaction)"
@@ -76,16 +71,15 @@ icon.color = "$ref(color.text.secondary)"
 field.gap = "$ref(space.inline-gap)"
 field.padding-inline = "$ref(field.control.padding-inline)"
 field.min-height = "$ref(field.control.min-height)"
-field.label.top = "$ref(space.inline-gap)"
-field.label.padding-inline = "$ref(space.inline-gap)"
 field.label.font-size = "$ref(typography.body.small.font-size)"
 field.label.line-height = "$ref(typography.body.small.line-height)"
-field.label.color = "$ref(color.text.secondary)"
+field.label.color = "$ref(color.text.primary)"
+field.label.font-weight = "$ref(typography.label.font-weight)"
+field.support.color = "$ref(color.text.secondary)"
 field.label.color-focus = "$ref(field.label.color-focus)"
-field.input.padding-top = "$ref(space.section-gap)"
-field.transition = "top $ref(motion.layout), transform $ref(motion.layout), font-size $ref(motion.layout), line-height $ref(motion.layout), margin $ref(motion.layout), color $ref(motion.effects.fast), background-color $ref(motion.effects.fast)"
-field.filled.background-color = "$ref(color.surface.highest)"
-field.filled.background-color-hover = "color-mix(in oklch, $ref(color.text.primary) calc($ref(state.opacity.hover) * 100%), $ref(color.surface.highest))"
+field.transition = "color $ref(motion.effects.fast)"
+field.filled.background-color = "$ref(field.filled.background-color)"
+field.filled.background-color-hover = "$ref(field.filled.background-color-hover)"
 field.indicator.border-color = "$ref(color.text.secondary)"
 field.indicator.box-shadow-focus = "inset 0 -2px 0 $ref(color.border.focus)"
 field.indicator.box-shadow-error = "inset 0 -2px 0 $ref(color.feedback.error.border)"
@@ -109,7 +103,6 @@ size.medium.padding = "$ref(space.inline-gap) $ref(field.control.padding-inline)
 size.medium.font-size = "$ref(field.input.font-size)"
 size.medium.line-height = "$ref(field.input.line-height)"
 
-# Theme field roles retain the Material baseline and shadcn density independently.
 size.small.height = "$ref(sizing.small.field)"
 size.small.padding = "0 $ref(field.control.padding-inline)"
 size.small.font-size = "$ref(field.input.font-size)"
@@ -124,7 +117,3 @@ dropdown.border-radius = "$ref(shape.overlay)"
 size.small.action.width = "$ref(sizing.small.action)"
 size.medium.action.width = "$ref(sizing.medium.action)"
 size.large.action.width = "$ref(sizing.large.action)"
-
-# Filled fields reserve two text rows for their internal floating label.
-field.filled.min-height = "$ref(size.field-labeled)"
-field.outline.border-width-focus = "3px"

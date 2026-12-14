@@ -13,6 +13,10 @@ status = "experimental"
 
 组合控件通过 `useDropdownContext().dispatch` 请求展开变化时，可在 `details` 中传入准确的原因与原始事件；未指定时按 `trigger` 处理。Escape 请求应携带 `reason: 'escape'`，以保持关闭通知与焦点恢复的语义一致。
 
+## 原生触发器和定位
+
+在触发器中用 `useDropdownContext()` 取得 `refs.setReference`、`state` 和 `dispatch`。将引用交给真实控件，绑定属性时读取 `state.open`。定位使用 Floating UI DOM，字段可单独指定含标签、说明和错误信息的碰撞边界。宽度和焦点仍以原控件为准。面板跟随最近的主题容器、原生对话框或 Shadow Root，关闭或卸载会清理文档监听与定位观察器。
+
 ## 何时使用
 
 浮层完成定位后再入场，并按实际弹出方向从靠近触发器的一侧轻微移动。进出场不改变定位坐标；快速重开保留正在退出的节点，系统减少动画时直接呈现最终状态。
@@ -25,41 +29,22 @@ status = "experimental"
 
 ## 代码演示
 
-<Demos glob="./demos/*.demo.tsx" columns={2} />
+<Demos glob="./demos/*.demo.tsx" columns={1} />
 
-## 三体系规格与验收矩阵（2026-10-29）
+## 使用注意事项
 
-| 体系 | 容器角色 | 桌面扩展 |
-| --- | --- | --- |
-| MD3 Expressive | 基于菜单临时表面与锚点关系，使用色调表面、层级和自然进入/退出 | 任意交互内容、嵌套分支和字段定位边界是项目扩展 |
-| macOS | 内容紧邻触发器、轻表面、准确对齐 | 自主 Web popover，不默认添加平台箭头 |
-| shadcn New York V4 | popover 中性表面、描边与浮层阴影 | 原有受控协议和跨 Document 定位保持不变 |
-
-这是定位与交互分支基础设施，不替消费组件决定 menu/listbox/dialog 语义。表面统一来自 `overlay.popover.*`；浮层尺寸继承最近 size，集合密度由内容决定。触发器、面板及后代 Portal 属于同一焦点分支；Escape 关闭顶层并恢复引用，外部焦点退出不夺回焦点。
-
-`visual.json` 展开三体系浅深色 × small/medium/large × default、expanded、focus-visible、content-focus。真实触发和键盘移动后整页截图，包含面板和触发器焦点。Firefox/WebKit 的 medium 全状态子集在 `crossEngine` 声明；hover/selected/error/loading 等属于引用或内容，其不适用理由明确记录。
-
-来源：[Material Web menu 定位与键盘模型](https://material-web.dev/components/menu/)；[macOS popovers](https://developer.apple.com/design/human-interface-guidelines/popovers)；[shadcn 固定 Popover 源码](https://github.com/shadcn-ui/ui/blob/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4/ui/popover.tsx)。没有同名 MD3 组件，本包定位能力是明确的基础设施扩展。
-
-额外场景检查配置更新、草稿保留、关闭重开、Escape/外部退出，以及 320/768px、RTL/英文、品牌、强制颜色和减少动画。已有登记浏览器检查覆盖 iframe 所属 Document 与原生焦点协议；Shadow DOM 先前只有共享协调工具的 DOM 回归。嵌套 Provider 和 iframe/Shadow 中的真实弹层堆叠由 Drawer 包的公开组合边界 Demo 与所属原生场景补充，实际运行和复审前仍为待验。Playwright 产物需与实际源码指纹一起复审，不能仅凭发现用例更新设计覆盖。
+触发器、面板和后代 Portal 属于同一焦点分支。Escape 关闭顶层并恢复到触发器，焦点移到外部时不夺回焦点。内容组件负责选项导航与选中语义。
 
 ## API
 
 <API source="../src/dropdownContainer.tsx" symbol="DropdownContainerProps" component="DropdownContainer" />
 
-
-## 三套设计风格
-
-MD3 Expressive 菜单表面采用 4px 圆角与阴影；macOS 使用 6px 圆角、细描边和面板阴影；shadcn 使用 8px 圆角与中性色描边。这里只负责浮层容器，菜单项的键盘导航和选中语义由消费组件负责。
-
-切换文档站设计风格后，本页演示同步使用该设计；浅色和深色模式分别使用配对语义颜色。
-
 ## 配置与展开协议
 
 使用 open / defaultOpen / onOpenChange(next, details) 表达受控、初始值和用户请求。默认值只在初始化时读取，外部配置更新不触发用户回调；details.reason 给出触发原因。内置弹层按 ownerDocument 共享栈，Escape 只作用于顶层。主题、语言、方向和 CSP nonce 沿配置继承，内容尺寸与布局密度独立。
 
-需要非模态焦点退出关闭时设置 `closeOnFocusOut`；默认关闭，由消费组件选择其焦点模型。触发器、尾部按钮、面板及其嵌套 React Portal 组成同一交互分支，分支内切换焦点保持展开。焦点移出后发出 `onOpenChange(false, { reason: 'focus-out', event })`，不恢复或拦截新焦点。受控面板只发出关闭请求，外部 `open` 更新不通知；同一次外部点击产生的 pointerdown 和 focusout 只请求一次关闭。日期选择器系列启用此行为，菜单等其他消费方保留自身焦点模型。
+需要非模态焦点退出关闭时设置 `closeOnFocusOut`；默认关闭，由消费组件选择其焦点模型。触发器、尾部按钮、面板及其嵌套 AOT DOM Portal 组成同一交互分支，分支内切换焦点保持展开。焦点移出后发出 `onOpenChange(false, { reason: 'focus-out', event })`，不恢复或拦截新焦点。受控面板只发出关闭请求，外部 `open` 更新不通知；同一次外部点击产生的 pointerdown 和 focusout 只请求一次关闭。日期选择器系列启用此行为，菜单等其他消费方保留自身焦点模型。
 
 原生 Tab 在触发器、尾部按钮和面板之间移动时，依据 blur 的实际目标确认分支归属，不等待后续 focus 事件才判定。Escape 仅关闭顶层并恢复触发器焦点；恢复产生的 focus 不会立即重开面板，之后用户重新进入触发器仍可正常展开。目标未知或移到分支外时保留退出关闭行为。
 
-维护时，默认 DOM 测试覆盖同文档的嵌套分支、受控请求、blur/focus 分开的微任务边界和 StrictMode 清理；跨 iframe 的真实焦点、事件构造器及目标 Document 归属由 `test:browser` 验证。`test:published` 使用发布构建、实际 CSS 和原生键盘操作覆盖三套体系浅深色的 Tab、Escape 与外部退出。这两个浏览器入口均登记为包内必跑检查；默认 DOM 通过不能替代实际浏览器验收。
+维护时，默认 DOM 测试覆盖同文档的嵌套分支、受控请求、blur/focus 分开的微任务边界和卸载清理；跨 iframe 的真实焦点、事件构造器及目标 Document 归属由 `test:browser` 验证。`test:published` 使用发布构建、实际 CSS 和原生键盘操作覆盖三套体系浅深色的 Tab、Escape 与外部退出。这两个浏览器入口均登记为包内必跑检查；默认 DOM 通过不能替代实际浏览器验收。

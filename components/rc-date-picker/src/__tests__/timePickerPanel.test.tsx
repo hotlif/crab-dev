@@ -1,6 +1,7 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
-import { useState } from 'react';
+import { fireEvent, render, renderComponent, screen } from '@crab-dev/wake/test/dom';
+import { useState } from '@crab-dev/aot-dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import TimePickerPanel, { type TimePickerPanelProps, type TimePickerValue } from '../panels/timePickerPanel.js';
 import { enterTime, setupTimePickerDOM } from './timePicker-test-helpers.js';
@@ -10,34 +11,47 @@ function Example(props: Omit<TimePickerPanelProps, 'value'>) {
     const [value, setValue] = useState<TimePickerValue | null>({ hour: 0, minute: 30, second: 5 });
     return <TimePickerPanel {...props} value={value} onValueChange={next => { setValue(next); props.onValueChange?.(next); }} />;
 }
-describe('M3 TimePickerPanel', () => {
-    it('defaults macOS to digital input and keeps an editing draft across design changes', async () => {
-        const panel = <TimePickerPanel value={{ hour: 9, minute: 30, second: 0 }} />;
-        const view = await render(<ConfigProvider designSystem="macos">{panel}</ConfigProvider>);
+describe('Crab UI TimePickerPanel', () => {
+    it('keeps labels before time inputs and reports the valid range in the field feedback row', async () => {
+        await render(<Example defaultMode="input" showSeconds />);
+        const hours = screen.getByRole('textbox', { name: '小时' }) as HTMLInputElement;
+        expect(hours.labels![0].compareDocumentPosition(hours) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        await enterTime(hours, '33');
+        const message = document.getElementById(hours.getAttribute('aria-describedby')!)!;
+        expect(message.textContent).toContain('0–23');
+        expect(message.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+        await enterTime(hours, '12');
+        expect(hours.hasAttribute('aria-invalid')).toBe(false);
+        expect(hours.hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('preserves a digital input draft across color mode changes', async () => {
+        const panel = <TimePickerPanel defaultMode="input" value={{ hour: 9, minute: 30, second: 0 }} />;
+        const view = await renderComponent(ConfigProvider, { colorMode: "dark", children: panel });
         const hour = screen.getByRole('textbox', { name: '小时' }) as HTMLInputElement;
         expect(screen.queryByRole('group', { name: '小时表盘' })).toBeNull();
-        expect(screen.queryByRole('button', { name: '切换到表盘' })).toBeNull();
-        await act(() => hour.focus());
+        expect(screen.getByRole('button', { name: '切换到表盘选择' })).toBeTruthy();
+        flushSync(() => hour.focus());
         await enterTime(hour, '');
-        await view.rerender(<ConfigProvider designSystem="md3">{panel}</ConfigProvider>);
+        await view.updateProps({ colorMode: "light", children: panel });
         expect(screen.getByRole('textbox', { name: '小时' })).toBe(hour);
         expect(hour.value).toBe('');
         expect(document.activeElement).toBe(hour);
-        await view.rerender(<ConfigProvider designSystem="macos">{panel}</ConfigProvider>);
+        await view.updateProps({ colorMode: "dark", children: panel });
         expect(screen.getByRole('textbox', { name: '小时' })).toBe(hour);
         expect(hour.value).toBe('');
     });
 
-    it('retains an explicitly requested dial as an extension in macOS', async () => {
-        await render(<ConfigProvider designSystem="macos"><TimePickerPanel defaultMode="dial" value={{ hour: 9, minute: 30, second: 0 }} /></ConfigProvider>);
+    it('retains an explicitly requested dial in Crab UI', async () => {
+        await render(<ConfigProvider designSystem="crab"><TimePickerPanel defaultMode="dial" value={{ hour: 9, minute: 30, second: 0 }} /></ConfigProvider>);
         expect(screen.getByRole('group', { name: '小时表盘' })).toBeTruthy();
     });
     it('uses labeled hours/minutes, and exposes seconds only when requested', async () => {
-        const view = await render(<TimePickerPanel defaultMode="input" value={{ hour: 9, minute: 30, second: 5 }} />);
+        const view = await renderComponent(TimePickerPanel, { defaultMode: "input", value: { hour: 9, minute: 30, second: 5 } });
         expect((screen.getByRole('textbox', { name: '小时' }) as HTMLInputElement).value).toBe('09');
         expect(screen.getByRole('textbox', { name: '分钟' }).getAttribute('inputmode')).toBe('numeric');
         expect(screen.queryByRole('textbox', { name: '秒' })).toBeNull();
-        await view.rerender(<TimePickerPanel value={{ hour: 9, minute: 30, second: 5 }} showSeconds />);
+        await view.updateProps({ defaultMode: "input", value: { hour: 9, minute: 30, second: 5 }, showSeconds: true });
         expect((screen.getByRole('textbox', { name: '秒' }) as HTMLInputElement).value).toBe('05');
     });
     it('keeps both typed digits and preserves seconds when changing minutes', async () => {
@@ -103,7 +117,7 @@ describe('M3 TimePickerPanel', () => {
         const onValueChange = mock.fn();
         await render(<Example onValueChange={onValueChange} />);
         const zero = screen.getByRole('button', { name: '0 小时' });
-        await act(() => zero.focus());
+        flushSync(() => zero.focus());
         await fireEvent.keyDown(zero, { key: 'ArrowLeft' });
         const selected = screen.getByRole('button', { name: '23 小时' });
         expect(document.activeElement).toBe(selected);
@@ -114,16 +128,16 @@ describe('M3 TimePickerPanel', () => {
     it('clears stale errors when the owner replaces the value or removes the seconds field', async () => {
         const validity: boolean[] = [];
         const onValidityChange = mock.fn((valid: boolean) => { validity.push(valid); });
-        const view = await render(<TimePickerPanel defaultMode="input" value={{ hour: 9, minute: 30, second: 5 }} onValidityChange={onValidityChange} showSeconds />);
+        const view = await renderComponent(TimePickerPanel, { defaultMode: "input", value: { hour: 9, minute: 30, second: 5 }, onValidityChange, showSeconds: true });
         await enterTime(screen.getByRole('textbox', { name: '小时' }), '24');
-        await view.rerender(<TimePickerPanel defaultMode="input" value={{ hour: 10, minute: 30, second: 5 }} onValidityChange={onValidityChange} showSeconds />);
+        await view.updateProps({ defaultMode: "input", value: { hour: 10, minute: 30, second: 5 }, onValidityChange, showSeconds: true });
         expect(validity.at(-1)).toBe(true);
         await enterTime(screen.getByRole('textbox', { name: '秒' }), '99');
         expect(validity.at(-1)).toBe(false);
-        await view.rerender(<TimePickerPanel defaultMode="input" value={{ hour: 10, minute: 30, second: 5 }} onValidityChange={onValidityChange} />);
+        await view.updateProps({ defaultMode: "input", value: { hour: 10, minute: 30, second: 5 }, onValidityChange });
         expect(validity.at(-1)).toBe(true);
         expect(screen.getByRole('button', { name: '切换到表盘选择' }).hasAttribute('disabled')).toBe(false);
-        await view.rerender(<TimePickerPanel defaultMode="input" value={{ hour: 10, minute: 30, second: 5 }} onValidityChange={onValidityChange} showSeconds />);
+        await view.updateProps({ defaultMode: "input", value: { hour: 10, minute: 30, second: 5 }, onValidityChange, showSeconds: true });
         expect(validity.at(-1)).toBe(true);
         expect(screen.getByRole('textbox', { name: '秒' }).getAttribute('aria-invalid')).toBeNull();
     });
@@ -134,12 +148,12 @@ describe('M3 TimePickerPanel', () => {
         Object.defineProperty(window, 'matchMedia', { configurable: true, value: () => media });
         try {
             await render(<Example />);
-            await act(() => screen.getByRole('button', { name: '选择小时，当前 00' }).focus());
-            await act(() => { media.matches = true; listener?.(); });
+            flushSync(() => screen.getByRole('button', { name: '选择小时，当前 00' }).focus());
+            flushSync(() => { media.matches = true; listener?.(); });
             const hour = screen.getByRole('textbox', { name: '小时' });
             expect(document.activeElement).toBe(hour);
             await enterTime(hour, '');
-            await act(() => { media.matches = false; listener?.(); });
+            flushSync(() => { media.matches = false; listener?.(); });
             expect(screen.getByRole('textbox', { name: '小时' })).toBe(hour);
             expect(hour.getAttribute('aria-invalid')).toBe('true');
             await enterTime(hour, '10');
@@ -185,12 +199,12 @@ describe('M3 TimePickerPanel', () => {
         // A interrupted drag must not leave the clock locked to the old pointer.
         const interrupted = new MouseEvent('pointerdown', { bubbles: true, clientX: 128, clientY: 24, button: 0 });
         Object.defineProperty(interrupted, 'pointerId', { value: 2 });
-        await act(() => dial.dispatchEvent(interrupted));
-        await act(() => dial.dispatchEvent(new Event('lostpointercapture', { bubbles: true })));
+        flushSync(() => dial.dispatchEvent(interrupted));
+        flushSync(() => dial.dispatchEvent(new Event('lostpointercapture', { bubbles: true })));
         for (const type of ['pointerdown', 'pointerup']) {
             const event = new MouseEvent(type, { bubbles: true, clientX: 196, clientY: 128, button: 0 });
             Object.defineProperty(event, 'pointerId', { value: 1 });
-            await act(() => dial.dispatchEvent(event));
+            flushSync(() => dial.dispatchEvent(event));
         }
         expect(onValueChange).toHaveBeenCalledWith({ hour: 15, minute: 30, second: 5 });
         expect(screen.getByRole('group', { name: '分钟表盘' })).toBeTruthy();

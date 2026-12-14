@@ -1,7 +1,7 @@
 import { useDropdownContext } from '@crab-dev/rc-dropdown-container';
 import LineEdit from '@crab-dev/rc-line-edit';
 import { css } from '@crab-dev/css';
-import { useEffect, useState, type FC, type FocusEvent, type KeyboardEvent, type Ref } from 'react';
+import { useEffect, useState, type DOMEvent, type RefTarget } from '@crab-dev/aot-dom';
 
 import { parseCron } from './cron.js';
 import token from './token.js';
@@ -43,7 +43,7 @@ const ClockIcon = () => (
 );
 
 export interface CronPickerInputProps extends CronPickerFieldProps {
-    ref?: Ref<HTMLInputElement>;
+    ref?: RefTarget<HTMLInputElement>;
     /** 当前(已归一化的)合法表达式 */
     expression: string;
     /** 外部传入的 value 本身即非法 */
@@ -58,7 +58,7 @@ export interface CronPickerInputProps extends CronPickerFieldProps {
     onCommit: (text: string, event?: CronPickerChangeDetails['event']) => boolean;
 }
 
-const CronPickerInput: FC<CronPickerInputProps> = ({
+const CronPickerInput = ({
     ref,
     expression,
     invalid,
@@ -69,6 +69,7 @@ const CronPickerInput: FC<CronPickerInputProps> = ({
     label,
     supportingText,
     errorText,
+    warningText,
     appearance,
     ariaLabel,
     overlayId,
@@ -85,14 +86,14 @@ const CronPickerInput: FC<CronPickerInputProps> = ({
     'aria-describedby': ariaDescribedBy,
     'aria-invalid': ariaInvalid,
     'aria-busy': ariaBusy,
-}) => {
+}: CronPickerInputProps) => {
     const { state, refs, dispatch } = useDropdownContext<HTMLDivElement>();
     const open = state.open;
-    const messages = useCronLocale();
+    const { messages } = useCronLocale();
 
     // 手输草稿:null 表示未在编辑,显示归一化表达式;编辑中即时校验并以 error 边框反馈
     const [draft, setDraft] = useState<string | null>(null);
-    useEffect(() => { if (!open) setDraft(null); }, [open]);
+    useEffect(() => { if (!open) setDraft(null); });
     const displayed = draft ?? expression;
     const draftInvalid = draft !== null && parseCron(draft) === null;
 
@@ -102,8 +103,8 @@ const CronPickerInput: FC<CronPickerInputProps> = ({
         }
     };
 
-    const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-        if (disabled) return;
+    const handleKeyDown = (e: DOMEvent<HTMLInputElement, KeyboardEvent>) => {
+        if (disabled || e.isComposing || e.keyCode === 229) return;
         if (e.key === 'Enter') {
             // 合法才提交;非法保持编辑态,让 error 边框持续提示待修正(§5 严出)
             if (draft !== null && onCommit(draft, e)) {
@@ -118,7 +119,7 @@ const CronPickerInput: FC<CronPickerInputProps> = ({
         }
     };
 
-    const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
+    const handleBlur = (event: DOMEvent<HTMLInputElement, FocusEvent>) => {
         if (draft === null) {
             return;
         }
@@ -133,6 +134,7 @@ const CronPickerInput: FC<CronPickerInputProps> = ({
             <LineEdit
                 label={label}
                 supportingText={supportingText ?? messages.format}
+                warningText={warningText}
                 errorText={draftInvalid || invalid ? messages.invalid : errorText}
                 appearance={appearance}
                 id={id}

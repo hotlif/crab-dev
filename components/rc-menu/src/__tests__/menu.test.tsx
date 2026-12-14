@@ -1,78 +1,30 @@
 import { afterEach, beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, fireEvent, render, screen } from "@crab-dev/wake/test/react";
-import { type ReactNode, type Key, type MouseEvent as ReactMouseEvent, useRef } from "react";
+import { fireEvent, render, screen } from "@crab-dev/wake/test/dom";
+import type { Key } from '@crab-dev/aot-dom';
 import type { MenuOpenKeysChangeDetails, MenuSelectionChangeDetails } from '../menu.js';
 import { registerOverlayLayer } from '@crab-dev/rc-hooks/internal';
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
-let mockFloatingCloseHandler: (() => void) | undefined;
-let mockFloatingEmit = mock.fn();
-let mockFloatingParentId: string | null = null;
-let mockFloatingForceOpen = false;
-let mockFloatingOnOpenChange: ((value: boolean) => void) | undefined;
-const floatingRequests = new Map<HTMLElement, (value: boolean, event?: Event, reason?: string) => void>();
-mock.module("@floating-ui/react", () => ({
-    FloatingTree: ({ children }: {
-        children?: ReactNode;
-    }) => <>{children}</>,
-    FloatingNode: ({ children }: {
-        children?: ReactNode;
-    }) => <>{children}</>,
-    useFloatingNodeId: () => "node-id",
-    useFloatingTree: () => ({
-        events: {
-            emit: mockFloatingEmit,
-            on: mock.fn((event: string, handler: () => void) => {
-                if (event === "close") {
-                    mockFloatingCloseHandler = handler;
-                }
-            }),
-            off: mock.fn(),
+import { flushSync } from "@crab-dev/aot-dom";
+import { renderComponent } from "@crab-dev/wake/test/dom";
+
+// Keep native listeners and positioning live. Capture the same request function
+// to test multiple branches forwarding one native event at distinct checkpoints.
+const floatingRequests = new Map<HTMLElement, (value: boolean, event?: Event, reason?: 'hover' | 'outside-press') => void>();
+mock.module('../popup.js', async () => {
+    const actual = await mock.actual<typeof import('../popup.js')>('../popup.js');
+    return {
+        ...actual,
+        useMenuPopup(options: Parameters<typeof actual.useMenuPopup>[0]) {
+            const popup = actual.useMenuPopup(options);
+            let previous: HTMLElement | null = null;
+            return { ...popup, reference(node: HTMLElement | null) {
+                if (previous) floatingRequests.delete(previous);
+                if (node) floatingRequests.set(node, options.onOpenChange);
+                previous = node;
+                popup.reference(node);
+            } };
         },
-    }),
-    useFloatingParentNodeId: () => mockFloatingParentId,
-    useFloating: (options: {
-        open?: boolean;
-        onOpenChange?: (value: boolean, event?: Event, reason?: string) => void;
-    }) => {
-        const reference = useRef<HTMLElement | null>(null);
-        const floating = useRef<HTMLElement | null>(null);
-        mockFloatingOnOpenChange = options.onOpenChange;
-        if (mockFloatingForceOpen) {
-            // Do not call onOpenChange asynchronously here;
-            // tests trigger it within act to avoid React warnings.
-        }
-        return {
-            refs: {
-                setReference: (node: HTMLElement | null) => {
-                    if (reference.current) floatingRequests.delete(reference.current);
-                    reference.current = node;
-                    if (node && options.onOpenChange) floatingRequests.set(node, options.onOpenChange);
-                },
-                setFloating: (node: HTMLElement | null) => { floating.current = node; },
-                domReference: reference,
-                floating,
-            },
-            floatingStyles: {},
-            context: options,
-        };
-    },
-    useHover: (context: { onOpenChange?: (value: boolean, event?: Event, reason?: string) => void }) => ({
-        onMouseEnter: (event: ReactMouseEvent<HTMLElement>) => context.onOpenChange?.(true, event.nativeEvent, 'hover'),
-        onMouseLeave: (event: ReactMouseEvent<HTMLElement>) => context.onOpenChange?.(false, event.nativeEvent, 'hover'),
-    }),
-    useDismiss: () => ({}),
-    useInteractions: (interactions: Record<string, unknown>[]) => ({
-        getReferenceProps: (props = {}) => Object.assign({}, ...interactions, props),
-        getFloatingProps: (props = {}) => props,
-    }),
-    offset: mock.fn(() => ({})),
-    flip: mock.fn(() => ({})),
-    shift: mock.fn(() => ({})),
-    safePolygon: mock.fn(() => mock.fn()),
-    autoUpdate: mock.fn(),
-}));
+    };
+});
 let Menu: (typeof import("../menu.js"))["default"];
 let ItemType: (typeof import("../type.js"))["ItemType"];
 beforeAll(async () => {
@@ -81,14 +33,7 @@ beforeAll(async () => {
     Menu = menuModule.default;
     ItemType = typeModule.ItemType;
 });
-afterEach(() => {
-    mockFloatingCloseHandler = undefined;
-    mockFloatingEmit = mock.fn();
-    mockFloatingParentId = null;
-    mockFloatingForceOpen = false;
-    mockFloatingOnOpenChange = undefined;
-    floatingRequests.clear();
-});
+afterEach(() => { floatingRequests.clear(); });
 describe("Menu", () => {
     for (const collapsed of [false, true]) {
         const mode = collapsed ? 'collapsed' : 'horizontal';
@@ -100,7 +45,7 @@ describe("Menu", () => {
             ]} />);
             const parent = screen.getByRole(collapsed ? 'menuitem' : 'button', { name: 'Hover parent' });
             const request = floatingRequests.get(parent.closest('li')!)!;
-            await act(async () => { request(true, new MouseEvent('mouseenter'), 'hover'); });
+            await (async () => { request(true, new MouseEvent('mouseenter'), 'hover'); })(); flushSync();
             expect(parent.getAttribute('aria-expanded')).toBe('true');
             await fireEvent.click(parent);
             expect(parent.getAttribute('aria-expanded')).toBe('true');
@@ -139,7 +84,7 @@ describe("Menu", () => {
             expect(request.details.reason).toBe(reason);
             expect(request.details.item.key).toBe('parent');
             const actual = request.details.event;
-            expect(actual && 'nativeEvent' in actual ? actual.nativeEvent : actual).toBe(event);
+            expect(actual).toBe(event);
         }
         expect(onOpenKeysChange).toHaveBeenCalledTimes(2);
     });
@@ -183,9 +128,9 @@ describe("Menu", () => {
             },
         ]} openKeys={openKeys} onClick={onClick} onSelectedKeysChange={onSelectedKeysChange} onOpenKeysChange={onOpenKeysChange}/>);
         const parentTitle = screen.getByText("Parent");
-        await act(async () => {
+        await (async () => {
             await fireEvent.click(parentTitle);
-        });
+        })(); flushSync();
         expect(onClick).toHaveBeenCalledTimes(1);
         expect(onClick).toHaveBeenCalledWith(expect.objectContaining({
             item: expect.objectContaining({ key: "parent", title: "Parent" }),
@@ -317,12 +262,12 @@ describe("Menu", () => {
                 ],
             },
         ]}/>);
-        await act(async () => {
+        await (async () => {
             await fireEvent.click(screen.getByText("Group Parent"));
-        });
-        await act(async () => {
+        })(); flushSync();
+        await (async () => {
             await fireEvent.click(screen.getByText("Toggle Item"));
-        });
+        })(); flushSync();
         expect(onSelectedKeysChange).toHaveBeenCalledWith(["group-parent"], expect.objectContaining({ item: expect.objectContaining({ key: "group-parent" }) }));
         expect(onOpenKeysChange).not.toHaveBeenCalled();
         expect(screen.getByText("Group Empty")).toBeTruthy();
@@ -336,7 +281,7 @@ describe("Menu", () => {
         const items = [{ type: ItemType.Item, key: 'parent', title: 'Controlled parent', children: [{ type: ItemType.Item, key: 'child', title: 'Controlled child' }] }];
         const keys: Key[] = [];
         Object.freeze(keys);
-        const view = await render(<Menu mode="horizontal" openKeys={keys} onOpenKeysChange={onOpenKeysChange} items={items} />);
+        const view = await renderComponent(Menu, { mode: "horizontal", openKeys: keys, onOpenKeysChange: onOpenKeysChange, items: items });
         const parent = screen.getByRole('button', { name: 'Controlled parent' });
         const event = new MouseEvent('click', { bubbles: true });
         await fireEvent(parent, event);
@@ -344,12 +289,12 @@ describe("Menu", () => {
         expect(screen.queryByRole('button', { name: 'Controlled child' })).toBe(null);
         expect(changes[0].keys).toEqual(['parent']);
         const detailEvent = changes[0].details.event;
-        expect(detailEvent && 'nativeEvent' in detailEvent ? detailEvent.nativeEvent : detailEvent).toBe(event);
+        expect(detailEvent).toBe(event);
         expect(keys).toEqual([]);
-        await view.rerender(<Menu mode="horizontal" openKeys={['parent']} onOpenKeysChange={onOpenKeysChange} items={items} />);
+        await view.updateProps({ mode: "horizontal", openKeys: ['parent'], onOpenKeysChange: onOpenKeysChange, items: items });
         expect(parent.getAttribute('aria-expanded')).toBe('true');
         expect(screen.getByRole('button', { name: 'Controlled child' })).toBeTruthy();
-        await view.rerender(<Menu mode="horizontal" openKeys={[]} onOpenKeysChange={onOpenKeysChange} items={items} />);
+        await view.updateProps({ mode: "horizontal", openKeys: [], onOpenKeysChange: onOpenKeysChange, items: items });
         expect(parent.getAttribute('aria-expanded')).toBe('false');
         expect(onOpenKeysChange).toHaveBeenCalledTimes(1);
     });
@@ -359,17 +304,17 @@ describe("Menu", () => {
         const onOpenKeysChange = mock.fn((_keys: Key[], details: MenuOpenKeysChangeDetails) => { collapseEvent = details.event; });
         const title = '需要完整可访问名称并在窄屏收缩的很长中文导航标题';
         const items = [{ type: ItemType.Item, key: 'parent', title, children: [{ type: ItemType.Item, key: 'child', title: 'Default child' }] }];
-        const view = await render(<Menu mode="horizontal" defaultOpenKeys={['parent']} onOpenKeysChange={onOpenKeysChange} items={items} />);
+        const view = await renderComponent(Menu, { mode: "horizontal", defaultOpenKeys: ['parent'], onOpenKeysChange: onOpenKeysChange, items: items });
         expect(screen.getByRole('button', { name: title }).getAttribute('aria-expanded')).toBe('true');
         expect(screen.getByText(title).getAttribute('title')).toBe(title);
-        await view.rerender(<Menu mode="horizontal" defaultOpenKeys={[]} onOpenKeysChange={onOpenKeysChange} items={items} />);
+        await view.updateProps({ mode: "horizontal", defaultOpenKeys: [], onOpenKeysChange: onOpenKeysChange, items: items });
         expect(screen.getByRole('button', { name: title }).getAttribute('aria-expanded')).toBe('true');
         expect(onOpenKeysChange).not.toHaveBeenCalled();
         const event = new MouseEvent('click', { bubbles: true });
         await fireEvent(screen.getByRole('button', { name: title }), event);
         expect(screen.queryByRole('button', { name: 'Default child' })).toBe(null);
         expect(onOpenKeysChange).toHaveBeenCalledWith([], expect.objectContaining({ reason: 'collapse' }));
-        expect(collapseEvent && 'nativeEvent' in collapseEvent ? collapseEvent.nativeEvent : collapseEvent).toBe(event);
+        expect(collapseEvent).toBe(event);
     });
 
     it('collapses only the top nested horizontal layer per Escape and restores its trigger', async () => {
@@ -405,10 +350,10 @@ describe("Menu", () => {
         }))} />);
         const event = new MouseEvent('pointerdown', { bubbles: true });
         const requests = [...floatingRequests.values()];
-        await act(async () => {
+        await (async () => {
             requests.forEach(request => request(false, event, 'outside-press'));
             await new Promise<void>(resolve => setTimeout(resolve, 0));
-        });
+        })(); flushSync();
         expect(onOpenKeysChange).toHaveBeenCalledTimes(1);
         expect(onOpenKeysChange).toHaveBeenCalledWith([], expect.objectContaining({ reason: 'collapse', event }));
         expect(screen.getByRole('button', { name: 'a' }).getAttribute('aria-expanded')).toBe('false');
@@ -427,11 +372,11 @@ describe("Menu", () => {
         const event = new MouseEvent('mouseleave', { bubbles: true });
         const parentRequest = floatingRequests.get(parent)!;
         const childRequest = floatingRequests.get(nested)!;
-        await act(async () => {
+        await (async () => {
             parentRequest(false, event, 'hover');
             childRequest(false, event, 'hover');
             await new Promise<void>(resolve => setTimeout(resolve, 0));
-        });
+        })(); flushSync();
         expect(onOpenKeysChange).toHaveBeenCalledTimes(1);
         expect(onOpenKeysChange).toHaveBeenCalledWith([], expect.objectContaining({ reason: 'collapse', event }));
         expect(screen.queryByRole('button', { name: 'Hover nested' })).toBe(null);
@@ -447,26 +392,26 @@ describe("Menu", () => {
             const parent = screen.getByRole(mode === 'horizontal' ? 'button' : 'menuitem', { name: 'Repeated parent' });
             const request = floatingRequests.get(parent.closest('li')!)!;
             const event = new MouseEvent('mouseleave', { bubbles: true });
-            await act(async () => {
+            await (async () => {
                 request(false, event, 'hover');
                 await Promise.resolve();
                 request(false, event, 'hover');
                 await new Promise<void>(resolve => setTimeout(resolve, 0));
-            });
+            })(); flushSync();
             expect(changes).toHaveLength(1);
             expect(changes[0].keys).toEqual(['sibling']);
             expect(changes[0].details.event).toBe(event);
             expect(parent.getAttribute('aria-expanded')).toBe('true');
-            await act(async () => {
+            await (async () => {
                 request(false, event, 'hover');
                 await new Promise<void>(resolve => setTimeout(resolve, 0));
-            });
+            })(); flushSync();
             expect(changes).toHaveLength(1);
             const nextEvent = new MouseEvent('mouseleave', { bubbles: true });
-            await act(async () => {
+            await (async () => {
                 request(false, nextEvent, 'hover');
                 await new Promise<void>(resolve => setTimeout(resolve, 0));
-            });
+            })(); flushSync();
             expect(changes).toHaveLength(2);
             expect(changes[1].details.event).toBe(nextEvent);
             expect(changes[1].keys).toEqual(['sibling']);
@@ -487,7 +432,7 @@ describe("Menu", () => {
             const parentRequest = floatingRequests.get(screen.getByRole(role, { name: 'Delayed parent' }).closest('li')!)!;
             const siblingRequest = floatingRequests.get(screen.getByRole(role, { name: 'Delayed sibling' }).closest('li')!)!;
             const event = new MouseEvent('mouseleave', { bubbles: true });
-            await act(async () => {
+            await (async () => {
                 if (mode === 'horizontal') {
                     floatingRequests.get(screen.getByRole('button', { name: 'Delayed nested' }).closest('li')!)!(false, event, 'hover');
                     await Promise.resolve();
@@ -496,7 +441,7 @@ describe("Menu", () => {
                 await Promise.resolve();
                 siblingRequest(false, event, 'hover');
                 await new Promise<void>(resolve => setTimeout(resolve, 0));
-            });
+            })(); flushSync();
             expect(onOpenKeysChange).toHaveBeenCalledTimes(1);
             expect(onOpenKeysChange).toHaveBeenCalledWith([], expect.objectContaining({ reason: 'collapse', event }));
             expect(screen.getByRole(role, { name: 'Delayed parent' }).getAttribute('aria-expanded')).toBe('true');
@@ -510,7 +455,7 @@ describe("Menu", () => {
             { type: ItemType.Item, key: 'parent', title: 'Unmount parent', children: [{ type: ItemType.Item, key: 'child', title: 'Unmount child' }] },
         ]} />);
         const request = floatingRequests.get(screen.getByRole('button', { name: 'Unmount parent' }).closest('li')!)!;
-        await act(async () => { request(false, new MouseEvent('mouseleave'), 'hover'); });
+        await (async () => { request(false, new MouseEvent('mouseleave'), 'hover'); })(); flushSync();
         await view.unmount();
         await new Promise<void>(resolve => setTimeout(resolve, 0));
         expect(onOpenKeysChange).not.toHaveBeenCalled();
@@ -554,8 +499,8 @@ describe("Menu", () => {
             await fireEvent(parent, event);
             const detailEvent = openEvents.at(-1)!.event;
             expect(detailEvent?.type).toBe('keydown');
-            expect(detailEvent && 'nativeEvent' in detailEvent ? detailEvent.nativeEvent : detailEvent).toBe(event);
-            expect(selectionEvents.at(-1)?.event?.nativeEvent).toBe(event);
+            expect(detailEvent).toBe(event);
+            expect(selectionEvents.at(-1)?.event).toBe(event);
         }
         expect(openEvents).toHaveLength(2);
         expect(onClick).toHaveBeenCalledTimes(2);
@@ -588,13 +533,13 @@ describe("Menu", () => {
         const onOpenKeysChange = mock.fn();
         const items = [{ type: ItemType.Item, key: 'parent', title: 'Shadow selection parent', children: [{ type: ItemType.Item, key: 'child', title: 'Shadow selection child' }] }];
         try {
-            const view = await render(<Menu mode="horizontal" openKeys={['parent']} onOpenKeysChange={onOpenKeysChange} items={items} />, { container });
+            const view = await renderComponent(Menu, { mode: "horizontal", openKeys: ['parent'], onOpenKeysChange: onOpenKeysChange, items: items }, { container });
             const [parent, child] = [...container.querySelectorAll<HTMLElement>('[data-menu-item]')];
             child.focus();
             await fireEvent.click(child);
             expect(shadow.activeElement).toBe(child);
             expect(onOpenKeysChange).toHaveBeenCalledTimes(1);
-            await view.rerender(<Menu mode="horizontal" openKeys={[]} onOpenKeysChange={onOpenKeysChange} items={items} />);
+            await view.updateProps({ mode: "horizontal", openKeys: [], onOpenKeysChange: onOpenKeysChange, items: items });
             expect(shadow.activeElement).toBe(parent);
             expect(onOpenKeysChange).toHaveBeenCalledTimes(1);
         } finally { host.remove(); }
@@ -613,7 +558,7 @@ describe("Menu", () => {
         document.addEventListener('pointerdown', listener);
         try { await fireEvent(leaf, new MouseEvent('pointerdown', { bubbles: true, composed: true })); }
         finally { document.removeEventListener('pointerdown', listener); }
-        await act(async () => { await new Promise<void>(resolve => setTimeout(resolve, 0)); });
+        await (async () => { await new Promise<void>(resolve => setTimeout(resolve, 0)); })(); flushSync();
         expect(leaf.isConnected).toBe(true);
         expect(screen.getByRole('button', { name: 'b sibling' }).getAttribute('aria-expanded')).toBe('true');
         expect(onOpenKeysChange).toHaveBeenCalledWith(['b'], expect.objectContaining({ reason: 'collapse' }));
@@ -639,7 +584,7 @@ describe("Menu", () => {
     it("supports layout-matched keyboard navigation and activation", async () => {
         const onClick = mock.fn();
         const items = ['One', 'Two', 'Three'].map(title => ({ type: ItemType.Item, key: title, title }));
-        const view = await render(<Menu items={items} onClick={onClick} selectedKeys={['Two']}/>);
+        const view = await renderComponent(Menu, { items: items, onClick: onClick, selectedKeys: ['Two'] });
         const one = screen.getByRole('button', { name: 'One' });
         const two = screen.getByRole('button', { name: 'Two' });
         await fireEvent.keyDown(one, { key: 'ArrowDown' });
@@ -647,7 +592,7 @@ describe("Menu", () => {
         expect(two.getAttribute('aria-current')).toBe('page');
         await fireEvent.keyDown(two, { key: ' ' });
         expect(onClick).toHaveBeenCalledWith(expect.objectContaining({ item: expect.objectContaining({ key: 'Two' }) }));
-        await view.rerender(<Menu mode="horizontal" items={items} onClick={onClick}/>);
+        await view.updateProps({ mode: "horizontal", items: items, onClick: onClick });
         await fireEvent.keyDown(screen.getByRole('button', { name: 'One' }), { key: 'ArrowRight' });
         expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Two' }));
         await fireEvent.keyDown(document.activeElement!, { key: 'End' });
@@ -670,12 +615,12 @@ describe("Menu", () => {
         const changes: { keys: Key[]; details: MenuOpenKeysChangeDetails }[] = [];
         const onOpenKeysChange = mock.fn((keys: Key[], details: MenuOpenKeysChangeDetails) => { changes.push({ keys, details }); });
         const items = [{ type: ItemType.Item, key: 'parent', title: 'Controlled collapsed parent', children: [{ type: ItemType.Item, key: 'child', title: 'Controlled collapsed child' }] }];
-        const view = await render(<Menu mode="inline" inlineCollapsed openKeys={[]} onOpenKeysChange={onOpenKeysChange} items={items} />);
+        const view = await renderComponent(Menu, { mode: "inline", inlineCollapsed: true, openKeys: [], onOpenKeysChange: onOpenKeysChange, items: items });
         const parent = screen.getByRole('menuitem', { name: 'Controlled collapsed parent' });
         await fireEvent.click(parent);
         expect(parent.getAttribute('aria-expanded')).toBe('false');
         expect(changes[0].keys).toEqual(['parent']);
-        await view.rerender(<Menu mode="inline" inlineCollapsed openKeys={['parent']} onOpenKeysChange={onOpenKeysChange} items={items} />);
+        await view.updateProps({ mode: "inline", inlineCollapsed: true, openKeys: ['parent'], onOpenKeysChange: onOpenKeysChange, items: items });
         const child = screen.getByRole('button', { name: 'Controlled collapsed child' });
         child.focus();
         const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
@@ -684,7 +629,7 @@ describe("Menu", () => {
         expect(document.activeElement).toBe(child);
         expect(changes[1].keys).toEqual([]);
         expect(changes[1].details.event).toBe(escape);
-        await view.rerender(<Menu mode="inline" inlineCollapsed openKeys={[]} onOpenKeysChange={onOpenKeysChange} items={items} />);
+        await view.updateProps({ mode: "inline", inlineCollapsed: true, openKeys: [], onOpenKeysChange: onOpenKeysChange, items: items });
         expect(document.activeElement).toBe(parent);
         expect(onOpenKeysChange).toHaveBeenCalledTimes(2);
     });
@@ -695,8 +640,8 @@ describe("Menu", () => {
         const items = [{ type: ItemType.Item, key: 'parent', title: 'Default collapsed parent', children: [
             { type: ItemType.Item, key: 'nested', title: 'Collapsed nested', children: [{ type: ItemType.Item, key: 'leaf', title: 'Collapsed selected leaf' }] },
         ] }];
-        const view = await render(<Menu mode="inline" inlineCollapsed defaultOpenKeys={['parent']} items={items} onOpenKeysChange={onOpenKeysChange} onSelectedKeysChange={(_keys, details) => { selections.push(details); }} />);
-        await view.rerender(<Menu mode="inline" inlineCollapsed defaultOpenKeys={[]} items={items} onOpenKeysChange={onOpenKeysChange} onSelectedKeysChange={(_keys, details) => { selections.push(details); }} />);
+        const view = await renderComponent(Menu, { mode: "inline", inlineCollapsed: true, defaultOpenKeys: ['parent'], items: items, onOpenKeysChange: onOpenKeysChange, onSelectedKeysChange: (_keys, details) => { selections.push(details); } });
+        await view.updateProps({ mode: "inline", inlineCollapsed: true, defaultOpenKeys: [], items: items, onOpenKeysChange: onOpenKeysChange, onSelectedKeysChange: (_keys, details) => { selections.push(details); } });
         expect(screen.getByRole('menuitem', { name: 'Default collapsed parent' }).getAttribute('aria-expanded')).toBe('true');
         expect(onOpenKeysChange).not.toHaveBeenCalled();
         await fireEvent.click(screen.getByRole('button', { name: 'Collapsed nested' }));
@@ -707,7 +652,7 @@ describe("Menu", () => {
         await fireEvent(leaf, key);
         expect(onOpenKeysChange).toHaveBeenCalledTimes(2);
         expect(onOpenKeysChange).toHaveBeenCalledWith([], expect.objectContaining({ reason: 'collapse', item: expect.objectContaining({ key: 'leaf' }) }));
-        expect(selections.at(-1)?.event?.nativeEvent).toBe(key);
+        expect(selections.at(-1)?.event).toBe(key);
         expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Default collapsed parent' }));
     });
 
@@ -721,7 +666,7 @@ describe("Menu", () => {
             const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
             await fireEvent(parent, event);
             const detailEvent = openEvents[0].event;
-            expect(detailEvent && 'nativeEvent' in detailEvent ? detailEvent.nativeEvent : detailEvent).toBe(event);
+            expect(detailEvent).toBe(event);
             expect(parent.getAttribute('aria-expanded')).toBe('true');
             await view.unmount();
         }
@@ -743,6 +688,7 @@ describe("Menu", () => {
             ]} />);
             const leaf = screen.getByRole('menuitem', { name: 'Independent tooltip' });
             await fireEvent(leaf.closest('li')!, new MouseEvent('mouseover', { bubbles: true }));
+            await new Promise<void>(resolve => setTimeout(resolve, 90));
             expect(screen.getByRole('tooltip').textContent).toBe('Independent tooltip');
             await fireEvent(leaf, new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
             expect(screen.queryByRole('tooltip')).toBe(null);
@@ -761,14 +707,14 @@ describe("Menu", () => {
         }))} />);
         const event = new MouseEvent('pointerdown', { bubbles: true });
         const requests = [...floatingRequests.values()];
-        await act(async () => { requests.forEach(request => request(false, event, 'outside-press')); await new Promise<void>(resolve => setTimeout(resolve, 0)); });
+        await (async () => { requests.forEach(request => request(false, event, 'outside-press')); await new Promise<void>(resolve => setTimeout(resolve, 0)); })(); flushSync();
         expect(onOpenKeysChange).toHaveBeenCalledTimes(1);
         expect(onOpenKeysChange).toHaveBeenCalledWith([], expect.objectContaining({ reason: 'collapse', event }));
     });
 
     it('follows the actual host width transition and ignores a reversed collapse', async () => {
         const items = [{ type: ItemType.Item, key: 'motion-leaf', title: 'Motion leaf' }];
-        const view = await render(<Menu mode="inline" items={items} />);
+        const view = await renderComponent(Menu, { mode: "inline", items: items });
         const original = view.container.querySelector('ul');
         const first = Promise.withResolvers<void>();
         const second = Promise.withResolvers<void>();
@@ -778,23 +724,26 @@ describe("Menu", () => {
             configurable: true,
             value: () => active ? [{ transitionProperty: 'width', playState: 'running', finished }] : [],
         });
-        await view.rerender(<Menu mode="inline" inlineCollapsed items={items} />);
+        await view.updateProps({ mode: "inline", inlineCollapsed: true, items: items });
         expect(view.container.querySelector('ul')).toBe(original);
-        await view.rerender(<Menu mode="inline" items={items} />);
+        await view.updateProps({ mode: "inline", items: items });
         active = false;
-        await act(async () => first.resolve());
+        first.resolve();
+        await Promise.allSettled([first.promise]);
+        flushSync();
         expect(view.container.querySelector('ul')).toBe(original);
         active = true; finished = second.promise;
-        await view.rerender(<Menu mode="inline" inlineCollapsed items={items} />);
+        await view.updateProps({ mode: "inline", inlineCollapsed: true, items: items });
         expect(view.container.querySelector('ul')).toBe(original);
         active = false;
-        await act(async () => second.resolve());
+        second.resolve();
+        await Promise.allSettled([second.promise]);
+        flushSync();
         expect(view.container.querySelector('ul')).not.toBe(original);
         expect(screen.getByRole('menuitem', { name: 'Motion leaf' })).toBeTruthy();
     });
 
     it("renders inline-collapsed vertical menu with icons only and opens floating submenu on hover", async () => {
-        mockFloatingForceOpen = true;
         const onSelectedKeysChange = mock.fn();
         const onClick = mock.fn();
         await render(<Menu mode="inline" inlineCollapsed selectedKeys={["dashboard"]} onSelectedKeysChange={onSelectedKeysChange} onClick={onClick} items={[
@@ -834,25 +783,23 @@ describe("Menu", () => {
         expect(screen.getByTestId("dashboard-icon")).toBeTruthy();
         expect(screen.getByTestId("system-icon")).toBeTruthy();
         expect(screen.getByTestId("tools-logs-icon")).toBeTruthy();
-        await act(() => {
-            mockFloatingOnOpenChange?.(true);
-        });
-        await act(async () => {
+        const dashboard = screen.getByLabelText("仪表盘");
+        await fireEvent(dashboard, new MouseEvent('mouseover', { bubbles: true }));
+        await new Promise<void>(resolve => setTimeout(resolve, 90));
+        expect(screen.getByRole('tooltip').textContent).toBe('仪表盘');
+        await (async () => {
             await fireEvent.click(screen.getByLabelText("系统管理"));
-        });
-        await act(async () => {
-            await fireEvent.click(screen.getByLabelText("仪表盘"));
-        });
+        })(); flushSync();
+        await (async () => {
+            await fireEvent.click(dashboard);
+        })(); flushSync();
         expect(onSelectedKeysChange).toHaveBeenCalled();
         expect(onClick).toHaveBeenCalledWith(expect.objectContaining({
             item: expect.objectContaining({ key: "dashboard" }),
         }));
-        await act(async () => {
-            await fireEvent.keyDown(screen.getByLabelText("仪表盘"), { key: "Enter" });
-        });
-        expect(screen.getByRole("tooltip")).toBeTruthy();
-        await act(() => {
-            mockFloatingCloseHandler?.();
-        });
+        await (async () => {
+            await fireEvent.keyDown(dashboard, { key: "Enter" });
+        })(); flushSync();
+        expect(screen.queryByRole('tooltip')).toBeNull();
     });
 });

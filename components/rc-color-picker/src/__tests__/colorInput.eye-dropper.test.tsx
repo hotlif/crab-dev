@@ -1,5 +1,6 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { afterEach, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, fireEvent, render, screen } from "@crab-dev/wake/test/react";
+import { fireEvent, renderComponent, screen } from "@crab-dev/wake/test/dom";
 import ColorInput from "../panels/colorInput.js";
 import type { EyeDropperOpenOptions, EyeDropperResult, OKLCHValue } from "../types.js";
 
@@ -14,7 +15,7 @@ function installEyeDropper(open: (options?: EyeDropperOpenOptions) => Promise<Ey
 }
 async function renderInput(showEyeDropper = true) {
     const changed = mock.fn<(value: OKLCHValue) => void>();
-    const view = await render(<ColorInput value={current} format="hex" showEyeDropper={showEyeDropper} onFormatChange={() => {}} onValueChange={changed} />);
+    const view = await renderComponent(ColorInput, { value: current, format: "hex", showEyeDropper, onFormatChange: () => {}, onValueChange: changed });
     return { ...view, changed };
 }
 
@@ -50,7 +51,7 @@ describe("native screen color session", () => {
         await fireEvent.input(input);
         expect((input as HTMLInputElement).value).toBe("unfinished color");
         const picker = screen.getByRole("button", { name: "屏幕取色" });
-        await act(() => { input.dispatchEvent(new window.FocusEvent("focusout", { bubbles: true, relatedTarget: picker })); });
+        flushSync(() => { input.dispatchEvent(new window.FocusEvent("focusout", { bubbles: true, relatedTarget: picker })); });
         await fireEvent.click(picker);
         expect(changed).toHaveBeenCalledTimes(0);
         expect((input as HTMLInputElement).value).toBe("unfinished color");
@@ -73,18 +74,18 @@ describe("native screen color session", () => {
         expect(signal?.aborted).toBe(false);
         await unmount();
         expect(signal?.aborted).toBe(true);
-        await act(async () => { finish?.({ sRGBHex: "#abcdef" }); });
+        await flushSync(async () => { finish?.({ sRGBHex: "#abcdef" }); });
         expect(changed).toHaveBeenCalledTimes(0);
     });
 
     it("delivers a late accepted selection to the current callback and alpha", async () => {
         let finish: ((result: EyeDropperResult) => void) | undefined;
         installEyeDropper(() => new Promise(resolve => { finish = resolve; }));
-        const { changed, rerender } = await renderInput();
+        const { changed, updateProps } = await renderInput();
         await fireEvent.click(screen.getByRole("button", { name: "屏幕取色" }));
         const next = mock.fn<(value: OKLCHValue) => void>();
-        await rerender(<ColorInput value={{ ...current, alpha: 0.7 }} format="hex" onFormatChange={() => {}} onValueChange={next} />);
-        await act(async () => { finish?.({ sRGBHex: "#abcdef" }); });
+        await updateProps({ value: { ...current, alpha: 0.7 }, format: "hex", onFormatChange: () => {}, onValueChange: next });
+        await flushSync(async () => { finish?.({ sRGBHex: "#abcdef" }); });
         expect(changed).toHaveBeenCalledTimes(0);
         expect(next).toHaveBeenCalledTimes(1);
         expect(next.calls.calls[0][0].alpha).toBe(0.7);

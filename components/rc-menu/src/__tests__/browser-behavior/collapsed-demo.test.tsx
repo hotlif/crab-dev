@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
+import { fireEvent, render } from "@crab-dev/wake/test/dom";
 import CollapsedDemo from '../../../docs/demos/collapsed.demo.js';
+import { flushSync } from "@crab-dev/aot-dom";
 
 // Import the runnable example itself, including its public Menu/Button imports.
 // This root mocks CSS extraction only; these tests cover actual state, native
@@ -32,7 +33,7 @@ async function until(condition: () => boolean): Promise<void> {
     // resulting DOM, rather than assuming a fixed sleep means it has completed.
     while (!condition()) {
         if (performance.now() >= deadline) throw new Error('Actual collapsed demo state did not settle');
-        await act(async () => { await new Promise<void>(resolve => setTimeout(resolve, 20)); });
+        await (async () => { await new Promise<void>(resolve => setTimeout(resolve, 20)); })(); flushSync();
     }
 }
 
@@ -54,7 +55,7 @@ async function expand(root: ParentNode): Promise<void> {
 }
 
 async function openWithKeyboard(trigger: HTMLElement): Promise<HTMLElement> {
-    await act(() => { trigger.focus(); });
+    await (() => { trigger.focus(); })(); flushSync();
     await fireEvent.keyDown(trigger, { key: 'Enter' });
     await until(() => trigger.getAttribute('aria-expanded') === 'true' && popup(trigger) !== null);
     return popup(trigger)!;
@@ -65,11 +66,11 @@ async function settleNativeResizeObserverQueue(): Promise<void> {
     // reobserve frame after the current rAF phase. Allow that next rendering
     // turn and its task boundary to finish naturally; do not cancel frames or
     // replace the observer/Floating UI, and leave Wake's leak detector enabled.
-    await act(async () => {
+    await (async () => {
         await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
             setTimeout(resolve, 0);
         })));
-    });
+    })(); flushSync();
 }
 
 async function unmountDemo(view: Awaited<ReturnType<typeof render>>, closedPopups: HTMLElement[]): Promise<void> {
@@ -103,7 +104,7 @@ describe('actual collapsed Menu example state ownership', () => {
         expect(item(root, '人员信息', true).getAttribute('aria-expanded')).toBe('false');
 
         const leaf = item(popup(system)!, '菜单维护');
-        await act(() => { leaf.focus(); });
+        await (() => { leaf.focus(); })(); flushSync();
         await fireEvent.keyDown(leaf, { key: 'Escape' });
         await until(() => popup(system) === null);
         expect(system.getAttribute('aria-expanded')).toBe('false');

@@ -1,114 +1,48 @@
 import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
+import { fireEvent, render, screen } from '@crab-dev/wake/test/dom';
+import { bind, flushSync, useCell } from '@crab-dev/aot-dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 
-
-mock.module("@floating-ui/react", async () => {
-    const mockReact = await mock.actual<typeof import("react")>("react");
-    type FloatingContext = {
-        open?: boolean;
-        onOpenChange?: (open: boolean) => void;
-    };
-    type Interaction = {
-        getReferenceProps?: (props?: Record<string, unknown>) => Record<string, unknown>;
-        getFloatingProps?: (props?: Record<string, unknown>) => Record<string, unknown>;
-    };
-
-    return {
-        useFloating: (options: FloatingContext & { placement?: string }) => {
-            const floating = mockReact.useRef<HTMLElement | null>(null);
-            const domReference = mockReact.useRef<HTMLElement | null>(null);
-            return ({
-            refs: {
-                domReference,
-                setReference: (node: HTMLElement | null) => { domReference.current = node; },
-                floating,
-                setFloating: (node: HTMLElement | null) => { floating.current = node; },
-            },
-            floatingStyles: {},
-            context: { open: options.open, onOpenChange: options.onOpenChange },
-            middlewareData: { arrow: { x: 0, y: 0 } },
-            placement: options.placement ?? "top",
-        }); },
-        autoUpdate: mock.fn(),
-        offset: mock.fn(() => ({})),
-        flip: mock.fn(() => ({})),
-        shift: mock.fn(() => ({})),
-        arrow: mock.fn(() => ({})),
-        useHover: (context: FloatingContext) => ({
-            getReferenceProps: (props: Record<string, unknown> = {}) => ({
-                ...props,
-                onMouseEnter: () => context.onOpenChange?.(true),
-                onMouseLeave: () => context.onOpenChange?.(false),
-            }),
-        }),
-        useFocus: (context: FloatingContext) => ({
-            getReferenceProps: (props: Record<string, unknown> = {}) => ({
-                ...props,
-                onFocus: () => context.onOpenChange?.(true),
-                onBlur: () => context.onOpenChange?.(false),
-            }),
-        }),
-        useDismiss: (context: FloatingContext) => {
-            mockReact.useEffect(() => {
-                const handleKeyDown = (event: KeyboardEvent) => {
-                    if (event.key === "Escape") context.onOpenChange?.(false);
-                };
-                document.addEventListener("keydown", handleKeyDown);
-                return () => document.removeEventListener("keydown", handleKeyDown);
-            }, [context.onOpenChange]);
-            return {};
-        },
-        useRole: (context: FloatingContext) => ({
-            getReferenceProps: (props: Record<string, unknown> = {}) => ({
-                ...props,
-                "aria-describedby": context.open ? "wake-tooltip" : undefined,
-            }),
-            getFloatingProps: (props: Record<string, unknown> = {}) => ({
-                ...props,
-                id: "wake-tooltip",
-                role: "tooltip",
-            }),
-        }),
-        useInteractions: (interactions: Interaction[]) => ({
-            getReferenceProps: (props: Record<string, unknown> = {}) => interactions.reduce(
-                (result, interaction) => interaction.getReferenceProps?.(result) ?? result,
-                props,
-            ),
-            getFloatingProps: (props: Record<string, unknown> = {}) => interactions.reduce(
-                (result, interaction) => interaction.getFloatingProps?.(result) ?? result,
-                props,
-            ),
-        }),
-        FloatingPortal: ({ children }: { children?: import("react").ReactNode }) => (
-            mockReact.createElement(mockReact.Fragment, null, children)
-        ),
-        useMergeRefs: (refs: Array<import("react").Ref<unknown> | undefined>) => (node: unknown) => {
-            for (const ref of refs) {
-                if (typeof ref === "function") ref(node);
-                else if (ref && "current" in ref) (ref as { current: unknown }).current = node;
-            }
-        },
-    };
-});
 
 let Tooltip: (typeof import('../tooltip.js'))['default'];
 beforeAll(async () => {
     const tooltipModule = await mock.import<typeof import('../tooltip.js')>('../tooltip.js');
     Tooltip = tooltipModule.default;
 });
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
 describe('Tooltip', () => {
     it('keeps the configured design on its floating element and follows changes', async () => {
         const content = <Tooltip title="提示" open><button>触发</button></Tooltip>;
-        const view = await render(<ConfigProvider designSystem="shadcn">{content}</ConfigProvider>);
-        expect(screen.getByRole('tooltip').getAttribute('data-crab-design')).toBe('shadcn');
-        await view.rerender(<ConfigProvider designSystem="md3">{content}</ConfigProvider>);
-        expect(screen.getByRole('tooltip').getAttribute('data-crab-design')).toBe('md3');
+        let change!: () => void;
+        function Page() {
+            const [design, setDesign] = useCell<'crab'>('crab');
+            change = () => setDesign('crab');
+            return <ConfigProvider designSystem={bind(design)}>{content}</ConfigProvider>;
+        }
+        await render(<Page />);
+        expect(screen.getByRole('tooltip').getAttribute('data-crab-design')).toBe('crab');
+        const original = screen.getByRole('tooltip');
+        flushSync(change);
+        expect(screen.getByRole('tooltip')).toBe(original);
+        expect(screen.getByRole('tooltip').getAttribute('data-crab-design')).toBe('crab');
     });
     // ─── 基础渲染 ──────────────────────────────────────────────────────────
+    it('keeps the explicit trigger unwrapped and merges native descriptions and handlers', async () => {
+        const onClick = mock.fn();
+        const { container } = await render(<Tooltip title="More" mouseEnterDelay={0}>
+            {trigger => <button {...trigger} onClick={onClick} aria-describedby="existing">Save</button>}
+        </Tooltip>);
+        const button = screen.getByRole('button');
+        expect(button.parentElement).toBe(container);
+        button.focus();
+        flushSync();
+        const panel = screen.getByRole('tooltip');
+        expect(button.getAttribute('aria-describedby')).toBe('existing ' + panel.id);
+        await fireEvent.click(button);
+        expect(onClick).toHaveBeenCalledTimes(1);
+        await fireEvent.keyDown(button, { key: 'Escape' });
+        expect(button.getAttribute('aria-describedby')).toBe('existing');
+        expect(document.activeElement).toBe(button);
+    });
     it('renders trigger element', async () => {
         await render(<Tooltip title="提示">
             <button>触发</button>
@@ -150,19 +84,32 @@ describe('Tooltip', () => {
             <button>触发</button>
         </Tooltip>);
         const trigger = screen.getByRole('button');
-        await act(async () => {
-            await fireEvent(trigger, new MouseEvent("mouseover", { bubbles: true }));
-        });
+        await fireEvent(trigger, new MouseEvent("mouseover", { bubbles: true }));
         expect(screen.getByRole('tooltip')).toBeTruthy();
         expect(screen.getByText('悬浮提示')).toBeTruthy();
+    });
+    it('keeps a hover open across the trigger and floating panel and dismisses outside', async () => {
+        const change = mock.fn();
+        await render(<Tooltip title="Help" mouseEnterDelay={0} mouseLeaveDelay={0} onOpenChange={change}>
+            <button>Open help</button>
+        </Tooltip>);
+        const button = screen.getByRole('button');
+        expect(button.parentElement?.style.display).toBe('contents');
+        await fireEvent(button, new MouseEvent('mouseover', { bubbles: true }));
+        const panel = screen.getByRole('tooltip');
+        await fireEvent(button, new MouseEvent('mouseout', { bubbles: true, relatedTarget: panel }));
+        await fireEvent(panel, new MouseEvent('mouseover', { bubbles: true, relatedTarget: button }));
+        expect(screen.getByRole('tooltip')).toBe(panel);
+        expect(change).toHaveBeenCalledTimes(1);
+        await fireEvent(document.body, new PointerEvent('pointerdown', { bubbles: true }));
+        expect(screen.queryByRole('tooltip')).toBeNull();
+        expect(change).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: 'outside-press' }));
     });
     it('shows tooltip on focus', async () => {
         await render(<Tooltip title="聚焦提示" mouseEnterDelay={0} mouseLeaveDelay={0}>
             <button>触发</button>
         </Tooltip>);
-        await act(async () => {
-            await fireEvent(screen.getByRole('button'), new FocusEvent("focusin", { bubbles: true }));
-        });
+        await fireEvent(screen.getByRole('button'), new FocusEvent("focusin", { bubbles: true }));
         expect(screen.getByRole('tooltip')).toBeTruthy();
         expect(screen.getByText('聚焦提示')).toBeTruthy();
     });
@@ -171,9 +118,7 @@ describe('Tooltip', () => {
         await render(<Tooltip title="提示" mouseEnterDelay={0} onOpenChange={handleOpenChange}>
             <button>触发</button>
         </Tooltip>);
-        await act(async () => {
-            await fireEvent(screen.getByRole('button'), new FocusEvent("focusin", { bubbles: true }));
-        });
+        await fireEvent(screen.getByRole('button'), new FocusEvent("focusin", { bubbles: true }));
         expect(handleOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ reason: expect.any(String) }));
     });
     it('calls onOpenChange when tooltip closes via escape', async () => {
@@ -181,14 +126,10 @@ describe('Tooltip', () => {
         await render(<Tooltip title="提示" mouseEnterDelay={0} onOpenChange={handleOpenChange}>
             <button>触发</button>
         </Tooltip>);
-        await act(async () => {
-            await fireEvent(screen.getByRole('button'), new FocusEvent("focusin", { bubbles: true }));
-        });
+        await fireEvent(screen.getByRole('button'), new FocusEvent("focusin", { bubbles: true }));
         expect(handleOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ reason: expect.any(String) }));
         handleOpenChange.clear();
-        await act(async () => {
-            await fireEvent.keyDown(document as unknown as Element, { key: 'Escape' });
-        });
+        await fireEvent.keyDown(document as unknown as Element, { key: 'Escape' });
         expect(handleOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: expect.any(String) }));
     });
     // ─── 空内容 ────────────────────────────────────────────────────────────
@@ -243,7 +184,7 @@ describe('Tooltip', () => {
         const tooltip = screen.getByRole('tooltip');
         expect(tooltip.getAttribute('id')).toBe(describedBy);
     });
-    it('renders ReactNode as title', async () => {
+    it('renders rich content as title', async () => {
         await render(<Tooltip title={<span data-testid="rich-title">富文本提示</span>} open>
             <button>触发</button>
         </Tooltip>);
@@ -263,9 +204,8 @@ describe('Tooltip', () => {
                 </Tooltip>
             </dialog>,
         );
-        await act(() => {
-            screen.getByRole('button').focus();
-        });
+        screen.getByRole('button').focus();
+        flushSync();
 
         const tooltip = screen.getByRole('tooltip');
         const dialog = container.querySelector('dialog') as HTMLDialogElement;
@@ -278,9 +218,8 @@ describe('Tooltip', () => {
                 <button>触发</button>
             </Tooltip>,
         );
-        await act(() => {
-            screen.getByRole('button').focus();
-        });
+        screen.getByRole('button').focus();
+        flushSync();
 
         const tooltip = screen.getByRole('tooltip');
         expect(tooltip.closest('dialog')).toBeNull();

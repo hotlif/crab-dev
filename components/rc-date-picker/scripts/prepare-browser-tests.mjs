@@ -36,7 +36,7 @@ await writeFile(new URL('package.json', fixture), JSON.stringify({ ...manifest,
     name: '@crab-dev/date-viewport-demo-check', private: true,
     dependencies: { ...manifest.dependencies, '@crab-dev/rc-date-picker': 'workspace:^' },
 }));
-await writeFile(new URL('tsconfig.json', fixture), JSON.stringify({ extends: '@crab-dev/standards-typescript-preset/tsconfig.browser.react.json' }));
+await writeFile(new URL('tsconfig.json', fixture), JSON.stringify({ extends: '@crab-dev/standards-typescript-preset/tsconfig.browser.aot-dom.json' }));
 const fixtureEntries = new Map([
     ['index.ts', "export { default } from './demos/datePicker.demo.js';\n"],
     ['datePicker/datePicker.tsx', "export { default } from '@crab-dev/rc-date-picker';\n"],

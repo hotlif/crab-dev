@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
 import ColorPicker, { type OKLCHValue } from "@crab-dev/rc-color-picker";
@@ -10,7 +10,7 @@ export default function VisualMatrixDemo() {
     const [state, setState] = useState("default");
     const [value, setValue] = useState<OKLCHValue>({ lightness: 0.62, chroma: 0.19, hue: 255, alpha: 0.75 });
     return <section aria-label="ColorPicker visual matrix" className={layout}>
-        <label>验收状态<select aria-label="验收状态" value={state} onChange={event => setState(event.target.value)}><option>default</option><option>disabled</option></select></label>
+        <label>验收状态<select aria-label="验收状态" value={state} onChange={event => setState(event.currentTarget.value)}><option>default</option><option>disabled</option></select></label>
         <ColorPicker aria-label="主题颜色" value={value} onValueChange={setValue} disabled={state === "disabled"} presets={presets} allowClear />
         <output aria-label="已确认颜色">{JSON.stringify(value)}</output>
     </section>;

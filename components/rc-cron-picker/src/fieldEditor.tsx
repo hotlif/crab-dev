@@ -2,7 +2,7 @@ import NumberEdit from '@crab-dev/rc-number-edit';
 import Select from '@crab-dev/rc-select';
 import { CheckableTag } from '@crab-dev/rc-tag';
 import { cx } from '@crab-dev/css';
-import { useId, type FC } from 'react';
+import { bind, useId } from '@crab-dev/aot-dom';
 import { CRON_FIELD_SPECS, type CronFieldKind, type CronFieldValue } from './cron.js';
 import { useCronLocale } from './locale.js';
 import type { CronPickerChangeDetails } from './types.js';
@@ -39,9 +39,9 @@ export interface FieldEditorProps {
     onChange: (next: CronFieldValue, event?: CronPickerChangeDetails['event']) => void;
 }
 
-const FieldEditor: FC<FieldEditorProps> = ({ kind, value, onChange, disabled }) => {
+const FieldEditor = ({ kind, value, onChange, disabled }: FieldEditorProps) => {
     const spec = CRON_FIELD_SPECS[kind];
-    const messages = useCronLocale();
+    const { messages } = useCronLocale();
     const ui = messages.field(kind);
     const weekOptions = messages.weekdays.map((label, index) => ({ label, value: String(index) }));
     const selectionId = useId();
@@ -70,7 +70,7 @@ const FieldEditor: FC<FieldEditorProps> = ({ kind, value, onChange, disabled }) 
                 className={inputStyle}
                 options={modeOptions}
                 value={value.kind}
-                onValueChange={(next) => {
+                onValueChange={(next: string | null) => {
                     if (next !== value.kind && (next === 'every' || next === 'step' || next === 'range' || next === 'list')) {
                         onChange(defaultFieldValue(next, kind));
                     }
@@ -79,7 +79,7 @@ const FieldEditor: FC<FieldEditorProps> = ({ kind, value, onChange, disabled }) 
             {value.kind === 'every' ? (
                 <p className={hintStyle}>{messages.unlimited(ui.name)}</p>
             ) : null}
-            {value.kind === 'step' ? (
+            {bind(() => value.kind === 'step' ? (
                 <>
                     <div className={parametersStyle}>
                         <NumberEdit
@@ -111,8 +111,8 @@ const FieldEditor: FC<FieldEditorProps> = ({ kind, value, onChange, disabled }) 
                     </div>
                     <p className={hintStyle}>{messages.stepHint(value.from, value.step, ui.unit, ui.suffix)}</p>
                 </>
-            ) : null}
-            {value.kind === 'range' ? (
+            ) : null, () => [value.kind])}
+            {bind(() => value.kind === 'range' ? (
                 <>
                     <div className={parametersStyle}>
                         {kind === 'dayOfWeek' ? (
@@ -123,7 +123,7 @@ const FieldEditor: FC<FieldEditorProps> = ({ kind, value, onChange, disabled }) 
                                     label={messages.from(messages.names.dayOfWeek)}
                                     options={weekOptions}
                                     value={String(value.from)}
-                                    onValueChange={(next) => {
+                                    onValueChange={(next: string | null) => {
                                         if (next !== null) {
                                             const from = Number(next);
                                             onChange({ kind: 'range', from, to: Math.max(from, value.to) });
@@ -136,7 +136,7 @@ const FieldEditor: FC<FieldEditorProps> = ({ kind, value, onChange, disabled }) 
                                     label={messages.to(messages.names.dayOfWeek)}
                                     options={weekOptions}
                                     value={String(value.to)}
-                                    onValueChange={(next) => {
+                                    onValueChange={(next: string | null) => {
                                         if (next !== null) {
                                             const to = Number(next);
                                             onChange({ kind: 'range', from: Math.min(value.from, to), to });
@@ -177,8 +177,8 @@ const FieldEditor: FC<FieldEditorProps> = ({ kind, value, onChange, disabled }) 
                     </div>
                     <p className={hintStyle}>{messages.rangeHint(ui.name)}</p>
                 </>
-            ) : null}
-            {value.kind === 'list' ? (
+            ) : null, () => [value.kind])}
+            {bind(() => value.kind === 'list' ? (
                 <div>
                     <div className={selectionHeadingStyle}>
                         <span id={selectionId}>{messages.choose(ui.name)}</span>
@@ -203,7 +203,7 @@ const FieldEditor: FC<FieldEditorProps> = ({ kind, value, onChange, disabled }) 
                         ))}
                     </div>
                 </div>
-            ) : null}
+            ) : null, () => [value.kind])}
         </div>
     );
 };

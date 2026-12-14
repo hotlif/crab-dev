@@ -1,6 +1,6 @@
 import { useInterval } from '@crab-dev/rc-hooks';
 import Tabs from '@crab-dev/rc-tabs';
-import { useState, type FC } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import { useLocale } from '@crab-dev/rc-config-provider';
 import { useCronLocale } from './locale.js';
 import { CRON_FIELD_ORDER, describeCron, formatCron, nextOccurrences, type CronFieldKind, type CronFieldValue, type CronValue } from './cron.js';
@@ -17,15 +17,15 @@ export interface CronPickerOverlayProps {
     onFieldChange: (kind: CronFieldKind, next: CronFieldValue, event?: CronPickerChangeDetails['event']) => void;
 }
 
-const CronPickerOverlay: FC<CronPickerOverlayProps> = ({
+const CronPickerOverlay = ({
     overlayId,
     disabled,
     cronValue,
     previewCount,
     onFieldChange,
-}) => {
+}: CronPickerOverlayProps) => {
     const { locale } = useLocale();
-    const messages = useCronLocale();
+    const { messages } = useCronLocale();
     // 预览基准时间:打开时取一次,之后每 30s 刷新,保证面板久开后"接下来"不过期
     const [now, setNow] = useState(() => new Date());
     useInterval(() => setNow(new Date()), 30_000);

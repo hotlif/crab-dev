@@ -1,5 +1,5 @@
 import { useLocale } from '@crab-dev/rc-config-provider';
-import { type FC, useRef, useState } from "react";
+import { useRef, useState } from "@crab-dev/aot-dom";
 import { useDropdownContext } from "@crab-dev/rc-dropdown-container";
 import RcButton from "@crab-dev/rc-button";
 import { css } from "@crab-dev/css";
@@ -30,7 +30,7 @@ const clearStyle = css`
     margin-inline-end: auto;
 `;
 
-const ColorPickerOverlay: FC<ColorPickerOverlayProps> = ({
+const ColorPickerOverlay = ({
     locale,
     value,
     onConfirm,
@@ -40,7 +40,7 @@ const ColorPickerOverlay: FC<ColorPickerOverlayProps> = ({
     showEyeDropper,
     format,
     ...restProps
-}) => {
+}: ColorPickerOverlayProps) => {
     const { messages } = useLocale();
     const copy = messages.colorPicker;
     const { dispatch } = useDropdownContext<HTMLDivElement>();

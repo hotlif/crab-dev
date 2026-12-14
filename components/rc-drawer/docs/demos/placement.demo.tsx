@@ -3,7 +3,7 @@ export const meta = {
     description: "通过 `placement` 控制滑出方向；关闭时沿原方向退出。RTL 示例将逻辑起点映射到右侧，并演示旧时长变量的兼容。",
 };
 
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";

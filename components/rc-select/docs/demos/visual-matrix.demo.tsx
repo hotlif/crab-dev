@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
 import Select from "@crab-dev/rc-select";
@@ -20,7 +20,7 @@ const options = [
 export default function VisualMatrixDemo() {
     const [state, setState] = useState("default");
     return <section aria-label="Select visual matrix" className={layout}>
-        <label>验收状态<select aria-label="验收状态" value={state} onChange={event => setState(event.target.value)}>
+        <label>验收状态<select aria-label="验收状态" value={state} onChange={event => setState(event.currentTarget.value)}>
             {["default", "error", "warning", "disabled", "multiple", "empty", "loading"].map(value => <option key={value}>{value}</option>)}
         </select></label>
         {state === "multiple" ? <Select aria-label="团队" label="团队 Team" multiple options={options} allowClear defaultValue={["design", "engineering"]} /> : <Select

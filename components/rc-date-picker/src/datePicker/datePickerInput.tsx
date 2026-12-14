@@ -2,8 +2,8 @@ import { usePickerLocale } from '../locale.js';
 import type { PickerFieldProps, PickerValueChangeDetails } from '../types.js';
 import { useDropdownContext } from "@crab-dev/rc-dropdown-container";
 import RcLineEdit, { type LineEditProps } from '@crab-dev/rc-line-edit';
-import { useEffect, useRef, useState } from "react";
-import type { FC, RefObject } from "react";
+import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
+import type { Ref } from "@crab-dev/aot-dom";
 
 import PickerInputActions, { usePickerFieldHover } from '../pickerInputActions.js';
 import type { DatePickerPanelInstance } from "../panels/datePickerPanel.js";
@@ -33,14 +33,14 @@ export interface DatePickerInputProps extends PickerFieldProps {
     /**
      * 面板实例
      */
-    instance?: RefObject<DatePickerPanelInstance | null> ;
+    instance?: Ref<DatePickerPanelInstance | null> ;
     onConfirm?: () => void;
     onOpen?: () => void;
     textEntry?: { value: string; confirm(raw: string, event: PickerValueChangeDetails['event']): string | undefined };
 }
 
 
-const DatePickerInput: FC<DatePickerInputProps> = ({
+const DatePickerInput = ({
     locale,
     popupId,
     value = "",
@@ -52,8 +52,8 @@ const DatePickerInput: FC<DatePickerInputProps> = ({
     textEntry,
     ref, disabled, onClick, onFocus, onBlur, onKeyDown,
     ...restProps
-}) => {
-    const { locale: resolvedLocale, messages } = usePickerLocale(locale);
+}: DatePickerInputProps) => {
+    const { locale: resolvedLocale, messages } = usePickerLocale(() => locale);
     const {
         refs,
         state,
@@ -92,7 +92,7 @@ const DatePickerInput: FC<DatePickerInputProps> = ({
         if (state.open) {
             inputRef.current?.focus();
         }
-    }, [state.open]);
+    });
 
     return (
         <RcLineEdit
@@ -156,7 +156,7 @@ const DatePickerInput: FC<DatePickerInputProps> = ({
             />}
             onKeyDown={(e) => {
                 onKeyDown?.(e);
-                if (e.defaultPrevented || disabled || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
+                if (e.defaultPrevented || disabled || e.isComposing || e.keyCode === 229) return;
                 if (e.key === "Escape") {
                     if (textEntry && !state.open && draft === null) return;
                     e.preventDefault();

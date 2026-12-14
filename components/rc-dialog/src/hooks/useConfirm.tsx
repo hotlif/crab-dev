@@ -1,15 +1,14 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { bind, useCell, useEffect, type Child } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 
 import Dialog, { type DialogProps } from "../dialog.js";
 import token from "../token.js";
 
-// 额外 Omit "content"：HTMLAttributes 自带 RDFa 的 content?: string，与此处的 ReactNode 冲突
 export interface ConfirmProps extends Omit<DialogProps, "open" | "defaultOpen" | "onOpenChange" | "children" | "content"> {
     /**
      * 弹窗内容说明
      */
-    content?: ReactNode;
+    content?: Child;
 }
 
 const confirmDialogStyle = css`
@@ -22,71 +21,50 @@ const confirmDialogStyle = css`
  * `confirm(props)` 打开对话框并返回 `Promise<boolean>`——用户确认时 resolve `true`，
  * 取消 / 关闭时 resolve `false`。
  */
-const useConfirm = (): [ReactNode, (props: ConfirmProps) => Promise<boolean>] => {
-    const [open, setOpen] = useState(false);
-    const [props, setProps] = useState<ConfirmProps | null>(null);
-    // 例外 1（可变实例状态 ref）：跨事件持有未决 Promise 的 resolve，不应触发渲染。
-    const resolveRef = useRef<((value: boolean) => void) | null>(null);
-
-    useEffect(() => () => {
-        resolveRef.current?.(false);
-        resolveRef.current = null;
-    }, []);
-
+const useConfirm = (): [Child, (props: ConfirmProps) => Promise<boolean>] => {
+    const [open, setOpen] = useCell(false);
+    const [request, setRequest] = useCell<ConfirmProps | null>(null);
+    let resolveRequest: ((value: boolean) => void) | undefined;
     const settle = (value: boolean) => {
-        resolveRef.current?.(value);
-        resolveRef.current = null;
+        resolveRequest?.(value);
+        resolveRequest = undefined;
     };
+    useEffect(() => () => settle(false), []);
 
-    const confirm = (nextProps: ConfirmProps) => {
-        // 上一次尚未决议的 confirm 视为取消
+    const confirm = (props: ConfirmProps) => {
         settle(false);
-        setProps(nextProps);
+        // Capture each invocation separately, even if callers reuse an options object.
+        setRequest({ ...props });
         setOpen(true);
-        return new Promise<boolean>((resolve) => {
-            resolveRef.current = resolve;
-        });
+        return new Promise<boolean>(resolve => { resolveRequest = resolve; });
     };
-
-    if (props === null) {
-        return [null, confirm];
-    }
-
-    const { content, onConfirm, onCancel, className, ...dialogProps } = props;
-    return [
-        (
-            <Dialog
-                {...dialogProps}
-                className={className ?? confirmDialogStyle}
-                open={open}
-                key="dialog-use-confirm"
-                onOpenChange={(nextOpen) => {
-                    // 兜底：ESC 强制关闭等非按钮路径也视为取消
-                    if (!nextOpen) {
-                        settle(false);
-                    }
-                    setOpen(nextOpen);
-                }}
-                onConfirm={async (event) => {
-                    const result = await onConfirm?.(event);
-                    if (result !== false) {
-                        settle(true);
-                    }
-                    return result;
-                }}
-                onCancel={async (event) => {
-                    const result = await onCancel?.(event);
-                    if (result !== false) {
-                        settle(false);
-                    }
-                    return result;
-                }}
-            >
-                {content}
-            </Dialog>
-        ),
-        confirm,
-    ];
+    // Keep the invocation identity across awaits, including when a later request takes its place.
+    const renderRequest = (current: ConfirmProps | null) => {
+        if (!current) return null;
+        const { content, onConfirm, onCancel, className, ...dialogProps } = current;
+        return <Dialog
+            {...dialogProps}
+            className={className ?? confirmDialogStyle}
+            open={bind(open)}
+            onOpenChange={next => {
+                if (current !== request()) return;
+                if (!next) settle(false);
+                setOpen(next);
+            }}
+            onConfirm={async event => {
+                const result = await onConfirm?.(event);
+                if (result !== false && current === request()) settle(true);
+                return result;
+            }}
+            onCancel={async event => {
+                const result = await onCancel?.(event);
+                if (result !== false && current === request()) settle(false);
+                return result;
+            }}
+        >{content}</Dialog>;
+    };
+    const holder = bind(() => renderRequest(request()), () => [request()]);
+    return [holder, confirm];
 };
 
 export default useConfirm;

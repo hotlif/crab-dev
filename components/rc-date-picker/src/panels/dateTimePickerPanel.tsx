@@ -1,4 +1,3 @@
-import { type FC } from "react";
 import { css } from "@crab-dev/css";
 import semantic from '@crab-dev/rc-token-semantic';
 import token from '../token.js';
@@ -15,7 +14,7 @@ export interface DateTimePickerPanelProps extends DatePickerPanelProps {
     onTimeValidityChange?: (valid: boolean) => void;
 }
 
-const DateTimePickerPanel: FC<DateTimePickerPanelProps> = ({
+const DateTimePickerPanel = ({
     value,
     selectValues,
     selectTimeValue,
@@ -23,7 +22,7 @@ const DateTimePickerPanel: FC<DateTimePickerPanelProps> = ({
     timePanelProps,
     onTimeValidityChange,
     ...restProps
-}) => {
+}: DateTimePickerPanelProps) => {
     return (
         <div
             className={css`

@@ -1,7 +1,7 @@
 import { useComponentSize, useLocale } from '@crab-dev/rc-config-provider';
 import { useDropdownContext } from "@crab-dev/rc-dropdown-container";
 import { cx } from "@crab-dev/css";
-import { type CSSProperties, type HTMLAttributes, type Ref, type RefObject } from "react";
+import { type CSSProperties, type HTMLAttributes, type RefTarget, type Ref } from "@crab-dev/aot-dom";
 import token from "../token.js";
 import type { OKLCHValue } from "../types.js";
 import { triggerStyle, disabledStyle, swatchStyle } from "./colorPickerInput.styles.js";
@@ -9,12 +9,12 @@ export interface ColorPickerInputProps extends Omit<HTMLAttributes<HTMLDivElemen
     value: OKLCHValue;
     size?: 'small' | 'medium' | 'large';
     disabled?: boolean;
-    ref?: Ref<HTMLDivElement>;
-    triggerRef: RefObject<HTMLDivElement | null>;
+    ref?: RefTarget<HTMLDivElement>;
+    triggerRef: Ref<HTMLDivElement | null>;
 }
 
 /** 合并「dropdown 的 setReference」与用户传入的 ref(ref 作为普通 prop,不使用 forwardRef)。 */
-const assignRef = <T,>(ref: Ref<T> | undefined | null, node: T | null): void => {
+const assignRef = <T,>(ref: RefTarget<T> | undefined | null, node: T | null): void => {
     if (typeof ref === "function") ref(node);
     else if (ref) (ref as { current: T | null }).current = node;
 };

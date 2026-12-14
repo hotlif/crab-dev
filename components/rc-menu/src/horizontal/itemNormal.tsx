@@ -1,18 +1,5 @@
-import {
-    useFloating,
-    useHover,
-    useDismiss,
-    useInteractions,
-    FloatingNode,
-    useFloatingNodeId,
-    useFloatingParentNodeId,
-    autoUpdate,
-    flip,
-    shift,
-    safePolygon,
-} from "@floating-ui/react";
-import { type FC, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, useEffect, useEffectEvent, useId, useRef } from "react";
-import { registerOverlayLayer } from '@crab-dev/rc-hooks/internal';
+import { bind, useId, type Child, type DOMEvent } from '@crab-dev/aot-dom';
+import { useMenuPopup } from '../popup.js';
 import { cx } from "@crab-dev/css";
 import { type Item } from "../type.js";
 import itemStyle from "./styles/itemNormal.styles.js";
@@ -22,82 +9,48 @@ import { menuActivationEvent } from '../keyboard.js';
 
 interface ItemProps {
     item: Item;
-    children: ReactNode[];
+    children: Child[];
     depth: number;
-    onClick?: (param: Parameters<NonNullable<MenuProps['onClick']>>[0] & { activationEvent?: ReactKeyboardEvent<HTMLElement> }) => void;
+    onClick?: (param: Parameters<NonNullable<MenuProps['onClick']>>[0] & { activationEvent?: DOMEvent<HTMLElement, KeyboardEvent> }) => void;
     selected?: boolean;
     open: boolean;
     onOpenChange?: (open: boolean, event?: MenuOpenKeysChangeDetails['event'], dismissal?: 'hover' | 'outside-press') => void;
 }
 
-const ItemNormal: FC<ItemProps> = ({
-    item,
-    children,
-    depth: _depth,
-    onClick,
-    selected,
-    open,
-    onOpenChange,
-}) => {
+function ItemNormal(props: ItemProps) {
+    const { item } = props;
     const submenuId = useId();
     const triggerId = useId();
-    const nodeId = useFloatingNodeId();
-    const parentId = useFloatingParentNodeId();
-    const isRootMenu = parentId == null;
-    const hasChildren = children.length > 0;
-    const trigger = useRef<HTMLDivElement | null>(null);
-    // Mutable close metadata restores focus only after an accepted Escape request.
-    const restoreEscapeFocus = useRef(false);
-    const requestOpen = (next: boolean, event?: MenuOpenKeysChangeDetails['event'], dismissal?: 'hover' | 'outside-press') => {
-        if (!hasChildren || next === open) return;
-        restoreEscapeFocus.current = !next && event?.type === 'keydown' && 'key' in event && event.key === 'Escape';
-        onOpenChange?.(next, event, dismissal);
+    const isRootMenu = props.depth === 1;
+    const hasChildren = Boolean(item.children?.length);
+    const requestOpen = (next: boolean, event?: Event, dismissal?: 'hover' | 'outside-press') => {
+        if (hasChildren && next !== props.open) props.onOpenChange?.(next, event, dismissal);
     };
-    const { refs, floatingStyles, context } = useFloating({
-        open,
-        onOpenChange: (next, event, reason) => requestOpen(next, event, reason === 'outside-press' ? 'outside-press' : 'hover'),
-        placement: isRootMenu ? "bottom-start" : "right-start",
-        strategy: "fixed",
-        nodeId,
-        whileElementsMounted: autoUpdate,
-        middleware: [flip(), shift({ padding: 8 })],
+    const popup = useMenuPopup({
+        open: () => props.open,
+        placement: () => isRootMenu ? 'bottom-start' : 'right-start',
+        onOpenChange: requestOpen,
     });
-    const hover = useHover(context, { handleClose: safePolygon() });
-    const dismiss = useDismiss(context, {
-        escapeKey: false,
-        outsidePressEvent: 'pointerdown',
-        referencePress: false,
-        ancestorScroll: false,
-    });
-    const { getReferenceProps, getFloatingProps } = useInteractions([hover, dismiss]);
-    const dismissTop = useEffectEvent((event: KeyboardEvent) => requestOpen(false, event));
-    useEffect(() => {
-        const node = refs.floating.current;
-        if (!open || !node) return;
-        const layer = registerOverlayLayer(node, event => dismissTop(event), trigger.current);
-        return () => layer.release({ restoreFocus: restoreEscapeFocus.current });
-    }, [open, refs.floating, triggerId]);
 
     return (
         <li
             className={cx(itemStyle.item.base, isRootMenu ? itemStyle.item.withDivider : null)}
-            ref={refs.setReference}
-            {...getReferenceProps()}
+            ref={popup.reference}
         >
             <div
-                ref={trigger}
+                ref={popup.trigger}
                 id={triggerId}
                 role="button"
                 tabIndex={0}
                 data-menu-item=""
-                aria-current={selected ? 'page' : undefined}
-                aria-expanded={hasChildren ? open : undefined}
+                aria-current={bind(() => props.selected ? 'page' : undefined)}
+                aria-expanded={bind(() => hasChildren ? props.open : undefined)}
                 aria-controls={hasChildren ? submenuId : undefined}
                 className={cx(itemStyle.item.content, isRootMenu ? null : itemStyle.item.floatTrigger)}
                 onClick={event => {
                     const activationEvent = menuActivationEvent(event.currentTarget);
-                    if (hasChildren) requestOpen(!open, activationEvent ?? event);
-                    onClick?.({ event, item, activationEvent });
+                    if (hasChildren) requestOpen(!props.open, activationEvent ?? event);
+                    props.onClick?.({ event, item, activationEvent });
                 }}
             >
                 {item.icon ? <span className={itemStyle.item.icon} data-menu-icon="">{item.icon}</span> : null}
@@ -108,20 +61,15 @@ const ItemNormal: FC<ItemProps> = ({
                     </span>
                 ) : null}
             </div>
-            <FloatingNode id={nodeId}>
-                {open && hasChildren ? (
+            {bind(() => props.open && hasChildren ? (
                     <ul
                         id={submenuId}
-                        {...getFloatingProps()}
                         className={cx(itemStyle.submenu.container, itemStyle.submenu.float)}
-                        ref={refs.setFloating}
-                        // Floating UI supplies measured runtime geometry; visual values use static tokens.
-                        style={floatingStyles}
+                        ref={popup.floating}
                     >
-                        {children}
+                        {props.children}
                     </ul>
-                ) : null}
-            </FloatingNode>
+            ) : null, () => [props.open])}
         </li>
     );
 };

@@ -2,13 +2,6 @@
     "previewDensity": "compact",
     "groups": [
         {
-            "title": "标签与状态",
-            "demos": [
-                "visual-matrix.demo.tsx",
-                "field-states.demo.tsx"
-            ]
-        },
-        {
             "title": "基础与状态",
             "demos": [
                 "basic.demo.tsx",
@@ -16,7 +9,9 @@
                 "status.demo.tsx",
                 "disabled.demo.tsx",
                 "loading.demo.tsx",
-                "allowClear.demo.tsx"
+                "allowClear.demo.tsx",
+                "visual-matrix.demo.tsx",
+                "field-states.demo.tsx"
             ]
         },
         {
@@ -33,5 +28,6 @@
                 "maxTagCount.demo.tsx"
             ]
         }
-    ]
+    ],
+    "heroDemo": "searchable.demo.tsx"
 }

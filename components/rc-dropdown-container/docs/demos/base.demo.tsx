@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId } from "@crab-dev/aot-dom";
 
 export const meta = {
     title: "基本",
@@ -52,7 +52,7 @@ const Input = () => {
                     })
                 }}
                 onKeyDown={event => {
-                    if (event.nativeEvent.isComposing) return;
+                    if (event.isComposing) return;
                     if (event.key === "Escape" && state.open) {
                         event.preventDefault();
                         event.stopPropagation();

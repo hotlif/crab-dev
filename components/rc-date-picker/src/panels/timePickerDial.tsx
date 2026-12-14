@@ -1,6 +1,6 @@
 import { usePickerLocale } from '../locale.js';
 import Button from '@crab-dev/rc-button';
-import { useId, useRef, type PointerEvent } from 'react';
+import { useId, useRef, type DOMEvent } from '@crab-dev/aot-dom';
 import { timeClockStyle, timeClockButtonStyle } from './timePicker.style.js';
 
 interface TimePickerDialProps {
@@ -19,7 +19,7 @@ const point = (position: number, radius: number) => ({
 });
 
 export default function TimePickerDial({ locale, part, hourCycle, value, onChange, onComplete }: TimePickerDialProps) {
-    const { messages } = usePickerLocale(locale);
+    const { messages } = usePickerLocale(() => locale);
     // Pointer capture is mutable instance state and must survive the controlled value updates during a drag.
     const pointer = useRef<number | null>(null);
     const lineMaskId = useId();
@@ -32,7 +32,7 @@ export default function TimePickerDial({ locale, part, hourCycle, value, onChang
         if (i < 12) return i === 0 ? 12 : i;
         return i === 12 ? 0 : i;
     });
-    const updateFromPointer = (event: PointerEvent<SVGSVGElement>) => {
+    const updateFromPointer = (event: DOMEvent<SVGSVGElement, PointerEvent>) => {
         const rect = event.currentTarget.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
         const x = (event.clientX - rect.left) / rect.width * 256 - 128;

@@ -1,4 +1,4 @@
-import { useState, type Key } from "react";
+import { useState, type Key } from '@crab-dev/aot-dom';
 import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
 import Menu, { MenuItemType } from "@crab-dev/rc-menu";
@@ -19,8 +19,8 @@ export default function VisualMatrixDemo() {
     const [collapsed, setCollapsed] = useState(false);
     const [selected, setSelected] = useState<Key[]>([]);
     return <section aria-label="Menu visual matrix" className={layout}>
-        <label>验收模式<select aria-label="验收模式" value={mode} onChange={event => setMode(event.target.value as typeof mode)}><option>vertical</option><option>inline</option><option>horizontal</option></select></label>
-        <label><input type="checkbox" aria-label="折叠导航" checked={collapsed} onChange={event => setCollapsed(event.target.checked)} />折叠导航</label>
+        <label>验收模式<select aria-label="验收模式" value={mode} onChange={event => setMode(event.currentTarget.value as typeof mode)}><option>vertical</option><option>inline</option><option>horizontal</option></select></label>
+        <label><input type="checkbox" aria-label="折叠导航" checked={collapsed} onChange={event => setCollapsed(event.currentTarget.checked)} />折叠导航</label>
         <Menu className={menu} aria-label="项目导航" data-collapsed={collapsed} mode={mode} inlineCollapsed={collapsed} items={items} selectedKeys={selected} onSelectedKeysChange={setSelected} />
         <output aria-label="已选导航">{selected.join(",")}</output>
     </section>;

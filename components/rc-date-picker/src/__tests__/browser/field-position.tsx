@@ -1,13 +1,13 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
-import { createRef, StrictMode } from 'react';
+import { fireEvent, render, renderComponent } from '@crab-dev/wake/test/dom';
 import ConfigProvider, { type ConfigDesignSystem } from '@crab-dev/rc-config-provider';
 import DatePicker, { DateTimePicker, TimePicker } from '../../../esm/index.mjs';
 import type { PickerFieldProps } from '../../types.js';
 import compiledCss from '../../../.cache/browser-css.json';
 
 async function settle() {
-    await act(async () => {
+    await flushSync(async () => {
         await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
         // Isolate final layout geometry in this regression. Finishing finite
         // animations is not evidence of natural motion completion; the separate
@@ -33,7 +33,7 @@ function geometry(container: HTMLElement) {
 const variants: PickerFieldProps[] = [
     {},
     { supportingText: 'This description belongs only to this field.' },
-    // Keep the same field root while inserting an MD3 label that may not
+    // Keep the same field root while inserting an crab label that may not
     // change its layout dimensions. The observer must still refresh geometry.
     { label: '预约日期与时间', supportingText: 'This description belongs only to this field.' },
     { label: '预约日期与时间' },
@@ -50,31 +50,33 @@ export function testFieldPosition(designSystem: ConfigDesignSystem) {
             for (const colorMode of ['light', 'dark'] as const) {
                 for (const side of ['below', 'above'] as const) {
                     it(`${kind} clears its own label/support/error ${side} (${designSystem}/${colorMode})`, async () => {
-                        const inputRef = createRef<HTMLInputElement>();
-                        const fixture = (field: PickerFieldProps, open: boolean) => <StrictMode>
+                        const inputRef: { current: HTMLInputElement | null } = { current: null };
+                        const Fixture = ({ field, open }: { field: PickerFieldProps; open: boolean }) => <>
                             <style>{compiledCss}</style>
                             <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-                                <div style={{ position: 'fixed', left: 32, width: 240, ...(side === 'below' ? { top: 32 } : { bottom: 24 }) }}>
+                                <div style={{ position: 'fixed', left: '32px', width: '240px', ...(side === 'below' ? { top: '32px' } : { bottom: '24px' }) }}>
                                     <div data-own-picker="">
                                         {kind === 'date' ? <DatePicker {...field} ref={inputRef} open={open} />
                                             : kind === 'datetime' ? <DateTimePicker {...field} ref={inputRef} open={open} />
                                                 : <TimePicker {...field} ref={inputRef} open={open} panelProps={{ defaultMode: 'input' }} />}
                                     </div>
-                                    <div data-sibling-field="" style={{ position: 'absolute', top: 0, left: 280, width: 180, height: 80 }}>Sibling field is outside this boundary.</div>
+                                    <div data-sibling-field="" style={{ position: 'absolute', top: '0px', left: '280px', width: '180px', height: '80px' }}>Sibling field is outside this boundary.</div>
                                 </div>
                             </ConfigProvider>
-                        </StrictMode>;
-                        const view = await render(fixture(variants[0]!, false));
+                        </>;
+                        const view = await renderComponent(Fixture, { field: variants[0]!, open: false });
                         for (const fieldProps of variants) {
-                            await view.rerender(fixture(fieldProps, false));
+                            await view.updateProps({ field: fieldProps, open: false });
                             await settle();
                             const closed = geometry(view.container);
+                            expect(Boolean(closed.field.querySelector(':scope > label'))).toBe(Boolean(fieldProps.label));
+                            expect(Boolean(closed.field.querySelector(':scope > [data-field-support]'))).toBe(Boolean(fieldProps.supportingText || fieldProps.errorText));
                             const closedWidth = closed.control.getBoundingClientRect().width;
-                            await view.rerender(fixture(fieldProps, true));
+                            await view.updateProps({ field: fieldProps, open: true });
                             // TimePicker does not open on focus by itself. The
                             // already-open fixture must still cover its floating
                             // label while the original input owns keyboard focus.
-                            await act(async () => { inputRef.current?.focus(); });
+                            await flushSync(async () => { inputRef.current?.focus(); });
                             await settle();
                             const { input, control, field, popup } = geometry(view.container);
                             if (!popup) throw new Error('Expected actual Portal dialog');
@@ -96,7 +98,7 @@ export function testFieldPosition(designSystem: ConfigDesignSystem) {
                                 .toBeLessThanOrEqual(0.5 / window.devicePixelRatio);
                             if (side === 'below') expect(floating.top).toBeGreaterThanOrEqual(bounds.bottom + 5);
                             else expect(floating.bottom).toBeLessThanOrEqual(bounds.top - 5);
-                            // Floating MD3 labels can paint outside the root box:
+                            // Floating crab labels can paint outside the root box:
                             // checking only the box would miss a remaining overlap.
                             for (const text of field.querySelectorAll<HTMLElement>(':scope > label, :scope > [data-field-support]')) {
                                 const rect = text.getBoundingClientRect();
@@ -112,26 +114,26 @@ export function testFieldPosition(designSystem: ConfigDesignSystem) {
                     const changed = mock.fn();
                     const nativeInput = mock.fn();
                     const nativeChange = mock.fn();
-                    const inputRef = createRef<HTMLInputElement>();
+                    const inputRef: { current: HTMLInputElement | null } = { current: null };
                     const value = Temporal.ZonedDateTime.from('2026-10-25T09:30:00+08:00[Asia/Shanghai]');
                     const shared = { ref: inputRef, label: '已选值', supportingText: 'Own description', defaultOpen: true, onValueChange: changed };
-                    const view = await render(<StrictMode>
+                    const view = await render(<>
                         <style>{compiledCss}</style>
                         <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-                            <div data-own-picker="" style={{ position: 'fixed', top: 32, left: 32, width: 240 }}>
+                            <div data-own-picker="" style={{ position: 'fixed', top: '32px', left: '32px', width: '240px' }}>
                                 {kind === 'date' ? <DatePicker {...shared} defaultValue={value} />
                                     : kind === 'datetime' ? <DateTimePicker {...shared} defaultValue={value} />
                                         : <TimePicker {...shared} defaultValue={{ hour: 9, minute: 30, second: 0 }} panelProps={{ defaultMode: 'input' }} />}
                             </div>
                         </ConfigProvider>
-                    </StrictMode>);
+                    </>);
                     await settle();
                     const { input, control } = geometry(view.container);
                     const width = control.getBoundingClientRect().width;
                     expect(inputRef.current).toBe(input);
                     input.addEventListener('input', nativeInput);
                     input.addEventListener('change', nativeChange);
-                    await act(async () => { input.focus(); });
+                    await flushSync(async () => { input.focus(); });
                     await fireEvent(input, new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
                     await settle();
                     expect(input.getAttribute('aria-expanded')).toBe('false');
@@ -140,7 +142,7 @@ export function testFieldPosition(designSystem: ConfigDesignSystem) {
                     // Focus is on the original suffix button, not a field wrapper.
                     const action = control.querySelector<HTMLButtonElement>('button');
                     if (!action) throw new Error('Missing actual picker action');
-                    await act(async () => { action.focus(); });
+                    await flushSync(async () => { action.focus(); });
                     expect(action.getAttribute('data-role')).toBe('picker-clear');
                     const click = new MouseEvent('click', { bubbles: true, cancelable: true });
                     await fireEvent(action, click);
@@ -148,7 +150,7 @@ export function testFieldPosition(designSystem: ConfigDesignSystem) {
                     expect(changed).toHaveBeenCalledTimes(1);
                     expect(changed.calls.calls[0][0]).toBe(null);
                     expect(changed.calls.calls[0][1].reason).toBe('clear');
-                    expect(changed.calls.calls[0][1].event.nativeEvent).toBe(click);
+                    expect(changed.calls.calls[0][1].event).toBe(click);
                     expect(nativeInput).toHaveBeenCalledTimes(0);
                     expect(nativeChange).toHaveBeenCalledTimes(0);
                     expect(input.value).toBe('');

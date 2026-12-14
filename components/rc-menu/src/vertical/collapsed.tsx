@@ -1,11 +1,10 @@
-import { type FC, useState, type MouseEvent, useEffect, useEffectEvent, useRef, useId } from "react";
+import { bind, mergeProps, useCell, useRef, useId, type DOMEvent, type Key } from '@crab-dev/aot-dom';
 import { cx } from "@crab-dev/css";
 import { useConfig, type ConfigDirection } from '@crab-dev/rc-config-provider';
-import { useFloating, useHover, useDismiss, autoUpdate, useInteractions, useFloatingNodeId, FloatingNode, FloatingTree, useFloatingTree, offset, flip, shift, safePolygon } from "@floating-ui/react";
+import { useMenuPopup } from '../popup.js';
 import { type MenuProps, type MenuOpenKeysChangeDetails } from "../menu.js";
 import { ItemType, type Item } from "../type.js";
 import VerticalNormalMenu from "./normal.js";
-import { registerOverlayLayer } from '@crab-dev/rc-hooks/internal';
 import { navigateMenu, menuActivationEvent } from '../keyboard.js';
 import { useMenuDisclosure, useMenuSelectionFocus } from '../interactions.js';
 import { collapsedRootStyle, collapsedItemStyle, collapsedItemButtonStyle, collapsedItemSelectStyle, collapsedItemOpenStyle, collapsedIconStyle, collapsedFallbackTextStyle, submenuFloatStyle, tooltipStyle } from "./collapsed.styles.js";
@@ -25,176 +24,134 @@ const flattenTopLevel = (items: Item[]): Item[] => {
 
 interface CollapsedItemProps {
     item: Item;
+    hint: boolean;
+    setHint: (visible: boolean) => void;
     selected: boolean;
     open: boolean;
     direction: ConfigDirection;
-    onSelect: (item: Item, event: MouseEvent<HTMLElement>) => void;
-    onLeafSelect: (item: Item, event: MouseEvent<HTMLElement>) => void;
+    onSelect: (item: Item, event: DOMEvent<HTMLElement, MouseEvent>) => void;
+    onLeafSelect: (item: Item, event: DOMEvent<HTMLElement, MouseEvent>) => void;
     onOpenChange: (open: boolean, event?: MenuOpenKeysChangeDetails['event'], dismissal?: 'hover' | 'outside-press') => void;
     baseProps: Omit<CollapsedMenuProps, "items" | "inlineCollapsed" | "className" | "style">;
 }
 
-const CollapsedItem: FC<CollapsedItemProps> = ({ item, selected, open, direction, onSelect, onLeafSelect, onOpenChange, baseProps }) => {
-    const [tooltipOpen, setTooltipOpen] = useState(false);
+function CollapsedItem(props: CollapsedItemProps) {
+    const { item } = props;
     const hasChildren = Boolean(item.children?.length);
-    const isOpen = hasChildren ? open : tooltipOpen;
+    const isOpen = () => hasChildren ? props.open : props.hint;
     const popupId = useId();
-    const trigger = useRef<HTMLDivElement | null>(null);
-    // Mutable close metadata belongs to the last user request, not rendered state.
-    const escapeClose = useRef(false);
-    const nodeId = useFloatingNodeId();
-    const tree = useFloatingTree();
-    const requestOpen = (next: boolean, event?: MenuOpenKeysChangeDetails['event'], dismissal?: 'hover' | 'outside-press') => {
-        if (!hasChildren) { escapeClose.current = false; setTooltipOpen(next); return; }
-        if (next === open) return;
-        escapeClose.current = !next && event?.type === 'keydown' && 'key' in event && event.key === 'Escape';
-        onOpenChange(next, event, dismissal);
+    const requestOpen = (next: boolean, event?: Event, dismissal?: 'hover' | 'outside-press') => {
+        if (!hasChildren) { props.setHint(next); return; }
+        if (next !== props.open) props.onOpenChange(next, event, dismissal);
     };
-    const { refs, floatingStyles, context } = useFloating({
-        open: isOpen,
-        onOpenChange: (next, event, reason) => requestOpen(next, event, reason === 'outside-press' ? 'outside-press' : 'hover'),
-        placement: direction === 'rtl' ? 'left-start' : 'right-start',
-        strategy: "fixed",
-        nodeId,
-        whileElementsMounted: autoUpdate,
-        middleware: [offset(8), flip(), shift({ padding: 8 })],
+    const popup = useMenuPopup({
+        open: isOpen, onOpenChange: requestOpen, collapsed: true,
+        placement: () => props.direction === 'rtl' ? 'left-start' : 'right-start',
     });
-    const hover = useHover(context, {
-        handleClose: safePolygon({ blockPointerEvents: false, buffer: 1 }),
-        delay: { open: 60, close: 120 },
-    });
-    const dismiss = useDismiss(context, { escapeKey: false, outsidePressEvent: 'pointerdown', referencePress: false, ancestorScroll: false });
-    const { getReferenceProps, getFloatingProps } = useInteractions([hover, dismiss]);
-    const dismissTop = useEffectEvent((event: KeyboardEvent) => requestOpen(false, event));
-    useEffect(() => {
-        const node = refs.floating.current;
-        if (!isOpen || !node) return;
-        const layer = registerOverlayLayer(node, event => dismissTop(event), trigger.current);
-        return () => layer.release({ restoreFocus: escapeClose.current });
-    }, [isOpen, refs.floating]);
-    useEffect(() => {
-        if (!tree) return;
-        const closeTooltip = () => setTooltipOpen(false);
-        tree.events.on("close", closeTooltip);
-        return () => { tree.events.off("close", closeTooltip); };
-    }, [tree]);
-
     return (
-        <li className={collapsedItemStyle} ref={refs.setReference} {...getReferenceProps()}>
+        <li className={collapsedItemStyle} ref={popup.reference}>
             <div
-                ref={trigger}
+                ref={popup.trigger}
                 role="menuitem"
                 tabIndex={0}
                 data-menu-item=""
                 aria-label={item.title}
                 aria-haspopup={hasChildren ? "menu" : undefined}
-                aria-expanded={hasChildren ? open : undefined}
+                aria-expanded={bind(() => hasChildren ? props.open : undefined)}
                 aria-controls={hasChildren ? popupId : undefined}
-                aria-describedby={!hasChildren && tooltipOpen ? popupId : undefined}
-                aria-current={selected ? "true" : undefined}
+                aria-describedby={bind(() => !hasChildren && props.hint ? popupId : undefined)}
+                aria-current={bind(() => props.selected ? "true" : undefined)}
                 title={hasChildren ? undefined : item.title}
-                className={cx(collapsedItemButtonStyle, selected ? collapsedItemSelectStyle : null, hasChildren && open ? collapsedItemOpenStyle : null)}
+                className={bind(() => cx(collapsedItemButtonStyle, props.selected ? collapsedItemSelectStyle : null, hasChildren && props.open ? collapsedItemOpenStyle : null))}
                 onClick={event => {
-                    if (hasChildren) requestOpen(!open, menuActivationEvent(event.currentTarget) ?? event);
-                    else tree?.events.emit("close");
-                    onSelect(item, event);
+                    if (hasChildren) requestOpen(!props.open, menuActivationEvent(event.currentTarget) ?? event);
+                    else props.setHint(false);
+                    props.onSelect(item, event);
                 }}
             >
                 {item.icon ? <span className={collapsedIconStyle} data-menu-icon="">{item.icon}</span> : (
                     <span className={collapsedFallbackTextStyle}>{item.title?.slice(0, 1)}</span>
                 )}
             </div>
-            <FloatingNode id={nodeId}>
-                {isOpen ? hasChildren ? (
-                    <div id={popupId} ref={refs.setFloating} style={floatingStyles} className={submenuFloatStyle} {...getFloatingProps()}>
-                        <VerticalNormalMenu
-                            {...baseProps}
-                            items={item.children ?? []}
-                            onClick={param => {
-                                if (!param.item.children?.length) {
-                                    tree?.events.emit("close");
-                                    onLeafSelect(param.item, param.event);
-                                } else baseProps.onClick?.(param);
-                            }}
-                        />
-                    </div>
-                ) : item.title ? (
-                    <div id={popupId} ref={refs.setFloating} style={floatingStyles} className={tooltipStyle} role="tooltip" {...getFloatingProps()}>
-                        {item.title}
-                    </div>
-                ) : null : null}
-            </FloatingNode>
+            {bind(() => isOpen() ? hasChildren ? (
+                <div id={popupId} ref={popup.floating} className={submenuFloatStyle}>
+                    <VerticalNormalMenu
+                        {...props.baseProps}
+                        items={item.children ?? []}
+                        onClick={param => {
+                            if (!param.item.children?.length) props.onLeafSelect(param.item, param.event);
+                            else props.baseProps.onClick?.(param);
+                        }}
+                    />
+                </div>
+            ) : item.title ? (
+                <div id={popupId} ref={popup.floating} className={tooltipStyle} role="tooltip">{item.title}</div>
+            ) : null : null, () => [isOpen()])}
         </li>
     );
-};
+}
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-interface CollapsedMenuProps extends Omit<MenuProps, "mode"> {}
+type CollapsedMenuProps = Omit<MenuProps, 'mode'>;
 
-const VerticalCollapsedMenu: FC<CollapsedMenuProps> = ({
-    className,
-    style,
-    openKeys = [],
-    onOpenKeysChange,
-    selectedKeys = [],
-    items = [],
-    onSelectedKeysChange,
-    onClick,
-    onKeyDown,
-    inlineCollapsed: _inlineCollapsed,
-    ...props
-}) => {
+function VerticalCollapsedMenu(props: CollapsedMenuProps) {
     const config = useConfig();
-    const direction = props.dir === 'ltr' || props.dir === 'rtl' ? props.dir : config.direction;
+    const direction = () => props.dir === 'ltr' || props.dir === 'rtl' ? props.dir : config.direction;
     const root = useRef<HTMLUListElement | null>(null);
-    const { requestOpen, closeAll } = useMenuDisclosure(openKeys, onOpenKeysChange, root);
+    const [hint, setHint] = useCell<Key | null>(null);
+    const openKeys = () => props.openKeys ?? [];
+    const { requestOpen, closeAll } = useMenuDisclosure(openKeys, (keys, details) => props.onOpenKeysChange?.(keys, details), root);
     const captureSelectionFocus = useMenuSelectionFocus(openKeys, root);
-    const topItems = flattenTopLevel(items);
-    const handleLeafSelect = (item: Item, event: MouseEvent<HTMLElement>) => {
+    const native = mergeProps(() => {
+        const {
+            className: _class, openKeys: _open, selectedKeys: _selected, items: _items,
+            onSelectedKeysChange: _selection, onOpenKeysChange: _expansion, onClick: _click,
+            inlineCollapsed: _collapsed, onKeyDown: _keys, ...attributes
+        } = props;
+        return attributes;
+    });
+    const baseProps = {
+        get selectedKeys() { return props.selectedKeys; },
+        get openKeys() { return props.openKeys; },
+        get onSelectedKeysChange() { return props.onSelectedKeysChange; },
+        get onOpenKeysChange() { return props.onOpenKeysChange; },
+        get onClick() { return props.onClick; },
+        get onKeyDown() { return props.onKeyDown; },
+    };
+    const handleLeafSelect = (item: Item, event: DOMEvent<HTMLElement, MouseEvent>) => {
         captureSelectionFocus(event.currentTarget);
-        onClick?.({ event, item });
+        setHint(null);
+        props.onClick?.({ event, item });
         closeAll(item, menuActivationEvent(event.currentTarget) ?? event);
     };
-    const handleSelect = (item: Item, event: MouseEvent<HTMLElement>) => {
+    const handleSelect = (item: Item, event: DOMEvent<HTMLElement, MouseEvent>) => {
         if (!item.children?.length) captureSelectionFocus(event.currentTarget);
-        const keys = selectedKeys.includes(item.key) ? [] : [item.key];
+        const keys = props.selectedKeys?.includes(item.key) ? [] : [item.key];
         const semanticEvent = menuActivationEvent(event.currentTarget) ?? event;
-        onSelectedKeysChange?.(keys, { reason: keys.length ? 'select' : 'deselect', item, event: semanticEvent });
-        onClick?.({ event, item });
+        props.onSelectedKeysChange?.(keys, { reason: keys.length ? 'select' : 'deselect', item, event: semanticEvent });
+        props.onClick?.({ event, item });
         if (!item.children?.length) closeAll(item, semanticEvent);
     };
-
     return (
-        <FloatingTree>
-            <ul
-                ref={root}
-                className={cx(className, collapsedRootStyle)}
-                style={style}
-                role="menu"
-                {...props}
-                onKeyDown={event => {
-                    const view = event.currentTarget.ownerDocument.defaultView;
-                    if (view && event.target instanceof view.HTMLElement && event.target.closest('ul') !== event.currentTarget) return;
-                    onKeyDown?.(event);
-                    navigateMenu(event);
-                }}
-            >
-                {topItems.map(item => (
-                    <CollapsedItem
-                        key={item.key}
-                        item={item}
-                        selected={selectedKeys.includes(item.key)}
-                        open={openKeys.includes(item.key)}
-                        direction={direction}
-                        onOpenChange={(next, event, dismissal) => requestOpen(item, 1, next, event, dismissal)}
-                        onSelect={handleSelect}
-                        onLeafSelect={handleLeafSelect}
-                        baseProps={{ selectedKeys, onSelectedKeysChange, openKeys, onOpenKeysChange, onClick, onKeyDown }}
-                    />
-                ))}
-            </ul>
-        </FloatingTree>
+        <ul {...native} ref={root} className={bind(() => cx(props.className, collapsedRootStyle))} role="menu"
+            onKeyDown={event => {
+                const view = event.currentTarget.ownerDocument.defaultView;
+                if (view && event.target instanceof view.HTMLElement && event.target.closest('ul') !== event.currentTarget) return;
+                props.onKeyDown?.(event);
+                navigateMenu(event);
+            }}>
+            {bind(() => flattenTopLevel(props.items ?? []).map(item => (
+                <CollapsedItem key={item.key} item={item}
+                    selected={bind(() => props.selectedKeys?.includes(item.key) === true)}
+                    open={bind(() => openKeys().includes(item.key))}
+                    hint={bind(() => hint() === item.key)}
+                    setHint={visible => { if (visible || hint() === item.key) setHint(visible ? item.key : null); }}
+                    direction={bind(direction)}
+                    onOpenChange={(next, event, dismissal) => requestOpen(item, 1, next, event, dismissal)}
+                    onSelect={handleSelect} onLeafSelect={handleLeafSelect} baseProps={baseProps}
+                />
+            )), () => [props.items])}
+        </ul>
     );
-};
+}
 
 export default VerticalCollapsedMenu;

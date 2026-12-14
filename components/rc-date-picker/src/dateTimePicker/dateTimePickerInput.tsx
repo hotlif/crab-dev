@@ -2,8 +2,8 @@ import { usePickerLocale } from '../locale.js';
 import type { PickerFieldProps, PickerValueChangeDetails } from '../types.js';
 import { useDropdownContext } from "@crab-dev/rc-dropdown-container";
 import RcLineEdit, { type LineEditProps } from '@crab-dev/rc-line-edit';
-import { useEffect, useRef } from "react";
-import type { FC, RefObject } from "react";
+import { useEffect, useRef } from "@crab-dev/aot-dom";
+import type { Ref } from "@crab-dev/aot-dom";
 
 import PickerInputActions, { usePickerFieldHover } from '../pickerInputActions.js';
 import type { DatePickerPanelInstance } from "../panels/datePickerPanel.js";
@@ -33,12 +33,12 @@ interface DatePickerInputProps extends PickerFieldProps {
     /**
      * 面板实例
      */
-    instance?: RefObject<DatePickerPanelInstance | null> ;
+    instance?: Ref<DatePickerPanelInstance | null> ;
     onOpen?: () => void;
 }
 
 
-const DatePickerInput: FC<DatePickerInputProps> = ({
+const DatePickerInput = ({
     locale,
     popupId,
     value = "",
@@ -48,8 +48,8 @@ const DatePickerInput: FC<DatePickerInputProps> = ({
     onOpen,
     ref, disabled, onClick, onFocus, onKeyDown,
     ...restProps
-}) => {
-    const { messages } = usePickerLocale(locale);
+}: DatePickerInputProps) => {
+    const { messages } = usePickerLocale(() => locale);
     const {
         refs,
         state,
@@ -73,7 +73,7 @@ const DatePickerInput: FC<DatePickerInputProps> = ({
         if (state.open) {
             inputRef.current?.focus();
         }
-    }, [state.open]);
+    });
 
     return (
         <RcLineEdit

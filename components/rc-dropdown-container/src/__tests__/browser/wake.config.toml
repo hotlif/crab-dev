@@ -7,10 +7,8 @@ include = ["dropdownContainer.focus.test.tsx"]
 timeout_ms = 15000
 leaks = "error"
 
-[test.react]
-strict_mode = false
+[test.dom]
 cleanup = true
-act_warnings = "error"
 test_id_attribute = "data-testid"
 
 [test.network]

@@ -1,6 +1,7 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, fireEvent, render, screen } from "@crab-dev/wake/test/react";
-import type { ReactNode } from 'react';
+import { fireEvent, render, renderComponent, screen } from "@crab-dev/wake/test/dom";
+import type { Child } from '@crab-dev/aot-dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import type { CronPickerChangeDetails } from '../types.js';
 // Observe which real subtree is passed to Floating UI's reference contract.
@@ -21,7 +22,7 @@ mock.module('@crab-dev/rc-dropdown-container/internal', () => ({
     useDropdownPositionReference: () => () => {},
 }));
 mock.module('@crab-dev/rc-dropdown-container', async () => {
-    const mockReact = await mock.actual<typeof import("react")>("react");
+    const dom = await mock.actual<typeof import("@crab-dev/aot-dom")>("@crab-dev/aot-dom");
     const { registerOverlayLayer } = await mock.actual<typeof import("@crab-dev/rc-hooks/internal")>("@crab-dev/rc-hooks/internal");
     type MockDropdownContextValue = {
         state: {
@@ -35,36 +36,37 @@ mock.module('@crab-dev/rc-dropdown-container', async () => {
             setReference: (node: HTMLElement | null) => void;
         };
     };
-    const DropdownContext = mockReact.createContext<MockDropdownContextValue | null>(null);
+    const DropdownContext = dom.createContext<MockDropdownContextValue | null>(null);
     function MockDropdownContainer({ children, overlay, open: controlledOpen, defaultOpen = false, onOpenChange }: {
-        children: ReactNode;
-        overlay: ReactNode;
+        children: Child;
+        overlay: Child;
         open?: boolean;
         defaultOpen?: boolean;
         onOpenChange?: (open: boolean, details: { reason: 'trigger' | 'escape'; event?: KeyboardEvent }) => void;
     }) {
-        const [internalOpen, setOpen] = mockReact.useState(defaultOpen);
-        const open = controlledOpen ?? internalOpen;
-        const overlayRef = mockReact.useRef<HTMLDivElement | null>(null);
-        const referenceRef = mockReact.useRef<HTMLElement | null>(null);
-        const escapeRef = mockReact.useRef(false);
+        const [internalOpen, setOpen] = dom.useCell(defaultOpen);
+        const open = () => controlledOpen ?? internalOpen();
+        const overlayRef = dom.useRef<HTMLDivElement | null>(null);
+        const referenceRef = dom.useRef<HTMLElement | null>(null);
+        const escapeRef = dom.useRef(false);
         const requestOpen = (nextOpen: boolean, details: { reason: 'trigger' | 'escape'; event?: KeyboardEvent }) => {
             escapeRef.current = details.reason === 'escape';
+            if (nextOpen === open()) return;
             if (controlledOpen === undefined) setOpen(nextOpen);
-            if (nextOpen !== open) onOpenChange?.(nextOpen, details);
+            onOpenChange?.(nextOpen, details);
         };
-        const dismiss = mockReact.useEffectEvent((event: KeyboardEvent) => requestOpen(false, { reason: 'escape', event }));
-        mockReact.useEffect(() => {
+        const dismiss = (event: KeyboardEvent) => requestOpen(false, { reason: 'escape', event });
+        dom.useEffect(() => {
             const node = overlayRef.current;
-            if (!open || !node) return;
+            if (!open() || !node) return;
             const reference = referenceRef.current;
             const returnFocus = reference?.matches('button,input,textarea,select,a[href],[tabindex]:not([tabindex="-1"])')
                 ? reference : reference?.querySelector('input,button,textarea,select,a[href],[tabindex]:not([tabindex="-1"])') ?? reference;
             const layer = registerOverlayLayer(node, event => dismiss(event), returnFocus);
             return () => layer.release({ restoreFocus: escapeRef.current });
-        }, [open]);
+        });
         const ctx = {
-            state: { open },
+            state: { get open() { return open(); } },
             dispatch: (action: { type: 'setOpen'; payload: boolean }) => {
                 requestOpen(action.payload, { reason: 'trigger' });
             },
@@ -75,14 +77,14 @@ mock.module('@crab-dev/rc-dropdown-container', async () => {
             } },
         };
         return (<div>
-            <DropdownContext value={ctx}>
+            <DropdownContext.Provider value={ctx}>
                 {children}
-                {open ? <div ref={overlayRef}>{overlay}</div> : null}
-            </DropdownContext>
+                {dom.bind(() => open() ? <div ref={overlayRef}>{overlay}</div> : null, () => [open()])}
+            </DropdownContext.Provider>
         </div>);
     }
     function useDropdownContext() {
-        const context = mockReact.use(DropdownContext);
+        const context = dom.useContext(DropdownContext);
         if (!context) {
             throw new Error('useDropdownContext must be used within a DropdownContainer');
         }
@@ -99,9 +101,6 @@ beforeAll(async () => {
     const cronPickerModule = await mock.import<typeof import("../cronPicker.js")>("../cronPicker.js");
     CronPicker = cronPickerModule.default;
 });
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
 const getInput = () => screen.getByRole('textbox', { name: 'Cron 表达式' }) as HTMLInputElement;
 const inputValueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
 const changeInputValue = async (input: HTMLInputElement, value: string) => {
@@ -118,12 +117,14 @@ describe('CronPicker', () => {
         const input = getInput();
         await changeInputValue(input, '0 9 * * *');
         expect(changed).not.toHaveBeenCalled();
+        await fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+        expect(changed).not.toHaveBeenCalled();
         const commit = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true });
         await fireEvent(input, commit);
         const details = changed.calls.calls[0][1];
         expect(details.reason).toBe('input');
-        expect(details.event && 'nativeEvent' in details.event ? details.event.nativeEvent : details.event).toBe(commit);
-        await fireEvent(input, new FocusEvent('focusout', { bubbles: true }));
+        expect(details.event).toBe(commit);
+        await fireEvent(input, new FocusEvent('blur'));
         expect(changed).toHaveBeenCalledTimes(1);
     });
 
@@ -133,7 +134,7 @@ describe('CronPicker', () => {
         await render(<CronPicker onValueChange={changed} onBlur={blurred} />);
         const input = getInput();
         await changeInputValue(input, '0 10 * * *');
-        await fireEvent(input, new FocusEvent('focusout', { bubbles: true }));
+        await fireEvent(input, new FocusEvent('blur'));
         expect(changed).toHaveBeenCalledTimes(1);
         expect(blurred).toHaveBeenCalledTimes(1);
         expect(changed.calls.calls[0][1].event).toBe(blurred.calls.calls[0][0]);
@@ -153,7 +154,7 @@ describe('CronPicker', () => {
             const details = changed.calls.calls[0][1];
             expect(details.reason).toBe('field');
             expect(details.field).toBe('minute');
-            expect(details.event && 'nativeEvent' in details.event ? details.event.nativeEvent : details.event).toBe(event);
+            expect(details.event).toBe(event);
         });
     }
 
@@ -161,23 +162,24 @@ describe('CronPicker', () => {
         const changed = mock.fn<(next: string, details: CronPickerChangeDetails) => void>();
         await render(<CronPicker defaultOpen defaultValue="*/5 * * * *" onValueChange={changed} />);
         const start = screen.getByRole('spinbutton', { name: '起始分钟' }) as HTMLInputElement;
-        await act(() => start.focus());
+        flushSync(() => start.focus());
         await changeInputValue(start, '3');
-        const blur = new FocusEvent('focusout', { bubbles: true });
+        const blur = new FocusEvent('blur');
         await fireEvent(start, blur);
         expect(changed).toHaveBeenCalledTimes(1);
         const details = changed.calls.calls[0][1];
         expect(details.reason).toBe('field');
         expect(details.field).toBe('minute');
-        expect(details.event && 'nativeEvent' in details.event ? details.event.nativeEvent : details.event).toBe(blur);
+        expect(details.event).toBe(blur);
         changed.clear();
+        expect(screen.getByRole('spinbutton', { name: '起始分钟' })).toBe(start);
         const step = new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true });
         await fireEvent(start, step);
         expect(changed).toHaveBeenCalledTimes(1);
         const stepDetails = changed.calls.calls[0][1];
         expect(stepDetails.reason).toBe('field');
         expect(stepDetails.field).toBe('minute');
-        expect(stepDetails.event && 'nativeEvent' in stepDetails.event ? stepDetails.event.nativeEvent : stepDetails.event).toBe(step);
+        expect(stepDetails.event).toBe(step);
     });
 
     it('forwards native field identity and associations without replacing an external label', async () => {
@@ -235,7 +237,7 @@ describe('CronPicker', () => {
         const onValueChange = mock.fn();
         await render(<CronPicker readOnly defaultValue="*/5 * * * *" onValueChange={onValueChange} />);
         const input = getInput();
-        await act(() => input.focus());
+        flushSync(() => input.focus());
         expect(screen.queryByRole('dialog')).toBeNull();
         await fireEvent.keyDown(input, { key: 'ArrowDown' });
         expect(screen.getByRole('dialog')).toBeTruthy();
@@ -248,12 +250,11 @@ describe('CronPicker', () => {
 
     it('synchronizes programmatic open changes without reporting a user action', async () => {
         const onOpenChange = mock.fn();
-        const field = (open: boolean) => <CronPicker open={open} onOpenChange={onOpenChange} />;
-        const view = await render(field(false));
+        const view = await renderComponent(CronPicker, { open: false, onOpenChange });
         const input = getInput();
-        await view.rerender(field(true));
+        await view.updateProps({ open: true, onOpenChange });
         expect(screen.getByRole('dialog')).toBeTruthy();
-        await view.rerender(field(false));
+        await view.updateProps({ open: false, onOpenChange });
         expect(screen.queryByRole('dialog')).toBeNull();
         expect(getInput()).toBe(input);
         expect(onOpenChange).not.toHaveBeenCalled();
@@ -281,13 +282,14 @@ describe('CronPicker', () => {
     });
 
     it('switches all built-in editor copy without resetting the expression', async () => {
-        const view = await render(<ConfigProvider locale="en-US"><CronPicker defaultValue="30 9 * * 1-5" /></ConfigProvider>);
+        const children = <CronPicker defaultValue="30 9 * * 1-5" />;
+        const view = await renderComponent(ConfigProvider, { children, locale: "en-US" });
         const input = screen.getByRole('textbox', { name: 'Cron expression' });
         await fireEvent.click(input);
         expect(screen.getByRole('dialog', { name: 'Cron expression editor' })).toBeTruthy();
         expect(screen.getByRole('tab', { name: 'Minute' })).toBeTruthy();
         expect(screen.getByText('Local time')).toBeTruthy();
-        await view.rerender(<ConfigProvider locale="zh-CN"><CronPicker defaultValue="30 9 * * 1-5" /></ConfigProvider>);
+        await view.updateProps({ children, locale: "zh-CN" });
         expect(screen.getByRole('textbox', { name: 'Cron 表达式' })).toBe(input);
         expect((input as HTMLInputElement).value).toBe('30 9 * * 1-5');
         expect(screen.getByRole('dialog', { name: 'Cron 表达式编辑面板' })).toBeTruthy();
@@ -326,7 +328,7 @@ describe('CronPicker', () => {
         expect(input.getAttribute('aria-invalid')).toBe('true');
         await fireEvent.keyDown(input, { key: 'Enter' });
         expect(onChange).not.toHaveBeenCalled();
-        await fireEvent(input, new FocusEvent("focusout", { bubbles: true }));
+        await fireEvent(input, new FocusEvent("blur"));
         expect(input.value).toBe('* * * * *');
         expect(input.getAttribute('aria-invalid')).toBeNull();
     });
@@ -347,7 +349,7 @@ describe('CronPicker', () => {
         await fireEvent.keyDown(input, { key: 'Enter' });
         expect(input.value).toBe('invalid-cron');
         expect(changed).not.toHaveBeenCalled();
-        await fireEvent(input, new FocusEvent('focusout', { bubbles: true }));
+        await fireEvent(input, new FocusEvent('blur'));
         expect(input.value).toBe('30 9 * * 1-5');
         expect(screen.queryByRole('alert')).toBeNull();
         expect(reference?.textContent).toContain('工作日执行');
@@ -431,7 +433,7 @@ describe('CronPicker', () => {
         await render(<CronPicker onOpenChange={onOpenChange} />);
         await fireEvent.click(getInput());
         const mode = screen.getByRole('combobox', { name: '分钟设置方式' });
-        await act(() => mode.focus());
+        flushSync(() => mode.focus());
         await fireEvent.click(mode);
         await fireEvent.keyDown(mode, { key: 'Escape' });
         expect(screen.queryByRole('listbox')).toBeNull();

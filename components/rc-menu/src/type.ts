@@ -1,4 +1,4 @@
-import type { ReactNode, Key } from "react";
+import type { Child, Key } from "@crab-dev/aot-dom";
 
 export enum ItemType {
     // 单个元素
@@ -25,7 +25,7 @@ export interface Item {
     /**
      * 图标
      */
-    icon?: ReactNode;
+    icon?: Child;
 
     /**
      * 标题

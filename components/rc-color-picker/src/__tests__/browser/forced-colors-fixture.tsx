@@ -1,5 +1,4 @@
-import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { mount } from '@crab-dev/aot-dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import ColorPicker, { ColorPickerPanel } from '../../../esm/index.mjs';
 import token from '../../token.js';
@@ -7,12 +6,12 @@ import compiledCss from '../../../.cache/browser-css.json';
 import { matchingPixels, screenshotPixels } from '../../../../../test/forced-color-pixels.mjs';
 
 const params = new URLSearchParams(location.search);
-const designSystem = params.get('designSystem') as 'md3' | 'macos' | 'shadcn';
+const designSystem = params.get('designSystem') as 'crab';
 const colorMode = params.get('colorMode') as 'light' | 'dark';
-if (!['md3', 'macos', 'shadcn'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw new Error('Invalid forced-color fixture configuration');
+if (!['crab'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw new Error('Invalid forced-color fixture configuration');
 const host = document.getElementById('root');
 if (!host) throw new Error('Missing fixture host');
-const root = createRoot(host);
+let dispose: (() => void) | undefined;
 const colors = [255, 145, 30].map(hue => ({ lightness: 0.62, chroma: 0.19, hue, alpha: 1 }));
 const triggerSamples = [
     ...colors.map((value, index) => ({ id: `opaque-${index}`, label: `Opaque ${index + 1}`, value, disabled: false })),
@@ -102,21 +101,22 @@ function snapshot() {
         ] };
 }
 async function prepare() {
-    flushSync(() => root.render(<ConfigProvider designSystem={designSystem} colorMode={colorMode}>
+    dispose?.();
+    dispose = mount(host!, <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
         <style>{compiledCss}</style>
-        <div data-trigger-surface="" style={{ display: 'flex', gap: 24, padding: 32, backgroundColor: 'Canvas' }}>
-            {triggerSamples.map(sample => <div key={sample.id} style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
+        <div data-trigger-surface="" style={{ display: 'flex', gap: '24px', padding: '32px', backgroundColor: 'Canvas' }}>
+            {triggerSamples.map(sample => <div key={sample.id} style={{ display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'flex-start' }}>
                 <span data-system-label={sample.id} style={{ color: sample.disabled ? 'GrayText' : undefined }}>{sample.label}</span>
                 <ColorPicker data-trigger={sample.id} aria-label={sample.label} value={sample.value} disabled={sample.disabled}
                     onOpenChange={() => { openNotifications++; }} />
             </div>)}
         </div>
-        <div style={{ display: 'flex', gap: 24, padding: '0 32px 32px' }}>
-            {colors.map((value, index) => <div key={value.hue} style={{ width: 320 }}>
+        <div style={{ display: 'flex', gap: '24px', padding: '0 32px 32px' }}>
+            {colors.map((value, index) => <div key={value.hue} style={{ width: '320px' }}>
                 <ColorPickerPanel data-panel={index} value={value} showEyeDropper={false} showAlpha={false} />
             </div>)}
         </div>
-    </ConfigProvider>));
+    </ConfigProvider>);
     await document.fonts.ready;
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     if (!matchMedia('(forced-colors: active)').matches || previews().length !== 3) throw new Error('Actual forced-color previews required');

@@ -1,6 +1,7 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, render, userEvent } from '@crab-dev/wake/test/react';
-import { createPortal } from 'react-dom';
+import { render, userEvent } from '@crab-dev/wake/test/dom';
+import { createPortal } from '@crab-dev/aot-dom';
 import ConfigProvider, { type ConfigDesignSystem } from '@crab-dev/rc-config-provider';
 import DatePicker from '../../../esm/index.mjs';
 import ActualDateDemo from '../../../.cache/viewport-demo.mjs';
@@ -34,7 +35,7 @@ function requirePopup(input: HTMLInputElement) {
     return popup;
 }
 async function settle(input: HTMLInputElement) {
-    await act(async () => {
+    await flushSync(async () => {
         const started = performance.now();
         let previous = '', equalFrames = 0;
         while (performance.now() - started < 3500) {
@@ -76,11 +77,11 @@ export function testViewportFallback(designSystem: ConfigDesignSystem) {
                         doc.body.style.margin = '0';
                         const anchor = scenario.anchor;
                         const position = {
-                            position: 'fixed' as const, width: 250,
-                            ...(anchor === 'left' ? { left: 8, top: 180 }
-                                : anchor === 'right' ? { right: 8, top: 180 }
-                                    : anchor === 'bottom' ? { left: (scenario.width - 250) / 2, bottom: 8 }
-                                        : { left: (scenario.width - 250) / 2, top: anchor === 'middle' ? 100 : 8 }),
+                            position: 'fixed' as const, width: '250px',
+                            ...(anchor === 'left' ? { left: '8px', top: '180px' }
+                                : anchor === 'right' ? { right: '8px', top: '180px' }
+                                    : anchor === 'bottom' ? { left: (scenario.width - 250) / 2 + "px", bottom: "8px" }
+                                        : { left: (scenario.width - 250) / 2 + "px", top: anchor === 'middle' ? '100px' : '8px' }),
                         };
                         const view = await render(createPortal(<>
                             <style>{compiledCss}</style>
@@ -119,7 +120,7 @@ export function testViewportFallback(designSystem: ConfigDesignSystem) {
                             // Element realm. Native DOM focus opens this real
                             // iframe field; subsequent keys use trusted CDP.
                             // Mouse activation is covered by the Native200 run.
-                            await act(() => input.focus({ preventScroll: true }));
+                            flushSync(() => input.focus({ preventScroll: true }));
                             expect(doc.activeElement).toBe(input);
                             await settle(input);
                             const popup = requirePopup(input), bounds = fieldGeometry(input), rect = popup.getBoundingClientRect();
@@ -149,7 +150,7 @@ export function testViewportFallback(designSystem: ConfigDesignSystem) {
                             expect(navigation.length).toBe(4);
                             for (const button of navigation) visibleButton(button, popup);
                             const previousText = popup.textContent;
-                            await act(() => navigation[1]!.focus({ preventScroll: true }));
+                            flushSync(() => navigation[1]!.focus({ preventScroll: true }));
                             expect(doc.activeElement).toBe(navigation[1]);
                             // Wake0.1.45's Enter bridge emits no native button
                             // activation; Space exercises a real default click.
@@ -160,10 +161,10 @@ export function testViewportFallback(designSystem: ConfigDesignSystem) {
                                 iframeActive: doc.activeElement?.tagName, parentActive: document.activeElement?.tagName,
                                 keyboardBridge: user.keyboard.toString().slice(0, 2400), navigationDisabled: navigation[1]!.disabled }).toEqual(expect.objectContaining({ monthChanged: true }));
                             expect(keyTrace.some(event => event.type === 'click' && event.trusted && event.realm === 'iframe')).toBe(true);
-                            if (scenario.name === 'original-demo-720x480' && designSystem === 'md3' && colorMode === 'light' && direction === 'ltr') console.info('Native iframe Space activation trace', JSON.stringify(keyTrace));
+                            if (scenario.name === 'original-demo-720x480' && colorMode === 'light' && direction === 'ltr') console.info('Native iframe Space activation trace', JSON.stringify(keyTrace));
                             const next = Array.from(popup.querySelectorAll<HTMLButtonElement>('button[aria-label]'))[2];
                             if (!next) throw new Error('Real next-month button missing');
-                            await act(() => next.focus({ preventScroll: true }));
+                            flushSync(() => next.focus({ preventScroll: true }));
                             expect(doc.activeElement).toBe(next);
                             await user.keyboard(' ');
                             await settle(input);
@@ -195,12 +196,11 @@ export function testViewportFallback(designSystem: ConfigDesignSystem) {
                                 doc.removeEventListener(type, iframeKeys, true);
                                 document.removeEventListener(type, parentKeys, true);
                             }
-                            await act(async () => { await view.unmount(); });
+                            await view.unmount();
                             iframe.remove();
                         }
                     // Await native user events directly and settle real layout
-                    // separately; nesting act around IPC adds a second update
-                    // boundary. This bounded journey sends up to 70 trusted Tab
+                    // separately. This journey sends up to 70 trusted Tab
                     // events and five layout settlements, so allow slow runners
                     // enough IPC time while retaining every per-step assertion.
                     }, { timeout: 90000 });

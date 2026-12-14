@@ -1,5 +1,6 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, userEvent } from '@crab-dev/wake/test/react';
+import { fireEvent, render, renderComponent, userEvent } from '@crab-dev/wake/test/dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import semanticToken from '@crab-dev/rc-token-semantic';
 import type { OKLCHValue } from '../../types.js';
@@ -17,7 +18,7 @@ const colors: OKLCHValue[] = [
 ];
 
 describe('ColorPicker actual trigger state CSS', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`provides separate enabled feedback and stable disabled geometry (${designSystem}/${colorMode})`, async () => {
                 // These aliases probe the emitted selectors; native pointer states
@@ -58,7 +59,7 @@ describe('ColorPicker actual trigger state CSS', () => {
         }
     }
 });
-const settleLayout = () => act(async () => {
+const settleLayout = () => flushSync(async () => {
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     // Inspect the settled geometry after density/value transitions, without
     // replacing any product layout rule or guessing a fixed timeout.
@@ -75,23 +76,23 @@ function getPanel(container: HTMLElement): HTMLElement {
 }
 
 describe('ColorPicker published CSS in both inline directions', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const direction of ['ltr', 'rtl'] as const) {
             it(`keeps full-range gradients, mirrored values and every preset visible (${designSystem}/${direction})`, async () => {
                 const changed = mock.fn();
-                const fixture = (value: OKLCHValue, density: 'compact' | 'standard' | 'comfortable') => <>
+                const Fixture = ({ value, density }: { value: OKLCHValue; density: 'compact' | 'standard' | 'comfortable' }) => <>
                     <style>{compiledCss}</style>
                     <ConfigProvider designSystem={designSystem} direction={direction} density={density}>
-                        <div style={{ width: 360 }}>
+                        <div style={{ width: '360px' }}>
                             <ColorPickerPanel value={value} presets={presets} onValueChange={changed} showEyeDropper={false} data-testid="color-panel" />
                         </div>
                     </ConfigProvider>
                 </>;
-                const view = await render(fixture(colors[1], 'standard'));
+                const view = await renderComponent(Fixture, { value: colors[1], density: 'standard' });
                 const panel = getPanel(view.container);
                 for (const density of ['compact', 'standard', 'comfortable'] as const) {
                     for (const color of colors) {
-                        await view.rerender(fixture(color, density));
+                        await view.updateProps({ value: color, density });
                         await settleLayout();
                         const sliders = Array.from(panel.querySelectorAll<HTMLElement>('[role="slider"]'));
                         expect(sliders).toHaveLength(4);
@@ -200,20 +201,20 @@ describe('ColorPicker published CSS in both inline directions', () => {
 });
 
 describe('ColorPicker localized channel label geometry', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const direction of ['ltr', 'rtl'] as const) {
             it('keeps complete labels, aligned rails and drafts at narrow width (' + designSystem + '/' + direction + ')', async () => {
                 const changed = mock.fn();
-                const fixture = (locale: 'en-US' | 'zh-CN', width: number) => <>
+                const Fixture = ({ locale, width }: { locale: 'en-US' | 'zh-CN'; width: number }) => <>
                     <style>{compiledCss}</style>
                     <ConfigProvider designSystem={designSystem} direction={direction} locale={locale} size="large" density="compact">
                         {/* Match the library workbench's inherited body typography. */}
-                        <div style={{ width, fontSize: semanticToken.font.size.body, fontFamily: semanticToken.typography.body['font-family'] }}>
+                        <div style={{ width: width + "px", fontSize: semanticToken.font.size.body, fontFamily: semanticToken.typography.body['font-family'] }}>
                             <ColorPickerPanel defaultValue={colors[1]} onValueChange={changed} showEyeDropper={false} data-testid="color-panel" />
                         </div>
                     </ConfigProvider>
                 </>;
-                const view = await render(fixture('en-US', 360));
+                const view = await renderComponent(Fixture, { locale: 'en-US', width: 360 });
                 await settleLayout();
                 const panel = getPanel(view.container);
                 const input = panel.querySelector<HTMLInputElement>('input[aria-label="Color value"]');
@@ -221,14 +222,14 @@ describe('ColorPicker localized channel label geometry', () => {
                 if (!input || sliders.length !== 4) throw new Error('Missing actual ColorPicker controls');
                 const channelValues = sliders.map(slider => slider.getAttribute('aria-valuenow'));
                 const user = userEvent.setup();
-                await act(async () => {
+                await flushSync(async () => {
                     await user.clear(input);
                     await user.type(input, '#unfinished-review-draft');
                 });
 
                 for (const locale of ['en-US', 'zh-CN'] as const) {
                     for (const width of [360, 250]) {
-                        await view.rerender(fixture(locale, width));
+                        await view.updateProps({ locale, width });
                         await settleLayout();
                         expect(getPanel(view.container)).toBe(panel);
                         expect(panel.querySelector('input')).toBe(input);

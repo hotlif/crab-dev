@@ -2,7 +2,7 @@ import { css } from '@crab-dev/css';
 import CronPicker from '@crab-dev/rc-cron-picker';
 import { useConfig } from '@crab-dev/rc-config-provider';
 import token from '@crab-dev/rc-token-semantic';
-import { useId, useState } from 'react';
+import { useId, useState } from '@crab-dev/aot-dom';
 
 export const meta = { title: '计划编辑状态矩阵', description: '真实文本草稿、五段式规则面板与只读查看，预览使用固定日期采集。' };
 const frame = css`display: grid; gap: ${token.space['group-gap']}; padding: ${token.space['group-gap']}; background: ${token.color.background.surface}; color: ${token.color.text.primary}; max-width: calc(${token.size[40]} * 14); min-width: 0;`;

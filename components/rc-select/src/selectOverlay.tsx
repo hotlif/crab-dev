@@ -1,4 +1,3 @@
-import { macosOptionStyle } from './select.designs.js';
 import Checkbox from "@crab-dev/rc-checkbox";
 import { componentDensityMetrics, useConfig, useLocale, type ConfigSize } from '@crab-dev/rc-config-provider';
 import { SpinIndicator } from '@crab-dev/rc-spin';
@@ -6,7 +5,7 @@ import RcVirtual, { type VirtualHandle } from "@crab-dev/rc-virtual";
 import { useMediaQuery } from '@crab-dev/rc-hooks';
 import { cx } from "@crab-dev/css";
 import { useDropdownContext } from "@crab-dev/rc-dropdown-container";
-import { useEffect, useLayoutEffect, useRef, useState, type Dispatch, type FC, type ReactNode, type SetStateAction } from "react";
+import { bind, useLayoutEffect, useRef, useState, type Dispatch, type Component, type Child, type SetStateAction } from "@crab-dev/aot-dom";
 import type { FlatOption, SelectChangeDetails, SelectOption } from "./types.js";
 import { overlayStyle, optionStyle, optionHighlightStyle, measureStyle, optionSelectedStyle, optionSelectedSingleStyle, optionDisabledStyle, optionLabelStyle, checkIconStyle, checkboxIndicatorStyle, emptyStyle, groupLabelStyle, groupedOptionStyle, virtualTopSpacerStyle, virtualBottomSpacerStyle, loadingStyle } from "./selectOverlay.styles.js";
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -30,17 +29,17 @@ interface SelectOverlayProps {
     triggerWidth: number;
     highlightIndex: number;
     listboxId: string;
-    notFoundContent?: ReactNode;
+    notFoundContent?: Child;
     popupClassName?: string;
-    optionRender?: (option: SelectOption, info: { selected: boolean }) => ReactNode;
-    dropdownRender?: (menu: ReactNode) => ReactNode;
+    optionRender?: (option: SelectOption, info: { selected: boolean }) => Child;
+    dropdownRender?: (menu: Child) => Child;
     onOptionSelect: (option: FlatOption, event: SelectChangeDetails['event']) => void;
     onHighlightChange: Dispatch<SetStateAction<number>>;
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
-const SelectOverlay: FC<SelectOverlayProps> = ({
+const SelectOverlay: Component<SelectOverlayProps> = ({
     size,
     multiple,
     disabled,
@@ -64,9 +63,9 @@ const SelectOverlay: FC<SelectOverlayProps> = ({
     const overlayRef = useRef<HTMLDivElement>(null);
     const [measuredRowHeight, setMeasuredRowHeight] = useState(0);
     const [measuredContentWidth, setMeasuredContentWidth] = useState(0);
-    const { density, designSystem } = useConfig();
-    const { messages } = useLocale();
-    const rowHeight = Math.max(coarsePointer ? 48 : componentDensityMetrics[density].item, measuredRowHeight);
+    const config = useConfig();
+    const locale = useLocale();
+    const rowHeight = () => Math.max(coarsePointer() ? 48 : componentDensityMetrics[config.density].item, measuredRowHeight);
     useLayoutEffect(() => {
         const overlay = overlayRef.current;
         const option = overlay?.querySelector<HTMLElement>('[data-select-option-measure]');
@@ -92,48 +91,135 @@ const SelectOverlay: FC<SelectOverlayProps> = ({
         observer.observe(option);
         observer.observe(overlay);
         return () => observer.disconnect();
-    }, [coarsePointer, density, filteredOptions.length, loading, size]);
+    }, () => [coarsePointer(), config.density, filteredOptions.length, loading, size]);
     // 例外 1(可变实例状态 ref):持有 RcVirtual 的命令式句柄,用于把高亮行滚入视口。
     const gridRef = useRef<VirtualHandle | null>(null);
 
     // 把高亮项滚入视口。RcVirtual 是受控虚拟列表:可见行由其内部 scrollTop state 决定,
     // 原生 scrollIntoView 无法驱动它(改 DOM scrollTop 不会同步回 state),因此必须走它
     // 暴露的命令式 scrollToCell,按【全局行索引】滚动。highlightIndex 恰好等于该行索引。
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (highlightIndex < 0) {
             return;
         }
 
         gridRef.current?.scrollToCell({ rowIndex: highlightIndex });
-    }, [highlightIndex]);
+    }, () => [highlightIndex]);
 
-    const rowCount = filteredOptions.length;
-    const contentWidth = measuredContentWidth || Math.max(triggerWidth - DROPDOWN_PADDING * 2, 160);
-    const viewportHeight = Math.min(MAX_VIEWPORT_HEIGHT, rowCount * rowHeight);
-    // React Compiler 会按 rowCount / contentWidth 缓存这两个派生数组，保持 Virtual 前缀和缓存有效。
-    const rows = Array<number>(rowCount).fill(rowHeight);
-    const columns = [contentWidth];
+    const rowCount = () => filteredOptions.length;
+    const contentWidth = bind(() => measuredContentWidth || Math.max(triggerWidth - DROPDOWN_PADDING * 2, 160));
+    const viewportHeight = bind(() => Math.min(MAX_VIEWPORT_HEIGHT, rowCount() * rowHeight()));
+    const rows = bind(() => Array<number>(rowCount()).fill(rowHeight()), () => [rowCount(), rowHeight()]);
+    const columns = bind(() => [contentWidth()], () => [contentWidth()]);
 
-    if (loading) {
-        return (
-            <div id={listboxId} role="listbox" aria-busy="true" data-select-overlay className={cx.call(undefined, overlayStyle, popupClassName)}>
-                <div className={loadingStyle}>
-                    <SpinIndicator />
-                </div>
-            </div>
+    const loadingMenu = (
+        <div id={listboxId} role="listbox" aria-busy="true" data-select-overlay className={() => cx(overlayStyle, popupClassName)}>
+            <div className={loadingStyle}><SpinIndicator /></div>
+        </div>
+    );
+    const emptyMenu = (
+        <div id={listboxId} role="listbox" data-select-overlay className={() => cx(overlayStyle, popupClassName)}>
+            <div className={emptyStyle}>{() => notFoundContent ?? locale.messages.select.empty}</div>
+        </div>
+    );
+
+    const renderRows = bind(() => (rowRange: [number, number]): Child => {
+        const isGrouped = hasGroups(filteredOptions);
+        const nodes: Child[] = [
+            <div
+                key="__select-top-padding__"
+                data-select-virtual-spacer="top"
+                className={virtualTopSpacerStyle}
+            />
+        ];
+
+        for (let i = rowRange[0]; i <= rowRange[1]; i += 1) {
+            const option = filteredOptions[i];
+
+            if (option.isGroupLabel) {
+                nodes.push(
+                    <div key={option.value} data-group-label className={groupLabelStyle}>
+                        {option.label}
+                    </div>,
+                );
+                continue;
+            }
+
+            const selected = selectedValues.includes(option.value);
+            const highlighted = i === highlightIndex;
+
+            const content = optionRender
+                ? optionRender(option, { selected })
+                : (
+                    <>
+                        {multiple ? (
+                            <Checkbox
+                                className={checkboxIndicatorStyle}
+                                checked={selected}
+                                disabled={disabled || option.disabled}
+                                tabIndex={-1}
+                                aria-label={typeof option.label === "string" ? option.label : option.value}
+                            />
+                        ) : null}
+                        <span className={optionLabelStyle}>{option.label}</span>
+                        {!multiple && (selected) ? (
+                            <span aria-hidden="true" data-select-check className={checkIconStyle}>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>
+                            </span>
+                        ) : null}
+                    </>
+                );
+
+            // 多选行内的 Checkbox 自带 aria-label,若不显式覆盖,option 的无障碍名会走
+            // name-from-content 把 checkbox 的 aria-label 与后面的文案标签拼接两遍
+            // (读作"JavaScript JavaScript")。单选没有这个子控件,保留原生 name-from-content。
+            const optionAriaLabel = multiple
+                ? (typeof option.label === "string" ? option.label : option.value)
+                : undefined;
+
+            nodes.push(
+                <div
+                    key={option.value}
+                    id={`${listboxId}-option-${i}`}
+                    role="option"
+                    aria-selected={selected}
+                    aria-disabled={disabled || option.disabled || undefined}
+                    data-highlighted={highlighted || undefined}
+                    aria-label={optionAriaLabel}
+                    className={cx.call(undefined, optionStyle,
+                        isGrouped && groupedOptionStyle,
+                        selected && (multiple ? optionSelectedStyle : optionSelectedSingleStyle),
+                        highlighted && optionHighlightStyle,
+                        (disabled || option.disabled) && optionDisabledStyle,
+                    )}
+                    onMouseEnter={() => { if (!disabled) onHighlightChange(i); }}
+                    onClick={(event) => {
+                        if (disabled) return;
+                        onOptionSelect(option, event);
+
+                        if (!multiple && !option.disabled) {
+                            dispatch({ type: "setOpen", payload: false });
+                        }
+                    }}
+                >
+                    {content}
+                </div>,
+            );
+        }
+
+        nodes.push(
+            <div
+                key="__select-bottom-padding__"
+                data-select-virtual-spacer="bottom"
+                className={virtualBottomSpacerStyle}
+            />
         );
-    }
 
-    if (filteredOptions.length === 0) {
-        return (
-            <div id={listboxId} role="listbox" data-select-overlay className={cx.call(undefined, overlayStyle, popupClassName)}>
-                <div className={emptyStyle}>{notFoundContent ?? messages.select.empty}</div>
-            </div>
-        );
-    }
-
-    const isGrouped = hasGroups(filteredOptions);
-
+        return nodes;
+    }, () => [filteredOptions, selectedValues, highlightIndex, multiple, disabled, optionRender, listboxId]);
+    const renderer = { get renderRows() { return renderRows(); } };
     const menu = (
         <RcVirtual
             gridRef={gridRef}
@@ -142,111 +228,16 @@ const SelectOverlay: FC<SelectOverlayProps> = ({
             gridTemplateColumns={columns}
             gridTemplateRows={rows}
             overscanRowCount={4}
-            renderRows={(rowRange: [number, number]): ReactNode => {
-                const nodes: ReactNode[] = [
-                    <div
-                        key="__select-top-padding__"
-                        data-select-virtual-spacer="top"
-                        className={virtualTopSpacerStyle}
-                    />
-                ];
-
-                for (let i = rowRange[0]; i <= rowRange[1]; i += 1) {
-                    const option = filteredOptions[i];
-
-                    if (option.isGroupLabel) {
-                        nodes.push(
-                            <div key={option.value} data-group-label className={groupLabelStyle}>
-                                {option.label}
-                            </div>,
-                        );
-                        continue;
-                    }
-
-                    const selected = selectedValues.includes(option.value);
-                    const highlighted = i === highlightIndex;
-
-                    const content = optionRender
-                        ? optionRender(option, { selected })
-                        : (
-                            <>
-                                {multiple ? (
-                                    <Checkbox
-                                        className={checkboxIndicatorStyle}
-                                        checked={selected}
-                                        disabled={disabled || option.disabled}
-                                        tabIndex={-1}
-                                        aria-label={typeof option.label === "string" ? option.label : option.value}
-                                    />
-                                ) : null}
-                                <span className={optionLabelStyle}>{option.label}</span>
-                                {!multiple && (selected || designSystem === 'macos') ? (
-                                    <span aria-hidden="true" data-select-check className={checkIconStyle}>
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                            <path d="M20 6 9 17l-5-5" />
-                                        </svg>
-                                    </span>
-                                ) : null}
-                            </>
-                        );
-
-                    // 多选行内的 Checkbox 自带 aria-label,若不显式覆盖,option 的无障碍名会走
-                    // name-from-content 把 checkbox 的 aria-label 与后面的文案标签拼接两遍
-                    // (读作"JavaScript JavaScript")。单选没有这个子控件,保留原生 name-from-content。
-                    const optionAriaLabel = multiple
-                        ? (typeof option.label === "string" ? option.label : option.value)
-                        : undefined;
-
-                    nodes.push(
-                        <div
-                            key={option.value}
-                            id={`${listboxId}-option-${i}`}
-                            role="option"
-                            aria-selected={selected}
-                            aria-disabled={disabled || option.disabled || undefined}
-                            data-highlighted={highlighted || undefined}
-                            aria-label={optionAriaLabel}
-                            className={cx.call(undefined, optionStyle,
-                                isGrouped && groupedOptionStyle,
-                                selected && (multiple ? optionSelectedStyle : optionSelectedSingleStyle),
-                                highlighted && optionHighlightStyle,
-                                (disabled || option.disabled) && optionDisabledStyle,
-                                designSystem === 'macos' && !multiple && macosOptionStyle,
-                            )}
-                            onMouseEnter={() => { if (!disabled) onHighlightChange(i); }}
-                            onClick={(event) => {
-                                if (disabled) return;
-                                onOptionSelect(option, event);
-
-                                if (!multiple && !option.disabled) {
-                                    dispatch({ type: "setOpen", payload: false });
-                                }
-                            }}
-                        >
-                            {content}
-                        </div>,
-                    );
-                }
-
-                nodes.push(
-                    <div
-                        key="__select-bottom-padding__"
-                        data-select-virtual-spacer="bottom"
-                        className={virtualBottomSpacerStyle}
-                    />
-                );
-
-                return nodes;
-            }}
+            {...renderer}
         />
     );
 
-    return (
+    const optionsMenu = (
         <div
             id={listboxId}
             ref={overlayRef}
             data-select-overlay
-            className={cx.call(undefined, overlayStyle, popupClassName)}
+            className={() => cx(overlayStyle, popupClassName)}
             role="listbox"
             aria-multiselectable={multiple || undefined}
             aria-disabled={disabled || undefined}
@@ -255,6 +246,7 @@ const SelectOverlay: FC<SelectOverlayProps> = ({
             {dropdownRender ? dropdownRender(menu) : menu}
         </div>
     );
+    return () => loading ? loadingMenu : filteredOptions.length ? optionsMenu : emptyMenu;
 };
 
 export default SelectOverlay;

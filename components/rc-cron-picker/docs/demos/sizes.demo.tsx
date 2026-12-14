@@ -6,7 +6,7 @@ export const meta = {
 import CronPicker from '../../src/index.js';
 
 const SizesDemo = () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 360 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxWidth: '360px' }}>
         <CronPicker size="large" defaultValue="*/10 * * * *" aria-label="大尺寸 Cron 表达式" />
         <CronPicker size="medium" defaultValue="*/10 * * * *" aria-label="中尺寸 Cron 表达式" />
         <CronPicker size="small" defaultValue="*/10 * * * *" aria-label="小尺寸 Cron 表达式" previewCount={0} />

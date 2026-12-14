@@ -1,9 +1,13 @@
 import { localeMessages, useLocale } from '@crab-dev/rc-config-provider';
 
 /** Local locale overrides formatting and built-in messages together. */
-export function usePickerLocale(override?: string) {
+export function usePickerLocale(override: () => string | undefined) {
     const configured = useLocale();
-    const locale = override ?? configured.locale;
-    const messages = override ? localeMessages[locale.startsWith('zh') ? 'zh-CN' : 'en-US'].datePicker : configured.messages.datePicker;
-    return { locale, messages };
+    return {
+        get locale() { return override() ?? configured.locale; },
+        get messages() {
+            const locale = override();
+            return locale ? localeMessages[locale.startsWith('zh') ? 'zh-CN' : 'en-US'].datePicker : configured.messages.datePicker;
+        },
+    };
 }
