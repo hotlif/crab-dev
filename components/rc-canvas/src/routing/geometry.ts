@@ -1,5 +1,5 @@
 /**
- * 图边正交路由的几何原语（纯函数，无 React）。
+ * 图边正交路由的几何原语（纯函数）。
  *
  * 坐标系：world px，x 向右、y 向下。所有矩形以左上角 + 宽高表示，
  * 与 `ElkLayoutResult.nodes` 的 `{ x, y, width, height }` 对齐，可直接互用。

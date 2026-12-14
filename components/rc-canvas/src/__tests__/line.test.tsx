@@ -1,12 +1,12 @@
-import { describe, it, expect, mock, render } from "@crab-dev/wake/test/react";
+import { describe, it, expect, mock } from '@crab-dev/wake/test';
+import { render } from '@crab-dev/wake/test/dom';
 import type { MockFunction } from "@crab-dev/wake/test";
-import { type ReactNode } from 'react';
+import { type Child } from '@crab-dev/aot-dom';
 import Line from '../shapes/line.js';
 import { CanvasContext, type CanvasContextValue } from '../context/canvas-context.js';
 import { CanvasPaletteContext } from '../context/palette-context.js';
 import { DEFAULT_CANVAS_PALETTE, type CanvasPalette } from '../palette.js';
 import { identityMat3 } from '../math/matrix.js';
-(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 const IDENTITY = identityMat3();
 function makeCtxMock() {
     let idCounter = 0;
@@ -39,14 +39,14 @@ function makeCtxMock() {
     } satisfies CanvasContextValue;
 }
 function TestWrapper({ children, ctx, palette = DEFAULT_CANVAS_PALETTE }: {
-    children: ReactNode;
+    children: Child;
     ctx: CanvasContextValue;
     palette?: CanvasPalette;
 }) {
     return (
-        <CanvasPaletteContext value={{ palette, revision: 0 }}>
-            <CanvasContext value={ctx}>{children}</CanvasContext>
-        </CanvasPaletteContext>
+        <CanvasPaletteContext.Provider value={{ palette, revision: 0 }}>
+            <CanvasContext.Provider value={ctx}>{children}</CanvasContext.Provider>
+        </CanvasPaletteContext.Provider>
     );
 }
 describe('Line', () => {

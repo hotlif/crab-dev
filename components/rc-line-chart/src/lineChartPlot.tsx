@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment } from '@crab-dev/aot-dom';
 import { Canvas, Circle, Line, Rect, Text } from '@crab-dev/rc-canvas';
 import { CHART_METRICS, fitCategoryLabel } from './layout.js';
 import type { LineChartLayout, LinePoint } from './layout.js';
@@ -26,28 +26,27 @@ export default function LineChartPlot({
     width, height, layout, colors, palette, referenceLines, formatValue,
     activeIndex, onHover, onLeave, onSelect, onClear,
 }: PlotProps) {
-    const { plotLeft, plotRight, plotTop, plotBottom } = layout;
     const { fontSize, axisLabelGap } = CHART_METRICS;
     const activeBand = activeIndex === null ? undefined : layout.bands[activeIndex];
     // 边界上的点也要能从图外一侧点中，命中范围限制在画布内。
-    const hitTop = Math.max(0, plotTop - HIT_RADIUS);
-    const hitBottom = Math.min(height, plotBottom + HIT_RADIUS);
+    const hitTop = Math.max(0, layout.plotTop - HIT_RADIUS);
+    const hitBottom = Math.min(height, layout.plotBottom + HIT_RADIUS);
 
     return (
         <Canvas width={width} height={height} tabIndex={-1} onEmptyClick={onClear}>
             {layout.ticks.map(tick => (
-                <Line key={tick.value} x1={plotLeft} x2={plotRight}
+                <Line key={tick.value} x1={layout.plotLeft} x2={layout.plotRight}
                     y1={tick.pos + 0.5} y2={tick.pos + 0.5}
                     color={tick.value === 0 ? palette.baseline : palette.gridline}
                 />
             ))}
             {layout.tickLabels.map(tick => (
-                <Text key={tick.value} mode="bitmap" x={plotLeft - axisLabelGap} y={tick.pos}
+                <Text key={tick.value} mode="bitmap" x={layout.plotLeft - axisLabelGap} y={tick.pos}
                     fontSize={fontSize} fill={palette.axisLabel} textAlign="right" textBaseline="middle"
                 >{tick.label}</Text>
             ))}
             {layout.categoryLabels.map(({ categoryIndex, x, label }) => (
-                <Text key={categoryIndex} mode="bitmap" x={x} y={plotBottom + 6}
+                <Text key={categoryIndex} mode="bitmap" x={x} y={layout.plotBottom + 6}
                     fontSize={fontSize} fill={palette.axisLabel} textAlign="center" textBaseline="top"
                 >{label}</Text>
             ))}
@@ -55,14 +54,14 @@ export default function LineChartPlot({
                 const y = layout.referencePositions[index];
                 if (y == null) return null;
                 const color = reference.color ?? palette.axisLabel;
-                const label = fitCategoryLabel(reference.label ?? formatValue(reference.value), plotRight - plotLeft);
+                const label = fitCategoryLabel(reference.label ?? formatValue(reference.value), layout.plotRight - layout.plotLeft);
                 const above = y >= fontSize + 4;
                 return (
                     <Fragment key={index}>
-                        <Line x1={plotLeft} x2={plotRight} y1={y} y2={y}
+                        <Line x1={layout.plotLeft} x2={layout.plotRight} y1={y} y2={y}
                             color={color} dashLength={4} gapLength={4} zIndex={1}
                         />
-                        {label && <Text mode="bitmap" x={plotRight} y={y + (above ? -3 : 3)}
+                        {label && <Text mode="bitmap" x={layout.plotRight} y={y + (above ? -3 : 3)}
                             fontSize={fontSize} fill={color} textAlign="right"
                             textBaseline={above ? 'bottom' : 'top'} zIndex={4}
                         >{label}</Text>}
@@ -70,7 +69,7 @@ export default function LineChartPlot({
                 );
             })}
             {activeBand && (
-                <Line x1={activeBand.center} x2={activeBand.center} y1={plotTop} y2={plotBottom}
+                <Line x1={activeBand.center} x2={activeBand.center} y1={layout.plotTop} y2={layout.plotBottom}
                     dashLength={3} gapLength={3} color={palette.axisLabel} zIndex={1}
                 />
             )}

@@ -1,5 +1,6 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
+import { fireEvent, render, renderComponent, screen } from '@crab-dev/wake/test/dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 
 // The DOM suite exercises the chart's own accessible controls. The browser suite
@@ -17,6 +18,18 @@ beforeAll(async () => {
 });
 
 describe('LineChart accessible data and controls', () => {
+    it('updates auto-width data and formatting in place', async () => {
+        const input = (value: number, unit: string) => ({
+            width: 'auto' as const, categories: ['April'], series: [{ name: 'Sales', data: [value] }],
+            formatValue: (number: number) => number + unit,
+        });
+        const view = await renderComponent(LineChart, input(3, ' kg'));
+        const table = view.container.querySelector('table')!;
+        expect(table.textContent).toContain('3 kg');
+        await view.updateProps(input(7, ' g'));
+        expect(view.container.querySelector('table')?.textContent).toContain('7 g');
+        expect(view.container.querySelector('table')?.textContent).not.toContain('3 kg');
+    });
     it('preserves missing and non-finite observations as gaps, while formatting real zeroes', async () => {
         const categories = ['Measured', 'Missing', 'Invalid', 'Short'];
         const series = [{ name: 'Sales', data: [0, null, Number.NaN] }];
@@ -35,12 +48,12 @@ describe('LineChart accessible data and controls', () => {
 
     it('moves the single tab stop over finite observations and clears stale data on update', async () => {
         const firstSeries = [{ name: 'Sales', data: [4, null, 9, -3] }];
-        const view = await render(<LineChart categories={['A', 'B', 'C', 'D']} series={firstSeries} />);
+        const view = await renderComponent(LineChart, { categories: ['A', 'B', 'C', 'D'], series: firstSeries });
         const first = screen.getByRole('button', { name: 'A 4' });
         const middle = screen.getByRole('button', { name: 'C 9' });
         const last = screen.getByRole('button', { name: 'D -3' });
         expect(view.container.querySelectorAll('button[tabindex="0"]')).toHaveLength(1);
-        await act(() => first.focus());
+        flushSync(() => first.focus());
         await fireEvent.keyDown(first, { key: 'ArrowRight' });
         expect(document.activeElement).toBe(middle);
         expect(middle.tabIndex).toBe(0);
@@ -53,7 +66,7 @@ describe('LineChart accessible data and controls', () => {
         expect(tooltipTitle()).toBe('D');
         await fireEvent.keyDown(last, { key: 'Escape' });
         expect(tooltipTitle()).toBeUndefined();
-        await view.rerender(<LineChart categories={['A']} series={[{ name: 'Sales', data: [8] }]} />);
+        await view.updateProps({ categories: ['A'], series: [{ name: 'Sales', data: [8] }] });
         expect(screen.getByRole('button', { name: 'A 8' }).tabIndex).toBe(0);
         expect(screen.queryByRole('button', { name: 'C 9' })).toBeNull();
     });
@@ -85,21 +98,21 @@ describe('LineChart accessible data and controls', () => {
     it('keeps legend choices by series after a reorder and shows the last remaining series', async () => {
         const sales = { name: 'Sales', data: [3] };
         const orders = { name: 'Orders', data: [6] };
-        const view = await render(<LineChart categories={['Mon']} series={[sales, orders]} />);
+        const view = await renderComponent(LineChart, { categories: ['Mon'], series: [sales, orders] });
         await fireEvent.click(screen.getByRole('button', { name: 'Sales', pressed: true }));
-        await view.rerender(<LineChart categories={['Mon']} series={[orders, sales]} />);
+        await view.updateProps({ categories: ['Mon'], series: [orders, sales] });
         expect(screen.getByRole('button', { name: 'Sales', pressed: false })).toBeTruthy();
         expect(screen.queryByRole('button', { name: 'Mon Sales 3' })).toBeNull();
         expect(screen.getByRole('button', { name: 'Mon Orders 6' })).toBeTruthy();
-        await view.rerender(<LineChart categories={['Mon']} series={[sales]} />);
+        await view.updateProps({ categories: ['Mon'], series: [sales] });
         expect(screen.queryByRole('button', { name: 'Sales' })).toBeNull();
         expect(screen.getByRole('button', { name: 'Mon 3' }).tabIndex).toBe(0);
     });
 
     it('renders an empty state for an absent series or an entirely missing trend', async () => {
-        const view = await render(<LineChart categories={['A']} series={[]} />);
+        const view = await renderComponent(LineChart, { categories: ['A'], series: [] });
         expect(view.container.querySelector('canvas')).toBeNull();
-        await view.rerender(<LineChart categories={['A', 'B']} series={[{ name: 'Sales', data: [null, Infinity] }]} />);
+        await view.updateProps({ categories: ['A', 'B'], series: [{ name: 'Sales', data: [null, Infinity] }] });
         expect(view.container.querySelector('canvas')).toBeNull();
         expect(view.container.querySelector('button')).toBeNull();
     });

@@ -1,5 +1,5 @@
-import { type ReactNode, use, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { bind, useContext, useEffect, useEvent, useLayoutEffect, useRef, useState } from '@crab-dev/aot-dom';
+import { createPortal } from '@crab-dev/aot-dom';
 import { useLocale } from '@crab-dev/rc-config-provider';
 import { CanvasContext } from '../context/canvas-context.js';
 import { CanvasPaletteContext } from '../context/palette-context.js';
@@ -71,6 +71,11 @@ function fitTextEditor(node: HTMLTextAreaElement, container: HTMLDivElement | nu
     node.style.height = `${Math.ceil(Math.min(available, Math.max(minimum, node.scrollHeight - padding)))}px`;
 }
 
+// AOT DOM 会把动态 JSX 子文本编译为读取函数，绘制和编辑都需要当前字符串。
+function readText(value: string | (() => string)): string {
+    return typeof value === 'function' ? value() : value;
+}
+
 function Text({
     x,
     y,
@@ -99,18 +104,14 @@ function Text({
     onDrag,
     onDragEnd,
 }: TextProps) {
-    const ctx = use(CanvasContext);
-    const { palette } = use(CanvasPaletteContext);
-    const { messages } = useLocale();
-    const fill = fillProp ?? palette.foreground;
+    const ctx = useContext(CanvasContext);
+    const canvasPalette = useContext(CanvasPaletteContext);
+    const language = useLocale();
+    const fill = fillProp ?? canvasPalette.palette.foreground;
     // 可变实例状态 ref：持有注册 id
     const cmdIdRef = useRef<number | null>(null);
     // 可变实例状态 ref：缓存当前字形的 key 和尺寸（避免 update effect 中丢失）
     const glyphRef = useRef<{ key: string; width: number; height: number; kind: 'bitmap-text' | 'sdf-text'; rasterWidth?: number; rasterHeight?: number } | undefined>(undefined);
-    // 可变实例状态 ref：实时持有 worldMatrix，供 containsPoint 闭包读取
-    const worldMatrixRef = useRef<Float32Array>(ctx.parentMatrix);
-    worldMatrixRef.current = ctx.parentMatrix;
-
     // 内联编辑状态
     const [editing, setEditing] = useState(false);
     // 可变实例状态：先结束会话，再通知应用，避免应用移焦触发 blur 重复提交。
@@ -119,10 +120,6 @@ function Text({
     useLayoutEffect(() => { if (editorRef.current) fitTextEditor(editorRef.current, ctx.containerRef.current); });
     useLayoutEffect(() => { if (editing) initializeTextEditor(editorRef.current); }, [editing]);
 
-    // latest-ref：onEdit 回调（避免 HitEntry 闭包陈旧）
-    // 注：渲染期写 ref 违反 Rules of React，使编译器降级——是 latest-ref 的有意取舍
-    const onEditRef = useRef(onEdit);
-    onEditRef.current = onEdit;
 
     const finishEditing = (editor: HTMLTextAreaElement, commit: boolean, restoreFocus: boolean) => {
         if (!editingSessionRef.current) return;
@@ -134,7 +131,7 @@ function Text({
         const activeElement = () => 'activeElement' in focusRoot ? focusRoot.activeElement : editor.ownerDocument.activeElement;
         const ownedFocus = activeElement() === editor;
         setEditing(false);
-        if (commit) onEditRef.current?.(editor.value);
+        if (commit) onEdit?.(editor.value);
         // 显式结束才返回画布。应用回调可能转移焦点或同步卸载，不能覆盖它的决定。
         if (restoreFocus && ownedFocus && activeElement() === editor
             && container?.isConnected && ctx.containerRef.current === container) {
@@ -149,7 +146,7 @@ function Text({
         textBaseline === 'middle' ? -h / 2 : textBaseline === 'bottom' ? -h : 0;
 
     const buildCmd = (glyphKey: string | undefined, glyphWidth: number, glyphHeight: number) => {
-        const parsedFill = parseColor(ctx.resolveColor(fill, palette.foreground, 'foreground'));
+        const parsedFill = parseColor(ctx.resolveColor(fill, canvasPalette.palette.foreground, 'foreground'));
         const appliedFill: ColorRGBA =
             opacity !== 1
                 ? [parsedFill[0], parsedFill[1], parsedFill[2], parsedFill[3] * opacity]
@@ -175,7 +172,7 @@ function Text({
         containsPoint: (canvasX: number, canvasY: number): boolean => {
             const glyph = glyphRef.current;
             if (!glyph) return false;
-            const inv = invertMat3(worldMatrixRef.current);
+            const inv = invertMat3(ctx.parentMatrix);
             if (!inv) return false;
             const [lx, ly] = applyMat3(inv, canvasX, canvasY);
             const ex = x + alignOffset(glyph.width);
@@ -199,7 +196,7 @@ function Text({
     const needsHit = draggable || !!onClick || !!onMouseEnter || !!onMouseLeave || !!cursor || editable;
 
     // mount 时注册（glyphKey 暂为 undefined）
-    useEffect(() => {
+    useLayoutEffect(() => {
         const id = ctx.register(buildCmd(undefined, 0, 0));
         cmdIdRef.current = id;
         if (needsHit) ctx.registerHit(id, buildHitEntry());
@@ -211,7 +208,7 @@ function Text({
     }, []);
 
     // Effect event reads current props without resubscribing on every pan/colour update.
-    const refreshGlyph = useEffectEvent(() => {
+    const refreshGlyph = useEvent(() => {
         if (cmdIdRef.current === null) return;
         const ownerDocument = ctx.containerRef.current?.ownerDocument;
         const matrix = multiplyMat3(ctx.viewMatrixRef.current, ctx.parentMatrix);
@@ -224,12 +221,13 @@ function Text({
             (effectiveSize * scale > 48 || Math.abs(matrix[1]) > 1e-6 || Math.abs(matrix[3]) > 1e-6));
         // Minimum screen sizes can imply very large world sizes. Use the bounded
         // raster path even for explicit legacy modes when this option is enabled.
+        const text = readText(children);
         const glyph = (mode === 'auto' || minimum > 0) && ownerDocument
-            ? generateAdaptiveGlyph(children, effectiveSize, fontFamily, ctx.dprRef.current * scale,
+            ? generateAdaptiveGlyph(text, effectiveSize, fontFamily, ctx.dprRef.current * scale,
                 effectiveLineHeight, maxWidth, ownerDocument, fontWeight, useSdf)
             : mode === 'bitmap'
-                ? generateBitmapGlyph(children, effectiveSize, fontFamily, ctx.dprRef.current, effectiveLineHeight, maxWidth, ownerDocument, fontWeight)
-                : generateGlyph(children, effectiveSize, fontFamily, effectiveLineHeight, maxWidth, ownerDocument, fontWeight);
+                ? generateBitmapGlyph(text, effectiveSize, fontFamily, ctx.dprRef.current, effectiveLineHeight, maxWidth, ownerDocument, fontWeight)
+                : generateGlyph(text, effectiveSize, fontFamily, effectiveLineHeight, maxWidth, ownerDocument, fontWeight);
         const previous = glyphRef.current;
         ctx.uploadGlyph(glyph.key, glyph.data, glyph.width, glyph.height);
         glyphRef.current = { key: glyph.key, width: glyph.worldWidth, height: glyph.worldHeight,
@@ -240,7 +238,7 @@ function Text({
         if (previous) ctx.releaseTexture(previous.key);
     });
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         refreshGlyph();
         const unsubscribe = ctx.subscribeTextEnvironment?.(reason => {
             if (reason !== 'scale' || mode === 'auto' || minScreenFontSize !== undefined) refreshGlyph();
@@ -250,7 +248,7 @@ function Text({
             if (glyphRef.current) ctx.releaseTexture(glyphRef.current.key);
             glyphRef.current = undefined;
         };
-    }, [children, fontSize, minScreenFontSize, fontFamily, fontWeight, lineHeight, maxWidth, mode,
+    }, () => [readText(children), fontSize, minScreenFontSize, fontFamily, fontWeight, lineHeight, maxWidth, mode,
         ctx.parentMatrix[0], ctx.parentMatrix[1], ctx.parentMatrix[3], ctx.parentMatrix[4]]);
 
     // 颜色/位置/透明度变化时更新（使用缓存的字形尺寸，不重新上传）
@@ -262,9 +260,9 @@ function Text({
     });
 
     // 内联编辑 overlay
-    const containerEl = ctx.containerRef.current;
-    let overlay: ReactNode = null;
-    if (editing && containerEl) {
+    return bind(() => {
+        const containerEl = ctx.containerRef.current;
+        if (!editing || !containerEl) return null;
         const glyph = glyphRef.current;
         // 计算文字左上角的 canvas 坐标（世界矩阵 × 局部偏移，再 × 视图矩阵）
         const zoom = ctx.viewMatrixRef.current[0];
@@ -273,40 +271,40 @@ function Text({
         const screenFontSize = Math.max(fontSize * fontScale, Number.isFinite(minScreenFontSize) ? minScreenFontSize ?? 0 : 0);
         const ax = glyph ? x + alignOffset(glyph.width) : x;
         const ay = glyph ? y + baselineOffset(glyph.height) : y;
-        const [wx, wy] = applyMat3(worldMatrixRef.current, ax, ay);
+        const [wx, wy] = applyMat3(ctx.parentMatrix, ax, ay);
         const [canvasAnchorX, canvasAnchorY] = applyMat3(ctx.viewMatrixRef.current, wx, wy);
         const overlayW = Math.max((maxWidth ?? glyph?.width ?? 80) * zoom, 80);
         const overlayH = Math.max((glyph?.height ?? fontSize * zoom * 1.4) * zoom, fontSize * zoom * 1.4);
 
-        overlay = createPortal(
+        return createPortal(
             // Paint the opaque editing surface separately from the native
             // textarea. Chromium can otherwise occlude the sibling WebGL layer
             // beyond an auto-sized textarea's actual bounds.
             <div style={{
-                position: 'absolute', left: canvasAnchorX, top: canvasAnchorY,
+                position: 'absolute', left: canvasAnchorX + "px", top: canvasAnchorY + "px",
                 display: 'inline-grid', zIndex: 1000,
                 // A CSS image avoids Chromium's opaque-control occlusion path.
                 // In forced colors this role resolves to the user's Canvas.
-                backgroundImage: `linear-gradient(${palette.editorBackground}, ${palette.editorBackground})`,
+                backgroundImage: `linear-gradient(${canvasPalette.palette.editorBackground}, ${canvasPalette.palette.editorBackground})`,
                 forcedColorAdjust: 'none',
             }}>
             <textarea
-                aria-label={editorLabel?.trim() || messages.canvas.editText}
+                aria-label={bind(() => editorLabel?.trim() || language.messages.canvas.editText)}
                 ref={editorRef}
-                defaultValue={children}
+                defaultValue={readText(children)}
                 style={{
-                    width: overlayW,
-                    height: overlayH,
-                    minHeight: overlayH,
-                    fontSize: screenFontSize,
+                    width: overlayW + "px",
+                    height: overlayH + "px",
+                    minHeight: overlayH + "px",
+                    fontSize: screenFontSize + "px",
                     fontFamily,
                     fontWeight,
                     color: fill,
                     background: 'transparent',
                     forcedColorAdjust: 'auto',
-                    border: `1.5px solid ${palette.editorBorder}`,
+                    border: `1.5px solid ${canvasPalette.palette.editorBorder}`,
                     outline: 'none',
-                    padding: 2,
+                    padding: "2px",
                     margin: 0,
                     boxSizing: 'content-box',
                     resize: 'none',
@@ -320,7 +318,7 @@ function Text({
                     // 捕获阶段阻止事件，早于 Canvas 容器上的原生 keydown 监听器。
                     e.stopPropagation();
                     // 组合输入的确认/取消属于输入法；229 兼容结束组合时 isComposing 已复位的浏览器。
-                    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
+                    if (e.isComposing || e.keyCode === 229) return;
                     if (e.key === 'Enter' && !e.shiftKey) {
                         e.preventDefault();
                         finishEditing(e.currentTarget, true, true);
@@ -333,9 +331,7 @@ function Text({
             </div>,
             containerEl,
         );
-    }
-
-    return overlay ?? null;
+    }, () => [editing]);
 }
 
 export default Text;

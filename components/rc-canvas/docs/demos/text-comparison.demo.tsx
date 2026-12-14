@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import token from '@crab-dev/rc-token-semantic';
 import { Canvas, Text, Viewport } from '@crab-dev/rc-canvas';
@@ -22,8 +22,8 @@ export default function TextComparisonDemo() {
     return <section className={surface} aria-label="HTML 与画布文字对照" tabIndex={0}>
         <p>左：HTML；画布左列：SDF；右列：auto。缩放 {Math.round(zoom * 100)}%，滚轮可调整。</p>
         <div className={columns}>
-            <div className={reference} style={{ width: 240 * zoom }}>
-                {sizes.map(size => <div key={size} style={{ height: 38 * zoom, boxSizing: 'border-box', fontSize: size * zoom, lineHeight: `${size * 1.4 * zoom}px`, paddingTop: 4 * zoom }}>{sample}</div>)}
+            <div className={reference} style={{ width: 240 * zoom + 'px' }}>
+                {sizes.map(size => <div key={size} style={{ height: 38 * zoom + 'px', boxSizing: 'border-box', fontSize: size * zoom + 'px', lineHeight: `${size * 1.4 * zoom}px`, paddingTop: 4 * zoom + 'px' }}>{sample}</div>)}
             </div>
             <Canvas width={960} height={400}>
                 <Viewport zoom={zoom} panX={0} panY={0} minZoom={0.25} maxZoom={2} pannable={false} onViewportChange={value => setZoom(value.zoom)}>

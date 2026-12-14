@@ -25,12 +25,12 @@ export interface FlowDiagramControls extends CanvasControls {
  *   return <button onClick={() => fitView(40)}>适应视图</button>;
  * }
  */
-export function useFlowDiagramControls(nodeRects?: Record<string, FlowNodeRect>): FlowDiagramControls {
+export function useFlowDiagramControls(nodeRects?: Record<string, FlowNodeRect> | (() => Record<string, FlowNodeRect>)): FlowDiagramControls {
     const controls = useCanvasControls();
     return {
         ...controls,
         focusNode(nodeId) {
-            const rect = nodeRects?.[nodeId];
+            const rect = (typeof nodeRects === "function" ? nodeRects() : nodeRects)?.[nodeId];
             if (!rect) return false;
             controls.centerOn({ x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 });
             return true;

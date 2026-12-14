@@ -1,4 +1,4 @@
-import type { CSSProperties, Ref } from 'react';
+import type { CSSProperties, RefTarget } from '@crab-dev/aot-dom';
 import type { PieChartPalette } from './palette.js';
 
 /** 一个类别及其在整体中的数值。 */
@@ -42,5 +42,5 @@ export interface PieChartProps {
     labels?: { legend?: string; category?: string; value?: string; percentage?: string };
     className?: string;
     style?: CSSProperties;
-    ref?: Ref<HTMLDivElement>;
+    ref?: RefTarget<HTMLDivElement>;
 }

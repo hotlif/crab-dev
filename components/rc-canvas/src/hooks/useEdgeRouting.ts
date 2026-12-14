@@ -9,7 +9,6 @@
  * `ElkLayoutEdge[]`，返回值形如 `ElkLayoutResult.edges`（`{ [id]: { points } }`）。
  */
 
-import { useMemo } from 'react';
 import {
     type Pt, type Rect, type Side, type EdgeAnchor, type AvoidOptions, type RoutableEdge,
     anchorPoint, assignPorts, connectThroughWaypoints, withTerminalStubs, routeOrthogonal, routeEdge,
@@ -88,12 +87,10 @@ function computeRoutes(
 }
 
 /**
- * 计算一批边的正交走线。纯计算，按内容签名记忆化（A* 较重，且库消费方不一定启用
- * React Compiler —— 属"面向库消费方的稳定化"例外，手写 useMemo 是正当的）。
+ * 计算当前节点、边和选项对应的正交走线。
  *
  * @example
- * const { layout } = useElkLayout(nodes, edges, opts);
- * const routes = useEdgeRouting(layout?.nodes ?? {}, edges);
+ * const routes = useEdgeRouting(nodeRects, edges);
  * // routes['e1'].points → 折线顶点
  */
 export function useEdgeRouting(
@@ -101,9 +98,7 @@ export function useEdgeRouting(
     edges: RoutableEdge[],
     options: UseEdgeRoutingOptions = {},
 ): EdgeRoutes {
-    // 以内容签名为依赖（而非每帧变化的对象引用），仅在节点 / 边 / 选项内容变化时重算
-    const signature = JSON.stringify({ nodes, edges, options });
-    return useMemo(() => computeRoutes(nodes, edges, options), [signature]);
+    return computeRoutes(nodes, edges, options);
 }
 
 export default useEdgeRouting;

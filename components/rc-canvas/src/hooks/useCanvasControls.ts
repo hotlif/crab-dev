@@ -1,4 +1,4 @@
-import { use } from 'react';
+import { useContext } from '@crab-dev/aot-dom';
 import { CanvasContext } from '../context/canvas-context.js';
 import type { ViewportState } from '../viewport.js';
 import type { Pt, Rect } from '../routing/index.js';
@@ -30,7 +30,7 @@ export interface CanvasControls {
  * 必须在 <Canvas> 组件内使用；通常与 <Viewport> 搭配（fitView / zoomIn / zoomOut 依赖 Viewport 注入的回调）。
  */
 export function useCanvasControls(): CanvasControls {
-    const ctx = use(CanvasContext);
+    const ctx = useContext(CanvasContext);
     const getViewport = (): ViewportState => ctx.viewportControlsRef.current?.getViewport() ?? { zoom: 1, panX: 0, panY: 0 };
     return {
         getViewport,

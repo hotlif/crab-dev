@@ -1,5 +1,5 @@
 import { canvasViewportStyle, canvasFrameStyle } from "../demo-layout.js";
-import { useRef, useState } from 'react';
+import { useRef, useState } from '@crab-dev/aot-dom';
 import Canvas from '../../src/canvas.js';
 import Rect from '../../src/shapes/rect.js';
 import Group from '../../src/shapes/group.js';

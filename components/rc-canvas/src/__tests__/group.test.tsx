@@ -1,11 +1,11 @@
-import { describe, it, expect, mock, render } from "@crab-dev/wake/test/react";
+import { describe, it, expect, mock } from '@crab-dev/wake/test';
+import { render } from '@crab-dev/wake/test/dom';
 import type { MockFunction } from "@crab-dev/wake/test";
-import { type ReactNode } from 'react';
+import { type Child } from '@crab-dev/aot-dom';
 import Group from '../shapes/group.js';
 import Rect from '../shapes/rect.js';
 import { CanvasContext, type CanvasContextValue } from '../context/canvas-context.js';
 import { identityMat3, applyMat3 } from '../math/matrix.js';
-(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 const IDENTITY = identityMat3();
 function makeCtxMock() {
     let idCounter = 0;
@@ -38,10 +38,10 @@ function makeCtxMock() {
     } satisfies CanvasContextValue;
 }
 function TestWrapper({ children, ctx }: {
-    children: ReactNode;
+    children: Child;
     ctx: CanvasContextValue;
 }) {
-    return <CanvasContext value={ctx}>{children}</CanvasContext>;
+    return <CanvasContext.Provider value={ctx}>{children}</CanvasContext.Provider>;
 }
 describe('Group', () => {
     it('平移：子组件 worldMatrix 将 (0,0) 映射到 (x, y)', async () => {

@@ -12,6 +12,8 @@ status = "experimental"
 
 [打开组件工作台](/components/rc-flow-diagram/workbench/)
 
+受控节点、边、视口和回调会在当前挂载中更新。文档版本改变、工作区停用、切到只读或卸载时，取消尚未提交的交互，不把旧预览写回新文档。
+
 ## 何时使用
 
 - 展示有向流程图或架构图，并自动计算节点位置。
@@ -55,7 +57,7 @@ status = "experimental"
 
 FlowEdge 静态样式和流动动效示例的彩色连线使用品牌、反馈及第三色语义角色，箭头与其连线同步配色，随当前设计和明暗模式解析。节点保留示例的业务色与配对标签前景；虚线、双向箭头及速度说明同时表达差异，不依赖颜色单独传达状态。
 
-<Demos glob="./demos/*.demo.tsx" columns={2} />
+<Demos glob="./demos/*.demo.tsx" columns={1} />
 
 ## API
 
@@ -78,11 +80,11 @@ FlowEdge 静态样式和流动动效示例的彩色连线使用品牌、反馈�
 
 ## 视口与布局
 
-设置 `keyboard` 为画布提供节点列表，并为每个节点传入可读名称。聚焦节点会将它放到当前视口中央，Enter 或 Space 选择，方向键移动已选节点。将 `onMoveNode` 返回的位置写回 `nodePositions`，即可与指针拖动共用连线重排。省略 `onMoveNode` 可用于只读浏览。
+设置 `keyboard` 为画布提供节点列表，并为每个节点传入可读名称。聚焦节点会将它放到当前视口中央，Enter 或 Space 选择，方向键移动已选节点。将 `onMoveNode` 返回的位置写回 `nodePositions`，即可与指针拖动共用连线重排。回写位置和缩放视口时，已选节点的键盘焦点保持不变。省略 `onMoveNode` 可用于只读浏览。
 
 FlowDiagram 接受 `viewport / defaultViewport / onViewportChange`。新文档默认 100%，载入节点、恢复存档和切换布局不会隐式 fit。`controls` 增加 `getViewport / setViewport / zoomTo / fitBounds / centerOn / focusNode`；`focusNode` 保留缩放。`fitBounds` 的 padding 是屏幕像素，原有 `fitView(padding)` 的 world px 语义保持不变。
 
-`layoutMode="manual"` 仅使用 `nodePositions`，不启动 ELK；位置缺失的节点暂放原点。自动模式下，已有位置立即显示，缺失位置等待 ELK。显式布局按钮可调用 `computeFlowLayout(nodes, edges, elkOptions)`，等待期间应记录文档修订，过期结果由宿主丢弃。低层 `useElkLayout` 的第四个参数支持 `{ enabled: false }`。
+`layoutMode="manual"` 仅使用 `nodePositions`，不启动 ELK；位置缺失的节点暂放原点。自动模式下，已有位置立即显示，缺失位置等待 ELK。显式布局按钮可调用 `computeFlowLayout(nodes, edges, elkOptions)`，等待期间应记录文档修订，过期结果由宿主丢弃。低层 `useElkLayout` 的前三个参数可以传值或读取函数，第四个参数支持 `{ enabled: false }`。切换布局输入、关闭自动布局或卸载后，先前请求的结果会被丢弃。通过返回对象的 `layout`、`loading` 和 `error` 属性读取当前进度。
 
 ## API
 
@@ -94,39 +96,9 @@ FlowDiagram 接受 `viewport / defaultViewport / onViewportChange`。新文档�
 
 <API source="../src/hooks/useFlowDiagramControls.ts" symbol="FlowDiagramControls" component="FlowDiagramControls" />
 
-## 设计风格与主题
+## 使用注意事项
 
-FlowDiagram 组合 Canvas、视口、网格、节点与连线，按 Crab 的流程图扩展维护。Material Design 3 Expressive、macOS 和 shadcn/ui 的来源及固定基线见[三套设计体系](/guides/design-styles)；三体系为其承载表面、前景、边界和选中角色提供独立契约，不定义 ELK 布局或本库的编辑协议。
-
-默认节点填充与标签使用品牌色及其配对前景，描边、连线和网格使用各自的语义角色，通过 FlowDiagram L3 色板传给绘制层。显式节点、标签和连线颜色仍表示业务覆盖；只替换节点填充时，需要同时核对标签前景。默认色板示例与显式业务配色示例应分别查看。
-
-节点尺寸、字体大小、圆角、箭头、路由、拖动、平移和缩放属于领域参数，不由全局控件尺寸统一改写。`loading` / `error` 由渲染上下文提供，调用方应为当前场景呈现状态；局部滚动区可聚焦也不等于图元选择、拖拽和编辑已有完整键盘替代。
-
-色板、布局与领域交互按三体系及浅深色分别验收，覆盖等级以[覆盖矩阵](/guides/design-coverage)及对应候选记录为准。
-
-
-## 桌面三体系矩阵规格
-
-核对日期：2026-10-29。流程图没有一一对应的 M3 Expressive、macOS 或 shadcn 原生组件；ELK、正交路由、手动端口、拖动及 world 坐标由本库领域协议定义。官方来源以[三套设计体系](/guides/design-styles)的固定基线为准；[macOS Charts](https://developer.apple.com/design/human-interface-guidelines/charts)提供图形和文字共同传递含义的原则，shadcn 的固定 New York V4 仅作为中性表面、边界和焦点的参考，不宣称其有等价流程图引擎。
-
-| 项目 | 视觉合同 | 领域边界 |
-| --- | --- | --- |
-| 三体系与明暗 | 默认节点填充和前景成对，网格、节点描边和边各有 L3 角色 | 业务覆盖显式通过 palette 或节点/边 props 传入 |
-| 尺寸与密度 | 外部容器及键盘入口使用语义间距与焦点 | 节点宽高、字阶、圆角、端口、箭头和路由保持 world 几何，不随控件 size/density 缩放 |
-| 状态 | 真实选择、拖动、空图、手动路由、ELK 失败、键盘移动分别核对 | 选择与编辑权限由 render-prop 宿主拥有，组件没有伪造的 disabled/expanded 状态 |
-| 动效 | 流动虚线使用实际 Canvas 帧，减少动画保持静态连线 | 不冻结相位建立像素基准；保留时间序列与视频并实际查看 |
-
-“流程工作区状态矩阵”在同一真实 ELK/Canvas 树上通过公开 props 保存节点位置。图形旁的键盘节点入口用于选择与方向键移动，和图内指针拖动更新同一位置状态；这些是示例宿主提供的等价操作，不表示 FlowNode 已自动生成 DOM 无障碍树。配置切换保留同一个画布、选择与位置覆盖。长内容、320/768/桌面局部滚动、RTL、品牌、强制颜色、减少动画与触控命中区域独立验收。
-
-ELK 的 loading 是真实异步计算窗口；失败使用无效算法触发真实错误，同时保留既有布局，不能延长计时或注入加载样式制造证据。核心轴与 FF/WebKit 子集维护在 docs/visual.json；不适用项须保留理由，实际候选和复审完成前覆盖状态仍为 partial。
-
-空图状态说明如何查看示例流程；布局失败先提示保留的画面和下一步，原始引擎错误可通过“查看布局错误详情”展开。较长的诊断信息在详情区域换行，不撑开画布或页面。
-
-工作区工具、键盘节点入口和布局反馈按局部可视宽度排列，窄屏无需横向寻找操作；固定坐标的图形继续在局部区域滚动。节点标签按节点宽度换行；需要显示更多行时，由调用方提供相应的节点高度。
-
-实际画面准备还独立核对 Canvas 的真实 DPR、drawing buffer 与原生帧，并在初始视图读取已提交节点内部、匹配实际公共色板的标签像素。ELK ready、节点数和非零 DOM 边界分别只能证明各自前提。手动路由检查真实路径经过声明的 waypoint；选择、拖动和配置切换保留同一数据模型。
-
-视图工具栏直接使用 render-prop 的 `fitView`、`zoomIn`、`zoomOut`、`exportPNG`。原生领域场景执行背景指针平移，确认模型/路由和倍率不被平移修改；实际导出的 PNG 在页面显示、校验原生解码尺寸并附入框架报告。这里的 domain zoom 与浏览器真实 200% 是两个分别记录的能力，不能互相替代。
+拖拽和键盘移动应更新同一份节点坐标。画布内容需要由宿主提供可聚焦的节点入口。缩放视口时保持节点的业务坐标不变。
 
 ## 节点文字清晰度
 

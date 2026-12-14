@@ -1,5 +1,5 @@
 import { css } from '@crab-dev/css';
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import BarChart from '../../src/index.js';
 
 export const meta = {

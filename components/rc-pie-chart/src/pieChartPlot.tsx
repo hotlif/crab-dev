@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { bind, useLayoutEffect, useRef, useState } from '@crab-dev/aot-dom';
+import type { DOMEvent } from '@crab-dev/aot-dom';
 import { Canvas, Circle } from '@crab-dev/rc-canvas';
 import type { PieGeometry, PieSlice } from './layout.js';
 import type { PieChartPalette } from './palette.js';
@@ -29,6 +29,11 @@ function sliceAnchor(slice: PieSlice, geometry: PieGeometry) {
     };
 }
 
+function anchorStyle(slice: PieSlice, geometry: PieGeometry) {
+    const { left, top } = sliceAnchor(slice, geometry);
+    return { left: left + 'px', top: top + 'px' };
+}
+
 const TOOLTIP_OFFSET = 12;
 
 export default function PieChartPlot({
@@ -39,25 +44,23 @@ export default function PieChartPlot({
     const [pinnedKey, setPinnedKey] = useState<string | null>(null);
     const [hoveredKey, setHoveredKey] = useState<string | null>(null);
     const focusPosition = Math.max(0, slices.findIndex(slice => sliceKeys[slice.index] === focusKey));
-    const activeSlice = slices.find(slice => sliceKeys[slice.index] === (hoveredKey ?? pinnedKey));
-    const anchor = activeSlice && sliceAnchor(activeSlice, geometry);
-    const tooltipOpen = !!activeSlice;
+    const selected = slices.find(slice => sliceKeys[slice.index] === (hoveredKey ?? pinnedKey));
 
     function dismiss() {
         setHoveredKey(null);
         setPinnedKey(null);
     }
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const doc = plotRef.current?.ownerDocument;
-        if (!tooltipOpen || !doc) return;
+        if (!selected || !doc) return;
         // 悬停时焦点可能仍在图表外，Escape 也要能关闭提示。
         const handleEscape = (event: KeyboardEvent) => {
             if (event.key === 'Escape') dismiss();
         };
         doc.addEventListener('keydown', handleEscape);
         return () => doc.removeEventListener('keydown', handleEscape);
-    }, [tooltipOpen]);
+    }, () => [Boolean(selected)]);
 
     function pin(key: string) {
         setHoveredKey(null);
@@ -69,7 +72,7 @@ export default function PieChartPlot({
         onSliceClick?.({ index, name, value, percentage });
     }
 
-    function navigate(event: ReactKeyboardEvent<HTMLDivElement>) {
+    function navigate(event: DOMEvent<HTMLDivElement, KeyboardEvent>) {
         let next: number;
         switch (event.key) {
             case 'ArrowRight':
@@ -85,12 +88,12 @@ export default function PieChartPlot({
     }
 
     return (
-        <div ref={plotRef} className={plotStyle} style={{ width, height, backgroundColor: palette.canvasBackground }}
-            onBlur={event => {
-                if (!event.currentTarget.contains(event.relatedTarget)) dismiss();
+        <div ref={plotRef} className={plotStyle} style={{ width: width + 'px', height: height + 'px', backgroundColor: palette.canvasBackground }}
+            onFocusOut={event => {
+                if (!event.currentTarget.contains(event.relatedTarget instanceof Node ? event.relatedTarget : null)) dismiss();
             }}
             onKeyDown={event => {
-                if (event.key === 'Escape' && activeSlice) {
+                if (event.key === 'Escape' && selected) {
                     event.stopPropagation();
                     dismiss();
                 }
@@ -104,7 +107,7 @@ export default function PieChartPlot({
                             startAngle={slice.startAngle} endAngle={slice.endAngle}
                             fill={colors[slice.index]} stroke={palette.canvasBackground}
                             strokeWidth={Math.min(
-                                slice.index === activeSlice?.index ? 3 : 1,
+                                slice.index === selected?.index ? 3 : 1,
                                 (slice.endAngle - slice.startAngle) * geometry.outerRadius / 4,
                                 (geometry.outerRadius - geometry.innerRadius) / 4,
                             )}
@@ -121,7 +124,7 @@ export default function PieChartPlot({
             <div role="group" aria-label={caption} className={keyboardLayerStyle} onKeyDown={navigate}>
                 {slices.map((slice, position) => (
                     <button key={sliceKeys[slice.index]} type="button" className={sliceButtonStyle}
-                        style={sliceAnchor(slice, geometry)}
+                        style={anchorStyle(slice, geometry)}
                         aria-label={`${slice.name} ${formatValue(slice.value)} ${formatPercentage(slice.percentage)}`}
                         tabIndex={position === focusPosition ? 0 : -1}
                         onFocus={() => {
@@ -132,17 +135,22 @@ export default function PieChartPlot({
                     />
                 ))}
             </div>
-            {activeSlice && anchor && (
-                <div aria-hidden="true" className={tooltipStyle} style={{
-                    ...(anchor.left > width / 2
-                        ? { right: width - anchor.left + TOOLTIP_OFFSET, maxWidth: Math.max(0, anchor.left - TOOLTIP_OFFSET) }
-                        : { left: anchor.left + TOOLTIP_OFFSET, maxWidth: Math.max(0, width - anchor.left - TOOLTIP_OFFSET) }),
-                    ...(anchor.top > height / 2 ? { bottom: height - anchor.top } : { top: anchor.top }),
-                }}>
-                    <span>{activeSlice.name}</span>
-                    <span className={tooltipValueStyle}>{formatValue(activeSlice.value)} · {formatPercentage(activeSlice.percentage)}</span>
-                </div>
-            )}
+            {bind(() => {
+                const activeSlice = selected;
+                if (!activeSlice) return null;
+                const anchor = sliceAnchor(activeSlice, geometry);
+                return (
+                    <div aria-hidden="true" className={tooltipStyle} style={{
+                        ...(anchor.left > width / 2
+                            ? { right: width - anchor.left + TOOLTIP_OFFSET + 'px', maxWidth: Math.max(0, anchor.left - TOOLTIP_OFFSET) + 'px' }
+                            : { left: anchor.left + TOOLTIP_OFFSET + 'px', maxWidth: Math.max(0, width - anchor.left - TOOLTIP_OFFSET) + 'px' }),
+                        ...(anchor.top > height / 2 ? { bottom: height - anchor.top + 'px' } : { top: anchor.top + 'px' }),
+                    }}>
+                        <span>{activeSlice.name}</span>
+                        <span className={tooltipValueStyle}>{formatValue(activeSlice.value)} · {formatPercentage(activeSlice.percentage)}</span>
+                    </div>
+                );
+            })}
         </div>
     );
 }

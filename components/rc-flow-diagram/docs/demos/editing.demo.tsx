@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { bind, useRef, useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import { Canvas, Viewport, InfiniteGrid, Circle, routeEdge, type Pt, type ViewportState } from '@crab-dev/rc-canvas';
 import { FlowNode, FlowEdge, makeEditableRoute, useFlowConnections, sameEndpoint, SEMANTIC_FLOW_DIAGRAM_PALETTE as palette,
@@ -31,11 +31,11 @@ export default function EditingDemo() {
         commit({ edges: change.edgeId ? document.edges.map(previous => previous.id === id ? edge : previous) : [...document.edges, edge], manual });
         setSelected(id);
     };
-    const routes = Object.fromEntries(document.edges.map(edge => {
+    const routes = bind(() => Object.fromEntries(document.edges.map(edge => {
         const source = ports.find(port => sameEndpoint(port, edge.source))!, target = ports.find(port => sameEndpoint(port, edge.target))!;
         return [edge.id, { points: document.manual[edge.id] ?? makeEditableRoute(routeEdge({ exit: source.position, exitSide: source.side, entry: target.position, entrySide: target.side }, [])) }];
-    }));
-    const editor = useFlowConnections({ ports, edges: document.edges, routes, nodeRects, selectedEdgeId: selected, containerRef, viewport, revision: document, disabled: readonly,
+    })), () => [document]);
+    const editor = useFlowConnections({ ports, edges: document.edges, get routes() { return routes(); }, nodeRects, selectedEdgeId: selected, containerRef, viewport, revision: document, disabled: readonly,
         validateConnection: change => document.edges.some(edge => edge.id !== change.edgeId && sameEndpoint(edge.source, change.source) && sameEndpoint(edge.target, change.target)) ? '这两个端口已连接' : null,
         onConnect: connect,
         onRouteChange: ({ edgeId, points }) => {
@@ -44,24 +44,28 @@ export default function EditingDemo() {
             commit({ ...document, manual });
         },
     });
-    const pending = editor.interaction?.kind === 'connection' ? editor.interaction : null;
     return <>
         <div className={toolbar}>
             <button type="button" disabled={readonly} onClick={() => connect({ edgeId: 'edge', source: ports[0], target: ports[2] })}>改接到 C</button>
             <button type="button" disabled={readonly || !selected} onClick={() => selected && editor.resetRoute(selected)}>恢复自动走线</button>
             <button type="button" disabled={readonly || history.length < 2} onClick={() => { editor.cancelInteraction(); setHistory(history.slice(0, -1)); }}>撤销</button>
-            <label><input type="checkbox" checked={readonly} onChange={event => setReadonly(event.target.checked)} />只读</label>
+            <label><input type="checkbox" checked={readonly} onChange={event => setReadonly(event.currentTarget.checked)} />只读</label>
             <span role="status">{editor.problem || `已提交 ${history.length - 1} 次操作`}</span>
         </div>
         <div className={scroll} role="region" aria-label="连线编辑画布" tabIndex={0}>
             <div ref={containerRef} tabIndex={-1} {...editor.handlers}>
                 <Canvas width={480} height={320} onEmptyClick={() => setSelected(null)}>
-                    <Viewport {...viewport} onViewportChange={setViewport} pannable={!editor.interaction} zoomable={!editor.interaction}>
+                    <Viewport {...viewport} onViewportChange={setViewport} pannable={bind(() => !editor.interaction)} zoomable={bind(() => !editor.interaction)}>
                         <InfiniteGrid />
-                        {Object.entries(editor.routes).map(([id, route]) => <FlowEdge key={id} points={route.points} lineWidth={selected === id ? 3 : 1.5} onClick={() => setSelected(id)} />)}
+                        {bind(() => Object.entries(editor.routes).map(([id, route]) => <FlowEdge key={id} points={route.points} lineWidth={selected === id ? 3 : 1.5} onClick={() => setSelected(id)} />))}
                         {Object.entries(nodeRects).map(([id, rect]) => <FlowNode key={id} {...rect} label={id.toUpperCase()} />)}
                         {ports.map(port => <Circle key={port.nodeId} cx={port.position.x} cy={port.position.y} r={6 / viewport.zoom} fill={palette.nodeFill} stroke={palette.edge} strokeWidth={2 / viewport.zoom} zIndex={5} />)}
-                        {pending && <FlowEdge points={[pending.fixed.position, pending.target?.position ?? pending.point]} dashLength={5} gapLength={4} zIndex={6} arrowEnd={false} />}
+                        {bind(() => {
+                            const pending = editor.interaction;
+                            return pending?.kind === 'connection' && <FlowEdge key="preview"
+                                points={[pending.fixed.position, pending.target?.position ?? pending.point]}
+                                dashLength={5} gapLength={4} zIndex={6} arrowEnd={false} />;
+                        })}
                     </Viewport>
                 </Canvas>
             </div>

@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useEvent, useLayoutEffect, useRef, useState } from '@crab-dev/aot-dom';
 import type { InteractionCancelReason, InteractionEvent } from '../types.js';
 
 export interface DiagramInteractionOptions<T> {
@@ -23,7 +23,7 @@ export interface DiagramInteraction<T> {
 /** 一次手势一次提交。状态只用于预览，持久化与撤销由 onCommit 的调用方负责。 */
 export function useDiagramInteraction<T>({ revision, disabled = false, active = true, onCommit, onCancel, onInteractionChange }: DiagramInteractionOptions<T>): DiagramInteraction<T> {
     const [preview, setPreview] = useState<{ value: T; revision: string | number | object } | null>(null);
-    // 可变实例：同步处理同一帧内 move/up，避免 React 批处理读到旧预览。
+    // 可变实例：同步处理同一帧内 move/up，避免 批量更新读到旧预览。
     const session = useRef<{ value: T; revision: unknown } | null>(null);
 
     function cancel(reason: InteractionCancelReason = 'cancel') {
@@ -42,7 +42,7 @@ export function useDiagramInteraction<T>({ revision, disabled = false, active = 
         return true;
     }
 
-    const cancelFromEffect = useEffectEvent(cancel);
+    const cancelFromEffect = useEvent(cancel);
     useLayoutEffect(() => {
         if (disabled) cancelFromEffect('disabled');
         else if (!active) cancelFromEffect('inactive');
@@ -68,7 +68,7 @@ export function useDiagramInteraction<T>({ revision, disabled = false, active = 
 
     return {
         // 修订切换的首次 render 就隐藏旧预览，避免消费方用旧端口读取新文档。
-        value: active && !disabled && preview && Object.is(preview.revision, revision) ? preview.value : null,
+        get value() { return active && !disabled && preview && Object.is(preview.revision, revision) ? preview.value : null; },
         /** 仅供事件处理读取，同步于 begin / update。 */
         getCurrent: () => session.current?.value ?? null,
         begin(next: T) {

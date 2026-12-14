@@ -1,4 +1,4 @@
-import type { CSSProperties, Ref } from 'react';
+import type { CSSProperties, RefTarget } from '@crab-dev/aot-dom';
 import type { ScatterChartPalette } from './palette.js';
 
 /** 一次观测在两个数值维度上的读数。 */
@@ -50,5 +50,5 @@ export interface ScatterChartProps {
     labels?: { legend?: string; series?: string; point?: string; x?: string; y?: string };
     className?: string;
     style?: CSSProperties;
-    ref?: Ref<HTMLDivElement>;
+    ref?: RefTarget<HTMLDivElement>;
 }

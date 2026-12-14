@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import ScatterChart, { type ScatterChartPoint } from '@crab-dev/rc-scatter-chart';
 
 export const meta = {

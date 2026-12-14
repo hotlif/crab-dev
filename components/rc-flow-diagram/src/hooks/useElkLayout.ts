@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from '@crab-dev/aot-dom';
 import { computeFlowLayout } from '../layout.js';
 
 /** 传入节点描述：必须提供稳定的 id 与明确的宽高（world px）。 */
@@ -49,30 +49,34 @@ export interface UseElkLayoutResult {
  * - SSR / DOM 测试环境（无 window）返回空 layout，不报错。
  *
  * @example
- * const { layout, loading } = useElkLayout(nodes, edges, {
+ * const result = useElkLayout(() => props.nodes, () => props.edges, {
  *     'elk.algorithm': 'layered',
  *     'elk.direction': 'DOWN',
  * });
- * if (!loading && layout) {
- *     const { x, y } = layout.nodes['n1'];
- * }
+ * const position = () => result.layout?.nodes['n1'];
  */
 export function useElkLayout(
-    nodes: ElkLayoutNode[],
-    edges: ElkLayoutEdge[],
-    options?: Record<string, string>,
+    nodes: ElkLayoutNode[] | (() => ElkLayoutNode[]),
+    edges: ElkLayoutEdge[] | (() => ElkLayoutEdge[]),
+    options?: Record<string, string> | (() => Record<string, string> | undefined),
     execution?: { enabled?: boolean },
 ): UseElkLayoutResult {
-    const enabled = execution?.enabled ?? true;
+    const enabled = () => execution?.enabled ?? true;
+    const input = () => ({
+        nodes: typeof nodes === 'function' ? nodes() : nodes,
+        edges: typeof edges === 'function' ? edges() : edges,
+        options: typeof options === 'function' ? options() : options,
+    });
     const [layout, setLayout] = useState<ElkLayoutResult | null>(null);
-    const [loading, setLoading] = useState(enabled && nodes.length > 0);
+    const [loading, setLoading] = useState(enabled() && input().nodes.length > 0);
     const [error, setError] = useState<Error | null>(null);
 
     // JSON 序列化作为 dep key：内容不变则不重新布局
-    const key = JSON.stringify({ nodes, edges, options });
+    const key = () => enabled() ? JSON.stringify(input()) : null;
 
-    useEffect(() => {
-        if (!enabled) { setLoading(false); setError(null); return; }
+    useLayoutEffect(() => {
+        if (!enabled()) { setLoading(false); setError(null); return; }
+        const { nodes, edges, options } = input();
         if (nodes.length === 0) {
             setLayout({ nodes: {}, edges: {} });
             setLoading(false);
@@ -95,7 +99,7 @@ export function useElkLayout(
         });
 
         return () => { cancelled = true; };
-    }, [key, enabled]);
+    }, () => [key()]);
 
-    return { layout, loading, error };
+    return { get layout() { return layout; }, get loading() { return loading; }, get error() { return error; } };
 }

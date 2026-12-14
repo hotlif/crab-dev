@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import Button from '@crab-dev/rc-button';
 import { Canvas, Viewport, InfiniteGrid, type ViewportState } from '@crab-dev/rc-canvas';

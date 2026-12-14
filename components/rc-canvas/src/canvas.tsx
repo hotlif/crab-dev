@@ -1,5 +1,5 @@
 import { invalidateTextFonts } from './renderer/text-atlas.js';
-import { type CSSProperties, type ReactNode, type Ref, type RefObject, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, type Child, type RefTarget, mergeRefs, useEffect, useEvent, useLayoutEffect, useRef, useState } from '@crab-dev/aot-dom';
 import { CanvasContext, type CanvasContextValue, type HitEntry } from './context/canvas-context.js';
 import { CanvasPaletteContext } from './context/palette-context.js';
 import { WebGLRenderer } from './renderer/renderer.js';
@@ -28,8 +28,8 @@ export interface CanvasProps {
     fillParent?: boolean;
     /** 绘图分辨率；默认跟随当前文档的实际 devicePixelRatio，显式值优先。 */
     dpr?: number;
-    children?: ReactNode;
-    ref?: Ref<HTMLCanvasElement>;
+    children?: Child;
+    ref?: RefTarget<HTMLCanvasElement>;
     className?: string;
     style?: CSSProperties;
     /**
@@ -129,7 +129,7 @@ function Canvas({
     tabIndex = 0,
     onRender,
 }: CanvasProps) {
-    const notifyRender = useEffectEvent(() => onRender?.());
+    const notifyRender = useEvent(() => onRender?.());
     // fillParent 模式下由 ResizeObserver 驱动容器尺寸
     const [containerSize, setContainerSize] = useState({ width: propWidth ?? 0, height: propHeight ?? 0 });
     const effectiveWidth = fillParent ? containerSize.width : (propWidth ?? 0);
@@ -137,12 +137,12 @@ function Canvas({
 
     // Mutable DOM owner: subscribe in an effect, without reading a ref in render.
     const containerDivRef = useRef<HTMLDivElement | null>(null);
-    const observedRatio = useDevicePixelRatio(containerDivRef, dpr === undefined);
-    const devicePixelRatio = dpr ?? observedRatio;
+    const observedRatio = useDevicePixelRatio(containerDivRef, () => dpr === undefined);
+    const readDpr = () => dpr ?? observedRatio();
     // 首次挂载提供画布尺寸；后续位图尺寸只在绘制任务中更新，避免 DOM 提交先清空可见像素。
     const [initialBitmapSize] = useState(() => ({
-        width: Math.round(effectiveWidth * devicePixelRatio),
-        height: Math.round(effectiveHeight * devicePixelRatio),
+        width: Math.round(effectiveWidth * readDpr()),
+        height: Math.round(effectiveHeight * readDpr()),
     }));
     // 可变实例状态：将连续测量结果合并到下一次绘制，与重绘一起提交。
     const resizePendingRef = useRef(true);
@@ -151,8 +151,8 @@ function Canvas({
     const internalCanvasRef = useRef<HTMLCanvasElement | null>(null);
     // 可变实例状态 ref：持有容器 div，供 portal overlay 使用
     const colorProbeRef = useRef<HTMLSpanElement | null>(null);
-    const rawPalette = mergeCanvasPalette(palette);
-    const paletteKey = Object.values(rawPalette).join('\u0000');
+    const rawPalette = () => mergeCanvasPalette(palette);
+    const paletteKey = () => Object.values(rawPalette()).join('\u0000');
     const [resolvedPalette, setResolvedPalette] = useState<CanvasPalette>(DEFAULT_CANVAS_PALETTE);
     const [paletteRevision, setPaletteRevision] = useState(0);
     // 可变实例状态 ref：持有 WebGLRenderer 实例，跨渲染不触发 rerender
@@ -195,22 +195,13 @@ function Canvas({
     } | null>(null);
     // 可变实例状态 ref：上次 click 的时间/位置（用于 dblclick 检测）
     const lastClickRef = useRef<{ hitId: number; time: number; lx: number; ly: number } | null>(null);
-    // latest-ref：供单次注册的 effect 内读取最新 onEmptyClick
-    // 注：渲染期写 ref 违反 Rules of React，使编译器降级——是 latest-ref 的有意取舍
-    const onEmptyClickRef = useRef(onEmptyClick);
-    onEmptyClickRef.current = onEmptyClick;
-    const onKeyDownRef = useRef(onKeyDown);
-    onKeyDownRef.current = onKeyDown;
-    const onKeyUpRef = useRef(onKeyUp);
-    onKeyUpRef.current = onKeyUp;
-
     // 可变实例状态 ref：canvas 逻辑尺寸，供 Minimap / fitView 读取
     const canvasSizeRef = useRef({ width: effectiveWidth, height: effectiveHeight });
     // 可变实例状态 ref：设备像素比，供 Text bitmap 模式光栅化读取。
     // 初值渲染期求值：子组件（Text）的 effect 先于 Canvas 的 effect 执行，
     // 首次生成字形时必须已经拿到正确 dpr。
-    const dprRef = useRef(devicePixelRatio);
-    // Mutable subscription bus: viewport changes do not rerender the React scene.
+    const dprRef = useRef(readDpr());
+    // Mutable subscription bus: viewport changes do not rerender the component tree.
     const viewListenersRef = useRef(new Set<() => void>());
     const textListenersRef = useRef(new Set<(reason: 'scale' | 'dpr' | 'fonts') => void>());
     const textTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -238,10 +229,10 @@ function Canvas({
     // 可变实例状态 ref：Viewport 注入的 fitView 回调
     const fitViewRef = useRef<((padding?: number) => void) | null>(null);
 
-    const refreshPalette = useEffectEvent(() => {
+    const refreshPalette = useEvent(() => {
         clearColorCache();
         clearCanvasColorResolutionCache(colorProbeRef.current);
-        const next = resolveCanvasPalette(rawPalette, colorProbeRef.current);
+        const next = resolveCanvasPalette(rawPalette(), colorProbeRef.current);
         setResolvedPalette(previous => canvasPalettesEqual(previous, next) ? previous : next);
         setPaletteRevision(previous => previous + 1);
         dirtyRef.current = true;
@@ -281,7 +272,7 @@ function Canvas({
             observer?.disconnect();
             for (const query of mediaQueries) query.removeEventListener?.('change', handleThemeChange);
         };
-    }, [paletteKey]);
+    }, () => [paletteKey()]);
 
     // 可变实例状态 ref：当前活跃拖拽状态
     const dragStateRef = useRef<{
@@ -496,7 +487,7 @@ function Canvas({
                         if (hit?.onClick) {
                             hit.onClick({ canvasX: lx, canvasY: ly, nativeEvent: e });
                         } else if (click.hitId === null) {
-                            onEmptyClickRef.current?.();
+                            onEmptyClick?.();
                         }
                         lastClickRef.current = hit?.onDblClick && click.hitId !== null
                             ? { hitId: click.hitId, time: now, lx, ly }
@@ -532,10 +523,9 @@ function Canvas({
             rendererRef.current = null;
             node.removeEventListener('webglcontextlost', onContextLost);
             node.removeEventListener('webglcontextrestored', initializeRenderer);
-            // 删除纹理不会释放浏览器的上下文配额。DOM 已移除时同步释放，
-            // 避免同次提交的新缩略图先创建上下文、挤掉仍在使用的主画布。
-            // StrictMode 的挂载检查保留 DOM，因此不会关闭其上下文。
-            if (!node.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
+            // 挂载副作用仅在实例卸载时清理，此时画布可能仍在 DOM 中。
+            // 同步释放上下文配额，避免新缩略图挤掉仍在使用的主画布。
+            gl.getExtension('WEBGL_lose_context')?.loseContext();
             node.removeEventListener('wheel', onWheel);
             node.removeEventListener('pointerdown', onPointerDown);
             node.removeEventListener('pointermove', onPointerMove);
@@ -546,15 +536,15 @@ function Canvas({
     }, []);
 
     // 有效尺寸变化时更新 renderer 和 canvasSizeRef / dprRef
-    useEffect(() => {
+    useLayoutEffect(() => {
         canvasSizeRef.current = { width: effectiveWidth, height: effectiveHeight };
         viewListenersRef.current.forEach(listener => listener());
-        const dprChanged = dprRef.current !== devicePixelRatio;
-        dprRef.current = devicePixelRatio;
+        const dprChanged = dprRef.current !== readDpr();
+        dprRef.current = readDpr();
         if (dprChanged) textListenersRef.current.forEach(listener => listener('dpr'));
         resizePendingRef.current = true;
         dirtyRef.current = true;
-    }, [effectiveWidth, effectiveHeight, devicePixelRatio]);
+    }, () => [effectiveWidth, effectiveHeight, readDpr()]);
 
     // fillParent 模式：ResizeObserver 监听容器 div
     useEffect(() => {
@@ -569,7 +559,7 @@ function Canvas({
         });
         ro.observe(div);
         return () => ro.disconnect();
-    }, [fillParent]);
+    });
 
     // 键盘事件：在容器 div 上监听，通过 eventBus 分发，同时调用 prop 回调
     useEffect(() => {
@@ -577,11 +567,11 @@ function Canvas({
         if (!div) return;
         const onKD = (e: KeyboardEvent) => {
             eventBusRef.current.get('keydown')?.forEach(h => h(e));
-            onKeyDownRef.current?.(e);
+            onKeyDown?.(e);
         };
         const onKU = (e: KeyboardEvent) => {
             eventBusRef.current.get('keyup')?.forEach(h => h(e));
-            onKeyUpRef.current?.(e);
+            onKeyUp?.(e);
         };
         div.addEventListener('keydown', onKD);
         div.addEventListener('keyup', onKU);
@@ -592,14 +582,7 @@ function Canvas({
     }, []);
 
     // 合并内部 ref 和外部 ref
-    const mergedRefCallback = (node: HTMLCanvasElement | null) => {
-        internalCanvasRef.current = node;
-        if (typeof externalRef === 'function') {
-            externalRef(node);
-        } else if (externalRef && typeof externalRef === 'object') {
-            (externalRef as RefObject<HTMLCanvasElement | null>).current = node;
-        }
-    };
+    const mergedRefCallback = mergeRefs(internalCanvasRef, externalRef);
 
     // 面向库消费方的稳定化（例外白名单）：ctxValue 只在 mount 时创建一次
     const ctxValueRef = useRef<CanvasContextValue | null>(null);
@@ -725,17 +708,15 @@ function Canvas({
     }
     const ctxValue = ctxValueRef.current;
 
-    const divStyle: CSSProperties = fillParent
-        ? { position: 'relative', width: '100%', height: '100%', ...style }
-        : { position: 'relative', display: 'inline-block', ...style };
-
     return (
-        <CanvasPaletteContext value={{ palette: resolvedPalette, revision: paletteRevision }}>
-            <CanvasContext value={ctxValue}>
+        <CanvasPaletteContext.Provider value={{ palette: resolvedPalette, revision: paletteRevision }}>
+            <CanvasContext.Provider value={ctxValue}>
                 <div
                     ref={containerDivRef}
                     className={className}
-                    style={divStyle}
+                    style={fillParent
+                        ? { position: 'relative', width: '100%', height: '100%', ...style }
+                        : { position: 'relative', display: 'inline-block', ...style }}
                     tabIndex={tabIndex}
                 >
                     <span
@@ -752,14 +733,14 @@ function Canvas({
                     />
                     <canvas
                         ref={mergedRefCallback}
-                        style={{ display: 'block', width: effectiveWidth, height: effectiveHeight, touchAction: 'none' }}
+                        style={{ display: 'block', width: effectiveWidth + "px", height: effectiveHeight + "px", touchAction: 'none' }}
                         width={initialBitmapSize.width}
                         height={initialBitmapSize.height}
                     />
                     {children}
                 </div>
-            </CanvasContext>
-        </CanvasPaletteContext>
+            </CanvasContext.Provider>
+        </CanvasPaletteContext.Provider>
     );
 }
 

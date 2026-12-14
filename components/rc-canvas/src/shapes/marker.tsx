@@ -1,4 +1,4 @@
-import { use, useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from '@crab-dev/aot-dom';
 import { CanvasContext } from '../context/canvas-context.js';
 import { CanvasPaletteContext } from '../context/palette-context.js';
 import { parseColor } from '../math/color.js';
@@ -26,14 +26,14 @@ function Marker({
     opacity = 1,
     zIndex = 0,
 }: MarkerProps) {
-    const ctx = use(CanvasContext);
-    const { palette } = use(CanvasPaletteContext);
-    const fill = fillProp ?? palette.foreground;
+    const ctx = useContext(CanvasContext);
+    const canvasPalette = useContext(CanvasPaletteContext);
+    const fill = fillProp ?? canvasPalette.palette.foreground;
     // 可变实例状态 ref：持有注册 id，跨渲染不触发 rerender
     const cmdIdRef = useRef<number | null>(null);
 
     const buildCmd = () => {
-        const parsedColor = parseColor(ctx.resolveColor(fill, palette.foreground, 'foreground'));
+        const parsedColor = parseColor(ctx.resolveColor(fill, canvasPalette.palette.foreground, 'foreground'));
         const appliedColor: ColorRGBA =
             opacity !== 1
                 ? [parsedColor[0], parsedColor[1], parsedColor[2], parsedColor[3] * opacity]

@@ -1,5 +1,5 @@
-import { createContext } from 'react';
-import type { Context } from 'react';
+import { createContext } from '@crab-dev/aot-dom';
+import type { Context } from '@crab-dev/aot-dom';
 import { DEFAULT_CANVAS_PALETTE, type CanvasPalette } from '../palette.js';
 
 export interface CanvasPaletteContextValue {

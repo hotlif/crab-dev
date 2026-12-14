@@ -1,5 +1,6 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
+import { fireEvent, render, renderComponent, screen } from '@crab-dev/wake/test/dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 
 // Keep the DOM tests focused on public controls; the browser tests mount the real WebGL canvas.
@@ -16,6 +17,18 @@ beforeAll(async () => {
 });
 
 describe('ScatterChart data and accessible controls', () => {
+    it('updates auto-width data and formatting in place', async () => {
+        const input = (value: number, unit: string) => ({
+            width: 'auto' as const, series: [{ name: 'Sales', data: [{ x: value, y: 9 }] }],
+            formatX: (number: number) => number + unit,
+        });
+        const view = await renderComponent(ScatterChart, input(3, ' kg'));
+        const table = view.container.querySelector('table')!;
+        expect(table.textContent).toContain('3 kg');
+        await view.updateProps(input(7, ' g'));
+        expect(view.container.querySelector('table')?.textContent).toContain('7 g');
+        expect(view.container.querySelector('table')?.textContent).not.toContain('3 kg');
+    });
     it('formats each axis independently and includes only finite coordinate pairs in the table and controls', async () => {
         const series = [{ name: 'Batch', data: [
             { x: 0, y: -3.5, label: 'Origin' }, { x: Infinity, y: 7, label: 'Invalid X' },
@@ -38,11 +51,11 @@ describe('ScatterChart data and accessible controls', () => {
         const first = { x: 7, y: -4, label: 'First' };
         const twin = { x: 7, y: -4, label: 'Twin' };
         const onPointClick = mock.fn();
-        const view = await render(<ScatterChart series={[{ name: 'Samples', data: [first, twin] }]} onPointClick={onPointClick} />);
+        const view = await renderComponent(ScatterChart, { series: [{ name: 'Samples', data: [first, twin] }], onPointClick });
         const start = screen.getByRole('button', { name: 'Samples First X 7 Y -4' });
         const next = screen.getByRole('button', { name: 'Samples Twin X 7 Y -4' });
         expect(view.container.querySelectorAll('button[tabindex="0"]')).toHaveLength(1);
-        await act(() => start.focus());
+        flushSync(() => start.focus());
         await fireEvent.keyDown(start, { key: 'ArrowRight' });
         expect(document.activeElement).toBe(next);
         expect(next.tabIndex).toBe(0);
@@ -60,22 +73,22 @@ describe('ScatterChart data and accessible controls', () => {
         const measurement = { x: -5, y: 6, label: 'Valid' };
         const batch = { name: 'Batch', data: [{ x: Number.NaN, y: 2 }, measurement] };
         const control = { name: 'Control', data: [{ x: -4, y: 1, label: 'Reference' }] };
-        const view = await render(<ScatterChart series={[control, batch]} onPointClick={onPointClick} />);
+        const view = await renderComponent(ScatterChart, { series: [control, batch], onPointClick });
         await fireEvent.click(screen.getByRole('button', { name: 'Control', pressed: true }));
         expect(screen.queryByRole('button', { name: 'Control Reference X -4 Y 1' })).toBeNull();
         expect(view.container.querySelectorAll('table tbody tr')).toHaveLength(2);
         await fireEvent.click(screen.getByRole('button', { name: 'Batch Valid X -5 Y 6' }));
         expect(onPointClick).toHaveBeenCalledWith({ seriesIndex: 1, pointIndex: 1, seriesName: 'Batch', point: measurement });
-        await view.rerender(<ScatterChart series={[{ ...batch, data: [measurement] }, control]} onPointClick={onPointClick} />);
+        await view.updateProps({ series: [{ ...batch, data: [measurement] }, control], onPointClick });
         expect(screen.getByRole('button', { name: 'Control', pressed: false })).toBeDefined();
         await fireEvent.click(screen.getByRole('button', { name: 'Batch Valid X -5 Y 6' }));
         expect(onPointClick).toHaveBeenCalledWith({ seriesIndex: 0, pointIndex: 0, seriesName: 'Batch', point: measurement });
     });
 
     it('shows the empty state when no finite observations remain', async () => {
-        const view = await render(<ScatterChart series={[]} />);
+        const view = await renderComponent(ScatterChart, { series: [] });
         expect(view.container.querySelector('canvas')).toBeNull();
-        await view.rerender(<ScatterChart series={[{ name: 'Missing', data: [{ x: 0, y: Infinity }] }]} />);
+        await view.updateProps({ series: [{ name: 'Missing', data: [{ x: 0, y: Infinity }] }] });
         expect(view.container.querySelector('canvas')).toBeNull();
         expect(view.container.querySelector('button')).toBeNull();
     });

@@ -1,7 +1,9 @@
+import { bind, flushSync } from '@crab-dev/aot-dom';
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, render } from '@crab-dev/wake/test/react';
+import { renderComponent } from '@crab-dev/wake/test/dom';
 import Canvas, { DEFAULT_CANVAS_PALETTE, Rect } from '@crab-dev/rc-canvas';
-import type { CSSProperties } from 'react';
+import type { CSSProperties } from '@crab-dev/aot-dom';
+import BarChart from '../../../esm/index.mjs';
 import { dimColor } from '../../palette.js';
 
 const keep = 0.45;
@@ -32,7 +34,7 @@ function pixels(canvas: HTMLCanvasElement) {
 }
 
 async function waitForDraw(isReady: () => boolean): Promise<void> {
-    await act(async () => {
+    await flushSync(async () => {
         const deadline = performance.now() + 3000;
         while (performance.now() < deadline) {
             await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
@@ -49,13 +51,13 @@ function expectRgb(actual: number[], expected: readonly number[]): void {
     expect(actual[3]).toBe(255);
 }
 
-function fixture(color: string, background: string, onRender: () => void) {
+function Fixture({ color, background, onRender }: { color: string; background: string; onRender: () => void }) {
     // Explicit fixture inputs exercise the production CSS inheritance bridge;
     // they are not alternate product tokens or a mocked color resolver.
-    const style: CSSProperties & Record<'--series' | '--surface', string> = {
+    const style = bind<CSSProperties & Record<'--series' | '--surface', string>>(() => ({
         '--series': color,
         '--surface': background,
-    };
+    }), () => [color, background]);
     const colors = [
         dimColor(color, keep, background),
         dimColor('var(--series)', keep, 'var(--surface)'),
@@ -75,7 +77,7 @@ describe('dimmed series through real CSS variables and Canvas pixels', () => {
         for (const color of series) {
             it(`${background.name}/${color.name}: matches literal sRGB, preserves original color and keeps overlaps opaque`, async () => {
                 let draws = 0;
-                const view = await render(fixture(color.color, background.color, () => { draws += 1; }));
+                const view = await renderComponent(Fixture, { color: color.color, background: background.color, onRender: () => { draws += 1; } });
                 const canvas = view.container.querySelector('canvas');
                 if (!canvas) throw new Error('Missing real Canvas element');
                 const image = pixels(canvas);
@@ -103,7 +105,7 @@ describe('dimmed series through real CSS variables and Canvas pixels', () => {
     it('re-resolves cached CSS expressions when the inherited background changes on the same canvas', async () => {
         let draws = 0;
         const onRender = () => { draws += 1; };
-        const view = await render(fixture(series[0].color, backgrounds[0].color, onRender));
+        const view = await renderComponent(Fixture, { color: series[0].color, background: backgrounds[0].color, onRender });
         const canvas = view.container.querySelector('canvas');
         if (!canvas) throw new Error('Missing real Canvas element');
         const image = pixels(canvas);
@@ -112,7 +114,7 @@ describe('dimmed series through real CSS variables and Canvas pixels', () => {
             const light = image.at(80, 32);
             expectRgb(light, image.at(24, 32));
             const previousDraws = draws;
-            await view.rerender(fixture(series[0].color, backgrounds[1].color, onRender));
+            await view.updateProps({ color: series[0].color, background: backgrounds[1].color, onRender });
             expect(view.container.querySelector('canvas')).toBe(canvas);
             await waitForDraw(() => draws > previousDraws && image.at(80, 32)[0] !== light[0]);
             const dark = image.at(80, 32);
@@ -125,4 +127,30 @@ describe('dimmed series through real CSS variables and Canvas pixels', () => {
             image.dispose();
         }
     });
+});
+
+function NarrowChart() {
+    return <div style={{ width: '240px' }}>
+        <BarChart width="auto" animate={false} categories={['A', 'B', 'C', 'D']}
+            series={[{ name: 'Sales', color: '#0066ff', data: [20, 30, 40, 50] }]} />
+    </div>;
+}
+
+it('paints each bar at its own keyboard target after measuring a narrow container', async () => {
+    const view = await renderComponent(NarrowChart, {});
+    const canvas = view.container.querySelector('canvas')!;
+    const image = pixels(canvas);
+    try {
+        await waitForDraw(() => canvas.clientWidth === 240 && canvas.width > 0);
+        // The browser fixture runs without the published stylesheet. The buttons
+        // expose their bounds in inline CSS pixels relative to the plot.
+        const target = view.container.querySelector<HTMLElement>('[aria-label="D 50"]')!.style;
+        const x = Math.floor((parseFloat(target.left) + parseFloat(target.width) / 2) * canvas.width / canvas.clientWidth);
+        const y = Math.floor((parseFloat(target.top) + parseFloat(target.height) / 2) * canvas.height / canvas.clientHeight);
+        await waitForDraw(() => image.at(x, y)[2] === 255);
+        expectRgb(image.at(x, y), [0, 102, 255]);
+    } finally {
+        await view.unmount();
+        image.dispose();
+    }
 });

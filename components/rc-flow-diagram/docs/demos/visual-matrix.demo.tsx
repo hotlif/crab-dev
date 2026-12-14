@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import FlowDiagram, { FlowNode, FlowEdge, type ElkLayoutNode, type ElkLayoutEdge, type FlowDiagramRenderContext } from '@crab-dev/rc-flow-diagram';
 import token from '@crab-dev/rc-token-semantic';
@@ -45,7 +45,7 @@ export default function VisualMatrixDemo() {
     const visibleEdges = mode === 'empty' ? [] : mode === 'refresh' ? [...edges, { id: 'to-archive', source: 'complete', target: 'archive' }] : edges;
     const move = (id: string, x: number, y: number, dx: number, dy: number) => setPositions(previous => ({ ...previous, [id]: { x: (previous[id]?.x ?? x) + dx, y: (previous[id]?.y ?? y) + dy } }));
     return <div>
-        <label>验收状态 <select aria-label="验收状态" value={mode} onChange={event => { setMode(event.target.value); setPositions({}); }}>
+        <label>验收状态 <select aria-label="验收状态" value={mode} onChange={event => { setMode(event.currentTarget.value); setPositions({}); }}>
             {['default', 'empty', 'error', 'manual-route', 'long-text', 'refresh', 'motion'].map(value => <option key={value} value={value}>{value}</option>)}
         </select></label>
         <section aria-label="FlowDiagram visual matrix" className={sceneStyle} data-selection={selected} data-positions={JSON.stringify(positions)}>

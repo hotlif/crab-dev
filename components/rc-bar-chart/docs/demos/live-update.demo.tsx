@@ -3,7 +3,7 @@ export const meta = {
     description: "首次挂载时柱体从零值基线逐类目生长；手动切换数据集时从旧值过渡到新值。系统偏好「减弱动态」时直接呈现结果。",
 };
 
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import Button from '@crab-dev/rc-button';
 import token from '@crab-dev/rc-token-semantic';

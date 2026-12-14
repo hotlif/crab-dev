@@ -1,6 +1,6 @@
 import { CanvasOverlay, Group, Rect, Text } from '@crab-dev/rc-canvas';
 import type { DragMoveEvent, TextProps } from '@crab-dev/rc-canvas';
-import { use, type ReactNode } from 'react';
+import { bind, useContext, type Child } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import Button from '@crab-dev/rc-button';
 import Tooltip from '@crab-dev/rc-tooltip';
@@ -26,7 +26,7 @@ export interface FlowNodeReadability {
     /** Screen font size below which overviewLabel is used, default 7. */
     overviewBelow?: number;
     /** Full, non-interactive details shown on hover/focus. Defaults to label. */
-    details?: ReactNode;
+    details?: Child;
     /** Accessible name for the details button. Defaults to the complete label. */
     detailsLabel?: string;
 }
@@ -90,7 +90,7 @@ function FlowNode({
     onDragStart,
     onDragEnd,
 }: FlowNodeProps) {
-    const palette = use(FlowDiagramPaletteContext);
+    const palette = useContext(FlowDiagramPaletteContext);
     const fill = fillProp ?? palette.nodeFill;
     const stroke = strokeProp ?? palette.nodeStroke;
     const labelColor = labelColorProp ?? palette.nodeLabel;
@@ -117,27 +117,26 @@ function FlowNode({
                 onDrag={({ localDx, localDy }: DragMoveEvent) => onDrag?.(localDx, localDy)}
                 onDragEnd={onDragEnd}
             />
-            {label && (readability ? (
+            {bind(() => label && (readability ? (
                 <CanvasOverlay x={width / 2} y={height / 2} zIndex={zIndex}>
-                    {({ scale }) => {
+                    {state => {
                         const minimum = Number.isFinite(readability.minFontSize)
                             ? Math.max(1, readability.minFontSize ?? 10) : 10;
-                        const screenSize = fontSize * scale;
-                        const compact = screenSize < minimum;
+                        const screenSize = () => fontSize * state.scale;
                         const overviewThreshold = Number.isFinite(readability.overviewBelow)
                             ? Math.max(0, Math.min(minimum, readability.overviewBelow ?? 7)) : Math.min(minimum, 7);
-                        const overview = screenSize < overviewThreshold;
+                        const level = () => screenSize() < overviewThreshold ? 'overview' : screenSize() < minimum ? 'compact' : 'full';
                         const shortLabel = readability.compactLabel ?? label.split('\n')[0];
-                        const visibleLabel = overview ? readability.overviewLabel ?? shortLabel : compact ? shortLabel : label;
+                        const visibleLabel = () => level() === 'overview' ? readability.overviewLabel ?? shortLabel : level() === 'compact' ? shortLabel : label;
                         return <>
-                            <span aria-hidden="true" data-detail-level={overview ? 'overview' : compact ? 'compact' : 'full'} className={readableLabelStyle} style={{
-                                width: Math.max(1, (width - strokeWidth * 2) * scale),
-                                maxHeight: Math.max(minimum * 1.4, (height - strokeWidth * 2) * scale),
-                                fontSize: Math.max(minimum, fontSize * scale), fontFamily: fontFamily ?? 'system-ui', fontWeight: fontWeight ?? 'normal',
-                                lineHeight: lineHeight === undefined ? 1.4 : `${lineHeight * Math.max(minimum / fontSize, scale)}px`,
-                                whiteSpace: compact ? 'nowrap' : 'pre-line', color: labelColor,
-                            }}>{visibleLabel}</span>
-                            <div style={{ position: 'absolute', left: width * scale / 2, top: -12, pointerEvents: 'auto' }}>
+                            <span aria-hidden="true" data-detail-level={bind(level)} className={readableLabelStyle} style={bind(() => ({
+                                width: Math.max(1, (width - strokeWidth * 2) * state.scale) + 'px',
+                                maxHeight: Math.max(minimum * 1.4, (height - strokeWidth * 2) * state.scale) + 'px',
+                                fontSize: Math.max(minimum, screenSize()) + 'px', fontFamily: fontFamily ?? 'system-ui', fontWeight: fontWeight ?? 'normal',
+                                lineHeight: lineHeight === undefined ? 1.4 : `${lineHeight * Math.max(minimum / fontSize, state.scale)}px`,
+                                whiteSpace: level() === 'full' ? 'pre-line' : 'nowrap', color: labelColor,
+                            }))}>{bind(visibleLabel)}</span>
+                            <div style={bind(() => ({ position: 'absolute', left: width * state.scale / 2 + 'px', top: '-12px', pointerEvents: 'auto' }))}>
                                 <Tooltip title={<div className={detailsStyle}>{readability.details ?? label}</div>} placement="right">
                                     <Button size="xs" shape="circle" appearance="outlined"
                                         aria-label={readability.detailsLabel ?? label} onClick={onClick}>ⓘ</Button>
@@ -150,6 +149,7 @@ function FlowNode({
                 <Text
                     x={width / 2}
                     y={height / 2}
+                    zIndex={1}
                     fontSize={fontSize}
                     fontFamily={fontFamily}
                     fontWeight={fontWeight}
@@ -162,7 +162,7 @@ function FlowNode({
                 >
                     {label}
                 </Text>
-            ))}
+            )), () => [Boolean(label), Boolean(readability)])}
         </Group>
     );
 }

@@ -1,5 +1,6 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
+import { fireEvent, renderComponent, screen } from '@crab-dev/wake/test/dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import compiledCss from '../../../.cache/browser-css.json';
 import PieChart from '../../../esm/index.mjs';
@@ -14,7 +15,7 @@ async function waitUntil(ready: () => boolean) {
     const deadline = performance.now() + 4000;
     while (!ready()) {
         if (performance.now() >= deadline) throw new Error('Timed out waiting for chart layout or WebGL draw');
-        await act(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
     }
 }
 
@@ -31,12 +32,12 @@ async function tap(canvas: HTMLCanvasElement, x: number, y: number, end: 'pointe
 describe('published PieChart', () => {
     it('draws clockwise sectors and leaves the donut hole and outer corners unpainted and inactive', async () => {
         const onSliceClick = mock.fn();
-        const chart = (innerRadiusRatio: number) => <>
+        const Donut = ({ innerRadiusRatio }: { innerRadiusRatio: number }) => <>
             <style>{compiledCss}</style>
             <PieChart width={160} height={160} data={data} palette={palette}
                 innerRadiusRatio={innerRadiusRatio} onSliceClick={onSliceClick} />
         </>;
-        const view = await render(chart(0));
+        const view = await renderComponent(Donut, { innerRadiusRatio: 0 });
         const canvas = view.container.querySelector('canvas');
         const gl = canvas?.getContext('webgl2');
         if (!canvas || !gl) throw new Error('Expected a WebGL 2 chart');
@@ -53,7 +54,7 @@ describe('published PieChart', () => {
             expect(pixel(0.53, 0.47)).toEqual([255, 0, 0, 255]);
             expect(pixel(0.72, 0.72)).toEqual([0, 0, 255, 255]);
             expect(pixel(0.02, 0.02)[3]).toBe(0);
-            await view.rerender(chart(0.5));
+            await view.updateProps({ innerRadiusRatio: 0.5 });
             await waitUntil(() => pixel(0.53, 0.47)[3] === 0);
             expect(pixel(0.72, 0.28)).toEqual([255, 0, 0, 255]);
             await tap(canvas, 0.53, 0.47);
@@ -87,25 +88,25 @@ describe('published PieChart', () => {
     });
 
     it('resizes the canvas and preserves the focused sector across design and color mode changes', async () => {
-        const chart = (width: number, designSystem: 'md3' | 'macos' | 'shadcn', colorMode: 'light' | 'dark') => <>
+        const Fixture = ({ width, designSystem, colorMode }: { width: number; designSystem: 'crab'; colorMode: 'light' | 'dark' }) => <>
             <style>{compiledCss}</style>
             <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-                <div style={{ width }}><PieChart width="auto" height={180} data={data} /></div>
+                <div style={{ width: width + 'px' }}><PieChart width="auto" height={180} data={data} /></div>
             </ConfigProvider>
         </>;
-        const view = await render(chart(400, 'md3', 'light'));
+        const view = await renderComponent(Fixture, { width: 400, designSystem: 'crab', colorMode: 'light' });
         const canvas = view.container.querySelector('canvas');
         if (!canvas) throw new Error('Missing chart canvas');
         try {
             await waitUntil(() => canvas.getBoundingClientRect().width === 400);
             const first = screen.getByRole('button', { name: 'Direct 1 25%' });
-            await act(() => first.focus({ focusVisible: true }));
+            flushSync(() => first.focus({ focusVisible: true }));
             await fireEvent.keyDown(first, { key: 'ArrowRight' });
             const second = screen.getByRole('button', { name: 'Search 3 75%' });
             expect(document.activeElement).toBe(second);
             const wideLeft = second.getBoundingClientRect().left;
-            for (const [width, design, mode] of [[280, 'macos', 'dark'], [300, 'shadcn', 'light']] as const) {
-                await view.rerender(chart(width, design, mode));
+            for (const [width, design, mode] of [[280, 'crab', 'dark'], [300, 'crab', 'light']] as const) {
+                await view.updateProps({ width, designSystem: design, colorMode: mode });
                 await waitUntil(() => canvas.getBoundingClientRect().width === width);
                 expect(document.activeElement).toBe(second);
                 expect(second.getBoundingClientRect().left).toBeLessThan(wideLeft);

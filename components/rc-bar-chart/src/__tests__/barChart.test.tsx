@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeEach, afterEach, mock, render, screen, fireEvent, act } from "@crab-dev/wake/test/react";
+import { flushSync } from '@crab-dev/aot-dom';
+import { describe, it, expect, beforeEach, afterEach, mock } from '@crab-dev/wake/test';
+import { render, renderComponent, screen, fireEvent } from '@crab-dev/wake/test/dom';
 import BarChart from '../barChart.js';
 import ConfigProvider from '@crab-dev/rc-config-provider';
-(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 beforeEach(() => {
     // jsdom 不支持 OffscreenCanvas（Text 字形测量依赖），用最小 mock 代替
     const mockCtx = {
@@ -38,6 +39,18 @@ const getDataTable = (container: HTMLElement) => {
 };
 const findTableEntry = (table: HTMLTableElement, selector: string, text: string) => Array.from(table.querySelectorAll(selector)).find(element => element.textContent === text);
 describe('BarChart', () => {
+    it('updates auto-width data and formatting in place', async () => {
+        const input = (value: number, unit: string) => ({
+            width: 'auto' as const, categories: ['April'], series: [{ name: 'Sales', data: [value] }],
+            formatValue: (number: number) => number + unit,
+        });
+        const view = await renderComponent(BarChart, input(3, ' kg'));
+        const table = view.container.querySelector('table')!;
+        expect(table.textContent).toContain('3 kg');
+        await view.updateProps(input(7, ' g'));
+        expect(view.container.querySelector('table')?.textContent).toContain('7 g');
+        expect(view.container.querySelector('table')?.textContent).not.toContain('3 kg');
+    });
     it('localizes chart-owned labels and numbers while preserving explicit copy and data labels', async () => {
         const data = { categories: ['Customer category'], series: [{ name: 'First series', data: [1234.5] }, { name: 'Second series', data: [2] }], animate: false };
         const view = await render(<ConfigProvider locale="en-US"><BarChart {...data} /></ConfigProvider>);
@@ -118,7 +131,7 @@ describe('BarChart', () => {
     it('键盘：聚焦柱按钮即显示该类目的提示，方向键在柱间移动', async () => {
         const { container } = await render(<BarChart categories={CATEGORIES} series={[{ name: '销量', data: [10, 20, 30] }]}/>);
         const first = screen.getByRole('button', { name: '一月 10' });
-        await act(() => first.focus());
+        flushSync(() => first.focus());
         // 聚焦固定该类目：系列名在表头之外（提示行）出现第二次
         expect(container.textContent!.split('销量').length - 1).toBe(2);
         await fireEvent.keyDown(first, { key: 'ArrowRight' });
@@ -144,7 +157,7 @@ describe('BarChart', () => {
     });
     it('数据变短后残留的活动下标被失效，不渲染 undefined', async () => {
         const { container, rerender } = await render(<BarChart categories={CATEGORIES} series={[{ name: '销量', data: [10, 20, 30] }]}/>);
-        await act(() => screen.getByRole('button', { name: '三月 30' }).focus());
+        flushSync(() => screen.getByRole('button', { name: '三月 30' }).focus());
         await rerender(<BarChart categories={['一月']} series={[{ name: '销量', data: [10] }]}/>);
         expect(container.textContent).not.toContain('undefined');
         // 活动类目已失效：提示不再渲染，系列名仅剩表头一次
@@ -212,7 +225,7 @@ describe('BarChart', () => {
             await render(<BarChart categories={CATEGORIES} series={[{ name: '销量', data: [10, 20, 30] }]} width="auto" animate={false}/>);
             const barButton = () => screen.getByRole('button', { name: '三月 30' });
             const before = barButton().style.left;
-            await act(() => {
+            flushSync(() => {
                 observers[0]([{ contentRect: { width: 1200, height: 0 } } as ResizeObserverEntry], {} as ResizeObserver);
             });
             // 1200px 布局下第三类目的柱明显右移（回退宽度 600px 时约在中部）

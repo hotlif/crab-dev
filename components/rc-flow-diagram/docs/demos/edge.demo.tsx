@@ -4,7 +4,7 @@ export const meta = {
     description: "FlowEdge 支持实线 / 虚线、单向 / 双向箭头、自定义颜色。节点可拖，边走线自动绕开节点。",
 };
 
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import token from '@crab-dev/rc-token-semantic';
 import FlowDiagram, { FlowNode, FlowEdge, DEFAULT_FLOW_DIAGRAM_PALETTE } from '@crab-dev/rc-flow-diagram';
 import type { ElkLayoutNode, ElkLayoutEdge } from '@crab-dev/rc-flow-diagram';

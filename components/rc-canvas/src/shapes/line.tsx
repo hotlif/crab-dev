@@ -1,4 +1,4 @@
-import { use, useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from '@crab-dev/aot-dom';
 import { CanvasContext } from '../context/canvas-context.js';
 import { CanvasPaletteContext } from '../context/palette-context.js';
 import { parseColor } from '../math/color.js';
@@ -76,17 +76,13 @@ function Line({
     onDrag,
     onDragEnd,
 }: LineProps) {
-    const ctx = use(CanvasContext);
-    const { palette } = use(CanvasPaletteContext);
-    const color = colorProp ?? palette.foreground;
+    const ctx = useContext(CanvasContext);
+    const canvasPalette = useContext(CanvasPaletteContext);
+    const color = colorProp ?? canvasPalette.palette.foreground;
     // 可变实例状态 ref：持有注册 id，跨渲染不触发 rerender
     const cmdIdRef = useRef<number | null>(null);
-    // 可变实例状态 ref：实时持有 worldMatrix，供 containsPoint 闭包读取
-    const worldMatrixRef = useRef<Float32Array>(ctx.parentMatrix);
-    worldMatrixRef.current = ctx.parentMatrix;
-
     const buildCmd = () => {
-        const parsedColor = parseColor(ctx.resolveColor(color, palette.foreground, 'foreground'));
+        const parsedColor = parseColor(ctx.resolveColor(color, canvasPalette.palette.foreground, 'foreground'));
         const appliedColor: ColorRGBA =
             opacity !== 1
                 ? [parsedColor[0], parsedColor[1], parsedColor[2], parsedColor[3] * opacity]
@@ -109,7 +105,7 @@ function Line({
         zIndexPath: [...ctx.parentZIndexPath, zIndex],
         parentMatrix: ctx.parentMatrix,
         containsPoint: (canvasX: number, canvasY: number): boolean => {
-            const inv = invertMat3(worldMatrixRef.current);
+            const inv = invertMat3(ctx.parentMatrix);
             if (!inv) return false;
             const [lx, ly] = applyMat3(inv, canvasX, canvasY);
             const dist = pointToSegmentDist(lx, ly, x1, y1, x2, y2);

@@ -1,3 +1,4 @@
+import type { LineChartSeries } from './types.js';
 import token from './token.js';
 
 export interface LineChartPalette {
@@ -37,4 +38,16 @@ export function mergeLineChartPalette(override?: Partial<LineChartPalette>): Lin
         ...override,
         series: seriesColors.map((fallback, index) => override.series?.[index] ?? fallback),
     };
+}
+
+// 同名系列按出现顺序区分；重排其他系列不会改变图例选择或键盘焦点。
+export function computeEntries(series: readonly LineChartSeries[], palette: LineChartPalette): {
+    item: LineChartSeries; index: number; key: string; color: string;
+}[] {
+    const occurrences = new Map<string, number>();
+    return series.slice(0, MAX_SERIES).map((item, index) => {
+        const occurrence = occurrences.get(item.name) ?? 0;
+        occurrences.set(item.name, occurrence + 1);
+        return { item, index, key: `${occurrence}:${item.name}`, color: item.color ?? palette.series[index]! };
+    });
 }

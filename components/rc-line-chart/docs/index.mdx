@@ -11,6 +11,8 @@ LineChart 在 WebGL 画布上标出观测值，用直线连接同一系列中相
 
 [打开组件工作台](/components/rc-line-chart/workbench/)
 
+在 Wake 项目中，组件使用 `@crab-dev/aot-dom` 的 JSX 运行时。`ref` 指向包含图例和绘图区的 `div`。自动适应宽度时，更新数据和数值格式也会同步刷新图表及数据表。如需响应鼠标或键盘选取，使用 `onPointClick` 读取选中项的数据。
+
 ## 准备数据
 
 `categories` 决定横轴的顺序，`series[i].data[j]` 对应第 `j` 个类目。各类目在横轴上等距排列。时间序列应先按采样间隔补齐类目，再以 `null` 标记缺测。举例来说，`[3, 0, null, 4]` 的第二个点落在零刻度，第三个位置出现断点，最后一个位置保留独立数据点。
@@ -25,7 +27,7 @@ LineChart 在 WebGL 画布上标出观测值，用直线连接同一系列中相
 
 ## 代码演示
 
-<Demos glob="./demos/*.demo.tsx" columns={2} />
+<Demos glob="./demos/*.demo.tsx" columns={1} />
 
 ## API
 

@@ -1,11 +1,11 @@
-import { type ReactNode, use, useEffect, useLayoutEffect, useRef } from 'react';
+import { type Child, useContext, useEffect, useLayoutEffect, useRef } from '@crab-dev/aot-dom';
 import { CanvasContext } from './context/canvas-context.js';
 import { CanvasPaletteContext } from './context/palette-context.js';
 import { identityMat3, invertMat3, applyMat3 } from './math/matrix.js';
 import { zoomViewport, getViewportForBounds } from './viewport-utils.js';
 
 export interface ViewportProps {
-    children?: ReactNode;
+    children?: Child;
     /** 受控 zoom（缩放因子，1.0 = 100%）。不传则使用非受控模式。 */
     zoom?: number;
     /** 受控 panX（世界坐标原点在 canvas 中的 x 位置，px）。 */
@@ -75,20 +75,14 @@ function Viewport({
     mode = 'pan',
     onSelect,
 }: ViewportProps) {
-    const ctx = use(CanvasContext);
-    const { palette } = use(CanvasPaletteContext);
+    const ctx = useContext(CanvasContext);
+    const canvasPalette = useContext(CanvasPaletteContext);
 
     // 可变实例状态 ref（非受控内部状态）
     const panXRef = useRef(controlledPanX ?? 0);
     const panYRef = useRef(controlledPanY ?? 0);
     const zoomRef = useRef(controlledZoom ?? 1);
 
-    // latest-ref：供 HitEntry 闭包读取最新 mode / onSelect，避免重新注册 HitEntry
-    // 注：渲染期写 ref 违反 Rules of React，使编译器降级——是 latest-ref 的有意取舍
-    const modeRef = useRef(mode);
-    modeRef.current = mode;
-    const onSelectRef = useRef(onSelect);
-    onSelectRef.current = onSelect;
 
     // 可变实例状态 ref：框选覆盖层 div（imperatively created）
     const selectionOverlayRef = useRef<HTMLDivElement | null>(null);
@@ -110,7 +104,7 @@ function Viewport({
     };
 
     // 向 context 注册 seekPan / applyZoom / fitView 回调
-    useEffect(() => {
+    useLayoutEffect(() => {
         ctx.viewportControlsRef.current = {
             getViewport: () => ({ zoom: zoomRef.current, panX: panXRef.current, panY: panYRef.current }),
             setViewport: viewport => applyViewport(viewport.panX, viewport.panY, viewport.zoom),
@@ -170,18 +164,18 @@ function Viewport({
             ctx.applyZoomRef.current = null;
             ctx.fitViewRef.current = null;
         };
-    }, [zoomSpeed, minZoom, maxZoom]);
+    }, () => [zoomSpeed, minZoom, maxZoom]);
 
     // 受控模式同步 + 初始 viewMatrix 写入
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (controlledZoom !== undefined) zoomRef.current = clamp(controlledZoom, minZoom, maxZoom);
         if (controlledPanX !== undefined) panXRef.current = controlledPanX;
         if (controlledPanY !== undefined) panYRef.current = controlledPanY;
         ctx.setViewMatrix(buildViewMatrix(panXRef.current, panYRef.current, zoomRef.current));
-    }, [controlledZoom, controlledPanX, controlledPanY, minZoom, maxZoom]);
+    }, () => [controlledZoom, controlledPanX, controlledPanY, minZoom, maxZoom]);
 
     // 订阅 wheel 事件实现缩放
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!zoomable) return;
         return ctx.subscribeCanvasEvent('wheel', (e: WheelEvent) => {
             const oldZoom = zoomRef.current;
@@ -196,10 +190,10 @@ function Viewport({
                 newZoom,
             );
         });
-    }, [zoomable, zoomSpeed, minZoom, maxZoom]);
+    }, () => [zoomable, zoomSpeed, minZoom, maxZoom]);
 
     // 框选覆盖层 div：imperatively created/destroyed，避免 portal 首次渲染时机问题
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (mode !== 'select') return;
         const container = ctx.containerRef.current;
         if (!container) return;
@@ -207,8 +201,8 @@ function Viewport({
         div.style.cssText = [
             'display:none',
             'position:absolute',
-            `border:1.5px dashed ${palette.selectionStroke}`,
-            `background:${palette.selectionFill}`,
+            `border:1.5px dashed ${canvasPalette.palette.selectionStroke}`,
+            `background:${canvasPalette.palette.selectionFill}`,
             'pointer-events:none',
             'box-sizing:border-box',
         ].join(';');
@@ -218,7 +212,7 @@ function Viewport({
             if (container.contains(div)) container.removeChild(div);
             selectionOverlayRef.current = null;
         };
-    }, [mode, palette.selectionStroke, palette.selectionFill]);
+    }, () => [mode, canvasPalette.palette.selectionStroke, canvasPalette.palette.selectionFill]);
 
     // 兜底 HitEntry：平移（pan）或框选（select）
     useEffect(() => {
@@ -230,7 +224,7 @@ function Viewport({
             containsPoint: () => true,
             cursor: mode === 'select' ? 'crosshair' : 'grab',
             onDragStart: ({ canvasX, canvasY }) => {
-                if (modeRef.current !== 'select') return;
+                if (mode !== 'select') return;
                 selectionStartRef.current = { x: canvasX, y: canvasY };
                 const div = selectionOverlayRef.current;
                 if (!div) return;
@@ -241,7 +235,7 @@ function Viewport({
                 div.style.height = '0';
             },
             onDrag: ({ canvasX, canvasY, canvasFrameDx, canvasFrameDy }) => {
-                if (modeRef.current === 'select') {
+                if (mode === 'select') {
                     const start = selectionStartRef.current;
                     const div = selectionOverlayRef.current;
                     if (!start || !div) return;
@@ -260,12 +254,12 @@ function Viewport({
                 }
             },
             onDragEnd: ({ canvasX, canvasY }) => {
-                if (modeRef.current !== 'select') return;
+                if (mode !== 'select') return;
                 const start = selectionStartRef.current;
                 const div = selectionOverlayRef.current;
                 if (div) div.style.display = 'none';
                 selectionStartRef.current = null;
-                if (!start || !onSelectRef.current) return;
+                if (!start || !onSelect) return;
                 const invView = invertMat3(ctx.viewMatrixRef.current);
                 if (!invView) return;
                 const rx1 = Math.min(canvasX, start.x), ry1 = Math.min(canvasY, start.y);
@@ -280,16 +274,16 @@ function Viewport({
                         selected.push(cmd.id);
                     }
                 }
-                onSelectRef.current(selected);
+                onSelect(selected);
             },
         });
         return () => ctx.unregisterHit(id);
-    }, [pannable, mode]);
+    });
 
     return (
-        <CanvasContext value={ctx}>
+        <CanvasContext.Provider value={ctx}>
             {children}
-        </CanvasContext>
+        </CanvasContext.Provider>
     );
 }
 

@@ -1,5 +1,5 @@
 {
-    "heroDemo": "visual-matrix.demo.tsx",
+    "heroDemo": "multi-series.demo.tsx",
     "groups": [
         {
             "title": "三体系视觉与交互矩阵",
@@ -10,8 +10,8 @@
         {
             "title": "能力与集成示例",
             "demos": [
-                "annotations.demo.tsx",
                 "basic.demo.tsx",
+                "annotations.demo.tsx",
                 "horizontal.demo.tsx",
                 "compact-axis.demo.tsx",
                 "live-update.demo.tsx",

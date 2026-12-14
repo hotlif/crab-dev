@@ -1,5 +1,5 @@
-import { createContext } from 'react';
-import type { Context } from 'react';
+import { createContext } from '@crab-dev/aot-dom';
+import type { Context } from '@crab-dev/aot-dom';
 import type { DrawCommand } from '../renderer/draw-command.js';
 import type { PointerHitEvent, DragStartEvent, DragMoveEvent, DragEndEvent } from '../drag-types.js';
 import { identityMat3 } from '../math/matrix.js';
@@ -101,7 +101,7 @@ export interface CanvasContextValue {
     /**
      * 当前 viewMatrix 的只读 ref（canvas 坐标 → 世界坐标的变换的逆，即 world → canvas）。
      * Viewport 写入，InfiniteGrid / 外部工具可读取。
-     * 直接持有 ref 而非值，避免每次读取触发 React 渲染。
+     * 直接持有 ref 而非值，避免每次读取触发 组件更新。
      */
     readonly viewMatrixRef: { readonly current: Float32Array };
 
@@ -139,7 +139,7 @@ export interface CanvasContextValue {
 
     /**
      * 由 Viewport 调用：将新的 viewMatrix 写入 Canvas 内部 ref，下一帧自动注入 GPU。
-     * 不触发任何 React 渲染。
+     * 不触发任何 组件更新。
      */
     setViewMatrix(mat: Float32Array): void;
 

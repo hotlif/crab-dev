@@ -31,7 +31,7 @@
             ]
         },
         {
-            "title": "边界与视觉矩阵",
+            "title": "嵌入画布",
             "demos": [
                 "visual-matrix.demo.tsx",
                 "document-shadow.demo.tsx"

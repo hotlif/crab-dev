@@ -6,7 +6,6 @@
  * `<FlowEdge crossings={...} />` 即可呈现跨越效果。
  */
 
-import { useMemo } from 'react';
 import type { Pt } from '@crab-dev/rc-canvas';
 import type { EdgeRoutes } from './useEdgeRouting.js';
 
@@ -29,39 +28,35 @@ function segIntersect(p1: Pt, p2: Pt, p3: Pt, p4: Pt): Pt | null {
 /**
  * 计算所有边之间的交叉点，返回每条边需要"让路"的位置。
  *
- * 昂贵的 O(n²·m²) 计算，面向库消费方稳定化（消费方不一定启用 React Compiler），
- * 手写 useMemo + 内容签名是正当例外。
+ * 交叉点计算由 FlowDiagram 在几何数据变化时调用。
  */
 export function useEdgeCrossings(routes: EdgeRoutes): Record<string, Pt[]> {
-    const sig = JSON.stringify(routes);
-    return useMemo(() => {
-        const ids = Object.keys(routes);
-        const result: Record<string, Pt[]> = {};
-        for (const id of ids) result[id] = [];
+    const ids = Object.keys(routes);
+    const result: Record<string, Pt[]> = {};
+    for (const id of ids) result[id] = [];
 
-        for (let i = 0; i < ids.length; i++) {
-            for (let j = i + 1; j < ids.length; j++) {
-                const idA = ids[i];
-                const idB = ids[j];
-                const ptsA = routes[idA]?.points ?? [];
-                const ptsB = routes[idB]?.points ?? [];
-                for (let a = 0; a < ptsA.length - 1; a++) {
-                    for (let b = 0; b < ptsB.length - 1; b++) {
-                        const pt = segIntersect(ptsA[a], ptsA[a + 1], ptsB[b], ptsB[b + 1]);
-                        if (pt) {
-                            // 字典序较大的 id 让路（留缺口）
-                            if (idA < idB) {
-                                result[idB].push(pt);
-                            } else {
-                                result[idA].push(pt);
-                            }
+    for (let i = 0; i < ids.length; i++) {
+        for (let j = i + 1; j < ids.length; j++) {
+            const idA = ids[i];
+            const idB = ids[j];
+            const ptsA = routes[idA]?.points ?? [];
+            const ptsB = routes[idB]?.points ?? [];
+            for (let a = 0; a < ptsA.length - 1; a++) {
+                for (let b = 0; b < ptsB.length - 1; b++) {
+                    const pt = segIntersect(ptsA[a], ptsA[a + 1], ptsB[b], ptsB[b + 1]);
+                    if (pt) {
+                        // 字典序较大的 id 让路（留缺口）
+                        if (idA < idB) {
+                            result[idB].push(pt);
+                        } else {
+                            result[idA].push(pt);
                         }
                     }
                 }
             }
         }
-        return result;
-    }, [sig]);
+    }
+    return result;
 }
 
 export default useEdgeCrossings;

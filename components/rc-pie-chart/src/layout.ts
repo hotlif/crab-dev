@@ -48,3 +48,17 @@ export function getPieGeometry(width: number, height: number, innerRadiusRatio =
     const ratio = Number.isFinite(innerRadiusRatio) ? Math.max(0, Math.min(0.9, innerRadiusRatio)) : 0;
     return { centerX, centerY, outerRadius, innerRadius: outerRadius * ratio };
 }
+
+// 筛选跟随类目名称；同名类目按出现次序区分。颜色和回调仍使用当前数据下标。
+export function computeEntries(data: readonly PieChartDatum[]) {
+    const occurrences = new Map<string, number>();
+    return data.map((item, index) => {
+        const ordinal = occurrences.get(item.name) ?? 0;
+        occurrences.set(item.name, ordinal + 1);
+        return { item, index, key: `${ordinal}/${item.name}` };
+    });
+}
+
+export function visibleSlices(data: readonly PieChartDatum[], legend: ReturnType<typeof computeEntries>, hidden: ReadonlySet<string>) {
+    return buildPieSlices(data, new Set(legend.filter(entry => hidden.has(entry.key)).map(entry => entry.index)));
+}

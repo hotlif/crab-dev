@@ -6,7 +6,7 @@ export const meta = {
 };
 
 import { css, cx } from "@crab-dev/css";
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import { Canvas, Rect, Circle, Line, Text } from "../../src/index.js";
 
 // Wake 0.1.38: preserve both static style bindings across the imported cx composition.

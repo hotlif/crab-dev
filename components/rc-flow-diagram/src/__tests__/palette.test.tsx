@@ -1,17 +1,19 @@
-import { afterEach, beforeAll, describe, expect, it, mock, render } from '@crab-dev/wake/test/react';
-import { type ReactNode } from 'react';
+import { afterEach, beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
+import { render, renderComponent } from '@crab-dev/wake/test/dom';
+import { type Child } from '@crab-dev/aot-dom';
 import { FlowDiagramPaletteContext } from '../palette-context.js';
 import type { FlowDiagramPalette } from '../palette.js';
 import { DEFAULT_FLOW_DIAGRAM_PALETTE, SEMANTIC_FLOW_DIAGRAM_PALETTE } from '../palette.js';
 
-(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
 interface CapturedRectProps {
+    zIndex?: number;
     fill?: string;
     stroke?: string;
 }
 
 interface CapturedTextProps {
+    zIndex?: number;
     fill?: string;
     mode?: string;
     fontFamily?: string;
@@ -34,9 +36,9 @@ const capturedLines: CapturedLineProps[] = [];
 const capturedGrids: CapturedGridProps[] = [];
 
 mock.module('@crab-dev/rc-canvas', () => ({
-    CanvasOverlay: ({ children }: { children: (state: { scale: number }) => ReactNode }) => <>{children({ scale: overlayScale })}</>,
-    Canvas: ({ children }: { children?: ReactNode }) => <>{children}</>,
-    Viewport: ({ children }: { children?: ReactNode }) => <>{children}</>,
+    CanvasOverlay: ({ children }: { children: (state: { scale: number }) => Child }) => <>{children({ get scale() { return overlayScale; } })}</>,
+    Canvas: ({ children }: { children?: Child }) => <>{children}</>,
+    Viewport: ({ children }: { children?: Child }) => <>{children}</>,
     InfiniteGrid: (props: CapturedGridProps) => {
         capturedGrids.push(props);
         return null;
@@ -47,12 +49,12 @@ mock.module('@crab-dev/rc-canvas', () => ({
         zoomIn: () => { },
         zoomOut: () => { },
     }),
-    Group: ({ children }: { children?: ReactNode }) => <>{children}</>,
+    Group: ({ children }: { children?: Child }) => <>{children}</>,
     Rect: (props: CapturedRectProps) => {
         capturedRects.push(props);
         return null;
     },
-    Text: (props: CapturedTextProps & { children?: ReactNode }) => {
+    Text: (props: CapturedTextProps & { children?: Child }) => {
         capturedTexts.push(props);
         return null;
     },
@@ -115,18 +117,23 @@ const palette: FlowDiagramPalette = {
 };
 
 describe('FlowNode palette', () => {
+    it('节点标签绘制在背景上方，独立于子图元的注册顺序', async () => {
+        await render(<FlowNode x={0} y={0} width={90} height={42} label="进水监测" />);
+        expect(capturedTexts.at(-1)!.zIndex ?? 0).toBeGreaterThan(capturedRects.at(-1)!.zIndex ?? 0);
+    });
+
     it('palette 提供缺省色，显式旧 props 保持最高优先级', async () => {
         const { rerender } = await render(
-            <FlowDiagramPaletteContext value={palette}>
+            <FlowDiagramPaletteContext.Provider value={palette}>
                 <FlowNode x={0} y={0} width={100} height={40} label="节点" />
-            </FlowDiagramPaletteContext>,
+            </FlowDiagramPaletteContext.Provider>,
         );
         expect(capturedRects.at(-1)?.fill).toBe('palette-fill');
         expect(capturedRects.at(-1)?.stroke).toBe('palette-stroke');
         expect(capturedTexts.at(-1)?.fill).toBe('palette-label');
 
         await rerender(
-            <FlowDiagramPaletteContext value={palette}>
+            <FlowDiagramPaletteContext.Provider value={palette}>
                 <FlowNode
                     x={0}
                     y={0}
@@ -137,7 +144,7 @@ describe('FlowNode palette', () => {
                     stroke="legacy-stroke"
                     labelColor="legacy-label"
                 />
-            </FlowDiagramPaletteContext>,
+            </FlowDiagramPaletteContext.Provider>,
         );
         expect(capturedRects.at(-1)?.fill).toBe('legacy-fill');
         expect(capturedRects.at(-1)?.stroke).toBe('legacy-stroke');
@@ -221,16 +228,16 @@ it('readability keeps full details while switching compact and overview labels',
     const fixture = () => <FlowNode x={0} y={0} width={240} height={120} label={'商品模型\nid UUID\nname text'}
         readability={{ compactLabel: 'id · name', overviewLabel: '商品模型 · 2 字段', detailsLabel: '商品模型详情' }} />;
     overlayScale = 1;
-    const view = await render(fixture());
+    const view = await renderComponent(fixture, {});
     expect(view.container.querySelector('[data-detail-level="full"]')?.textContent).toContain('UUID');
     const button = view.container.querySelector('button');
     expect(button?.getAttribute('aria-label')).toBe('商品模型详情');
     overlayScale = 0.6;
-    await view.rerender(fixture());
+    await view.updateProps({});
     expect(view.container.querySelector('[data-detail-level="compact"]')?.textContent).toBe('id · name');
     expect(view.container.querySelector('button')).toBe(button);
     overlayScale = 0.25;
-    await view.rerender(fixture());
+    await view.updateProps({});
     expect(view.container.querySelector('[data-detail-level="overview"]')?.textContent).toBe('商品模型 · 2 字段');
     expect(view.container.querySelector('button')).toBe(button);
     overlayScale = 1;

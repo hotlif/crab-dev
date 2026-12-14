@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { bind, useState } from '@crab-dev/aot-dom';
 import { cx } from '@crab-dev/css';
 import AutoSizer from '@crab-dev/rc-auto-sizer';
 import { useLocale } from '@crab-dev/rc-config-provider';
 import Empty from '@crab-dev/rc-empty';
-import { buildPieSlices, getPieGeometry, isPlottableValue } from './layout.js';
+import { computeEntries, visibleSlices, getPieGeometry, isPlottableValue } from './layout.js';
 import { mergePieChartPalette, resolveSliceColor } from './palette.js';
 import PieChartPlot from './pieChartPlot.js';
 import type { PieChartProps } from './types.js';
@@ -33,17 +33,10 @@ export default function PieChart({
     const height = chartSize(inputHeight, DEFAULT_HEIGHT);
     const chartWidth = width === 'auto' ? 'auto' : chartSize(width, DEFAULT_WIDTH);
 
-    // 筛选跟随类目名称；同名类目按出现次序区分。颜色和回调仍使用当前数据下标。
-    const occurrences = new Map<string, number>();
-    const entries = data.map((item, index) => {
-        const ordinal = occurrences.get(item.name) ?? 0;
-        occurrences.set(item.name, ordinal + 1);
-        return { item, index, key: `${ordinal}/${item.name}` };
-    });
+    const entries = computeEntries(data);
     const legend = entries.filter(({ item }) => isPlottableValue(item.value));
-    const hiddenIndices = new Set(legend.filter(entry => hidden.has(entry.key)).map(entry => entry.index));
-    const slices = buildPieSlices(data, hiddenIndices);
-    const percentages = new Map(slices.map(slice => [slice.index, slice.percentage]));
+    const slices = visibleSlices(data, legend, hidden);
+    const percentages = bind(() => new Map(slices.map(slice => [slice.index, slice.percentage])), () => [slices]);
     const colors = data.map((item, index) => resolveSliceColor(item.color, index, palette));
 
     function toggle(key: string) {
@@ -57,7 +50,7 @@ export default function PieChart({
 
     function renderPlot(measured: number) {
         return (
-            <PieChartPlot width={measured} height={height} geometry={getPieGeometry(measured, height, innerRadiusRatio)}
+            <PieChartPlot key="plot" width={measured} height={height} geometry={getPieGeometry(measured, height, innerRadiusRatio)}
                 slices={slices} sliceKeys={entries.map(entry => entry.key)} colors={colors} palette={palette} caption={caption}
                 formatValue={formatValue} formatPercentage={formatPercentage} onSliceClick={onSliceClick}
             />
@@ -66,8 +59,8 @@ export default function PieChart({
 
     return (
         <div ref={ref} className={cx.call(undefined, rootStyle, className)}
-            style={{ width: chartWidth === 'auto' ? '100%' : chartWidth, ...style }}>
-            {legend.length > 0 && (
+            style={{ width: chartWidth === 'auto' ? '100%' : chartWidth + 'px', ...style }}>
+            {bind(() => legend.length > 0 && (
                 <div role="group" aria-label={labels?.legend ?? (english ? 'Legend' : '图例')} className={legendStyle}>
                     {legend.map(({ item, index, key }) => (
                         <button type="button" key={key} className={legendItemStyle}
@@ -77,9 +70,9 @@ export default function PieChart({
                         </button>
                     ))}
                 </div>
-            )}
-            {slices.length === 0 ? (
-                <div className={emptyStyle} style={{ height }}>
+            ), () => [legend.length > 0])}
+            {bind(() => slices.length === 0 ? (
+                <div className={emptyStyle} style={{ height: height + 'px' }}>
                     {legend.length > 0 ? (
                         <Empty title={english ? 'All categories are hidden' : '所有类目均已隐藏'}
                             description={english ? 'Choose a category in the legend to show it.' : '在图例中选择要显示的类目。'} />
@@ -88,11 +81,11 @@ export default function PieChart({
                     )}
                 </div>
             ) : chartWidth === 'auto' ? (
-                <AutoSizer disableHeight style={{ height }}>
+                <AutoSizer disableHeight style={{ height: height + 'px' }}>
                     {({ width: measured }) => renderPlot(measured)}
                 </AutoSizer>
-            ) : renderPlot(chartWidth)}
-            {entries.length > 0 && (
+            ) : renderPlot(Number(chartWidth)), () => [slices.length === 0, chartWidth])}
+            {bind(() => entries.length > 0 && (
                 <div className={visuallyHiddenStyle}>
                     <table>
                         <caption>{caption}</caption>
@@ -104,8 +97,8 @@ export default function PieChart({
                             </tr>
                         </thead>
                         <tbody>
-                            {entries.map(({ item, index, key }) => {
-                                const percentage = percentages.get(index);
+                            {() => entries.map(({ item, index, key }) => {
+                                const percentage = percentages().get(index);
                                 return (
                                     <tr key={key}>
                                         <th scope="row">{item.name}</th>
@@ -117,7 +110,7 @@ export default function PieChart({
                         </tbody>
                     </table>
                 </div>
-            )}
+            ), () => [entries.length > 0])}
         </div>
     );
 }

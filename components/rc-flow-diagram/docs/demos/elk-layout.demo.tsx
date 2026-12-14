@@ -5,7 +5,7 @@ export const meta = {
     description: "FlowDiagram 内置 ELK 布局 + 正交走线。节点可拖拽，边自动绕开节点。切换算法 / 方向后自动重新布局并适应视图。",
 };
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from '@crab-dev/aot-dom';
 import FlowDiagram, { FlowNode, FlowEdge, DEFAULT_FLOW_DIAGRAM_PALETTE } from '../../src/index.js';
 import type { FlowDiagramControls, ElkLayoutNode, ElkLayoutEdge } from '../../src/index.js';
 
@@ -84,7 +84,7 @@ function AutoFitOnLayout({ loading, controls }: { loading: boolean; controls: Fl
             const h = requestAnimationFrame(() => controls.fitView(50));
             return () => cancelAnimationFrame(h);
         }
-    }, [loading]);
+    });
     return null;
 }
 

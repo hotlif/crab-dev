@@ -1,14 +1,13 @@
-import { flushSync } from 'react-dom';
-import { createRoot } from 'react-dom/client';
+import { mount, flushSync } from '@crab-dev/aot-dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import { matchingPixels, screenshotPixels } from '../../../../../test/forced-color-pixels.mjs';
 import PieChart from '../../../esm/index.mjs';
 
 const params = new URLSearchParams(location.search);
-const designSystem = params.get('designSystem') as 'md3' | 'macos' | 'shadcn';
+const designSystem = params.get('designSystem') as 'crab';
 const colorMode = params.get('colorMode') as 'light' | 'dark';
 const host = document.getElementById('root')!;
-const root = createRoot(host);
+
 const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
 const data = [{ name: 'Direct', value: 1 }, { name: 'Search', value: 3 }];
 let callbacks = 0;
@@ -32,8 +31,8 @@ function snapshot() {
 }
 
 async function prepare() {
-    flushSync(() => root.render(<ConfigProvider designSystem={designSystem} colorMode={colorMode} locale="en-US">
-        <section style={{ padding: 36 }}>
+    flushSync(() => mount(host!, <ConfigProvider designSystem={designSystem} colorMode={colorMode} locale="en-US">
+        <section style={{ padding: '36px' }}>
             <PieChart width={320} height={220} innerRadiusRatio={0.4} data={data} onSliceClick={() => { callbacks++; }} />
             <span id="highlight" style={{ color: 'Highlight' }} />
         </section>

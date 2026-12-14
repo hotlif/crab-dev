@@ -1,5 +1,5 @@
 /**
- * 图边正交路由工具集（纯函数，无 React）。
+ * 图边正交路由工具集（纯函数）。
  *
  * 分层：geometry（几何原语）→ orthogonal（折线构造）→ obstacle-avoidance（A* 避让）
  * + ports（端口分配）。坐标 / 矩形与 `ElkLayoutResult` 对齐，可直接配合 useElkLayout。

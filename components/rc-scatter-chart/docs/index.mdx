@@ -11,6 +11,8 @@ ScatterChart 把每条观测的 `x`、`y` 绘制为一个独立的点。两个�
 
 [打开组件工作台](/components/rc-scatter-chart/workbench/)
 
+在 Wake 项目中，组件使用 `@crab-dev/aot-dom` 的 JSX 运行时。`ref` 指向包含图例和绘图区的 `div`。自动适应宽度时，更新数据和数值格式也会同步刷新图表及数据表。如需响应鼠标或键盘选取，使用 `onPointClick` 读取选中项的数据。
+
 ## 准备数据
 
 每个系列提供 `name` 和 `data`。将同一份样本的两项测量放入同一个对象，例如 `{ x: 42, y: 18, label: '样本 A' }`。横纵坐标都应为有限数值，零和负数可以直接传入。即使观测时间不规则，也可以用实际经过的分钟数作为横坐标。
@@ -23,7 +25,7 @@ ScatterChart 把每条观测的 `x`、`y` 绘制为一个独立的点。两个�
 
 ## 代码演示
 
-<Demos glob="./demos/*.demo.tsx" columns={2} />
+<Demos glob="./demos/*.demo.tsx" columns={1} />
 
 ## API
 

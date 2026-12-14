@@ -1,6 +1,7 @@
+import { bind, flushSync } from '@crab-dev/aot-dom';
 import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
-import type { ReactNode } from 'react';
+import { fireEvent, render } from '@crab-dev/wake/test/dom';
+import type { Child } from '@crab-dev/aot-dom';
 import type { TransformState } from '../transform-types.js';
 import type { ViewportProps } from '../viewport.js';
 
@@ -8,17 +9,17 @@ import type { ViewportProps } from '../viewport.js';
 // geometry and interaction callbacks; pixel/focus appearance remains a browser check.
 let viewport: ViewportProps;
 mock.module('@crab-dev/rc-canvas', () => ({
-    Canvas: ({ width, height, children }: { width: number; height: number; children?: ReactNode }) => (
+    Canvas: ({ width, height, children }: { width: number; height: number; children?: Child }) => (
         <div data-canvas-width={width} data-canvas-height={height}>{children}</div>
     ),
     Viewport: (props: ViewportProps) => { viewport = props; return <>{props.children}</>; },
-    Group: ({ x, y, rotation, children }: { x: number; y: number; rotation: number; children?: ReactNode }) => (
+    Group: ({ x, y, rotation, children }: { x: number; y: number; rotation: number; children?: Child }) => (
         <section data-group-x={x} data-group-y={y} data-group-rotation={rotation}>{children}</section>
     ),
-    Rect: ({ x, y, width, height, onClick }: { x: number; y: number; width: number; height: number; onClick?: () => void }) => (
-        <button type="button" data-rect-x={x} data-rect-y={y} data-rect-width={width} data-rect-height={height} onClick={onClick}>Select shape</button>
+    Rect: (props: { x: number; y: number; width: number; height: number; onClick?: () => void }) => (
+        <button type="button" data-rect-x={bind(() => props.x)} data-rect-y={bind(() => props.y)} data-rect-width={bind(() => props.width)} data-rect-height={bind(() => props.height)} onClick={props.onClick}>Select shape</button>
     ),
-    Text: ({ children }: { children?: ReactNode }) => <span>{children}</span>,
+    Text: ({ children }: { children?: Child }) => <span>{children}</span>,
     InfiniteGrid: () => null,
     Transformer: ({ width, onChange, ...state }: TransformState & { onChange: (next: TransformState) => void }) => (
         <button type="button" data-transformer onClick={() => onChange({ ...state, width: width + 20 })}>Resize shape</button>
@@ -56,7 +57,9 @@ describe('Transformer example scene', () => {
     it('keeps user pan and zoom while selecting and resizing a shape', async () => {
         const { container } = await render(<TransformerDemo />);
         const nextViewport = { zoom: 1.25, panX: 350, panY: 240 };
-        await act(async () => { viewport.onViewportChange?.(nextViewport); });
+        viewport.onViewportChange?.(nextViewport);
+        await Promise.resolve();
+        flushSync();
         const rectangle = container.querySelector<HTMLElement>('[data-rect-width]')!;
         const width = Number(rectangle.dataset.rectWidth);
         await fireEvent.click(rectangle);

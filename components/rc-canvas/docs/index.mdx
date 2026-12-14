@@ -1,20 +1,22 @@
 +++
 title = "Canvas WebGL 画布"
-description = "通过 React 组件声明图形，使用 WebGL 2 绘制二维画面"
+description = "通过 AOT DOM 组件声明图形，使用 WebGL 2 绘制二维画面"
 kind = "component"
 status = "experimental"
 +++
 
 # Canvas WebGL 画布
 
-使用 React 组件声明二维图形，由 WebGL 2 在 GPU 上绘制。支持矩形、圆形、线条、文字、图片和分组变换。
+使用 AOT DOM 组件声明二维图形，由 WebGL 2 在 GPU 上绘制。支持矩形、圆形、线条、文字、图片和分组变换。
 
 [打开组件工作台](/components/rc-canvas/workbench/)
+
+在同一挂载中更改尺寸、DPR 或图元属性时，画布保留原生节点和现有 WebGL 上下文。多次测量在下一帧合并，只在真正绘制后触发 onRender。卸载会停止帧循环并释放自有资源。
 
 ## 何时使用
 
 - 需要绘制大量 2D 图元（矩形、圆、线、文字、图片）且追求 GPU 加速与流畅动画时。
-- 需要以声明式 React 组件树组织画面，而非命令式操作 Canvas 2D API 时。
+- 需要以声明式 AOT DOM 组件树组织画面，而非命令式操作 Canvas 2D API 时。
 - 需要对图形做分组变换（平移 / 旋转 / 缩放）并保持嵌套坐标系时。
 
 ## 主要功能
@@ -49,7 +51,7 @@ Enter / Escape 结束编辑后，根据编辑器所属的 Document 或 ShadowRoo
 
 “文字对齐与多行”使用当前体系的文本、品牌及反馈前景角色，参考线使用边界角色；切换明暗不再保留固定的深色文字。“Transformer”将初始世界原点置于画布中央，完整显示三个形状，之后通过受控 `Viewport` 保留用户的平移、缩放和形状选择。
 
-<Demos glob="./demos/*.demo.tsx" columns={2} />
+<Demos glob="./demos/*.demo.tsx" columns={1} />
 
 ## API
 
@@ -57,11 +59,13 @@ Enter / Escape 结束编辑后，根据编辑器所属的 Document 或 ShadowRoo
 
 绘制前景、网格与交互辅助元素默认消费语义令牌并跟随主题；`palette` 的局部覆盖保留其余语义角色。需要维持旧版固定配色时，可显式传入导出的 `DEFAULT_CANVAS_PALETTE`。图元显式颜色仍具有最高优先级。
 
+`Minimap` 的宽高和距边间距以 CSS 像素计，默认大小为 180 × 120，距右下角 12 像素。显示分辨率变化只调整缩略图位图和绘制比例。运行时修改尺寸、角落、间距或色板会更新同一张缩略图。更新 `Canvas.style` 或切换 `fillParent` 时，外层容器同步更新，保留已有画布。
+
 `CanvasImage.src` 支持字符串 URL 和 `ImageBitmap`。位图由调用者持有，替换或卸载后应调用 `close()`；Canvas 在最后一个消费者释放时删除图片和字形的 GPU 纹理及 CPU 缓存，不关闭调用者提供的位图。
 
 更换图片时保留上一张已上传纹理，新图片上传成功后再替换；加载或上传失败调用 `onError`，保留原图。`Canvas.onRender` 在每次实际绘制完成后通知，可用于交接双缓冲画面；图片的 `onLoad` 仅表示上传完成，不表示画面已经绘制。使用双缓冲时应在旧场景移除后关闭其位图。
 
-Canvas 真正卸载后主动释放 WebGL 上下文，避免虚拟列表反复挂载画布耗尽浏览器配额；StrictMode 的挂载检查保留正在使用的上下文。上下文意外丢失期间暂停绘制通知，浏览器恢复后重建绘图资源，重新上传仍在使用的图片和字形并重绘，无需重新加载业务数据。资源释放与恢复依据 [WebGL 最佳实践](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices)及 [Khronos 上下文丢失处理说明](https://wikis.khronos.org/webgl/HandlingContextLost)。
+Canvas 真正卸载后主动释放 WebGL 上下文，避免虚拟列表反复挂载画布耗尽浏览器配额。上下文意外丢失期间暂停绘制通知，浏览器恢复后重建绘图资源，重新上传仍在使用的图片和字形并重绘，无需重新加载业务数据。资源释放与恢复依据 [WebGL 最佳实践](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices)及 [Khronos 上下文丢失处理说明](https://wikis.khronos.org/webgl/HandlingContextLost)。
 
 <API source="../src/canvas.tsx" symbol="CanvasProps" component="Canvas" />
 
@@ -83,15 +87,9 @@ Canvas 真正卸载后主动释放 WebGL 上下文，避免虚拟列表反复挂
 
 <API source="../src/hooks/useCanvasControls.ts" symbol="CanvasControls" component="CanvasControls" />
 
-## 设计风格与主题
+## 使用注意事项
 
-Canvas 按 Crab 的专业绘图扩展维护。Material Design 3 Expressive（`md3`）、macOS（`macos`）和 shadcn/ui（`shadcn`）的来源与固定基线见[三套设计体系](/guides/design-styles)；这些依据用于语义角色和编辑辅助界面，不定义本库的 WebGL 绘图协议。
-
-默认文字、网格、选区、内联编辑框、变换手柄和小地图通过本包 L3 色板映射到各体系的前景、表面、选中、焦点和浮层角色。WebGL 接收在画布 DOM 边界解析后的颜色；`palette` 可局部覆盖这些角色，显式图元颜色保持优先。未指定 `fill` / `stroke` 的 `Rect` 仍按图元 API 保持透明。
-
-图元坐标、矩阵、字号、线宽、缩放和动画参数属于绘图领域，不按全局控件尺寸或密度等比放大。画布中绘制的文本和图形也不自动获得 DOM 控件的名称、焦点或键盘模型；内联编辑器与应用提供的键盘操作需要分别核对。
-
-本包的三体系、浅深色和适用交互状态分别验收，覆盖等级以[覆盖矩阵](/guides/design-coverage)及对应候选记录为准。
+通过 `palette` 覆盖画布默认配色。图元的显式颜色优先，未指定 `fill` 或 `stroke` 的 `Rect` 保持透明。字号、图元坐标和缩放比例独立于控件尺寸与密度。图形不会自动获得 DOM 焦点和名称，宿主需提供相应的键盘操作。
 
 ### 浏览器绘制与状态矩阵
 

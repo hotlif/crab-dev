@@ -11,6 +11,8 @@ status = "experimental"
 
 [打开组件工作台](/components/rc-pie-chart/workbench/)
 
+在 Wake 项目中，组件使用 `@crab-dev/aot-dom` 的 JSX 运行时。`ref` 指向包含图例和绘图区的 `div`。自动适应宽度时，更新数据和数值格式也会同步刷新图表及数据表。如需响应鼠标或键盘选取，使用 `onSliceClick` 读取选中项的数据。
+
 ## 数据与占比
 
 `data` 按顺序提供各项的 `name` 和 `value`。直接传入销售册数、容量或件数即可，组件按可见项的合计计算占比。只有有限正数会绘成扇区。图例可隐藏和恢复类别，剩余扇区保留各自的颜色，再次填满整个圆。
@@ -29,7 +31,7 @@ status = "experimental"
 
 ## 代码演示
 
-<Demos glob="./demos/*.demo.tsx" columns={2} />
+<Demos glob="./demos/*.demo.tsx" columns={1} />
 
 ## API
 

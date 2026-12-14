@@ -1,6 +1,6 @@
 import { Line, Marker } from '@crab-dev/rc-canvas';
 import type { CanvasInteractiveProps } from '@crab-dev/rc-canvas';
-import { use } from 'react';
+import { useContext } from '@crab-dev/aot-dom';
 import { FlowDiagramPaletteContext } from './palette-context.js';
 
 export interface EdgeProps extends CanvasInteractiveProps {
@@ -149,7 +149,7 @@ function Edge({
     onDrag,
     onDragEnd,
 }: EdgeProps) {
-    const palette = use(FlowDiagramPaletteContext);
+    const palette = useContext(FlowDiagramPaletteContext);
     const color = colorProp ?? palette.edge;
     const commonProps = {
         x1, y1, x2, y2, color, lineWidth, opacity, dashLength, gapLength,

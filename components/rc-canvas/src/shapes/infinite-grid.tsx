@@ -1,4 +1,4 @@
-import { use, useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from '@crab-dev/aot-dom';
 import { CanvasContext } from '../context/canvas-context.js';
 import { CanvasPaletteContext } from '../context/palette-context.js';
 import { identityMat3 } from '../math/matrix.js';
@@ -9,7 +9,7 @@ export interface InfiniteGridProps {
     baseSpacing?: number;
     /** 细分数，每大格内的细线数量，默认 5 */
     subdivisions?: number;
-    /** 网格颜色；缺省取 Canvas palette.grid */
+    /** 网格颜色；缺省取 Canvas canvasPalette.palette.grid */
     color?: string;
     /** 整体不透明度，默认 1 */
     opacity?: number;
@@ -24,13 +24,13 @@ function InfiniteGrid({
     opacity = 1,
     originColor,
 }: InfiniteGridProps) {
-    const ctx = use(CanvasContext);
-    const { palette } = use(CanvasPaletteContext);
-    const color = colorProp ?? palette.grid;
+    const ctx = useContext(CanvasContext);
+    const canvasPalette = useContext(CanvasPaletteContext);
+    const color = colorProp ?? canvasPalette.palette.grid;
     const cmdIdRef = useRef<number | null>(null);
 
     const buildCmd = (): Omit<import('../renderer/draw-command.js').GridCommand, 'id'> => {
-        const parsedColor = parseColor(ctx.resolveColor(color, palette.grid, 'grid'));
+        const parsedColor = parseColor(ctx.resolveColor(color, canvasPalette.palette.grid, 'grid'));
         const parsedOriginColor = originColor
             ? parseColor(ctx.resolveColor(originColor, 'transparent', 'originColor'))
             : [0, 0, 0, 0] as import('../math/color.js').ColorRGBA;

@@ -1,4 +1,4 @@
-import type { CSSProperties, Ref } from 'react';
+import type { CSSProperties, RefTarget } from '@crab-dev/aot-dom';
 import type { BarChartPalette } from './palette.js';
 
 /** 单个数据系列 */
@@ -107,5 +107,5 @@ export interface BarChartProps {
 
     className?: string;
     style?: CSSProperties;
-    ref?: Ref<HTMLDivElement>;
+    ref?: RefTarget<HTMLDivElement>;
 }

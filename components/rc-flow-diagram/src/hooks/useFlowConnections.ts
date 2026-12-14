@@ -1,11 +1,11 @@
-import { useRef, useState, type RefObject } from 'react';
+import { useRef, useState, type Ref } from '@crab-dev/aot-dom';
 import { screenToWorld, type Pt, type RoutingRect, type ViewportState } from '@crab-dev/rc-canvas';
 import type { FlowConnectionChange, FlowConnectionEdge, FlowEndpoint, FlowPort, InteractionEvent, InteractionCancelReason } from '../types.js';
 import type { EdgeRoutes } from './useEdgeRouting.js';
 import { distanceToEdge, moveEdgeSegment } from '../edge-editing.js';
 import { useDiagramInteraction } from './useDiagramInteraction.js';
 
-/** React 合成事件与原生 PointerEvent 均可传入。 */
+/** 可传入原生 PointerEvent 或同结构的指针事件。 */
 export type FlowPointerEvent = Pick<PointerEvent, 'pointerId' | 'button' | 'clientX' | 'clientY' | 'target' | 'preventDefault' | 'stopPropagation'>;
 
 interface PointerOrigin {
@@ -26,7 +26,7 @@ export interface FlowConnectionsOptions {
     /** 用于节点区域内吸附最近端口；更细的字段行吸附可提供 resolvePort。 */
     nodeRects?: Record<string, RoutingRect>;
     selectedEdgeId?: string | null;
-    containerRef: RefObject<HTMLElement | null>;
+    containerRef: Ref<HTMLElement | null>;
     viewport: ViewportState;
     revision: string | number | object;
     disabled?: boolean;
@@ -66,8 +66,6 @@ export function sameEndpoint(a: FlowEndpoint, b: FlowEndpoint): boolean {
 
 /** 无业务状态的连线、改接和正交线段编辑。handlers 放在 Canvas 的 DOM 容器上。 */
 export function useFlowConnections(options: FlowConnectionsOptions): FlowConnectionsResult {
-    const { ports, edges, routes, nodeRects = {}, selectedEdgeId, containerRef, viewport, revision, disabled = false, active = true,
-        resolvePort, validateConnection, onConnect, onRouteChange, onInteractionChange, hitRadius = 10, dragThreshold = 3 } = options;
     const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
     const [problem, setProblem] = useState<string | null>(null);
     // 可变实例：pointer capture 的 owner 必须是开始手势时的元素。
@@ -82,38 +80,40 @@ export function useFlowConnections(options: FlowConnectionsOptions): FlowConnect
         return { source: { nodeId: from.nodeId, portId: from.portId }, target: { nodeId: to.nodeId, portId: to.portId }, ...(value.edgeId === undefined ? {} : { edgeId: value.edgeId }) };
     };
     const transaction = useDiagramInteraction<FlowInteraction>({
-        revision, disabled, active,
+        get revision() { return options.revision; },
+        get disabled() { return options.disabled; },
+        get active() { return options.active; },
         onCommit(value) {
             release();
             if (value.kind === 'route') {
-                if (JSON.stringify(value.points) !== JSON.stringify(value.initial)) onRouteChange?.({ edgeId: value.edgeId, points: value.points });
+                if (JSON.stringify(value.points) !== JSON.stringify(value.initial)) options.onRouteChange?.({ edgeId: value.edgeId, points: value.points });
             } else if (value.target) {
-                const change = connection(value, value.target), error = validateConnection?.(change) || null;
+                const change = connection(value, value.target), error = options.validateConnection?.(change) || null;
                 setProblem(error);
-                if (!error) onConnect?.(change);
+                if (!error) options.onConnect?.(change);
             }
         },
         onCancel: release,
-        onInteractionChange,
+        get onInteractionChange() { return options.onInteractionChange; },
     });
-    const portById = (endpoint: FlowEndpoint) => ports.find(port => sameEndpoint(port, endpoint));
+    const portById = (endpoint: FlowEndpoint) => options.ports.find(port => sameEndpoint(port, endpoint));
     const permits = (port: FlowPort, moving: 'source' | 'target') => port.direction === 'both' || port.direction === (moving === 'source' ? 'output' : 'input');
-    const canvasBounds = () => (containerRef.current?.querySelector('canvas') ?? containerRef.current)?.getBoundingClientRect();
+    const canvasBounds = () => (options.containerRef.current?.querySelector('canvas') ?? options.containerRef.current)?.getBoundingClientRect();
     const pointAt = (event: FlowPointerEvent): Pt => {
         const bounds = canvasBounds();
-        return screenToWorld({ x: event.clientX - (bounds?.left ?? 0), y: event.clientY - (bounds?.top ?? 0) }, viewport);
+        return screenToWorld({ x: event.clientX - (bounds?.left ?? 0), y: event.clientY - (bounds?.top ?? 0) }, options.viewport);
     };
-    const nodeAt = (point: Pt) => Object.entries(nodeRects).reverse().find(([, rect]) => point.x >= rect.x - hitRadius / viewport.zoom && point.x <= rect.x + rect.width + hitRadius / viewport.zoom
-        && point.y >= rect.y - hitRadius / viewport.zoom && point.y <= rect.y + rect.height + hitRadius / viewport.zoom)?.[0] ?? null;
+    const nodeAt = (point: Pt) => Object.entries((options.nodeRects ?? {})).reverse().find(([, rect]) => point.x >= rect.x - (options.hitRadius ?? 10) / options.viewport.zoom && point.x <= rect.x + rect.width + (options.hitRadius ?? 10) / options.viewport.zoom
+        && point.y >= rect.y - (options.hitRadius ?? 10) / options.viewport.zoom && point.y <= rect.y + rect.height + (options.hitRadius ?? 10) / options.viewport.zoom)?.[0] ?? null;
     const targetAt = (event: FlowPointerEvent, point: Pt, moving: 'source' | 'target') => {
         const bounds = canvasBounds();
         if (!bounds || event.clientX < bounds.left || event.clientY < bounds.top || event.clientX > bounds.right || event.clientY > bounds.bottom) return null;
-        if (resolvePort) {
-            const endpoint = resolvePort(point, moving), port = endpoint && portById(endpoint);
+        if (options.resolvePort) {
+            const endpoint = options.resolvePort(point, moving), port = endpoint && portById(endpoint);
             return port && permits(port, moving) ? port : null;
         }
         const nodeId = nodeAt(point);
-        return ports.filter(port => permits(port, moving) && (nodeId ? port.nodeId === nodeId : Math.hypot(port.position.x - point.x, port.position.y - point.y) * viewport.zoom <= hitRadius))
+        return options.ports.filter(port => permits(port, moving) && (nodeId ? port.nodeId === nodeId : Math.hypot(port.position.x - point.x, port.position.y - point.y) * options.viewport.zoom <= (options.hitRadius ?? 10)))
             .sort((a, b) => Math.hypot(a.position.x - point.x, a.position.y - point.y) - Math.hypot(b.position.x - point.x, b.position.y - point.y))[0] ?? null;
     };
     const consume = (event: FlowPointerEvent) => { event.preventDefault(); event.stopPropagation(); };
@@ -121,7 +121,7 @@ export function useFlowConnections(options: FlowConnectionsOptions): FlowConnect
         if (!transaction.begin(value)) return false;
         consume(event);
         setProblem(null);
-        const element = containerRef.current;
+        const element = options.containerRef.current;
         if (element) {
             element.focus({ preventScroll: true });
             element.setPointerCapture?.(event.pointerId);
@@ -133,32 +133,32 @@ export function useFlowConnections(options: FlowConnectionsOptions): FlowConnect
         const point = pointAt(event);
         if (value.kind === 'route') return { ...value, points: moveEdgeSegment(value.initial, value.index, { x: point.x - value.origin.x, y: point.y - value.origin.y }) };
         const target = targetAt(event, point, value.moving);
-        return { ...value, point, target, problem: target ? validateConnection?.(connection(value, target)) || null : null };
+        return { ...value, point, target, problem: target ? options.validateConnection?.(connection(value, target)) || null : null };
     };
     const handlers = {
         onPointerDownCapture(event: FlowPointerEvent): boolean {
-            if (disabled || !active || event.button !== 0 || transaction.getCurrent() || event.target !== (containerRef.current?.querySelector('canvas') ?? containerRef.current)) return false;
+            if (options.disabled || !(options.active ?? true) || event.button !== 0 || transaction.getCurrent() || event.target !== (options.containerRef.current?.querySelector('canvas') ?? options.containerRef.current)) return false;
             const point = pointAt(event), base: PointerOrigin = { pointerId: event.pointerId, origin: point, clientOrigin: { x: event.clientX, y: event.clientY } };
-            const edge = edges.find(edge => edge.id === selectedEdgeId && edge.editable !== false), route = edge && routes[edge.id];
-            if (edge && route && onConnect) {
+            const edge = options.edges.find(edge => edge.id === options.selectedEdgeId && edge.editable !== false), route = edge && options.routes[edge.id];
+            if (edge && route && options.onConnect) {
                 for (const moving of ['source', 'target'] as const) {
                     const end = moving === 'source' ? route.points[0] : route.points[route.points.length - 1];
                     const fixed = portById(moving === 'source' ? edge.target : edge.source);
-                    if (end && fixed && Math.hypot(point.x - end.x, point.y - end.y) * viewport.zoom <= hitRadius)
+                    if (end && fixed && Math.hypot(point.x - end.x, point.y - end.y) * options.viewport.zoom <= (options.hitRadius ?? 10))
                         return begin(event, { ...base, kind: 'connection', fixed, moving, edgeId: edge.id, point, target: null, problem: null });
                 }
             }
-            const port = ports.filter(port => Math.hypot(point.x - port.position.x, point.y - port.position.y) * viewport.zoom <= hitRadius)
+            const port = options.ports.filter(port => Math.hypot(point.x - port.position.x, point.y - port.position.y) * options.viewport.zoom <= (options.hitRadius ?? 10))
                 .sort((a, b) => Math.hypot(point.x - a.position.x, point.y - a.position.y) - Math.hypot(point.x - b.position.x, point.y - b.position.y))[0];
-            if (port && onConnect) return begin(event, { ...base, kind: 'connection', fixed: port, moving: port.direction === 'input' ? 'source' : 'target', point, target: null, problem: null });
-            if (edge && route && onRouteChange) for (let index = 1; index < route.points.length - 2; index++) {
-                if (distanceToEdge(point, route.points.slice(index, index + 2)) * viewport.zoom <= hitRadius)
+            if (port && options.onConnect) return begin(event, { ...base, kind: 'connection', fixed: port, moving: port.direction === 'input' ? 'source' : 'target', point, target: null, problem: null });
+            if (edge && route && options.onRouteChange) for (let index = 1; index < route.points.length - 2; index++) {
+                if (distanceToEdge(point, route.points.slice(index, index + 2)) * options.viewport.zoom <= (options.hitRadius ?? 10))
                     return begin(event, { ...base, kind: 'route', edgeId: edge.id, index, initial: route.points.map(p => ({ ...p })), points: route.points });
             }
             return false;
         },
         onPointerMoveCapture(event: FlowPointerEvent): boolean {
-            setHoveredNodeId(disabled || !active ? null : nodeAt(pointAt(event)));
+            setHoveredNodeId(options.disabled || !(options.active ?? true) ? null : nodeAt(pointAt(event)));
             const current = transaction.getCurrent();
             if (!current || current.pointerId !== event.pointerId) return false;
             consume(event);
@@ -172,7 +172,7 @@ export function useFlowConnections(options: FlowConnectionsOptions): FlowConnect
             if (!current || current.pointerId !== event.pointerId) return false;
             consume(event);
             const next = preview(event, current);
-            if (Math.hypot(event.clientX - current.clientOrigin.x, event.clientY - current.clientOrigin.y) < dragThreshold || next.kind === 'connection' && (!next.target || next.problem)) {
+            if (Math.hypot(event.clientX - current.clientOrigin.x, event.clientY - current.clientOrigin.y) < (options.dragThreshold ?? 3) || next.kind === 'connection' && (!next.target || next.problem)) {
                 if (next.kind === 'connection') setProblem(next.problem);
                 transaction.cancel();
             } else transaction.commit(next);
@@ -182,16 +182,21 @@ export function useFlowConnections(options: FlowConnectionsOptions): FlowConnect
         onLostPointerCapture(event: FlowPointerEvent) { if (transaction.getCurrent()?.pointerId === event.pointerId) transaction.cancel('capture-lost'); },
         onPointerLeave() { if (!transaction.getCurrent()) setHoveredNodeId(null); },
     };
-    const interaction = transaction.value;
-    const previewRoutes = interaction?.kind === 'route' ? { ...routes, [interaction.edgeId]: { points: interaction.points } } : routes;
     return {
-        interaction, routes: previewRoutes, hoveredNodeId, problem, handlers,
+        get interaction() { return transaction.value; },
+        get routes() {
+            const current = transaction.value;
+            return current?.kind === 'route' ? { ...options.routes, [current.edgeId]: { points: current.points } } : options.routes;
+        },
+        get hoveredNodeId() { return hoveredNodeId; },
+        get problem() { return problem; },
+        handlers,
         cancelInteraction: transaction.cancel,
         /** 清除持久化覆盖意图；自动路由与历史管理仍由调用方决定。 */
         resetRoute(edgeId: string) {
-            if (disabled || !active || !edges.some(edge => edge.id === edgeId && edge.editable !== false)) return;
+            if (options.disabled || !(options.active ?? true) || !options.edges.some(edge => edge.id === edgeId && edge.editable !== false)) return;
             transaction.cancel();
-            onRouteChange?.({ edgeId, points: null });
+            options.onRouteChange?.({ edgeId, points: null });
         },
     };
 }

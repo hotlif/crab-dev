@@ -1,5 +1,5 @@
 {
-    "heroDemo": "visual-matrix.demo.tsx",
+    "heroDemo": "keyboard.demo.tsx",
     "groups": [
         {
             "title": "三体系视觉与交互矩阵",

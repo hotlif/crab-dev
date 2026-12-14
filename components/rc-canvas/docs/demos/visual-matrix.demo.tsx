@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState } from '@crab-dev/aot-dom';
 import { css, cx } from '@crab-dev/css';
 import token from '@crab-dev/rc-token-semantic';
 import { Canvas, Rect, Text, Line } from '@crab-dev/rc-canvas';

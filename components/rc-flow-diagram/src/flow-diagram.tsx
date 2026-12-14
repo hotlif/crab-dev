@@ -1,5 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { bind, createPortal, useCell, type CSSProperties, type Child } from '@crab-dev/aot-dom';
 import { Canvas, Viewport, InfiniteGrid } from '@crab-dev/rc-canvas';
 import type { ViewportState, Pt } from '@crab-dev/rc-canvas';
 import { useFlowDiagramControls, type FlowDiagramControls } from './hooks/useFlowDiagramControls.js';
@@ -89,102 +88,74 @@ export interface FlowDiagramProps {
     onEmptyClick?: () => void;
 
     /** render prop：在画布上下文中渲染流程图内容 */
-    children: (ctx: FlowDiagramRenderContext) => ReactNode;
+    children: (ctx: FlowDiagramRenderContext) => Child;
 }
 
 // ── 内部组件：在 Canvas 上下文内调用 useCanvasControls，再注入 render prop ──
 
-interface InnerProps {
-    ctx: Omit<FlowDiagramRenderContext, 'controls'>;
-    children: (ctx: FlowDiagramRenderContext) => ReactNode;
-    keyboard?: { options: FlowDiagramKeyboardOptions; host: HTMLDivElement; nodes: ElkLayoutNode[] };
-}
+type Scene = Omit<FlowDiagramRenderContext, 'controls'>;
 
-function FlowDiagramInner({ ctx, children, keyboard }: InnerProps) {
-    const controls = useFlowDiagramControls(ctx.nodeRects);
+function FlowDiagramInner(props: {
+    scene: Scene;
+    diagram: FlowDiagramProps;
+    host: () => HTMLDivElement | null;
+}) {
+    const controls = useFlowDiagramControls(() => props.scene.nodeRects);
     return <>
-        {children({ ...ctx, controls })}
-        {keyboard && createPortal(<FlowDiagramKeyboardNodes
-            nodes={keyboard.nodes} nodeRects={ctx.nodeRects} options={keyboard.options} controls={controls}/>, keyboard.host)}
+        {bind(() => props.diagram.children({ ...props.scene, controls }),
+            () => [props.diagram.children, props.scene])}
+        {bind(() => {
+            const host = props.host();
+            if (!host || !props.diagram.keyboard) return null;
+            return createPortal(<FlowDiagramKeyboardNodes
+                nodes={bind(() => props.diagram.nodes)}
+                nodeRects={bind(() => props.scene.nodeRects)}
+                options={bind(() => props.diagram.keyboard!)} controls={controls} />, host);
+        }, () => [props.host(), Boolean(props.diagram.keyboard)])}
     </>;
 }
 
-// ── FlowDiagram ───────────────────────────────────────────────────────────────
+export default function FlowDiagram(props: FlowDiagramProps) {
+    const [internalViewport, setViewport] = useCell(() => props.defaultViewport ?? { zoom: 1, panX: 0, panY: 0 });
+    const [keyboardHost, setKeyboardHost] = useCell<HTMLDivElement | null>(null);
+    const viewport = () => props.viewport ?? internalViewport();
+    const palette = bind(() => mergeFlowDiagramPalette(props.palette), () => [props.palette]);
+    const layout = useElkLayout(() => props.nodes, () => props.edges, () => props.elkOptions, {
+        get enabled() { return props.layoutMode !== 'manual'; },
+    });
 
-export default function FlowDiagram({
-    nodes,
-    edges,
-    elkOptions,
-    layoutMode = 'auto',
-    viewport: controlledViewport,
-    defaultViewport = { zoom: 1, panX: 0, panY: 0 },
-    onViewportChange,
-    nodePositions,
-    manualRoutes,
-    routingOptions,
-    width = 800,
-    height = 520,
-    style,
-    gridColor,
-    palette: paletteOverride,
-    gridBaseSpacing = 64,
-    gridSubdivisions = 4,
-    onEmptyClick,
-    keyboard,
-    children,
-}: FlowDiagramProps) {
-    const [internalViewport, setViewport] = useState(defaultViewport);
-    const [keyboardHost, setKeyboardHost] = useState<HTMLDivElement | null>(null);
-    const viewport = controlledViewport ?? internalViewport;
-    const palette = mergeFlowDiagramPalette(paletteOverride);
-
-    const { layout, loading, error } = useElkLayout(nodes, edges, elkOptions, { enabled: layoutMode === 'auto' });
-
-    // 合并 ELK 布局位置 + 用户拖拽覆盖
-    const nodeRects: Record<string, FlowNodeRect> = {};
-    for (const node of nodes) {
-        const position = nodePositions?.[node.id] ?? (layoutMode === 'auto' ? layout?.nodes[node.id] : undefined);
-        if (position || layoutMode === 'manual') nodeRects[node.id] = { x: position?.x ?? 0, y: position?.y ?? 0, width: node.width, height: node.height };
-    }
-
-    const routes = useEdgeRouting(nodeRects, edges, { ...routingOptions, manualRoutes });
-    const crossings = useEdgeCrossings(routes);
-
-    const ctx: Omit<FlowDiagramRenderContext, 'controls'> = {
-        nodeRects,
-        routes,
-        crossings,
-        zoom: viewport.zoom,
-        loading,
-        error,
-        palette,
-    };
+    // 平移、缩放和键盘焦点变化不会改变世界坐标，也不应重新计算正交线和交叉点。
+    const geometry = bind(() => {
+        const nodeRects: Record<string, FlowNodeRect> = {};
+        for (const node of props.nodes) {
+            const position = props.nodePositions?.[node.id] ?? (props.layoutMode === 'manual' ? undefined : layout.layout?.nodes[node.id]);
+            if (position || props.layoutMode === 'manual') {
+                nodeRects[node.id] = { x: position?.x ?? 0, y: position?.y ?? 0, width: node.width, height: node.height };
+            }
+        }
+        const routes = useEdgeRouting(nodeRects, props.edges, { ...props.routingOptions, manualRoutes: props.manualRoutes });
+        return { nodeRects, routes, crossings: useEdgeCrossings(routes) };
+    }, () => [props.nodes, props.edges, props.layoutMode, layout.layout, props.nodePositions, props.routingOptions, props.manualRoutes]);
+    const scene = bind<Scene>(() => ({
+        ...geometry(), zoom: viewport().zoom, loading: layout.loading, error: layout.error, palette: palette(),
+    }), () => [geometry(), viewport().zoom, layout.loading, layout.error, palette()]);
 
     const canvas = (
-            <Canvas
-                width={width}
-                height={height}
-                style={style}
-                onEmptyClick={onEmptyClick}
-            >
-                <Viewport {...viewport} onViewportChange={value => {
-                    if (controlledViewport === undefined) setViewport(value);
-                    onViewportChange?.(value);
+        <Canvas width={props.width ?? 800} height={props.height ?? 520} style={props.style}
+            onEmptyClick={() => props.onEmptyClick?.()}>
+            <Viewport zoom={bind(() => viewport().zoom)} panX={bind(() => viewport().panX)}
+                panY={bind(() => viewport().panY)} onViewportChange={value => {
+                    if (props.viewport === undefined) setViewport(value);
+                    props.onViewportChange?.(value);
                 }}>
-                    <InfiniteGrid
-                        color={gridColor ?? palette.grid}
-                        baseSpacing={gridBaseSpacing}
-                        subdivisions={gridSubdivisions}
-                    />
-                    <FlowDiagramInner ctx={ctx} keyboard={keyboard && keyboardHost ? { options: keyboard, host: keyboardHost, nodes } : undefined}>
-                        {children}
-                    </FlowDiagramInner>
-                </Viewport>
-            </Canvas>
+                <InfiniteGrid color={bind(() => props.gridColor ?? palette().grid)}
+                    baseSpacing={props.gridBaseSpacing ?? 64} subdivisions={props.gridSubdivisions ?? 4} />
+                <FlowDiagramInner scene={scene} diagram={props} host={keyboardHost} />
+            </Viewport>
+        </Canvas>
     );
-    return (
-        <FlowDiagramPaletteContext value={palette}>
-            {keyboard ? <div><div ref={setKeyboardHost}/>{canvas}</div> : canvas}
-        </FlowDiagramPaletteContext>
-    );
+    return <FlowDiagramPaletteContext.Provider value={palette}>
+        {bind(() => props.keyboard ? <div><div ref={setKeyboardHost} />{canvas}</div> : canvas,
+            () => [Boolean(props.keyboard)])}
+    </FlowDiagramPaletteContext.Provider>;
 }

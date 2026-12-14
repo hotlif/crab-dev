@@ -1,12 +1,14 @@
-import { describe, it, expect, mock, render, act } from "@crab-dev/wake/test/react";
+import { bind } from '@crab-dev/aot-dom';
+import { describe, it, expect, mock } from '@crab-dev/wake/test';
+import { render, renderComponent } from '@crab-dev/wake/test/dom';
 import type { MockFunction } from "@crab-dev/wake/test";
-import { type ReactNode } from 'react';
+import { type Child } from '@crab-dev/aot-dom';
 import Rect from '../shapes/rect.js';
+import Circle from '../shapes/circle.js';
 import { CanvasContext, type CanvasContextValue } from '../context/canvas-context.js';
 import { CanvasPaletteContext } from '../context/palette-context.js';
 import { DEFAULT_CANVAS_PALETTE } from '../palette.js';
 import { identityMat3 } from '../math/matrix.js';
-(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 const IDENTITY = identityMat3();
 function makeCtxMock() {
     let idCounter = 0;
@@ -39,14 +41,14 @@ function makeCtxMock() {
     } satisfies CanvasContextValue;
 }
 function TestWrapper({ children, ctx, paletteRevision = 0 }: {
-    children: ReactNode;
+    children: Child;
     ctx: CanvasContextValue;
     paletteRevision?: number;
 }) {
     return (
-        <CanvasPaletteContext value={{ palette: DEFAULT_CANVAS_PALETTE, revision: paletteRevision }}>
-            <CanvasContext value={ctx}>{children}</CanvasContext>
-        </CanvasPaletteContext>
+        <CanvasPaletteContext.Provider value={{ palette: DEFAULT_CANVAS_PALETTE, revision: paletteRevision }}>
+            <CanvasContext.Provider value={ctx}>{children}</CanvasContext.Provider>
+        </CanvasPaletteContext.Provider>
     );
 }
 describe('Rect', () => {
@@ -89,14 +91,11 @@ describe('Rect', () => {
     });
     it('props 变化时调用 update 更新 DrawCommand', async () => {
         const ctx = makeCtxMock();
-        const { rerender } = await render(<TestWrapper ctx={ctx}>
-            <Rect x={0} y={0} width={100} height={50} fill="#ff0000"/>
-        </TestWrapper>);
-        await act(async () => {
-            await rerender(<TestWrapper ctx={ctx}>
-                <Rect x={10} y={10} width={200} height={100} fill="#0000ff"/>
-            </TestWrapper>);
-        });
+        const view = await renderComponent((props: { x: number }) => <TestWrapper ctx={ctx}>
+            <Rect x={bind(() => props.x)} y={bind(() => props.x)} width={100 + props.x * 10} height={50 + props.x * 5} fill={bind(() => props.x ? "#0000ff" : "#ff0000")} />
+        </TestWrapper>, { x: 0 });
+        await view.updateProps({ x: 10 });
+        expect(ctx.register).toHaveBeenCalledTimes(1);
         expect(ctx.update).toHaveBeenCalled();
         const lastCall = (ctx.update as MockFunction).calls.calls.at(-1) as [
             number,
@@ -123,19 +122,13 @@ describe('Rect', () => {
         const ctx = makeCtxMock();
         let resolved = '#ff0000';
         ctx.resolveColor = () => resolved;
-        const { rerender } = await render(
-            <TestWrapper ctx={ctx} paletteRevision={0}>
+        const view = await renderComponent((props: { revision: number }) =>
+            <TestWrapper ctx={ctx} paletteRevision={bind(() => props.revision)}>
                 <Rect x={0} y={0} width={100} height={50} fill="var(--shape-fill)" />
-            </TestWrapper>,
-        );
-
-        resolved = '#0000ff';
-        await rerender(
-            <TestWrapper ctx={ctx} paletteRevision={1}>
-                <Rect x={0} y={0} width={100} height={50} fill="var(--shape-fill)" />
-            </TestWrapper>,
-        );
-
+            </TestWrapper>, { revision: 0 });
+        resolved = "#0000ff";
+        await view.updateProps({ revision: 1 });
+        expect(ctx.register).toHaveBeenCalledTimes(1);
         const lastCall = (ctx.update as MockFunction).calls.calls.at(-1) as [number, { fill: number[] }];
         expect(lastCall[1].fill[0]).toBeCloseTo(0);
         expect(lastCall[1].fill[2]).toBeCloseTo(1);
@@ -166,5 +159,34 @@ describe('Rect', () => {
             <Rect x={0} y={0} width={100} height={50}/>
         </TestWrapper>);
         expect(container.childElementCount).toBe(0);
+    });
+});
+
+describe('Circle', () => {
+    it('同步更新圆环和扇形的绘图命令及命中范围，并保留原注册项', async () => {
+        const ctx = makeCtxMock();
+        const view = await renderComponent((props: { hole: number; start: number; end?: number }) =>
+            <TestWrapper ctx={ctx}>
+                <Circle cx={40} cy={40} r={30} innerRadius={bind(() => props.hole)}
+                    startAngle={bind(() => props.start)} endAngle={bind(() => props.end)} onClick={() => {}} />
+            </TestWrapper>, { hole: 0, start: 0 });
+        const latest = () => (ctx.update as MockFunction).calls.calls.at(-1)![1] as {
+            innerRadius: number; startAngle: number; sweep: number;
+        };
+        const hit = () => (ctx.updateHit as MockFunction).calls.calls.at(-1)![1] as {
+            containsPoint(x: number, y: number): boolean;
+        };
+        expect(hit().containsPoint(40, 40)).toBe(true);
+        await view.updateProps({ hole: 15, start: Math.PI / 2, end: Math.PI });
+        expect(latest().innerRadius).toBe(15);
+        expect(latest().sweep).toBeCloseTo(Math.PI / 2);
+        expect(latest().startAngle).toBeCloseTo(Math.PI / 2);
+        expect(hit().containsPoint(40, 40)).toBe(false);
+        expect(hit().containsPoint(25, 55)).toBe(true);
+        expect(hit().containsPoint(55, 55)).toBe(false);
+        await view.updateProps({ hole: 0, start: Math.PI, end: Math.PI });
+        expect(latest().sweep).toBe(0);
+        expect(hit().containsPoint(25, 55)).toBe(false);
+        expect(ctx.register).toHaveBeenCalledTimes(1);
     });
 });

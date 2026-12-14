@@ -1,9 +1,8 @@
 import { describe, it, expect, afterEach, beforeAll, mock } from '@crab-dev/wake/test';
-import { render } from '@crab-dev/wake/test/react';
+import { render, renderComponent } from '@crab-dev/wake/test/dom';
 import token from '@crab-dev/rc-token-semantic';
 import { FlowDiagramPaletteContext } from '../palette-context.js';
 import type { FlowDiagramPalette } from '../palette.js';
-(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 interface CapturedLineProps {
     x1: number;
     y1: number;
@@ -44,6 +43,17 @@ afterEach(() => {
     mockCapturedMarkers.length = 0;
 });
 describe('FlowEdge 流动相位（dashPhase 累计弧长）', () => {
+    it('同一条边改线时从新路径起点重新累计相位，空路径也能恢复', async () => {
+        const view = await renderComponent(FlowEdge, { points: [{ x: 0, y: 0 }, { x: 100, y: 0 }], arrowEnd: false });
+        await view.updateProps({ points: [{ x: 0, y: 0 }, { x: 30, y: 0 }, { x: 30, y: 80 }], arrowEnd: false });
+        expect(mockCapturedLines.at(-2)!.dashPhase).toBe(0);
+        expect(mockCapturedLines.at(-1)!.dashPhase).toBe(30);
+        const empty = await renderComponent(FlowEdge, { points: [], arrowEnd: false });
+        const before = mockCapturedLines.length;
+        await empty.updateProps({ points: [{ x: 0, y: 0 }, { x: 50, y: 0 }], arrowEnd: false });
+        expect(mockCapturedLines.length).toBe(before + 1);
+        expect(mockCapturedLines.at(-1)!.dashPhase).toBe(0);
+    });
     it('L 形折线：各段 dashPhase 为前序段绘制长度之和', async () => {
         await render(<FlowEdge points={[{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 50 }]} dashLength={6} gapLength={4} flowSpeed={24} arrowEnd={false}/>);
         expect(mockCapturedLines).toHaveLength(2);
@@ -136,17 +146,17 @@ describe('FlowEdge 流动相位（dashPhase 累计弧长）', () => {
             edge: 'palette-edge',
         };
         const { rerender } = await render(
-            <FlowDiagramPaletteContext value={palette}>
+            <FlowDiagramPaletteContext.Provider value={palette}>
                 <FlowEdge points={[{ x: 0, y: 0 }, { x: 10, y: 0 }]} arrowEnd={false}/>
-            </FlowDiagramPaletteContext>,
+            </FlowDiagramPaletteContext.Provider>,
         );
         expect(mockCapturedLines[0].color).toBe('palette-edge');
 
         mockCapturedLines.length = 0;
         await rerender(
-            <FlowDiagramPaletteContext value={palette}>
+            <FlowDiagramPaletteContext.Provider value={palette}>
                 <FlowEdge points={[{ x: 0, y: 0 }, { x: 10, y: 0 }]} color="legacy-edge" arrowEnd={false}/>
-            </FlowDiagramPaletteContext>,
+            </FlowDiagramPaletteContext.Provider>,
         );
         expect(mockCapturedLines[0].color).toBe('legacy-edge');
     });

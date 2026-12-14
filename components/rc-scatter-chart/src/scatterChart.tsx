@@ -1,12 +1,12 @@
-import { useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import { bind, useState } from '@crab-dev/aot-dom';
+import type { DOMEvent } from '@crab-dev/aot-dom';
 import { cx } from '@crab-dev/css';
 import AutoSizer from '@crab-dev/rc-auto-sizer';
 import { useLocale } from '@crab-dev/rc-config-provider';
 import Empty from '@crab-dev/rc-empty';
 import { computeLayout, isFinitePoint } from './layout.js';
 import type { ScatterPlotPoint } from './layout.js';
-import { MAX_SERIES, mergeScatterChartPalette } from './palette.js';
+import { computeEntries, mergeScatterChartPalette } from './palette.js';
 import ScatterChartPlot from './scatterChartPlot.js';
 import type { ScatterChartProps } from './types.js';
 import {
@@ -52,21 +52,15 @@ function MeasuredScatterChart({
     const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
     const [active, setActive] = useState<{ key: string; pinned: boolean } | null>(null);
     const [focusKey, setFocusKey] = useState('');
-    const occurrences = new Map<string, number>();
-    const entries = series.slice(0, MAX_SERIES).map((item, index) => {
-        const occurrence = occurrences.get(item.name) ?? 0;
-        occurrences.set(item.name, occurrence + 1);
-        return { item, index, key: `${occurrence}:${item.name}`, color: item.color ?? palette.series[index]! };
-    });
-    const hasLegend = entries.length > 1;
-    const shown = hasLegend ? entries.filter(entry => !hidden.has(entry.key)) : entries;
+    const entries = computeEntries(series, palette);
+    const hasLegend = () => entries.length > 1;
+    const shown = hasLegend() ? entries.filter(entry => !hidden.has(entry.key)) : entries;
     const layout = computeLayout({
-        width, height, series: shown.map(entry => entry.item), formatX, formatY, xTitle: labels?.x, yTitle: labels?.y,
+        width, height: height, series: shown.map(entry => entry.item), formatX, formatY, xTitle: labels?.x, yTitle: labels?.y,
     });
     const keyFor = (point: ScatterPlotPoint) => `${point.pointIndex}-${shown[point.seriesIndex].key}`;
     const focusIndex = Math.max(0, layout.points.findIndex(point => keyFor(point) === focusKey));
-    const current = active ? layout.points.find(point => keyFor(point) === active.key) : undefined;
-    const currentSeries = current && shown[current.seriesIndex];
+    const selectedPoint = active ? layout.points.find(point => keyFor(point) === active.key) : undefined;
 
     function toggleSeries(key: string) {
         setActive(null);
@@ -99,7 +93,7 @@ function MeasuredScatterChart({
         });
     }
 
-    function navigate(event: KeyboardEvent<HTMLDivElement>) {
+    function navigate(event: DOMEvent<HTMLDivElement, KeyboardEvent>) {
         let next: number;
         switch (event.key) {
             case 'ArrowDown':
@@ -117,7 +111,7 @@ function MeasuredScatterChart({
 
     return (
         <div className={cx.call(undefined, rootStyle, className)} style={style} ref={ref}>
-            {hasLegend && (
+            {bind(() => hasLegend() && (
                 <div className={legendStyle} role="group" aria-label={labels?.legend ?? (english ? 'Legend' : '图例')}>
                     {entries.map(({ key, item, color }) => (
                         <button key={key} type="button" className={legendItemStyle}
@@ -128,17 +122,17 @@ function MeasuredScatterChart({
                         </button>
                     ))}
                 </div>
-            )}
-            {layout.points.length === 0 ? (
-                <div className={emptyStyle} style={{ width, height }}><Empty /></div>
+            ), () => [hasLegend()])}
+            {bind(() => layout.points.length === 0 ? (
+                <div className={emptyStyle} style={{ width: width + 'px', height: height + 'px' }}><Empty /></div>
             ) : (
-                <div className={canvasWrapStyle} style={{ width, height, backgroundColor: palette.canvasBackground }}>
+                <div className={canvasWrapStyle} style={{ width: width + 'px', height: height + 'px', backgroundColor: palette.canvasBackground }}>
                     <ScatterChartPlot width={width} height={height} layout={layout} palette={palette}
-                        colors={shown.map(entry => entry.color)} active={current} onHover={hoverPoint} onSelect={selectPoint}
+                        colors={shown.map(entry => entry.color)} active={selectedPoint} onHover={hoverPoint} onSelect={selectPoint}
                     />
                     <div className={keyboardLayerStyle} role="group" aria-label={caption} onKeyDown={navigate}
-                        onBlur={event => {
-                            if (!event.currentTarget.contains(event.relatedTarget)) setActive(null);
+                        onFocusOut={event => {
+                            if (!event.currentTarget.contains(event.relatedTarget instanceof Node ? event.relatedTarget : null)) setActive(null);
                         }}
                     >
                         {layout.points.map((point, index) => {
@@ -147,7 +141,7 @@ function MeasuredScatterChart({
                             const name = pointName(point.label, point.pointIndex);
                             return (
                                 <button key={key} type="button" className={pointButtonStyle}
-                                    style={{ left: point.x - 5, top: point.y - 5, width: 10, height: 10 }}
+                                    style={{ left: point.x - 5 + 'px', top: point.y - 5 + 'px', width: '10px', height: '10px' }}
                                     aria-label={`${entry.item.name} ${name} ${xLabel} ${formatX(point.valueX)} ${yLabel} ${formatY(point.valueY)}`}
                                     tabIndex={index === focusIndex ? 0 : -1}
                                     onFocus={() => {
@@ -159,30 +153,34 @@ function MeasuredScatterChart({
                             );
                         })}
                     </div>
-                    {current && currentSeries && (
-                        <div aria-hidden="true" className={tooltipStyle} style={{
-                            ...(current.x > width / 2
-                                ? { right: width - current.x + TOOLTIP_OFFSET, maxWidth: Math.max(0, current.x - TOOLTIP_OFFSET) }
-                                : { left: current.x + TOOLTIP_OFFSET, maxWidth: Math.max(0, width - current.x - TOOLTIP_OFFSET) }),
-                            ...(current.y > height / 2 ? { bottom: height - current.y } : { top: current.y }),
-                        }}>
-                            <div className={tooltipTitleStyle}>{pointName(current.label, current.pointIndex)}</div>
-                            <div className={tooltipRowStyle}>
-                                <span className={swatchStyle} style={{ backgroundColor: currentSeries.color }} />
-                                <span className={tooltipNameStyle}>{currentSeries.item.name}</span>
+                    {bind(() => {
+                        const current = selectedPoint;
+                        const currentSeries = current && shown[current.seriesIndex];
+                        return current && currentSeries && (
+                            <div aria-hidden="true" className={tooltipStyle} style={{
+                                ...(current.x > width / 2
+                                    ? { right: width - current.x + TOOLTIP_OFFSET + 'px', maxWidth: Math.max(0, current.x - TOOLTIP_OFFSET) + 'px' }
+                                    : { left: current.x + TOOLTIP_OFFSET + 'px', maxWidth: Math.max(0, width - current.x - TOOLTIP_OFFSET) + 'px' }),
+                                ...(current.y > height / 2 ? { bottom: height - current.y + 'px' } : { top: current.y + 'px' }),
+                            }}>
+                                <div className={tooltipTitleStyle}>{pointName(current.label, current.pointIndex)}</div>
+                                <div className={tooltipRowStyle}>
+                                    <span className={swatchStyle} style={{ backgroundColor: currentSeries.color }} />
+                                    <span className={tooltipNameStyle}>{currentSeries.item.name}</span>
+                                </div>
+                                <div className={tooltipRowStyle}>
+                                    <span className={tooltipNameStyle}>{xLabel}</span>
+                                    <span className={tooltipValueStyle}>{formatX(current.valueX)}</span>
+                                </div>
+                                <div className={tooltipRowStyle}>
+                                    <span className={tooltipNameStyle}>{yLabel}</span>
+                                    <span className={tooltipValueStyle}>{formatY(current.valueY)}</span>
+                                </div>
                             </div>
-                            <div className={tooltipRowStyle}>
-                                <span className={tooltipNameStyle}>{xLabel}</span>
-                                <span className={tooltipValueStyle}>{formatX(current.valueX)}</span>
-                            </div>
-                            <div className={tooltipRowStyle}>
-                                <span className={tooltipNameStyle}>{yLabel}</span>
-                                <span className={tooltipValueStyle}>{formatY(current.valueY)}</span>
-                            </div>
-                        </div>
-                    )}
+                        );
+                    })}
                 </div>
-            )}
+            ), () => [layout.points.length === 0])}
             {entries.length > 0 && (
                 <div className={visuallyHiddenStyle}>
                     <table>
@@ -207,15 +205,14 @@ function MeasuredScatterChart({
 }
 
 /** 在两个独立的数值轴上绘制观测点，可按系列筛选并逐点读取或激活。 */
-export default function ScatterChart({ width = DEFAULT_WIDTH, ...props }: ScatterChartProps) {
-    if (width === 'auto') {
-        const { className, style, ...inner } = props;
-        return (
-            <AutoSizer disableHeight defaultWidth={DEFAULT_WIDTH} className={className}
-                style={{ blockSize: 'auto', overflow: 'visible', ...style }}>
-                {size => <MeasuredScatterChart {...inner} width={size.width} />}
-            </AutoSizer>
-        );
-    }
-    return <MeasuredScatterChart {...props} width={chartSize(width, DEFAULT_WIDTH)} />;
+export default function ScatterChart({ width = DEFAULT_WIDTH, className, style, ...inner }: ScatterChartProps) {
+    return <>{bind(() => width === 'auto' ? (
+        <AutoSizer disableHeight defaultWidth={DEFAULT_WIDTH} className={className}
+            style={{ blockSize: 'auto', overflow: 'visible', ...style }}>
+            {size => <MeasuredScatterChart key="plot" {...inner} width={size.width} />}
+        </AutoSizer>
+    ) : (
+        <MeasuredScatterChart {...inner} className={className} style={style}
+            width={chartSize(width, DEFAULT_WIDTH)} />
+    ), () => [width === 'auto'])}</>;
 }

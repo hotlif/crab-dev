@@ -1,5 +1,5 @@
 import { canvasViewportStyle, canvasFrameStyle, demoStackStyle, demoHintStyle } from "../demo-layout.js";
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import { Canvas, Rect, Group, Text, Viewport, InfiniteGrid, Transformer, type TransformState } from '@crab-dev/rc-canvas';
 export const meta = {
     title: "Transformer",
@@ -33,6 +33,30 @@ const INITIAL_SHAPES: ShapeData[] = [
     },
 ];
 
+function DemoShape({ shape, onSelect }: { shape: ShapeData; onSelect: () => void }) {
+    return <Group x={shape.state.x + shape.state.width / 2} y={shape.state.y + shape.state.height / 2} rotation={shape.state.rotation}>
+        {/* 主体形状，偏移到以中心为原点的局部坐标系 */}
+        <Rect
+            x={-shape.state.width / 2}
+            y={-shape.state.height / 2}
+            width={shape.state.width}
+            height={shape.state.height}
+            fill={shape.fill}
+            radius={8}
+            onClick={onSelect}
+            cursor="pointer"
+        />
+        <Text
+            x={-shape.state.width / 2 + 14}
+            y={-shape.state.height / 2 + 22}
+            fontSize={13}
+            fill="#ffffff"
+        >
+            {shape.label}
+        </Text>
+    </Group>;
+}
+
 export default function TransformerDemo() {
     const [shapes, setShapes] = useState<ShapeData[]>(INITIAL_SHAPES);
     const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -58,34 +82,7 @@ export default function TransformerDemo() {
                     <Viewport {...viewport} onViewportChange={setViewport} minZoom={0.1} maxZoom={8}>
                         <InfiniteGrid baseSpacing={50} subdivisions={5} originColor="oklch(0.55 0.2 260)" />
 
-                        {shapes.map(shape => {
-                            const { state } = shape;
-                            // Group 以 x/y 为平移原点，rotation 绕 Group 原点旋转
-                            // Transformer 以中心为 Group 锚点，children 需相对于中心偏移
-                            return (
-                                <Group key={shape.id} x={state.x + state.width / 2} y={state.y + state.height / 2} rotation={state.rotation}>
-                                    {/* 主体形状，偏移到以中心为原点的局部坐标系 */}
-                                    <Rect
-                                        x={-state.width / 2}
-                                        y={-state.height / 2}
-                                        width={state.width}
-                                        height={state.height}
-                                        fill={shape.fill}
-                                        radius={8}
-                                        onClick={() => setSelectedId(shape.id)}
-                                        cursor="pointer"
-                                    />
-                                    <Text
-                                        x={-state.width / 2 + 14}
-                                        y={-state.height / 2 + 22}
-                                        fontSize={13}
-                                        fill="#ffffff"
-                                    >
-                                        {shape.label}
-                                    </Text>
-                                </Group>
-                            );
-                        })}
+                        {shapes.map(shape => <DemoShape key={shape.id} shape={shape} onSelect={() => setSelectedId(shape.id)} />)}
 
                         {/* Transformer 覆盖在选中形状上 */}
                         {shapes.map(shape => selectedId === shape.id && (

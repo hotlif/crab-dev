@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import { bind, useState } from '@crab-dev/aot-dom';
+import type { DOMEvent } from '@crab-dev/aot-dom';
 import { cx } from '@crab-dev/css';
 import AutoSizer from '@crab-dev/rc-auto-sizer';
 import { useLocale } from '@crab-dev/rc-config-provider';
@@ -7,7 +7,7 @@ import Empty from '@crab-dev/rc-empty';
 import { computeLayout } from './layout.js';
 import type { LinePoint } from './layout.js';
 import LineChartPlot from './lineChartPlot.js';
-import { MAX_SERIES, mergeLineChartPalette } from './palette.js';
+import { computeEntries, mergeLineChartPalette } from './palette.js';
 import type { LineChartProps } from './types.js';
 import {
     canvasWrapStyle, emptyStyle, keyboardLayerStyle, legendItemStyle, legendStyle, pointButtonStyle,
@@ -18,6 +18,7 @@ import {
 const DEFAULT_WIDTH = 600;
 const DEFAULT_HEIGHT = 320;
 const TOOLTIP_OFFSET = 14;
+const noLines: NonNullable<LineChartProps['referenceLines']> = [];
 
 function chartSize(value: number, fallback: number) {
     return Number.isFinite(value) ? Math.max(0, value) : fallback;
@@ -26,11 +27,12 @@ function chartSize(value: number, fallback: number) {
 type MeasuredProps = Omit<LineChartProps, 'width'> & { width: number };
 
 function MeasuredLineChart({
-    categories, series, width, height: inputHeight = DEFAULT_HEIGHT, referenceLines = [], palette: override,
+    categories, series, width, height: inputHeight = DEFAULT_HEIGHT, referenceLines: inputLines, palette: override,
     formatValue: customFormat, formatAxisValue, onPointClick, labels, 'aria-label': ariaLabel,
     className, style, ref,
 }: MeasuredProps) {
     const { locale } = useLocale();
+    const referenceLines = inputLines ?? noLines;
     const height = chartSize(inputHeight, DEFAULT_HEIGHT);
     const format = customFormat ?? new Intl.NumberFormat(locale).format;
     const formatCell = (value: number | null | undefined) =>
@@ -41,17 +43,11 @@ function MeasuredLineChart({
     const [active, setActive] = useState<{ index: number; pinned: boolean } | null>(null);
     const [focusKey, setFocusKey] = useState('');
 
-    // 同名系列按出现顺序区分；重排其他系列不会改变图例选择或键盘焦点。
-    const occurrences = new Map<string, number>();
-    const entries = series.slice(0, MAX_SERIES).map((item, index) => {
-        const occurrence = occurrences.get(item.name) ?? 0;
-        occurrences.set(item.name, occurrence + 1);
-        return { item, index, key: `${occurrence}:${item.name}`, color: item.color ?? palette.series[index]! };
-    });
-    const hasLegend = entries.length > 1 && categories.length > 0;
-    const shown = hasLegend ? entries.filter(({ key }) => !hidden.has(key)) : entries;
+    const entries = computeEntries(series, palette);
+    const hasLegend = () => entries.length > 1 && categories.length > 0;
+    const shown = hasLegend() ? entries.filter(({ key }) => !hidden.has(key)) : entries;
     const layout = computeLayout({
-        width, height, categories, series: shown.map(({ item }) => item),
+        width, height: height, categories, series: shown.map(({ item }) => item),
         formatValue: formatAxisValue ?? format, referenceValues: referenceLines.map(line => line.value),
     });
     const pointKey = (point: LinePoint) => `${point.categoryIndex}-${shown[point.seriesIndex].key}`;
@@ -70,7 +66,7 @@ function MeasuredLineChart({
         }
     }
 
-    function navigate(event: KeyboardEvent<HTMLDivElement>) {
+    function navigate(event: DOMEvent<HTMLDivElement, KeyboardEvent>) {
         let next: number;
         switch (event.key) {
             case 'ArrowRight': next = Math.min(layout.points.length - 1, focusIndex + 1); break;
@@ -96,7 +92,7 @@ function MeasuredLineChart({
 
     return (
         <div className={cx.call(undefined, rootStyle, className)} style={style} ref={ref}>
-            {hasLegend && (
+            {bind(() => hasLegend() && (
                 <div className={legendStyle} role="group" aria-label={labels?.legend ?? (locale === 'en-US' ? 'Legend' : '图例')}>
                     {entries.map(({ item, key, color }) => (
                         <button key={key} type="button" className={legendItemStyle}
@@ -107,11 +103,11 @@ function MeasuredLineChart({
                         </button>
                     ))}
                 </div>
-            )}
-            {layout.points.length === 0 ? (
-                <div className={emptyStyle} style={{ width, height }}><Empty /></div>
+            ), () => [hasLegend()])}
+            {bind(() => layout.points.length === 0 ? (
+                <div className={emptyStyle} style={{ width: width + 'px', height: height + 'px' }}><Empty /></div>
             ) : (
-                <div className={canvasWrapStyle} style={{ width, height, backgroundColor: palette.canvasBackground }}>
+                <div className={canvasWrapStyle} style={{ width: width + 'px', height: height + 'px', backgroundColor: palette.canvasBackground }}>
                     <div aria-hidden="true">
                         <LineChartPlot width={width} height={height} layout={layout} palette={palette}
                             colors={shown.map(entry => entry.color)} referenceLines={referenceLines}
@@ -123,8 +119,8 @@ function MeasuredLineChart({
                     </div>
                     <div className={keyboardLayerStyle} role="group" aria-label={caption}
                         onKeyDown={navigate}
-                        onBlur={event => {
-                            if (!event.currentTarget.contains(event.relatedTarget)) setActive(null);
+                        onFocusOut={event => {
+                            if (!event.currentTarget.contains(event.relatedTarget instanceof Node ? event.relatedTarget : null)) setActive(null);
                         }}
                     >
                         {layout.points.map((point, index) => {
@@ -133,7 +129,7 @@ function MeasuredLineChart({
                             const name = entries.length > 1 ? `${category} ${shown[point.seriesIndex].item.name}` : category;
                             return (
                                 <button key={key} type="button" className={pointButtonStyle}
-                                    style={{ left: point.x - 5, top: point.y - 5, width: 10, height: 10 }}
+                                    style={{ left: point.x - 5 + 'px', top: point.y - 5 + 'px', width: '10px', height: '10px' }}
                                     aria-label={`${name} ${format(point.value)}`} tabIndex={index === focusIndex ? 0 : -1}
                                     onFocus={() => {
                                         setFocusKey(key);
@@ -146,10 +142,10 @@ function MeasuredLineChart({
                     </div>
                     {activeIndex !== null && band && (
                         <div aria-hidden="true" className={tooltipStyle} style={{
-                            top: layout.plotTop,
+                            top: layout.plotTop + 'px',
                             ...(band.center > width / 2
-                                ? { right: width - band.center + TOOLTIP_OFFSET, maxWidth: Math.max(0, band.center - TOOLTIP_OFFSET) }
-                                : { left: band.center + TOOLTIP_OFFSET, maxWidth: Math.max(0, width - band.center - TOOLTIP_OFFSET) }),
+                                ? { right: width - band.center + TOOLTIP_OFFSET + 'px', maxWidth: Math.max(0, band.center - TOOLTIP_OFFSET) + 'px' }
+                                : { left: band.center + TOOLTIP_OFFSET + 'px', maxWidth: Math.max(0, width - band.center - TOOLTIP_OFFSET) + 'px' }),
                         }}>
                             <div className={tooltipCategoryStyle}>{categories[activeIndex]}</div>
                             {shown.map(({ item, key, color }) => (
@@ -162,7 +158,7 @@ function MeasuredLineChart({
                         </div>
                     )}
                 </div>
-            )}
+            ), () => [layout.points.length === 0])}
             {entries.length > 0 && categories.length > 0 && (
                 <div className={visuallyHiddenStyle}>
                     <table>
@@ -189,15 +185,14 @@ function MeasuredLineChart({
 }
 
 /** 按类目顺序连接相邻有效数据点，支持图例筛选、指针与键盘交互。 */
-export default function LineChart({ width = DEFAULT_WIDTH, ...props }: LineChartProps) {
-    if (width === 'auto') {
-        const { className, style, ...inner } = props;
-        return (
-            <AutoSizer disableHeight defaultWidth={DEFAULT_WIDTH} className={className}
-                style={{ blockSize: 'auto', overflow: 'visible', ...style }}>
-                {size => <MeasuredLineChart {...inner} width={size.width} />}
-            </AutoSizer>
-        );
-    }
-    return <MeasuredLineChart {...props} width={chartSize(width, DEFAULT_WIDTH)} />;
+export default function LineChart({ width = DEFAULT_WIDTH, className, style, ...inner }: LineChartProps) {
+    return <>{bind(() => width === 'auto' ? (
+        <AutoSizer disableHeight defaultWidth={DEFAULT_WIDTH} className={className}
+            style={{ blockSize: 'auto', overflow: 'visible', ...style }}>
+            {size => <MeasuredLineChart key="plot" {...inner} width={size.width} />}
+        </AutoSizer>
+    ) : (
+        <MeasuredLineChart {...inner} className={className} style={style}
+            width={chartSize(width, DEFAULT_WIDTH)} />
+    ), () => [width === 'auto'])}</>;
 }

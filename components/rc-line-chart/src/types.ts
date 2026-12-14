@@ -1,4 +1,4 @@
-import type { CSSProperties, Ref } from 'react';
+import type { CSSProperties, RefTarget } from '@crab-dev/aot-dom';
 import type { LineChartPalette } from './palette.js';
 
 /** 一条按类目顺序绘制的折线。 */
@@ -55,5 +55,5 @@ export interface LineChartProps {
     labels?: { legend?: string; category?: string };
     className?: string;
     style?: CSSProperties;
-    ref?: Ref<HTMLDivElement>;
+    ref?: RefTarget<HTMLDivElement>;
 }

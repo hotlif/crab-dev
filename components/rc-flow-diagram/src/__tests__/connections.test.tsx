@@ -1,5 +1,6 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, renderHook } from '@crab-dev/wake/test/react';
+import { renderHook } from '@crab-dev/wake/test/dom';
 import type { FlowPort } from '../types.js';
 import { useFlowConnections } from '../hooks/useFlowConnections.js';
 
@@ -32,14 +33,18 @@ describe('flow connection gestures', () => {
         for (const zoom of [0.5, 2]) {
             const ui = surface(zoom), connect = mock.fn();
             const view = await renderHook(() => useFlowConnections({ ports, edges, routes, ...ui, revision: 1, onConnect: connect }));
-            await act(async () => { view.result.current.handlers.onPointerDownCapture(ui.event(20 + 4 / zoom, 20)); });
+            view.result.current.handlers.onPointerDownCapture(ui.event(20 + 4 / zoom, 20));
+            await Promise.resolve();
+            flushSync();
             expect(ui.captured()).toBe(true);
-            await act(async () => { view.result.current.handlers.onPointerMoveCapture(ui.event(200, 100)); });
+            view.result.current.handlers.onPointerMoveCapture(ui.event(200, 100));
+            await Promise.resolve();
+            flushSync();
             expect(connect.calls.calls.length).toBe(0);
-            await act(async () => {
-                view.result.current.handlers.onPointerUpCapture(ui.event(320, 100));
-                view.result.current.handlers.onPointerUpCapture(ui.event(320, 100));
-            });
+            view.result.current.handlers.onPointerUpCapture(ui.event(320, 100));
+            view.result.current.handlers.onPointerUpCapture(ui.event(320, 100));
+            await Promise.resolve();
+            flushSync();
             expect(connect.calls.calls).toEqual([[{ source: { nodeId: 'a', portId: 'approved' }, target: { nodeId: 'c', portId: 'id' } }]]);
             expect(ui.captured()).toBe(false);
             await view.unmount();
@@ -48,34 +53,52 @@ describe('flow connection gestures', () => {
     it('reconnects an endpoint while retaining the edge ID and fixed endpoint', async () => {
         const ui = surface(), connect = mock.fn();
         const view = await renderHook(() => useFlowConnections({ ports, edges, routes, ...ui, revision: 1, selectedEdgeId: 'edge', onConnect: connect }));
-        await act(async () => { view.result.current.handlers.onPointerDownCapture(ui.event(200, 100)); view.result.current.handlers.onPointerUpCapture(ui.event(320, 100)); });
+        view.result.current.handlers.onPointerDownCapture(ui.event(200, 100)); view.result.current.handlers.onPointerUpCapture(ui.event(320, 100));
+        await Promise.resolve();
+        flushSync();
         expect(connect.calls.calls).toEqual([[{ edgeId: 'edge', source: { nodeId: 'a', portId: 'approved' }, target: { nodeId: 'c', portId: 'id' } }]]);
     });
     it('rejects invalid targets and cancels on document changes, pointer cancellation and release outside the canvas', async () => {
         const ui = surface(), connect = mock.fn();
-        const view = await renderHook(({ revision }) => useFlowConnections({ ports, edges, routes, ...ui, revision, onConnect: connect,
+        const view = await renderHook(props => useFlowConnections({ ports, edges, routes, ...ui, get revision() { return props.revision; }, onConnect: connect,
             validateConnection: change => change.target.nodeId === 'c' ? 'incompatible fields' : null }), { initialProps: { revision: 1 } });
-        await act(async () => { view.result.current.handlers.onPointerDownCapture(ui.event(20, 20)); view.result.current.handlers.onPointerUpCapture(ui.event(320, 100)); });
+        view.result.current.handlers.onPointerDownCapture(ui.event(20, 20)); view.result.current.handlers.onPointerUpCapture(ui.event(320, 100));
+        await Promise.resolve();
+        flushSync();
         expect(view.result.current.problem).toBe('incompatible fields');
-        await act(async () => { view.result.current.handlers.onPointerDownCapture(ui.event(20, 20)); });
+        view.result.current.handlers.onPointerDownCapture(ui.event(20, 20));
+        await Promise.resolve();
+        flushSync();
         await view.rerender({ revision: 2 });
-        await act(async () => { view.result.current.handlers.onPointerUpCapture(ui.event(200, 100)); });
-        await act(async () => { view.result.current.handlers.onPointerDownCapture(ui.event(20, 20)); view.result.current.handlers.onPointerCancel(ui.event(200, 100)); });
-        await act(async () => { view.result.current.handlers.onPointerDownCapture(ui.event(20, 20)); view.result.current.handlers.onPointerUpCapture(ui.event(1200, 100)); });
+        view.result.current.handlers.onPointerUpCapture(ui.event(200, 100));
+        await Promise.resolve();
+        flushSync();
+        view.result.current.handlers.onPointerDownCapture(ui.event(20, 20)); view.result.current.handlers.onPointerCancel(ui.event(200, 100));
+        await Promise.resolve();
+        flushSync();
+        view.result.current.handlers.onPointerDownCapture(ui.event(20, 20)); view.result.current.handlers.onPointerUpCapture(ui.event(1200, 100));
+        await Promise.resolve();
+        flushSync();
         expect(connect.calls.calls.length).toBe(0);
         expect(ui.captured()).toBe(false);
     });
     it('previews a segment, commits once, and emits an explicit reset intent', async () => {
         const ui = surface(), change = mock.fn();
         const view = await renderHook(() => useFlowConnections({ ports, edges, routes, ...ui, revision: 1, selectedEdgeId: 'edge', onRouteChange: change }));
-        await act(async () => { view.result.current.handlers.onPointerDownCapture(ui.event(100, 60)); view.result.current.handlers.onPointerMoveCapture(ui.event(100, 90)); });
+        view.result.current.handlers.onPointerDownCapture(ui.event(100, 60)); view.result.current.handlers.onPointerMoveCapture(ui.event(100, 90));
+        await Promise.resolve();
+        flushSync();
         expect(view.result.current.routes.edge.points[1].y).toBe(90);
         expect(routes.edge.points[1].y).toBe(60);
         expect(change.calls.calls.length).toBe(0);
-        await act(async () => { view.result.current.handlers.onPointerUpCapture(ui.event(100, 95)); });
+        view.result.current.handlers.onPointerUpCapture(ui.event(100, 95));
+        await Promise.resolve();
+        flushSync();
         expect(change.calls.calls.length).toBe(1);
         expect(change.calls.calls[0][0]).toEqual({ edgeId: 'edge', points: [{ x: 20, y: 20 }, { x: 20, y: 95 }, { x: 200, y: 95 }, { x: 200, y: 100 }] });
-        await act(async () => { view.result.current.resetRoute('edge'); });
+        view.result.current.resetRoute('edge');
+        await Promise.resolve();
+        flushSync();
         expect(change.calls.calls[1]).toEqual([{ edgeId: 'edge', points: null }]);
     });
 });

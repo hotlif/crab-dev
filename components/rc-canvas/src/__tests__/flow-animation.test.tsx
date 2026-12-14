@@ -1,9 +1,10 @@
-import { describe, it, expect, beforeEach, afterEach, mock, render } from "@crab-dev/wake/test/react";
+import { bind } from '@crab-dev/aot-dom';
+import { describe, it, expect, beforeEach, afterEach, mock } from '@crab-dev/wake/test';
+import { render, renderComponent } from '@crab-dev/wake/test/dom';
 import type { MockFunction } from "@crab-dev/wake/test";
 import { createWebGL2Mock } from './__mocks__/webgl-mock.js';
 import Canvas from '../canvas.js';
 import Line from '../shapes/line.js';
-(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 let glMock: WebGL2RenderingContext;
 let rafCb: Parameters<typeof globalThis.requestAnimationFrame>[0] | null;
 /** 手动驱动一帧渲染循环（tick 内部会重新注册下一帧回调） */
@@ -50,12 +51,12 @@ describe('流动虚线渲染循环', () => {
         expect(renderCount()).toBe(3);
     });
     it('动画命令注销后循环回到按需渲染', async () => {
-        const { rerender } = await render(<Canvas width={400} height={300}>
-            <Line x1={0} y1={0} x2={100} y2={0} dashLength={6} gapLength={4} flowSpeed={24}/>
-        </Canvas>);
+        const view = await renderComponent((props: { visible: boolean }) => <Canvas width={400} height={300}>
+            {bind(() => props.visible && <Line x1={0} y1={0} x2={100} y2={0} dashLength={6} gapLength={4} flowSpeed={24}/>, () => [props.visible])}
+        </Canvas>, { visible: true });
         stepFrame();
         expect(renderCount()).toBe(1);
-        await rerender(<Canvas width={400} height={300}/>);
+        await view.updateProps({ visible: false });
         stepFrame(); // 注销触发脏标记，重绘一帧
         const afterUnmountFrames = renderCount();
         stepFrame();

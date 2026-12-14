@@ -1,5 +1,6 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { afterEach, beforeEach, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, renderHook } from '@crab-dev/wake/test/react';
+import { renderHook } from '@crab-dev/wake/test/dom';
 import { useBarTransition } from '../hooks/useBarTransition.js';
 import { DIM_OPACITY, useCategoryDim } from '../hooks/useCategoryDim.js';
 import type { BarRect } from '../layout.js';
@@ -36,41 +37,41 @@ const options = { zeroPos: 100, orientation: 'vertical' as const, categoryCount:
 
 describe('running chart motion policy', () => {
     it('does not rerender indefinitely for equivalent freshly computed geometry', async () => {
-        const view = await renderHook(() => useBarTransition(bars.map(bar => ({ ...bar })), { ...options, animate: false }));
-        expect(view.result.current).toEqual(bars);
+        const view = await renderHook(() => useBarTransition(() => bars.map(bar => ({ ...bar })), () => ({ ...options, animate: false })));
+        expect(view.result.current()).toEqual(bars);
         expect(frames.size).toBe(0);
     });
     it('finishes unchanged geometry when animate is disabled', async () => {
-        const view = await renderHook(({ animate }) => useBarTransition(bars, { ...options, animate }), { initialProps: { animate: true } });
-        expect(view.result.current[0].height).toBe(0);
+        const view = await renderHook(props => useBarTransition(() => bars, () => ({ ...options, animate: props.animate })), { initialProps: { animate: true } });
+        expect(view.result.current()[0].height).toBe(0);
         expect(frames.size).toBe(1);
         await view.rerender({ animate: false });
-        expect(view.result.current).toEqual(bars);
+        expect(view.result.current()).toEqual(bars);
         expect(frames.size).toBe(0);
     });
 
     it('settles geometry and category feedback when reduced motion changes mid-flight', async () => {
-        const view = await renderHook(({ active }) => ({
-            bars: useBarTransition(bars, { ...options, animate: true }),
-            dims: useCategoryDim(active, 2, true),
+        const view = await renderHook(props => ({
+            bars: useBarTransition(() => bars, () => ({ ...options, animate: true })),
+            dims: useCategoryDim(() => props.active, () => 2, () => true),
         }), { initialProps: { active: null as number | null } });
         await view.rerender({ active: 0 });
         expect(frames.size).toBe(2);
-        await act(async () => {
+        flushSync(() => {
             reduced = true;
             listeners.forEach(listener => listener({ matches: true }));
         });
-        expect(view.result.current.bars).toEqual(bars);
-        expect(view.result.current.dims).toEqual([1, DIM_OPACITY]);
+        expect(view.result.current.bars()).toEqual(bars);
+        expect(view.result.current.dims()).toEqual([1, DIM_OPACITY]);
         expect(frames.size).toBe(0);
     });
 
     it('stops category feedback without requiring a new target', async () => {
-        const view = await renderHook(({ active, animate }) => useCategoryDim(active, 2, animate), { initialProps: { active: null as number | null, animate: true } });
+        const view = await renderHook(props => useCategoryDim(() => props.active, () => 2, () => props.animate), { initialProps: { active: null as number | null, animate: true } });
         await view.rerender({ active: 1, animate: true });
         expect(frames.size).toBe(1);
         await view.rerender({ active: 1, animate: false });
-        expect(view.result.current).toEqual([DIM_OPACITY, 1]);
+        expect(view.result.current()).toEqual([DIM_OPACITY, 1]);
         expect(frames.size).toBe(0);
     });
 });

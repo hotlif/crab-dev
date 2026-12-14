@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useRef, useState } from '@crab-dev/aot-dom';
+import { createPortal } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import token, { designSystemRegistry } from '@crab-dev/rc-token-semantic';
 import ConfigProvider, { useConfig, type ConfigDesignSystem } from '@crab-dev/rc-config-provider';
@@ -42,7 +42,7 @@ const drawingColor = css`color: ${token.color.text.primary};`;
 
 // The workbench has already loaded the public Theme CSS and actual component
 // styles. Install those exact resource URLs/rules in each new CSS scope; a
-// React portal alone cannot carry styles into a Document or ShadowRoot.
+// A portal alone cannot carry styles into a Document or ShadowRoot.
 async function installStyleResources(source: Document, target: Document | ShadowRoot): Promise<() => void> {
     const destination = 'head' in target ? target.head : target;
     const copies: HTMLElement[] = [];
@@ -98,7 +98,7 @@ function ShadowCanvas() {
             // is outside this foreign ShadowRoot, across its host.
             <section ref={drawing} className={frame} aria-label="iframe Shadow canvas">
                 <span className={drawingColor} data-drawing-color>矩形使用当前文本前景角色 / Theme foreground</span>
-                <label>跨文档画布草稿<input className={editor} value={draft} onChange={event => setDraft(event.currentTarget.value)} /></label>
+                <label>跨文档画布草稿<input className={editor} value={draft} onInput={event => setDraft(event.currentTarget.value)} /></label>
                 <div className={localScroll} role="region" aria-label="跨文档画布局部滚动区">
                     <Canvas ref={canvas} width={360} height={160} dpr={1.5} onRender={() => {
                         const node = canvas.current, output = drawing.current;
@@ -144,7 +144,7 @@ export default function DocumentShadowDemo() {
             setTarget(owner.body);
         }, reason => { if (active) setError(String(reason)); });
         return () => { active = false; removeStyles?.(); };
-    }, [owner]);
+    });
     return <section className={frame} aria-label="Canvas foreign Shadow document">
         <label>最近边界设计体系<select value={designSystem} onChange={event => setDesignSystem(event.currentTarget.value as ConfigDesignSystem)}>
             {Object.entries(designSystemRegistry).map(([id, design]) => <option key={id} value={id}>{design.label}</option>)}

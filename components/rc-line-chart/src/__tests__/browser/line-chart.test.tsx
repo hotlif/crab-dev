@@ -1,5 +1,6 @@
+import { flushSync } from '@crab-dev/aot-dom';
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
+import { fireEvent, render, renderComponent, screen } from '@crab-dev/wake/test/dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import compiledCss from '../../../.cache/browser-css.json';
 // Browser tests exercise the public build with the CSS used to position its point controls.
@@ -17,7 +18,7 @@ async function waitUntil(ready: () => boolean) {
     const until = performance.now() + 4000;
     while (!ready()) {
         if (performance.now() >= until) throw new Error('Timed out waiting for chart layout or WebGL draw');
-        await act(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
     }
 }
 
@@ -65,22 +66,22 @@ describe('published LineChart', () => {
     });
 
     it('tracks the parent width and preserves keyboard focus across resize and theme changes', async () => {
-        const chart = (width: number, designSystem: 'md3' | 'macos' | 'shadcn', colorMode: 'light' | 'dark') => <>
+        const Fixture = ({ width, designSystem, colorMode }: { width: number; designSystem: 'crab'; colorMode: 'light' | 'dark' }) => <>
             <style>{compiledCss}</style>
             <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-                <div style={{ width }}><LineChart width="auto" height={180} categories={categories} series={series} /></div>
+                <div style={{ width: width + 'px' }}><LineChart width="auto" height={180} categories={categories} series={series} /></div>
             </ConfigProvider>
         </>;
-        const view = await render(chart(480, 'md3', 'light'));
+        const view = await renderComponent(Fixture, { width: 480, designSystem: 'crab', colorMode: 'light' });
         const canvas = view.container.querySelector('canvas');
         if (!canvas) throw new Error('Missing chart canvas');
         try {
             await waitUntil(() => canvas.getBoundingClientRect().width === 480);
             const point = screen.getByRole('button', { name: 'Thu 3' });
-            await act(() => point.focus({ focusVisible: true }));
+            flushSync(() => point.focus({ focusVisible: true }));
             const wideX = pointCenter('Thu 3').x;
-            for (const [width, design, mode] of [[300, 'macos', 'dark'], [320, 'shadcn', 'light']] as const) {
-                await view.rerender(chart(width, design, mode));
+            for (const [width, design, mode] of [[300, 'crab', 'dark'], [320, 'crab', 'light']] as const) {
+                await view.updateProps({ width, designSystem: design, colorMode: mode });
                 await waitUntil(() => canvas.getBoundingClientRect().width === width);
                 expect(document.activeElement).toBe(point);
                 expect(pointCenter('Thu 3').x).toBeLessThan(wideX);

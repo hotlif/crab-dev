@@ -31,7 +31,6 @@ interface PlotProps {
 }
 
 export default function ScatterChartPlot({ width, height, layout, colors, palette, active, onHover, onSelect }: PlotProps) {
-    const { plotLeft, plotRight, plotTop, plotBottom } = layout;
     const { fontSize, axisLabelGap } = CHART_METRICS;
     return (
         <div aria-hidden="true" onPointerLeave={() => onHover(null)}
@@ -46,22 +45,22 @@ export default function ScatterChartPlot({ width, height, layout, colors, palett
         >
             <Canvas width={width} height={height} tabIndex={-1}>
                 {layout.xTicks.map(tick => (
-                    <Line key={tick.value} x1={tick.pos} x2={tick.pos} y1={plotTop} y2={plotBottom}
+                    <Line key={tick.value} x1={tick.pos} x2={tick.pos} y1={layout.plotTop} y2={layout.plotBottom}
                         color={tick.value === 0 ? palette.baseline : palette.gridline}
                     />
                 ))}
                 {layout.yTicks.map(tick => (
-                    <Line key={tick.value} x1={plotLeft} x2={plotRight} y1={tick.pos} y2={tick.pos}
+                    <Line key={tick.value} x1={layout.plotLeft} x2={layout.plotRight} y1={tick.pos} y2={tick.pos}
                         color={tick.value === 0 ? palette.baseline : palette.gridline}
                     />
                 ))}
                 {layout.xTickLabels.map(tick => (
-                    <Text key={tick.value} mode="bitmap" x={tick.pos} y={plotBottom + 6}
+                    <Text key={tick.value} mode="bitmap" x={tick.pos} y={layout.plotBottom + 6}
                         fontSize={fontSize} fill={palette.axisLabel} textAlign="center" textBaseline="top"
                     >{tick.label}</Text>
                 ))}
                 {layout.yTickLabels.map(tick => (
-                    <Text key={tick.value} mode="bitmap" x={plotLeft - axisLabelGap} y={tick.pos}
+                    <Text key={tick.value} mode="bitmap" x={layout.plotLeft - axisLabelGap} y={tick.pos}
                         fontSize={fontSize} fill={palette.axisLabel} textAlign="right" textBaseline="middle"
                     >{tick.label}</Text>
                 ))}

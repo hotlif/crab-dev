@@ -1,4 +1,4 @@
-import { use, useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from '@crab-dev/aot-dom';
 import { CanvasContext } from '../context/canvas-context.js';
 import { CanvasPaletteContext } from '../context/palette-context.js';
 import { parseColor } from '../math/color.js';
@@ -44,17 +44,13 @@ function Rect({
     onDrag,
     onDragEnd,
 }: RectProps) {
-    const ctx = use(CanvasContext);
-    const { revision: paletteRevision } = use(CanvasPaletteContext);
+    const ctx = useContext(CanvasContext);
+    const canvasPalette = useContext(CanvasPaletteContext);
     // 可变实例状态 ref：持有注册 id，跨渲染不触发 rerender
     const cmdIdRef = useRef<number | null>(null);
-    // 可变实例状态 ref：实时持有 worldMatrix，供 containsPoint 闭包读取
-    const worldMatrixRef = useRef<Float32Array>(ctx.parentMatrix);
-    worldMatrixRef.current = ctx.parentMatrix;
-
     const buildCmd = () => {
         // 读取 revision 让 CSS 变量 / 系统色在主题变化时重新解析。
-        void paletteRevision;
+        void canvasPalette.revision;
         const fillColor = parseColor(ctx.resolveColor(fill, 'transparent', 'shapeFill'));
         const strokeColor = parseColor(ctx.resolveColor(stroke, 'transparent', 'shapeStroke'));
         const appliedFill: ColorRGBA =
@@ -83,7 +79,7 @@ function Rect({
         zIndexPath: [...ctx.parentZIndexPath, zIndex],
         parentMatrix: ctx.parentMatrix,
         containsPoint: (cx: number, cy: number): boolean => {
-            const inv = invertMat3(worldMatrixRef.current);
+            const inv = invertMat3(ctx.parentMatrix);
             if (!inv) return false;
             const [lx, ly] = applyMat3(inv, cx, cy);
             return lx >= x && lx <= x + width && ly >= y && ly <= y + height;

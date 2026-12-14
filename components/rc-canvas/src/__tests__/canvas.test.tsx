@@ -1,6 +1,8 @@
+import { bind } from '@crab-dev/aot-dom';
+import { flushSync } from '@crab-dev/aot-dom';
 import { describe, it, expect, beforeEach, afterEach, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
-import React, { use, useEffect } from 'react';
+import { fireEvent, render, renderComponent, screen } from '@crab-dev/wake/test/dom';
+import { useContext, useEffect } from '@crab-dev/aot-dom';
 import { createWebGL2Mock } from './__mocks__/webgl-mock.js';
 import Canvas from '../canvas.js';
 import { CanvasPaletteContext } from '../context/palette-context.js';
@@ -9,7 +11,6 @@ import InfiniteGrid from '../shapes/infinite-grid.js';
 import CanvasImage from '../shapes/image.js';
 import Circle from '../shapes/circle.js';
 import { CanvasContext } from '../context/canvas-context.js';
-(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 let glMock: WebGL2RenderingContext;
 let animationFrameCallbacks: Array<(time: number) => void>;
 beforeEach(() => {
@@ -54,26 +55,48 @@ describe('Canvas', () => {
     });
     it('尺寸与 DPR 更新在重绘前保留旧缓冲区，连续测量只提交最终尺寸', async () => {
         const onRender = mock.fn();
-        const view = await render(<Canvas width={200} height={100} dpr={1} onRender={onRender} />);
+        const view = await renderComponent(Canvas, { width: 200, height: 100, dpr: 1, onRender });
         const canvas = view.container.querySelector('canvas')!;
-        await act(async () => { animationFrameCallbacks.shift()?.(0); });
+        animationFrameCallbacks.shift()?.(0);
+        await Promise.resolve();
+        flushSync();
         expect(onRender).toHaveBeenCalledTimes(1);
-        await view.rerender(<Canvas width={201} height={110} dpr={1} onRender={onRender} />);
-        await view.rerender(<Canvas width={210} height={120} dpr={2} onRender={onRender} />);
+        await view.updateProps({ width: 201, height: 110, dpr: 1, onRender });
+        await view.updateProps({ width: 210, height: 120, dpr: 2, onRender });
         expect(canvas.width).toBe(200);
         expect(canvas.height).toBe(100);
         expect(onRender).toHaveBeenCalledTimes(1);
-        await act(async () => { animationFrameCallbacks.shift()?.(1); });
+        animationFrameCallbacks.shift()?.(1);
+        await Promise.resolve();
+        flushSync();
         expect(canvas.width).toBe(420);
         expect(canvas.height).toBe(240);
         expect(glMock.viewport).toHaveBeenLastCalledWith(0, 0, 420, 240);
         expect(onRender).toHaveBeenCalledTimes(2);
         await view.unmount();
     });
-    it('真实卸载释放 WebGL 配额，StrictMode 挂载检查不释放仍在使用的上下文', async () => {
+    it('外层尺寸模式和行内样式更新时保留已有画布', async () => {
+        const view = await renderComponent(Canvas, { width: 200, height: 100, style: { marginLeft: '8px' } });
+        const canvas = view.container.querySelector('canvas')!;
+        const host = canvas.parentElement!;
+        expect(host.style.marginLeft).toBe('8px');
+        await view.updateProps({ fillParent: true, style: { marginTop: '3px' } });
+        expect(view.container.querySelector('canvas')).toBe(canvas);
+        expect(host.style.width).toBe('100%');
+        expect(host.style.height).toBe('100%');
+        expect(host.style.marginLeft).toBe('');
+        expect(host.style.marginTop).toBe('3px');
+        await view.updateProps({ width: 180, height: 90 });
+        expect(view.container.querySelector('canvas')).toBe(canvas);
+        expect(host.style.width).toBe('');
+        expect(host.style.marginTop).toBe('');
+        expect(host.style.display).toBe('inline-block');
+        await view.unmount();
+    });
+    it('只在真实卸载时释放仍在使用的 WebGL 上下文', async () => {
         const loseContext = mock.fn();
         mock.spyOn(glMock, 'getExtension').implement(((name: string) => name === 'WEBGL_lose_context' ? { loseContext, restoreContext: mock.fn() } : null) as typeof glMock.getExtension);
-        const view = await render(<React.StrictMode><Canvas width={100} height={100} /></React.StrictMode>);
+        const view = await render(<Canvas width={100} height={100} />);
         expect(loseContext).not.toHaveBeenCalled();
         await view.unmount();
         expect(loseContext).toHaveBeenCalledTimes(1);
@@ -85,32 +108,37 @@ describe('Canvas', () => {
         const first: ImageBitmap = { width: 1, height: 1, close: mock.fn() };
         const second: ImageBitmap = { width: 2, height: 2, close: mock.fn() };
         function Glyph() {
-            const context = use(CanvasContext);
+            const context = useContext(CanvasContext);
             useEffect(() => {
                 context.uploadGlyph('context-recovery', new Uint8Array([255]), 1, 1);
                 return () => context.releaseTexture('context-recovery');
             }, []);
             return null;
         }
-        const view = await render(<Canvas width={100} height={100} onRender={onRender}>
-            <CanvasImage src={first} x={0} y={0} width={10} height={10} /><Glyph />
-        </Canvas>);
+        const view = await renderComponent((props: { src: ImageBitmap; size: number }) =>
+            <Canvas width={100} height={100} onRender={onRender}>
+                <CanvasImage src={bind(() => props.src)} x={0} y={0} width={bind(() => props.size)} height={bind(() => props.size)} /><Glyph />
+            </Canvas>, { src: first, size: 10 });
         const canvas = view.container.querySelector('canvas')!;
-        await act(async () => { animationFrameCallbacks.shift()?.(0); });
+        animationFrameCallbacks.shift()?.(0);
+        await Promise.resolve();
+        flushSync();
         expect(onRender).toHaveBeenCalledTimes(1);
         lost = true;
         const event = new Event('webglcontextlost', { cancelable: true });
         await fireEvent(canvas, event);
         expect(event.defaultPrevented).toBe(true);
-        await view.rerender(<Canvas width={100} height={100} onRender={onRender}>
-            <CanvasImage src={second} x={0} y={0} width={20} height={20} /><Glyph />
-        </Canvas>);
-        await act(async () => { animationFrameCallbacks.shift()?.(1); });
+        await view.updateProps({ src: second, size: 20 });
+        animationFrameCallbacks.shift()?.(1);
+        await Promise.resolve();
+        flushSync();
         expect(onRender).toHaveBeenCalledTimes(1);
         const upload = mock.spyOn(glMock, 'texImage2D');
         lost = false;
         await fireEvent(canvas, new Event('webglcontextrestored'));
-        await act(async () => { animationFrameCallbacks.shift()?.(2); });
+        animationFrameCallbacks.shift()?.(2);
+        await Promise.resolve();
+        flushSync();
         expect(upload).toHaveBeenCalledTimes(2);
         expect(upload).toHaveBeenCalledWith(glMock.TEXTURE_2D, 0, glMock.RGBA, glMock.RGBA, glMock.UNSIGNED_BYTE, second);
         expect(onRender).toHaveBeenCalledTimes(2);
@@ -121,7 +149,7 @@ describe('Canvas', () => {
         const onRender = mock.fn(), onError = mock.fn();
         let textureKey: string | undefined;
         function Probe() {
-            const context = use(CanvasContext);
+            const context = useContext(CanvasContext);
             useEffect(() => {
                 const command = [...context.commandMapRef.current.values()].find(value => value.kind === 'texture-image');
                 textureKey = command?.kind === 'texture-image' ? command.textureKey : undefined;
@@ -130,38 +158,39 @@ describe('Canvas', () => {
         }
         const valid: ImageBitmap = { width: 1, height: 1, close: mock.fn() };
         const closed: ImageBitmap = { width: 0, height: 0, close: mock.fn() };
-        const view = await render(<Canvas width={100} height={100} onRender={onRender}>
-            <CanvasImage src={valid} x={0} y={0} width={10} height={10} onError={onError} /><Probe />
-        </Canvas>);
+        const view = await renderComponent((props: { src: ImageBitmap; size: number }) =>
+            <Canvas width={100} height={100} onRender={onRender}>
+                <CanvasImage src={bind(() => props.src)} x={0} y={0} width={bind(() => props.size)} height={bind(() => props.size)} onError={onError} /><Probe />
+            </Canvas>, { src: valid, size: 10 });
         expect(onRender).not.toHaveBeenCalled();
-        await act(async () => { animationFrameCallbacks.shift()?.(0); });
+        animationFrameCallbacks.shift()?.(0);
+        await Promise.resolve();
+        flushSync();
         expect(glMock.clear).toHaveBeenCalled(); expect(onRender).toHaveBeenCalledTimes(1);
         const original = textureKey;
         expect(original).toBeTruthy();
-        await view.rerender(<Canvas width={100} height={100} onRender={onRender}>
-            <CanvasImage src={closed} x={0} y={0} width={10} height={10} onError={onError} /><Probe />
-        </Canvas>);
+        await view.updateProps({ src: closed, size: 10 });
         expect(onError).toHaveBeenCalledTimes(1); expect(textureKey).toBe(original);
         expect(glMock.deleteTexture).not.toHaveBeenCalled();
         await view.unmount();
     });
     it('共享字形纹理在最后一个消费者卸载后释放，重新挂载可再次上传', async () => {
         function Consumer() {
-            const context = use(CanvasContext);
+            const context = useContext(CanvasContext);
             useEffect(() => {
                 context.uploadGlyph('shared-test', new Uint8Array([255]), 1, 1);
                 return () => context.releaseTexture('shared-test');
             }, []);
             return null;
         }
-        const { rerender } = await render(<Canvas width={100} height={100}><Consumer key="a" /><Consumer key="b" /></Canvas>);
+        const view = await renderComponent((props: { keys: string[] }) => <Canvas width={100} height={100}>{bind(() => props.keys.map(key => <Consumer key={key} />))}</Canvas>, { keys: ["a", "b"] });
         mock.clearAll();
-        await rerender(<Canvas width={100} height={100}>{[<Consumer key="b" />]}</Canvas>);
+        await view.updateProps({ keys: ["b"] });
         expect(glMock.deleteTexture).not.toHaveBeenCalled();
-        await rerender(<Canvas width={100} height={100} />);
+        await view.updateProps({ keys: [] });
         expect(glMock.deleteTexture).toHaveBeenCalledTimes(1);
         mock.clearAll();
-        await rerender(<Canvas width={100} height={100}>{[<Consumer key="c" />]}</Canvas>);
+        await view.updateProps({ keys: ["c"] });
         expect(glMock.texImage2D).toHaveBeenCalledTimes(1);
     });
     it('ImageBitmap 更换和卸载释放纹理，位图仍由调用者拥有', async () => {
@@ -197,8 +226,8 @@ describe('Canvas', () => {
         await unmount();
         expect(glMock.deleteProgram).toHaveBeenCalled();
     });
-    it('children 被渲染（React 树中可以包含子组件）', async () => {
-        const Child = () => React.createElement('div', { 'data-testid': 'child' });
+    it('子组件挂载到原生画布容器中', async () => {
+        const Child = () => <div data-testid="child" />;
         await render(<Canvas width={100} height={100}>
             <Child />
         </Canvas>);
@@ -206,8 +235,8 @@ describe('Canvas', () => {
     });
     it('祖先主题属性变化时递增 palette revision，驱动绘制节点重绘', async () => {
         const Revision = () => {
-            const { revision } = use(CanvasPaletteContext);
-            return <output data-testid="palette-revision">{revision}</output>;
+            const context = useContext(CanvasPaletteContext);
+            return <output data-testid="palette-revision">{context.revision}</output>;
         };
         const { container } = await render(
             <section>
@@ -216,12 +245,12 @@ describe('Canvas', () => {
                 </Canvas>
             </section>,
         );
-        for (const [attribute, value] of [['data-theme', 'dark'], ['data-crab-design', 'shadcn']] as const) {
+        for (const [attribute, value] of [['data-theme', 'dark'], ['data-crab-design', 'crab']] as const) {
             const before = Number(screen.getByTestId('palette-revision').textContent);
-            await act(async () => {
-                container.querySelector('section')?.setAttribute(attribute, value);
-                await Promise.resolve();
-            });
+            container.querySelector('section')?.setAttribute(attribute, value);
+            await Promise.resolve();
+            await Promise.resolve();
+            flushSync();
             expect(Number(screen.getByTestId('palette-revision').textContent)).toBeGreaterThan(before);
         }
     });
@@ -257,23 +286,23 @@ describe('Canvas', () => {
             </section>,
         );
 
-        await act(async () => {
-            animationFrameCallbacks.shift()?.(0);
-            await Promise.resolve();
-        });
+        animationFrameCallbacks.shift()?.(0);
+        await Promise.resolve();
+        await Promise.resolve();
+        flushSync();
         expect(glMock.uniform4fv).toHaveBeenCalledWith(
             expect.anything(),
             [10 / 255, 20 / 255, 30 / 255, 1],
         );
 
-        await act(async () => {
-            container.querySelector('section')?.setAttribute('data-theme', 'dark');
-            await Promise.resolve();
-        });
-        await act(async () => {
-            animationFrameCallbacks.shift()?.(16);
-            await Promise.resolve();
-        });
+        container.querySelector('section')?.setAttribute('data-theme', 'dark');
+        await Promise.resolve();
+        await Promise.resolve();
+        flushSync();
+        animationFrameCallbacks.shift()?.(16);
+        await Promise.resolve();
+        await Promise.resolve();
+        flushSync();
 
         expect(glMock.uniform4fv).toHaveBeenCalledWith(
             expect.anything(),
@@ -303,10 +332,10 @@ describe('Canvas', () => {
             const cached = parseColor('#123456');
             expect(parseColor('#123456')).toBe(cached);
 
-            await act(async () => {
-                listeners.forcedColorsChange?.(new Event('change') as MediaQueryListEvent);
-                await Promise.resolve();
-            });
+            listeners.forcedColorsChange?.(new Event('change') as MediaQueryListEvent);
+            await Promise.resolve();
+            await Promise.resolve();
+            flushSync();
 
             expect(parseColor('#123456')).not.toBe(cached);
         } finally {

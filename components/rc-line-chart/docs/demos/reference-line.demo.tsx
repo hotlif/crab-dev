@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import LineChart, { type PointClickInfo } from '@crab-dev/rc-line-chart';
 
 export const meta = {

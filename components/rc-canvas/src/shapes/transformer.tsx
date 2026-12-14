@@ -1,4 +1,4 @@
-import { use, useRef } from 'react';
+import { useContext, useLayoutEffect, useRef } from '@crab-dev/aot-dom';
 import { CanvasContext } from '../context/canvas-context.js';
 import { CanvasPaletteContext } from '../context/palette-context.js';
 import Group from './group.js';
@@ -74,11 +74,11 @@ function Transformer({
     onChange,
     onChangeEnd,
 }: TransformerProps) {
-    const ctx = use(CanvasContext);
-    const { palette } = use(CanvasPaletteContext);
-    const handleFill = handleFillProp ?? palette.transformerHandleFill;
-    const handleStroke = handleStrokeProp ?? palette.transformerHandleStroke;
-    const selectionStroke = selectionStrokeProp ?? palette.transformerSelectionStroke;
+    const ctx = useContext(CanvasContext);
+    const canvasPalette = useContext(CanvasPaletteContext);
+    const handleFill = handleFillProp ?? canvasPalette.palette.transformerHandleFill;
+    const handleStroke = handleStrokeProp ?? canvasPalette.palette.transformerHandleStroke;
+    const selectionStroke = selectionStrokeProp ?? canvasPalette.palette.transformerSelectionStroke;
 
     // Group 以矩形中心为锚点，rotation 绕此旋转
     const cx = x + width / 2;
@@ -86,9 +86,8 @@ function Transformer({
 
     // latest-ref 兼 committedState：渲染期同步 props，drag 处理器中也主动写入
     // 确保 onChangeEnd 在 pointerup 时读到最后一次 onChange 提交的值
-    // 注：渲染期写 ref 违反 Rules of React，使编译器降级——是 latest-ref 的有意取舍
     const stateRef = useRef<TransformState>({ x, y, width, height, rotation });
-    stateRef.current = { x, y, width, height, rotation };
+    useLayoutEffect(() => { stateRef.current = { x, y, width, height, rotation }; }, [x, y, width, height, rotation]);
 
     // 可变实例状态 ref：旋转拖拽开始时的角度偏移快照（onDragStart 写，onDrag 读）
     const rotateStartRef = useRef<number | null>(null);

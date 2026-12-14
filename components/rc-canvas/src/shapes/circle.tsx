@@ -1,4 +1,4 @@
-import { use, useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from '@crab-dev/aot-dom';
 import { CanvasContext } from '../context/canvas-context.js';
 import { CanvasPaletteContext } from '../context/palette-context.js';
 import { parseColor } from '../math/color.js';
@@ -47,17 +47,20 @@ function Circle({
     onDrag,
     onDragEnd,
 }: CircleProps) {
-    const ctx = use(CanvasContext);
-    const { revision: paletteRevision } = use(CanvasPaletteContext);
+    const ctx = useContext(CanvasContext);
+    const canvasPalette = useContext(CanvasPaletteContext);
     // 可变实例状态 ref：持有注册 id，跨渲染不触发 rerender
     const cmdIdRef = useRef<number | null>(null);
-    const hole = Math.max(0, innerRadius);
-    const sweep = endAngle === undefined ? FULL_TURN : Math.min(FULL_TURN, endAngle - startAngle);
-    const start = startAngle % FULL_TURN;
+    // 绘制与命中使用同一套转换规则，更新时读取当前扇形参数。
+    const geometry = () => ({
+        innerRadius: Math.max(0, innerRadius),
+        sweep: endAngle === undefined ? FULL_TURN : Math.min(FULL_TURN, endAngle - startAngle),
+        startAngle: startAngle % FULL_TURN,
+    });
 
     const buildCmd = () => {
         // 读取 revision 让 CSS 变量 / 系统色在主题变化时重新解析。
-        void paletteRevision;
+        void canvasPalette.revision;
         const fillColor = parseColor(ctx.resolveColor(fill, 'transparent', 'shapeFill'));
         const strokeColor = parseColor(ctx.resolveColor(stroke, 'transparent', 'shapeStroke'));
         const appliedFill: ColorRGBA =
@@ -71,7 +74,7 @@ function Circle({
         return {
             kind: 'sdf-circle' as const,
             cx, cy, r,
-            innerRadius: hole, startAngle: start, sweep,
+            ...geometry(),
             fill: appliedFill,
             stroke: appliedStroke,
             strokeWidth,
@@ -91,6 +94,7 @@ function Circle({
             const dx = lx - cx;
             const dy = ly - cy;
             const distance = Math.hypot(dx, dy);
+            const { innerRadius: hole, sweep, startAngle: start } = geometry();
             if (!(hole < r && distance >= hole && distance <= r && sweep > 0)) return false;
             if (sweep >= FULL_TURN) return true;
             const offset = (Math.atan2(dy, dx) - start) % FULL_TURN;

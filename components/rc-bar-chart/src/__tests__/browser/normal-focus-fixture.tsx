@@ -1,5 +1,4 @@
-import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { mount, flushSync } from '@crab-dev/aot-dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import BarChart from '../../../esm/index.mjs';
 import { colorChannels, matchingPixels, screenshotPixels } from '../../../../../test/forced-color-pixels.mjs';
@@ -15,12 +14,12 @@ function check(condition: unknown, message: string): asserts condition {
 /** Real published HTML/CSS focus paint; no forced pseudo-state or animation override. */
 export function installNormalFocusFixture(subject: Subject): void {
     const params = new URLSearchParams(location.search);
-    const designSystem = params.get('designSystem') as 'md3' | 'macos' | 'shadcn';
+    const designSystem = params.get('designSystem') as 'crab';
     const colorMode = params.get('colorMode') as 'light' | 'dark';
-    check(['md3', 'macos', 'shadcn'].includes(designSystem) && ['light', 'dark'].includes(colorMode), 'Invalid normal focus configuration');
+    check(['crab'].includes(designSystem) && ['light', 'dark'].includes(colorMode), 'Invalid normal focus configuration');
     const host = document.getElementById('root');
     check(host, 'Missing normal focus host');
-    const root = createRoot(host);
+
     let callbacks = 0;
     function required(selector: string): HTMLElement {
         const nodes = host!.querySelectorAll<HTMLElement>(selector);
@@ -80,8 +79,8 @@ export function installNormalFocusFixture(subject: Subject): void {
     }
     async function prepare() {
         check(!matchMedia('(forced-colors: active)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches, 'Unexpected normal focus media');
-        flushSync(() => root.render(<ConfigProvider designSystem={designSystem} colorMode={colorMode} locale="en-US">
-            <main style={{ padding: 48, minHeight: 620, background: 'var(--token-semantic-color-background-surface)', color: 'var(--token-semantic-color-text-primary)' }}>
+        flushSync(() => mount(host!, <ConfigProvider designSystem={designSystem} colorMode={colorMode} locale="en-US">
+            <main style={{ padding: '48px', minHeight: '620px', background: 'var(--token-semantic-color-background-surface)', color: 'var(--token-semantic-color-text-primary)' }}>
                 <section data-chart-root>
                     <BarChart width={600} height={320} categories={['East', 'West']}
                         series={[{ name: 'Online', data: [820, 640] }, { name: 'Store', data: [620, 400] }]}

@@ -1,5 +1,5 @@
 import { Line, Marker } from '@crab-dev/rc-canvas';
-import { use } from 'react';
+import { bind, useContext } from '@crab-dev/aot-dom';
 import { FlowDiagramPaletteContext } from './palette-context.js';
 
 export interface FlowEdgePoint {
@@ -118,10 +118,8 @@ function FlowEdge({
     onMouseEnter,
     onMouseLeave,
 }: FlowEdgeProps) {
-    const palette = use(FlowDiagramPaletteContext);
+    const palette = useContext(FlowDiagramPaletteContext);
     const color = colorProp ?? palette.edge;
-
-    if (points.length < 2) return null;
 
     const shrink = arrowSize * 0.62;
     const last = points.length - 1;
@@ -129,56 +127,59 @@ function FlowEdge({
 
     // 累计绘制弧长：各段 Line 的 v_line_pos 均从 0 起算，把累计弧长作为
     // dashPhase 传入才能让虚线图案（含流动动效）跨拐角、跨交叉缺口连续。
-    let arcAcc = 0;
+    const segments = () => {
+        let arcAcc = 0;
+        return points.slice(0, -1).flatMap((p, i) => {
+            const q = points[i + 1];
+            const isLast = i === last - 1;
+            const isFirst = i === 0;
+
+            const dx = q.x - p.x;
+            const dy = q.y - p.y;
+            const len = Math.sqrt(dx * dx + dy * dy);
+            const cos = len > 0 ? dx / len : 0;
+            const sin = len > 0 ? dy / len : 0;
+
+            const x2 = isLast && arrowEnd && len > shrink ? q.x - shrink * cos : q.x;
+            const y2 = isLast && arrowEnd && len > shrink ? q.y - shrink * sin : q.y;
+            const x1 = isFirst && arrowStart && len > shrink ? p.x + shrink * cos : p.x;
+            const y1 = isFirst && arrowStart && len > shrink ? p.y + shrink * sin : p.y;
+
+            const from: FlowEdgePoint = { x: x1, y: y1 };
+            const to: FlowEdgePoint   = { x: x2, y: y2 };
+
+            const segs = hasCrossings
+                ? splitSeg(from, to, crossings, hopGap)
+                : [{ from, to }];
+
+            const segStart = arcAcc;
+            arcAcc += Math.hypot(to.x - from.x, to.y - from.y);
+
+            return segs.map((seg, si) => (
+                <Line
+                    key={`${i}-${si}`}
+                    x1={seg.from.x} y1={seg.from.y}
+                    x2={seg.to.x}   y2={seg.to.y}
+                    color={color}
+                    lineWidth={lineWidth}
+                    dashLength={dashLength}
+                    gapLength={gapLength}
+                    flowSpeed={flowSpeed}
+                    dashPhase={segStart + Math.hypot(seg.from.x - from.x, seg.from.y - from.y)}
+                    zIndex={zIndex}
+                    onClick={onClick}
+                    onMouseEnter={onMouseEnter}
+                    onMouseLeave={onMouseLeave}
+                />
+            ));
+        });
+    };
 
     return (
         <>
-            {points.slice(0, -1).map((p, i) => {
-                const q = points[i + 1];
-                const isLast = i === last - 1;
-                const isFirst = i === 0;
+            {bind(segments, () => [points, arrowEnd, arrowStart, arrowSize, crossings, hopGap])}
 
-                const dx = q.x - p.x;
-                const dy = q.y - p.y;
-                const len = Math.sqrt(dx * dx + dy * dy);
-                const cos = len > 0 ? dx / len : 0;
-                const sin = len > 0 ? dy / len : 0;
-
-                const x2 = isLast && arrowEnd && len > shrink ? q.x - shrink * cos : q.x;
-                const y2 = isLast && arrowEnd && len > shrink ? q.y - shrink * sin : q.y;
-                const x1 = isFirst && arrowStart && len > shrink ? p.x + shrink * cos : p.x;
-                const y1 = isFirst && arrowStart && len > shrink ? p.y + shrink * sin : p.y;
-
-                const from: FlowEdgePoint = { x: x1, y: y1 };
-                const to: FlowEdgePoint   = { x: x2, y: y2 };
-
-                const segs = hasCrossings
-                    ? splitSeg(from, to, crossings, hopGap)
-                    : [{ from, to }];
-
-                const segStart = arcAcc;
-                arcAcc += Math.hypot(to.x - from.x, to.y - from.y);
-
-                return segs.map((seg, si) => (
-                    <Line
-                        key={`${i}-${si}`}
-                        x1={seg.from.x} y1={seg.from.y}
-                        x2={seg.to.x}   y2={seg.to.y}
-                        color={color}
-                        lineWidth={lineWidth}
-                        dashLength={dashLength}
-                        gapLength={gapLength}
-                        flowSpeed={flowSpeed}
-                        dashPhase={segStart + Math.hypot(seg.from.x - from.x, seg.from.y - from.y)}
-                        zIndex={zIndex}
-                        onClick={onClick}
-                        onMouseEnter={onMouseEnter}
-                        onMouseLeave={onMouseLeave}
-                    />
-                ));
-            })}
-
-            {arrowEnd && (() => {
+            {bind(() => points.length >= 2 && arrowEnd && (() => {
                 const p = points[last - 1];
                 const q = points[last];
                 const angle = Math.atan2(q.y - p.y, q.x - p.x);
@@ -191,9 +192,9 @@ function FlowEdge({
                         zIndex={zIndex}
                     />
                 );
-            })()}
+            })(), () => [arrowEnd, points])}
 
-            {arrowStart && (() => {
+            {bind(() => points.length >= 2 && arrowStart && (() => {
                 const p = points[0];
                 const q = points[1];
                 const angle = Math.atan2(p.y - q.y, p.x - q.x);
@@ -206,7 +207,7 @@ function FlowEdge({
                         zIndex={zIndex}
                     />
                 );
-            })()}
+            })(), () => [arrowStart, points])}
         </>
     );
 }

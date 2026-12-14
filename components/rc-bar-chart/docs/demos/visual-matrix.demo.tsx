@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import BarChart from '@crab-dev/rc-bar-chart';
 import Button from '@crab-dev/rc-button';
@@ -25,7 +25,7 @@ export default function VisualMatrixDemo() {
     ];
     return <div className={stackStyle}>
         <div className={rowStyle}>
-            <label>验收状态 <select aria-label="验收状态" value={mode} onChange={event => setMode(event.target.value)}>
+            <label>验收状态 <select aria-label="验收状态" value={mode} onChange={event => setMode(event.currentTarget.value)}>
                 {['default', 'empty', 'horizontal', 'stacked', 'negative', 'long-text'].map(value => <option key={value} value={value}>{value}</option>)}
             </select></label>
             <Button appearance="outlined" onClick={() => setRevision(value => value + 1)}>刷新数据</Button>

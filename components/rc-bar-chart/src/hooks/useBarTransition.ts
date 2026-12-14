@@ -1,7 +1,7 @@
 /**
  * 柱几何过渡动画。
  *
- * 纯函数部分（easing / 单帧采样）不依赖 React 与 DOM，便于独立单测；
+ * 纯函数部分（easing / 单帧采样）不依赖组件运行时与 DOM，便于独立单测；
  * hook 部分用 requestAnimationFrame 驱动，每帧重算显示几何并触发重渲染，
  * 由 rc-canvas 的 Rect（props 变化即刷新绘制命令）落到一次 GPU 重绘。
  *
@@ -19,7 +19,7 @@
  * 冲突，因此堆叠模式关闭错峰、全类目同步生长。
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useCell, useEffect, useLayoutEffect, useRef } from '@crab-dev/aot-dom';
 import { useMediaQuery } from '@crab-dev/rc-hooks';
 import type { BarRect, ChartOrientation } from '../layout.js';
 
@@ -127,27 +127,30 @@ export interface BarTransitionOptions {
 /**
  * 返回当前帧应渲染的柱几何。`animate` 关闭或系统偏好「减弱动态」时直接返回终态。
  */
-export function useBarTransition(bars: BarRect[], options: BarTransitionOptions): BarRect[] {
+export function useBarTransition(readBars: () => BarRect[], readOptions: () => BarTransitionOptions): () => BarRect[] {
     const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
-    const { zeroPos, orientation, categoryCount, animate, width, height, ready = true, staggered = true } = options;
 
     // 首帧即为基线态，避免「先闪终态再回落」；reduce / 关闭动画时直接终态
-    const [display, setDisplay] = useState<BarRect[]>(() =>
-        (animate && !prefersReducedMotion()
+    const [display, setDisplay] = useCell<BarRect[]>(() => {
+        const bars = readBars();
+        const { animate, zeroPos, orientation } = readOptions();
+        return animate && !prefersReducedMotion()
             ? bars.map(b => ({ ...b, ...baselineGeom(b, zeroPos, orientation) }))
-            : bars),
-    );
+            : bars;
+    });
 
     // 可变实例状态 ref：rAF 句柄，跨渲染持有、不应触发重渲染
     const rafRef = useRef(0);
     // 可变实例状态 ref：当前帧显示几何，供动画被打断时作为新起点续接
-    const displayRef = useRef<BarRect[]>(display);
+    const displayRef = useRef<BarRect[]>(display());
     // 可变实例状态 ref：上次 target 签名，用于判定是否需要重启动画
     const sigRef = useRef<string>('');
     // 可变实例状态 ref：上次画布尺寸，区分「容器 resize」与「数据变化」
     const sizeRef = useRef<{ width: number; height: number } | null>(null);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
+        const bars = readBars();
+        const { zeroPos, orientation, categoryCount, animate, width, height, ready = true, staggered = true } = readOptions();
         // 宽度未测定（width="auto" 首测前）：不消费入场，避免动画在回退宽度下启动
         // 后立刻被真实宽度打断、从错误布局的中间几何滑移过去
         if (!ready) return;
@@ -160,7 +163,7 @@ export function useBarTransition(bars: BarRect[], options: BarTransitionOptions)
         const isFirst = sigRef.current === '';
 
         // resize 直接落终态：柱即时跟随新布局，补间 / 错峰只留给数据变化
-        if (!animate || reducedMotion || prefersReducedMotion() || resized) {
+        if (!animate || reducedMotion() || prefersReducedMotion() || resized) {
             cancelAnimationFrame(rafRef.current);
             sigRef.current = sig;
             // Layout may return an equivalent new array on every render. Avoid
@@ -201,9 +204,12 @@ export function useBarTransition(bars: BarRect[], options: BarTransitionOptions)
             rafRef.current = requestAnimationFrame(tick);
         };
         rafRef.current = requestAnimationFrame(tick);
-    }, [bars, zeroPos, orientation, categoryCount, animate, width, height, ready, staggered, reducedMotion]);
+    }, () => {
+        const { zeroPos, orientation, categoryCount, animate, width, height, ready, staggered } = readOptions();
+        return [readBars(), zeroPos, orientation, categoryCount, animate, width, height, ready, staggered, reducedMotion()];
+    });
 
-    // 卸载时停止动画，并重置签名与尺寸记录：重挂载（StrictMode 双调用 / HMR）即视作
+    // 卸载时停止动画，并重置签名与尺寸记录：重挂载即视作
     // 全新入场。否则签名去重会拦下重挂后的 effect，而 rAF 已在卸载时取消——
     // 动画永不启动，画面停留在基线零厚（空白），直到下一次数据变化
     useEffect(() => () => {

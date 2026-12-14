@@ -6,7 +6,7 @@
  * `animate` 关闭或系统偏好「减弱动态」时瞬时切换。
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useCell, useEffect, useLayoutEffect, useRef } from '@crab-dev/aot-dom';
 import { useMediaQuery } from '@crab-dev/rc-hooks';
 
 /** 非活动类目的保留系数：柱色向背景混合后仍清晰可辨，只是退居次要 */
@@ -28,25 +28,27 @@ function prefersReducedMotion(): boolean {
 
 /** 返回每个类目当前帧的不透明度系数（下标 = categoryIndex） */
 export function useCategoryDim(
-    activeIndex: number | null,
-    categoryCount: number,
-    animate: boolean,
-): number[] {
+    readActive: () => number | null,
+    readCount: () => number,
+    readAnimate: () => boolean,
+): () => number[] {
     const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
-    const [dims, setDims] = useState<number[]>(() => dimTargets(activeIndex, categoryCount));
+    const [dims, setDims] = useCell<number[]>(() => dimTargets(readActive(), readCount()));
 
     // 可变实例状态 ref：rAF 句柄，跨渲染持有、不应触发重渲染
     const rafRef = useRef(0);
     // 可变实例状态 ref：当前帧系数，供补间被打断时作为新起点续接
-    const dimsRef = useRef<number[]>(dims);
+    const dimsRef = useRef<number[]>(dims());
     // 可变实例状态 ref：上次目标签名，避免每帧重渲染时重启补间
-    const keyRef = useRef(`${activeIndex}|${categoryCount}`);
+    const keyRef = useRef(String(readActive()) + '|' + readCount());
 
-    useEffect(() => {
+    useLayoutEffect(() => {
+        const activeIndex = readActive();
+        const categoryCount = readCount();
         const key = `${activeIndex}|${categoryCount}`;
         const targets = dimTargets(activeIndex, categoryCount);
 
-        if (!animate || reducedMotion || prefersReducedMotion()) {
+        if (!readAnimate() || reducedMotion() || prefersReducedMotion()) {
             cancelAnimationFrame(rafRef.current);
             keyRef.current = key;
             dimsRef.current = targets;
@@ -71,7 +73,7 @@ export function useCategoryDim(
             if (t < 1) rafRef.current = requestAnimationFrame(tick);
         };
         rafRef.current = requestAnimationFrame(tick);
-    }, [activeIndex, categoryCount, animate, reducedMotion]);
+    }, () => [readActive(), readCount(), readAnimate(), reducedMotion()]);
 
     // 卸载时停止补间
     useEffect(() => () => cancelAnimationFrame(rafRef.current), []);

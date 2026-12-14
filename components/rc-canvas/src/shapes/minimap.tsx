@@ -1,4 +1,5 @@
-import { use, useRef, useEffect, type CSSProperties, type PointerEvent } from 'react';
+import { useContext, useLayoutEffect, useRef, useEffect, type DOMEvent } from '@crab-dev/aot-dom';
+import { useDevicePixelRatio } from '@crab-dev/rc-hooks/internal';
 import { CanvasContext } from '../context/canvas-context.js';
 import { CanvasPaletteContext } from '../context/palette-context.js';
 import { invertMat3, applyMat3 } from '../math/matrix.js';
@@ -14,11 +15,11 @@ export interface MinimapProps {
     position?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
     /** 距 Canvas 边缘的内边距（px），默认 12 */
     padding?: number;
-    /** 背景色；缺省取 Canvas palette.minimapBackground */
+    /** 背景色；缺省取 Canvas 色板的 minimapBackground */
     background?: string;
-    /** 视口框描边色；缺省取 Canvas palette.minimapViewportStroke */
+    /** 视口框描边色；缺省取 Canvas 色板的 minimapViewportStroke */
     viewportStroke?: string;
-    /** 视口框填充色；缺省取 Canvas palette.minimapViewportFill */
+    /** 视口框填充色；缺省取 Canvas 色板的 minimapViewportFill */
     viewportFill?: string;
 }
 
@@ -76,9 +77,10 @@ function Minimap({
     viewportStroke: viewportStrokeProp,
     viewportFill: viewportFillProp,
 }: MinimapProps) {
-    const ctx = use(CanvasContext);
-    const { palette, revision: paletteRevision } = use(CanvasPaletteContext);
+    const ctx = useContext(CanvasContext);
+    const canvasPalette = useContext(CanvasPaletteContext);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const readDpr = useDevicePixelRatio(canvasRef);
     const rafRef = useRef(0);
 
     // 可变实例状态 ref：每帧更新的映射参数，供指针事件读取
@@ -90,27 +92,26 @@ function Minimap({
 
     // ── rAF 绘制循环 ──────────────────────────────────────────────────────────
 
-    useEffect(() => {
-        // 可变实例状态 ref：dpr 在 mount 时绑定，与 canvas attribute 保持一致
-        const dpr = Math.max(window.devicePixelRatio ?? 1, 1);
+    useLayoutEffect(() => {
+        const dpr = readDpr();
         const background = ctx.resolveColor(
-            backgroundProp ?? palette.minimapBackground,
-            palette.minimapBackground,
+            backgroundProp ?? canvasPalette.palette.minimapBackground,
+            canvasPalette.palette.minimapBackground,
             'minimapBackground',
         );
         const viewportStroke = ctx.resolveColor(
-            viewportStrokeProp ?? palette.minimapViewportStroke,
-            palette.minimapViewportStroke,
+            viewportStrokeProp ?? canvasPalette.palette.minimapViewportStroke,
+            canvasPalette.palette.minimapViewportStroke,
             'minimapViewportStroke',
         );
         const viewportFill = ctx.resolveColor(
-            viewportFillProp ?? palette.minimapViewportFill,
-            palette.minimapViewportFill,
+            viewportFillProp ?? canvasPalette.palette.minimapViewportFill,
+            canvasPalette.palette.minimapViewportFill,
             'minimapViewportFill',
         );
         const imageFallback = ctx.resolveColor(
-            palette.minimapImageFallback,
-            palette.minimapImageFallback,
+            canvasPalette.palette.minimapImageFallback,
+            canvasPalette.palette.minimapImageFallback,
             'minimapImageFallback',
         );
 
@@ -242,18 +243,19 @@ function Minimap({
 
         rafRef.current = requestAnimationFrame(draw);
         return () => cancelAnimationFrame(rafRef.current);
-    }, [
+    }, () => [
         ctx,
+        readDpr(),
         mmW,
         mmH,
         backgroundProp,
         viewportFillProp,
         viewportStrokeProp,
-        palette.minimapBackground,
-        palette.minimapViewportFill,
-        palette.minimapViewportStroke,
-        palette.minimapImageFallback,
-        paletteRevision,
+        canvasPalette.palette.minimapBackground,
+        canvasPalette.palette.minimapViewportFill,
+        canvasPalette.palette.minimapViewportStroke,
+        canvasPalette.palette.minimapImageFallback,
+        canvasPalette.revision,
     ]);
 
     // ── 原生 wheel：控制主视口缩放 ───────────────────────────────────────────
@@ -270,11 +272,11 @@ function Minimap({
         };
         cvs.addEventListener('wheel', onWheel, { passive: false });
         return () => cvs.removeEventListener('wheel', onWheel);
-    }, [ctx]);
+    });
 
     // ── 指针事件工具 ──────────────────────────────────────────────────────────
 
-    const toMmLocal = (e: PointerEvent<HTMLCanvasElement>): { mmX: number; mmY: number } => {
+    const toMmLocal = (e: DOMEvent<HTMLCanvasElement, PointerEvent>): { mmX: number; mmY: number } => {
         const cvs = canvasRef.current;
         if (!cvs) return { mmX: 0, mmY: 0 };
         const rect = cvs.getBoundingClientRect();
@@ -300,7 +302,7 @@ function Minimap({
 
     // ── 指针事件处理 ──────────────────────────────────────────────────────────
 
-    const onPointerDown = (e: PointerEvent<HTMLCanvasElement>) => {
+    const onPointerDown = (e: DOMEvent<HTMLCanvasElement, PointerEvent>) => {
         e.stopPropagation();
         e.currentTarget.setPointerCapture(e.pointerId);
         const { mmX, mmY } = toMmLocal(e);
@@ -320,7 +322,7 @@ function Minimap({
         e.currentTarget.style.cursor = 'grabbing';
     };
 
-    const onPointerMove = (e: PointerEvent<HTMLCanvasElement>) => {
+    const onPointerMove = (e: DOMEvent<HTMLCanvasElement, PointerEvent>) => {
         const { mmX, mmY } = toMmLocal(e);
         const drag = dragRef.current;
 
@@ -346,7 +348,7 @@ function Minimap({
         }
     };
 
-    const onPointerUp = (e: PointerEvent<HTMLCanvasElement>) => {
+    const onPointerUp = (e: DOMEvent<HTMLCanvasElement, PointerEvent>) => {
         e.currentTarget.releasePointerCapture(e.pointerId);
         dragRef.current = null;
         // 恢复 cursor：检测当前鼠标位置
@@ -356,27 +358,21 @@ function Minimap({
 
     // ── JSX ───────────────────────────────────────────────────────────────────
 
-    const posStyle: CSSProperties = {
-        position: 'absolute',
-        ...(position.startsWith('bottom') ? { bottom: padding } : { top: padding }),
-        ...(position.endsWith('right') ? { right: padding } : { left: padding }),
-    };
-
-    const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio ?? 1) : 1;
-
     return (
         <canvas
             ref={canvasRef}
-            width={Math.round(mmW * dpr)}
-            height={Math.round(mmH * dpr)}
+            width={Math.round(mmW * readDpr())}
+            height={Math.round(mmH * readDpr())}
             style={{
-                ...posStyle,
-                width: mmW,
-                height: mmH,
-                borderRadius: 6,
-                boxShadow: palette.minimapShadow,
+                position: 'absolute',
+                ...(position.startsWith('bottom') ? { bottom: padding + 'px' } : { top: padding + 'px' }),
+                ...(position.endsWith('right') ? { right: padding + 'px' } : { left: padding + 'px' }),
+                width: mmW + 'px',
+                height: mmH + 'px',
+                borderRadius: '6px',
+                boxShadow: canvasPalette.palette.minimapShadow,
                 cursor: 'crosshair',
-                border: `1px solid ${palette.minimapBorder}`,
+                border: `1px solid ${canvasPalette.palette.minimapBorder}`,
             }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
