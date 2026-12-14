@@ -1,39 +1,17 @@
 ---
 name: library-inventory
-description: 修改 library.manifest.json，新增或下线组件包，调整能力族、分类、生命周期或设计覆盖时使用。覆盖唯一来源边界、turbo.json 拓扑生成、站点导航与覆盖矩阵派生，以及 check:architecture 校验。清单与包不一致或拓扑过期时加载本技能。
+description: 增删或弃用组件包，调整产品清单和设计覆盖证据，追查构建依赖环及 turbo.json 漂移。
 ---
 
-# 产品清单
+# 清单与构建依赖
 
-## 何时使用
-
-- 新增或下线 `components/rc-*` 包，调整族、分类、`status` 或 `designCoverage`。
-- `yarn check:architecture` 报清单与包不一致、命令契约失败或 `turbo.json` 过期。
-
-## 唯一来源
-
-运行 `yarn ai:context library.manifest.json` 定位入口；字段职责与生命周期见[库架构](../../../.website/docs/guides/library-architecture.mdx)，有效字段与校验以真实清单及 `scripts/check-library.mjs` 为准。
-
-## 派生与校验
-
-- `turbo.json` 由 `scripts/generate-library-tasks.mjs` 生成：任务输入输出与依赖拓扑，不要手改。
-- 站点导航、组件目录、覆盖矩阵由 `.website/scripts/generate/generate-component-docs.mjs` 从清单与组件类型派生。
-- 读取统一走 `scripts/library-manifest.mjs`；校验在 `scripts/check-library.mjs`（路径、族依赖方向、React peer、设计覆盖证据）；命令契约在 `scripts/check-commands.mjs`。
-
-## 流程
-
-1. 改清单与包本身；新包需要 workspace 依赖、`peerDependencies`、`crab` 配置、`docs/` 与 `src/` 结构（见 [component-change](../component-change/SKILL.md)）。
-2. `yarn generate:architecture` 重写 `turbo.json`。
-3. `yarn workspace @crab-dev/website generate:docs` 更新站点派生内容。
-4. 校验 `yarn check:architecture`：清单校验 + 命令契约 + 拓扑 `--check` 比对。
-5. 再跑 `yarn test:architecture`；包导出或依赖变化时补 `yarn build:library`、`yarn check:exports`、`yarn check:consumer`。
-6. 同步迁移说明与规范正文；公共规则变化补测试与 changeset。
-
-## 验证
-
-| 改动 | 至少运行 |
+| 任务 | 核对顺序 |
 | --- | --- |
-| 清单字段 | `yarn check:architecture`、`yarn test:architecture` |
-| 新包 | 上述 + 包内 `check` + `yarn build:library` |
-| 拓扑 | `yarn generate:architecture` 后 `yarn check:architecture` |
+| 新增包 | 对齐[清单](../../../library.manifest.json)的名称、路径与包声明。按[组件规则](../../../components/AGENTS.md)先写用例，补齐包内文档、[教学与目录数据](../../../.website/content/README.md)和站点依赖 |
+| 弃用或移除 | 弃用时填写 `deprecation` 和迁移去向。删除前用 `yarn ai:context <包名> --dependents` 找直接使用方，另查测试、站点和配置中的引用 |
+| 更新设计覆盖 | 标记 `verified` 前按[证据校验器](../../../scripts/design-verification.mjs)核对源码标识、产物指纹、覆盖范围和证据路径。证据不足保留 `partial` |
+| 构建顺序异常 | 沿[依赖图](../../../scripts/library-graph.mjs)核对生产依赖、源码导入和令牌引用。仅供 Demo 使用的依赖放入 `devDependencies` 并登记 `crab.docsDependencies`。仅测试缺少上游构建时查测试导入 |
 
+若改变校验或拓扑算法，先在[架构测试](../../../scripts/library-contract.test.mjs)用最小包关系复现，运行 `yarn test:architecture` 确认失败后再改实现。
+
+修改来源后运行 `yarn generate:architecture` 刷新设计注册信息和任务拓扑，重跑 `yarn test:architecture` 与 `yarn check:architecture`。导航、依赖页、覆盖矩阵和根 README 库存区由[站点生成](../../../.website/AGENTS.md#交付检查)更新。
