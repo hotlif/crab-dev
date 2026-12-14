@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode, Ref } from 'react';
+import type { HTMLAttributes, Child, RefTarget } from '@crab-dev/aot-dom';
 
 /**
  * 尺寸档位, 与 rc-button / rc-segmented 对齐。
@@ -23,7 +23,7 @@ export interface SpinProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childre
     /**
      * 指示器下方的提示文案。给出后即作为无障碍名, 读屏播报该文案而非默认的 label
      */
-    tip?: ReactNode;
+    tip?: Child;
 
     /**
      * 延迟显示的毫秒数, 默认 0（立即显示）。
@@ -36,7 +36,7 @@ export interface SpinProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childre
     /**
      * 自定义指示器, 替换默认的旋转环
      */
-    indicator?: ReactNode;
+    indicator?: Child;
 
     /**
      * 无障碍名, 默认 "加载中"。仅在未提供 tip 时生效
@@ -47,10 +47,10 @@ export interface SpinProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childre
      * 被加载状态笼罩的内容。传入后进入包裹模式：内容变淡并被 inert 阻断交互,
      * 指示器浮于其上；不传则作为独立指示器渲染
      */
-    children?: ReactNode;
+    children?: Child;
 
     /**
      * 根节点 ref
      */
-    ref?: Ref<HTMLDivElement>;
+    ref?: RefTarget<HTMLDivElement>;
 }

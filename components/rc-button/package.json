@@ -42,33 +42,26 @@
         "./package.json": "./package.json"
     },
     "dependencies": {
-        "@crab-dev/css": "0.1.57",
+        "@crab-dev/css": "0.2.0",
         "@crab-dev/rc-config-provider": "workspace:^",
         "@crab-dev/rc-spin": "workspace:^"
     },
     "devDependencies": {
+        "@crab-dev/aot-dom": "0.2.0",
         "@crab-dev/rc-token-semantic": "workspace:^",
         "@crab-dev/standards-typescript-preset": "workspace:^",
-        "@crab-dev/wake": "0.1.57",
+        "@crab-dev/wake": "0.2.0",
         "@types/node": "^26.6.6",
-        "@types/react": "^19.3.0",
-        "@types/react-dom": "^19.3.0",
-        "lucide-react": "^1.76.0",
         "prettier": "^3.10.1",
-        "react": "19.3.0",
-        "react-dom": "19.3.0",
-        "react-router": "^8.5.2",
         "typescript": "7.0.2"
     },
     "engines": {
         "node": ">=22"
     },
     "crab": {
-        "docsDependencies": [
-            "lucide-react"
-        ]
+        "docsDependencies": []
     },
     "peerDependencies": {
-        "react": "^19.2.0"
+        "@crab-dev/aot-dom": "^0.2.0"
     }
 }

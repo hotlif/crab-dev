@@ -1,12 +1,13 @@
-import { useState, type RefObject } from 'react';
+import { useCell, type Ref } from '@crab-dev/aot-dom';
+import { readSource, type Source } from './source.js';
 import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect.js';
 
-/** Internal raster resolution follows the element's actual document and display. */
-export function useDevicePixelRatio(target: RefObject<Element | null>, enabled?: boolean): number {
-    const observeResolution = enabled ?? true;
-    const [ratio, setRatio] = useState(() => typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1);
+/** Internal raster resolution follows the element's actual document and display. Omit enabled to track changes by default. */
+export function useDevicePixelRatio(target: Ref<Element | null>, enabled?: Source<boolean>): () => number {
+    const active = () => enabled === undefined || readSource(enabled);
+    const [ratio, setRatio] = useCell(() => typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1);
     useIsomorphicLayoutEffect(() => {
-        if (!observeResolution) return;
+        if (!active()) return;
         const view = target.current?.ownerDocument.defaultView ?? (typeof window === 'undefined' ? undefined : window);
         if (!view) return;
         let media: MediaQueryList | undefined;
@@ -23,6 +24,6 @@ export function useDevicePixelRatio(target: RefObject<Element | null>, enabled?:
         update();
         view.addEventListener('resize', update);
         return () => { view.removeEventListener('resize', update); media?.removeEventListener('change', update); };
-    }, [target, observeResolution]);
+    }, () => [target.current, active()]);
     return ratio;
 }

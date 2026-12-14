@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import { useCell, useEffect, useRef, type DOMEvent } from "@crab-dev/aot-dom";
 import { useControllableValue } from "./useControllableValue.js";
 import { useEventCallback } from "./useEventCallback.js";
 
@@ -37,7 +36,7 @@ export interface DragResizeResult {
     reset: () => void;
     /** 铺到分隔条元素上的事件 props */
     handleProps: {
-        onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
+        onPointerDown: (event: DOMEvent<HTMLElement, PointerEvent>) => void;
     };
 }
 
@@ -56,56 +55,40 @@ export interface DragResizeResult {
  * `touch-action: none`，否则触屏拖动会触发页面滚动）。
  */
 export function useDragResize(options: DragResizeOptions): DragResizeResult {
-    const {
-        size: sizeProp,
-        defaultSize,
-        min = 0,
-        max = Number.POSITIVE_INFINITY,
-        axis = "x",
-        edge = "end",
-        onChange,
-        onDraggingChange,
-    } = options;
-
-    const clamp = (value: number) => Math.min(max, Math.max(min, value));
-
-    const [size, setSizeRaw] = useControllableValue<number>({
-        value: sizeProp,
-        defaultValue: clamp(defaultSize),
-        onValueChange: onChange,
+    const clamp = (value: number) => Math.min(options.max ?? Infinity, Math.max(options.min ?? 0, value));
+    const pair = useControllableValue<number>({
+        get value() { return options.size; },
+        defaultValue: clamp(options.defaultSize),
+        get onValueChange() { return options.onChange; },
     });
-    const [dragging, setDraggingState] = useState(false);
-
-    // 拖拽读起点尺寸走 ref：pointermove 闭包建立于 pointerdown 时刻，读 state 会滞后一帧
-    const sizeRef = useRef(size);
-    sizeRef.current = size;
-
+    const [dragging, setDraggingState] = useCell(false);
     const setDragging = useEventCallback((next: boolean) => {
         setDraggingState(next);
-        onDraggingChange?.(next);
+        options.onDraggingChange?.(next);
     });
 
     const setSize = useEventCallback((next: number) => {
-        setSizeRaw(clamp(next));
+        pair[1](clamp(next));
     });
 
     const reset = useEventCallback(() => {
-        setSizeRaw(clamp(defaultSize));
+        pair[1](clamp(options.defaultSize));
     });
 
     // 进行中拖拽的清理函数；组件卸载时兜底执行，不让 window 监听与全局样式锁泄漏
     const cleanupRef = useRef<(() => void) | null>(null);
     useEffect(() => () => cleanupRef.current?.(), []);
 
-    const onPointerDown = useEventCallback((event: ReactPointerEvent<HTMLElement>) => {
+    const onPointerDown = useEventCallback((event: DOMEvent<HTMLElement, PointerEvent>) => {
         // 鼠标仅响应主键；触屏 / 触控笔的 button 同为 0，天然放行
         if (event.button !== 0) {
             return;
         }
         event.preventDefault();
 
+        const { axis = "x", edge = "end" } = options;
         const startPos = axis === "x" ? event.clientX : event.clientY;
-        const startSize = sizeRef.current;
+        const startSize = clamp(pair[0]);
         const sign = edge === "end" ? 1 : -1;
         const handle = event.currentTarget;
 
@@ -123,7 +106,7 @@ export function useDragResize(options: DragResizeOptions): DragResizeResult {
 
         const onMove = (moveEvent: globalThis.PointerEvent) => {
             const current = axis === "x" ? moveEvent.clientX : moveEvent.clientY;
-            setSizeRaw(clamp(startSize + sign * (current - startPos)));
+            pair[1](clamp(startSize + sign * (current - startPos)));
         };
         const cleanup = () => {
             window.removeEventListener("pointermove", onMove);
@@ -140,5 +123,9 @@ export function useDragResize(options: DragResizeOptions): DragResizeResult {
         window.addEventListener("pointercancel", cleanup);
     });
 
-    return { size, dragging, setSize, reset, handleProps: { onPointerDown } };
+    return {
+        get size() { return clamp(pair[0]); },
+        get dragging() { return dragging(); },
+        setSize, reset, handleProps: { onPointerDown },
+    };
 }

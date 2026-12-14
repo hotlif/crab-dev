@@ -3,7 +3,7 @@ import Spin from "@crab-dev/rc-spin";
 import Switch from "@crab-dev/rc-switch";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import token from "@crab-dev/rc-token-semantic";
-import { useId, useState } from "react";
+import { useId, useState } from '@crab-dev/aot-dom';
 
 export const meta = { title: "三体系加载状态矩阵", description: "环形、Expressive、包裹、延迟、自定义与结束状态；动画保留原始时间序列。" };
 const scene = css`

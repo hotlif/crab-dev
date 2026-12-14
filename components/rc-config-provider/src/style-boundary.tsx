@@ -1,4 +1,4 @@
-import { useId, type ReactElement } from 'react';
+import { bind, useId, type Child } from '@crab-dev/aot-dom';
 import { createBrandTheme } from '@crab-dev/rc-token-semantic';
 import { useConfig } from './context.js';
 import { densityStyles } from './size.js';
@@ -23,27 +23,40 @@ export interface ConfigStyleBoundary {
         nonce: ConfigValue['nonce'];
     };
     className: string;
-    brandStyle: ReactElement | null;
+    brandStyle: Child;
 }
 
-/** Internal: native dialog roots cannot use the provider's div container. */
-export function useConfigStyleBoundary(): ConfigStyleBoundary {
-    const config = useConfig();
+export function useBrand(seed: () => string | null) {
+    return bind(() => {
+        const color = seed();
+        return color === null ? null : createBrandTheme(color);
+    }, () => [seed()]);
+}
+
+export function useStyleBoundary(config: ConfigValue, brand: ReturnType<typeof useBrand>): ConfigStyleBoundary {
     const scopeId = encodeURIComponent(useId());
-    const brand = config.brandColor === null ? null : createBrandTheme(config.brandColor);
-    const css = createScopedBrandCss(brand, scopeId, config.designSystem);
+    const css = bind(() => createScopedBrandCss(brand(), scopeId, config.designSystem),
+        () => [brand(), config.designSystem]);
     return {
         attributes: {
-            'data-crab-design': config.designSystem,
-            'data-theme': config.colorMode,
-            'data-crab-density': config.density,
-            'data-crab-size': config.size,
-            'data-crab-brand': brand === null ? undefined : scopeId,
-            dir: config.direction,
-            lang: config.locale,
-            nonce: config.nonce,
+            get 'data-crab-design'() { return config.designSystem; },
+            get 'data-theme'() { return config.colorMode; },
+            get 'data-crab-density'() { return config.density; },
+            get 'data-crab-size'() { return config.size; },
+            get 'data-crab-brand'() { return brand() === null ? undefined : scopeId; },
+            get dir() { return config.direction; },
+            get lang() { return config.locale; },
+            get nonce() { return config.nonce; },
         },
-        className: densityStyles[config.density],
-        brandStyle: css === null ? null : <style nonce={config.nonce} data-crab-brand-style={scopeId}>{css}</style>,
+        get className() { return densityStyles[config.density]; },
+        brandStyle: bind(() => brand() === null ? null :
+            <style nonce={bind(() => config.nonce)} data-crab-brand-style={scopeId}>{css}</style>,
+        () => [brand() !== null]),
     };
+}
+
+/** Native dialog roots cannot use the ordinary provider's div container. */
+export function useConfigStyleBoundary(): ConfigStyleBoundary {
+    const config = useConfig();
+    return useStyleBoundary(config, useBrand(() => config.brandColor));
 }

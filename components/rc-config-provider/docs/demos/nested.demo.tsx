@@ -1,3 +1,4 @@
+import { bind } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import token from '@crab-dev/rc-token-semantic';
 import ConfigProvider, { useConfig } from '@crab-dev/rc-config-provider';
@@ -16,8 +17,7 @@ const panelStyle = css`
 
 function Summary() {
     const config = useConfig();
-    const { designSystem, colorMode, locale, size, density } = config;
-    return <p className={panelStyle} data-resolved-config={JSON.stringify(config)}>{designSystem} / {colorMode} / {locale} / {size} / {density}</p>;
+    return <p className={panelStyle} data-resolved-config={bind(() => JSON.stringify(config))}>{() => [config.designSystem, config.colorMode, config.locale, config.size, config.density].join(' / ')}</p>;
 }
 
 export default function NestedDemo() {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import { useEventCallback } from "./useEventCallback.js";
 
 export interface ControllableValueOptions<T, A extends unknown[]> {
@@ -10,15 +10,7 @@ export interface ControllableValueOptions<T, A extends unknown[]> {
     onValueChange?: (value: T, ...args: A) => void;
 }
 
-/**
- * 统一"受控 / 非受控"取值：**受控优先，非受控由内部 state 兜底**。收敛各组件此前
- * 逐字重复的 `isControlled = prop !== undefined → isControlled ? prop : inner →
- * if (!isControlled) setInner` 样板。
- *
- * 返回的 `setValue` 引用稳定（经 useEventCallback，面向未启用 React Compiler 的消费
- * 方，见 §4.1 例外第 4 类），可安全用作子组件 prop / effect 依赖。额外参数会透传给
- * `onValueChange`；公共组件应使用自己的 `[Details]` 元组，内部同步可省略额外参数。
- */
+/** 受控时仅通知请求。默认值只读取一次，切换模式时保留内部状态。 */
 export function useControllableValue<T, A extends unknown[] = []>(
     options: ControllableValueOptions<T, A> & ({ value: T } | { defaultValue: T }),
 ): readonly [T, (next: T, ...args: A) => void];
@@ -28,19 +20,11 @@ export function useControllableValue<T, A extends unknown[] = []>(
 export function useControllableValue<T, A extends unknown[] = []>(
     options: ControllableValueOptions<T, A>,
 ): readonly [T | undefined, (next: T, ...args: A) => void] {
-    const { value, defaultValue, onValueChange } = options;
-    const isControlled = value !== undefined;
-
-    const [innerValue, setInnerValue] = useState<T | undefined>(defaultValue);
-
-    const mergedValue = isControlled ? value : innerValue;
-
+    const [inner, setInner] = useState<T | undefined>(() => options.defaultValue);
     const setValue = useEventCallback((next: T, ...args: A) => {
-        if (!isControlled) {
-            setInnerValue(next);
-        }
-        onValueChange?.(next, ...args);
+        if (options.value === undefined) setInner(() => next);
+        options.onValueChange?.(next, ...args);
     });
 
-    return [mergedValue, setValue] as const;
+    return [options.value === undefined ? inner : options.value, setValue] as const;
 }

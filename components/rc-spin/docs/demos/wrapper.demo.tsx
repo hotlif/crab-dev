@@ -4,7 +4,7 @@ export const meta = {
 };
 
 import { css } from '@crab-dev/css';
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import Switch from '@crab-dev/rc-switch';
 import token from '@crab-dev/rc-token-semantic';
 import Spin from '../../src/index.js';

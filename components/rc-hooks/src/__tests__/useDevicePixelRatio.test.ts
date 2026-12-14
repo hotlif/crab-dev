@@ -1,6 +1,6 @@
+import { flushSync } from "@crab-dev/aot-dom";
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { renderHook } from '@crab-dev/wake/test/react';
-import { act } from 'react';
+import { renderHook } from '@crab-dev/wake/test/dom';
 import { useDevicePixelRatio } from '../useDevicePixelRatio.js';
 
 function owner() {
@@ -21,19 +21,19 @@ describe('document-owned pixel resolution', () => {
     it('uses the owning window and follows resize changes without changing the element', async () => {
         const target = owner();
         const { result, unmount } = await renderHook(() => useDevicePixelRatio(target.ref));
-        expect(result.current).toBe(1.5);
-        await act(async () => { target.view.devicePixelRatio = 2; target.listeners.forEach(notify => notify()); });
-        expect(result.current).toBe(2);
+        expect(result.current()).toBe(1.5);
+        flushSync(() => { target.view.devicePixelRatio = 2; target.listeners.forEach(notify => notify()); });
+        expect(result.current()).toBe(2);
         expect(target.queries.at(-1)?.media).toBe('(resolution: 2dppx)');
         await unmount(); expect(target.listeners.size).toBe(0);
     });
     it('rearms the resolution query when moving between displays without a resize', async () => {
         const target = owner();
         const { result, unmount } = await renderHook(() => useDevicePixelRatio(target.ref));
-        await act(async () => { target.view.devicePixelRatio = 2.5; target.queries.at(-1)?.dispatchEvent(new Event('change')); });
-        expect(result.current).toBe(2.5);
-        await act(async () => { target.view.devicePixelRatio = 3; target.queries.at(-1)?.dispatchEvent(new Event('change')); });
-        expect(result.current).toBe(3);
+        flushSync(() => { target.view.devicePixelRatio = 2.5; target.queries.at(-1)?.dispatchEvent(new Event('change')); });
+        expect(result.current()).toBe(2.5);
+        flushSync(() => { target.view.devicePixelRatio = 3; target.queries.at(-1)?.dispatchEvent(new Event('change')); });
+        expect(result.current()).toBe(3);
         await unmount();
     });
     it('does not subscribe when the renderer has an explicit resolution', async () => {

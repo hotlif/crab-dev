@@ -1,4 +1,4 @@
-import { useState, type RefObject } from "react";
+import { useCell, type Ref } from "@crab-dev/aot-dom";
 import { useEventCallback } from "./useEventCallback.js";
 import { useIsomorphicLayoutEffect } from "./useIsomorphicLayoutEffect.js";
 
@@ -9,7 +9,7 @@ import { useIsomorphicLayoutEffect } from "./useIsomorphicLayoutEffect.js";
  * 环境无 `ResizeObserver`（如部分 SSR / 测试环境）时静默跳过。
  */
 export function useResizeObserver<T extends Element>(
-    target: RefObject<T | null>,
+    target: Ref<T | null>,
     callback: (entry: ResizeObserverEntry) => void,
 ): void {
     const onResize = useEventCallback(callback);
@@ -26,7 +26,7 @@ export function useResizeObserver<T extends Element>(
         });
         observer.observe(el);
         return () => observer.disconnect();
-    }, [target]);
+    }, () => [target.current]);
 }
 
 export interface Size {
@@ -35,12 +35,12 @@ export interface Size {
 }
 
 /**
- * 便捷封装：返回目标元素的 content-box 尺寸，随尺寸变化触发重渲染；测量前为 `undefined`。
+ * 便捷封装：返回目标元素的 content-box 尺寸，读取时获得最新的测量结果；测量前为 `undefined`。
  */
 export function useSize<T extends Element>(
-    target: RefObject<T | null>,
-): Size | undefined {
-    const [size, setSize] = useState<Size | undefined>(undefined);
+    target: Ref<T | null>,
+): () => Size | undefined {
+    const [size, setSize] = useCell<Size | undefined>(undefined);
 
     useResizeObserver(target, (entry) => {
         const { width, height } = entry.contentRect;

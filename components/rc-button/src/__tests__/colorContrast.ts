@@ -62,9 +62,16 @@ export function resolveColor(value: string, variables: Variables, backdrop?: str
             const a = linearRgb(firstColor), b = linearRgb(secondColor);
             return fromLinearRgb(a.map((v, i) => decode(encode(v) * weight + encode(b[i]) * (1 - weight))));
         }
-        if (space !== 'in oklch') throw new Error(`Unsupported mix: ${value}`);
         const [l1, c1, h1] = firstColor;
-        const [l2, c2, h2] = resolveColor(second, variables, backdrop);
+        const [l2, c2, h2] = secondColor;
+        if (space === 'in oklab') {
+            const angle = (hue: number | null) => (hue ?? 0) * Math.PI / 180;
+            const mix = (axis: (angle: number) => number) =>
+                weight * c1 * axis(angle(h1)) + (1 - weight) * c2 * axis(angle(h2));
+            const a = mix(Math.cos), b = mix(Math.sin);
+            return [l1 * weight + l2 * (1 - weight), Math.hypot(a, b), Math.atan2(b, a) * 180 / Math.PI];
+        }
+        if (space !== 'in oklch') throw new Error('Unsupported mix: ' + value);
         // Missing hue borrows the other operand's hue; explicit hues use the shorter arc.
         const hue = h1 === null ? h2 ?? 0 : h2 === null ? h1
             : (h2 + ((h1 - h2 + 540) % 360 - 180) * weight + 360) % 360;

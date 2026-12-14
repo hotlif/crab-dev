@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { bind, createPortal, useEffect, useRef, useCell } from '@crab-dev/aot-dom';
 import { css, cx } from '@crab-dev/css';
 import token, { designSystemRegistry } from '@crab-dev/rc-token-semantic';
 import ConfigProvider, { ConfigBoundary, useConfig } from '@crab-dev/rc-config-provider';
@@ -24,21 +23,22 @@ function installStyles(source: Document, target: Document | ShadowRoot): () => v
     return () => { for (const copy of copies) copy.remove(); };
 }
 
-function BoundaryContent({ name, draft, onChange, fillViewport = false }: { name: string; draft: string; onChange: (value: string) => void; fillViewport?: boolean }) {
+function BoundaryContent(props: { name: string; draft: string; onChange: (value: string) => void; fillViewport?: boolean }) {
     const config = useConfig();
+    const { name, onChange, fillViewport } = props;
     return <ConfigBoundary role="region" aria-label={name} className={cx(frame, fillViewport && viewportFrame)}>
         <strong>{name}</strong>
-        <output data-resolved-config>{JSON.stringify(config)}</output>
-        <label>跨文档草稿<input className={editor} value={draft} onChange={event => onChange(event.currentTarget.value)} /></label>
+        <output data-resolved-config>{() => JSON.stringify(config)}</output>
+        <label>跨文档草稿<input className={editor} value={bind(() => props.draft)} onInput={event => onChange(event.currentTarget.value)} /></label>
     </ConfigBoundary>;
 }
 
 export default function ConfigDocumentsDemo() {
     const config = useConfig();
     const shadowHost = useRef<HTMLDivElement>(null);
-    const [shadow, setShadow] = useState<HTMLElement | null>(null);
-    const [documentTarget, setDocumentTarget] = useState<HTMLElement | null>(null);
-    const [draft, setDraft] = useState('保留跨文档草稿 · Retained across documents');
+    const [shadow, setShadow] = useCell<HTMLElement | null>(null);
+    const [documentTarget, setDocumentTarget] = useCell<HTMLElement | null>(null);
+    const [draft, setDraft] = useCell('保留跨文档草稿 · Retained across documents');
     useEffect(() => {
         const host = shadowHost.current;
         if (!host) return;
@@ -48,10 +48,10 @@ export default function ConfigDocumentsDemo() {
         root.append(target); setShadow(target);
         return () => { target.remove(); removeStyles(); };
     }, []);
-    const nextDesign = Object.keys(designSystemRegistry).find(value => value !== config.designSystem) as typeof config.designSystem;
+    const nextDesign = () => Object.keys(designSystemRegistry).find(value => value !== config.designSystem) as typeof config.designSystem;
     return <section className={frame} role="region" aria-label="ConfigProvider document boundaries">
-        <label>业务草稿<input className={editor} value={draft} onChange={event => setDraft(event.currentTarget.value)} /></label>
-        <ConfigProvider designSystem={nextDesign} colorMode={config.colorMode === 'light' ? 'dark' : 'light'} size="small" brandColor="#0e7490" locale="en-US" direction="rtl" nonce="documents-boundary">
+        <label>业务草稿<input className={editor} value={bind(draft)} onInput={event => setDraft(event.currentTarget.value)} /></label>
+        <ConfigProvider designSystem={bind(nextDesign)} colorMode={bind(() => config.colorMode === 'light' ? 'dark' : 'light')} size="small" brandColor="#0e7490" locale="en-US" direction="rtl" nonce="documents-boundary">
             <iframe title="ConfigProvider iframe" className={embedded} srcDoc="<!doctype html><html><head><meta charset='utf-8'></head><body></body></html>" onLoad={event => {
                 const target = event.currentTarget.contentDocument;
                 if (!target || target.body.dataset.initialized) return;
@@ -60,8 +60,8 @@ export default function ConfigDocumentsDemo() {
                 setDocumentTarget(target.body);
             }} />
             <div ref={shadowHost} data-document-boundary="shadow" />
-            {documentTarget && createPortal(<BoundaryContent name="iframe boundary" draft={draft} onChange={setDraft} fillViewport />, documentTarget)}
-            {shadow && createPortal(<BoundaryContent name="Shadow boundary" draft={draft} onChange={setDraft} />, shadow)}
+            {bind(() => documentTarget() && createPortal(<BoundaryContent name="iframe boundary" draft={bind(draft)} onChange={setDraft} fillViewport />, documentTarget()!), () => [documentTarget()])}
+            {bind(() => shadow() && createPortal(<BoundaryContent name="Shadow boundary" draft={bind(draft)} onChange={setDraft} />, shadow()!), () => [shadow()])}
         </ConfigProvider>
     </section>;
 }

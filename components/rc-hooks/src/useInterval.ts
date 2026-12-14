@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect } from "@crab-dev/aot-dom";
+import { readSource, type Source } from "./source.js";
 import { useEventCallback } from "./useEventCallback.js";
 
 /**
@@ -6,14 +7,15 @@ import { useEventCallback } from "./useEventCallback.js";
  * useEventCallback 读取最新实现，改变 callback 不会重置计时器）。卸载 / `delay`
  * 变化时自动清理。
  */
-export function useInterval(callback: () => void, delay: number | null): void {
+export function useInterval(callback: () => void, delay: Source<number | null>): void {
     const onTick = useEventCallback(callback);
 
     useEffect(() => {
-        if (delay === null) {
+        const ms = readSource(delay);
+        if (ms === null) {
             return;
         }
-        const id = setInterval(() => onTick(), delay);
+        const id = setInterval(() => onTick(), ms);
         return () => clearInterval(id);
-    }, [delay, onTick]);
+    });
 }

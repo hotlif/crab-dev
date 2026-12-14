@@ -1,9 +1,10 @@
-import { useId } from "react";
+import { useId } from "@crab-dev/aot-dom";
 
 interface FieldA11yOptions {
     id?: string;
     supportingText?: string;
     errorText?: string;
+    warningText?: string;
     status?: "error" | "warning";
     describedBy?: string;
     hasCount?: boolean;
@@ -19,19 +20,24 @@ export interface FieldA11y {
 }
 
 /** Shared associations only; each control owns its label layout and interaction. */
-export function useFieldA11y({ id, supportingText, errorText, status, describedBy, hasCount }: FieldA11yOptions): FieldA11y {
+export function useFieldA11y(options: FieldA11yOptions): FieldA11y {
     const generatedId = useId();
-    const description = errorText || supportingText;
-    const descriptionId = `${generatedId}-description`;
-    const countId = `${generatedId}-count`;
-    const references = [describedBy, description ? descriptionId : undefined, hasCount ? countId : undefined]
-        .flatMap(value => value?.split(/\s+/).filter(Boolean) ?? []);
+    const descriptionId = generatedId + '-description';
+    const countId = generatedId + '-count';
+    const description = () => options.errorText
+        || (options.status !== "error" && options.warningText)
+        || options.supportingText;
     return {
-        inputId: id ?? generatedId,
-        description,
+        get inputId() { return options.id ?? generatedId; },
+        get description() { return description(); },
         descriptionId,
         countId,
-        fieldStatus: errorText ? "error" as const : status,
-        describedBy: [...new Set(references)].join(" ") || undefined,
+        get fieldStatus() { return options.errorText ? 'error' as const : options.status ?? (options.warningText ? 'warning' as const : undefined); },
+        get describedBy() {
+            const references = [
+                options.describedBy, description() ? descriptionId : undefined, options.hasCount ? countId : undefined,
+            ].flatMap(value => value?.split(/\s+/).filter(Boolean) ?? []);
+            return [...new Set(references)].join(' ') || undefined;
+        },
     };
 }

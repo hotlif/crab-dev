@@ -73,6 +73,9 @@ export const localeMessages: Readonly<Record<ConfigLocale, LocaleMessages>> = {
 
 /** Library-owned copy follows the nearest independently inherited locale. */
 export function useLocale(): { locale: ConfigLocale; messages: LocaleMessages } {
-    const { locale } = useConfig();
-    return { locale, messages: localeMessages[locale] };
+    const config = useConfig();
+    return {
+        get locale() { return config.locale; },
+        get messages() { return localeMessages[config.locale]; },
+    };
 }

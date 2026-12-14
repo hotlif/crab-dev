@@ -1,13 +1,13 @@
 +++
 title = "Hooks 通用钩子"
-description = "复用键盘事件、受控状态、尺寸测量和定时器等 React 逻辑"
+description = "复用键盘事件、受控状态、尺寸测量和定时器等 AOT DOM 组件逻辑"
 kind = "component"
 status = "experimental"
 +++
 
 # Hooks 通用钩子
 
-提供可复用的 React Hook，覆盖键盘事件、受控状态、尺寸测量、定时器和拖拽调整等逻辑。
+这些 Hook 在 AOT DOM 组件初始化时调用一次，用于键盘事件、受控状态、尺寸测量、定时器和拖拽调整。
 
 [打开组件工作台](/components/rc-hooks/workbench/)
 
@@ -22,13 +22,29 @@ status = "experimental"
 
 Hook 均为具名导出，使用时从 `@crab-dev/rc-hooks` 按需导入。
 
+## 读取变化的值
+
+`useDragResize` 返回的尺寸始终受当前 `min` 和 `max` 限制。只改变边界不会触发 `onChange`，也不会覆盖原始尺寸。下一次拖动从屏幕上可见的尺寸开始。
+
+受控值与开关继续返回 `[value, setValue]`。在 Wake 编译的组件里可直接解构，手写 JavaScript
+请保留元组，在回调中读取 `pair[0]`。更新请求使用最新的回调，切换到受控模式不会覆盖非受控状态。
+传入函数作为状态数据时，初始值和更新值都不会作为回调执行。
+
+`useSize`、`useMediaQuery`、`useCountdown`、`usePrevious` 和 `useAnimatedRows` 返回读取函数。
+例如 `const compact = useMediaQuery('(max-width: 640px)')`，在绑定里调用 `compact()`。
+会变化的标量参数也可传读取函数，例如 `useTimeout(() => props.onReady(), () => props.delay)`。
+更换回调不会重置计时器。用 `useEventCallback(() => props.onClick())` 转发最新的处理函数。
+
+开关变化时使用 `usePresence(() => props.open)`。保持退场期间的元素身份，直到 present 变为 false。
+列表变化时给 useAnimatedRows 传入 `() => props.items`，通过返回的读取函数获取当前行和动画尺寸。禁用动画且调用方不读取动画行时，挂载和更新都不会遍历行键或计算行高。重新启用动画时，首帧保留现有行和焦点。同次提交中重复读取会复用已经计算的结果。
+
 `usePresence(open, onExitComplete?)` 返回 `present`、`ref` 和 `state`。用 `present` 控制挂载，将 `ref` 绑定到执行退场动画的元素，用 `data-state={state}` 区分 `open` / `closed`，并通过 CSS `@starting-style` 定义入场。它只观察该元素自身的有限动画，不计算动画帧，也不等待子级 spinner 或倒计时。主题或令牌更新替换退出动画时，会继续等待当前有效动画；重新打开或卸载会作废旧退出任务。没有动画或缺少动画查询能力时立即完成，退出回调只执行一次。
 
-`useCountdown(duration, paused, onFinish?)` 使用毫秒计时，返回最近一次暂停或恢复时的剩余时间快照，不逐帧刷新。`duration <= 0` 时不自动结束；修改时长会重新计时，卸载时清理计时器。
+`useCountdown(duration, paused, onFinish?, resetKey?)` 使用毫秒计时。读取函数返回最近一次暂停或恢复时的剩余时间，不逐帧刷新。`duration <= 0` 时不自动结束。修改时长或重置标识会重新计时，卸载时清理计时器。
 
 ## 代码演示
 
-<Demos glob="./demos/*.demo.tsx" columns={2} />
+<Demos glob="./demos/*.demo.tsx" columns={1} />
 
 ## 状态和弹层契约
 

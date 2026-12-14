@@ -1,6 +1,6 @@
-import { useComponentSize, useLocale } from '@crab-dev/rc-config-provider';
+import { useConfig, useLocale } from '@crab-dev/rc-config-provider';
 import { cx } from '@crab-dev/css';
-import { useEffect, useState } from 'react';
+import { bind, mergeProps, useCell, useEffect } from '@crab-dev/aot-dom';
 import { useTimeout } from '@crab-dev/rc-hooks';
 import SpinIndicator, { sizeStyleOf } from './indicator.js';
 import ExpressiveSpinIndicator from './expressiveIndicator.js';
@@ -18,77 +18,50 @@ import { spinnerStyle, tipStyle, containerStyle, contentStyle, contentMaskedStyl
  * 若宿主自身已声明加载语义（如按钮的 `aria-busy`）, 应改用 `SpinIndicator` 这一纯视觉环,
  * 避免读屏重复播报。
  */
-const Spin = ({
-    spinning = true,
-    size: sizeProp,
-    variant = 'circular',
-    tip,
-    delay = 0,
-    indicator,
-    label,
-    children,
-    className,
-    ref,
-    ...restProps
-}: SpinProps) => {
-    const size = useComponentSize(sizeProp);
-    const { messages } = useLocale();
-    // 延迟显示：spinning 为真只是"开始加载", visible 才是"该让用户看见指示器"。
-    // 二者分离, 才能让 delay 内完成的操作全程无 spinner。
-    const [visible, setVisible] = useState(() => spinning && delay <= 0);
+function Spin(props: SpinProps) {
+    const config = useConfig();
+    const locale = useLocale();
+    const spinning = () => props.spinning ?? true;
+    const delay = () => props.delay ?? 0;
+    const [ready, setReady] = useCell(false);
+    const visible = () => spinning() && (delay() <= 0 || ready());
 
     useEffect(() => {
-        if (!spinning) {
-            // 结束加载：立即撤下指示器, 不受 delay 影响（延迟只针对"出现"）
-            setVisible(false);
-        } else if (delay <= 0) {
-            setVisible(true);
-        }
-    }, [spinning, delay]);
+        if (!spinning()) setReady(false);
+    });
+    useTimeout(() => setReady(true), () => spinning() && delay() > 0 ? delay() : null);
 
-    // delay 为 null 时 useTimeout 暂停计时；spinning 转假会一并清理待触发的计时器
-    useTimeout(() => setVisible(true), spinning && delay > 0 ? delay : null);
-
-    const spinnerNode = (
+    const native = mergeProps(() => {
+        const {
+            spinning: _active, size: _size, variant: _variant, tip: _tip, delay: _delay,
+            indicator: _indicator, label: _label, children: _children, className: _class, ...attributes
+        } = props;
+        return attributes;
+    });
+    const spinner = (
         <div
-            className={cx.call(undefined, spinnerStyle, sizeStyleOf(size))}
+            className={bind(() => cx(spinnerStyle, sizeStyleOf(props.size ?? config.size)))}
             role="status"
             aria-live="polite"
-            // tip 是可见文案, 已能作为可访问名；此时再加 aria-label 反而会把它覆盖掉
-            aria-label={tip === undefined ? label ?? messages.common.loading : undefined}
+            aria-label={bind(() => props.tip === undefined ? props.label ?? locale.messages.common.loading : undefined)}
         >
-            {/* 尺寸由根节点的 --rc-spin-size 下发, 故此处不重复传 size */}
-            {indicator ?? (variant === 'expressive' ? <ExpressiveSpinIndicator /> : <SpinIndicator />)}
-            {tip !== undefined && <span className={tipStyle}>{tip}</span>}
+            {bind(() => props.indicator ?? (props.variant === 'expressive' ? <ExpressiveSpinIndicator /> : <SpinIndicator />),
+                () => [props.indicator, props.variant])}
+            {() => props.tip !== undefined && <span className={tipStyle}>{props.tip}</span>}
         </div>
     );
 
-    // 独立模式：不加载时不占位, 也不在无障碍树里留下空的 status 容器
-    if (children === undefined) {
-        if (!visible) return null;
-
-        return (
-            <div {...restProps} ref={ref} className={className}>
-                {spinnerNode}
+    // Keep wrapped content mounted while the loading mask appears and disappears.
+    const wrapped = () => props.children !== undefined;
+    return <>{bind(() => wrapped() ? (
+        <div {...native} className={bind(() => cx(containerStyle, props.className))} aria-busy={bind(visible)}>
+            <div className={bind(() => cx(contentStyle, visible() && contentMaskedStyle))} inert={bind(visible)}>
+                {props.children}
             </div>
-        );
-    }
-
-    return (
-        <div
-            {...restProps}
-            ref={ref}
-            className={cx.call(undefined, containerStyle, className)}
-            aria-busy={visible}
-        >
-            {/* inert 同时阻断鼠标点击、键盘 Tab 与读屏进入——加载中的内容不可用,
-                就该真的不可用, 而不是"看起来禁用、Tab 一按还是能选中"。 */}
-            <div className={cx.call(undefined, contentStyle, visible && contentMaskedStyle)} inert={visible}>
-                {children}
-            </div>
-            {visible && <div className={overlayStyle}>{spinnerNode}</div>}
+            {bind(() => visible() && <div className={overlayStyle}>{spinner}</div>, () => [visible()])}
         </div>
-    );
-};
+    ) : visible() && <div {...native} className={bind(() => props.className)}>{spinner}</div>,
+    () => [wrapped(), !wrapped() && visible()])}</>;
+}
 
 export default Spin;

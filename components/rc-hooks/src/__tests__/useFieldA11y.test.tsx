@@ -1,11 +1,22 @@
 import { describe, expect, it } from "@crab-dev/wake/test";
-import { renderHook } from "@crab-dev/wake/test/react";
+import { renderHook } from "@crab-dev/wake/test/dom";
 import { useFieldA11y } from "../useFieldA11y.js";
 
 describe("field accessibility associations", () => {
+    it("ranks feedback by severity and keeps an explicit error ahead of a warning", async () => {
+        const props = { warningText: "Check spelling", supportingText: "Enter a name" };
+        const { result } = await renderHook(() => useFieldA11y(props));
+        expect(result.current.description).toBe("Check spelling");
+        expect(result.current.fieldStatus).toBe("warning");
+        const invalid = await renderHook(() => useFieldA11y({ ...props, status: "error" }));
+        expect(invalid.result.current.description).toBe("Enter a name");
+        expect(invalid.result.current.fieldStatus).toBe("error");
+    });
+
     it("keeps associations stable when an error replaces support text and a counter appears", async () => {
-        const { result, rerender } = await renderHook(({ errorText, hasCount }: { errorText?: string; hasCount: boolean }) => useFieldA11y({
-            id: "account", supportingText: "Use your work account", describedBy: "external external", errorText, hasCount,
+        const { result, rerender } = await renderHook((props: { errorText?: string; hasCount: boolean }) => useFieldA11y({
+            id: "account", supportingText: "Use your work account", describedBy: "external external",
+            get errorText() { return props.errorText }, get hasCount() { return props.hasCount },
         }), { initialProps: { hasCount: false, errorText: undefined as string | undefined } });
         const { descriptionId, countId } = result.current;
         expect(result.current.inputId).toBe("account");

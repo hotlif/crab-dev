@@ -1,5 +1,7 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { render, screen } from '@crab-dev/wake/test/react';
+import { bind } from '@crab-dev/aot-dom';
+import { render, screen } from '@crab-dev/wake/test/dom';
+import { mountState } from './mountState.js';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Button from '../button.js';
 import ButtonGroup from '../buttonGroup.js';
@@ -36,8 +38,8 @@ describe('Button global size', () => {
         }
     });
     it('resolves explicit size before group size before provider size', async () => {
-        const example = (size: 'small' | 'large') => (
-            <ConfigProvider size={size}>
+        const example = (size: () => 'small' | 'large') => (
+            <ConfigProvider size={bind(size)}>
                 <Button>Inherited</Button>
                 <ButtonGroup><Button>Inherited group</Button></ButtonGroup>
                 <Button size="m">Large</Button>
@@ -48,7 +50,7 @@ describe('Button global size', () => {
                 </ButtonGroup>
             </ConfigProvider>
         );
-        const { rerender } = await render(example('large'));
+        const { update } = await mountState<'small' | 'large'>('large', example);
         const large = screen.getByText('Large').closest('button')?.className;
         const small = screen.getByText('Small').closest('button')?.className;
         expect(large).not.toBe(small);
@@ -58,7 +60,7 @@ describe('Button global size', () => {
         expect(screen.getByText('Inherited group').closest('button')?.className).toBe(inheritedLarge);
         expect(screen.getByText('Grouped').closest('button')?.className).toBe(small);
         expect(screen.getByText('Explicit').closest('button')?.className).toBe(large);
-        await rerender(example('small'));
+        update('small');
         expect(screen.getByText('Inherited').closest('button')).toBe(inherited);
         expect(inherited.className).not.toBe(inheritedLarge);
     });

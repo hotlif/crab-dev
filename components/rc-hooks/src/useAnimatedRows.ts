@@ -1,5 +1,5 @@
-import { useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { Key, RefObject } from 'react';
+import { bind, useCell, useLayoutEffect, useRef, type Key, type Ref } from '@crab-dev/aot-dom';
+import { readSource, type Source } from './source.js';
 import { useMediaQuery } from './useMediaQuery.js';
 
 export interface AnimatedRow<T> {
@@ -14,7 +14,7 @@ export interface AnimatedRowsOptions<T> {
     sizeFor: (item: T, index: number) => number;
     /** Only changes to this value start an expansion. Sorting/data refreshes stay immediate. */
     trigger: string;
-    rootRef: RefObject<HTMLElement | null>;
+    rootRef: Ref<HTMLElement | null>;
     /** A CSS custom property resolving to a duration and bounded easing curve. */
     motionProperty: `--${string}`;
     enabled?: boolean;
@@ -52,40 +52,57 @@ function timing(value: string): { duration: number; progress: (time: number) => 
  * Retain closing rows while interpolating the very same sizes supplied to a virtual grid.
  * Bounded to small lists (100 rows / 40 changed rows); no animation on initial mount,
  * ordinary virtual scrolling, sorting, data refresh, or reduced motion.
+ * A settled projection does not schedule a follow-up render. Read the CSS timing
+ * only when a trigger can actually change one or more eligible row sizes.
  */
-export function useAnimatedRows<T>(items: readonly T[], options: AnimatedRowsOptions<T>): AnimatedRow<T>[] {
-    const { keyFor, sizeFor, trigger, rootRef, motionProperty, enabled = true, canAnimate } = options;
+export function useAnimatedRows<T>(
+    items: Source<readonly T[]>, options: AnimatedRowsOptions<T>,
+): () => AnimatedRow<T>[] {
     const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
-    const targets = items.map((item, index) => ({ key: keyFor(item), item, size: sizeFor(item, index), exiting: false }));
-    const signature = JSON.stringify(targets.map(row => [typeof row.key, String(row.key), row.size]));
-    const [rows, setRows] = useState(targets);
-    // Mutable animation state is only read/written in effects and frame callbacks.
-    const current = useRef(targets);
-    const previousTrigger = useRef(trigger);
+    const readTargets = () => readSource(items).map((item, index) => ({
+        key: options.keyFor(item), item, size: options.sizeFor(item, index), exiting: false,
+    }));
+    const signature = () => JSON.stringify(readTargets().map(row => [typeof row.key, String(row.key), row.size]));
+    const current = useRef<AnimatedRow<T>[]>(options.enabled === false ? [] : readTargets());
+    const [rows, setRows] = useCell(current.current);
+    const previousTrigger = useRef<string | undefined>(options.trigger);
     const frame = useRef<number | null>(null);
-    const readTargets = useEffectEvent(() => targets);
-    const eligible = useEffectEvent((item: T) => canAnimate?.(item) ?? true);
+    const eligible = (item: T) => options.canAnimate?.(item) ?? true;
 
     useLayoutEffect(() => {
+        const { trigger, rootRef, motionProperty, enabled = true } = options;
         let cancelled = false;
         if (frame.current !== null) cancelAnimationFrame(frame.current);
         frame.current = null;
+        if (!enabled) {
+            previousTrigger.current = undefined;
+            if (current.current.length) {
+                current.current = [];
+                setRows(current.current);
+            }
+            return;
+        }
         const next = readTargets();
         const before = current.current;
-        const changedTrigger = previousTrigger.current !== trigger;
+        const changedTrigger = previousTrigger.current !== undefined && previousTrigger.current !== trigger;
         previousTrigger.current = trigger;
         const commit = (value: AnimatedRow<T>[]) => {
             current.current = value;
             setRows(value);
         };
-        const root = rootRef.current;
-        const motion = timing(root ? getComputedStyle(root).getPropertyValue(motionProperty) : '');
+        // The initial projection is already visible. Reading a transition and
+        // publishing an identical array here would force another subtree commit.
+        if (!changedTrigger || reducedMotion() || next.length > 100 || before.length > 100) {
+            const settled = before.length === next.length && before.every((row, index) =>
+                !row.exiting && row.key === next[index].key && Object.is(row.size, next[index].size));
+            if (!settled) commit(next);
+            return;
+        }
         const nextByKey = new Map(next.map(row => [row.key, row]));
         const beforeByKey = new Map(before.map(row => [row.key, row]));
         const changedCount = next.filter(row => !beforeByKey.has(row.key)).length
             + before.filter(row => !nextByKey.has(row.key)).length;
-        if (!enabled || reducedMotion || !changedTrigger || motion.duration === 0
-            || next.length > 100 || before.length > 100 || changedCount > 40) {
+        if (changedCount > 40) {
             commit(next);
             return;
         }
@@ -110,6 +127,12 @@ export function useAnimatedRows<T>(items: readonly T[], options: AnimatedRowsOpt
             commit(next);
             return;
         }
+        const root = rootRef.current;
+        const motion = timing(root ? getComputedStyle(root).getPropertyValue(motionProperty) : '');
+        if (motion.duration === 0) {
+            commit(next);
+            return;
+        }
         commit(paths.map(path => ({ ...path.row, size: path.from })));
         const start = performance.now();
         const tick = (now: number) => {
@@ -130,13 +153,15 @@ export function useAnimatedRows<T>(items: readonly T[], options: AnimatedRowsOpt
             if (frame.current !== null) cancelAnimationFrame(frame.current);
             frame.current = null;
         };
-    }, [signature, trigger, enabled, reducedMotion, rootRef, motionProperty]);
+    }, () => options.enabled === false ? [false] : [signature(), options.trigger, options.enabled, reducedMotion(), options.rootRef, options.motionProperty]);
 
-    // Exception: keep this library result stable for virtual-grid consumers that
-    // use row identity as an effect dependency, including without React Compiler.
-    // items supplies content; signature supplies value-equal keys/sizes.
-    return useMemo(() => {
+    // The layout effect already checks size and key changes. Repeated reads
+    // of the same active projection must not rescan every row.
+    return bind(() => {
+        const targets = readTargets();
+        // Re-enabling after a disabled commit must not publish an intermediate empty row list.
+        if (reducedMotion() || options.enabled === false || !rows().length) return targets;
         const latest = new Map(targets.map(row => [row.key, row.item]));
-        return rows.map(row => ({ ...row, item: latest.get(row.key) ?? row.item, exiting: !latest.has(row.key) }));
-    }, [rows, items, signature]);
+        return rows().map(row => ({ ...row, item: latest.get(row.key) ?? row.item, exiting: !latest.has(row.key) }));
+    }, () => [rows(), readSource(items), reducedMotion(), options.enabled, options.trigger, options.sizeFor, options.keyFor]);
 }

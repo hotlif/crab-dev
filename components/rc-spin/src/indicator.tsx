@@ -1,5 +1,5 @@
 import { css, cx } from '@crab-dev/css';
-import type { Ref, SVGAttributes } from 'react';
+import type { RefTarget, SVGAttributes } from '@crab-dev/aot-dom';
 import token from './token.js';
 import type { SpinSize } from './types.js';
 import { sizeSmallStyle, sizeMiddleStyle, sizeLargeStyle, ringStyle, ringTrackStyle, ringIndicatorStyle } from "./indicator.styles.js";
@@ -33,7 +33,7 @@ export interface SpinIndicatorProps extends Omit<SVGAttributes<SVGSVGElement>, '
     /**
      * 根节点 ref
      */
-    ref?: Ref<SVGSVGElement>;
+    ref?: RefTarget<SVGSVGElement>;
 }
 
 /**

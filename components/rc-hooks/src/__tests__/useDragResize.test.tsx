@@ -1,6 +1,7 @@
+import { flushSync } from "@crab-dev/aot-dom";
 import { describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, renderHook } from "@crab-dev/wake/test/react";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import { renderHook } from "@crab-dev/wake/test/dom";
+import type { DOMEvent } from "@crab-dev/aot-dom";
 import { useDragResize } from "../useDragResize.js";
 import type { DragResizeOptions, DragResizeResult } from "../useDragResize.js";
 /** 构造并触发一次把手上的 pointerdown（jsdom 无 PointerEvent 构造器，用形状等价的对象） */
@@ -11,7 +12,7 @@ async function pointerDown(result: {
     clientX: number;
     clientY: number;
 }> = {}) {
-    await act(() => {
+    flushSync(() => {
         result.current.handleProps.onPointerDown({
             button: 0,
             pointerId: 1,
@@ -20,12 +21,12 @@ async function pointerDown(result: {
             currentTarget: document.createElement("div"),
             preventDefault: () => { },
             ...overrides,
-        } as unknown as ReactPointerEvent<HTMLElement>);
+        } as unknown as DOMEvent<HTMLElement, PointerEvent>);
     });
 }
 /** 在 window 上派发拖拽事件（监听读的是 clientX/clientY，直接挂在事件实例上） */
 async function firePointer(type: "pointermove" | "pointerup" | "pointercancel", clientX = 0, clientY = 0) {
-    await act(() => {
+    flushSync(() => {
         window.dispatchEvent(Object.assign(new Event(type), { clientX, clientY }));
     });
 }
@@ -33,6 +34,22 @@ async function setup(options: DragResizeOptions) {
     return await renderHook(() => useDragResize(options));
 }
 describe("useDragResize", () => {
+    it("容器变窄后从可见尺寸继续拖动，单纯缩放不覆盖原偏好", async () => {
+        const onChange = mock.fn();
+        const options = { defaultSize: 240, max: 360, onChange };
+        const { result } = await setup(options);
+        options.max = 120;
+        expect(result.current.size).toBe(120);
+        options.max = 360;
+        expect(result.current.size).toBe(240);
+        expect(onChange).not.toHaveBeenCalled();
+        options.max = 120;
+        await pointerDown(result);
+        await firePointer("pointermove", 90, 100);
+        await firePointer("pointerup");
+        expect(result.current.size).toBe(110);
+        expect(onChange).toHaveBeenCalledTimes(1);
+    });
     it("edge=end 时向正方向拖增大，松手后结束拖拽", async () => {
         const { result } = await setup({ defaultSize: 280 });
         await pointerDown(result);
@@ -67,7 +84,7 @@ describe("useDragResize", () => {
         await firePointer("pointermove", -1000, 100);
         expect(result.current.size).toBe(200);
         await firePointer("pointerup");
-        await act(() => result.current.setSize(9999));
+        flushSync(() => result.current.setSize(9999));
         expect(result.current.size).toBe(400);
     });
     it("拖拽期间锁定全局 user-select 与 cursor，结束后还原", async () => {
@@ -89,9 +106,9 @@ describe("useDragResize", () => {
     });
     it("reset 复位到 defaultSize", async () => {
         const { result } = await setup({ defaultSize: 280, min: 100 });
-        await act(() => result.current.setSize(150));
+        flushSync(() => result.current.setSize(150));
         expect(result.current.size).toBe(150);
-        await act(() => result.current.reset());
+        flushSync(() => result.current.reset());
         expect(result.current.size).toBe(280);
     });
     it("受控模式下不改内部值，变化经 onChange 通知", async () => {

@@ -1,9 +1,8 @@
 {
-    "layout": "wide",
     "previewDensity": "regular",
     "groups": [
         {
-            "title": "边界与视觉矩阵",
+            "title": "配置边界",
             "demos": [
                 "nested.demo.tsx",
                 "visual-matrix.demo.tsx",

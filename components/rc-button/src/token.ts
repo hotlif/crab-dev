@@ -181,49 +181,12 @@ export const vars = defineTokens({
     'icon.width': '--button-icon-width',
     'group.gap': '--button-group-gap',
     'material.backdrop-filter': '--button-material-backdrop-filter',
-    'material.background-image': '--button-material-background-image',
-    'macos.control.color': '--button-macos-control-color',
-    'macos.control.background-color': '--button-macos-control-background-color',
-    'macos.control.background-color-hover': '--button-macos-control-background-color-hover',
-    'macos.control.background-color-active': '--button-macos-control-background-color-active',
-    'macos.control.background-image': '--button-macos-control-background-image',
-    'macos.control.border-color': '--button-macos-control-border-color',
-    'macos.control.border-radius': '--button-macos-control-border-radius',
-    'macos.control.box-shadow': '--button-macos-control-box-shadow',
-    'macos.control.box-shadow-active': '--button-macos-control-box-shadow-active',
-    'macos.control.outline-color': '--button-macos-control-outline-color',
-    'macos.control.font-weight': '--button-macos-control-font-weight',
-    'macos.control.transition': '--button-macos-control-transition',
-    'macos.prominent.color': '--button-macos-prominent-color',
-    'macos.prominent.background-color': '--button-macos-prominent-background-color',
-    'macos.prominent.background-color-hover': '--button-macos-prominent-background-color-hover',
-    'macos.prominent.background-color-active': '--button-macos-prominent-background-color-active',
-    'macos.prominent.border-color': '--button-macos-prominent-border-color',
-    'macos.prominent.background-image': '--button-macos-prominent-background-image',
-    'macos.secondary.color': '--button-macos-secondary-color',
-    'macos.secondary.background-color': '--button-macos-secondary-background-color',
-    'macos.secondary.background-color-hover': '--button-macos-secondary-background-color-hover',
-    'macos.secondary.background-color-active': '--button-macos-secondary-background-color-active',
-    'macos.tonal.color-selected': '--button-macos-tonal-color-selected',
-    'macos.tonal.background-color-selected': '--button-macos-tonal-background-color-selected',
-    'macos.tonal.background-color-hover': '--button-macos-tonal-background-color-hover',
-    'macos.tonal.background-color-active': '--button-macos-tonal-background-color-active',
-    'macos.glass.background-color': '--button-macos-glass-background-color',
-    'macos.glass.background-color-hover': '--button-macos-glass-background-color-hover',
-    'macos.glass.background-color-active': '--button-macos-glass-background-color-active',
-    'macos.glass.box-shadow': '--button-macos-glass-box-shadow',
-    'macos.plain.color': '--button-macos-plain-color',
-    'macos.danger.color': '--button-macos-danger-color',
-    'macos.danger.background-color': '--button-macos-danger-background-color',
-    'macos.danger.background-color-hover': '--button-macos-danger-background-color-hover',
-    'macos.danger.background-color-active': '--button-macos-danger-background-color-active',
-    'macos.group.padding': '--button-macos-group-padding',
-    'macos.group.border-radius': '--button-macos-group-border-radius'
+    'material.background-image': '--button-material-background-image'
 });
 
 const token = defineTokens({
     'root': {
-        'outline-color-focus': `var(${vars['root.outline-color-focus']}, var(--token-semantic-color-secondary-primary, var(--token-global-material-secondary-40, oklch(0.48593316 0.03575478 299.614802))))`,
+        'outline-color-focus': `var(${vars['root.outline-color-focus']}, var(--token-semantic-color-secondary-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
         'outline-width-focus': `var(${vars['root.outline-width-focus']}, 3px)`,
         'outline-offset-focus': `var(${vars['root.outline-offset-focus']}, 2px)`,
         'touch': {
@@ -233,51 +196,51 @@ const token = defineTokens({
         'line-height': `var(${vars['root.line-height']}, var(--token-semantic-typography-label-line-height, var(--token-global-line-height-14-20, 1.4285714285714286)))`,
         'font-family': `var(${vars['root.font-family']}, var(--token-semantic-typography-label-font-family, var(--token-global-font-family-material, 'Roboto', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', sans-serif)))`,
         'font-weight': `var(${vars['root.font-weight']}, var(--token-semantic-typography-label-font-weight, var(--token-global-font-weight-medium, 500)))`,
-        'transition': `var(${vars['root.transition']}, border-radius var(--token-semantic-motion-spatial-fast, var(--token-global-duration-350, 350ms) var(--token-global-easing-expressive-spatial-fast, cubic-bezier(0.42, 1.67, 0.21, 0.90))), background-color var(--token-semantic-motion-interaction, var(--token-global-duration-150, 150ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))), border-color var(--token-semantic-motion-interaction, var(--token-global-duration-150, 150ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))), color var(--token-semantic-motion-interaction, var(--token-global-duration-150, 150ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))), opacity var(--token-semantic-motion-interaction, var(--token-global-duration-150, 150ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))), box-shadow var(--token-semantic-motion-interaction, var(--token-global-duration-150, 150ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`,
+        'transition': `var(${vars['root.transition']}, border-radius var(--token-semantic-motion-spatial-fast, var(--token-global-duration-150, 150ms) var(--token-global-easing-out, cubic-bezier(0, 0, 0.2, 1))), background-color var(--token-semantic-motion-interaction, var(--token-global-duration-fast, 100ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))), border-color var(--token-semantic-motion-interaction, var(--token-global-duration-fast, 100ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))), color var(--token-semantic-motion-interaction, var(--token-global-duration-fast, 100ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))), opacity var(--token-semantic-motion-interaction, var(--token-global-duration-fast, 100ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))), box-shadow var(--token-semantic-motion-interaction, var(--token-global-duration-fast, 100ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`,
         'opacity-loading': `var(${vars['root.opacity-loading']}, 1)`,
         'border-width': `var(${vars['root.border-width']}, 1px)`,
         'opacity-disabled': `var(${vars['root.opacity-disabled']}, var(--token-semantic-opacity-disabled, var(--token-global-opacity-38, 0.38)))`,
-        'color-disabled': `var(${vars['root.color-disabled']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
-        'background-color-disabled': `var(${vars['root.background-color-disabled']}, color-mix(in srgb, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))) 10%, transparent))`,
-        'background-color-selected': `var(${vars['root.background-color-selected']}, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))))`,
+        'color-disabled': `var(${vars['root.color-disabled']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
+        'background-color-disabled': `var(${vars['root.background-color-disabled']}, color-mix(in srgb, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))) 10%, transparent))`,
+        'background-color-selected': `var(${vars['root.background-color-selected']}, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
         'color-selected': `var(${vars['root.color-selected']}, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))))`,
-        'border-color-selected': `var(${vars['root.border-color-selected']}, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))))`,
+        'border-color-selected': `var(${vars['root.border-color-selected']}, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
         'border-radius-active': `var(${vars['root.border-radius-active']}, var(--token-semantic-shape-small, var(--token-global-radius-4, 8px)))`,
         'border-radius-selected': `var(${vars['root.border-radius-selected']}, var(--token-semantic-shape-medium, var(--token-global-radius-6, 12px)))`,
         'height': `var(${vars['root.height']}, var(--token-semantic-size-control, var(--token-global-size-36, 36px)))`,
         'border-radius': `var(${vars['root.border-radius']}, var(--token-semantic-shape-medium, var(--token-global-radius-6, 12px)))`
     },
     'tonal': {
-        'color': `var(${vars['tonal.color']}, var(--token-semantic-color-secondary-on-container, var(--token-global-material-secondary-10, oklch(0.22720107 0.03472821 293.650491))))`,
-        'background-color': `var(${vars['tonal.background-color']}, var(--token-semantic-color-secondary-container, var(--token-global-material-secondary-90, oklch(0.91633372 0.03651492 303.106047))))`,
-        'color-selected': `var(${vars['tonal.color-selected']}, var(--token-semantic-color-secondary-on-primary, var(--token-global-material-secondary-100, oklch(0.99999999 0.00000004 0))))`,
-        'background-color-selected': `var(${vars['tonal.background-color-selected']}, var(--token-semantic-color-secondary-primary, var(--token-global-material-secondary-40, oklch(0.48593316 0.03575478 299.614802))))`
+        'color': `var(${vars['tonal.color']}, var(--token-semantic-color-secondary-on-container, var(--token-global-tide-10, oklch(0.246 0.039 177))))`,
+        'background-color': `var(${vars['tonal.background-color']}, var(--token-semantic-color-secondary-container, var(--token-global-tide-90, oklch(0.946 0.033 177))))`,
+        'color-selected': `var(${vars['tonal.color-selected']}, var(--token-semantic-color-secondary-on-primary, var(--token-global-tide-100, oklch(1 0 177))))`,
+        'background-color-selected': `var(${vars['tonal.background-color-selected']}, var(--token-semantic-color-secondary-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))`
     },
     'outlined': {
-        'color': `var(${vars['outlined.color']}, var(--button-subtle-color, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936)))))`,
+        'color': `var(${vars['outlined.color']}, var(--button-subtle-color, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208)))))`,
         'background-color': `var(${vars['outlined.background-color']}, var(--button-subtle-background-color, var(--token-semantic-navigation-button-outlined-background, transparent)))`,
-        'border-color': `var(${vars['outlined.border-color']}, var(--button-subtle-border-color, var(--token-semantic-color-border-subtle, var(--token-global-material-neutral-variant-80, oklch(0.82874810 0.01775809 308.222736)))))`,
-        'background-color-hover': `var(${vars['outlined.background-color-hover']}, var(--button-subtle-background-color-hover, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), transparent)))`,
-        'background-color-active': `var(${vars['outlined.background-color-active']}, var(--button-subtle-background-color-active, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))) calc(var(--button-state-layer-opacity-active, 0.1) * 100%), transparent)))`,
-        'background-color-focus': `var(${vars['outlined.background-color-focus']}, var(--button-subtle-background-color-focus, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))) calc(var(--button-state-layer-opacity-focus, 0.1) * 100%), transparent)))`,
-        'color-selected': `var(${vars['outlined.color-selected']}, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))))`,
-        'background-color-selected': `var(${vars['outlined.background-color-selected']}, var(--token-semantic-color-background-inverse, var(--token-global-material-neutral-20, oklch(0.31065597 0.01134802 308.055889))))`
+        'border-color': `var(${vars['outlined.border-color']}, var(--button-subtle-border-color, var(--token-semantic-color-border-subtle, var(--token-global-ink-90, oklch(0.92 0.009 208)))))`,
+        'background-color-hover': `var(${vars['outlined.background-color-hover']}, var(--button-subtle-background-color-hover, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), transparent)))`,
+        'background-color-active': `var(${vars['outlined.background-color-active']}, var(--button-subtle-background-color-active, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))) calc(var(--button-state-layer-opacity-active, 0.1) * 100%), transparent)))`,
+        'background-color-focus': `var(${vars['outlined.background-color-focus']}, var(--button-subtle-background-color-focus, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))) calc(var(--button-state-layer-opacity-focus, 0.1) * 100%), transparent)))`,
+        'color-selected': `var(${vars['outlined.color-selected']}, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))))`,
+        'background-color-selected': `var(${vars['outlined.background-color-selected']}, var(--token-semantic-color-background-inverse, var(--token-global-ink-20, oklch(0.303 0.016 208))))`
     },
     'state-layer': {
         'opacity-hover': `var(${vars['state-layer.opacity-hover']}, var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)))`,
         'opacity-focus': `var(${vars['state-layer.opacity-focus']}, 0.1)`,
         'opacity-active': `var(${vars['state-layer.opacity-active']}, 0.1)`,
-        'transition': `var(${vars['state-layer.transition']}, opacity var(--token-semantic-motion-interaction, var(--token-global-duration-150, 150ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`
+        'transition': `var(${vars['state-layer.transition']}, opacity var(--token-semantic-motion-interaction, var(--token-global-duration-fast, 100ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`
     },
     'link': {
-        'transition': `var(${vars['link.transition']}, transform var(--token-semantic-motion-spatial-fast, var(--token-global-duration-350, 350ms) var(--token-global-easing-expressive-spatial-fast, cubic-bezier(0.42, 1.67, 0.21, 0.90))))`,
-        'color': `var(${vars['link.color']}, var(--token-semantic-color-text-link, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))))`,
-        'color-hover': `var(${vars['link.color-hover']}, var(--token-semantic-color-text-link-hover, var(--token-global-purple-30, oklch(0.41029262 0.13369038 292.705951))))`,
-        'color-active': `var(${vars['link.color-active']}, var(--token-semantic-color-text-link, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))))`,
+        'transition': `var(${vars['link.transition']}, transform var(--token-semantic-motion-spatial-fast, var(--token-global-duration-150, 150ms) var(--token-global-easing-out, cubic-bezier(0, 0, 0.2, 1))))`,
+        'color': `var(${vars['link.color']}, var(--token-semantic-color-text-link, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
+        'color-hover': `var(${vars['link.color-hover']}, var(--token-semantic-color-text-link-hover, var(--token-global-tide-30, oklch(0.400 0.064 177))))`,
+        'color-active': `var(${vars['link.color-active']}, var(--token-semantic-color-text-link, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
         'background-color': `var(${vars['link.background-color']}, transparent)`,
         'background-color-disabled': `var(${vars['link.background-color-disabled']}, transparent)`,
         'text-underline-offset': `var(${vars['link.text-underline-offset']}, -4px)`,
-        'text-decoration-color': `var(${vars['link.text-decoration-color']}, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))))`,
+        'text-decoration-color': `var(${vars['link.text-decoration-color']}, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
         'text-decoration-width': `var(${vars['link.text-decoration-width']}, 2px)`
     },
     'size': {
@@ -361,88 +324,88 @@ const token = defineTokens({
         },
         'inherited': {
             'small': {
-                'height': `var(${vars['size.inherited.small.height']}, var(--token-semantic-sizing-small-control, var(--token-global-size-32, 32px)))`,
+                'height': `var(${vars['size.inherited.small.height']}, var(--token-semantic-sizing-small-field, var(--token-global-size-32, 32px)))`,
                 'padding': `var(${vars['size.inherited.small.padding']}, 0 var(--token-semantic-action-desktop-small-padding-inline, var(--token-global-space-3, 12px)))`
             },
             'medium': {
-                'height': `var(${vars['size.inherited.medium.height']}, var(--token-semantic-sizing-medium-control, var(--token-global-size-36, 36px)))`,
+                'height': `var(${vars['size.inherited.medium.height']}, var(--token-semantic-sizing-medium-field, var(--token-global-size-40, 40px)))`,
                 'padding': `var(${vars['size.inherited.medium.padding']}, 0 var(--token-semantic-action-desktop-medium-padding-inline, var(--token-global-space-4, 16px)))`
             },
             'large': {
-                'height': `var(${vars['size.inherited.large.height']}, var(--token-semantic-sizing-large-control, var(--token-global-size-40, 40px)))`,
+                'height': `var(${vars['size.inherited.large.height']}, var(--token-semantic-sizing-large-field, var(--token-global-size-48, 48px)))`,
                 'padding': `var(${vars['size.inherited.large.padding']}, 0 var(--token-semantic-action-desktop-large-padding-inline, var(--token-global-space-5, 20px)))`
             }
         }
     },
     'primary': {
         'color': `var(${vars['primary.color']}, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))))`,
-        'background-color': `var(${vars['primary.background-color']}, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))))`,
-        'background-color-disabled': `var(${vars['primary.background-color-disabled']}, color-mix(in srgb, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))) 10%, transparent))`,
-        'background-color-hover': `var(${vars['primary.background-color-hover']}, color-mix(in srgb, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078)))))`,
-        'background-color-active': `var(${vars['primary.background-color-active']}, color-mix(in srgb, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))) calc(var(--button-state-layer-opacity-active, 0.1) * 100%), var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078)))))`,
-        'background-color-focus': `var(${vars['primary.background-color-focus']}, color-mix(in srgb, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))) calc(var(--button-state-layer-opacity-focus, 0.1) * 100%), var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078)))))`,
+        'background-color': `var(${vars['primary.background-color']}, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
+        'background-color-disabled': `var(${vars['primary.background-color-disabled']}, color-mix(in srgb, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))) 10%, transparent))`,
+        'background-color-hover': `var(${vars['primary.background-color-hover']}, color-mix(in srgb, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`,
+        'background-color-active': `var(${vars['primary.background-color-active']}, color-mix(in srgb, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))) calc(var(--button-state-layer-opacity-active, 0.1) * 100%), var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`,
+        'background-color-focus': `var(${vars['primary.background-color-focus']}, color-mix(in srgb, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))) calc(var(--button-state-layer-opacity-focus, 0.1) * 100%), var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`,
         'box-shadow': `var(${vars['primary.box-shadow']}, var(--token-semantic-navigation-button-primary-shadow, none))`,
         'unselected': {
-            'color': `var(${vars['primary.unselected.color']}, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))))`,
-            'background-color': `var(${vars['primary.unselected.background-color']}, var(--token-semantic-color-surface-container, var(--token-global-material-neutral-94, oklch(0.95362610 0.01470533 312.243326))))`
+            'color': `var(${vars['primary.unselected.color']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`,
+            'background-color': `var(${vars['primary.unselected.background-color']}, var(--token-semantic-color-surface-container, color-mix(in oklab, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 3%, var(--token-global-ink-94, oklch(0.96 0.004 208)))))`
         }
     },
     'elevated': {
-        'color': `var(${vars['elevated.color']}, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))))`,
-        'background-color': `var(${vars['elevated.background-color']}, var(--token-semantic-color-surface-low, var(--token-global-material-neutral-96, oklch(0.96728288 0.01181410 313.217082))))`,
-        'background-color-hover': `var(${vars['elevated.background-color-hover']}, color-mix(in srgb, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), var(--token-semantic-color-surface-low, var(--token-global-material-neutral-96, oklch(0.96728288 0.01181410 313.217082)))))`,
-        'background-color-focus': `var(${vars['elevated.background-color-focus']}, color-mix(in srgb, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))) calc(var(--button-state-layer-opacity-focus, 0.1) * 100%), var(--token-semantic-color-surface-low, var(--token-global-material-neutral-96, oklch(0.96728288 0.01181410 313.217082)))))`,
-        'background-color-active': `var(${vars['elevated.background-color-active']}, color-mix(in srgb, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))) calc(var(--button-state-layer-opacity-active, 0.1) * 100%), var(--token-semantic-color-surface-low, var(--token-global-material-neutral-96, oklch(0.96728288 0.01181410 313.217082)))))`,
-        'box-shadow': `var(${vars['elevated.box-shadow']}, var(--token-semantic-shadow-control, var(--token-global-shadow-material-1, 0 1px 2px 0 oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15))))`,
-        'box-shadow-hover': `var(${vars['elevated.box-shadow-hover']}, var(--token-semantic-shadow-float, var(--token-global-shadow-material-2, 0 1px 2px 0 oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15))))`,
-        'color-disabled': `var(${vars['elevated.color-disabled']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
-        'background-color-disabled': `var(${vars['elevated.background-color-disabled']}, color-mix(in srgb, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))) 10%, transparent))`
+        'color': `var(${vars['elevated.color']}, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
+        'background-color': `var(${vars['elevated.background-color']}, var(--token-semantic-color-surface-low, color-mix(in oklab, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 3%, var(--token-global-ink-96, oklch(0.976 0.004 208)))))`,
+        'background-color-hover': `var(${vars['elevated.background-color-hover']}, color-mix(in srgb, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), var(--token-semantic-color-surface-low, color-mix(in oklab, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 3%, var(--token-global-ink-96, oklch(0.976 0.004 208))))))`,
+        'background-color-focus': `var(${vars['elevated.background-color-focus']}, color-mix(in srgb, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) calc(var(--button-state-layer-opacity-focus, 0.1) * 100%), var(--token-semantic-color-surface-low, color-mix(in oklab, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 3%, var(--token-global-ink-96, oklch(0.976 0.004 208))))))`,
+        'background-color-active': `var(${vars['elevated.background-color-active']}, color-mix(in srgb, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) calc(var(--button-state-layer-opacity-active, 0.1) * 100%), var(--token-semantic-color-surface-low, color-mix(in oklab, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 3%, var(--token-global-ink-96, oklch(0.976 0.004 208))))))`,
+        'box-shadow': `var(${vars['elevated.box-shadow']}, var(--token-semantic-shadow-control, var(--token-global-shadow-xs, 0 1px 2px oklch(0 0 0 / 0.03))))`,
+        'box-shadow-hover': `var(${vars['elevated.box-shadow-hover']}, var(--token-semantic-shadow-float, var(--token-global-shadow-md, 0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1))))`,
+        'color-disabled': `var(${vars['elevated.color-disabled']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
+        'background-color-disabled': `var(${vars['elevated.background-color-disabled']}, color-mix(in srgb, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))) 10%, transparent))`
     },
     'text': {
-        'color': `var(${vars['text.color']}, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))))`,
-        'background-color-hover': `var(${vars['text.background-color-hover']}, color-mix(in srgb, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), transparent))`,
-        'background-color-active': `var(${vars['text.background-color-active']}, color-mix(in srgb, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))) calc(var(--button-state-layer-opacity-active, 0.1) * 100%), transparent))`,
-        'background-color-focus': `var(${vars['text.background-color-focus']}, color-mix(in srgb, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))) calc(var(--button-state-layer-opacity-focus, 0.1) * 100%), transparent))`
+        'color': `var(${vars['text.color']}, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
+        'background-color-hover': `var(${vars['text.background-color-hover']}, color-mix(in srgb, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), transparent))`,
+        'background-color-active': `var(${vars['text.background-color-active']}, color-mix(in srgb, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) calc(var(--button-state-layer-opacity-active, 0.1) * 100%), transparent))`,
+        'background-color-focus': `var(${vars['text.background-color-focus']}, color-mix(in srgb, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) calc(var(--button-state-layer-opacity-focus, 0.1) * 100%), transparent))`
     },
     'dashed': {
-        'color': `var(${vars['dashed.color']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
-        'color-hover': `var(${vars['dashed.color-hover']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
-        'color-active': `var(${vars['dashed.color-active']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
-        'background-color': `var(${vars['dashed.background-color']}, var(--token-semantic-color-surface-content, var(--token-semantic-color-background-surface, var(--token-global-material-neutral-98, oklch(0.98379491 0.01284496 321.893957)))))`,
-        'background-color-disabled': `var(${vars['dashed.background-color-disabled']}, var(--token-semantic-color-background-disabled, var(--token-global-material-neutral-90, oklch(0.91401081 0.01366394 314.754144))))`,
+        'color': `var(${vars['dashed.color']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
+        'color-hover': `var(${vars['dashed.color-hover']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
+        'color-active': `var(${vars['dashed.color-active']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
+        'background-color': `var(${vars['dashed.background-color']}, var(--token-semantic-color-surface-content, var(--token-semantic-color-background-surface, var(--token-global-ink-98, oklch(0.994 0.001 208)))))`,
+        'background-color-disabled': `var(${vars['dashed.background-color-disabled']}, var(--token-semantic-color-background-disabled, var(--token-global-ink-90, oklch(0.92 0.009 208))))`,
         'box-shadow': `var(${vars['dashed.box-shadow']}, none)`,
         'border-width': `var(${vars['dashed.border-width']}, 1px)`,
         'border-style': `var(${vars['dashed.border-style']}, dashed)`,
-        'border-color': `var(${vars['dashed.border-color']}, var(--token-semantic-color-border-default, var(--token-global-material-neutral-variant-50, oklch(0.56674707 0.01627446 308.142182))))`,
-        'border-color-hover': `var(${vars['dashed.border-color-hover']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
-        'border-color-active': `var(${vars['dashed.border-color-active']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`
+        'border-color': `var(${vars['dashed.border-color']}, var(--token-semantic-color-border-default, var(--token-global-ink-50, oklch(0.57 0.016 208))))`,
+        'border-color-hover': `var(${vars['dashed.border-color-hover']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
+        'border-color-active': `var(${vars['dashed.border-color-active']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`
     },
     'subtle': {
-        'color': `var(${vars['subtle.color']}, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))))`,
-        'color-hover': `var(${vars['subtle.color-hover']}, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))))`,
-        'color-active': `var(${vars['subtle.color-active']}, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))))`,
-        'color-disabled': `var(${vars['subtle.color-disabled']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
+        'color': `var(${vars['subtle.color']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`,
+        'color-hover': `var(${vars['subtle.color-hover']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`,
+        'color-active': `var(${vars['subtle.color-active']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`,
+        'color-disabled': `var(${vars['subtle.color-disabled']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
         'background-color': `var(${vars['subtle.background-color']}, transparent)`,
-        'background-color-hover': `var(${vars['subtle.background-color-hover']}, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), transparent))`,
-        'background-color-active': `var(${vars['subtle.background-color-active']}, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))) calc(var(--button-state-layer-opacity-active, 0.1) * 100%), transparent))`,
+        'background-color-hover': `var(${vars['subtle.background-color-hover']}, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), transparent))`,
+        'background-color-active': `var(${vars['subtle.background-color-active']}, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))) calc(var(--button-state-layer-opacity-active, 0.1) * 100%), transparent))`,
         'background-color-disabled': `var(${vars['subtle.background-color-disabled']}, transparent)`,
         'border-width': `var(${vars['subtle.border-width']}, 1px)`,
         'border-style': `var(${vars['subtle.border-style']}, solid)`,
-        'border-color': `var(${vars['subtle.border-color']}, var(--token-semantic-color-border-subtle, var(--token-global-material-neutral-variant-80, oklch(0.82874810 0.01775809 308.222736))))`,
-        'border-color-hover': `var(${vars['subtle.border-color-hover']}, var(--token-semantic-color-border-subtle, var(--token-global-material-neutral-variant-80, oklch(0.82874810 0.01775809 308.222736))))`,
-        'border-color-active': `var(${vars['subtle.border-color-active']}, var(--token-semantic-color-border-subtle, var(--token-global-material-neutral-variant-80, oklch(0.82874810 0.01775809 308.222736))))`,
-        'border-color-disabled': `var(${vars['subtle.border-color-disabled']}, var(--token-semantic-color-border-subtle, var(--token-global-material-neutral-variant-80, oklch(0.82874810 0.01775809 308.222736))))`,
+        'border-color': `var(${vars['subtle.border-color']}, var(--token-semantic-color-border-subtle, var(--token-global-ink-90, oklch(0.92 0.009 208))))`,
+        'border-color-hover': `var(${vars['subtle.border-color-hover']}, var(--token-semantic-color-border-subtle, var(--token-global-ink-90, oklch(0.92 0.009 208))))`,
+        'border-color-active': `var(${vars['subtle.border-color-active']}, var(--token-semantic-color-border-subtle, var(--token-global-ink-90, oklch(0.92 0.009 208))))`,
+        'border-color-disabled': `var(${vars['subtle.border-color-disabled']}, var(--token-semantic-color-border-subtle, var(--token-global-ink-90, oklch(0.92 0.009 208))))`,
         'box-shadow': `var(${vars['subtle.box-shadow']}, var(--token-semantic-navigation-button-outlined-shadow, none))`,
         'box-shadow-hover': `var(${vars['subtle.box-shadow-hover']}, none)`,
         'box-shadow-active': `var(${vars['subtle.box-shadow-active']}, none)`,
         'box-shadow-disabled': `var(${vars['subtle.box-shadow-disabled']}, none)`,
         'box-shadow-selected': `var(${vars['subtle.box-shadow-selected']}, none)`,
-        'background-color-focus': `var(${vars['subtle.background-color-focus']}, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))) calc(var(--button-state-layer-opacity-focus, 0.1) * 100%), transparent))`
+        'background-color-focus': `var(${vars['subtle.background-color-focus']}, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))) calc(var(--button-state-layer-opacity-focus, 0.1) * 100%), transparent))`
     },
     'danger': {
         'color': `var(${vars['danger.color']}, var(--token-semantic-color-feedback-error-on-solid, var(--token-global-material-error-100, oklch(0.99999999 0.00000004 0))))`,
         'background-color': `var(${vars['danger.background-color']}, var(--token-semantic-color-feedback-error-solid, var(--token-global-material-error-40, oklch(0.50128208 0.17831791 28.704727))))`,
-        'background-color-disabled': `var(${vars['danger.background-color-disabled']}, color-mix(in srgb, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))) 10%, transparent))`,
+        'background-color-disabled': `var(${vars['danger.background-color-disabled']}, color-mix(in srgb, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))) 10%, transparent))`,
         'background-color-hover': `var(${vars['danger.background-color-hover']}, color-mix(in srgb, var(--token-semantic-color-feedback-error-on-solid, var(--token-global-material-error-100, oklch(0.99999999 0.00000004 0))) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), var(--token-semantic-color-feedback-error-solid, var(--token-global-material-error-40, oklch(0.50128208 0.17831791 28.704727)))))`,
         'background-color-focus': `var(${vars['danger.background-color-focus']}, color-mix(in srgb, var(--token-semantic-color-feedback-error-on-solid, var(--token-global-material-error-100, oklch(0.99999999 0.00000004 0))) 10%, var(--token-semantic-color-feedback-error-solid, var(--token-global-material-error-40, oklch(0.50128208 0.17831791 28.704727)))))`,
         'background-color-active': `var(${vars['danger.background-color-active']}, color-mix(in srgb, var(--token-semantic-color-feedback-error-on-solid, var(--token-global-material-error-100, oklch(0.99999999 0.00000004 0))) 10%, var(--token-semantic-color-feedback-error-solid, var(--token-global-material-error-40, oklch(0.50128208 0.17831791 28.704727)))))`,
@@ -468,9 +431,9 @@ const token = defineTokens({
             'padding': `var(${vars['shape.circle.padding']}, 0)`
         },
         'default': {
-            'border-radius': `var(${vars['shape.default.border-radius']}, var(--token-semantic-shape-button, var(--token-semantic-shape-full, var(--token-global-radius-full, 9999px))))`,
-            'border-radius-selected': `var(${vars['shape.default.border-radius-selected']}, var(--button-root-border-radius, var(--token-semantic-shape-button-selected, var(--token-semantic-shape-medium, var(--token-global-radius-6, 12px)))))`,
-            'border-radius-active': `var(${vars['shape.default.border-radius-active']}, var(--button-root-border-radius-active, var(--token-semantic-shape-button-pressed, var(--token-semantic-shape-small, var(--token-global-radius-4, 8px)))))`
+            'border-radius': `var(${vars['shape.default.border-radius']}, var(--token-semantic-shape-button, var(--token-global-radius-4, 8px)))`,
+            'border-radius-selected': `var(${vars['shape.default.border-radius-selected']}, var(--button-root-border-radius, var(--token-semantic-shape-button-selected, var(--token-global-radius-4, 8px))))`,
+            'border-radius-active': `var(${vars['shape.default.border-radius-active']}, var(--button-root-border-radius-active, var(--token-semantic-shape-button-pressed, var(--token-global-radius-4, 8px))))`
         }
     },
     'icon': {
@@ -482,61 +445,6 @@ const token = defineTokens({
     'material': {
         'backdrop-filter': `var(${vars['material.backdrop-filter']}, var(--token-semantic-material-filter, none))`,
         'background-image': `var(${vars['material.background-image']}, var(--token-semantic-material-sheen, none))`
-    },
-    'macos': {
-        'control': {
-            'color': `var(${vars['macos.control.color']}, var(--button-outlined-color, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695)))))`,
-            'background-color': `var(${vars['macos.control.background-color']}, var(--button-outlined-background-color, var(--token-semantic-color-surface-raised, var(--token-semantic-color-background-elevated, var(--token-global-material-neutral-96, oklch(0.96728288 0.01181410 313.217082))))))`,
-            'background-color-hover': `var(${vars['macos.control.background-color-hover']}, var(--button-outlined-background-color-hover, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))) 4%, var(--token-semantic-color-surface-raised, var(--token-semantic-color-background-elevated, var(--token-global-material-neutral-96, oklch(0.96728288 0.01181410 313.217082)))))))`,
-            'background-color-active': `var(${vars['macos.control.background-color-active']}, var(--button-outlined-background-color-active, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))) 10%, var(--token-semantic-color-surface-raised, var(--token-semantic-color-background-elevated, var(--token-global-material-neutral-96, oklch(0.96728288 0.01181410 313.217082)))))))`,
-            'background-image': `var(${vars['macos.control.background-image']}, var(--token-semantic-material-sheen, none))`,
-            'border-color': `var(${vars['macos.control.border-color']}, var(--button-outlined-border-color, var(--token-semantic-color-border-subtle, var(--token-global-material-neutral-variant-80, oklch(0.82874810 0.01775809 308.222736)))))`,
-            'border-radius': `var(${vars['macos.control.border-radius']}, var(--button-root-border-radius, var(--token-semantic-shape-control, var(--token-global-radius-2, 4px))))`,
-            'box-shadow': `var(${vars['macos.control.box-shadow']}, var(--token-semantic-material-control-shadow, var(--token-global-shadow-xs, 0 1px 2px oklch(0 0 0 / 0.03))))`,
-            'box-shadow-active': `var(${vars['macos.control.box-shadow-active']}, inset 0 1px 3px color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))) 12%, transparent))`,
-            'outline-color': `var(${vars['macos.control.outline-color']}, var(--button-root-outline-color-focus, var(--token-semantic-color-focus-ring, var(--token-semantic-color-border-focus, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))))))`,
-            'font-weight': `var(${vars['macos.control.font-weight']}, var(--token-semantic-typography-label-font-weight, var(--token-global-font-weight-medium, 500)))`,
-            'transition': `var(${vars['macos.control.transition']}, background-color var(--token-semantic-motion-effects-fast, var(--token-global-duration-150, 150ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))), color var(--token-semantic-motion-effects-fast, var(--token-global-duration-150, 150ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))), box-shadow var(--token-semantic-motion-effects-fast, var(--token-global-duration-150, 150ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`
-        },
-        'prominent': {
-            'color': `var(${vars['macos.prominent.color']}, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))))`,
-            'background-color': `var(${vars['macos.prominent.background-color']}, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))))`,
-            'background-color-hover': `var(${vars['macos.prominent.background-color-hover']}, var(--token-semantic-color-brand-primary-hover, var(--token-global-purple-30, oklch(0.41029262 0.13369038 292.705951))))`,
-            'background-color-active': `var(${vars['macos.prominent.background-color-active']}, var(--token-semantic-color-brand-primary-active, var(--token-global-purple-20, oklch(0.32510160 0.13528526 291.151996))))`,
-            'border-color': `var(${vars['macos.prominent.border-color']}, color-mix(in oklch, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))) 80%, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695)))))`,
-            'background-image': `var(${vars['macos.prominent.background-image']}, linear-gradient(180deg, color-mix(in oklch, var(--token-semantic-color-control-thumb, var(--token-global-white, oklch(1.000 0 0))) 5%, transparent), transparent 70%))`
-        },
-        'secondary': {
-            'color': `var(${vars['macos.secondary.color']}, var(--token-semantic-color-text-link, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))))`,
-            'background-color': `var(${vars['macos.secondary.background-color']}, color-mix(in srgb, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))) 10%, var(--token-semantic-color-surface-raised, var(--token-semantic-color-background-elevated, var(--token-global-material-neutral-96, oklch(0.96728288 0.01181410 313.217082))))))`,
-            'background-color-hover': `var(${vars['macos.secondary.background-color-hover']}, color-mix(in srgb, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))) 14%, var(--token-semantic-color-surface-raised, var(--token-semantic-color-background-elevated, var(--token-global-material-neutral-96, oklch(0.96728288 0.01181410 313.217082))))))`,
-            'background-color-active': `var(${vars['macos.secondary.background-color-active']}, color-mix(in srgb, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))) 18%, var(--token-semantic-color-surface-raised, var(--token-semantic-color-background-elevated, var(--token-global-material-neutral-96, oklch(0.96728288 0.01181410 313.217082))))))`
-        },
-        'tonal': {
-            'color-selected': `var(${vars['macos.tonal.color-selected']}, var(--button-tonal-color-selected, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0)))))`,
-            'background-color-selected': `var(${vars['macos.tonal.background-color-selected']}, var(--button-tonal-background-color-selected, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078)))))`,
-            'background-color-hover': `var(${vars['macos.tonal.background-color-hover']}, var(--button-tonal-background-color-selected, var(--token-semantic-color-brand-primary-hover, var(--token-global-purple-30, oklch(0.41029262 0.13369038 292.705951)))))`,
-            'background-color-active': `var(${vars['macos.tonal.background-color-active']}, var(--button-tonal-background-color-selected, var(--token-semantic-color-brand-primary-active, var(--token-global-purple-20, oklch(0.32510160 0.13528526 291.151996)))))`
-        },
-        'glass': {
-            'background-color': `var(${vars['macos.glass.background-color']}, var(--token-semantic-material-background, var(--token-semantic-color-surface-overlay, var(--token-global-material-neutral-94, oklch(0.95362610 0.01470533 312.243326)))))`,
-            'background-color-hover': `var(${vars['macos.glass.background-color-hover']}, color-mix(in oklch, var(--token-semantic-color-surface-raised, var(--token-semantic-color-background-elevated, var(--token-global-material-neutral-96, oklch(0.96728288 0.01181410 313.217082)))) 20%, var(--token-semantic-material-background, var(--token-semantic-color-surface-overlay, var(--token-global-material-neutral-94, oklch(0.95362610 0.01470533 312.243326))))))`,
-            'background-color-active': `var(${vars['macos.glass.background-color-active']}, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))) 8%, var(--token-semantic-material-background, var(--token-semantic-color-surface-overlay, var(--token-global-material-neutral-94, oklch(0.95362610 0.01470533 312.243326))))))`,
-            'box-shadow': `var(${vars['macos.glass.box-shadow']}, var(--token-semantic-material-control-shadow, var(--token-global-shadow-xs, 0 1px 2px oklch(0 0 0 / 0.03))))`
-        },
-        'plain': {
-            'color': `var(${vars['macos.plain.color']}, var(--button-text-color, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695)))))`
-        },
-        'danger': {
-            'color': `var(${vars['macos.danger.color']}, var(--token-semantic-color-feedback-error-text, var(--token-global-material-error-10, oklch(0.25390329 0.07937181 27.605486))))`,
-            'background-color': `var(${vars['macos.danger.background-color']}, color-mix(in oklch, var(--token-semantic-color-feedback-error-solid, var(--token-global-material-error-40, oklch(0.50128208 0.17831791 28.704727))) 6%, var(--token-semantic-color-surface-raised, var(--token-semantic-color-background-elevated, var(--token-global-material-neutral-96, oklch(0.96728288 0.01181410 313.217082))))))`,
-            'background-color-hover': `var(${vars['macos.danger.background-color-hover']}, color-mix(in oklch, var(--token-semantic-color-feedback-error-solid, var(--token-global-material-error-40, oklch(0.50128208 0.17831791 28.704727))) 10%, var(--token-semantic-color-surface-raised, var(--token-semantic-color-background-elevated, var(--token-global-material-neutral-96, oklch(0.96728288 0.01181410 313.217082))))))`,
-            'background-color-active': `var(${vars['macos.danger.background-color-active']}, color-mix(in oklch, var(--token-semantic-color-feedback-error-solid, var(--token-global-material-error-40, oklch(0.50128208 0.17831791 28.704727))) 14%, var(--token-semantic-color-surface-raised, var(--token-semantic-color-background-elevated, var(--token-global-material-neutral-96, oklch(0.96728288 0.01181410 313.217082))))))`
-        },
-        'group': {
-            'padding': `var(${vars['macos.group.padding']}, var(--token-semantic-space-stack-gap, var(--token-global-space-3, 12px)))`,
-            'border-radius': `var(${vars['macos.group.border-radius']}, var(--token-semantic-shape-overlay, var(--token-global-radius-14, 28px)))`
-        }
     }
 });
 

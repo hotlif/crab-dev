@@ -4,7 +4,7 @@ export const meta = {
 };
 
 import { css } from '@crab-dev/css';
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import Switch from '@crab-dev/rc-switch';
 import { useTimeout } from '@crab-dev/rc-hooks';
 import token from '@crab-dev/rc-token-semantic';
@@ -30,8 +30,8 @@ const panelStyle = css`
 export default function DelayDemo() {
     const [fast, setFast] = useState(false);
     const [slow, setSlow] = useState(false);
-    useTimeout(() => setFast(false), fast ? 150 : null);
-    useTimeout(() => setSlow(false), slow ? 1500 : null);
+    useTimeout(() => setFast(false), () => fast ? 150 : null);
+    useTimeout(() => setSlow(false), () => slow ? 1500 : null);
 
     return <div className={stackStyle}>
         <Switch checked={fast} onCheckedChange={setFast}>秒回请求（150ms）</Switch>

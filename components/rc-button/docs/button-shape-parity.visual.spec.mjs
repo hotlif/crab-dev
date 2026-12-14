@@ -145,7 +145,7 @@ for (const config of configurations)
                 if (shape !== 'circle')
                     for (const phase of ['normal', 'pressed']) sameShape(owner[shape].default[phase], publicShapes[shape][phase]);
             }
-            const stableShape = config.designSystem === 'md3' || config.designSystem === 'macos';
+            const stableShape = true;
             expect(owner.square.selected.normal.radii).toEqual(owner.square.default.normal.radii);
             expect(owner.square.selected.pressed.radii).toEqual(owner.square.default.pressed.radii);
             expect(owner.round.selected.normal.radii).toEqual(stableShape
@@ -163,14 +163,11 @@ for (const config of configurations)
             const circleRoot = await openDemo(page, previewOrigin, 'rc-button', 'circle.demo.tsx', config);
             const circle = circleRoot.getByRole('button', { name: '新增', exact: true }).nth(1);
             const sourceCircle = await normalAndPressed(page, circle);
-            for (const phase of ['normal', 'pressed']) {
-                // This demo inherits medium; the public matrix explicitly uses s.
-                // MD3 keeps their circle shape while separating 36px and 40px.
-                if (config.designSystem === 'md3') {
+            for (const phase of ['normal', 'pressed']) {{
                     expect(sourceCircle[phase].radii).toEqual(publicShapes.circle[phase].radii);
                     expect(sourceCircle[phase].height).toBeCloseTo(36, 1);
                     expect(publicShapes.circle[phase].height).toBeCloseTo(40, 1);
-                } else sameShape(sourceCircle[phase], publicShapes.circle[phase]);
+                }
                 expect(sourceCircle[phase].width).toBeCloseTo(sourceCircle[phase].height, 1);
                 expect(Number.parseFloat(sourceCircle[phase].radii[0])).toBeGreaterThanOrEqual(sourceCircle[phase].height / 2);
             }
@@ -224,8 +221,7 @@ for (const config of configurations) {
             ...config, direction: narrow ? 'rtl' : 'ltr', size: narrow ? 'small' : 'large',
         });
         const actions = await group.getByRole('button').all();
-        const initial = await Promise.all(actions.map(geometry));
-        if (config.designSystem !== 'macos') {
+        const initial = await Promise.all(actions.map(geometry));{
             expect(initial[0].radii[0]).not.toEqual(initial[0].radii[1]);
             expect(initial[2].radii[0]).not.toEqual(initial[2].radii[1]);
         }
@@ -255,13 +251,13 @@ for (const config of configurations) {
     });
 }
 
-test.describe('MD3 Button touch corners', () => {
+test.describe('crab Button touch corners', () => {
     test.use({ hasTouch: true, viewport: { width: 360, height: 780 } });
 
     test('keeps the connected layout and corners after tapping a different selection', {
         tag: ['@rc-button', '@boundary', '@chromium-only'],
     }, async ({ page, previewOrigin }) => {
-        const group = await connectedDemo(page, previewOrigin, { designSystem: 'md3', colorMode: 'light' });
+        const group = await connectedDemo(page, previewOrigin, { designSystem: 'crab', colorMode: 'light' });
         const actions = await group.getByRole('button').all();
         const initial = await Promise.all(actions.map(geometry));
         await actions[1].tap();

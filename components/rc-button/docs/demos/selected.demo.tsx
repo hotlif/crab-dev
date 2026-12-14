@@ -6,8 +6,8 @@ export const meta = {
 
 import Button from '../../src/index.js';
 import { css } from '@crab-dev/css';
-import { useState } from 'react';
-import { AlignLeft, AlignCenter, AlignRight } from 'lucide-react';
+import { useState } from '@crab-dev/aot-dom';
+import { AlignLeft, AlignCenter, AlignRight } from '../icons.js';
 
 type Align = 'left' | 'center' | 'right';
 

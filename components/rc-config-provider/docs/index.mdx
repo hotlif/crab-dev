@@ -11,14 +11,14 @@ status = "experimental"
 
 [打开组件工作台](/components/rc-config-provider/workbench/)
 
-<Demos />
+<Demos glob="./demos/*.demo.tsx" columns={1} />
 
 ## 使用
 
 ```tsx
 import ConfigProvider from '@crab-dev/rc-config-provider';
 
-<ConfigProvider designSystem="macos" colorMode="dark" locale="en-US" size="medium" density="compact">
+<ConfigProvider designSystem="crab" colorMode="dark" locale="en-US" size="medium" density="compact">
     <App />
 </ConfigProvider>
 ```
@@ -29,7 +29,7 @@ import ConfigProvider from '@crab-dev/rc-config-provider';
 
 | 属性 | 值 | 根级默认值 |
 | --- | --- | --- |
-| designSystem | md3 / macos / shadcn | md3 |
+| designSystem | crab | crab |
 | colorMode | light / dark | light |
 | brandColor | #RGB / #RRGGBB / null | null |
 | locale | zh-CN / en-US | zh-CN |
@@ -40,11 +40,9 @@ import ConfigProvider from '@crab-dev/rc-config-provider';
 
 传入 undefined 恢复继承；brandColor 传入 null 恢复当前设计体系的默认品牌。设计体系、明暗模式、品牌色、控件尺寸和内容密度不会相互改写。应用的“跟随系统”偏好必须先解析为 light 或 dark，再传给 colorMode。
 
-Provider 在 DOM 输出 data-crab-design、data-theme、data-crab-size、data-crab-density、lang 和 dir。仅修改 HTML 属性不会改变 React Context，应用需将自己的状态传入根 Provider。
+Provider 在 DOM 输出 data-crab-design、data-theme、data-crab-size、data-crab-density、lang 和 dir。仅修改 HTML 属性不会改变 AOT DOM 上下文，应用需将自己的状态传入根 Provider。
 
-## 三套设计体系
-
-md3 对应 Material Design 3 Expressive，macos 对应 macOS 设计语言的 Web 适配，shadcn 对应 shadcn/ui New York。三套设计共享业务语义和无障碍契约，各自维护颜色、排版、形状、尺寸、层级与动效。macOS 固定以 Tahoe 26 Liquid Glass 为基准，材质效果通过浏览器能力适配。参考基线与适配边界见[设计体系规范](/guides/design-styles)。
+可以省略 `designSystem`。唯一有效值为 `crab`，详见[设计语言](/guides/design-styles)。
 
 ## 品牌与 CSP
 
@@ -54,17 +52,13 @@ brandColor 接受不透明十六进制颜色，生成 light / dark 的 OKLCh 角
 
 size 只决定控件默认尺寸，显式组件尺寸优先。density 决定数据行、导航与布局间距，二者独立。虚拟化测量消费 componentDensityMetrics[density]，明确提供的行高仍优先。
 
-useLocale() 返回 locale 和类型化 messages，内置中英文文案在运行时随配置切换。它不翻译业务内容。组件可通过 useConfig() 读取配置，必要格式化使用当前 locale 的 Intl API。
+useLocale() 返回 locale 和类型化 messages，内置中英文文案在运行时随配置切换。它不翻译业务内容。组件通过 `useConfig()` 取得当前配置。配置改变时，已挂载的后代、浮层和原生元素会保留节点和输入状态。需要动态显示时在 `{() => config.locale}` 或 `bind(() => config.colorMode)` 内读取属性。格式化使用当前 locale 的 Intl API。
 
 ## 浮层与目标文档
 
-React Portal 保留 Context，但不会继承原祖先的 CSS。ConfigBoundary 在有 Provider 时重建设计、品牌、语言、方向、密度和 nonce 边界；没有 Provider 时保留目标容器的原生 CSS 继承。
+AOT DOM 的 createPortal 保留 Context，但不会继承原祖先的 CSS。ConfigBoundary 在有 Provider 时重建设计、品牌、语言、方向、密度和 nonce 边界；没有 Provider 时保留目标容器的原生 CSS 继承。此时也可以动态传入或清除 `size`，边界与后代控件会同步更新尺寸，输入状态得以保留。
 
-### 视觉验收边界
-
-Provider 是 Crab 的配置协议扩展，三体系没有对应的原生视觉控件；其职责是输出边界，具体颜色、字阶、形状和几何由 L2 与 Theme 负责。包内矩阵核对三体系、明暗、三档尺寸与三档密度独立继承，以及嵌套、品牌、Portal 和真实键盘焦点。示例中的业务输入与 Portal 输入共享实际草稿，切换配置不重建输入实例。
-
-跨文档示例在同源 iframe 与开放 Shadow DOM 安装真实工作台样式，并通过公开 `ConfigBoundary` 重建最近边界；检查八项配置、品牌样式的 nonce，以及配置切换后原输入实例和共享草稿。只输出 React Context 不代表样式已跨 Document 安装；实际弹层的目标文档、堆叠和焦点仍由所属组件验收。无禁用、选中或异步加载的 Provider 外观，适用范围与理由记录在包内 `visual.json`。设计来源及固定版本沿用[设计体系](/guides/design-styles)。
+同源 iframe 和开放 Shadow DOM 需要在目标文档安装样式，用 `ConfigBoundary` 重建最近的配置边界。AOT DOM 上下文只能传递配置，无法为另一个 Document 安装样式。
 
 DropdownContainer 和 Tooltip 按触发器的 ownerDocument 解析目标，并保留原生模态 dialog 内的交互范围。Dialog、Drawer 与浮层共享每个 Document 的弹层栈，Escape 只关闭顶层；滚动锁允许多个模态和乱序释放。关闭后恢复有效触发器焦点。
 

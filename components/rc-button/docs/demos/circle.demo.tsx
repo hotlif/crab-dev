@@ -6,7 +6,7 @@ export const meta = {
 
 import Button from '../../src/index.js';
 import { css } from '@crab-dev/css';
-import { Plus, Pencil, Trash2, Search, Settings } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, Settings } from '../icons.js';
 
 const CircleDemo = ({ isSelected }: { isSelected?: boolean }) => {
     return (

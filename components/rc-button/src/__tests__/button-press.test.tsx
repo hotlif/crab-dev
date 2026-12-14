@@ -1,24 +1,26 @@
 import { afterEach, beforeEach, clock, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
+import { bind, flushSync } from '@crab-dev/aot-dom';
+import { fireEvent, render, screen } from '@crab-dev/wake/test/dom';
+import { mountState } from './mountState.js';
 import Button from '../button.js';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 
 beforeEach(async () => { await clock.fake(); });
 afterEach(async () => { await clock.restore(); });
-const advance = (time: number) => act(async () => { await clock.advanceBy(time); });
+const advance = async (time: number) => { await clock.advanceBy(time); flushSync(); };
 const hasFeedback = (element: HTMLElement) => element.hasAttribute('data-press-feedback');
 
 describe('Button activation feedback', () => {
-    it('uses independent macOS feedback and preserves the button across design switches', async () => {
-        const view = await render(<ConfigProvider designSystem="macos"><Button appearance="tonal">Save</Button></ConfigProvider>);
+    it('preserves feedback and the button across color mode changes', async () => {
+        const view = await mountState<'light' | 'dark'>('light', mode => <ConfigProvider colorMode={bind(mode)}><Button appearance="tonal">Save</Button></ConfigProvider>);
         const button = screen.getByRole('button', { name: 'Save' });
-        expect(button.getAttribute('data-button-design')).toBe('macos');
+        expect(button.hasAttribute('data-button-design')).toBe(false);
         await fireEvent.click(button, { detail: 0 });
-        await advance(119);
+        await advance(224);
         expect(hasFeedback(button)).toBe(true);
         await advance(1);
         expect(hasFeedback(button)).toBe(false);
-        await view.rerender(<ConfigProvider designSystem="md3"><Button appearance="tonal">Save</Button></ConfigProvider>);
+        view.update('dark');
         expect(screen.getByRole('button', { name: 'Save' })).toBe(button);
         expect(button.hasAttribute('data-button-design')).toBe(false);
         await fireEvent.click(button, { detail: 0 });
@@ -62,16 +64,18 @@ describe('Button activation feedback', () => {
 
     it('clears feedback on loading or disabled changes and does not restore stale feedback', async () => {
         const onClick = mock.fn();
-        const { rerender } = await render(<Button onClick={onClick}>Save</Button>);
+        const { update } = await mountState<{ loading?: boolean; disabled?: boolean }>({}, read => (
+            <Button loading={bind(() => read().loading)} disabled={bind(() => read().disabled)} onClick={onClick}>Save</Button>
+        ));
         const button = screen.getByRole('button', { name: 'Save' });
         for (const state of [{ loading: true }, { disabled: true }]) {
             await fireEvent.click(button, { detail: 0 });
             expect(hasFeedback(button)).toBe(true);
-            await rerender(<Button {...state} onClick={onClick}>Save</Button>);
+            update(state);
             expect(hasFeedback(button)).toBe(false);
             await fireEvent.click(button, { detail: 0 });
             expect(hasFeedback(button)).toBe(false);
-            await rerender(<Button onClick={onClick}>Save</Button>);
+            update({});
             expect(hasFeedback(button)).toBe(false);
         }
         expect(onClick).toHaveBeenCalledTimes(2);

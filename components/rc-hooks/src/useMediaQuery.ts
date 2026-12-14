@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useCell } from "@crab-dev/aot-dom";
+import { readSource, type Source } from "./source.js";
 import { useIsomorphicLayoutEffect } from "./useIsomorphicLayoutEffect.js";
 
 /**
@@ -9,19 +10,19 @@ import { useIsomorphicLayoutEffect } from "./useIsomorphicLayoutEffect.js";
  * 注意：纯样式响应式应优先写 CSS `@media`；本 hook 仅用于**布局 / 行为需要在 JS 中
  * 读取媒体查询结果**的场景。
  */
-export function useMediaQuery(query: string): boolean {
-    const [matches, setMatches] = useState(false);
+export function useMediaQuery(query: Source<string>): () => boolean {
+    const [matches, setMatches] = useCell(false);
 
     useIsomorphicLayoutEffect(() => {
         if (typeof window === "undefined" || !window.matchMedia) {
             return;
         }
-        const mql = window.matchMedia(query);
+        const mql = window.matchMedia(readSource(query));
         setMatches(mql.matches);
         const onChange = (e: MediaQueryListEvent) => setMatches(e.matches);
         mql.addEventListener("change", onChange);
         return () => mql.removeEventListener("change", onChange);
-    }, [query]);
+    }, () => [readSource(query)]);
 
     return matches;
 }

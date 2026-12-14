@@ -1,7 +1,7 @@
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, type Ref } from "@crab-dev/aot-dom";
 
-export const useKeyDown = (): RefObject<KeyboardEvent | null>[] => {
+export const useKeyDown = (): Ref<KeyboardEvent | null>[] => {
     const keyboardEvent = useRef<KeyboardEvent>(null)
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {

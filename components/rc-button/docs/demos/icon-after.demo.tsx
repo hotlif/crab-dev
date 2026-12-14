@@ -6,7 +6,7 @@ export const meta = {
 
 import Button from '../../src/index.js';
 import { css } from '@crab-dev/css';
-import { ArrowRight, ChevronDown, Download, Search } from 'lucide-react';
+import { ArrowRight, ChevronDown, Download, Search } from '../icons.js';
 
 const IconAfterDemo = () => {
     return (

@@ -1,23 +1,29 @@
 +++
 title = "Button 按钮"
-description = "Material 的 Elevated、Filled、Tonal、Outlined、Text 五种按钮"
+description = "触发操作、提交表单或打开链接，支持加载、禁用和选中状态"
 kind = "component"
 status = "experimental"
 +++
 
 # Button 按钮
 
+按钮使用 AOT DOM 原生事件与元素引用。带 `href` 的按钮把引用传给链接，其余按钮传给原生按钮。切换加载、禁用、选中或分组外观时，同一种元素保留原有节点。
+
+捕获阶段和冒泡阶段共用点击锁。处理函数返回 Promise 时，按钮会等它完成或失败后再接受下一次操作。同步抛错会立即释放锁，并把异常交还给原生事件系统。
+
 ## 普通按钮
 
-普通按钮适合取消、返回、刷新等次要操作。Material 的 Outlined 使用中性文字、细描边、透明背景和胶囊圆角；macOS 使用 6px 圆角、实体表面和轻阴影；shadcn 使用 8px 圆角、实体表面和细描边。通过 `ConfigProvider designSystem` 统一切换，显式 `shape` 仍可覆盖默认形状。
+普通按钮适合取消、返回、刷新等次要操作。使用 `appearance` 区分操作优先级，用 `shape` 覆盖默认形状。
 
-基础示例完整展示五种官方外观。实际表单中，可将实色“保存修改”与描边“取消”放在同一操作区，文字“查看说明”作为辅助入口。
+同一操作区只突出一个主要动作。表单中可将实色“保存修改”与描边“取消”放在同一操作区，文字“查看说明”作为辅助入口。
 
 ```tsx
 <Button appearance="primary">保存修改</Button>
 <Button>取消</Button>
 <Button appearance="text">查看说明</Button>
 ```
+
+按钮和单行字段继承相同的三档高度。提交时保持按钮文案不变并设置 `loading`，进度指示器会在原位置居中。按钮保留可访问名称并通过 `aria-busy` 表达忙碌状态。
 
 ## 外观选择
 
@@ -29,33 +35,14 @@ status = "experimental"
 | `tonal` | Tonal，需要适度强调的次级操作 |
 | `text` | Text，说明、展开等轻量入口 |
 
-五种外观对应 [Material 按钮概览](https://m3.material.io/components/buttons/overview)。Elevated 单独提供，使用 Surface container low、Primary 文字和 Level 1 阴影，悬停提升至 Level 2。普通按钮采用当前 [Material 按钮 Specs](https://m3.material.io/components/buttons/specs) 的 On surface variant 文字和 Outline variant 描边；MD3 显式 S 采用 40px 高度、16px 水平内边距和 14px 标签文字。
+## 使用注意事项
 
-## 尺寸
-
-| size | MD3 高度 / 水平内边距 | macOS 高度 / 水平内边距 | shadcn 高度 / 水平内边距 |
-| --- | --- | --- | --- |
-| `xs` | 32 / 16px | 24 / 8px | 32 / 12px |
-| `s` | 40 / 16px | 28 / 12px | 36 / 16px |
-| `m` | 56 / 24px | 32 / 16px | 40 / 24px |
-| `l` | 96 / 48px | 40 / 20px | 48 / 24px |
-| `xl` | 136 / 64px | 48 / 24px | 56 / 32px |
-
-显式 `size` 保留五档。省略 Button 与 Group 的 size 时，MD3 按全局 `small / medium / large` 使用 32 / 36 / 40px；macOS 和 shadcn 仍分别映射到自身 `xs / s / m`。根配置下 MD3 普通按钮为 36px。`density` 不改变按钮尺寸；显式 L/XL 留给关键操作。macOS 是自主 Web 设计，shadcn 的 L/XL 是 Crab 扩展；参考实现的 XS 微型按钮不映射为本库同名档位。
-
-MD3 的字号依次为 14/14/16/24/32px，图标为 20/20/24/32/40px，图标间距为 8/8/8/12/16px，描边为 1/1/1/2/3px。Square 圆角为 12/12/16/28/28px，每档在按压和选中时使用同一圆角。macOS 和 shadcn 的普通按钮分别使用 6px、8px 圆角及 1px 描边。粗指针命中区域至少 48×48px，并在布局中预留空间，避免相邻操作命中重叠。文字放大允许按钮自然增高。
-
-MD3 默认几何在 L2 TOML 维护；macOS/shadcn 扩展在 L2 `design-actions.ts` 维护，Theme 只做变量映射。嵌套 MD3 边界清除上层设计覆盖并恢复默认角色。实际状态场景在本包 `visual-matrix.demo.tsx`，Playwright 用例与适用轴随包维护。
-
-悬停、键盘焦点与按压场景逐一操作五种标准外观并分别采集；触控场景使用真实 tap，并独立核对至少 48px 命中层。窄屏允许长按钮标签按公开样式省略，完整文字继续保留在可访问名称中。
+省略 `size` 时，Button 和 ButtonGroup 继承最近的尺寸配置。显式 `xs / s / m / l / xl` 独立于全局尺寸和数据密度。
 
 ## 状态与无障碍
 
-- 悬停提供 8% 状态层；焦点与按压提供 10% 状态层，颜色跟随对应外观的前景角色；键盘焦点环使用 Secondary、3px 宽度和 2px 外偏移。
-- 禁用内容使用 On surface 的 38% 不透明度，填充容器独立使用 10%；描边与文字外观保持各自的容器规则。
-- MD3 在按下、松手和切换选中时保持四角、文字位置和边框宽度。连接式按钮组各成员保留初始内外角。macOS 和 shadcn 的默认形状在按压时保持圆角。
-- 键盘与辅助技术触发的点击保留 225ms 按压反馈，连续激活从最后一次点击重新计时，进入禁用或加载状态时清除。此最短反馈时长参考 Material Web。减少动态效果时直接切换状态。
-- `isSelected` 用于可切换操作并同步 `aria-pressed`。MD3 描边按钮选中后使用反色填充。Text 用于普通动作。
+- 按压与切换选中时保持轮廓和文字位置稳定。启用减少动画时直接切换状态。
+- `isSelected` 用于可切换操作并同步 `aria-pressed`。Text 用于普通动作。
 - `loading` 显示进度并阻止重复激活，保留焦点；同时设置 `disabled` 时退出键盘顺序。
 - 禁用链接也退出 Tab 顺序并阻止激活和导航；图标与加载图形不重复参与按钮的无障碍名称。
 - `ButtonGroup` 可统一设置 `appearance`、`size` 和 `danger`，子按钮显式值优先。
@@ -63,24 +50,12 @@ MD3 默认几何在 L2 TOML 维护；macOS/shadcn 扩展在 L2 `design-actions.t
 
 `danger` 表达危险操作，`href` 表达链接行为。它们独立于普通按钮的外观选择。
 
-本组件采用 M3 Expressive 的颜色角色、五档尺寸、状态层和无障碍交互。Material Web 的实现仍采用 baseline 按钮（如 24px 水平内边距、18px 图标和 12% 按压状态层）；其[主题示例](https://material-web.dev/components/button/#theming)提供形状覆盖。shadcn 的稳定控件圆角是本项目的主题定制，不代表 M3 或 M3 Expressive 的默认形状规格。危险操作是 M3 允许的颜色角色定制：Filled 使用 Error / On error，Tonal 使用 Error container / On error container，Elevated 保留 Surface container low。前置单图标为推荐配置；`iconAfter` 为后置图标兼容能力，不应同时设置前后两个图标。
-
-参考：[M3 Specs](https://m3.material.io/components/buttons/specs)、[使用指南](https://m3.material.io/components/buttons/guidelines)、[无障碍](https://m3.material.io/components/buttons/accessibility)、[Material Web 文档与示例](https://material-web.dev/components/button/)、[交互实现](https://github.com/material-components/material-web/blob/main/button/internal/button.ts)、[共享样式](https://github.com/material-components/material-web/blob/main/button/internal/_shared.scss)、[Tonal 令牌](https://github.com/material-components/material-web/blob/main/tokens/_md-comp-filled-tonal-button.scss)。
+优先用 `icon` 放置前置图标。需要后置图标时使用 `iconAfter`，避免同时传入两个图标。
 
 ```tsx
 <Button appearance="primary" danger>删除项目</Button>
 <Button appearance="text" href="/settings">查看设置</Button>
 ```
-
-## 三套风格
-
-MD3 使用 Expressive 五档几何。Crab 的 MD3 按钮在按压和切换选中时保持轮廓，用状态层和填色提供反馈。macOS 的圆角在按压和选中时保持稳定，普通按钮具有轻微浮起的表面。shadcn 的 Outlined 使用背景表面与细描边。主操作、普通操作和低强调操作的 API、禁用语义、键盘激活与焦点行为一致。
-
-macOS 是参考 macOS 控件层级的 Web 风格，不模拟操作系统私有材质或 Liquid Glass。shadcn 对照 New York v4 的按钮变体，保留 Crab 的公共尺寸契约与 React 19 实现。规格核对日期：2026-10-29；参考实现为 AndroidX token v0_11_0，提交 `b4e136e88a48dec3e039d06b69f055957cdc4071`。Material Web 仅作为 baseline 行为对照，不作为 Expressive 尺寸来源。
-
-默认、Square、Round 与 Circle 分别使用对应形状样式。基础重置和外观样式统一在 `button.styles.ts` 声明。包内原生浏览器回归对照基础示例与公开包，核对按压及切换选中前后的四角、外部几何和描边按钮的表面。
-
-参考：[AndroidX ButtonLargeTokens](https://github.com/androidx/androidx/blob/b4e136e88a48dec3e039d06b69f055957cdc4071/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ButtonLargeTokens.kt)、[Apple Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)、[shadcn Button](https://ui.shadcn.com/docs/components/radix/button)、[shadcn 按钮实现](https://github.com/shadcn-ui/ui/blob/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4/ui/button.tsx)。
 
 ## 兼容说明
 
@@ -95,7 +70,7 @@ macOS 是参考 macOS 控件层级的 Web 风格，不模拟操作系统私有�
 
 ## 代码演示
 
-<Demos glob="./demos/*.demo.tsx" columns={2} />
+<Demos glob="./demos/*.demo.tsx" columns={1} />
 
 ## API
 
@@ -106,15 +81,3 @@ macOS 是参考 macOS 控件层级的 Web 风格，不模拟操作系统私有�
 ### ButtonGroup
 
 <API source="../src/types.ts" symbol="ButtonGroupProps" component="ButtonGroup" />
-
-### 继承尺寸的桌面按钮
-
-未显式设置 Button 或 Group 的 size 时，MD3 按 Provider 的 small / medium / large 使用 32 / 36 / 40px，高度与显式 Expressive 五档独立。标签保持 14px / 20px，左右内边距分别为 12 / 16 / 20px。主题切换保留同一交互节点和焦点；macOS 与 shadcn 继承尺寸的原有映射保持不变。
-
-## macOS Tahoe 26 独立外观
-
-依据 [Liquid Glass 概览](https://developer.apple.com/cn/documentation/technologyoverviews/liquid-glass)和 [AppKit 控件说明](https://developer.apple.com/videos/play/wwdc2025/310/)（Controls，11:10）。`macos` 使用独立样式分支，与 MD3 共享值、事件、焦点和布局语义，不组合 Material 色调状态层、反色描边选中或按压形变。
-
-xs/s/m 对应紧凑至常规桌面档，使用圆角矩形；l/xl 使用胶囊。`outlined` 映射普通 push button，`tonal` 映射次要着色，`primary` 映射主要着色；`elevated` 映射浮动 glass bezel，`text` 映射无背板操作。危险操作使用较低强调的红色，避免抢过默认动作。连体组共享一层玻璃背板，子按钮不重复叠加滤镜。保留现有 appearance 名称用于跨体系 API；这些名称不表示 macOS 继承 Material 视觉。
-
-普通按钮的圆角不随按压改变，键盘合成点击反馈使用独立的 120ms Web 时序。真实折射、按背景自动切换原生 appearance 和系统玻璃融合属于平台渲染能力；本库采用可读底色、边缘光、模糊和阴影做 Web 适配。

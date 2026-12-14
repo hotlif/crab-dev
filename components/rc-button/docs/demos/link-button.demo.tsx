@@ -6,7 +6,7 @@ export const meta = {
 
 import Button from '../../src/index.js';
 import { css } from '@crab-dev/css';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink } from '../icons.js';
 
 const LinkButtonDemo = () => {
     return (

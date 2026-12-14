@@ -1,5 +1,4 @@
-import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { mount } from '@crab-dev/aot-dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import { SpinIndicator, ExpressiveSpinIndicator } from '@crab-dev/rc-spin';
 import token from '@crab-dev/rc-token-semantic';
@@ -18,12 +17,12 @@ const hostReset = `@media (prefers-reduced-motion: reduce) {
 const ordinaryAnimation = `@keyframes ordinary-decoration { to { transform: translateX(24px); } }
     [data-ordinary-decoration] { width:20px;height:20px;background:currentColor;animation:ordinary-decoration 2s linear infinite; }`;
 const params = new URLSearchParams(location.search);
-const designSystem = params.get('designSystem') as 'md3' | 'macos' | 'shadcn';
+const designSystem = params.get('designSystem') as 'crab';
 const colorMode = params.get('colorMode') as 'light' | 'dark';
-check(['md3', 'macos', 'shadcn'].includes(designSystem) && ['light', 'dark'].includes(colorMode), 'Invalid configuration');
+check(['crab'].includes(designSystem) && ['light', 'dark'].includes(colorMode), 'Invalid configuration');
 const host = document.getElementById('root');
 check(host, 'Missing host');
-const root = createRoot(host);
+
 function required(selector: string) {
     const found = host!.querySelectorAll<HTMLElement | SVGSVGElement>(selector);
     check(found.length === 1, `Expected one ${selector}`);
@@ -61,13 +60,13 @@ function snapshot() {
 let cycleEvidence: unknown;
 async function prepare() {
     check(matchMedia('(prefers-reduced-motion: reduce)').matches && !matchMedia('(forced-colors: active)').matches, 'Actual reduced ordinary-color media required');
-    flushSync(() => root.render(<ConfigProvider designSystem={designSystem} colorMode={colorMode}>
+    mount(host!, <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
         <style>{hostReset + ordinaryAnimation}</style>
-        <main style={{ padding: 64, minHeight: 580, background: token.color.surface.content, color: token.color.text.primary }}>
-            <div style={{ display: 'flex', gap: 96, alignItems: 'center' }}><SpinIndicator /><ExpressiveSpinIndicator /></div>
-            <div data-ordinary-decoration style={{ marginTop: 80 }} />
+        <main style={{ padding: '64px', minHeight: '580px', background: token.color.surface.content, color: token.color.text.primary }}>
+            <div style={{ display: 'flex', gap: '96px', alignItems: 'center' }}><SpinIndicator /><ExpressiveSpinIndicator /></div>
+            <div data-ordinary-decoration style={{ marginTop: '80px' }} />
         </main>
-    </ConfigProvider>));
+    </ConfigProvider>);
     await document.fonts.ready;
     await frame(); await frame();
     const readyAt = performance.now();

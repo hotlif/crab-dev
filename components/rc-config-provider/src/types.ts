@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef } from 'react';
+import type { ComponentProps } from '@crab-dev/aot-dom';
 import type { DesignSystem } from '@crab-dev/rc-token-semantic';
 
 export type ConfigDesignSystem = DesignSystem;
@@ -20,10 +20,10 @@ export interface ConfigValue {
 }
 
 /** 浮层配置边界的原生容器属性。 */
-export type ConfigBoundaryProps = Omit<ComponentPropsWithRef<'div'>, 'lang'> & { size?: ConfigSize };
+export type ConfigBoundaryProps = Omit<ComponentProps<'div'>, 'lang'> & { size?: ConfigSize };
 
-export interface ConfigProviderProps extends Omit<ComponentPropsWithRef<'div'>, 'lang' | 'dir'> {
-    /** 设计体系；省略继承父级，根级默认 md3。 */
+export interface ConfigProviderProps extends Omit<ComponentProps<'div'>, 'lang' | 'dir'> {
+    /** 唯一设计标识为 crab，通常可省略。 */
     designSystem?: ConfigDesignSystem;
     /** 已解析的明暗模式；省略继承父级，根级默认 light。 */
     colorMode?: ConfigColorMode;

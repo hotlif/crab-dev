@@ -1,13 +1,15 @@
 import { describe, expect, it, mock } from "@crab-dev/wake/test";
-import { createRef, useState, type FormEvent } from "react";
-import { fireEvent, render, screen, act } from "@crab-dev/wake/test/react";
+import { bind, useState } from '@crab-dev/aot-dom';
+import { fireEvent, render, screen } from '@crab-dev/wake/test/dom';
+import { mountState } from './mountState.js';
 import Button from '../button.js';
+import { createClickHandler } from '../activation.js';
 import type { ButtonNativeProps } from '../types.js';
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
 const renderButton = async (props: Partial<ButtonNativeProps> = {}) => {
-    const renderResult = await render(<Button {...props}>Button Text</Button>);
+    const renderResult = await mountState(props, read => (
+        <Button {...props} appearance={bind(() => read().appearance)} size={bind(() => read().size)}
+            danger={bind(() => read().danger)}>Button Text</Button>
+    ));
     const button = screen.getByRole('button', { name: 'Button Text' }) as HTMLButtonElement;
     return {
         ...renderResult,
@@ -15,13 +17,11 @@ const renderButton = async (props: Partial<ButtonNativeProps> = {}) => {
     };
 };
 const clickButton = async (button: HTMLButtonElement) => {
-    await act(async () => {
-        await fireEvent.click(button);
-    });
+    await fireEvent.click(button);
 };
 describe('Button', () => {
     it('forwards anchor attributes, focus events and ref with an anchor currentTarget', async () => {
-        const ref = createRef<HTMLAnchorElement>();
+        const ref = { current: null as HTMLAnchorElement | null };
         const onFocus = mock.fn();
         let target: HTMLAnchorElement | undefined;
         await render(<Button href='#file' download='report.csv' hrefLang='zh' ref={ref} onFocus={onFocus}
@@ -30,7 +30,7 @@ describe('Button', () => {
         expect(ref.current).toBe(link);
         expect(link.getAttribute('download')).toBe('report.csv');
         expect(link.getAttribute('hreflang')).toBe('zh');
-        await act(() => { link.focus(); });
+        link.focus();
         await fireEvent.click(link);
         expect(onFocus).toHaveBeenCalledTimes(1);
         expect(target).toBe(link);
@@ -39,20 +39,20 @@ describe('Button', () => {
         const onClick = mock.fn();
         const onClickCapture = mock.fn();
         const onParentClick = mock.fn();
-        const { rerender } = await render(
+        const { update } = await mountState(true, disabled =>
             <div onClick={onParentClick}>
-                <Button href="#destination" disabled tabIndex={0} onClick={onClick} onClickCapture={onClickCapture}>Open</Button>
+                <Button href="#destination" disabled={bind(disabled)} tabIndex={0} onClick={onClick} onClickCapture={onClickCapture}>Open</Button>
             </div>,
         );
         const link = screen.getByRole('link', { name: 'Open' });
         expect(link.getAttribute('tabindex')).toBe('-1');
         const event = new MouseEvent('click', { bubbles: true, cancelable: true });
-        await act(async () => { link.dispatchEvent(event); });
+        link.dispatchEvent(event);
         expect(event.defaultPrevented).toBe(true);
         expect(onClick).not.toHaveBeenCalled();
         expect(onClickCapture).not.toHaveBeenCalled();
         expect(onParentClick).not.toHaveBeenCalled();
-        await rerender(<div onClick={onParentClick}><Button href="#destination" tabIndex={0} onClick={onClick} onClickCapture={onClickCapture}>Open</Button></div>);
+        update(false);
         expect(link.getAttribute('tabindex')).toBe('0');
         await fireEvent.click(link);
         expect(onClickCapture).toHaveBeenCalledTimes(1);
@@ -60,12 +60,12 @@ describe('Button', () => {
     });
     it('keeps loading links focusable while preventing activation', async () => {
         const onClick = mock.fn();
-        const { rerender } = await render(<Button href="#destination" loading onClick={onClick}>Open</Button>);
+        const { update } = await mountState(false, disabled => <Button href="#destination" loading disabled={bind(disabled)} onClick={onClick}>Open</Button>);
         const link = screen.getByRole('link', { name: 'Open' });
         expect(link.getAttribute('tabindex')).toBeNull();
         await fireEvent.click(link);
         expect(onClick).not.toHaveBeenCalled();
-        await rerender(<Button href="#destination" loading disabled onClick={onClick}>Open</Button>);
+        update(true);
         expect(link.getAttribute('tabindex')).toBe('-1');
         expect(link.getAttribute('data-is-loading')).toBeNull();
     });
@@ -87,35 +87,35 @@ describe('Button', () => {
         expect(button.getAttribute('data-is-loading')).toBeNull();
     });
     it('renders all five Expressive sizes', async () => {
-        const { button, rerender, unmount } = await renderButton();
+        const { button, update, unmount } = await renderButton();
         for (const size of ['xs', 's', 'm', 'l', 'xl'] as const) {
-            await rerender(<Button size={size}>Button Text</Button>);
+            update({ size });
             expect(button.textContent).toBe('Button Text');
         }
         await unmount();
     });
     it('defaults to outlined and preserves subtle as a compatibility alias', async () => {
-        const { button, rerender, unmount } = await renderButton();
+        const { button, update, unmount } = await renderButton();
         const defaultClasses = button.className;
-        await rerender(<Button appearance="outlined">Button Text</Button>);
+        update({ appearance: 'outlined' });
         expect(button.className).toBe(defaultClasses);
-        await rerender(<Button appearance="subtle">Button Text</Button>);
+        update({ appearance: 'subtle' });
         expect(button.className).toBe(defaultClasses);
         await unmount();
     });
     it('supports danger with common appearances and preserves the legacy danger appearance', async () => {
-        const { button, rerender, unmount } = await renderButton({ danger: true, appearance: 'primary' });
+        const { button, update, unmount } = await renderButton({ danger: true, appearance: 'primary' });
         const dangerClasses = button.className;
         expect(button.getAttribute('data-tone')).toBe('danger');
         expect(button.hasAttribute('danger')).toBe(false);
-        await rerender(<Button appearance="danger">Button Text</Button>);
+        update({ appearance: 'danger' });
         expect(button.className).toBe(dangerClasses);
         for (const appearance of ['subtle', 'text'] as const) {
-            await rerender(<Button appearance={appearance} danger>Button Text</Button>);
+            update({ appearance, danger: true });
             expect(button.getAttribute('data-tone')).toBe('danger');
             expect(button.className).not.toBe(dangerClasses);
         }
-        await rerender(<Button danger={false}>Button Text</Button>);
+        update({ danger: false });
         expect(button.hasAttribute('data-tone')).toBe(false);
         await unmount();
     });
@@ -139,10 +139,10 @@ describe('Button', () => {
     it('blocks activation and form submission while loading, then recovers', async () => {
         const onClick = mock.fn();
         const onClickCapture = mock.fn();
-        const onSubmit = mock.fn((event: FormEvent) => event.preventDefault());
-        const { rerender } = await render(
+        const onSubmit = mock.fn((event: SubmitEvent) => event.preventDefault());
+        const { update } = await mountState(true, loading =>
             <form onSubmit={onSubmit}>
-                <Button type="submit" loading onClick={onClick} onClickCapture={onClickCapture}>Save</Button>
+                <Button type="submit" loading={bind(loading)} onClick={onClick} onClickCapture={onClickCapture}>Save</Button>
             </form>,
         );
         const button = screen.getByRole('button', { name: 'Save' });
@@ -151,8 +151,9 @@ describe('Button', () => {
         expect(onClick).not.toHaveBeenCalled();
         expect(onClickCapture).not.toHaveBeenCalled();
         expect(onSubmit).not.toHaveBeenCalled();
-        await rerender(<form onSubmit={onSubmit}><Button type="submit" onClick={onClick}>Save</Button></form>);
-        await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+        update(false);
+        expect(screen.getByRole('button', { name: 'Save' })).toBe(button);
+        await fireEvent.click(button);
         expect(onClick).toHaveBeenCalledTimes(1);
         expect(onSubmit).toHaveBeenCalledTimes(1);
     });
@@ -213,7 +214,7 @@ describe('Button', () => {
             className: 'extra-class',
             style: { color: 'red' },
             'data-test-id': 'my-btn',
-        } as Record<string, unknown>);
+        });
         expect(button.className).toContain('extra-class');
         expect(button.style.color).toBe('red');
         expect(button.getAttribute('data-test-id')).toBe('my-btn');
@@ -255,10 +256,8 @@ describe('Button', () => {
         await clickButton(button);
         await clickButton(button);
         expect(onClick).toHaveBeenCalledTimes(1);
-        await act(async () => {
-            resolveClick?.();
-            await Promise.resolve();
-        });
+        resolveClick?.();
+        await Promise.resolve();
         await clickButton(button);
         expect(onClick).toHaveBeenCalledTimes(2);
         await unmount();
@@ -275,9 +274,7 @@ describe('Button', () => {
         const onClick = mock.fn(() => Promise.reject(new Error('failed')));
         const { button, unmount } = await renderButton({ onClick });
         await clickButton(button);
-        await act(async () => {
-            await Promise.resolve();
-        });
+        await Promise.resolve();
         await clickButton(button);
         expect(onClick).toHaveBeenCalledTimes(2);
         await unmount();
@@ -291,10 +288,8 @@ describe('Button', () => {
         await clickButton(button);
         await clickButton(button);
         expect(onClickCapture).toHaveBeenCalledTimes(1);
-        await act(async () => {
-            resolveCapture?.();
-            await Promise.resolve();
-        });
+        resolveCapture?.();
+        await Promise.resolve();
         await clickButton(button);
         expect(onClickCapture).toHaveBeenCalledTimes(2);
         await unmount();
@@ -303,9 +298,7 @@ describe('Button', () => {
         const onClickCapture = mock.fn(() => Promise.reject(new Error('capture failed')));
         const { button, unmount } = await renderButton({ onClickCapture });
         await clickButton(button);
-        await act(async () => {
-            await Promise.resolve();
-        });
+        await Promise.resolve();
         await clickButton(button);
         expect(onClickCapture).toHaveBeenCalledTimes(2);
         await unmount();
@@ -348,45 +341,23 @@ describe('Button', () => {
         await clickButton(button);
         expect(onClickCapture).toHaveBeenCalledTimes(1);
         expect(onClick).toHaveBeenCalledTimes(0);
-        await act(async () => {
-            resolveCapture?.();
-            await Promise.resolve();
-        });
+        resolveCapture?.();
+        await Promise.resolve();
         await clickButton(button);
         expect(onClickCapture).toHaveBeenCalledTimes(2);
         expect(onClick).toHaveBeenCalledTimes(0);
         await unmount();
     });
-    it('resets lock after sync throw in onClick', async () => {
-        const suppressGlobalError = (event: ErrorEvent) => {
-            event.preventDefault();
-        };
-        window.addEventListener('error', suppressGlobalError);
-        const onClick = mock.fn(() => {
-            throw new Error('sync click error');
+    for (const phase of ['onClick', 'onClickCapture'] as const) {
+        it('resets lock after sync throw in ' + phase, () => {
+            const handler = mock.fn(() => { throw new Error('click failed'); });
+            const makeHandler = createClickHandler(() => false, () => {});
+            const activate = makeHandler(() => handler, phase === 'onClick');
+            // Invoke the listener itself so the DOM host cannot swallow or reroute the exception.
+            const event = new MouseEvent('click');
+            expect(() => activate(event)).toThrow('click failed');
+            expect(() => activate(event)).toThrow('click failed');
+            expect(handler).toHaveBeenCalledTimes(2);
         });
-        const { button, unmount } = await renderButton({ onClick: onClick as ButtonNativeProps['onClick'] });
-        await clickButton(button);
-        await clickButton(button);
-        expect(onClick).toHaveBeenCalledTimes(2);
-        window.removeEventListener('error', suppressGlobalError);
-        await unmount();
-    });
-    it('resets lock after sync throw in onClickCapture', async () => {
-        const suppressGlobalError = (event: ErrorEvent) => {
-            event.preventDefault();
-        };
-        window.addEventListener('error', suppressGlobalError);
-        const onClickCapture = mock.fn(() => {
-            throw new Error('sync capture error');
-        });
-        const { button, unmount } = await renderButton({
-            onClickCapture: onClickCapture as ButtonNativeProps['onClickCapture'],
-        });
-        await clickButton(button);
-        await clickButton(button);
-        expect(onClickCapture).toHaveBeenCalledTimes(2);
-        window.removeEventListener('error', suppressGlobalError);
-        await unmount();
-    });
+    }
 });

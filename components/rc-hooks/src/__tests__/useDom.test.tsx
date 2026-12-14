@@ -1,11 +1,9 @@
+import { flushSync } from "@crab-dev/aot-dom";
 import { afterEach, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, renderHook } from "@crab-dev/wake/test/react";
-import { useRef } from "react";
+import { renderHook } from "@crab-dev/wake/test/dom";
+import { useRef } from "@crab-dev/aot-dom";
 import { useMediaQuery } from "../useMediaQuery.js";
 import { useSize } from "../useResizeObserver.js";
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
 // ── useMediaQuery：mock window.matchMedia ──────────────────────────────────
 type MediaChangeListener = (e: MediaQueryListEvent) => void;
 const createMatchMedia = (initial: boolean) => {
@@ -34,14 +32,14 @@ describe("useMediaQuery", () => {
         const { mql, emit } = createMatchMedia(true);
         window.matchMedia = mock.fn(() => mql) as unknown as typeof window.matchMedia;
         const { result } = await renderHook(() => useMediaQuery("(max-width: 768px)"));
-        expect(result.current).toBe(true);
-        await act(() => emit(false));
-        expect(result.current).toBe(false);
+        expect(result.current()).toBe(true);
+        flushSync(() => emit(false));
+        expect(result.current()).toBe(false);
     });
     it("环境无 matchMedia 时降级为 false", async () => {
         Reflect.deleteProperty(window, "matchMedia");
         const { result } = await renderHook(() => useMediaQuery("(max-width: 768px)"));
-        expect(result.current).toBe(false);
+        expect(result.current()).toBe(false);
     });
 });
 // ── useSize：mock ResizeObserver ───────────────────────────────────────────
@@ -76,10 +74,10 @@ describe("useSize", () => {
             const ref = useRef<HTMLDivElement | null>(el);
             return useSize(ref);
         });
-        expect(result.current).toBeUndefined();
-        await act(() => {
+        expect(result.current()).toBeUndefined();
+        flushSync(() => {
             MockResizeObserver.instances[0]?.trigger({ width: 100, height: 50 });
         });
-        expect(result.current).toEqual({ width: 100, height: 50 });
+        expect(result.current()).toEqual({ width: 100, height: 50 });
     });
 });

@@ -1,9 +1,10 @@
+import { flushSync } from "@crab-dev/aot-dom";
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
+import { fireEvent, render } from '@crab-dev/wake/test/dom';
 import { useNativeRadioFocus } from '../useNativeRadioFocus.js';
 
 async function dispatch(element: Element, type: string) {
-    await act(() => { element.dispatchEvent(new Event(type, { bubbles: true })); });
+    flushSync(() => { element.dispatchEvent(new Event(type, { bubbles: true })); });
 }
 
 function NativeRadio({ label }: { label: string }) {
@@ -19,11 +20,11 @@ describe('native radio keyboard focus', () => {
         const { container } = await render(<><NativeRadio label="Day" /><NativeRadio label="Week" /></>);
         const [day, week] = container.querySelectorAll('input');
         await dispatch(day.parentElement!, 'pointerdown');
-        await dispatch(day, 'focusin');
+        await dispatch(day, 'focus');
         expect(day.hasAttribute('data-keyboard-focus')).toBe(false);
         await fireEvent.keyDown(day, { key: 'ArrowRight' });
-        await dispatch(day, 'focusout');
-        await dispatch(week, 'focusin');
+        await dispatch(day, 'blur');
+        await dispatch(week, 'focus');
         expect(week.hasAttribute('data-keyboard-focus')).toBe(true);
         expect(day.hasAttribute('data-keyboard-focus')).toBe(false);
         await dispatch(week.parentElement!, 'pointerdown');

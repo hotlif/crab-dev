@@ -6,8 +6,8 @@ export const meta = {
 
 import Button, { ButtonGroup } from '../../src/index.js';
 import { css } from '@crab-dev/css';
-import { Bold, Italic, Underline } from 'lucide-react';
-import { useState } from 'react';
+import { Bold, Italic, Underline } from '../icons.js';
+import { useState } from '@crab-dev/aot-dom';
 
 const ButtonGroupDemo = () => {
     const [formats, setFormats] = useState<Set<string>>(new Set());

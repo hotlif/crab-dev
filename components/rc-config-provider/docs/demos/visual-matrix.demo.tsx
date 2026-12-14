@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { bind, createPortal, useEffect, useCell } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import token, { designSystemRegistry } from '@crab-dev/rc-token-semantic';
 import ConfigProvider, { ConfigBoundary, useConfig } from '@crab-dev/rc-config-provider';
@@ -12,23 +11,23 @@ const accent = css`padding: ${token.space['control-padding-y']}; color: ${token.
 
 function Summary({ name }: { name: string }) {
     const config = useConfig();
-    return <section aria-label={name} className={panel}><strong>{name}</strong><p data-config-summary>{config.designSystem} / {config.colorMode} / {config.size} / {config.density} / {config.locale} / {config.direction}</p><span className={accent}>品牌与表面 · Brand and surface</span></section>;
+    return <section aria-label={name} className={panel}><strong>{name}</strong><p data-config-summary>{() => [config.designSystem, config.colorMode, config.size, config.density, config.locale, config.direction].join(' / ')}</p><span className={accent}>品牌与表面 · Brand and surface</span></section>;
 }
 
 export default function VisualMatrixDemo() {
     const config = useConfig();
-    const [state, setState] = useState('default');
-    const [draft, setDraft] = useState('保留草稿 · Retained draft');
-    const [portal, setPortal] = useState<HTMLElement | null>(null);
+    const [state, setState] = useCell('default');
+    const [draft, setDraft] = useCell('保留草稿 · Retained draft');
+    const [portal, setPortal] = useCell<HTMLElement | null>(null);
     useEffect(() => { setPortal(globalThis.document.body); }, []);
-    const nextDesign = Object.keys(designSystemRegistry).find(value => value !== config.designSystem) as typeof config.designSystem;
+    const nextDesign = () => Object.keys(designSystemRegistry).find(value => value !== config.designSystem) as typeof config.designSystem;
     return <section className={frame} aria-label="ConfigProvider visual matrix">
-        <label>验收状态 <select value={state} onChange={event => setState(event.currentTarget.value)}>{['default', 'brand', 'portal'].map(value => <option key={value}>{value}</option>)}</select></label>
-        <ConfigProvider brandColor={state === 'brand' ? '#0e7490' : undefined} nonce="visual-boundary">
-            <label>业务草稿 <input className={editor} value={draft} onChange={event => setDraft(event.currentTarget.value)} /></label>
+        <label>验收状态 <select value={bind(state)} onChange={event => setState(event.currentTarget.value)}>{['default', 'brand', 'portal'].map(value => <option key={value}>{value}</option>)}</select></label>
+        <ConfigProvider brandColor={bind(() => state() === 'brand' ? '#0e7490' : undefined)} nonce="visual-boundary">
+            <label>业务草稿 <input className={editor} value={bind(draft)} onInput={event => setDraft(event.currentTarget.value)} /></label>
             <Summary name="Inherited boundary" />
-            <ConfigProvider designSystem={nextDesign} colorMode={config.colorMode === 'light' ? 'dark' : 'light'} size="small"><Summary name="Nested boundary" /></ConfigProvider>
-            {state === 'portal' && portal && createPortal(<ConfigBoundary className={frame} role="region" aria-label="Portal boundary"><Summary name="Portal content" /><label>Portal draft <input className={editor} value={draft} onChange={event => setDraft(event.currentTarget.value)} /></label></ConfigBoundary>, portal)}
+            <ConfigProvider designSystem={bind(nextDesign)} colorMode={bind(() => config.colorMode === 'light' ? 'dark' : 'light')} size="small"><Summary name="Nested boundary" /></ConfigProvider>
+            {bind(() => state() === 'portal' && portal() && createPortal(<ConfigBoundary className={frame} role="region" aria-label="Portal boundary"><Summary name="Portal content" /><label>Portal draft <input className={editor} value={bind(draft)} onInput={event => setDraft(event.currentTarget.value)} /></label></ConfigBoundary>, portal()!), () => [state(), portal()])}
         </ConfigProvider>
     </section>;
 }

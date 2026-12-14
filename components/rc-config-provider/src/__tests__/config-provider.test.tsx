@@ -1,7 +1,7 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { render, screen } from '@crab-dev/wake/test/react';
-import { memo, StrictMode } from 'react';
-import { createPortal } from 'react-dom';
+import { render, screen } from '@crab-dev/wake/test/dom';
+import { bind, createPortal, flushSync, useCell, useLayoutEffect, type Child, type Setter } from '@crab-dev/aot-dom';
+import type { ConfigProviderProps } from '../types.js';
 import ConfigProvider from '../config-provider.js';
 import ConfigBoundary from '../config-boundary.js';
 import { useConfig } from '../context.js';
@@ -10,14 +10,35 @@ import { useComponentSize } from '../size.js';
 import { useConfigStyleBoundary } from '../style-boundary.js';
 import RuntimeDirectionProvider from '../runtime-direction-provider.js';
 
+async function mountState<T>(initial: T, content: (read: () => T) => Child) {
+    let write!: Setter<T>;
+    function Host() {
+        const [read, set] = useCell(initial);
+        write = set;
+        return content(read);
+    }
+    const view = await render(<Host />);
+    return { ...view, update(next: T) { flushSync(() => write(next)); } };
+}
+
+function mountConfig(initial: ConfigProviderProps, children?: Child) {
+    return mountState(initial, read => <ConfigProvider {...initial}
+        designSystem={bind(() => read().designSystem)} colorMode={bind(() => read().colorMode)}
+        brandColor={bind(() => read().brandColor)} locale={bind(() => read().locale)}
+        size={bind(() => read().size)} density={bind(() => read().density)}
+        direction={bind(() => read().direction)} nonce={bind(() => read().nonce)}>
+        {children}
+    </ConfigProvider>);
+}
+
 function NativeBoundaryProbe() {
     const boundary = useConfigStyleBoundary();
-    return <dialog {...boundary.attributes} className={boundary.className}>{boundary.brandStyle}</dialog>;
+    return <dialog {...boundary.attributes} className={bind(() => boundary.className)}>{boundary.brandStyle}</dialog>;
 }
 
 function Probe({ name }: { name: string }) {
-    const { colorMode, locale, size } = useConfig();
-    return <output aria-label={name}>{`${colorMode}/${locale}/${size}`}</output>;
+    const config = useConfig();
+    return <output aria-label={name}>{() => [config.colorMode, config.locale, config.size].join("/")}</output>;
 }
 
 function BrandProbe({ name }: { name: string }) {
@@ -25,8 +46,8 @@ function BrandProbe({ name }: { name: string }) {
 }
 
 function DesignProbe({ name }: { name: string }) {
-    const { designSystem, colorMode, brandColor, size } = useConfig();
-    return <output aria-label={name}>{`${designSystem}/${colorMode}/${brandColor ?? 'default'}/${size}`}</output>;
+    const config = useConfig();
+    return <output aria-label={name}>{() => [config.designSystem, config.colorMode, config.brandColor ?? 'default', config.size].join('/')}</output>;
 }
 
 function SizeProbe({ size }: { size?: 'small' | 'medium' | 'large' }) {
@@ -34,7 +55,8 @@ function SizeProbe({ size }: { size?: 'small' | 'medium' | 'large' }) {
 }
 
 function RuntimeConfigProbe({ name }: { name: string }) {
-    return <output aria-label={name}>{JSON.stringify(useConfig())}</output>;
+    const config = useConfig();
+    return <output aria-label={name}>{() => JSON.stringify(config)}</output>;
 }
 
 describe('ConfigProvider', () => {
@@ -43,7 +65,7 @@ describe('ConfigProvider', () => {
         const previousTheme = root.getAttribute('data-theme');
         const previousDesign = root.getAttribute('data-crab-design');
         root.setAttribute('data-theme', 'dark');
-        root.setAttribute('data-crab-design', 'shadcn');
+        root.setAttribute('data-crab-design', 'crab');
         try {
             await render(createPortal(<ConfigBoundary aria-label="native colorMode boundary" className="native-theme"><DesignProbe name="unconfigured portal" /></ConfigBoundary>, document.body));
             const boundary = screen.getByLabelText('native colorMode boundary');
@@ -54,8 +76,8 @@ describe('ConfigProvider', () => {
             expect(boundary.hasAttribute('data-crab-size')).toBe(false);
             expect(boundary.querySelector('style')).toBeNull();
             expect(root.getAttribute('data-theme')).toBe('dark');
-            expect(root.getAttribute('data-crab-design')).toBe('shadcn');
-            expect(screen.getByLabelText('unconfigured portal').textContent).toBe('md3/light/default/medium');
+            expect(root.getAttribute('data-crab-design')).toBe('crab');
+            expect(screen.getByLabelText('unconfigured portal').textContent).toBe('crab/light/default/medium');
         } finally {
             if (previousTheme === null) root.removeAttribute('data-theme');
             else root.setAttribute('data-theme', previousTheme);
@@ -64,60 +86,66 @@ describe('ConfigProvider', () => {
         }
     });
 
+    it('adds and clears size in an unthemed boundary without remounting its children', async () => {
+        const { update } = await mountState<'small' | undefined>(undefined, size => (
+            <ConfigBoundary aria-label="native boundary" size={bind(size)} title={bind(() => size() ?? 'auto')}>
+                <DesignProbe name="boundary config" />
+            </ConfigBoundary>
+        ));
+        const boundary = screen.getByLabelText('native boundary');
+        const probe = screen.getByLabelText('boundary config');
+        expect(boundary.hasAttribute('data-theme')).toBe(false);
+        update('small');
+        expect(probe.textContent).toBe('crab/light/default/small');
+        expect(boundary.getAttribute('title')).toBe('small');
+        expect(boundary.dataset.crabSize).toBe('small');
+        update(undefined);
+        expect(screen.getByLabelText('boundary config')).toBe(probe);
+        expect(probe.textContent).toBe('crab/light/default/medium');
+        expect(boundary.hasAttribute('data-crab-size')).toBe(false);
+        expect(boundary.hasAttribute('data-theme')).toBe(false);
+    });
+
     it('rebuilds an existing provider configuration across a portal including brand and runtime changes', async () => {
-        const { rerender } = await render(
-            <ConfigProvider designSystem="shadcn" colorMode="dark" size="small" brandColor="#AbC">
+        const { update } = await mountConfig({ designSystem: 'crab', colorMode: 'dark', size: 'small', brandColor: '#AbC' }, <>
                 {createPortal(<ConfigBoundary aria-label="configured portal"><DesignProbe name="configured portal value" /></ConfigBoundary>, document.body)}
-            </ConfigProvider>,
-        );
+            </>);
         const boundary = screen.getByLabelText('configured portal');
-        expect(boundary.dataset.crabDesign).toBe('shadcn');
+        expect(boundary.dataset.crabDesign).toBe('crab');
         expect(boundary.dataset.theme).toBe('dark');
         expect(boundary.dataset.crabSize).toBe('small');
-        expect(boundary.querySelector('style')?.textContent).toContain(`[data-crab-design="shadcn"]`);
-        expect(screen.getByLabelText('configured portal value').textContent).toBe('shadcn/dark/#aabbcc/small');
-        await rerender(
-            <ConfigProvider designSystem="md3" colorMode="light" size="large" brandColor={null}>
-                {createPortal(<ConfigBoundary aria-label="configured portal"><DesignProbe name="configured portal value" /></ConfigBoundary>, document.body)}
-            </ConfigProvider>,
-        );
-        expect(boundary.dataset.crabDesign).toBe('md3');
+        expect(boundary.querySelector('style')?.textContent).toContain(`[data-crab-design="crab"]`);
+        expect(screen.getByLabelText('configured portal value').textContent).toBe('crab/dark/#aabbcc/small');
+        update({ designSystem: 'crab', colorMode: 'light', size: 'large', brandColor: null });
+        expect(boundary.dataset.crabDesign).toBe('crab');
         expect(boundary.dataset.theme).toBe('light');
         expect(boundary.dataset.crabSize).toBe('large');
         expect(boundary.querySelector('style')).toBeNull();
-        expect(screen.getByLabelText('configured portal value').textContent).toBe('md3/light/default/large');
+        expect(screen.getByLabelText('configured portal value').textContent).toBe('crab/light/default/large');
     });
 
-    it('defaults to md3 and establishes a designSystem boundary without changing colorMode or density', async () => {
+    it('defaults to crab and establishes a designSystem boundary without changing colorMode or density', async () => {
         await render(<><DesignProbe name="outside" /><ConfigProvider aria-label="default designSystem"><DesignProbe name="inside" /></ConfigProvider></>);
-        expect(screen.getByLabelText('outside').textContent).toBe('md3/light/default/medium');
-        expect(screen.getByLabelText('inside').textContent).toBe('md3/light/default/medium');
-        expect(screen.getByLabelText('default designSystem').dataset.crabDesign).toBe('md3');
+        expect(screen.getByLabelText('outside').textContent).toBe('crab/light/default/medium');
+        expect(screen.getByLabelText('inside').textContent).toBe('crab/light/default/medium');
+        expect(screen.getByLabelText('default designSystem').dataset.crabDesign).toBe('crab');
     });
 
-    it('inherits macOS through nested and portal boundaries while retaining independent brand overrides', async () => {
-        const { rerender } = await render(
-            <ConfigProvider designSystem="macos" colorMode="dark" brandColor="#1677ff" size="small">
-                <ConfigProvider brandColor={null}><DesignProbe name="macos reset" /></ConfigProvider>
-                <ConfigProvider designSystem="shadcn"><DesignProbe name="explicit designSystem" /></ConfigProvider>
-                {createPortal(<ConfigBoundary aria-label="macos portal"><DesignProbe name="macos portal value" /></ConfigBoundary>, document.body)}
-            </ConfigProvider>,
-        );
-        const boundary = screen.getByLabelText('macos portal');
-        expect(screen.getByLabelText('macos reset').textContent).toBe('macos/dark/default/small');
-        expect(screen.getByLabelText('macos reset').parentElement?.querySelector('style')).toBeNull();
-        expect(screen.getByLabelText('explicit designSystem').textContent).toBe('shadcn/dark/#1677ff/small');
-        expect(screen.getByLabelText('macos portal value').textContent).toBe('macos/dark/#1677ff/small');
-        expect(boundary.dataset.crabDesign).toBe('macos');
-        expect(boundary.querySelector('style')?.textContent).toContain('[data-crab-design="macos"]');
-        await rerender(
-            <ConfigProvider designSystem="macos" colorMode="light" brandColor={null} size="large">
-                <ConfigProvider brandColor={null}><DesignProbe name="macos reset" /></ConfigProvider>
-                <ConfigProvider designSystem="shadcn"><DesignProbe name="explicit designSystem" /></ConfigProvider>
-                {createPortal(<ConfigBoundary aria-label="macos portal"><DesignProbe name="macos portal value" /></ConfigBoundary>, document.body)}
-            </ConfigProvider>,
-        );
-        expect(screen.getByLabelText('macos portal value').textContent).toBe('macos/light/default/large');
+    it('inherits crab through nested and portal boundaries while retaining independent brand overrides', async () => {
+        const { update } = await mountConfig({ designSystem: 'crab', colorMode: 'dark', size: 'small', brandColor: '#1677ff' }, <>
+                <ConfigProvider brandColor={null}><DesignProbe name="crab reset" /></ConfigProvider>
+                <ConfigProvider designSystem="crab"><DesignProbe name="explicit designSystem" /></ConfigProvider>
+                {createPortal(<ConfigBoundary aria-label="crab portal"><DesignProbe name="crab portal value" /></ConfigBoundary>, document.body)}
+            </>);
+        const boundary = screen.getByLabelText('crab portal');
+        expect(screen.getByLabelText('crab reset').textContent).toBe('crab/dark/default/small');
+        expect(screen.getByLabelText('crab reset').parentElement?.querySelector('style')).toBeNull();
+        expect(screen.getByLabelText('explicit designSystem').textContent).toBe('crab/dark/#1677ff/small');
+        expect(screen.getByLabelText('crab portal value').textContent).toBe('crab/dark/#1677ff/small');
+        expect(boundary.dataset.crabDesign).toBe('crab');
+        expect(boundary.querySelector('style')?.textContent).toContain('[data-crab-design="crab"]');
+        update({ designSystem: 'crab', colorMode: 'light', size: 'large', brandColor: null });
+        expect(screen.getByLabelText('crab portal value').textContent).toBe('crab/light/default/large');
         expect(boundary.querySelector('style')).toBeNull();
         expect(boundary.dataset.theme).toBe('light');
         expect(boundary.dataset.crabSize).toBe('large');
@@ -125,50 +153,44 @@ describe('ConfigProvider', () => {
 
     it('inherits designs, isolates explicit overrides and restores inheritance during runtime switches', async () => {
         const { rerender } = await render(
-            <ConfigProvider designSystem="md3" colorMode="dark" brandColor="#1677ff" size="small">
-                <ConfigProvider designSystem="shadcn"><DesignProbe name="override" /></ConfigProvider>
+            <ConfigProvider designSystem="crab" colorMode="dark" brandColor="#1677ff" size="small">
+                <ConfigProvider designSystem="crab"><DesignProbe name="override" /></ConfigProvider>
                 <ConfigProvider><DesignProbe name="inherited designSystem" /></ConfigProvider>
             </ConfigProvider>,
         );
-        expect(screen.getByLabelText('override').textContent).toBe('shadcn/dark/#1677ff/small');
-        expect(screen.getByLabelText('inherited designSystem').textContent).toBe('md3/dark/#1677ff/small');
+        expect(screen.getByLabelText('override').textContent).toBe('crab/dark/#1677ff/small');
+        expect(screen.getByLabelText('inherited designSystem').textContent).toBe('crab/dark/#1677ff/small');
         await rerender(
-            <ConfigProvider designSystem="shadcn" colorMode="dark" brandColor="#1677ff" size="small">
-                <ConfigProvider designSystem="md3"><DesignProbe name="override" /></ConfigProvider>
+            <ConfigProvider designSystem="crab" colorMode="dark" brandColor="#1677ff" size="small">
+                <ConfigProvider designSystem="crab"><DesignProbe name="override" /></ConfigProvider>
                 <ConfigProvider><DesignProbe name="inherited designSystem" /></ConfigProvider>
             </ConfigProvider>,
         );
-        expect(screen.getByLabelText('override').textContent).toBe('md3/dark/#1677ff/small');
-        expect(screen.getByLabelText('inherited designSystem').textContent).toBe('shadcn/dark/#1677ff/small');
-        expect(screen.getByLabelText('inherited designSystem').parentElement?.dataset.crabDesign).toBe('shadcn');
+        expect(screen.getByLabelText('override').textContent).toBe('crab/dark/#1677ff/small');
+        expect(screen.getByLabelText('inherited designSystem').textContent).toBe('crab/dark/#1677ff/small');
+        expect(screen.getByLabelText('inherited designSystem').parentElement?.dataset.crabDesign).toBe('crab');
         await rerender(
-            <ConfigProvider designSystem="shadcn" colorMode="dark" brandColor="#1677ff" size="small">
+            <ConfigProvider designSystem="crab" colorMode="dark" brandColor="#1677ff" size="small">
                 <ConfigProvider><DesignProbe name="override" /></ConfigProvider>
                 <ConfigProvider><DesignProbe name="inherited designSystem" /></ConfigProvider>
             </ConfigProvider>,
         );
-        expect(screen.getByLabelText('override').textContent).toBe('shadcn/dark/#1677ff/small');
-        expect(screen.getByLabelText('override').parentElement?.dataset.crabDesign).toBe('shadcn');
+        expect(screen.getByLabelText('override').textContent).toBe('crab/dark/#1677ff/small');
+        expect(screen.getByLabelText('override').parentElement?.dataset.crabDesign).toBe('crab');
     });
 
     it('resets a brand to the active designSystem defaults and keeps the reset when the designSystem changes', async () => {
-        const { rerender } = await render(
-            <ConfigProvider designSystem="shadcn" colorMode="dark" brandColor="#1677ff" size="large">
+        const { update } = await mountConfig({ designSystem: 'crab', colorMode: 'dark', size: 'large', brandColor: '#1677ff' }, <>
                 <ConfigProvider brandColor={null}><DesignProbe name="designSystem reset" /></ConfigProvider>
-            </ConfigProvider>,
-        );
+            </>);
         const output = screen.getByLabelText('designSystem reset');
         const boundary = output.parentElement!;
-        expect(output.textContent).toBe('shadcn/dark/default/large');
-        expect(boundary.dataset.crabDesign).toBe('shadcn');
+        expect(output.textContent).toBe('crab/dark/default/large');
+        expect(boundary.dataset.crabDesign).toBe('crab');
         expect(boundary.querySelector('style')).toBeNull();
-        await rerender(
-            <ConfigProvider designSystem="md3" colorMode="dark" brandColor="#1677ff" size="large">
-                <ConfigProvider brandColor={null}><DesignProbe name="designSystem reset" /></ConfigProvider>
-            </ConfigProvider>,
-        );
-        expect(output.textContent).toBe('md3/dark/default/large');
-        expect(boundary.dataset.crabDesign).toBe('md3');
+        update({ designSystem: 'crab', colorMode: 'dark', size: 'large', brandColor: '#1677ff' });
+        expect(output.textContent).toBe('crab/dark/default/large');
+        expect(boundary.dataset.crabDesign).toBe('crab');
         expect(boundary.dataset.theme).toBe('dark');
         expect(boundary.dataset.crabSize).toBe('large');
         expect(boundary.querySelector('style')).toBeNull();
@@ -217,21 +239,19 @@ describe('ConfigProvider', () => {
 
     it('updates scoped variables, forwards a CSP nonce and removes the sheet on reset/unmount', async () => {
         const head = document.head.innerHTML;
-        const { rerender, unmount } = await render(
-            <StrictMode><ConfigProvider brandColor="#1677ff" nonce="theme-nonce" aria-label="brand scope" /></StrictMode>,
-        );
+        const { update, unmount } = await mountConfig({ brandColor: '#1677ff', nonce: 'theme-nonce', 'aria-label': 'brand scope' });
         const scope = screen.getByLabelText('brand scope');
         const sheet = scope.querySelector('style')!;
         const firstCss = sheet.textContent;
         expect(sheet.getAttribute('nonce')).toBe('theme-nonce');
-        await rerender(<StrictMode><ConfigProvider brandColor="#e76f00" aria-label="brand scope" /></StrictMode>);
+        update({ brandColor: '#e76f00' });
         expect(scope.querySelector('style')).toBe(sheet);
         expect(sheet.textContent).not.toBe(firstCss);
         expect(scope.querySelectorAll('style')).toHaveLength(1);
-        await rerender(<StrictMode><ConfigProvider brandColor={null} aria-label="brand scope" /></StrictMode>);
+        update({ brandColor: null });
         expect(scope.querySelector('style')).toBeNull();
         expect(scope.hasAttribute('data-crab-brand')).toBe(false);
-        await rerender(<StrictMode><ConfigProvider brandColor="#1677ff" aria-label="brand scope" /></StrictMode>);
+        update({ brandColor: '#1677ff' });
         const mountedSheet = scope.querySelector('style')!;
         expect(mountedSheet.isConnected).toBe(true);
         await unmount();
@@ -280,16 +300,16 @@ describe('ConfigProvider', () => {
         expect(output.parentElement?.dataset.theme).toBe('dark');
     });
 
-    it('forwards native attributes and React 19 refs without mutating the document', async () => {
+    it('forwards native attributes and element refs without mutating the document', async () => {
         const rootTheme = document.documentElement.getAttribute('data-theme');
         const cleanupRef = mock.fn();
         const ref = mock.fn(() => cleanupRef);
         const { unmount } = await render(
-            <StrictMode>
+
                 <ConfigProvider colorMode="dark" locale="en-US" ref={ref} id="scope" className="custom" aria-label="scope">
                     <Probe name="value" />
                 </ConfigProvider>
-            </StrictMode>,
+            ,
         );
         const scope = screen.getByLabelText('scope');
         expect(scope.id).toBe('scope');
@@ -303,22 +323,22 @@ describe('ConfigProvider', () => {
 
     it('can re-establish the CSS boundary inside a portal while inheriting context', async () => {
         const { rerender } = await render(
-            <ConfigProvider designSystem="shadcn" colorMode="dark" locale="en-US">
+            <ConfigProvider designSystem="crab" colorMode="dark" locale="en-US">
                 {createPortal(<ConfigProvider><Probe name="portal" /><DesignProbe name="portal designSystem" /></ConfigProvider>, document.body)}
             </ConfigProvider>,
         );
         const output = screen.getByLabelText('portal');
         expect(output.textContent).toBe('dark/en-US/medium');
         expect(output.parentElement?.dataset.theme).toBe('dark');
-        expect(output.parentElement?.dataset.crabDesign).toBe('shadcn');
-        expect(screen.getByLabelText('portal designSystem').textContent).toBe('shadcn/dark/default/medium');
+        expect(output.parentElement?.dataset.crabDesign).toBe('crab');
+        expect(screen.getByLabelText('portal designSystem').textContent).toBe('crab/dark/default/medium');
         await rerender(
-            <ConfigProvider designSystem="md3" colorMode="dark" locale="en-US">
+            <ConfigProvider designSystem="crab" colorMode="dark" locale="en-US">
                 {createPortal(<ConfigProvider><Probe name="portal" /><DesignProbe name="portal designSystem" /></ConfigProvider>, document.body)}
             </ConfigProvider>,
         );
-        expect(screen.getByLabelText('portal designSystem').textContent).toBe('md3/dark/default/medium');
-        expect(screen.getByLabelText('portal').parentElement?.dataset.crabDesign).toBe('md3');
+        expect(screen.getByLabelText('portal designSystem').textContent).toBe('crab/dark/default/medium');
+        expect(screen.getByLabelText('portal').parentElement?.dataset.crabDesign).toBe('crab');
     });
 });
 
@@ -330,7 +350,7 @@ function FullConfigProbe() {
 
 describe('configuration dimensions', () => {
     it('inherits density, direction, locale and nonce across portal boundaries independently of control size', async () => {
-        const view = await render(<ConfigProvider designSystem="macos" density="compact" size="large" direction="rtl" locale="en-US" nonce="inherited-nonce" brandColor="#123456">
+        const view = await render(<ConfigProvider designSystem="crab" density="compact" size="large" direction="rtl" locale="en-US" nonce="inherited-nonce" brandColor="#123456">
             {createPortal(<ConfigBoundary aria-label="complete portal"><FullConfigProbe /></ConfigBoundary>, document.body)}
         </ConfigProvider>);
         const boundary = screen.getByLabelText('complete portal');
@@ -356,10 +376,10 @@ describe('unconfigured overlay size boundaries', () => {
 
 describe('native configuration style boundary', () => {
     it('shares the ordinary provider brand rule, inherits all attributes and removes a reset', async () => {
-        const view = await render(<ConfigProvider designSystem="macos" colorMode="dark" brandColor="#6750a4" density="comfortable" size="large" locale="en-US" direction="rtl" nonce="native-nonce"><NativeBoundaryProbe /></ConfigProvider>);
+        const view = await mountConfig({ designSystem: 'crab', colorMode: 'dark', brandColor: '#6750a4', density: 'comfortable', size: 'large', locale: 'en-US', direction: 'rtl', nonce: 'native-nonce' }, <NativeBoundaryProbe />);
         const modal = view.container.querySelector('dialog');
         const sheet = modal?.querySelector('style');
-        expect(modal?.getAttribute('data-crab-design')).toBe('macos');
+        expect(modal?.getAttribute('data-crab-design')).toBe('crab');
         expect(modal?.getAttribute('data-theme')).toBe('dark');
         expect(modal?.getAttribute('data-crab-density')).toBe('comfortable');
         expect(modal?.getAttribute('data-crab-size')).toBe('large');
@@ -370,7 +390,7 @@ describe('native configuration style boundary', () => {
         const providerSheet = view.container.querySelector('style[data-crab-brand-style]');
         const removeScope = (text: string | null | undefined) => text?.replace(/data-crab-brand="[^"]+"/g, 'data-crab-brand="scope"');
         expect(removeScope(sheet?.textContent)).toBe(removeScope(providerSheet?.textContent));
-        await view.rerender(<ConfigProvider brandColor={null}><NativeBoundaryProbe /></ConfigProvider>);
+        view.update({ brandColor: null });
         expect(modal?.getAttribute('data-crab-brand')).toBeNull();
         expect(modal?.querySelector('style')).toBeNull();
     });
@@ -378,24 +398,23 @@ describe('native configuration style boundary', () => {
 
 describe('internal runtime direction boundary', () => {
     for (const initialDirection of ['ltr', 'rtl'] as const) {
-        it(`does not invalidate memoized consumers on an unchanged ${initialDirection} boundary`, async () => {
+        it(`does not invalidate consumers on an unchanged ${initialDirection} boundary`, async () => {
             const reads = mock.fn();
-            const Consumer = memo(function Consumer() {
+            function Consumer() {
                 const config = useConfig();
-                reads(config);
-                return <output aria-label="stable runtime direction">{config.direction}</output>;
-            });
-            const field = (revision: number, direction: 'ltr' | 'rtl') => <>
-                <span>{revision}</span>
-                <RuntimeDirectionProvider direction={direction}><Consumer /></RuntimeDirectionProvider>
-            </>;
-            const view = await render(field(0, initialDirection));
+                useLayoutEffect(() => { reads(config.direction); }, () => [config.direction]);
+                return <output aria-label="stable runtime direction">{() => config.direction}</output>;
+            }
+            const view = await mountState<{ revision: number; direction: 'ltr' | 'rtl' }>({ revision: 0, direction: initialDirection }, state => <>
+                <span>{() => state().revision}</span>
+                <RuntimeDirectionProvider direction={bind(() => state().direction)}><Consumer /></RuntimeDirectionProvider>
+            </>);
             const initialReads = reads.calls.calls.length;
             expect(initialReads).toBeGreaterThan(0);
-            await view.rerender(field(1, initialDirection));
+            view.update({ revision: 1, direction: initialDirection });
             expect(reads).toHaveBeenCalledTimes(initialReads);
             const changed = initialDirection === 'ltr' ? 'rtl' : 'ltr';
-            await view.rerender(field(2, changed));
+            view.update({ revision: 2, direction: changed });
             expect(reads).toHaveBeenCalledTimes(initialReads + 1);
             expect(screen.getByLabelText('stable runtime direction').textContent).toBe(changed);
         });
@@ -403,13 +422,13 @@ describe('internal runtime direction boundary', () => {
 
     it('changes only direction without creating DOM or dropping inherited configuration', async () => {
         await render(
-            <ConfigProvider aria-label="direction host" designSystem="macos" colorMode="dark" brandColor="#AbC" locale="en-US" size="large" density="compact" direction="rtl" nonce="direction-nonce">
+            <ConfigProvider aria-label="direction host" designSystem="crab" colorMode="dark" brandColor="#AbC" locale="en-US" size="large" density="compact" direction="rtl" nonce="direction-nonce">
                 <RuntimeDirectionProvider direction="ltr"><RuntimeConfigProbe name="runtime direction" /></RuntimeDirectionProvider>
                 <RuntimeConfigProbe name="outside runtime" />
             </ConfigProvider>,
         );
         const host = screen.getByLabelText('direction host');
-        const inherited = { designSystem: 'macos', colorMode: 'dark', brandColor: '#aabbcc', locale: 'en-US', size: 'large', density: 'compact', direction: 'rtl', nonce: 'direction-nonce' };
+        const inherited = { designSystem: 'crab', colorMode: 'dark', brandColor: '#aabbcc', locale: 'en-US', size: 'large', density: 'compact', direction: 'rtl', nonce: 'direction-nonce' };
         expect(screen.getByLabelText('runtime direction').textContent).toBe(JSON.stringify({ ...inherited, direction: 'ltr' }));
         expect(screen.getByLabelText('outside runtime').textContent).toBe(JSON.stringify(inherited));
         expect(screen.getByLabelText('runtime direction').parentElement).toBe(host);
@@ -420,8 +439,8 @@ describe('internal runtime direction boundary', () => {
 
     it('uses the nearest complete configuration and scopes nested runtime directions independently', async () => {
         await render(
-            <ConfigProvider designSystem="macos" colorMode="dark" brandColor="#123456" locale="en-US" size="large" density="compact" direction="ltr" nonce="outer-nonce">
-                <ConfigProvider aria-label="nearest direction host" designSystem="shadcn" brandColor={null} size="small" density="comfortable" direction="rtl" nonce="nearest-nonce">
+            <ConfigProvider designSystem="crab" colorMode="dark" brandColor="#123456" locale="en-US" size="large" density="compact" direction="ltr" nonce="outer-nonce">
+                <ConfigProvider aria-label="nearest direction host" designSystem="crab" brandColor={null} size="small" density="comfortable" direction="rtl" nonce="nearest-nonce">
                     <RuntimeDirectionProvider direction="ltr">
                         <RuntimeConfigProbe name="nearest runtime" />
                         <RuntimeDirectionProvider direction="rtl"><RuntimeConfigProbe name="nested runtime" /></RuntimeDirectionProvider>
@@ -430,7 +449,7 @@ describe('internal runtime direction boundary', () => {
                 </ConfigProvider>
             </ConfigProvider>,
         );
-        const inherited = { designSystem: 'shadcn', colorMode: 'dark', brandColor: null, locale: 'en-US', size: 'small', density: 'comfortable', direction: 'rtl', nonce: 'nearest-nonce' };
+        const inherited = { designSystem: 'crab', colorMode: 'dark', brandColor: null, locale: 'en-US', size: 'small', density: 'comfortable', direction: 'rtl', nonce: 'nearest-nonce' };
         expect(screen.getByLabelText('nearest runtime').textContent).toBe(JSON.stringify({ ...inherited, direction: 'ltr' }));
         expect(screen.getByLabelText('nested runtime').textContent).toBe(JSON.stringify(inherited));
         expect(screen.getByLabelText('nearest sibling').textContent).toBe(JSON.stringify(inherited));
@@ -438,41 +457,38 @@ describe('internal runtime direction boundary', () => {
     });
 
     it('carries runtime direction through an actual Portal and updates the complete ConfigBoundary', async () => {
-        const view = await render(
-            <ConfigProvider designSystem="macos" colorMode="dark" brandColor="#123456" locale="en-US" size="large" density="compact" direction="rtl" nonce="portal-nonce">
-                <RuntimeDirectionProvider direction="ltr">
+        const view = await mountState(false, changed => (
+            <ConfigProvider designSystem={bind(() => changed() ? 'crab' : 'crab')} colorMode={bind(() => changed() ? 'light' : 'dark')}
+                brandColor={bind(() => changed() ? null : '#123456')} locale={bind(() => changed() ? 'zh-CN' : 'en-US')}
+                size={bind(() => changed() ? 'small' : 'large')} density={bind(() => changed() ? 'comfortable' : 'compact')}
+                direction={bind(() => changed() ? 'ltr' : 'rtl')} nonce={bind(() => changed() ? 'updated-nonce' : 'portal-nonce')}>
+                <RuntimeDirectionProvider direction={bind(() => changed() ? 'rtl' : 'ltr')}>
                     {createPortal(<ConfigBoundary aria-label="runtime portal"><RuntimeConfigProbe name="runtime portal config" /></ConfigBoundary>, document.body)}
                 </RuntimeDirectionProvider>
-            </ConfigProvider>,
-        );
+            </ConfigProvider>
+        ));
         const portal = screen.getByLabelText('runtime portal');
         expect(portal.parentElement).toBe(document.body);
         expect(portal.getAttribute('dir')).toBe('ltr');
         expect(portal.getAttribute('lang')).toBe('en-US');
-        expect(portal.dataset.crabDesign).toBe('macos');
+        expect(portal.dataset.crabDesign).toBe('crab');
         expect(portal.dataset.theme).toBe('dark');
         expect(portal.dataset.crabSize).toBe('large');
         expect(portal.dataset.crabDensity).toBe('compact');
         expect(portal.getAttribute('nonce')).toBe('portal-nonce');
         expect(portal.querySelector('style')?.getAttribute('nonce')).toBe('portal-nonce');
-        expect(screen.getByLabelText('runtime portal config').textContent).toBe(JSON.stringify({ designSystem: 'macos', colorMode: 'dark', brandColor: '#123456', locale: 'en-US', size: 'large', density: 'compact', direction: 'ltr', nonce: 'portal-nonce' }));
-        await view.rerender(
-            <ConfigProvider designSystem="shadcn" colorMode="light" brandColor={null} locale="zh-CN" size="small" density="comfortable" direction="ltr" nonce="updated-nonce">
-                <RuntimeDirectionProvider direction="rtl">
-                    {createPortal(<ConfigBoundary aria-label="runtime portal"><RuntimeConfigProbe name="runtime portal config" /></ConfigBoundary>, document.body)}
-                </RuntimeDirectionProvider>
-            </ConfigProvider>,
-        );
+        expect(screen.getByLabelText('runtime portal config').textContent).toBe(JSON.stringify({ designSystem: 'crab', colorMode: 'dark', brandColor: '#123456', locale: 'en-US', size: 'large', density: 'compact', direction: 'ltr', nonce: 'portal-nonce' }));
+        view.update(true);
         expect(screen.getByLabelText('runtime portal')).toBe(portal);
         expect(portal.getAttribute('dir')).toBe('rtl');
         expect(portal.getAttribute('lang')).toBe('zh-CN');
-        expect(portal.dataset.crabDesign).toBe('shadcn');
+        expect(portal.dataset.crabDesign).toBe('crab');
         expect(portal.dataset.theme).toBe('light');
         expect(portal.dataset.crabSize).toBe('small');
         expect(portal.dataset.crabDensity).toBe('comfortable');
         expect(portal.getAttribute('nonce')).toBe('updated-nonce');
         expect(portal.querySelector('style')).toBeNull();
-        expect(screen.getByLabelText('runtime portal config').textContent).toBe(JSON.stringify({ designSystem: 'shadcn', colorMode: 'light', brandColor: null, locale: 'zh-CN', size: 'small', density: 'comfortable', direction: 'rtl', nonce: 'updated-nonce' }));
+        expect(screen.getByLabelText('runtime portal config').textContent).toBe(JSON.stringify({ designSystem: 'crab', colorMode: 'light', brandColor: null, locale: 'zh-CN', size: 'small', density: 'comfortable', direction: 'rtl', nonce: 'updated-nonce' }));
     });
 
     it('preserves root defaults when only a runtime direction is present', async () => {
@@ -480,6 +496,6 @@ describe('internal runtime direction boundary', () => {
         const output = screen.getByLabelText('runtime defaults');
         expect(output.parentElement).toBe(view.container);
         expect(view.container.children).toHaveLength(1);
-        expect(output.textContent).toBe(JSON.stringify({ designSystem: 'md3', colorMode: 'light', brandColor: null, locale: 'zh-CN', size: 'medium', density: 'standard', direction: 'rtl' }));
+        expect(output.textContent).toBe(JSON.stringify({ designSystem: 'crab', colorMode: 'light', brandColor: null, locale: 'zh-CN', size: 'medium', density: 'standard', direction: 'rtl' }));
     });
 });

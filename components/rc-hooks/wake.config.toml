@@ -1,7 +1,7 @@
 [docs]
 source_dir = "docs"
 title = "Hooks 通用钩子"
-description = "复用状态、事件、尺寸测量和定时器等通用 React 逻辑"
+description = "复用状态、事件、尺寸测量和定时器等通用 AOT DOM 逻辑"
 locale = "zh-CN"
 theme_css = "docs/theme.css"
 preview = "docs/preview.tsx"
@@ -14,10 +14,8 @@ exclude = ["**/node_modules/**", "**/coverage/**", "**/esm/**", "**/cjs/**", "**
 timeout_ms = 5000
 leaks = "error"
 
-[test.react]
-strict_mode = false
+[test.dom]
 cleanup = true
-act_warnings = "error"
 test_id_attribute = "data-testid"
 
 [test.network]

@@ -1,15 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useBeforeUpdate, useLayoutEffect } from '@crab-dev/aot-dom';
+import { readSource, type Source } from './source.js';
 
-/**
- * 返回上一次渲染提交时的值；首次渲染返回 `undefined`。ref 在提交阶段（effect）更新，
- * 不在渲染期写 ref，故不违反 Rules of React。
- */
-export function usePrevious<T>(value: T): T | undefined {
-    const ref = useRef<T | undefined>(undefined);
-
-    useEffect(() => {
-        ref.current = value;
-    }, [value]);
-
-    return ref.current;
+/** 第一次读取返回 undefined，之后返回上一次提交的值。 */
+export function usePrevious<T>(value: Source<T>): () => T | undefined {
+    let latest: T;
+    let previous: T | undefined;
+    useBeforeUpdate(() => { previous = latest; });
+    useLayoutEffect(() => { latest = readSource(value); });
+    return () => previous;
 }

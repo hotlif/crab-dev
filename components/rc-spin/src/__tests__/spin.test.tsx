@@ -1,10 +1,38 @@
-import { act, afterEach, beforeEach, describe, expect, it, clock, render } from "@crab-dev/wake/test/react";
-import { createRef } from 'react';
+import { afterEach, beforeEach, describe, expect, it, clock } from "@crab-dev/wake/test";
+import { render } from "@crab-dev/wake/test/dom";
+import { bind, flushSync, useCell } from '@crab-dev/aot-dom';
 import Spin from '../spin.js';
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+
+async function delayed(initial = true) {
+    let set!: (next: boolean) => void;
+    function Request() {
+        const [active, update] = useCell(initial);
+        set = update;
+        return <Spin delay={300} spinning={bind(active)} />;
+    }
+    const { container } = await render(<Request />);
+    return { container, change(next: boolean) { flushSync(() => set(next)); } };
+}
+
 describe('Spin', () => {
+    it('keeps the wrapped draft and node while toggling the overlay', async () => {
+        let update!: (value: boolean) => void;
+        function Draft() {
+            const [pending, setPending] = useCell(false);
+            update = setPending;
+            return <Spin spinning={bind(pending)}><input aria-label="Draft" /></Spin>;
+        }
+        const { container } = await render(<Draft />);
+        const input = container.querySelector('input')!;
+        input.value = 'unsaved';
+        flushSync(() => update(true));
+        expect(input.closest('[inert]')).not.toBeNull();
+        flushSync(() => update(false));
+        expect(container.querySelector('input')).toBe(input);
+        expect(input.value).toBe('unsaved');
+        expect(input.closest('[inert]')).toBeNull();
+    });
+
     describe('standalone', () => {
         it('renders a live status region while spinning', async () => {
             const { container } = await render(<Spin />);
@@ -29,7 +57,8 @@ describe('Spin', () => {
         it('renders nothing when not spinning', async () => {
             const { container } = await render(<Spin spinning={false}/>);
             expect(container.querySelector('[role="status"]')).toBeNull();
-            expect(container.firstChild).toBeNull();
+            expect(container.childElementCount).toBe(0);
+            expect(container.textContent).toBe('');
         });
         it('renders a custom indicator in place of the default ring', async () => {
             const { container } = await render(<Spin indicator={<i data-testid="custom"/>}/>);
@@ -54,7 +83,7 @@ describe('Spin', () => {
             expect(container.querySelector('[data-indicator="expressive"]')).toBeNull();
         });
         it('forwards ref and native props', async () => {
-            const ref = createRef<HTMLDivElement>();
+            const ref = { current: null as HTMLDivElement | null };
             const { container } = await render(<Spin ref={ref} className="custom" data-testid="spin"/>);
             expect(ref.current).toBeInstanceOf(HTMLDivElement);
             expect(container.querySelector('[data-testid="spin"]')?.classList.contains('custom')).toBe(true);
@@ -70,42 +99,36 @@ describe('Spin', () => {
         it('stays hidden until the delay elapses', async () => {
             const { container } = await render(<Spin delay={300}/>);
             expect(container.querySelector('[role="status"]')).toBeNull();
-            await act(async () => {
-                await clock.advanceBy(299);
-            });
+            await clock.advanceBy(299);
+            flushSync();
             expect(container.querySelector('[role="status"]')).toBeNull();
-            await act(async () => {
-                await clock.advanceBy(1);
-            });
+            await clock.advanceBy(1);
+            flushSync();
             expect(container.querySelector('[role="status"]')).toBeTruthy();
         });
         it('never shows a spinner for work that finishes inside the delay window', async () => {
-            const { container, rerender } = await render(<Spin delay={300}/>);
-            await act(async () => {
-                await clock.advanceBy(200);
-            });
-            await rerender(<Spin delay={300} spinning={false}/>);
-            await act(async () => {
-                await clock.advanceBy(500);
-            });
+            const { container, change } = await delayed();
+            await clock.advanceBy(200);
+            flushSync();
+            change(false);
+            await clock.advanceBy(500);
+            flushSync();
             expect(container.querySelector('[role="status"]')).toBeNull();
         });
         it('hides immediately once spinning stops, without waiting out the delay', async () => {
-            const { container, rerender } = await render(<Spin delay={300}/>);
-            await act(async () => {
-                await clock.advanceBy(300);
-            });
+            const { container, change } = await delayed();
+            await clock.advanceBy(300);
+            flushSync();
             expect(container.querySelector('[role="status"]')).toBeTruthy();
-            await rerender(<Spin delay={300} spinning={false}/>);
+            change(false);
             expect(container.querySelector('[role="status"]')).toBeNull();
         });
         it('restarts the delay when spinning resumes', async () => {
-            const { container, rerender } = await render(<Spin delay={300} spinning={false}/>);
-            await rerender(<Spin delay={300} spinning/>);
+            const { container, change } = await delayed(false);
+            change(true);
             expect(container.querySelector('[role="status"]')).toBeNull();
-            await act(async () => {
-                await clock.advanceBy(300);
-            });
+            await clock.advanceBy(300);
+            flushSync();
             expect(container.querySelector('[role="status"]')).toBeTruthy();
         });
     });

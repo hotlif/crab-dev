@@ -69,6 +69,10 @@ export const baseStyle = css`
             > span { opacity: 1; }
         }
     }
+    &[aria-busy="true"] {
+        > [data-button-part="progress"] { position: absolute; inset: 0; }
+        > span:not([data-button-part]) { opacity: 0; }
+    }
     &[data-is-loading] {
         opacity: ${opacityLoading};
         cursor: not-allowed;

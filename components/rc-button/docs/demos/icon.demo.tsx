@@ -4,9 +4,9 @@ export const meta = {
 };
 
 import { css } from "@crab-dev/css";
-import { Lollipop } from 'lucide-react';
+import { Lollipop } from '../icons.js';
 import token from "@crab-dev/rc-token-semantic";
-import { useState } from "react";
+import { useState } from '@crab-dev/aot-dom';
 import Button from "../../src/index.js";
 
 const IconDemo = () => {

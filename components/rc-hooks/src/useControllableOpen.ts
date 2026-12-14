@@ -11,10 +11,9 @@ export interface ControllableOpenOptions<D = ChangeDetails<'trigger'>> {
 export function useControllableOpen<D = ChangeDetails<'trigger'>>(
     options: ControllableOpenOptions<D>,
 ): readonly [boolean, (open: boolean, details: D) => void] {
-    const { open, defaultOpen = false, onOpenChange } = options;
     return useControllableValue<boolean, [details: D]>({
-        value: open,
-        defaultValue: defaultOpen,
-        onValueChange: onOpenChange,
+        get value() { return options.open; },
+        defaultValue: options.defaultOpen ?? false,
+        get onValueChange() { return options.onOpenChange; },
     });
 }

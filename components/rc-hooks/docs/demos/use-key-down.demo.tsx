@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useCell } from "@crab-dev/aot-dom";
 import { useKeyDown } from "../../src/index.js";
 export const meta = {
     title: "Use Key Down",
@@ -6,7 +6,7 @@ export const meta = {
 };
 const Demo = () => {
     const [keyboardRef] = useKeyDown();
-    const [, setVersion] = useState(0);
+    const [, setVersion] = useCell(0);
 
     useEffect(() => {
         const onKeyActivity = () => {
@@ -22,14 +22,14 @@ const Demo = () => {
         };
     }, []);
 
-    const info = useMemo(() => {
+    const info = () => {
         const event = keyboardRef.current;
         if (event == null) {
             return "等待按键输入...";
         }
 
         return `${event.type}: ${event.key}`;
-    }, [keyboardRef.current]);
+    };
 
     return (
         <div>

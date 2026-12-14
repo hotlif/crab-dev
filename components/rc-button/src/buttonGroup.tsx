@@ -1,7 +1,7 @@
+import { bind } from '@crab-dev/aot-dom';
 import { css, cx } from '@crab-dev/css';
 import { useConfig } from '@crab-dev/rc-config-provider';
 import token from './token.js';
-import { macosGroupStyle } from './button.designs.js';
 import ButtonGroupContext from './buttonGroupContext.js';
 import type { ButtonGroupProps } from './types.js';
 
@@ -22,11 +22,6 @@ const connectedStyle = css`
     > :last-child { border-start-end-radius: calc(${token.root.height} / 2); border-end-end-radius: calc(${token.root.height} / 2); }
 `;
 
-const connectedDesignStyles = {
-    md3: connectedStyle,
-    macos: macosGroupStyle,
-    shadcn: connectedStyle,
-};
 
 const sizeGapMap = {
     large:  groupLargeStyle,
@@ -39,15 +34,23 @@ const sizeGapMap = {
     xl: groupLargeStyle,
 } as const;
 
-function ButtonGroup({ children, size, appearance, danger, variant = 'standard', className }: ButtonGroupProps) {
+function ButtonGroup(props: ButtonGroupProps) {
     const config = useConfig();
-    const resolvedSize = size ?? config.size;
+    const group = {
+        get size() { return props.size; },
+        get appearance() { return props.appearance; },
+        get danger() { return props.danger; },
+        get variant() { return props.variant ?? 'standard'; },
+    };
     return (
-        <ButtonGroupContext value={{ size, appearance, danger, variant }}>
-            <div data-variant={variant} className={cx(groupBaseStyle, sizeGapMap[resolvedSize], variant === 'connected' ? connectedDesignStyles[config.designSystem] : null, className)}>
-                {children}
+        <ButtonGroupContext.Provider value={group}>
+            <div data-variant={bind(() => group.variant)} className={bind(() => cx(
+                groupBaseStyle, sizeGapMap[group.size ?? config.size],
+                group.variant === 'connected' ? connectedStyle : null, props.className,
+            ))}>
+                {props.children}
             </div>
-        </ButtonGroupContext>
+        </ButtonGroupContext.Provider>
     );
 }
 

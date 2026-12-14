@@ -6,3 +6,4 @@ export { useDevicePixelRatio } from './useDevicePixelRatio.js';
 export { getComposedParentElement } from './composed-tree.js';
 export { useNativeRadioFocus } from './useNativeRadioFocus.js';
 export { isVerticalWheelStep } from './wheel.js';
+export { FieldMessage } from './fieldMessage.js';

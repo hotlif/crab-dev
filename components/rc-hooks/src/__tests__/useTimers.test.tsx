@@ -1,10 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, mock, clock } from "@crab-dev/wake/test";
-import { act, renderHook } from "@crab-dev/wake/test/react";
+import { renderHook } from "@crab-dev/wake/test/dom";
 import { useTimeout } from "../useTimeout.js";
 import { useInterval } from "../useInterval.js";
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
 describe("useTimeout", () => {
     beforeEach(async () => {
         await clock.fake();
@@ -16,26 +13,33 @@ describe("useTimeout", () => {
         const cb = mock.fn();
         await renderHook(() => useTimeout(cb, 100));
         expect(cb).not.toHaveBeenCalled();
-        await act(async () => {
-            await clock.advanceBy(100);
-        });
+        await clock.advanceBy(100);
         expect(cb).toHaveBeenCalledTimes(1);
     });
     it("delay 为 null 时不计时", async () => {
         const cb = mock.fn();
         await renderHook(() => useTimeout(cb, null));
-        await act(async () => {
-            await clock.advanceBy(1000);
-        });
+        await clock.advanceBy(1000);
         expect(cb).not.toHaveBeenCalled();
+    });
+    it("延迟可暂停，更换当前回调不重启定时器", async () => {
+        const first = mock.fn();
+        const last = mock.fn();
+        const view = await renderHook((props: { delay: number | null; fire: () => void }) =>
+            useTimeout(() => props.fire(), () => props.delay), { initialProps: { delay: null as number | null, fire: first } });
+        await clock.advanceBy(500);
+        await view.rerender({ delay: 100, fire: first });
+        await clock.advanceBy(60);
+        await view.rerender({ delay: 100, fire: last });
+        await clock.advanceBy(40);
+        expect(first).not.toHaveBeenCalled();
+        expect(last).toHaveBeenCalledTimes(1);
     });
     it("卸载后清理，不再触发", async () => {
         const cb = mock.fn();
         const { unmount } = await renderHook(() => useTimeout(cb, 100));
         await unmount();
-        await act(async () => {
-            await clock.advanceBy(100);
-        });
+        await clock.advanceBy(100);
         expect(cb).not.toHaveBeenCalled();
     });
 });
@@ -49,17 +53,13 @@ describe("useInterval", () => {
     it("按 delay 周期性触发", async () => {
         const cb = mock.fn();
         await renderHook(() => useInterval(cb, 100));
-        await act(async () => {
-            await clock.advanceBy(300);
-        });
+        await clock.advanceBy(300);
         expect(cb).toHaveBeenCalledTimes(3);
     });
     it("delay 为 null 时不计时", async () => {
         const cb = mock.fn();
         await renderHook(() => useInterval(cb, null));
-        await act(async () => {
-            await clock.advanceBy(1000);
-        });
+        await clock.advanceBy(1000);
         expect(cb).not.toHaveBeenCalled();
     });
 });

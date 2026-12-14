@@ -43,10 +43,10 @@ export const vars = defineTokens({
 const token = defineTokens({
     'ring': {
         'track': {
-            'stroke': `var(${vars['ring.track.stroke']}, var(--token-semantic-status-spinner-track, var(--token-semantic-color-fill-default, var(--token-global-material-neutral-variant-90, oklch(0.91569447 0.01773656 311.568168)))))`
+            'stroke': `var(${vars['ring.track.stroke']}, var(--token-semantic-status-spinner-track, var(--token-semantic-color-fill-default, var(--token-global-ink-90, oklch(0.92 0.009 208)))))`
         },
         'indicator': {
-            'stroke': `var(${vars['ring.indicator.stroke']}, var(--token-semantic-status-spinner-color, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078)))))`
+            'stroke': `var(${vars['ring.indicator.stroke']}, var(--token-semantic-status-spinner-color, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`
         },
         'stroke-width': `var(${vars['ring.stroke-width']}, 4)`,
         'stroke-dasharray': `var(${vars['ring.stroke-dasharray']}, 31.4 125.7)`,
@@ -65,13 +65,13 @@ const token = defineTokens({
         }
     },
     'expressive': {
-        'color': `var(${vars['expressive.color']}, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))))`,
+        'color': `var(${vars['expressive.color']}, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
         'orbit': {
             'animation-duration': `var(${vars['expressive.orbit.animation-duration']}, 1.6s)`
         },
         'shape': {
             'animation-duration': `var(${vars['expressive.shape.animation-duration']}, 1.2s)`,
-            'animation-timing-function': `var(${vars['expressive.shape.animation-timing-function']}, var(--token-semantic-motion-easing-spatial-default, var(--token-global-easing-expressive-spatial-default, cubic-bezier(0.38, 1.21, 0.22, 1.00))))`,
+            'animation-timing-function': `var(${vars['expressive.shape.animation-timing-function']}, var(--token-semantic-motion-easing-spatial-default, var(--token-global-easing-out, cubic-bezier(0, 0, 0.2, 1))))`,
             'top': `var(${vars['expressive.shape.top']}, 12.5%)`,
             'left': `var(${vars['expressive.shape.left']}, 12.5%)`,
             'width': `var(${vars['expressive.shape.width']}, 75%)`,
@@ -102,7 +102,7 @@ const token = defineTokens({
         }
     },
     'tip': {
-        'color': `var(${vars['tip.color']}, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))))`,
+        'color': `var(${vars['tip.color']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`,
         'gap': `var(${vars['tip.gap']}, var(--token-semantic-space-component-gap, var(--token-global-space-2, 8px)))`
     },
     'overlay': {

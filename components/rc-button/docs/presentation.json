@@ -2,12 +2,6 @@
     "previewDensity": "compact",
     "groups": [
         {
-            "title": "当前主题的状态",
-            "demos": [
-                "designs.demo.tsx"
-            ]
-        },
-        {
             "title": "基础与外观",
             "demos": [
                 "basic.demo.tsx",
@@ -26,7 +20,8 @@
                 "disabled.demo.tsx",
                 "loading.demo.tsx",
                 "selected.demo.tsx",
-                "visual-matrix.demo.tsx"
+                "visual-matrix.demo.tsx",
+                "designs.demo.tsx"
             ]
         },
         {
@@ -35,12 +30,7 @@
                 "button-group.demo.tsx",
                 "expressive.demo.tsx"
             ]
-        },
-        {
-            "title": "macOS Tahoe 26",
-            "demos": [
-                "macos.demo.tsx"
-            ]
         }
-    ]
+    ],
+    "heroDemo": "appearance.demo.tsx"
 }
