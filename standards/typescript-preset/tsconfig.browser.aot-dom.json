@@ -10,6 +10,7 @@
             "node"
         ],
         "jsx": "react-jsx",
+        "jsxImportSource": "@crab-dev/aot-dom",
         "module": "esnext",
         "moduleResolution": "bundler",
         "paths": {

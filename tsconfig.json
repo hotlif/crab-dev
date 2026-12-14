@@ -6,6 +6,7 @@
         "moduleResolution": "NodeNext",
         "types": ["node"],
         "jsx": "react-jsx",
+        "jsxImportSource": "@crab-dev/aot-dom",
         "resolveJsonModule": true,
         "esModuleInterop": true,
         "forceConsistentCasingInFileNames": true,

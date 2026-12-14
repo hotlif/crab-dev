@@ -1,24 +1,26 @@
 # @crab-dev/standards-typescript-preset
 
-为浏览器 React 项目与 Node.js 项目提供严格模式的 TypeScript 配置。
+为浏览器 AOT DOM 项目与 Node.js 项目提供严格模式的 TypeScript 配置。
 
 ## 选择预设
 
 | 预设 | 使用场景 | 模块解析 |
 | --- | --- | --- |
-| `tsconfig.browser.react.json` | 浏览器 React 组件与页面 | `bundler` |
+| `tsconfig.browser.aot-dom.json` | 浏览器 AOT DOM 组件与页面 | `bundler` |
 | `tsconfig.node.json` | Node.js 工具与脚本 | `NodeNext` |
 
 在包根目录的 `tsconfig.json` 中继承所需预设，例如：
 
 ```json
 {
-    "extends": "@crab-dev/standards-typescript-preset/tsconfig.browser.react.json",
+    "extends": "@crab-dev/standards-typescript-preset/tsconfig.browser.aot-dom.json",
     "include": ["src", "docs"]
 }
 ```
 
-两个预设均使用 `target: ESNext`，并定义 `@/*` 与 `@@/*` 路径映射。浏览器预设包含 DOM 类型和 React JSX 支持。
+两个预设均使用 `target: ESNext`，并定义 `@/*` 与 `@@/*` 路径映射。浏览器预设包含 DOM 类型。两个预设均使用 TypeScript 的自动 JSX 转换，`jsxImportSource` 指向 `@crab-dev/aot-dom`。使用 TSX 的工作区应显式声明该依赖。
+
+迁移时将浏览器预设的 `extends` 改为上方路径。组件类型使用 `@crab-dev/aot-dom` 导出的 `Child` 和 `Component`。组件测试从 `@crab-dev/wake/test/dom` 导入 `render` 和事件工具，在 `[test.dom]` 中配置 `cleanup` 与 `test_id_attribute`。DOM 和浏览器测试保留各自的执行环境与网络策略。
 
 工作区将本包声明为 `devDependencies`，内部依赖版本使用 `workspace:^`。按需要增补文件范围，不覆盖预设已有选项；运行包内 `yarn typecheck` 验证类型。
 

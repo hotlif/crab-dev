@@ -1,5 +1,5 @@
 {
-    "extends": "@crab-dev/standards-typescript-preset/tsconfig.browser.react.json",
+    "extends": "@crab-dev/standards-typescript-preset/tsconfig.browser.aot-dom.json",
     "compilerOptions": {
         "rootDir": "./docs",
         "noEmit": true

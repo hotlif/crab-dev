@@ -7,7 +7,7 @@
         "url": "https://github.com/hotlif/crab-dev.git",
         "directory": "standards/eslint-preset"
     },
-    "description": "用于 ESLint 的配置预设，包含 React 和 TypeScript 的支持",
+    "description": "提供浏览器 AOT DOM 和 Node.js 项目的 ESLint 与 TypeScript 配置",
     "type": "module",
     "main": "index.mjs",
     "module": "index.mjs",
@@ -17,7 +17,6 @@
     },
     "peerDependencies": {
         "eslint": "^9.39.5",
-        "eslint-plugin-react": "^7.37.3",
         "globals": "^17.0.0"
     },
     "dependencies": {
@@ -28,21 +27,18 @@
         "typescript": "6.0.2"
     },
     "devDependencies": {
-        "@crab-dev/wake": "0.1.57",
-        "@types/react": "^19.3.0",
-        "@types/react-dom": "^19.3.0",
+        "@crab-dev/aot-dom": "0.2.0",
+        "@crab-dev/wake": "0.2.0",
         "eslint": "9.39.5",
-        "eslint-plugin-react": "^7.37.5",
-        "globals": "^17.14.0",
-        "react": "19.3.0",
-        "react-dom": "19.3.0"
+        "globals": "^17.14.0"
     },
     "engines": {
         "node": ">=22"
     },
     "scripts": {
         "check": "node ../../scripts/check-package.mjs",
-        "lint": "wake lint --format human --root ../.. standards/eslint-preset --env node --max-warnings 0"
+        "lint": "wake lint --format human --root ../.. standards/eslint-preset --env node --max-warnings 0",
+        "test": "node --test test/preset.test.mjs"
     },
     "crab": {
         "status": "deprecated",

@@ -1,4 +1,4 @@
 {
-    "extends": "./tsconfig.browser.react.json",
+    "extends": "./tsconfig.browser.aot-dom.json",
     "include": ["src"]
 }

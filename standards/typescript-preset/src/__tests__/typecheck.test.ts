@@ -27,9 +27,14 @@ describe("official TypeScript with Yarn PnP", () => {
         expect(result("version").output.trim()).toBe("Version 7.0.2");
     });
 
-    it("resolves a workspace preset and React JSX types inside the PnP archive", () => {
+    it("resolves a workspace preset and AOT DOM JSX types inside the PnP archive", () => {
         expect(result("valid").output).toBe("");
         expect(result("valid").code).toBe(0);
+    });
+
+    it("rejects a non-mountable object passed to the DOM runtime", () => {
+        expect(result("invalid-child").code).toBe(2);
+        expect(result("invalid-child").output).toContain("TS2353");
     });
 
     it("fails for real type errors instead of ignoring diagnostics", () => {

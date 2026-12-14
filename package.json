@@ -82,15 +82,14 @@
         "@changesets/cli": "3.0.3",
         "@commitlint/cli": "^21.2.4",
         "@commitlint/config-conventional": "^21.2.4",
+        "@crab-dev/aot-dom": "0.2.0",
         "@crab-dev/standards-typescript-preset": "workspace:^",
-        "@crab-dev/wake": "0.1.57",
+        "@crab-dev/wake": "0.2.0",
         "@playwright/test": "1.65.1",
         "@types/node": "^26.6.6",
         "@typescript/old": "patch:typescript@npm%3A6.0.2#optional!builtin<compat/typescript>",
         "@yarnpkg/sdks": "patch:@yarnpkg/sdks@npm%3A3.3.1#~/.yarn/patches/@yarnpkg-sdks-npm-3.3.1-7005f833be.patch",
         "husky": "^9.1.7",
-        "react": "19.3.0",
-        "react-dom": "19.3.0",
         "turbo": "^2.11.13",
         "typescript": "7.0.2"
     }

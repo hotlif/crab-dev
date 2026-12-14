@@ -1,5 +1,4 @@
-# Shared lint policy. Workspace scripts pass --root and their source paths explicitly.
-# Wake 0.1.43 does not inherit this file through a child's wake.config.toml.
+# Workspace scripts select this lint policy with --root and pass their source paths explicitly.
 [lint]
 recommended = false
 files = ["**/*.js", "**/*.mjs", "**/*.cjs", "**/*.jsx", "**/*.ts", "**/*.tsx"]
@@ -29,11 +28,11 @@ report_unused_disable = "error"
 "js/no-unsafe-finally" = "error"
 "js/use-isnan" = "error"
 "js/valid-typeof" = "error"
-"react/jsx-key" = "error"
-"react/jsx-no-duplicate-props" = "error"
-"react/jsx-no-undef" = "error"
-"react/jsx-uses-vars" = "error"
-"react/no-children-prop" = "error"
+"aot-dom/jsx-key" = "error"
+"aot-dom/jsx-no-duplicate-props" = "error"
+"aot-dom/jsx-no-undef" = "error"
+"aot-dom/jsx-uses-vars" = "error"
+"aot-dom/no-children-prop" = "error"
 "ts/ban-ts-comment" = "error"
 "ts/no-explicit-any" = "error"
 "ts/no-namespace" = "error"

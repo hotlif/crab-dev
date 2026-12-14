@@ -1,7 +1,7 @@
 [docs]
 source_dir = "docs"
 title = "Crab UI"
-description = "React 19 企业级组件库与 Wake 工具链文档"
+description = "AOT DOM 企业级组件库与 Wake 工具链文档"
 locale = "zh-CN"
 repository_url = "https://github.com/hotlif/crab-dev"
 base_path = "/"
@@ -22,14 +22,12 @@ dev_loading = "lazy"
 setup = ["../test/wake-css.setup.ts"]
 environment = "dom"
 include = ["docs/**/*.{test,spec}.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"]
-exclude = ["**/coverage/**", "**/docs-dist/**", "**/.tmp/**", "**/.wake/**", "docs/site/*.visual.spec.mjs"]
+exclude = ["**/coverage/**", "**/docs-dist/**", "docs/**/.tmp/**", "**/.wake/**", "docs/site/*.visual.spec.mjs"]
 timeout_ms = 5000
 leaks = "error"
 
-[test.react]
-strict_mode = false
+[test.dom]
 cleanup = true
-act_warnings = "error"
 test_id_attribute = "data-testid"
 
 [test.network]

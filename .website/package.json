@@ -22,7 +22,8 @@
     },
     "devDependencies": {
         "@babel/parser": "^8.1.2",
-        "@crab-dev/css": "0.1.57",
+        "@crab-dev/aot-dom": "0.2.0",
+        "@crab-dev/css": "0.2.0",
         "@crab-dev/rc-alert": "workspace:^",
         "@crab-dev/rc-app-main-layout": "workspace:^",
         "@crab-dev/rc-auto-sizer": "workspace:^",
@@ -34,6 +35,7 @@
         "@crab-dev/rc-canvas": "workspace:^",
         "@crab-dev/rc-card": "workspace:^",
         "@crab-dev/rc-checkbox": "workspace:^",
+        "@crab-dev/rc-code-highlight": "workspace:^",
         "@crab-dev/rc-color-picker": "workspace:^",
         "@crab-dev/rc-component-preview": "workspace:^",
         "@crab-dev/rc-config-provider": "workspace:^",
@@ -82,14 +84,10 @@
         "@crab-dev/rc-tree": "workspace:^",
         "@crab-dev/rc-virtual": "workspace:^",
         "@crab-dev/standards-typescript-preset": "workspace:^",
-        "@crab-dev/wake": "0.1.57",
+        "@crab-dev/wake": "0.2.0",
         "@types/node": "^26.6.6",
-        "@types/react": "^19.3.0",
-        "@types/react-dom": "^19.3.0",
         "@typescript/old": "patch:typescript@npm%3A6.0.2#optional!builtin<compat/typescript>",
         "globals": "^17.14.0",
-        "react": "19.3.0",
-        "react-dom": "19.3.0",
         "typescript": "7.0.2"
     },
     "engines": {

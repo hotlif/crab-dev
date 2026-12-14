@@ -8,6 +8,7 @@
             "node"
         ],
         "jsx": "react-jsx",
+        "jsxImportSource": "@crab-dev/aot-dom",
         "module": "NodeNext",
         "moduleResolution": "NodeNext",
         "paths": {

@@ -63,6 +63,10 @@ const RAW_RUNTIME_STATE =
       "reference": "workspace:components/rc-checkbox"\
     },\
     {\
+      "name": "@crab-dev/rc-code-highlight",\
+      "reference": "workspace:components/rc-code-highlight"\
+    },\
+    {\
       "name": "@crab-dev/rc-color-picker",\
       "reference": "workspace:components/rc-color-picker"\
     },\
@@ -263,64 +267,65 @@ const RAW_RUNTIME_STATE =
   "ignorePatternData": "(^(?:\\\\.yarn\\\\/sdks(?:\\\\/(?!\\\\.{1,2}(?:\\\\/|$))(?:(?:(?!(?:^|\\\\/)\\\\.{1,2}(?:\\\\/|$)).)*?)|$))$)",\
   "pnpZipBackend": "libzip",\
   "fallbackExclusionList": [\
-    ["@crab-dev/rc-alert", ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-alert", "workspace:components/rc-alert"]],\
+    ["@crab-dev/rc-alert", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-alert", "workspace:components/rc-alert"]],\
     ["@crab-dev/rc-app-main-layout", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-app-main-layout", "workspace:components/rc-app-main-layout"]],\
-    ["@crab-dev/rc-auto-sizer", ["virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer", "workspace:components/rc-auto-sizer"]],\
+    ["@crab-dev/rc-auto-sizer", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer", "workspace:components/rc-auto-sizer"]],\
     ["@crab-dev/rc-avatar", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-avatar", "workspace:components/rc-avatar"]],\
     ["@crab-dev/rc-badge", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-badge", "workspace:components/rc-badge"]],\
     ["@crab-dev/rc-bar-chart", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-bar-chart", "workspace:components/rc-bar-chart"]],\
     ["@crab-dev/rc-breadcrumbs", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-breadcrumbs", "workspace:components/rc-breadcrumbs"]],\
-    ["@crab-dev/rc-button", ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button", "workspace:components/rc-button"]],\
+    ["@crab-dev/rc-button", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button", "workspace:components/rc-button"]],\
     ["@crab-dev/rc-canvas", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-canvas", "workspace:components/rc-canvas"]],\
     ["@crab-dev/rc-card", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-card", "workspace:components/rc-card"]],\
-    ["@crab-dev/rc-checkbox", ["virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox", "workspace:components/rc-checkbox"]],\
+    ["@crab-dev/rc-checkbox", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox", "workspace:components/rc-checkbox"]],\
+    ["@crab-dev/rc-code-highlight", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-code-highlight", "workspace:components/rc-code-highlight"]],\
     ["@crab-dev/rc-color-picker", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-color-picker", "workspace:components/rc-color-picker"]],\
     ["@crab-dev/rc-component-preview", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-component-preview", "workspace:components/rc-component-preview"]],\
-    ["@crab-dev/rc-config-provider", ["virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider", "workspace:components/rc-config-provider"]],\
+    ["@crab-dev/rc-config-provider", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider", "workspace:components/rc-config-provider"]],\
     ["@crab-dev/rc-cron-picker", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-cron-picker", "workspace:components/rc-cron-picker"]],\
-    ["@crab-dev/rc-date-picker", ["virtual:7428edd7e3d436f38681b9552374090bd90796caa1917a0a391060146499c8761c92c58b15422d2a0a18b23a4128a99672939a0860d271b10b3dcfe9fdac824d#workspace:components/rc-date-picker", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#workspace:components/rc-date-picker", "virtual:9d2f57511978244caac06c6b026e901697b30f6e145746869303a1f6e1bf221d073d0aedf0c93b73d040abfd203fa6fd88eaf09406739375de96254fc4b37b09#workspace:components/rc-date-picker", "workspace:components/rc-date-picker"]],\
-    ["@crab-dev/rc-dialog", ["virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-dialog", "workspace:components/rc-dialog"]],\
+    ["@crab-dev/rc-date-picker", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-date-picker", "workspace:components/rc-date-picker"]],\
+    ["@crab-dev/rc-dialog", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dialog", "workspace:components/rc-dialog"]],\
     ["@crab-dev/rc-divider", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-divider", "workspace:components/rc-divider"]],\
-    ["@crab-dev/rc-drawer", ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-drawer", "virtual:f48f40f08ab30ba45e9279017e04b36097d45a38f7779dd92c75719e749805fe9a0ec3bf31bd54c9d8bb1b1aaa130a13aec3cb256b6a8a2cb4b780b87b54aa7b#workspace:components/rc-drawer", "workspace:components/rc-drawer"]],\
-    ["@crab-dev/rc-dropdown-container", ["virtual:2d40c68d7d594499eee44436e8ffe68765125c3aa0e1d291e7e98ae6e0523d9e2f7addea97aa2302dd88440a6a08574f1532f5467d9b7c4bc8879237baa381e3#workspace:components/rc-dropdown-container", "virtual:5ebe69ca9a5ee1d1270f5ef0c0c21f1448fe7d6a5476037cd84d657d09f5e491976fbe647735757d3203cf6962778f3f7ecefcaaad653049fac0574c3899d562#workspace:components/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container", "virtual:6fa84023789e02b11a3d77a38c4fdddee8ae73f31373e0a2f1ecc7bfde316923d609a670f334c01068e5fe1fdd01b628feacf7e4e514d49e309f0c500b4bcd79#workspace:components/rc-dropdown-container", "workspace:components/rc-dropdown-container"]],\
-    ["@crab-dev/rc-empty", ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-empty", "workspace:components/rc-empty"]],\
+    ["@crab-dev/rc-drawer", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-drawer", "workspace:components/rc-drawer"]],\
+    ["@crab-dev/rc-dropdown-container", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container", "workspace:components/rc-dropdown-container"]],\
+    ["@crab-dev/rc-empty", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-empty", "workspace:components/rc-empty"]],\
     ["@crab-dev/rc-flex", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-flex", "workspace:components/rc-flex"]],\
     ["@crab-dev/rc-flow-diagram", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-flow-diagram", "workspace:components/rc-flow-diagram"]],\
-    ["@crab-dev/rc-form", ["virtual:7428edd7e3d436f38681b9552374090bd90796caa1917a0a391060146499c8761c92c58b15422d2a0a18b23a4128a99672939a0860d271b10b3dcfe9fdac824d#workspace:components/rc-form", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#workspace:components/rc-form", "virtual:9d2f57511978244caac06c6b026e901697b30f6e145746869303a1f6e1bf221d073d0aedf0c93b73d040abfd203fa6fd88eaf09406739375de96254fc4b37b09#workspace:components/rc-form", "workspace:components/rc-form"]],\
-    ["@crab-dev/rc-hooks", ["virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks", "workspace:components/rc-hooks"]],\
+    ["@crab-dev/rc-form", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-form", "workspace:components/rc-form"]],\
+    ["@crab-dev/rc-hooks", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks", "workspace:components/rc-hooks"]],\
     ["@crab-dev/rc-line-chart", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-chart", "workspace:components/rc-line-chart"]],\
-    ["@crab-dev/rc-line-edit", ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-line-edit", "workspace:components/rc-line-edit"]],\
+    ["@crab-dev/rc-line-edit", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit", "workspace:components/rc-line-edit"]],\
     ["@crab-dev/rc-masonry", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-masonry", "workspace:components/rc-masonry"]],\
     ["@crab-dev/rc-menu", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-menu", "workspace:components/rc-menu"]],\
     ["@crab-dev/rc-message", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-message", "workspace:components/rc-message"]],\
     ["@crab-dev/rc-notification", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-notification", "workspace:components/rc-notification"]],\
-    ["@crab-dev/rc-number-edit", ["virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-number-edit", "workspace:components/rc-number-edit"]],\
+    ["@crab-dev/rc-number-edit", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-number-edit", "workspace:components/rc-number-edit"]],\
     ["@crab-dev/rc-pagination", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-pagination", "workspace:components/rc-pagination"]],\
     ["@crab-dev/rc-pdf-editor", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-pdf-editor", "workspace:components/rc-pdf-editor"]],\
     ["@crab-dev/rc-pie-chart", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-pie-chart", "workspace:components/rc-pie-chart"]],\
     ["@crab-dev/rc-prose", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-prose", "workspace:components/rc-prose"]],\
-    ["@crab-dev/rc-radio", ["virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-radio", "workspace:components/rc-radio"]],\
+    ["@crab-dev/rc-radio", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-radio", "workspace:components/rc-radio"]],\
     ["@crab-dev/rc-realm", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-realm", "workspace:components/rc-realm"]],\
     ["@crab-dev/rc-router", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-router", "workspace:components/rc-router"]],\
     ["@crab-dev/rc-scatter-chart", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-scatter-chart", "workspace:components/rc-scatter-chart"]],\
-    ["@crab-dev/rc-segmented", ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented", "workspace:components/rc-segmented"]],\
-    ["@crab-dev/rc-select", ["virtual:52d94c80f5d3daf5695746d4defc7c11f11621ea5eaa1d3b36a7349d5c001c2cc3abc892dda7eb508d828e6a1af045fb7151e8ff5cc21ec88b9e21e5a391b8a9#workspace:components/rc-select", "virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select", "virtual:a488d05f7566aadbe0cc1444fb2f1830c53c67149dd35ae4c1122076488d1fad23b7c65221d61397e37c7828c7ce334ba2d0bbb2f2983f5be850e90bda95ee89#workspace:components/rc-select", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-select", "workspace:components/rc-select"]],\
+    ["@crab-dev/rc-segmented", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-segmented", "workspace:components/rc-segmented"]],\
+    ["@crab-dev/rc-select", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select", "workspace:components/rc-select"]],\
     ["@crab-dev/rc-skeleton", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-skeleton", "workspace:components/rc-skeleton"]],\
-    ["@crab-dev/rc-slider", ["virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-slider", "workspace:components/rc-slider"]],\
-    ["@crab-dev/rc-spin", ["virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin", "workspace:components/rc-spin"]],\
+    ["@crab-dev/rc-slider", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-slider", "workspace:components/rc-slider"]],\
+    ["@crab-dev/rc-spin", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin", "workspace:components/rc-spin"]],\
     ["@crab-dev/rc-split-pane", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-split-pane", "workspace:components/rc-split-pane"]],\
-    ["@crab-dev/rc-switch", ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch", "workspace:components/rc-switch"]],\
+    ["@crab-dev/rc-switch", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-switch", "workspace:components/rc-switch"]],\
     ["@crab-dev/rc-table", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-table", "workspace:components/rc-table"]],\
     ["@crab-dev/rc-table-pro", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-table-pro", "workspace:components/rc-table-pro"]],\
     ["@crab-dev/rc-tabs", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tabs", "workspace:components/rc-tabs"]],\
-    ["@crab-dev/rc-tag", ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-tag", "workspace:components/rc-tag"]],\
-    ["@crab-dev/rc-text-edit", ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-text-edit", "workspace:components/rc-text-edit"]],\
+    ["@crab-dev/rc-tag", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tag", "workspace:components/rc-tag"]],\
+    ["@crab-dev/rc-text-edit", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-text-edit", "workspace:components/rc-text-edit"]],\
     ["@crab-dev/rc-theme", ["workspace:components/rc-theme"]],\
     ["@crab-dev/rc-token-global", ["workspace:components/rc-token-global"]],\
     ["@crab-dev/rc-token-semantic", ["workspace:components/rc-token-semantic"]],\
-    ["@crab-dev/rc-tooltip", ["virtual:52d94c80f5d3daf5695746d4defc7c11f11621ea5eaa1d3b36a7349d5c001c2cc3abc892dda7eb508d828e6a1af045fb7151e8ff5cc21ec88b9e21e5a391b8a9#workspace:components/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-tooltip", "workspace:components/rc-tooltip"]],\
-    ["@crab-dev/rc-tree", ["virtual:52d94c80f5d3daf5695746d4defc7c11f11621ea5eaa1d3b36a7349d5c001c2cc3abc892dda7eb508d828e6a1af045fb7151e8ff5cc21ec88b9e21e5a391b8a9#workspace:components/rc-tree", "virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-tree", "workspace:components/rc-tree"]],\
-    ["@crab-dev/rc-virtual", ["virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual", "virtual:a5709c151932ebfc49ca15ea117803652b78f16a81d9fd7101a32958650591eb43f81a122d3f5f216643a580e9a5bf2df762072ac6cb90c3fd1423da8bf23cc6#workspace:components/rc-virtual", "workspace:components/rc-virtual"]],\
+    ["@crab-dev/rc-tooltip", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tooltip", "workspace:components/rc-tooltip"]],\
+    ["@crab-dev/rc-tree", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tree", "workspace:components/rc-tree"]],\
+    ["@crab-dev/rc-virtual", ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-virtual", "workspace:components/rc-virtual"]],\
     ["@crab-dev/standards-eslint-preset", ["workspace:standards/eslint-preset"]],\
     ["@crab-dev/standards-typescript-preset", ["workspace:standards/typescript-preset"]],\
     ["@crab-dev/website", ["workspace:.website"]],\
@@ -337,15 +342,14 @@ const RAW_RUNTIME_STATE =
           ["@changesets/cli", "npm:3.0.3"],\
           ["@commitlint/cli", "npm:21.2.4"],\
           ["@commitlint/config-conventional", "npm:21.2.4"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@playwright/test", "npm:1.65.1"],\
           ["@types/node", "npm:26.6.6"],\
           ["@typescript/old", "patch:typescript@npm%3A6.0.2#optional!builtin<compat/typescript>::version=6.0.2&hash=5786d5"],\
           ["@yarnpkg/sdks", "patch:@yarnpkg/sdks@npm%3A3.3.1#~/.yarn/patches/@yarnpkg-sdks-npm-3.3.1-7005f833be.patch::version=3.3.1&hash=86c3c2"],\
           ["husky", "npm:9.1.7"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:19.3.0"],\
           ["root-workspace-0b6124", "workspace:."],\
           ["turbo", "npm:2.11.13"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
@@ -406,15 +410,6 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["@babel/parser", "npm:8.1.2"],\
           ["@babel/types", "npm:8.1.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@babel/runtime", [\
-      ["npm:7.29.7", {\
-        "packageLocation": "./.yarn/cache/@babel-runtime-npm-7.29.7-423e8cd4b6-ca11572f71.zip/node_modules/@babel/runtime/",\
-        "packageDependencies": [\
-          ["@babel/runtime", "npm:7.29.7"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -912,81 +907,60 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["@crab-dev/css", [\
-      ["npm:0.1.57", {\
-        "packageLocation": "./.yarn/cache/@crab-dev-css-npm-0.1.57-39f8831b60-81efc2cd42.zip/node_modules/@crab-dev/css/",\
+    ["@crab-dev/aot-dom", [\
+      ["npm:0.2.0", {\
+        "packageLocation": "./.yarn/cache/@crab-dev-aot-dom-npm-0.2.0-f084adf389-860d0d6105.zip/node_modules/@crab-dev/aot-dom/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"]\
+          ["@crab-dev/aot-dom", "npm:0.2.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@crab-dev/css", [\
+      ["npm:0.2.0", {\
+        "packageLocation": "./.yarn/cache/@crab-dev-css-npm-0.2.0-a87e714f91-d75395e0f2.zip/node_modules/@crab-dev/css/",\
+        "packageDependencies": [\
+          ["@crab-dev/css", "npm:0.2.0"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@crab-dev/rc-alert", [\
-      ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-alert-virtual-e5b0edb6f0/1/components/rc-alert/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-alert", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-alert-virtual-0394385dcc/1/components/rc-alert/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-alert", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-alert"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-alert", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-alert-virtual-bc2bf8d1d5/1/components/rc-alert/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-alert", {\
         "packageLocation": "./components/rc-alert/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-alert", "workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:dadbd183e9699eaad1368767c43637eacc6742ab70613a222c31e5a6285a89df8e60ac6bcc47f3a2a63fadd03a0295667966cdf2ed0842bfeddea5ec35ffd04e#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -996,108 +970,89 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-app-main-layout", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-app-main-layout-virtual-f1fa14c5db/1/components/rc-app-main-layout/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-app-main-layout", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-app-main-layout"],\
           ["@crab-dev/rc-avatar", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-avatar"],\
           ["@crab-dev/rc-breadcrumbs", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-breadcrumbs"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-drawer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-drawer"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-menu", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-menu"],\
           ["@crab-dev/rc-skeleton", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-skeleton"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
-          ["@floating-ui/react", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#npm:0.27.20"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@floating-ui/dom", "npm:1.8.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-app-main-layout", {\
         "packageLocation": "./components/rc-app-main-layout/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-app-main-layout", "workspace:components/rc-app-main-layout"],\
           ["@crab-dev/rc-avatar", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-avatar"],\
           ["@crab-dev/rc-breadcrumbs", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-breadcrumbs"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-drawer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-drawer"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-menu", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-menu"],\
           ["@crab-dev/rc-skeleton", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-skeleton"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
-          ["@floating-ui/react", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#npm:0.27.20"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@floating-ui/dom", "npm:1.8.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-auto-sizer", [\
-      ["virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-auto-sizer-virtual-718273e1a9/1/components/rc-auto-sizer/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-auto-sizer-virtual-815d0d28f4/1/components/rc-auto-sizer/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-auto-sizer", {\
         "packageLocation": "./components/rc-auto-sizer/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-auto-sizer", "workspace:components/rc-auto-sizer"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -1107,46 +1062,40 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-avatar", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-avatar-virtual-21beaa4bd4/1/components/rc-avatar/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-avatar", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-avatar"],\
           ["@crab-dev/rc-badge", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-badge"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-avatar", {\
         "packageLocation": "./components/rc-avatar/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-avatar", "workspace:components/rc-avatar"],\
           ["@crab-dev/rc-badge", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-badge"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -1156,44 +1105,38 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-badge", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-badge-virtual-40469972db/1/components/rc-badge/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-badge", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-badge"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-badge", {\
         "packageLocation": "./components/rc-badge/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-badge", "workspace:components/rc-badge"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -1203,51 +1146,44 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-bar-chart", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-bar-chart-virtual-f67b8f9292/1/components/rc-bar-chart/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
           ["@crab-dev/rc-bar-chart", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-bar-chart"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
           ["@crab-dev/rc-canvas", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-canvas"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-empty", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-empty"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-bar-chart", {\
         "packageLocation": "./components/rc-bar-chart/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
           ["@crab-dev/rc-bar-chart", "workspace:components/rc-bar-chart"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
           ["@crab-dev/rc-canvas", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-canvas"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-empty", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-empty"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -1257,91 +1193,77 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-breadcrumbs", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-breadcrumbs-virtual-77a855632d/1/components/rc-breadcrumbs/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-breadcrumbs", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-breadcrumbs"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-breadcrumbs", {\
         "packageLocation": "./components/rc-breadcrumbs/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-breadcrumbs", "workspace:components/rc-breadcrumbs"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-button", [\
-      ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-button-virtual-842b9649d1/1/components/rc-button/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-button-virtual-8eb6e17648/1/components/rc-button/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-button", {\
         "packageLocation": "./components/rc-button/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-button", "workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -1351,43 +1273,36 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-canvas", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-canvas-virtual-ca8e88b280/1/components/rc-canvas/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-canvas", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-canvas"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-canvas", {\
         "packageLocation": "./components/rc-canvas/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-canvas", "workspace:components/rc-canvas"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -1397,99 +1312,122 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-card", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-card-virtual-7d9baf6e62/1/components/rc-card/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-avatar", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-avatar"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
           ["@crab-dev/rc-card", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-card"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-skeleton", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-skeleton"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
+          ["@crab-dev/rc-tag", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tag"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-card", {\
         "packageLocation": "./components/rc-card/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-avatar", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-avatar"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
           ["@crab-dev/rc-card", "workspace:components/rc-card"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-skeleton", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-skeleton"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
+          ["@crab-dev/rc-tag", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tag"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-checkbox", [\
-      ["virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-checkbox-virtual-d3293d3446/1/components/rc-checkbox/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-checkbox-virtual-1f28c6a5ea/1/components/rc-checkbox/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-checkbox", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-checkbox", {\
         "packageLocation": "./components/rc-checkbox/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-checkbox", "workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
+          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
+        ],\
+        "linkType": "SOFT"\
+      }]\
+    ]],\
+    ["@crab-dev/rc-code-highlight", [\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-code-highlight", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-code-highlight-virtual-73b90e0939/1/components/rc-code-highlight/",\
+        "packageDependencies": [\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-code-highlight", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-code-highlight"],\
+          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
+          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
+          ["@types/node", "npm:26.6.6"],\
+          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
+        ],\
+        "packagePeers": [\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["workspace:components/rc-code-highlight", {\
+        "packageLocation": "./components/rc-code-highlight/",\
+        "packageDependencies": [\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-code-highlight", "workspace:components/rc-code-highlight"],\
+          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
+          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/node", "npm:26.6.6"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -1499,59 +1437,52 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-color-picker", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-color-picker-virtual-9cf08007e5/1/components/rc-color-picker/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
           ["@crab-dev/rc-color-picker", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-color-picker"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-dropdown-container", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-masonry", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-masonry"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-slider", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-slider"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
+          ["@crab-dev/rc-slider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-slider"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@js-temporal/polyfill", "npm:0.5.1"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-color-picker", {\
         "packageLocation": "./components/rc-color-picker/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
           ["@crab-dev/rc-color-picker", "workspace:components/rc-color-picker"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-dropdown-container", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-masonry", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-masonry"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-slider", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-slider"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
+          ["@crab-dev/rc-slider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-slider"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@js-temporal/polyfill", "npm:0.5.1"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -1561,93 +1492,79 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-component-preview", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-component-preview-virtual-364636d0db/1/components/rc-component-preview/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-code-highlight", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-code-highlight"],\
           ["@crab-dev/rc-component-preview", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-component-preview"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["@types/react-syntax-highlighter", "npm:15.5.13"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
+          ["mdast-util-from-markdown", "npm:2.0.3"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-component-preview", {\
         "packageLocation": "./components/rc-component-preview/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-code-highlight", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-code-highlight"],\
           ["@crab-dev/rc-component-preview", "workspace:components/rc-component-preview"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["@types/react-syntax-highlighter", "npm:15.5.13"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
+          ["mdast-util-from-markdown", "npm:2.0.3"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-config-provider", [\
-      ["virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-config-provider-virtual-ac202b82fe/1/components/rc-config-provider/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-config-provider-virtual-109f5188fb/1/components/rc-config-provider/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-config-provider", {\
         "packageLocation": "./components/rc-config-provider/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-config-provider", "workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -1657,316 +1574,158 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-cron-picker", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-cron-picker-virtual-54b971b5c5/1/components/rc-cron-picker/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-cron-picker", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-cron-picker"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-radio", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-radio"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
+          ["@crab-dev/rc-dropdown-container", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-number-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-number-edit"],\
+          ["@crab-dev/rc-radio", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-radio"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
           ["@crab-dev/rc-tabs", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tabs"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
+          ["@crab-dev/rc-tag", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tag"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-cron-picker", {\
         "packageLocation": "./components/rc-cron-picker/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-cron-picker", "workspace:components/rc-cron-picker"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-radio", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-radio"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
+          ["@crab-dev/rc-dropdown-container", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-number-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-number-edit"],\
+          ["@crab-dev/rc-radio", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-radio"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
           ["@crab-dev/rc-tabs", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tabs"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
+          ["@crab-dev/rc-tag", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tag"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-date-picker", [\
-      ["virtual:7428edd7e3d436f38681b9552374090bd90796caa1917a0a391060146499c8761c92c58b15422d2a0a18b23a4128a99672939a0860d271b10b3dcfe9fdac824d#workspace:components/rc-date-picker", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-date-picker-virtual-6fa8402378/1/components/rc-date-picker/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-date-picker", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-date-picker-virtual-d9a5d25151/1/components/rc-date-picker/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-date-picker", "virtual:7428edd7e3d436f38681b9552374090bd90796caa1917a0a391060146499c8761c92c58b15422d2a0a18b23a4128a99672939a0860d271b10b3dcfe9fdac824d#workspace:components/rc-date-picker"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:6fa84023789e02b11a3d77a38c4fdddee8ae73f31373e0a2f1ecc7bfde316923d609a670f334c01068e5fe1fdd01b628feacf7e4e514d49e309f0c500b4bcd79#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-number-edit"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-date-picker", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-date-picker"],\
+          ["@crab-dev/rc-dropdown-container", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-number-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-number-edit"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57"],\
-          ["@floating-ui/react", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#npm:0.27.20"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@floating-ui/dom", "npm:1.8.0"],\
           ["@js-temporal/polyfill", "npm:0.5.1"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#workspace:components/rc-date-picker", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-date-picker-virtual-637c64c735/1/components/rc-date-picker/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-date-picker", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#workspace:components/rc-date-picker"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
-          ["@floating-ui/react", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#npm:0.27.20"],\
-          ["@js-temporal/polyfill", "npm:0.5.1"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:9d2f57511978244caac06c6b026e901697b30f6e145746869303a1f6e1bf221d073d0aedf0c93b73d040abfd203fa6fd88eaf09406739375de96254fc4b37b09#workspace:components/rc-date-picker", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-date-picker-virtual-5ebe69ca9a/1/components/rc-date-picker/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-date-picker", "virtual:9d2f57511978244caac06c6b026e901697b30f6e145746869303a1f6e1bf221d073d0aedf0c93b73d040abfd203fa6fd88eaf09406739375de96254fc4b37b09#workspace:components/rc-date-picker"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:5ebe69ca9a5ee1d1270f5ef0c0c21f1448fe7d6a5476037cd84d657d09f5e491976fbe647735757d3203cf6962778f3f7ecefcaaad653049fac0574c3899d562#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:ca344da5cfed76a91b3d041c100a2da91cf0e5a2a6d9f53e915098b33fcdddfe7db4aac4db00c2907efdd6db814d6a69839e86f7894efaabb2b7d5c371a3d62d#npm:0.1.57"],\
-          ["@floating-ui/react", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#npm:0.27.20"],\
-          ["@js-temporal/polyfill", "npm:0.5.1"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-date-picker", {\
         "packageLocation": "./components/rc-date-picker/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-date-picker", "workspace:components/rc-date-picker"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
+          ["@crab-dev/rc-dropdown-container", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-number-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-number-edit"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
-          ["@floating-ui/react", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#npm:0.27.20"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@floating-ui/dom", "npm:1.8.0"],\
           ["@js-temporal/polyfill", "npm:0.5.1"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-dialog", [\
-      ["virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-dialog", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-dialog-virtual-9d2f575119/1/components/rc-dialog/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dialog", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-dialog-virtual-a1b2c8c004/1/components/rc-dialog/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-date-picker", "virtual:9d2f57511978244caac06c6b026e901697b30f6e145746869303a1f6e1bf221d073d0aedf0c93b73d040abfd203fa6fd88eaf09406739375de96254fc4b37b09#workspace:components/rc-date-picker"],\
-          ["@crab-dev/rc-dialog", "virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-form", "virtual:9d2f57511978244caac06c6b026e901697b30f6e145746869303a1f6e1bf221d073d0aedf0c93b73d040abfd203fa6fd88eaf09406739375de96254fc4b37b09#workspace:components/rc-form"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-date-picker", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-date-picker"],\
+          ["@crab-dev/rc-dialog", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dialog"],\
+          ["@crab-dev/rc-form", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-form"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:ca344da5cfed76a91b3d041c100a2da91cf0e5a2a6d9f53e915098b33fcdddfe7db4aac4db00c2907efdd6db814d6a69839e86f7894efaabb2b7d5c371a3d62d#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-dialog-virtual-8b70953893/1/components/rc-dialog/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-date-picker", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#workspace:components/rc-date-picker"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-form", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#workspace:components/rc-form"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-dialog", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-dialog-virtual-7428edd7e3/1/components/rc-dialog/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-date-picker", "virtual:7428edd7e3d436f38681b9552374090bd90796caa1917a0a391060146499c8761c92c58b15422d2a0a18b23a4128a99672939a0860d271b10b3dcfe9fdac824d#workspace:components/rc-date-picker"],\
-          ["@crab-dev/rc-dialog", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-form", "virtual:7428edd7e3d436f38681b9552374090bd90796caa1917a0a391060146499c8761c92c58b15422d2a0a18b23a4128a99672939a0860d271b10b3dcfe9fdac824d#workspace:components/rc-form"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-dialog", {\
         "packageLocation": "./components/rc-dialog/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-date-picker", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#workspace:components/rc-date-picker"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-date-picker", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-date-picker"],\
           ["@crab-dev/rc-dialog", "workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-form", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#workspace:components/rc-form"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-form", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-form"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:c55edfda9cc809f92f6c2aa09a753beed6d88602befb61fce9ef4a429486aaaa88aa922640ccb4cac49ada51d309c71d14412c4809fc59905bb7b849bc95a5c6#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -1976,390 +1735,175 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-divider", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-divider-virtual-a3b8cbfc52/1/components/rc-divider/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-divider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-divider"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-divider", {\
         "packageLocation": "./components/rc-divider/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-divider", "workspace:components/rc-divider"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-drawer", [\
-      ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-drawer-virtual-c4cecd4860/1/components/rc-drawer/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-drawer", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-drawer-virtual-3a0acc5be3/1/components/rc-drawer/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-drawer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-drawer"],\
+          ["@crab-dev/rc-dropdown-container", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-drawer", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-drawer-virtual-dc95a12759/1/components/rc-drawer/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-drawer", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:6fa84023789e02b11a3d77a38c4fdddee8ae73f31373e0a2f1ecc7bfde316923d609a670f334c01068e5fe1fdd01b628feacf7e4e514d49e309f0c500b4bcd79#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-select", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-select"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:f48f40f08ab30ba45e9279017e04b36097d45a38f7779dd92c75719e749805fe9a0ec3bf31bd54c9d8bb1b1aaa130a13aec3cb256b6a8a2cb4b780b87b54aa7b#workspace:components/rc-drawer", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-drawer-virtual-709ba7bf95/1/components/rc-drawer/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-drawer", "virtual:f48f40f08ab30ba45e9279017e04b36097d45a38f7779dd92c75719e749805fe9a0ec3bf31bd54c9d8bb1b1aaa130a13aec3cb256b6a8a2cb4b780b87b54aa7b#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:2313dd63c2130bf8d97473f1ab1a0787efc6ab963b1469b54eaec0992a19a8a68bd7e3428ea33aa66361cabbd34cc0e64e37c2955aaa89a8dfa9c4eeb966eb67#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-drawer", {\
         "packageLocation": "./components/rc-drawer/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-drawer", "workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
+          ["@crab-dev/rc-dropdown-container", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:048d0d30fdd0148cbe5406e13a2a587413cad6fd1115208b149518980d8afffdaaf21a28e7ef1f34fb8c1f6ce03c7df10c8dee1f201ca18a02c98e4c3aab6323#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-dropdown-container", [\
-      ["virtual:2d40c68d7d594499eee44436e8ffe68765125c3aa0e1d291e7e98ae6e0523d9e2f7addea97aa2302dd88440a6a08574f1532f5467d9b7c4bc8879237baa381e3#workspace:components/rc-dropdown-container", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-dropdown-container-virtual-803b875c54/1/components/rc-dropdown-container/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-dropdown-container-virtual-9dc1c550b7/1/components/rc-dropdown-container/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:2d40c68d7d594499eee44436e8ffe68765125c3aa0e1d291e7e98ae6e0523d9e2f7addea97aa2302dd88440a6a08574f1532f5467d9b7c4bc8879237baa381e3#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-dropdown-container", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:2d40c68d7d594499eee44436e8ffe68765125c3aa0e1d291e7e98ae6e0523d9e2f7addea97aa2302dd88440a6a08574f1532f5467d9b7c4bc8879237baa381e3#npm:0.1.57"],\
-          ["@floating-ui/react", "virtual:803b875c54d521dcde285b0f18e7bd4c745e7a0ef69f63bd234b2f4d8bf2a7f7b68d4ca7a12c54071b5fb174e8f97305d986ece30cea77694e061b4314001eba#npm:0.27.20"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@floating-ui/dom", "npm:1.8.0"],\
           ["@js-temporal/polyfill", "npm:0.5.1"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:2d40c68d7d594499eee44436e8ffe68765125c3aa0e1d291e7e98ae6e0523d9e2f7addea97aa2302dd88440a6a08574f1532f5467d9b7c4bc8879237baa381e3#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:5ebe69ca9a5ee1d1270f5ef0c0c21f1448fe7d6a5476037cd84d657d09f5e491976fbe647735757d3203cf6962778f3f7ecefcaaad653049fac0574c3899d562#workspace:components/rc-dropdown-container", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-dropdown-container-virtual-bd31fbdf81/1/components/rc-dropdown-container/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:5ebe69ca9a5ee1d1270f5ef0c0c21f1448fe7d6a5476037cd84d657d09f5e491976fbe647735757d3203cf6962778f3f7ecefcaaad653049fac0574c3899d562#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:ca344da5cfed76a91b3d041c100a2da91cf0e5a2a6d9f53e915098b33fcdddfe7db4aac4db00c2907efdd6db814d6a69839e86f7894efaabb2b7d5c371a3d62d#npm:0.1.57"],\
-          ["@floating-ui/react", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#npm:0.27.20"],\
-          ["@js-temporal/polyfill", "npm:0.5.1"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-dropdown-container-virtual-f8421605bf/1/components/rc-dropdown-container/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
-          ["@floating-ui/react", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#npm:0.27.20"],\
-          ["@js-temporal/polyfill", "npm:0.5.1"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:6fa84023789e02b11a3d77a38c4fdddee8ae73f31373e0a2f1ecc7bfde316923d609a670f334c01068e5fe1fdd01b628feacf7e4e514d49e309f0c500b4bcd79#workspace:components/rc-dropdown-container", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-dropdown-container-virtual-1963bd272d/1/components/rc-dropdown-container/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:6fa84023789e02b11a3d77a38c4fdddee8ae73f31373e0a2f1ecc7bfde316923d609a670f334c01068e5fe1fdd01b628feacf7e4e514d49e309f0c500b4bcd79#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57"],\
-          ["@floating-ui/react", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#npm:0.27.20"],\
-          ["@js-temporal/polyfill", "npm:0.5.1"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-dropdown-container", {\
         "packageLocation": "./components/rc-dropdown-container/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-dropdown-container", "workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
-          ["@floating-ui/react", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#npm:0.27.20"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@floating-ui/dom", "npm:1.8.0"],\
           ["@js-temporal/polyfill", "npm:0.5.1"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-empty", [\
-      ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-empty-virtual-aacbb22355/1/components/rc-empty/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-empty", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-empty-virtual-052eac5ea7/1/components/rc-empty/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-empty", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-empty"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-empty", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-empty-virtual-ae30fbc3a7/1/components/rc-empty/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-empty", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-empty", {\
         "packageLocation": "./components/rc-empty/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-empty", "workspace:components/rc-empty"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:e3647f2043b87b034ce3447ec299a3476e851678e24af7beb1bb19556325c4019e94848f78dc8ba3c7790950b42340b54101f94de7671125bbc78838afd4513e#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -2369,44 +1913,48 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-flex", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-flex-virtual-7d7d69552b/1/components/rc-flex/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
           ["@crab-dev/rc-card", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-card"],\
           ["@crab-dev/rc-flex", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-flex"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-virtual", "virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual"],\
+          ["@crab-dev/rc-radio", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-radio"],\
+          ["@crab-dev/rc-segmented", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-segmented"],\
+          ["@crab-dev/rc-slider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-slider"],\
+          ["@crab-dev/rc-tag", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tag"],\
+          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
+          ["@crab-dev/rc-virtual", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-virtual"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-flex", {\
         "packageLocation": "./components/rc-flex/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
           ["@crab-dev/rc-card", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-card"],\
           ["@crab-dev/rc-flex", "workspace:components/rc-flex"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-virtual", "virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual"],\
+          ["@crab-dev/rc-radio", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-radio"],\
+          ["@crab-dev/rc-segmented", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-segmented"],\
+          ["@crab-dev/rc-slider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-slider"],\
+          ["@crab-dev/rc-tag", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tag"],\
+          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
+          ["@crab-dev/rc-virtual", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-virtual"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -2416,230 +1964,132 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-flow-diagram", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-flow-diagram-virtual-9488e2e83e/1/components/rc-flow-diagram/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
           ["@crab-dev/rc-canvas", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-canvas"],\
           ["@crab-dev/rc-flow-diagram", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-flow-diagram"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
+          ["@crab-dev/rc-tooltip", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tooltip"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["elkjs", "npm:0.12.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-flow-diagram", {\
         "packageLocation": "./components/rc-flow-diagram/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
           ["@crab-dev/rc-canvas", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-canvas"],\
           ["@crab-dev/rc-flow-diagram", "workspace:components/rc-flow-diagram"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
+          ["@crab-dev/rc-tooltip", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tooltip"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["elkjs", "npm:0.12.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-form", [\
-      ["virtual:7428edd7e3d436f38681b9552374090bd90796caa1917a0a391060146499c8761c92c58b15422d2a0a18b23a4128a99672939a0860d271b10b3dcfe9fdac824d#workspace:components/rc-form", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-form-virtual-c42f819818/1/components/rc-form/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-form", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-form-virtual-8e8468867d/1/components/rc-form/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-date-picker", "virtual:7428edd7e3d436f38681b9552374090bd90796caa1917a0a391060146499c8761c92c58b15422d2a0a18b23a4128a99672939a0860d271b10b3dcfe9fdac824d#workspace:components/rc-date-picker"],\
-          ["@crab-dev/rc-form", "virtual:7428edd7e3d436f38681b9552374090bd90796caa1917a0a391060146499c8761c92c58b15422d2a0a18b23a4128a99672939a0860d271b10b3dcfe9fdac824d#workspace:components/rc-form"],\
-          ["@crab-dev/rc-line-edit", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-radio", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-radio"],\
-          ["@crab-dev/rc-select", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-select"],\
-          ["@crab-dev/rc-slider", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-slider"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-checkbox", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-date-picker", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-date-picker"],\
+          ["@crab-dev/rc-form", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-form"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-radio", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-radio"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
+          ["@crab-dev/rc-slider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-slider"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
+          ["@crab-dev/rc-switch", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-switch"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tooltip", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-tooltip"],\
+          ["@crab-dev/rc-tooltip", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tooltip"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#workspace:components/rc-form", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-form-virtual-5faa09b670/1/components/rc-form/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-date-picker", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#workspace:components/rc-date-picker"],\
-          ["@crab-dev/rc-form", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#workspace:components/rc-form"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-radio", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-radio"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-slider", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-slider"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:9d2f57511978244caac06c6b026e901697b30f6e145746869303a1f6e1bf221d073d0aedf0c93b73d040abfd203fa6fd88eaf09406739375de96254fc4b37b09#workspace:components/rc-form", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-form-virtual-d1b0f82094/1/components/rc-form/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-date-picker", "virtual:9d2f57511978244caac06c6b026e901697b30f6e145746869303a1f6e1bf221d073d0aedf0c93b73d040abfd203fa6fd88eaf09406739375de96254fc4b37b09#workspace:components/rc-date-picker"],\
-          ["@crab-dev/rc-form", "virtual:9d2f57511978244caac06c6b026e901697b30f6e145746869303a1f6e1bf221d073d0aedf0c93b73d040abfd203fa6fd88eaf09406739375de96254fc4b37b09#workspace:components/rc-form"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-radio", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-radio"],\
-          ["@crab-dev/rc-select", "virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-select"],\
-          ["@crab-dev/rc-slider", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-slider"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:ca344da5cfed76a91b3d041c100a2da91cf0e5a2a6d9f53e915098b33fcdddfe7db4aac4db00c2907efdd6db814d6a69839e86f7894efaabb2b7d5c371a3d62d#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-form", {\
         "packageLocation": "./components/rc-form/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-date-picker", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#workspace:components/rc-date-picker"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-checkbox", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-date-picker", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-date-picker"],\
           ["@crab-dev/rc-form", "workspace:components/rc-form"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-radio", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-radio"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-slider", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-slider"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-radio", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-radio"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
+          ["@crab-dev/rc-slider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-slider"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
+          ["@crab-dev/rc-switch", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-switch"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
+          ["@crab-dev/rc-tooltip", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tooltip"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-hooks", [\
-      ["virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-hooks-virtual-c64594bea5/1/components/rc-hooks/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-hooks-virtual-434daa2354/1/components/rc-hooks/",\
         "packageDependencies": [\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-hooks", {\
         "packageLocation": "./components/rc-hooks/",\
         "packageDependencies": [\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
           ["@crab-dev/rc-hooks", "workspace:components/rc-hooks"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -2649,124 +2099,83 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-chart", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-line-chart-virtual-3cfe4c4c81/1/components/rc-line-chart/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
           ["@crab-dev/rc-canvas", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-canvas"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-empty", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-empty"],\
           ["@crab-dev/rc-line-chart", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-chart"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-line-chart", {\
         "packageLocation": "./components/rc-line-chart/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
           ["@crab-dev/rc-canvas", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-canvas"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-empty", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-empty"],\
           ["@crab-dev/rc-line-chart", "workspace:components/rc-line-chart"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-line-edit", [\
-      ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-line-edit-virtual-3f1f00ed60/1/components/rc-line-edit/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-line-edit-virtual-cf61c1c218/1/components/rc-line-edit/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-line-edit", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-line-edit-virtual-7e5257d432/1/components/rc-line-edit/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-line-edit", {\
         "packageLocation": "./components/rc-line-edit/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-line-edit", "workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:ca344da5cfed76a91b3d041c100a2da91cf0e5a2a6d9f53e915098b33fcdddfe7db4aac4db00c2907efdd6db814d6a69839e86f7894efaabb2b7d5c371a3d62d#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -2776,46 +2185,40 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-masonry", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-masonry-virtual-829ed544e9/1/components/rc-masonry/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-checkbox", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-masonry", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-masonry"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-masonry", {\
         "packageLocation": "./components/rc-masonry/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-checkbox", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-masonry", "workspace:components/rc-masonry"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -2825,51 +2228,44 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-menu", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-menu-virtual-1138cd4d40/1/components/rc-menu/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-dropdown-container", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-menu", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-menu"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
-          ["@floating-ui/react", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#npm:0.27.20"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@floating-ui/dom", "npm:1.8.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-menu", {\
         "packageLocation": "./components/rc-menu/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-dropdown-container", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-menu", "workspace:components/rc-menu"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
-          ["@floating-ui/react", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#npm:0.27.20"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@floating-ui/dom", "npm:1.8.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -2879,46 +2275,40 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-message", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-message-virtual-7c2d3c77e1/1/components/rc-message/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-message", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-message"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-message", {\
         "packageLocation": "./components/rc-message/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-message", "workspace:components/rc-message"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -2928,167 +2318,91 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-notification", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-notification-virtual-b6e3a92508/1/components/rc-notification/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-notification", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-notification"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
+          ["@crab-dev/rc-text-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-text-edit"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-notification", {\
         "packageLocation": "./components/rc-notification/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-notification", "workspace:components/rc-notification"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
+          ["@crab-dev/rc-text-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-text-edit"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-number-edit", [\
-      ["virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-number-edit", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-number-edit-virtual-2c6de8d429/1/components/rc-number-edit/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-number-edit", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-number-edit-virtual-f80ed9584b/1/components/rc-number-edit/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-number-edit"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-number-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-number-edit"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:ca344da5cfed76a91b3d041c100a2da91cf0e5a2a6d9f53e915098b33fcdddfe7db4aac4db00c2907efdd6db814d6a69839e86f7894efaabb2b7d5c371a3d62d#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-number-edit-virtual-1df033ac40/1/components/rc-number-edit/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-number-edit", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-number-edit-virtual-1fd28a2896/1/components/rc-number-edit/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-number-edit", {\
         "packageLocation": "./components/rc-number-edit/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-number-edit", "workspace:components/rc-number-edit"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:a00f4a04166f3ed2bd73aa4e6649223fd3f03db7b0ac9bac38c4954cf8ac4988e71a1180c3382b52600b322d12ff0cabf2b2a4c285827060eddcddd01227687e#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -3098,51 +2412,44 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-pagination", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-pagination-virtual-0b0a9e5c64/1/components/rc-pagination/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-pagination", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-pagination"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-pagination", {\
         "packageLocation": "./components/rc-pagination/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-pagination", "workspace:components/rc-pagination"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -3152,71 +2459,66 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-pdf-editor", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-pdf-editor-virtual-f793c2b652/1/components/rc-pdf-editor/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
           ["@crab-dev/rc-canvas", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-canvas"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
+          ["@crab-dev/rc-checkbox", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox"],\
           ["@crab-dev/rc-color-picker", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-color-picker"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-dialog", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dialog"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-number-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-number-edit"],\
           ["@crab-dev/rc-pdf-editor", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-pdf-editor"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
+          ["@crab-dev/rc-text-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-text-edit"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/rc-virtual", "virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual"],\
+          ["@crab-dev/rc-tooltip", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tooltip"],\
+          ["@crab-dev/rc-tree", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tree"],\
+          ["@crab-dev/rc-virtual", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-virtual"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@embedpdf/pdfium", "npm:2.15.1"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-pdf-editor", {\
         "packageLocation": "./components/rc-pdf-editor/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
           ["@crab-dev/rc-canvas", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-canvas"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
+          ["@crab-dev/rc-checkbox", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox"],\
           ["@crab-dev/rc-color-picker", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-color-picker"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-dialog", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dialog"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-number-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-number-edit"],\
           ["@crab-dev/rc-pdf-editor", "workspace:components/rc-pdf-editor"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
+          ["@crab-dev/rc-text-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-text-edit"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/rc-virtual", "virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual"],\
+          ["@crab-dev/rc-tooltip", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tooltip"],\
+          ["@crab-dev/rc-tree", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tree"],\
+          ["@crab-dev/rc-virtual", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-virtual"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@embedpdf/pdfium", "npm:2.15.1"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -3226,47 +2528,40 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-pie-chart", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-pie-chart-virtual-1d1705fdcb/1/components/rc-pie-chart/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
           ["@crab-dev/rc-canvas", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-canvas"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-empty", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-empty"],\
           ["@crab-dev/rc-pie-chart", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-pie-chart"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-pie-chart", {\
         "packageLocation": "./components/rc-pie-chart/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
           ["@crab-dev/rc-canvas", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-canvas"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-empty", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-empty"],\
           ["@crab-dev/rc-pie-chart", "workspace:components/rc-pie-chart"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -3276,91 +2571,79 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-prose", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-prose-virtual-632b524cfc/1/components/rc-prose/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-prose", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-prose"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-global", "workspace:components/rc-token-global"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-prose", {\
         "packageLocation": "./components/rc-prose/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-prose", "workspace:components/rc-prose"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-global", "workspace:components/rc-token-global"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-radio", [\
-      ["virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-radio", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-radio-virtual-240a64d917/1/components/rc-radio/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-radio", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-radio-virtual-3b86f7f0f8/1/components/rc-radio/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-radio", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-radio"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-radio", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-radio"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-radio", {\
         "packageLocation": "./components/rc-radio/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-radio", "workspace:components/rc-radio"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -3370,51 +2653,44 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-realm", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-realm-virtual-b904fa3090/1/components/rc-realm/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-alert", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-alert"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-realm", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-realm"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-realm", {\
         "packageLocation": "./components/rc-realm/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-alert", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-alert"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-realm", "workspace:components/rc-realm"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -3424,36 +2700,32 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-router", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-router-virtual-6ba4656893/1/components/rc-router/",\
         "packageDependencies": [\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-router", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-router"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-router", {\
         "packageLocation": "./components/rc-router/",\
         "packageDependencies": [\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-router", "workspace:components/rc-router"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -3463,286 +2735,138 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-scatter-chart", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-scatter-chart-virtual-538308edf4/1/components/rc-scatter-chart/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
           ["@crab-dev/rc-canvas", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-canvas"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-empty", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-empty"],\
           ["@crab-dev/rc-scatter-chart", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-scatter-chart"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-scatter-chart", {\
         "packageLocation": "./components/rc-scatter-chart/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
           ["@crab-dev/rc-canvas", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-canvas"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-empty", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-empty"],\
           ["@crab-dev/rc-scatter-chart", "workspace:components/rc-scatter-chart"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-segmented", [\
-      ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-segmented-virtual-c2f4510d31/1/components/rc-segmented/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-segmented", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-segmented-virtual-ccf59e1d35/1/components/rc-segmented/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-segmented", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-segmented"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-segmented", {\
         "packageLocation": "./components/rc-segmented/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-segmented", "workspace:components/rc-segmented"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:1807ae49649a431ac941b036ec06e41d08bfee64faff696eba42aa5498ba9f308c3498da041864e06d65b93c80d41614486bfdc9a30e93786a0e7dc0bf0e5cb5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-select", [\
-      ["virtual:52d94c80f5d3daf5695746d4defc7c11f11621ea5eaa1d3b36a7349d5c001c2cc3abc892dda7eb508d828e6a1af045fb7151e8ff5cc21ec88b9e21e5a391b8a9#workspace:components/rc-select", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-select-virtual-2d40c68d7d/1/components/rc-select/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-select-virtual-ad744d72c0/1/components/rc-select/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:2d40c68d7d594499eee44436e8ffe68765125c3aa0e1d291e7e98ae6e0523d9e2f7addea97aa2302dd88440a6a08574f1532f5467d9b7c4bc8879237baa381e3#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-select", "virtual:52d94c80f5d3daf5695746d4defc7c11f11621ea5eaa1d3b36a7349d5c001c2cc3abc892dda7eb508d828e6a1af045fb7151e8ff5cc21ec88b9e21e5a391b8a9#workspace:components/rc-select"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-checkbox", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-dropdown-container", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
+          ["@crab-dev/rc-tag", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tag"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-virtual", "virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual"],\
+          ["@crab-dev/rc-virtual", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-virtual"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:2d40c68d7d594499eee44436e8ffe68765125c3aa0e1d291e7e98ae6e0523d9e2f7addea97aa2302dd88440a6a08574f1532f5467d9b7c4bc8879237baa381e3#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:19.3.0"],\
-          ["react-router", "virtual:2d40c68d7d594499eee44436e8ffe68765125c3aa0e1d291e7e98ae6e0523d9e2f7addea97aa2302dd88440a6a08574f1532f5467d9b7c4bc8879237baa381e3#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-select", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-select-virtual-5c7495094d/1/components/rc-select/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:5ebe69ca9a5ee1d1270f5ef0c0c21f1448fe7d6a5476037cd84d657d09f5e491976fbe647735757d3203cf6962778f3f7ecefcaaad653049fac0574c3899d562#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-select", "virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-select"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-virtual", "virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:ca344da5cfed76a91b3d041c100a2da91cf0e5a2a6d9f53e915098b33fcdddfe7db4aac4db00c2907efdd6db814d6a69839e86f7894efaabb2b7d5c371a3d62d#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-select-virtual-5a5031e0e8/1/components/rc-select/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-virtual", "virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:a488d05f7566aadbe0cc1444fb2f1830c53c67149dd35ae4c1122076488d1fad23b7c65221d61397e37c7828c7ce334ba2d0bbb2f2983f5be850e90bda95ee89#workspace:components/rc-select", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-select-virtual-7cffa45e82/1/components/rc-select/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-select", "virtual:a488d05f7566aadbe0cc1444fb2f1830c53c67149dd35ae4c1122076488d1fad23b7c65221d61397e37c7828c7ce334ba2d0bbb2f2983f5be850e90bda95ee89#workspace:components/rc-select"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-virtual", "virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:276e166568ecadea85bc2170ad6421bd31caaa6e461a4512faf24fdb3326cc53131c5bbe7d816d67618d476b36f31a0e21b00fe2783e1d87511810070c6b381f#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-select", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-select-virtual-a5709c1519/1/components/rc-select/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:6fa84023789e02b11a3d77a38c4fdddee8ae73f31373e0a2f1ecc7bfde316923d609a670f334c01068e5fe1fdd01b628feacf7e4e514d49e309f0c500b4bcd79#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-select", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-select"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
-          ["@crab-dev/rc-tag", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-virtual", "virtual:a5709c151932ebfc49ca15ea117803652b78f16a81d9fd7101a32958650591eb43f81a122d3f5f216643a580e9a5bf2df762072ac6cb90c3fd1423da8bf23cc6#workspace:components/rc-virtual"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-select", {\
         "packageLocation": "./components/rc-select/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-checkbox", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-dropdown-container", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-select", "workspace:components/rc-select"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
+          ["@crab-dev/rc-tag", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tag"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-virtual", "virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual"],\
+          ["@crab-dev/rc-virtual", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-virtual"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:2313dd63c2130bf8d97473f1ab1a0787efc6ab963b1469b54eaec0992a19a8a68bd7e3428ea33aa66361cabbd34cc0e64e37c2955aaa89a8dfa9c4eeb966eb67#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -3752,140 +2876,120 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-skeleton", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-skeleton-virtual-9d0a8f8397/1/components/rc-skeleton/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-skeleton", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-skeleton"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-skeleton", {\
         "packageLocation": "./components/rc-skeleton/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-skeleton", "workspace:components/rc-skeleton"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-slider", [\
-      ["virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-slider", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-slider-virtual-13981727e1/1/components/rc-slider/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-slider", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-slider-virtual-9127347450/1/components/rc-slider/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-slider", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-slider"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-slider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-slider"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-slider", {\
         "packageLocation": "./components/rc-slider/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-slider", "workspace:components/rc-slider"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-spin", [\
-      ["virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-spin-virtual-14b7adfb03/1/components/rc-spin/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-spin-virtual-a72870fd92/1/components/rc-spin/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
+          ["@crab-dev/rc-switch", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-switch"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-spin", {\
         "packageLocation": "./components/rc-spin/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-spin", "workspace:components/rc-spin"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
+          ["@crab-dev/rc-switch", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-switch"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -3895,93 +2999,81 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-split-pane", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-split-pane-virtual-0f58e0e1d8/1/components/rc-split-pane/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-split-pane", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-split-pane"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-split-pane", {\
         "packageLocation": "./components/rc-split-pane/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-split-pane", "workspace:components/rc-split-pane"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-switch", [\
-      ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-switch-virtual-673f6b87e1/1/components/rc-switch/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-switch", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-switch-virtual-67610329f0/1/components/rc-switch/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-switch", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-switch"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-switch", {\
         "packageLocation": "./components/rc-switch/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-switch", "workspace:components/rc-switch"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:49bebed20e511a76a6050a630ec934276faa72c95e15b11b8018f0de7a96f90c86d8509418acec363c1d31a95ef7527905cfe780a3e1d0ab19b6299585436402#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -3991,76 +3083,64 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-table", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-table-virtual-73a90b848e/1/components/rc-table/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-radio", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-radio"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-checkbox", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-empty", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-empty"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-number-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-number-edit"],\
+          ["@crab-dev/rc-radio", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-radio"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
           ["@crab-dev/rc-table", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-table"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
+          ["@crab-dev/rc-tag", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tag"],\
+          ["@crab-dev/rc-text-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-text-edit"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-virtual", "virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual"],\
+          ["@crab-dev/rc-virtual", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-virtual"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@faker-js/faker", "npm:10.6.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["jsonpath-plus", "npm:11.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-table", {\
         "packageLocation": "./components/rc-table/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-radio", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-radio"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-checkbox", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-empty", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-empty"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-number-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-number-edit"],\
+          ["@crab-dev/rc-radio", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-radio"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
           ["@crab-dev/rc-table", "workspace:components/rc-table"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
+          ["@crab-dev/rc-tag", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tag"],\
+          ["@crab-dev/rc-text-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-text-edit"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-virtual", "virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual"],\
+          ["@crab-dev/rc-virtual", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-virtual"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@faker-js/faker", "npm:10.6.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["jsonpath-plus", "npm:11.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -4070,63 +3150,56 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-table-pro", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-table-pro-virtual-c049bbb12f/1/components/rc-table-pro/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-date-picker", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#workspace:components/rc-date-picker"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-checkbox", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-date-picker", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-date-picker"],\
+          ["@crab-dev/rc-dropdown-container", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-pagination", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-pagination"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
           ["@crab-dev/rc-table", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-table"],\
           ["@crab-dev/rc-table-pro", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-table-pro"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
+          ["@crab-dev/rc-tag", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tag"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
+          ["@crab-dev/rc-tree", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tree"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-table-pro", {\
         "packageLocation": "./components/rc-table-pro/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-date-picker", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#workspace:components/rc-date-picker"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-checkbox", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-date-picker", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-date-picker"],\
+          ["@crab-dev/rc-dropdown-container", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-pagination", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-pagination"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
           ["@crab-dev/rc-table", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-table"],\
           ["@crab-dev/rc-table-pro", "workspace:components/rc-table-pro"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
+          ["@crab-dev/rc-tag", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tag"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
+          ["@crab-dev/rc-tree", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tree"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -4136,200 +3209,128 @@ const RAW_RUNTIME_STATE =
       ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tabs", {\
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-tabs-virtual-d53cce3087/1/components/rc-tabs/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-tabs", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tabs"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-tabs", {\
         "packageLocation": "./components/rc-tabs/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-tabs", "workspace:components/rc-tabs"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-tag", [\
-      ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-tag-virtual-35bb4bf3df/1/components/rc-tag/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tag", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-tag-virtual-152d36b1ba/1/components/rc-tag/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-tag", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tag"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-tag", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-tag-virtual-93a86e0984/1/components/rc-tag/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-tag", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-tag", {\
         "packageLocation": "./components/rc-tag/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-tag", "workspace:components/rc-tag"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:276e166568ecadea85bc2170ad6421bd31caaa6e461a4512faf24fdb3326cc53131c5bbe7d816d67618d476b36f31a0e21b00fe2783e1d87511810070c6b381f#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-text-edit", [\
-      ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-text-edit-virtual-9bfe6f70fe/1/components/rc-text-edit/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-text-edit", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-text-edit-virtual-f098537f80/1/components/rc-text-edit/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-text-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-text-edit"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-text-edit", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-text-edit-virtual-ab7d0d44fd/1/components/rc-text-edit/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-text-edit", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-text-edit", {\
         "packageLocation": "./components/rc-text-edit/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-text-edit", "workspace:components/rc-text-edit"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:cbc080f12cbaf405e7d492c2aefab9af9950d25fe27c72ef1e955364d507a715b6dcb06ee440e322e845d6497d94b6cb610b711fd47d9209124db94cda27c790#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -4339,18 +3340,15 @@ const RAW_RUNTIME_STATE =
       ["workspace:components/rc-theme", {\
         "packageLocation": "./components/rc-theme/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-global", "workspace:components/rc-token-global"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -4360,18 +3358,13 @@ const RAW_RUNTIME_STATE =
       ["workspace:components/rc-token-global", {\
         "packageLocation": "./components/rc-token-global/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-token-global", "workspace:components/rc-token-global"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -4381,357 +3374,151 @@ const RAW_RUNTIME_STATE =
       ["workspace:components/rc-token-semantic", {\
         "packageLocation": "./components/rc-token-semantic/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
           ["@crab-dev/rc-token-global", "workspace:components/rc-token-global"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
           ["prettier", "npm:3.10.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-tooltip", [\
-      ["virtual:52d94c80f5d3daf5695746d4defc7c11f11621ea5eaa1d3b36a7349d5c001c2cc3abc892dda7eb508d828e6a1af045fb7151e8ff5cc21ec88b9e21e5a391b8a9#workspace:components/rc-tooltip", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-tooltip-virtual-46b5908ca4/1/components/rc-tooltip/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tooltip", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-tooltip-virtual-08ecdeb6c9/1/components/rc-tooltip/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tooltip", "virtual:52d94c80f5d3daf5695746d4defc7c11f11621ea5eaa1d3b36a7349d5c001c2cc3abc892dda7eb508d828e6a1af045fb7151e8ff5cc21ec88b9e21e5a391b8a9#workspace:components/rc-tooltip"],\
+          ["@crab-dev/rc-tooltip", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tooltip"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:2d40c68d7d594499eee44436e8ffe68765125c3aa0e1d291e7e98ae6e0523d9e2f7addea97aa2302dd88440a6a08574f1532f5467d9b7c4bc8879237baa381e3#npm:0.1.57"],\
-          ["@floating-ui/react", "virtual:803b875c54d521dcde285b0f18e7bd4c745e7a0ef69f63bd234b2f4d8bf2a7f7b68d4ca7a12c54071b5fb174e8f97305d986ece30cea77694e061b4314001eba#npm:0.27.20"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@floating-ui/dom", "npm:1.8.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:19.3.0"],\
-          ["react-router", "virtual:2d40c68d7d594499eee44436e8ffe68765125c3aa0e1d291e7e98ae6e0523d9e2f7addea97aa2302dd88440a6a08574f1532f5467d9b7c4bc8879237baa381e3#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-tooltip-virtual-611a048da4/1/components/rc-tooltip/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
-          ["@floating-ui/react", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#npm:0.27.20"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-tooltip", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-tooltip-virtual-9af7d29396/1/components/rc-tooltip/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tooltip", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-tooltip"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57"],\
-          ["@floating-ui/react", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#npm:0.27.20"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-tooltip", {\
         "packageLocation": "./components/rc-tooltip/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/rc-tooltip", "workspace:components/rc-tooltip"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:849d1a64aba3d52381dec00e222730fda5fd79df63d6e342a9e75e33f5b9cdb7666c04cd2995addc8480f64ecd65acfae385a693387ec68d8f76bc7566a0fab7#npm:0.1.57"],\
-          ["@floating-ui/react", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#npm:0.27.20"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@floating-ui/dom", "npm:1.8.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-tree", [\
-      ["virtual:52d94c80f5d3daf5695746d4defc7c11f11621ea5eaa1d3b36a7349d5c001c2cc3abc892dda7eb508d828e6a1af045fb7151e8ff5cc21ec88b9e21e5a391b8a9#workspace:components/rc-tree", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-tree-virtual-801500643c/1/components/rc-tree/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tree", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-tree-virtual-0eb972c9ed/1/components/rc-tree/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-checkbox", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tree", "virtual:52d94c80f5d3daf5695746d4defc7c11f11621ea5eaa1d3b36a7349d5c001c2cc3abc892dda7eb508d828e6a1af045fb7151e8ff5cc21ec88b9e21e5a391b8a9#workspace:components/rc-tree"],\
-          ["@crab-dev/rc-virtual", "virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual"],\
+          ["@crab-dev/rc-tree", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tree"],\
+          ["@crab-dev/rc-virtual", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-virtual"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:2d40c68d7d594499eee44436e8ffe68765125c3aa0e1d291e7e98ae6e0523d9e2f7addea97aa2302dd88440a6a08574f1532f5467d9b7c4bc8879237baa381e3#npm:0.1.57"],\
-          ["@dnd-kit/core", "virtual:801500643c2fa2534837d4f2a332594032ccc5321cbf0eb1cda7426488c824f177b421253e3c6a02ad98fbb365b6af3057c036e557f86d8c3ffca3d3f74bdcc9#npm:6.3.1"],\
-          ["@dnd-kit/sortable", "virtual:801500643c2fa2534837d4f2a332594032ccc5321cbf0eb1cda7426488c824f177b421253e3c6a02ad98fbb365b6af3057c036e557f86d8c3ffca3d3f74bdcc9#npm:10.0.0"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["decimal.js", "npm:10.6.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:19.3.0"],\
-          ["react-router", "virtual:2d40c68d7d594499eee44436e8ffe68765125c3aa0e1d291e7e98ae6e0523d9e2f7addea97aa2302dd88440a6a08574f1532f5467d9b7c4bc8879237baa381e3#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-tree", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-tree-virtual-6a8aa4f1b1/1/components/rc-tree/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
-          ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tree", "virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-tree"],\
-          ["@crab-dev/rc-virtual", "virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:ca344da5cfed76a91b3d041c100a2da91cf0e5a2a6d9f53e915098b33fcdddfe7db4aac4db00c2907efdd6db814d6a69839e86f7894efaabb2b7d5c371a3d62d#npm:0.1.57"],\
-          ["@dnd-kit/core", "virtual:165d91f4be426f2a15b18b21ae6492e7d5f527c053dcc62b46b8ac6206ba3bf14d6c8dbdc7fead0423280c29b12a263f52b7a67013e17e96e5fd769119cdccc5#npm:6.3.1"],\
-          ["@dnd-kit/sortable", "virtual:165d91f4be426f2a15b18b21ae6492e7d5f527c053dcc62b46b8ac6206ba3bf14d6c8dbdc7fead0423280c29b12a263f52b7a67013e17e96e5fd769119cdccc5#npm:10.0.0"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["decimal.js", "npm:10.6.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-tree-virtual-165d91f4be/1/components/rc-tree/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
-          ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/rc-virtual", "virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
-          ["@dnd-kit/core", "virtual:165d91f4be426f2a15b18b21ae6492e7d5f527c053dcc62b46b8ac6206ba3bf14d6c8dbdc7fead0423280c29b12a263f52b7a67013e17e96e5fd769119cdccc5#npm:6.3.1"],\
-          ["@dnd-kit/sortable", "virtual:165d91f4be426f2a15b18b21ae6492e7d5f527c053dcc62b46b8ac6206ba3bf14d6c8dbdc7fead0423280c29b12a263f52b7a67013e17e96e5fd769119cdccc5#npm:10.0.0"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["decimal.js", "npm:10.6.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-tree", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-tree-virtual-b6dec91786/1/components/rc-tree/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
-          ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tree", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-tree"],\
-          ["@crab-dev/rc-virtual", "virtual:a5709c151932ebfc49ca15ea117803652b78f16a81d9fd7101a32958650591eb43f81a122d3f5f216643a580e9a5bf2df762072ac6cb90c3fd1423da8bf23cc6#workspace:components/rc-virtual"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57"],\
-          ["@dnd-kit/core", "virtual:165d91f4be426f2a15b18b21ae6492e7d5f527c053dcc62b46b8ac6206ba3bf14d6c8dbdc7fead0423280c29b12a263f52b7a67013e17e96e5fd769119cdccc5#npm:6.3.1"],\
-          ["@dnd-kit/sortable", "virtual:165d91f4be426f2a15b18b21ae6492e7d5f527c053dcc62b46b8ac6206ba3bf14d6c8dbdc7fead0423280c29b12a263f52b7a67013e17e96e5fd769119cdccc5#npm:10.0.0"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["decimal.js", "npm:10.6.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react-dom",\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-tree", {\
         "packageLocation": "./components/rc-tree/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
+          ["@crab-dev/rc-checkbox", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/rc-tree", "workspace:components/rc-tree"],\
-          ["@crab-dev/rc-virtual", "virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual"],\
+          ["@crab-dev/rc-virtual", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-virtual"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:7e2f05b4eeb329fc930ede645085a46e1fe26e9c65e9d09ec0668344702f9c413e5f415a90ca558bf5ab42b6faaed6b6bb632d15e5f13e960a652d7df58c9133#npm:0.1.57"],\
-          ["@dnd-kit/core", "virtual:165d91f4be426f2a15b18b21ae6492e7d5f527c053dcc62b46b8ac6206ba3bf14d6c8dbdc7fead0423280c29b12a263f52b7a67013e17e96e5fd769119cdccc5#npm:6.3.1"],\
-          ["@dnd-kit/sortable", "virtual:165d91f4be426f2a15b18b21ae6492e7d5f527c053dcc62b46b8ac6206ba3bf14d6c8dbdc7fead0423280c29b12a263f52b7a67013e17e96e5fd769119cdccc5#npm:10.0.0"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["decimal.js", "npm:10.6.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/rc-virtual", [\
-      ["virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-virtual-virtual-3b3fe2d614/1/components/rc-virtual/",\
+      ["virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-virtual", {\
+        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-virtual-virtual-972072d2f3/1/components/rc-virtual/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-virtual", "virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual"],\
+          ["@crab-dev/rc-virtual", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-virtual"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@types/crab-dev__aot-dom", null],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "packagePeers": [\
-          "react"\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:a5709c151932ebfc49ca15ea117803652b78f16a81d9fd7101a32958650591eb43f81a122d3f5f216643a580e9a5bf2df762072ac6cb90c3fd1423da8bf23cc6#workspace:components/rc-virtual", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-virtual-virtual-a671c16d18/1/components/rc-virtual/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-virtual", "virtual:a5709c151932ebfc49ca15ea117803652b78f16a81d9fd7101a32958650591eb43f81a122d3f5f216643a580e9a5bf2df762072ac6cb90c3fd1423da8bf23cc6#workspace:components/rc-virtual"],\
-          ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57"],\
-          ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
-          ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
-        ],\
-        "packagePeers": [\
-          "react"\
+          "@crab-dev/aot-dom",\
+          "@types/crab-dev__aot-dom"\
         ],\
         "linkType": "SOFT"\
       }],\
       ["workspace:components/rc-virtual", {\
         "packageLocation": "./components/rc-virtual/",\
         "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
           ["@crab-dev/rc-virtual", "workspace:components/rc-virtual"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
@@ -4741,19 +3528,15 @@ const RAW_RUNTIME_STATE =
       ["workspace:standards/eslint-preset", {\
         "packageLocation": "./standards/eslint-preset/",\
         "packageDependencies": [\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
           ["@crab-dev/standards-eslint-preset", "workspace:standards/eslint-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@eslint/js", "npm:9.39.5"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["@typescript-eslint/eslint-plugin", "virtual:066d733b2f8d98687430a7e28c23ef0dfcf425d7d6d6984da1d478efb01a7a9b5414f3986cb9ac512c3bba7a12a82a03bec0685525b7f961c877864916a490cc#npm:8.74.0"],\
           ["@typescript-eslint/parser", "virtual:066d733b2f8d98687430a7e28c23ef0dfcf425d7d6d6984da1d478efb01a7a9b5414f3986cb9ac512c3bba7a12a82a03bec0685525b7f961c877864916a490cc#npm:8.74.0"],\
           ["eslint", "virtual:066d733b2f8d98687430a7e28c23ef0dfcf425d7d6d6984da1d478efb01a7a9b5414f3986cb9ac512c3bba7a12a82a03bec0685525b7f961c877864916a490cc#npm:9.39.5"],\
           ["eslint-plugin-import", "virtual:066d733b2f8d98687430a7e28c23ef0dfcf425d7d6d6984da1d478efb01a7a9b5414f3986cb9ac512c3bba7a12a82a03bec0685525b7f961c877864916a490cc#npm:2.32.0"],\
-          ["eslint-plugin-react", "virtual:066d733b2f8d98687430a7e28c23ef0dfcf425d7d6d6984da1d478efb01a7a9b5414f3986cb9ac512c3bba7a12a82a03bec0685525b7f961c877864916a490cc#npm:7.37.5"],\
           ["globals", "npm:17.14.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
           ["typescript", "patch:typescript@npm%3A6.0.2#optional!builtin<compat/typescript>::version=6.0.2&hash=5786d5"]\
         ],\
         "linkType": "SOFT"\
@@ -4763,805 +3546,75 @@ const RAW_RUNTIME_STATE =
       ["workspace:standards/typescript-preset", {\
         "packageLocation": "./standards/typescript-preset/",\
         "packageDependencies": [\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["@crab-dev/wake", [\
-      ["npm:0.1.57", {\
-        "packageLocation": "./.yarn/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
+      ["npm:0.2.0", {\
+        "packageLocation": "./.yarn/cache/@crab-dev-wake-npm-0.2.0-0e71b7d227-eceb37a209.zip/node_modules/@crab-dev/wake/",\
         "packageDependencies": [\
-          ["@crab-dev/wake", "npm:0.1.57"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:048d0d30fdd0148cbe5406e13a2a587413cad6fd1115208b149518980d8afffdaaf21a28e7ef1f34fb8c1f6ce03c7df10c8dee1f201ca18a02c98e4c3aab6323#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-44c8236cea/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:048d0d30fdd0148cbe5406e13a2a587413cad6fd1115208b149518980d8afffdaaf21a28e7ef1f34fb8c1f6ce03c7df10c8dee1f201ca18a02c98e4c3aab6323#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@crab-dev/wake-darwin-arm64", "npm:0.2.0"],\
+          ["@crab-dev/wake-darwin-x64", "npm:0.2.0"],\
+          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.2.0"],\
+          ["@crab-dev/wake-linux-x64-gnu", "npm:0.2.0"],\
+          ["@crab-dev/wake-win32-x64-msvc", "npm:0.2.0"],\
           ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:1807ae49649a431ac941b036ec06e41d08bfee64faff696eba42aa5498ba9f308c3498da041864e06d65b93c80d41614486bfdc9a30e93786a0e7dc0bf0e5cb5#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-d64a2db870/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:1807ae49649a431ac941b036ec06e41d08bfee64faff696eba42aa5498ba9f308c3498da041864e06d65b93c80d41614486bfdc9a30e93786a0e7dc0bf0e5cb5#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:2313dd63c2130bf8d97473f1ab1a0787efc6ab963b1469b54eaec0992a19a8a68bd7e3428ea33aa66361cabbd34cc0e64e37c2955aaa89a8dfa9c4eeb966eb67#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-f48f40f08a/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:f48f40f08ab30ba45e9279017e04b36097d45a38f7779dd92c75719e749805fe9a0ec3bf31bd54c9d8bb1b1aaa130a13aec3cb256b6a8a2cb4b780b87b54aa7b#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:2313dd63c2130bf8d97473f1ab1a0787efc6ab963b1469b54eaec0992a19a8a68bd7e3428ea33aa66361cabbd34cc0e64e37c2955aaa89a8dfa9c4eeb966eb67#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:276e166568ecadea85bc2170ad6421bd31caaa6e461a4512faf24fdb3326cc53131c5bbe7d816d67618d476b36f31a0e21b00fe2783e1d87511810070c6b381f#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-a488d05f75/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:a488d05f7566aadbe0cc1444fb2f1830c53c67149dd35ae4c1122076488d1fad23b7c65221d61397e37c7828c7ce334ba2d0bbb2f2983f5be850e90bda95ee89#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:276e166568ecadea85bc2170ad6421bd31caaa6e461a4512faf24fdb3326cc53131c5bbe7d816d67618d476b36f31a0e21b00fe2783e1d87511810070c6b381f#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:2d40c68d7d594499eee44436e8ffe68765125c3aa0e1d291e7e98ae6e0523d9e2f7addea97aa2302dd88440a6a08574f1532f5467d9b7c4bc8879237baa381e3#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-33d71351fd/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:52d94c80f5d3daf5695746d4defc7c11f11621ea5eaa1d3b36a7349d5c001c2cc3abc892dda7eb508d828e6a1af045fb7151e8ff5cc21ec88b9e21e5a391b8a9#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:52d94c80f5d3daf5695746d4defc7c11f11621ea5eaa1d3b36a7349d5c001c2cc3abc892dda7eb508d828e6a1af045fb7151e8ff5cc21ec88b9e21e5a391b8a9#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:52d94c80f5d3daf5695746d4defc7c11f11621ea5eaa1d3b36a7349d5c001c2cc3abc892dda7eb508d828e6a1af045fb7151e8ff5cc21ec88b9e21e5a391b8a9#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:2d40c68d7d594499eee44436e8ffe68765125c3aa0e1d291e7e98ae6e0523d9e2f7addea97aa2302dd88440a6a08574f1532f5467d9b7c4bc8879237baa381e3#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-90b5be6768/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", null],\
-          ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:49bebed20e511a76a6050a630ec934276faa72c95e15b11b8018f0de7a96f90c86d8509418acec363c1d31a95ef7527905cfe780a3e1d0ab19b6299585436402#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-6d1b9e4102/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:49bebed20e511a76a6050a630ec934276faa72c95e15b11b8018f0de7a96f90c86d8509418acec363c1d31a95ef7527905cfe780a3e1d0ab19b6299585436402#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-fd15f6d087/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:7e2f05b4eeb329fc930ede645085a46e1fe26e9c65e9d09ec0668344702f9c413e5f415a90ca558bf5ab42b6faaed6b6bb632d15e5f13e960a652d7df58c9133#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-6491b6a954/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:7e2f05b4eeb329fc930ede645085a46e1fe26e9c65e9d09ec0668344702f9c413e5f415a90ca558bf5ab42b6faaed6b6bb632d15e5f13e960a652d7df58c9133#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:849d1a64aba3d52381dec00e222730fda5fd79df63d6e342a9e75e33f5b9cdb7666c04cd2995addc8480f64ecd65acfae385a693387ec68d8f76bc7566a0fab7#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-d3d1e1f884/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:849d1a64aba3d52381dec00e222730fda5fd79df63d6e342a9e75e33f5b9cdb7666c04cd2995addc8480f64ecd65acfae385a693387ec68d8f76bc7566a0fab7#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:a00f4a04166f3ed2bd73aa4e6649223fd3f03db7b0ac9bac38c4954cf8ac4988e71a1180c3382b52600b322d12ff0cabf2b2a4c285827060eddcddd01227687e#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-3e89d25997/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:a00f4a04166f3ed2bd73aa4e6649223fd3f03db7b0ac9bac38c4954cf8ac4988e71a1180c3382b52600b322d12ff0cabf2b2a4c285827060eddcddd01227687e#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-edd3801493/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:edd3801493597359151c99d8a3e2be2dfc2d7f5b321af463ed1d59c46479846362a5c0b947ad1702cf22a1be75d798735d23c3ab71e14db16bef533af984b86c#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:b0bf2183e7df3614edfa13221da03b5cce4850ececc496fc9d9a11eecdfd8d92cc99c1073bc1d87af9c3a88c27884363ce093b34ae9588e72a32d5a5bc15eccd#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:c55edfda9cc809f92f6c2aa09a753beed6d88602befb61fce9ef4a429486aaaa88aa922640ccb4cac49ada51d309c71d14412c4809fc59905bb7b849bc95a5c6#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-43b34d09a0/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:c55edfda9cc809f92f6c2aa09a753beed6d88602befb61fce9ef4a429486aaaa88aa922640ccb4cac49ada51d309c71d14412c4809fc59905bb7b849bc95a5c6#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:ca344da5cfed76a91b3d041c100a2da91cf0e5a2a6d9f53e915098b33fcdddfe7db4aac4db00c2907efdd6db814d6a69839e86f7894efaabb2b7d5c371a3d62d#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-7a1c096a60/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:7a1c096a60c61f70c56ddfa100cd7eb124d77058854d9695a05273a6569a4a55ab85e9b8328b93c704d40bd69a65f710fa6287f14c1a88716c3b85d13c1f238b#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:ca344da5cfed76a91b3d041c100a2da91cf0e5a2a6d9f53e915098b33fcdddfe7db4aac4db00c2907efdd6db814d6a69839e86f7894efaabb2b7d5c371a3d62d#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:cbc080f12cbaf405e7d492c2aefab9af9950d25fe27c72ef1e955364d507a715b6dcb06ee440e322e845d6497d94b6cb610b711fd47d9209124db94cda27c790#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-e97970d6ae/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:cbc080f12cbaf405e7d492c2aefab9af9950d25fe27c72ef1e955364d507a715b6dcb06ee440e322e845d6497d94b6cb610b711fd47d9209124db94cda27c790#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:dadbd183e9699eaad1368767c43637eacc6742ab70613a222c31e5a6285a89df8e60ac6bcc47f3a2a63fadd03a0295667966cdf2ed0842bfeddea5ec35ffd04e#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-58726666de/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:dadbd183e9699eaad1368767c43637eacc6742ab70613a222c31e5a6285a89df8e60ac6bcc47f3a2a63fadd03a0295667966cdf2ed0842bfeddea5ec35ffd04e#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-52d94c80f5/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:52d94c80f5d3daf5695746d4defc7c11f11621ea5eaa1d3b36a7349d5c001c2cc3abc892dda7eb508d828e6a1af045fb7151e8ff5cc21ec88b9e21e5a391b8a9#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:52d94c80f5d3daf5695746d4defc7c11f11621ea5eaa1d3b36a7349d5c001c2cc3abc892dda7eb508d828e6a1af045fb7151e8ff5cc21ec88b9e21e5a391b8a9#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:52d94c80f5d3daf5695746d4defc7c11f11621ea5eaa1d3b36a7349d5c001c2cc3abc892dda7eb508d828e6a1af045fb7151e8ff5cc21ec88b9e21e5a391b8a9#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", null],\
-          ["@types/react-dom", null],\
-          ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:e3647f2043b87b034ce3447ec299a3476e851678e24af7beb1bb19556325c4019e94848f78dc8ba3c7790950b42340b54101f94de7671125bbc78838afd4513e#npm:0.1.57", {\
-        "packageLocation": "./.yarn/__virtual__/@crab-dev-wake-virtual-5b81b7cff0/0/cache/@crab-dev-wake-npm-0.1.57-3d44cad3c3-139fc04d76.zip/node_modules/@crab-dev/wake/",\
-        "packageDependencies": [\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/wake", "virtual:e3647f2043b87b034ce3447ec299a3476e851678e24af7beb1bb19556325c4019e94848f78dc8ba3c7790950b42340b54101f94de7671125bbc78838afd4513e#npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"],\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"],\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["clipboardy", "npm:5.3.2"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["open", "npm:11.0.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["string-width", "npm:8.2.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
+          ["open", "npm:11.0.4"],\
+          ["string-width", "npm:9.0.0"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@crab-dev/wake-darwin-arm64", [\
-      ["npm:0.1.57", {\
-        "packageLocation": "./.yarn/unplugged/@crab-dev-wake-darwin-arm64-npm-0.1.57-54e72cb4bc/node_modules/@crab-dev/wake-darwin-arm64/",\
+      ["npm:0.2.0", {\
+        "packageLocation": "./.yarn/unplugged/@crab-dev-wake-darwin-arm64-npm-0.2.0-2bf4cbd5e9/node_modules/@crab-dev/wake-darwin-arm64/",\
         "packageDependencies": [\
-          ["@crab-dev/wake-darwin-arm64", "npm:0.1.57"]\
+          ["@crab-dev/wake-darwin-arm64", "npm:0.2.0"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@crab-dev/wake-darwin-x64", [\
-      ["npm:0.1.57", {\
-        "packageLocation": "./.yarn/unplugged/@crab-dev-wake-darwin-x64-npm-0.1.57-cf1e46470f/node_modules/@crab-dev/wake-darwin-x64/",\
+      ["npm:0.2.0", {\
+        "packageLocation": "./.yarn/unplugged/@crab-dev-wake-darwin-x64-npm-0.2.0-fbc87199a8/node_modules/@crab-dev/wake-darwin-x64/",\
         "packageDependencies": [\
-          ["@crab-dev/wake-darwin-x64", "npm:0.1.57"]\
+          ["@crab-dev/wake-darwin-x64", "npm:0.2.0"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@crab-dev/wake-linux-arm64-gnu", [\
-      ["npm:0.1.57", {\
-        "packageLocation": "./.yarn/unplugged/@crab-dev-wake-linux-arm64-gnu-npm-0.1.57-76933abc6e/node_modules/@crab-dev/wake-linux-arm64-gnu/",\
+      ["npm:0.2.0", {\
+        "packageLocation": "./.yarn/unplugged/@crab-dev-wake-linux-arm64-gnu-npm-0.2.0-b6bfca05fc/node_modules/@crab-dev/wake-linux-arm64-gnu/",\
         "packageDependencies": [\
-          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.1.57"]\
+          ["@crab-dev/wake-linux-arm64-gnu", "npm:0.2.0"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@crab-dev/wake-linux-x64-gnu", [\
-      ["npm:0.1.57", {\
-        "packageLocation": "./.yarn/unplugged/@crab-dev-wake-linux-x64-gnu-npm-0.1.57-37efd13311/node_modules/@crab-dev/wake-linux-x64-gnu/",\
+      ["npm:0.2.0", {\
+        "packageLocation": "./.yarn/unplugged/@crab-dev-wake-linux-x64-gnu-npm-0.2.0-0ddaaafc68/node_modules/@crab-dev/wake-linux-x64-gnu/",\
         "packageDependencies": [\
-          ["@crab-dev/wake-linux-x64-gnu", "npm:0.1.57"]\
+          ["@crab-dev/wake-linux-x64-gnu", "npm:0.2.0"]\
         ],\
         "linkType": "HARD"\
       }]\
     ]],\
     ["@crab-dev/wake-win32-x64-msvc", [\
-      ["npm:0.1.57", {\
-        "packageLocation": "./.yarn/unplugged/@crab-dev-wake-win32-x64-msvc-npm-0.1.57-fad49834e0/node_modules/@crab-dev/wake-win32-x64-msvc/",\
+      ["npm:0.2.0", {\
+        "packageLocation": "./.yarn/unplugged/@crab-dev-wake-win32-x64-msvc-npm-0.2.0-ad6fa10787/node_modules/@crab-dev/wake-win32-x64-msvc/",\
         "packageDependencies": [\
-          ["@crab-dev/wake-win32-x64-msvc", "npm:0.1.57"]\
+          ["@crab-dev/wake-win32-x64-msvc", "npm:0.2.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -5571,220 +3624,76 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.website/",\
         "packageDependencies": [\
           ["@babel/parser", "npm:8.1.2"],\
-          ["@crab-dev/css", "npm:0.1.57"],\
-          ["@crab-dev/rc-alert", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-alert"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/css", "npm:0.2.0"],\
+          ["@crab-dev/rc-alert", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-alert"],\
           ["@crab-dev/rc-app-main-layout", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-app-main-layout"],\
-          ["@crab-dev/rc-auto-sizer", "virtual:3b3fe2d61402c2ea24ab003d9d4bddc42db35e1cf4e0688f5c760edf7eb1b8d8a8d5f9f14ed70c899f57e32d4493bd87e9324dd3b95c7f3be9934ab92c94e704#workspace:components/rc-auto-sizer"],\
+          ["@crab-dev/rc-auto-sizer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-auto-sizer"],\
           ["@crab-dev/rc-avatar", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-avatar"],\
           ["@crab-dev/rc-badge", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-badge"],\
           ["@crab-dev/rc-bar-chart", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-bar-chart"],\
           ["@crab-dev/rc-breadcrumbs", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-breadcrumbs"],\
-          ["@crab-dev/rc-button", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-button"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
           ["@crab-dev/rc-canvas", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-canvas"],\
           ["@crab-dev/rc-card", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-card"],\
-          ["@crab-dev/rc-checkbox", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-checkbox"],\
+          ["@crab-dev/rc-checkbox", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-checkbox"],\
+          ["@crab-dev/rc-code-highlight", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-code-highlight"],\
           ["@crab-dev/rc-color-picker", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-color-picker"],\
           ["@crab-dev/rc-component-preview", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-component-preview"],\
-          ["@crab-dev/rc-config-provider", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-config-provider"],\
+          ["@crab-dev/rc-config-provider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-config-provider"],\
           ["@crab-dev/rc-cron-picker", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-cron-picker"],\
-          ["@crab-dev/rc-date-picker", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#workspace:components/rc-date-picker"],\
-          ["@crab-dev/rc-dialog", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-dialog"],\
+          ["@crab-dev/rc-date-picker", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-date-picker"],\
+          ["@crab-dev/rc-dialog", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dialog"],\
           ["@crab-dev/rc-divider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-divider"],\
-          ["@crab-dev/rc-drawer", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-drawer"],\
-          ["@crab-dev/rc-dropdown-container", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#workspace:components/rc-dropdown-container"],\
-          ["@crab-dev/rc-empty", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-empty"],\
+          ["@crab-dev/rc-drawer", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-drawer"],\
+          ["@crab-dev/rc-dropdown-container", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-dropdown-container"],\
+          ["@crab-dev/rc-empty", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-empty"],\
           ["@crab-dev/rc-flex", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-flex"],\
           ["@crab-dev/rc-flow-diagram", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-flow-diagram"],\
-          ["@crab-dev/rc-form", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#workspace:components/rc-form"],\
-          ["@crab-dev/rc-hooks", "virtual:e5b0edb6f006e65ce79c1ddac600bc5bad3bb24a3a3f98e6ae5428359c358fef92a2be57a498e62c4c6e090bd2dfde03e5e05de94fe69f0a498197c0712c07ea#workspace:components/rc-hooks"],\
+          ["@crab-dev/rc-form", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-form"],\
+          ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/rc-line-chart", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-chart"],\
-          ["@crab-dev/rc-line-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-line-edit"],\
+          ["@crab-dev/rc-line-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-line-edit"],\
           ["@crab-dev/rc-masonry", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-masonry"],\
           ["@crab-dev/rc-menu", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-menu"],\
           ["@crab-dev/rc-message", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-message"],\
           ["@crab-dev/rc-notification", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-notification"],\
-          ["@crab-dev/rc-number-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-number-edit"],\
+          ["@crab-dev/rc-number-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-number-edit"],\
           ["@crab-dev/rc-pagination", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-pagination"],\
           ["@crab-dev/rc-pdf-editor", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-pdf-editor"],\
           ["@crab-dev/rc-pie-chart", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-pie-chart"],\
           ["@crab-dev/rc-prose", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-prose"],\
-          ["@crab-dev/rc-radio", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-radio"],\
+          ["@crab-dev/rc-radio", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-radio"],\
           ["@crab-dev/rc-realm", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-realm"],\
           ["@crab-dev/rc-router", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-router"],\
           ["@crab-dev/rc-scatter-chart", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-scatter-chart"],\
-          ["@crab-dev/rc-segmented", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-segmented"],\
-          ["@crab-dev/rc-select", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-select"],\
+          ["@crab-dev/rc-segmented", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-segmented"],\
+          ["@crab-dev/rc-select", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-select"],\
           ["@crab-dev/rc-skeleton", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-skeleton"],\
-          ["@crab-dev/rc-slider", "virtual:5faa09b67060dcf677dcb11f5c5276a660cc20a83639859c39a44eafd5e36933163de602748bf5014da045f4317cfe460a4afac7c90b3c2be387fdee26f15cff#workspace:components/rc-slider"],\
-          ["@crab-dev/rc-spin", "virtual:842b9649d15fda20c6958e37f642643522070d98d49759318cdb814604823516fd4f3437aa221adbd46ba980d9112a3d14591f39a5427c9b72f438a6ea51b71c#workspace:components/rc-spin"],\
+          ["@crab-dev/rc-slider", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-slider"],\
+          ["@crab-dev/rc-spin", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-spin"],\
           ["@crab-dev/rc-split-pane", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-split-pane"],\
-          ["@crab-dev/rc-switch", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-switch"],\
+          ["@crab-dev/rc-switch", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-switch"],\
           ["@crab-dev/rc-table", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-table"],\
           ["@crab-dev/rc-table-pro", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-table-pro"],\
           ["@crab-dev/rc-tabs", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tabs"],\
-          ["@crab-dev/rc-tag", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tag"],\
-          ["@crab-dev/rc-text-edit", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-text-edit"],\
+          ["@crab-dev/rc-tag", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tag"],\
+          ["@crab-dev/rc-text-edit", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-text-edit"],\
           ["@crab-dev/rc-theme", "workspace:components/rc-theme"],\
           ["@crab-dev/rc-token-global", "workspace:components/rc-token-global"],\
           ["@crab-dev/rc-token-semantic", "workspace:components/rc-token-semantic"],\
-          ["@crab-dev/rc-tooltip", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tooltip"],\
-          ["@crab-dev/rc-tree", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#workspace:components/rc-tree"],\
-          ["@crab-dev/rc-virtual", "virtual:5a5031e0e836410f7fdb30e3a31a0fd3840cd49d410decc381e23c537ff0366ffe3081b5d1c658644047dde3ef47af52804dd08019709fe3375be3ac12e8732f#workspace:components/rc-virtual"],\
+          ["@crab-dev/rc-tooltip", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tooltip"],\
+          ["@crab-dev/rc-tree", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-tree"],\
+          ["@crab-dev/rc-virtual", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-virtual"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@crab-dev/website", "workspace:.website"],\
           ["@types/node", "npm:26.6.6"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
           ["@typescript/old", "patch:typescript@npm%3A6.0.2#optional!builtin<compat/typescript>::version=6.0.2&hash=5786d5"],\
           ["globals", "npm:17.14.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
         ],\
         "linkType": "SOFT"\
-      }]\
-    ]],\
-    ["@dnd-kit/accessibility", [\
-      ["npm:3.1.1", {\
-        "packageLocation": "./.yarn/cache/@dnd-kit-accessibility-npm-3.1.1-32c87cd6f0-be0bf41716.zip/node_modules/@dnd-kit/accessibility/",\
-        "packageDependencies": [\
-          ["@dnd-kit/accessibility", "npm:3.1.1"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:502873b3763813f84db20dd2ff826b6af689927c0bc47c277793270d97057c15833ddc476d4e8b7731411c3eb2c8fb761f29a74ced1c760338e6cd56a2e70a9f#npm:3.1.1", {\
-        "packageLocation": "./.yarn/__virtual__/@dnd-kit-accessibility-virtual-3f04acedf1/0/cache/@dnd-kit-accessibility-npm-3.1.1-32c87cd6f0-be0bf41716.zip/node_modules/@dnd-kit/accessibility/",\
-        "packageDependencies": [\
-          ["@dnd-kit/accessibility", "virtual:502873b3763813f84db20dd2ff826b6af689927c0bc47c277793270d97057c15833ddc476d4e8b7731411c3eb2c8fb761f29a74ced1c760338e6cd56a2e70a9f#npm:3.1.1"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["tslib", "npm:2.8.1"]\
-        ],\
-        "packagePeers": [\
-          "@types/react",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@dnd-kit/core", [\
-      ["npm:6.3.1", {\
-        "packageLocation": "./.yarn/cache/@dnd-kit-core-npm-6.3.1-4c747b1b36-196db95d81.zip/node_modules/@dnd-kit/core/",\
-        "packageDependencies": [\
-          ["@dnd-kit/core", "npm:6.3.1"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:165d91f4be426f2a15b18b21ae6492e7d5f527c053dcc62b46b8ac6206ba3bf14d6c8dbdc7fead0423280c29b12a263f52b7a67013e17e96e5fd769119cdccc5#npm:6.3.1", {\
-        "packageLocation": "./.yarn/__virtual__/@dnd-kit-core-virtual-502873b376/0/cache/@dnd-kit-core-npm-6.3.1-4c747b1b36-196db95d81.zip/node_modules/@dnd-kit/core/",\
-        "packageDependencies": [\
-          ["@dnd-kit/accessibility", "virtual:502873b3763813f84db20dd2ff826b6af689927c0bc47c277793270d97057c15833ddc476d4e8b7731411c3eb2c8fb761f29a74ced1c760338e6cd56a2e70a9f#npm:3.1.1"],\
-          ["@dnd-kit/core", "virtual:165d91f4be426f2a15b18b21ae6492e7d5f527c053dcc62b46b8ac6206ba3bf14d6c8dbdc7fead0423280c29b12a263f52b7a67013e17e96e5fd769119cdccc5#npm:6.3.1"],\
-          ["@dnd-kit/utilities", "virtual:502873b3763813f84db20dd2ff826b6af689927c0bc47c277793270d97057c15833ddc476d4e8b7731411c3eb2c8fb761f29a74ced1c760338e6cd56a2e70a9f#npm:3.2.2"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["tslib", "npm:2.8.1"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:801500643c2fa2534837d4f2a332594032ccc5321cbf0eb1cda7426488c824f177b421253e3c6a02ad98fbb365b6af3057c036e557f86d8c3ffca3d3f74bdcc9#npm:6.3.1", {\
-        "packageLocation": "./.yarn/__virtual__/@dnd-kit-core-virtual-d538525291/0/cache/@dnd-kit-core-npm-6.3.1-4c747b1b36-196db95d81.zip/node_modules/@dnd-kit/core/",\
-        "packageDependencies": [\
-          ["@dnd-kit/accessibility", "virtual:502873b3763813f84db20dd2ff826b6af689927c0bc47c277793270d97057c15833ddc476d4e8b7731411c3eb2c8fb761f29a74ced1c760338e6cd56a2e70a9f#npm:3.1.1"],\
-          ["@dnd-kit/core", "virtual:801500643c2fa2534837d4f2a332594032ccc5321cbf0eb1cda7426488c824f177b421253e3c6a02ad98fbb365b6af3057c036e557f86d8c3ffca3d3f74bdcc9#npm:6.3.1"],\
-          ["@dnd-kit/utilities", "virtual:502873b3763813f84db20dd2ff826b6af689927c0bc47c277793270d97057c15833ddc476d4e8b7731411c3eb2c8fb761f29a74ced1c760338e6cd56a2e70a9f#npm:3.2.2"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:19.3.0"],\
-          ["tslib", "npm:2.8.1"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@dnd-kit/sortable", [\
-      ["npm:10.0.0", {\
-        "packageLocation": "./.yarn/cache/@dnd-kit-sortable-npm-10.0.0-7c79e1c649-37ee48bc67.zip/node_modules/@dnd-kit/sortable/",\
-        "packageDependencies": [\
-          ["@dnd-kit/sortable", "npm:10.0.0"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:165d91f4be426f2a15b18b21ae6492e7d5f527c053dcc62b46b8ac6206ba3bf14d6c8dbdc7fead0423280c29b12a263f52b7a67013e17e96e5fd769119cdccc5#npm:10.0.0", {\
-        "packageLocation": "./.yarn/__virtual__/@dnd-kit-sortable-virtual-7cb0c78cbe/0/cache/@dnd-kit-sortable-npm-10.0.0-7c79e1c649-37ee48bc67.zip/node_modules/@dnd-kit/sortable/",\
-        "packageDependencies": [\
-          ["@dnd-kit/core", "virtual:165d91f4be426f2a15b18b21ae6492e7d5f527c053dcc62b46b8ac6206ba3bf14d6c8dbdc7fead0423280c29b12a263f52b7a67013e17e96e5fd769119cdccc5#npm:6.3.1"],\
-          ["@dnd-kit/sortable", "virtual:165d91f4be426f2a15b18b21ae6492e7d5f527c053dcc62b46b8ac6206ba3bf14d6c8dbdc7fead0423280c29b12a263f52b7a67013e17e96e5fd769119cdccc5#npm:10.0.0"],\
-          ["@dnd-kit/utilities", "virtual:502873b3763813f84db20dd2ff826b6af689927c0bc47c277793270d97057c15833ddc476d4e8b7731411c3eb2c8fb761f29a74ced1c760338e6cd56a2e70a9f#npm:3.2.2"],\
-          ["@types/dnd-kit__core", null],\
-          ["@types/react", "npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["tslib", "npm:2.8.1"]\
-        ],\
-        "packagePeers": [\
-          "@dnd-kit/core",\
-          "@types/dnd-kit__core",\
-          "@types/react",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:801500643c2fa2534837d4f2a332594032ccc5321cbf0eb1cda7426488c824f177b421253e3c6a02ad98fbb365b6af3057c036e557f86d8c3ffca3d3f74bdcc9#npm:10.0.0", {\
-        "packageLocation": "./.yarn/__virtual__/@dnd-kit-sortable-virtual-b41984c040/0/cache/@dnd-kit-sortable-npm-10.0.0-7c79e1c649-37ee48bc67.zip/node_modules/@dnd-kit/sortable/",\
-        "packageDependencies": [\
-          ["@dnd-kit/core", "virtual:801500643c2fa2534837d4f2a332594032ccc5321cbf0eb1cda7426488c824f177b421253e3c6a02ad98fbb365b6af3057c036e557f86d8c3ffca3d3f74bdcc9#npm:6.3.1"],\
-          ["@dnd-kit/sortable", "virtual:801500643c2fa2534837d4f2a332594032ccc5321cbf0eb1cda7426488c824f177b421253e3c6a02ad98fbb365b6af3057c036e557f86d8c3ffca3d3f74bdcc9#npm:10.0.0"],\
-          ["@dnd-kit/utilities", "virtual:502873b3763813f84db20dd2ff826b6af689927c0bc47c277793270d97057c15833ddc476d4e8b7731411c3eb2c8fb761f29a74ced1c760338e6cd56a2e70a9f#npm:3.2.2"],\
-          ["@types/dnd-kit__core", null],\
-          ["@types/react", "npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["tslib", "npm:2.8.1"]\
-        ],\
-        "packagePeers": [\
-          "@dnd-kit/core",\
-          "@types/dnd-kit__core",\
-          "@types/react",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@dnd-kit/utilities", [\
-      ["npm:3.2.2", {\
-        "packageLocation": "./.yarn/cache/@dnd-kit-utilities-npm-3.2.2-3fe8307947-9aa90526f3.zip/node_modules/@dnd-kit/utilities/",\
-        "packageDependencies": [\
-          ["@dnd-kit/utilities", "npm:3.2.2"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:502873b3763813f84db20dd2ff826b6af689927c0bc47c277793270d97057c15833ddc476d4e8b7731411c3eb2c8fb761f29a74ced1c760338e6cd56a2e70a9f#npm:3.2.2", {\
-        "packageLocation": "./.yarn/__virtual__/@dnd-kit-utilities-virtual-bebd941a1b/0/cache/@dnd-kit-utilities-npm-3.2.2-3fe8307947-9aa90526f3.zip/node_modules/@dnd-kit/utilities/",\
-        "packageDependencies": [\
-          ["@dnd-kit/utilities", "virtual:502873b3763813f84db20dd2ff826b6af689927c0bc47c277793270d97057c15833ddc476d4e8b7731411c3eb2c8fb761f29a74ced1c760338e6cd56a2e70a9f#npm:3.2.2"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["tslib", "npm:2.8.1"]\
-        ],\
-        "packagePeers": [\
-          "@types/react",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
       }]\
     ]],\
     ["@embedpdf/pdfium", [\
@@ -5933,100 +3842,6 @@ const RAW_RUNTIME_STATE =
           ["@floating-ui/core", "npm:1.8.0"],\
           ["@floating-ui/dom", "npm:1.8.0"],\
           ["@floating-ui/utils", "npm:0.2.12"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@floating-ui/react", [\
-      ["npm:0.27.20", {\
-        "packageLocation": "./.yarn/cache/@floating-ui-react-npm-0.27.20-68a2c3ede4-5ebeb4c877.zip/node_modules/@floating-ui/react/",\
-        "packageDependencies": [\
-          ["@floating-ui/react", "npm:0.27.20"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#npm:0.27.20", {\
-        "packageLocation": "./.yarn/__virtual__/@floating-ui-react-virtual-27ff97133f/0/cache/@floating-ui-react-npm-0.27.20-68a2c3ede4-5ebeb4c877.zip/node_modules/@floating-ui/react/",\
-        "packageDependencies": [\
-          ["@floating-ui/react", "virtual:637c64c735f8c8ec13c1537b7255abcda31f3d9498c8d51febe9693252ca4283b1609ba4c9d9ea189dd623fcb1368425fbfd6075b2dea7d72bf480aad8d87c6b#npm:0.27.20"],\
-          ["@floating-ui/react-dom", "virtual:27ff97133f15cc8ea82fd304adaeb240fb3ea0835fc5f5cd0e4ff1cd93fa2060a65ea107c9cd04b17c0de5ea0bbba207bdf647cd38c0eb25816f1b409a2d32fe#npm:2.1.9"],\
-          ["@floating-ui/utils", "npm:0.2.12"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["tabbable", "npm:6.5.0"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:803b875c54d521dcde285b0f18e7bd4c745e7a0ef69f63bd234b2f4d8bf2a7f7b68d4ca7a12c54071b5fb174e8f97305d986ece30cea77694e061b4314001eba#npm:0.27.20", {\
-        "packageLocation": "./.yarn/__virtual__/@floating-ui-react-virtual-f21eb49b23/0/cache/@floating-ui-react-npm-0.27.20-68a2c3ede4-5ebeb4c877.zip/node_modules/@floating-ui/react/",\
-        "packageDependencies": [\
-          ["@floating-ui/react", "virtual:803b875c54d521dcde285b0f18e7bd4c745e7a0ef69f63bd234b2f4d8bf2a7f7b68d4ca7a12c54071b5fb174e8f97305d986ece30cea77694e061b4314001eba#npm:0.27.20"],\
-          ["@floating-ui/react-dom", "virtual:f21eb49b23104f361b31f17517986cff7b058d6216f6d5432fac2d27bed2ae88129702c97ed4ca254a8ce84c3aec08f54ceaffe2048a0fbc0c1a8c854c90fe91#npm:2.1.9"],\
-          ["@floating-ui/utils", "npm:0.2.12"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:19.3.0"],\
-          ["tabbable", "npm:6.5.0"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@floating-ui/react-dom", [\
-      ["npm:2.1.9", {\
-        "packageLocation": "./.yarn/cache/@floating-ui-react-dom-npm-2.1.9-751127e598-9fa9851069.zip/node_modules/@floating-ui/react-dom/",\
-        "packageDependencies": [\
-          ["@floating-ui/react-dom", "npm:2.1.9"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:27ff97133f15cc8ea82fd304adaeb240fb3ea0835fc5f5cd0e4ff1cd93fa2060a65ea107c9cd04b17c0de5ea0bbba207bdf647cd38c0eb25816f1b409a2d32fe#npm:2.1.9", {\
-        "packageLocation": "./.yarn/__virtual__/@floating-ui-react-dom-virtual-6c4dff6fa6/0/cache/@floating-ui-react-dom-npm-2.1.9-751127e598-9fa9851069.zip/node_modules/@floating-ui/react-dom/",\
-        "packageDependencies": [\
-          ["@floating-ui/dom", "npm:1.8.0"],\
-          ["@floating-ui/react-dom", "virtual:27ff97133f15cc8ea82fd304adaeb240fb3ea0835fc5f5cd0e4ff1cd93fa2060a65ea107c9cd04b17c0de5ea0bbba207bdf647cd38c0eb25816f1b409a2d32fe#npm:2.1.9"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:f21eb49b23104f361b31f17517986cff7b058d6216f6d5432fac2d27bed2ae88129702c97ed4ca254a8ce84c3aec08f54ceaffe2048a0fbc0c1a8c854c90fe91#npm:2.1.9", {\
-        "packageLocation": "./.yarn/__virtual__/@floating-ui-react-dom-virtual-a0cce7b21d/0/cache/@floating-ui-react-dom-npm-2.1.9-751127e598-9fa9851069.zip/node_modules/@floating-ui/react-dom/",\
-        "packageDependencies": [\
-          ["@floating-ui/dom", "npm:1.8.0"],\
-          ["@floating-ui/react-dom", "virtual:f21eb49b23104f361b31f17517986cff7b058d6216f6d5432fac2d27bed2ae88129702c97ed4ca254a8ce84c3aec08f54ceaffe2048a0fbc0c1a8c854c90fe91#npm:2.1.9"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:19.3.0"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
         ],\
         "linkType": "HARD"\
       }]\
@@ -6245,15 +4060,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["@remix-run/route-pattern", [\
-      ["npm:0.22.1", {\
-        "packageLocation": "./.yarn/cache/@remix-run-route-pattern-npm-0.22.1-496448231b-752fd1b76c.zip/node_modules/@remix-run/route-pattern/",\
-        "packageDependencies": [\
-          ["@remix-run/route-pattern", "npm:0.22.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["@rtsao/scc", [\
       ["npm:1.1.0", {\
         "packageLocation": "./.yarn/cache/@rtsao-scc-npm-1.1.0-f4ba9ceb2c-b5bcfb0d87.zip/node_modules/@rtsao/scc/",\
@@ -6414,26 +4220,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["@types/estree-jsx", [\
-      ["npm:1.0.5", {\
-        "packageLocation": "./.yarn/cache/@types-estree-jsx-npm-1.0.5-b8759e98c2-07b3543315.zip/node_modules/@types/estree-jsx/",\
-        "packageDependencies": [\
-          ["@types/estree", "npm:1.0.9"],\
-          ["@types/estree-jsx", "npm:1.0.5"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@types/hast", [\
-      ["npm:3.0.4", {\
-        "packageLocation": "./.yarn/cache/@types-hast-npm-3.0.4-640776a343-3249781a51.zip/node_modules/@types/hast/",\
-        "packageDependencies": [\
-          ["@types/hast", "npm:3.0.4"],\
-          ["@types/unist", "npm:3.0.3"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["@types/http-cache-semantics", [\
       ["npm:4.2.0", {\
         "packageLocation": "./.yarn/cache/@types-http-cache-semantics-npm-4.2.0-e5da51ac6d-82dd33cbe7.zip/node_modules/@types/http-cache-semantics/",\
@@ -6500,63 +4286,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["@types/prismjs", [\
-      ["npm:1.26.6", {\
-        "packageLocation": "./.yarn/cache/@types-prismjs-npm-1.26.6-dfccafb9f0-152a27500c.zip/node_modules/@types/prismjs/",\
-        "packageDependencies": [\
-          ["@types/prismjs", "npm:1.26.6"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@types/react", [\
-      ["npm:19.2.17", {\
-        "packageLocation": "./.yarn/cache/@types-react-npm-19.2.17-ea6979e28e-bc2c4af96b.zip/node_modules/@types/react/",\
-        "packageDependencies": [\
-          ["@types/react", "npm:19.2.17"],\
-          ["csstype", "npm:3.2.3"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["npm:19.3.0", {\
-        "packageLocation": "./.yarn/cache/@types-react-npm-19.3.0-96fae4fb3f-fbcabf303f.zip/node_modules/@types/react/",\
-        "packageDependencies": [\
-          ["@types/react", "npm:19.3.0"],\
-          ["csstype", "npm:3.2.3"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@types/react-dom", [\
-      ["npm:19.3.0", {\
-        "packageLocation": "./.yarn/cache/@types-react-dom-npm-19.3.0-e77fb15a66-ce0066d28b.zip/node_modules/@types/react-dom/",\
-        "packageDependencies": [\
-          ["@types/react-dom", "npm:19.3.0"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0", {\
-        "packageLocation": "./.yarn/__virtual__/@types-react-dom-virtual-ea70ec1231/0/cache/@types-react-dom-npm-19.3.0-e77fb15a66-ce0066d28b.zip/node_modules/@types/react-dom/",\
-        "packageDependencies": [\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"]\
-        ],\
-        "packagePeers": [\
-          "@types/react"\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["@types/react-syntax-highlighter", [\
-      ["npm:15.5.13", {\
-        "packageLocation": "./.yarn/cache/@types-react-syntax-highlighter-npm-15.5.13-34434611b3-e3bca325b2.zip/node_modules/@types/react-syntax-highlighter/",\
-        "packageDependencies": [\
-          ["@types/react", "npm:19.2.17"],\
-          ["@types/react-syntax-highlighter", "npm:15.5.13"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["@types/responselike", [\
       ["npm:1.0.3", {\
         "packageLocation": "./.yarn/cache/@types-responselike-npm-1.0.3-de0150f03d-a58ba341cb.zip/node_modules/@types/responselike/",\
@@ -6586,13 +4315,6 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["@types/unist", [\
-      ["npm:2.0.11", {\
-        "packageLocation": "./.yarn/cache/@types-unist-npm-2.0.11-44eea90bde-24dcdf25a1.zip/node_modules/@types/unist/",\
-        "packageDependencies": [\
-          ["@types/unist", "npm:2.0.11"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
       ["npm:3.0.3", {\
         "packageLocation": "./.yarn/cache/@types-unist-npm-3.0.3-1c20461f2e-2b1e4adcab.zip/node_modules/@types/unist/",\
         "packageDependencies": [\
@@ -7033,15 +4755,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["@ungap/structured-clone", [\
-      ["npm:1.3.2", {\
-        "packageLocation": "./.yarn/cache/@ungap-structured-clone-npm-1.3.2-cffe3316a4-4d76bb376e.zip/node_modules/@ungap/structured-clone/",\
-        "packageDependencies": [\
-          ["@ungap/structured-clone", "npm:1.3.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["@yarnpkg/core", [\
       ["npm:4.9.1", {\
         "packageLocation": "./.yarn/cache/@yarnpkg-core-npm-4.9.1-f6493b6184-625deb5cd7.zip/node_modules/@yarnpkg/core/",\
@@ -7290,21 +5003,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["array.prototype.findlast", [\
-      ["npm:1.2.5", {\
-        "packageLocation": "./.yarn/cache/array.prototype.findlast-npm-1.2.5-316cb71d39-ddc952b829.zip/node_modules/array.prototype.findlast/",\
-        "packageDependencies": [\
-          ["array.prototype.findlast", "npm:1.2.5"],\
-          ["call-bind", "npm:1.0.9"],\
-          ["define-properties", "npm:1.2.1"],\
-          ["es-abstract", "npm:1.24.2"],\
-          ["es-errors", "npm:1.3.0"],\
-          ["es-object-atoms", "npm:1.1.2"],\
-          ["es-shim-unscopables", "npm:1.1.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["array.prototype.findlastindex", [\
       ["npm:1.2.6", {\
         "packageLocation": "./.yarn/cache/array.prototype.findlastindex-npm-1.2.6-65fef3f969-82559310d2.zip/node_modules/array.prototype.findlastindex/",\
@@ -7342,20 +5040,6 @@ const RAW_RUNTIME_STATE =
           ["call-bind", "npm:1.0.9"],\
           ["define-properties", "npm:1.2.1"],\
           ["es-abstract", "npm:1.24.2"],\
-          ["es-shim-unscopables", "npm:1.1.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["array.prototype.tosorted", [\
-      ["npm:1.1.4", {\
-        "packageLocation": "./.yarn/cache/array.prototype.tosorted-npm-1.1.4-c1fc919434-eb3c4c4fc0.zip/node_modules/array.prototype.tosorted/",\
-        "packageDependencies": [\
-          ["array.prototype.tosorted", "npm:1.1.4"],\
-          ["call-bind", "npm:1.0.9"],\
-          ["define-properties", "npm:1.2.1"],\
-          ["es-abstract", "npm:1.24.2"],\
-          ["es-errors", "npm:1.3.0"],\
           ["es-shim-unscopables", "npm:1.1.0"]\
         ],\
         "linkType": "HARD"\
@@ -7401,15 +5085,6 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["available-typed-arrays", "npm:1.0.7"],\
           ["possible-typed-array-names", "npm:1.1.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["bail", [\
-      ["npm:2.0.2", {\
-        "packageLocation": "./.yarn/cache/bail-npm-2.0.2-42130cb251-25cbea309e.zip/node_modules/bail/",\
-        "packageDependencies": [\
-          ["bail", "npm:2.0.2"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -7556,15 +5231,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["ccount", [\
-      ["npm:2.0.1", {\
-        "packageLocation": "./.yarn/cache/ccount-npm-2.0.1-f4b7827860-3939b16643.zip/node_modules/ccount/",\
-        "packageDependencies": [\
-          ["ccount", "npm:2.0.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["chalk", [\
       ["npm:4.1.2", {\
         "packageLocation": "./.yarn/cache/chalk-npm-4.1.2-ba8b67ab80-4a3fef5cc3.zip/node_modules/chalk/",\
@@ -7581,33 +5247,6 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/character-entities-npm-2.0.2-b5ef4d8fe2-b0c645a45b.zip/node_modules/character-entities/",\
         "packageDependencies": [\
           ["character-entities", "npm:2.0.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["character-entities-html4", [\
-      ["npm:2.1.0", {\
-        "packageLocation": "./.yarn/cache/character-entities-html4-npm-2.1.0-ff9355188e-fe61b553f0.zip/node_modules/character-entities-html4/",\
-        "packageDependencies": [\
-          ["character-entities-html4", "npm:2.1.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["character-entities-legacy", [\
-      ["npm:3.0.0", {\
-        "packageLocation": "./.yarn/cache/character-entities-legacy-npm-3.0.0-ba39d6d541-ec4b430af8.zip/node_modules/character-entities-legacy/",\
-        "packageDependencies": [\
-          ["character-entities-legacy", "npm:3.0.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["character-reference-invalid", [\
-      ["npm:2.0.1", {\
-        "packageLocation": "./.yarn/cache/character-reference-invalid-npm-2.0.1-edca9dd17a-2ae0dec770.zip/node_modules/character-reference-invalid/",\
-        "packageDependencies": [\
-          ["character-reference-invalid", "npm:2.0.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -7717,15 +5356,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["comma-separated-tokens", [\
-      ["npm:2.0.3", {\
-        "packageLocation": "./.yarn/cache/comma-separated-tokens-npm-2.0.3-a4a34086b3-91f90f1aae.zip/node_modules/comma-separated-tokens/",\
-        "packageDependencies": [\
-          ["comma-separated-tokens", "npm:2.0.3"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["comment-json", [\
       ["npm:2.4.2", {\
         "packageLocation": "./.yarn/cache/comment-json-npm-2.4.2-ad40caa02b-409aafaab6.zip/node_modules/comment-json/",\
@@ -7775,15 +5405,6 @@ const RAW_RUNTIME_STATE =
           ["@simple-libs/stream-utils", "npm:2.0.0"],\
           ["argue-cli", "npm:3.2.0"],\
           ["conventional-commits-parser", "npm:7.1.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["cookie-es", [\
-      ["npm:3.1.1", {\
-        "packageLocation": "./.yarn/cache/cookie-es-npm-3.1.1-f5cadf2715-62cf0c325c.zip/node_modules/cookie-es/",\
-        "packageDependencies": [\
-          ["cookie-es", "npm:3.1.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -7841,15 +5462,6 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["crypto-random-string", "npm:4.0.0"],\
           ["type-fest", "npm:1.4.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["csstype", [\
-      ["npm:3.2.3", {\
-        "packageLocation": "./.yarn/cache/csstype-npm-3.2.3-741053244e-cd29c51e70.zip/node_modules/csstype/",\
-        "packageDependencies": [\
-          ["csstype", "npm:3.2.3"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -7982,11 +5594,11 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["default-browser", [\
-      ["npm:5.5.0", {\
-        "packageLocation": "./.yarn/cache/default-browser-npm-5.5.0-318b15cbba-576593b617.zip/node_modules/default-browser/",\
+      ["npm:5.5.1", {\
+        "packageLocation": "./.yarn/cache/default-browser-npm-5.5.1-cc2985f14f-feb5e7a6a6.zip/node_modules/default-browser/",\
         "packageDependencies": [\
           ["bundle-name", "npm:4.1.0"],\
-          ["default-browser", "npm:5.5.0"],\
+          ["default-browser", "npm:5.5.1"],\
           ["default-browser-id", "npm:5.0.1"]\
         ],\
         "linkType": "HARD"\
@@ -8244,31 +5856,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["es-iterator-helpers", [\
-      ["npm:1.3.3", {\
-        "packageLocation": "./.yarn/cache/es-iterator-helpers-npm-1.3.3-639fccad53-14d45ce96c.zip/node_modules/es-iterator-helpers/",\
-        "packageDependencies": [\
-          ["call-bind", "npm:1.0.9"],\
-          ["call-bound", "npm:1.0.4"],\
-          ["define-properties", "npm:1.2.1"],\
-          ["es-abstract", "npm:1.24.2"],\
-          ["es-errors", "npm:1.3.0"],\
-          ["es-iterator-helpers", "npm:1.3.3"],\
-          ["es-set-tostringtag", "npm:2.1.0"],\
-          ["function-bind", "npm:1.1.2"],\
-          ["get-intrinsic", "npm:1.3.1"],\
-          ["globalthis", "npm:1.0.4"],\
-          ["gopd", "npm:1.2.0"],\
-          ["has-property-descriptors", "npm:1.0.2"],\
-          ["has-proto", "npm:1.2.0"],\
-          ["has-symbols", "npm:1.1.0"],\
-          ["internal-slot", "npm:1.1.0"],\
-          ["iterator.prototype", "npm:1.1.5"],\
-          ["math-intrinsics", "npm:1.1.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["es-object-atoms", [\
       ["npm:1.1.2", {\
         "packageLocation": "./.yarn/cache/es-object-atoms-npm-1.1.2-97972d8992-1772861f09.zip/node_modules/es-object-atoms/",\
@@ -8510,46 +6097,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["eslint-plugin-react", [\
-      ["npm:7.37.5", {\
-        "packageLocation": "./.yarn/cache/eslint-plugin-react-npm-7.37.5-d03f6b6543-c850bfd556.zip/node_modules/eslint-plugin-react/",\
-        "packageDependencies": [\
-          ["eslint-plugin-react", "npm:7.37.5"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:066d733b2f8d98687430a7e28c23ef0dfcf425d7d6d6984da1d478efb01a7a9b5414f3986cb9ac512c3bba7a12a82a03bec0685525b7f961c877864916a490cc#npm:7.37.5", {\
-        "packageLocation": "./.yarn/__virtual__/eslint-plugin-react-virtual-b8e42f11de/0/cache/eslint-plugin-react-npm-7.37.5-d03f6b6543-c850bfd556.zip/node_modules/eslint-plugin-react/",\
-        "packageDependencies": [\
-          ["@types/eslint", null],\
-          ["array-includes", "npm:3.1.9"],\
-          ["array.prototype.findlast", "npm:1.2.5"],\
-          ["array.prototype.flatmap", "npm:1.3.3"],\
-          ["array.prototype.tosorted", "npm:1.1.4"],\
-          ["doctrine", "npm:2.1.0"],\
-          ["es-iterator-helpers", "npm:1.3.3"],\
-          ["eslint", "virtual:066d733b2f8d98687430a7e28c23ef0dfcf425d7d6d6984da1d478efb01a7a9b5414f3986cb9ac512c3bba7a12a82a03bec0685525b7f961c877864916a490cc#npm:9.39.5"],\
-          ["eslint-plugin-react", "virtual:066d733b2f8d98687430a7e28c23ef0dfcf425d7d6d6984da1d478efb01a7a9b5414f3986cb9ac512c3bba7a12a82a03bec0685525b7f961c877864916a490cc#npm:7.37.5"],\
-          ["estraverse", "npm:5.3.0"],\
-          ["hasown", "npm:2.0.4"],\
-          ["jsx-ast-utils", "npm:3.3.5"],\
-          ["minimatch", "npm:3.1.5"],\
-          ["object.entries", "npm:1.1.9"],\
-          ["object.fromentries", "npm:2.0.8"],\
-          ["object.values", "npm:1.2.1"],\
-          ["prop-types", "npm:15.8.1"],\
-          ["resolve", "patch:resolve@npm%3A2.0.0-next.7#optional!builtin<compat/resolve>::version=2.0.0-next.7&hash=9bd1a5"],\
-          ["semver", "npm:6.3.1"],\
-          ["string.prototype.matchall", "npm:4.0.12"],\
-          ["string.prototype.repeat", "npm:1.0.0"]\
-        ],\
-        "packagePeers": [\
-          "@types/eslint",\
-          "eslint"\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["eslint-scope", [\
       ["npm:8.4.0", {\
         "packageLocation": "./.yarn/cache/eslint-scope-npm-8.4.0-8ed12feb40-407f6c6002.zip/node_modules/eslint-scope/",\
@@ -8634,15 +6181,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["estree-util-is-identifier-name", [\
-      ["npm:3.0.0", {\
-        "packageLocation": "./.yarn/cache/estree-util-is-identifier-name-npm-3.0.0-7815ea9f20-d1881c6ed1.zip/node_modules/estree-util-is-identifier-name/",\
-        "packageDependencies": [\
-          ["estree-util-is-identifier-name", "npm:3.0.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["esutils", [\
       ["npm:2.0.3", {\
         "packageLocation": "./.yarn/cache/esutils-npm-2.0.3-f865beafd5-9a2fe69a41.zip/node_modules/esutils/",\
@@ -8685,15 +6223,6 @@ const RAW_RUNTIME_STATE =
           ["signal-exit", "npm:4.1.0"],\
           ["strip-final-newline", "npm:4.0.0"],\
           ["yoctocolors", "npm:2.2.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["extend", [\
-      ["npm:3.0.2", {\
-        "packageLocation": "./.yarn/cache/extend-npm-3.0.2-e1ca07ac54-73bf6e2740.zip/node_modules/extend/",\
-        "packageDependencies": [\
-          ["extend", "npm:3.0.2"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -8783,16 +6312,6 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["fastq", "npm:1.20.3"],\
           ["reusify", "npm:1.1.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["fault", [\
-      ["npm:1.0.4", {\
-        "packageLocation": "./.yarn/cache/fault-npm-1.0.4-2788bc13e3-c86c11500c.zip/node_modules/fault/",\
-        "packageDependencies": [\
-          ["fault", "npm:1.0.4"],\
-          ["format", "npm:0.2.2"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -8890,15 +6409,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["format", [\
-      ["npm:0.2.2", {\
-        "packageLocation": "./.yarn/cache/format-npm-0.2.2-679f3acc64-6032ba7475.zip/node_modules/format/",\
-        "packageDependencies": [\
-          ["format", "npm:0.2.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["function-bind", [\
       ["npm:1.1.2", {\
         "packageLocation": "./.yarn/cache/function-bind-npm-1.1.2-7a55be9b03-d8680ee1e5.zip/node_modules/function-bind/",\
@@ -8958,6 +6468,13 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/get-east-asian-width-npm-1.6.0-1350227ead-7e72e9550f.zip/node_modules/get-east-asian-width/",\
         "packageDependencies": [\
           ["get-east-asian-width", "npm:1.6.0"]\
+        ],\
+        "linkType": "HARD"\
+      }],\
+      ["npm:1.7.0", {\
+        "packageLocation": "./.yarn/cache/get-east-asian-width-npm-1.7.0-4c8a2ebf07-680a5f611a.zip/node_modules/get-east-asian-width/",\
+        "packageDependencies": [\
+          ["get-east-asian-width", "npm:1.7.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -9202,96 +6719,11 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["hast-util-parse-selector", [\
-      ["npm:4.0.0", {\
-        "packageLocation": "./.yarn/cache/hast-util-parse-selector-npm-4.0.0-adea10ab8c-5e98168cb4.zip/node_modules/hast-util-parse-selector/",\
-        "packageDependencies": [\
-          ["@types/hast", "npm:3.0.4"],\
-          ["hast-util-parse-selector", "npm:4.0.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["hast-util-to-jsx-runtime", [\
-      ["npm:2.3.6", {\
-        "packageLocation": "./.yarn/cache/hast-util-to-jsx-runtime-npm-2.3.6-66d3d660a9-27297e0284.zip/node_modules/hast-util-to-jsx-runtime/",\
-        "packageDependencies": [\
-          ["@types/estree", "npm:1.0.9"],\
-          ["@types/hast", "npm:3.0.4"],\
-          ["@types/unist", "npm:3.0.3"],\
-          ["comma-separated-tokens", "npm:2.0.3"],\
-          ["devlop", "npm:1.1.0"],\
-          ["estree-util-is-identifier-name", "npm:3.0.0"],\
-          ["hast-util-to-jsx-runtime", "npm:2.3.6"],\
-          ["hast-util-whitespace", "npm:3.0.0"],\
-          ["mdast-util-mdx-expression", "npm:2.0.1"],\
-          ["mdast-util-mdx-jsx", "npm:3.2.0"],\
-          ["mdast-util-mdxjs-esm", "npm:2.0.1"],\
-          ["property-information", "npm:7.2.0"],\
-          ["space-separated-tokens", "npm:2.0.2"],\
-          ["style-to-js", "npm:1.1.21"],\
-          ["unist-util-position", "npm:5.0.0"],\
-          ["vfile-message", "npm:4.0.3"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["hast-util-whitespace", [\
-      ["npm:3.0.0", {\
-        "packageLocation": "./.yarn/cache/hast-util-whitespace-npm-3.0.0-215dd4954b-b898bc9fe2.zip/node_modules/hast-util-whitespace/",\
-        "packageDependencies": [\
-          ["@types/hast", "npm:3.0.4"],\
-          ["hast-util-whitespace", "npm:3.0.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["hastscript", [\
-      ["npm:9.0.1", {\
-        "packageLocation": "./.yarn/cache/hastscript-npm-9.0.1-1e9d654d34-18dc8064e5.zip/node_modules/hastscript/",\
-        "packageDependencies": [\
-          ["@types/hast", "npm:3.0.4"],\
-          ["comma-separated-tokens", "npm:2.0.3"],\
-          ["hast-util-parse-selector", "npm:4.0.0"],\
-          ["hastscript", "npm:9.0.1"],\
-          ["property-information", "npm:7.2.0"],\
-          ["space-separated-tokens", "npm:2.0.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["highlight.js", [\
-      ["npm:10.7.3", {\
-        "packageLocation": "./.yarn/cache/highlight.js-npm-10.7.3-247e67d5c0-073837eaf8.zip/node_modules/highlight.js/",\
-        "packageDependencies": [\
-          ["highlight.js", "npm:10.7.3"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["highlightjs-vue", [\
-      ["npm:1.0.0", {\
-        "packageLocation": "./.yarn/cache/highlightjs-vue-npm-1.0.0-dde75cc994-9be378c70b.zip/node_modules/highlightjs-vue/",\
-        "packageDependencies": [\
-          ["highlightjs-vue", "npm:1.0.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["hpagent", [\
       ["npm:1.2.0", {\
         "packageLocation": "./.yarn/cache/hpagent-npm-1.2.0-0f725aa4fe-505ef42e5e.zip/node_modules/hpagent/",\
         "packageDependencies": [\
           ["hpagent", "npm:1.2.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["html-url-attributes", [\
-      ["npm:3.0.1", {\
-        "packageLocation": "./.yarn/cache/html-url-attributes-npm-3.0.1-cae1612822-496e4908aa.zip/node_modules/html-url-attributes/",\
-        "packageDependencies": [\
-          ["html-url-attributes", "npm:3.0.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -9404,15 +6836,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["inline-style-parser", [\
-      ["npm:0.2.7", {\
-        "packageLocation": "./.yarn/cache/inline-style-parser-npm-0.2.7-f6a53ea0a2-d884d76f84.zip/node_modules/inline-style-parser/",\
-        "packageDependencies": [\
-          ["inline-style-parser", "npm:0.2.7"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["internal-slot", [\
       ["npm:1.1.0", {\
         "packageLocation": "./.yarn/cache/internal-slot-npm-1.1.0-269ac0e8be-03966f5e25.zip/node_modules/internal-slot/",\
@@ -9421,26 +6844,6 @@ const RAW_RUNTIME_STATE =
           ["hasown", "npm:2.0.4"],\
           ["internal-slot", "npm:1.1.0"],\
           ["side-channel", "npm:1.1.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["is-alphabetical", [\
-      ["npm:2.0.1", {\
-        "packageLocation": "./.yarn/cache/is-alphabetical-npm-2.0.1-054fa4f335-932367456f.zip/node_modules/is-alphabetical/",\
-        "packageDependencies": [\
-          ["is-alphabetical", "npm:2.0.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["is-alphanumerical", [\
-      ["npm:2.0.1", {\
-        "packageLocation": "./.yarn/cache/is-alphanumerical-npm-2.0.1-33fafdbb47-4b35c42b18.zip/node_modules/is-alphanumerical/",\
-        "packageDependencies": [\
-          ["is-alphabetical", "npm:2.0.1"],\
-          ["is-alphanumerical", "npm:2.0.1"],\
-          ["is-decimal", "npm:2.0.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -9543,15 +6946,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["is-decimal", [\
-      ["npm:2.0.1", {\
-        "packageLocation": "./.yarn/cache/is-decimal-npm-2.0.1-828eaaadd3-8085dd66f7.zip/node_modules/is-decimal/",\
-        "packageDependencies": [\
-          ["is-decimal", "npm:2.0.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["is-docker", [\
       ["npm:3.0.0", {\
         "packageLocation": "./.yarn/cache/is-docker-npm-3.0.0-1570e32177-d2c4f8e6d3.zip/node_modules/is-docker/",\
@@ -9610,15 +7004,6 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["is-extglob", "npm:2.1.1"],\
           ["is-glob", "npm:4.0.3"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["is-hexadecimal", [\
-      ["npm:2.0.1", {\
-        "packageLocation": "./.yarn/cache/is-hexadecimal-npm-2.0.1-00f396bd63-3eb60fe2f1.zip/node_modules/is-hexadecimal/",\
-        "packageDependencies": [\
-          ["is-hexadecimal", "npm:2.0.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -9856,21 +7241,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["iterator.prototype", [\
-      ["npm:1.1.5", {\
-        "packageLocation": "./.yarn/cache/iterator.prototype-npm-1.1.5-923c4c9977-f7a262808e.zip/node_modules/iterator.prototype/",\
-        "packageDependencies": [\
-          ["define-data-property", "npm:1.1.4"],\
-          ["es-object-atoms", "npm:1.1.2"],\
-          ["get-intrinsic", "npm:1.3.1"],\
-          ["get-proto", "npm:1.0.1"],\
-          ["has-symbols", "npm:1.1.0"],\
-          ["iterator.prototype", "npm:1.1.5"],\
-          ["set-function-name", "npm:2.0.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["jiti", [\
       ["npm:2.7.0", {\
         "packageLocation": "./.yarn/cache/jiti-npm-2.7.0-8852ca77cf-1b1e2310a4.zip/node_modules/jiti/",\
@@ -10000,19 +7370,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["jsx-ast-utils", [\
-      ["npm:3.3.5", {\
-        "packageLocation": "./.yarn/cache/jsx-ast-utils-npm-3.3.5-114c80f97a-a32679e9cb.zip/node_modules/jsx-ast-utils/",\
-        "packageDependencies": [\
-          ["array-includes", "npm:3.1.9"],\
-          ["array.prototype.flat", "npm:1.3.3"],\
-          ["jsx-ast-utils", "npm:3.3.5"],\
-          ["object.assign", "npm:4.1.7"],\
-          ["object.values", "npm:1.2.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["keyv", [\
       ["npm:4.5.4", {\
         "packageLocation": "./.yarn/cache/keyv-npm-4.5.4-4c8e2cf7f7-aa52f3c5e1.zip/node_modules/keyv/",\
@@ -10073,82 +7430,11 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["longest-streak", [\
-      ["npm:3.1.0", {\
-        "packageLocation": "./.yarn/cache/longest-streak-npm-3.1.0-e2ab1c40ee-7c2f02d045.zip/node_modules/longest-streak/",\
-        "packageDependencies": [\
-          ["longest-streak", "npm:3.1.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["loose-envify", [\
-      ["npm:1.4.0", {\
-        "packageLocation": "./.yarn/cache/loose-envify-npm-1.4.0-6307b72ccf-655d110220.zip/node_modules/loose-envify/",\
-        "packageDependencies": [\
-          ["js-tokens", "npm:4.0.0"],\
-          ["loose-envify", "npm:1.4.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["lowercase-keys", [\
       ["npm:2.0.0", {\
         "packageLocation": "./.yarn/cache/lowercase-keys-npm-2.0.0-1876065a32-f82a2b3568.zip/node_modules/lowercase-keys/",\
         "packageDependencies": [\
           ["lowercase-keys", "npm:2.0.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["lowlight", [\
-      ["npm:1.20.0", {\
-        "packageLocation": "./.yarn/cache/lowlight-npm-1.20.0-771a13490e-728bce6f6f.zip/node_modules/lowlight/",\
-        "packageDependencies": [\
-          ["fault", "npm:1.0.4"],\
-          ["highlight.js", "npm:10.7.3"],\
-          ["lowlight", "npm:1.20.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["lucide-react", [\
-      ["npm:1.23.0", {\
-        "packageLocation": "./.yarn/cache/lucide-react-npm-1.23.0-d0f3d0f636-1cb2108d81.zip/node_modules/lucide-react/",\
-        "packageDependencies": [\
-          ["lucide-react", "npm:1.23.0"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["npm:1.76.0", {\
-        "packageLocation": "./.yarn/cache/lucide-react-npm-1.76.0-e17410e01f-73d734d1e2.zip/node_modules/lucide-react/",\
-        "packageDependencies": [\
-          ["lucide-react", "npm:1.76.0"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0", {\
-        "packageLocation": "./.yarn/__virtual__/lucide-react-virtual-e64612981f/0/cache/lucide-react-npm-1.76.0-e17410e01f-73d734d1e2.zip/node_modules/lucide-react/",\
-        "packageDependencies": [\
-          ["@types/react", "npm:19.3.0"],\
-          ["lucide-react", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:1.76.0"],\
-          ["react", "npm:19.3.0"]\
-        ],\
-        "packagePeers": [\
-          "@types/react",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0", {\
-        "packageLocation": "./.yarn/__virtual__/lucide-react-virtual-a5b8cc2b3d/0/cache/lucide-react-npm-1.23.0-d0f3d0f636-1cb2108d81.zip/node_modules/lucide-react/",\
-        "packageDependencies": [\
-          ["@types/react", "npm:19.3.0"],\
-          ["lucide-react", "virtual:90b5be6768a8587d28962cdf34c2f407284baa334d978c6839b8fb183eefea01023e226e6c7ecee46fc25488ff79059142df94aac63559b53e194b888c8840b1#npm:1.23.0"],\
-          ["react", "npm:19.3.0"]\
-        ],\
-        "packagePeers": [\
-          "react"\
         ],\
         "linkType": "HARD"\
       }]\
@@ -10189,104 +7475,6 @@ const RAW_RUNTIME_STATE =
           ["micromark-util-symbol", "npm:2.0.1"],\
           ["micromark-util-types", "npm:2.0.2"],\
           ["unist-util-stringify-position", "npm:4.0.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["mdast-util-mdx-expression", [\
-      ["npm:2.0.1", {\
-        "packageLocation": "./.yarn/cache/mdast-util-mdx-expression-npm-2.0.1-366188f828-9a1e57940f.zip/node_modules/mdast-util-mdx-expression/",\
-        "packageDependencies": [\
-          ["@types/estree-jsx", "npm:1.0.5"],\
-          ["@types/hast", "npm:3.0.4"],\
-          ["@types/mdast", "npm:4.0.4"],\
-          ["devlop", "npm:1.1.0"],\
-          ["mdast-util-from-markdown", "npm:2.0.3"],\
-          ["mdast-util-mdx-expression", "npm:2.0.1"],\
-          ["mdast-util-to-markdown", "npm:2.1.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["mdast-util-mdx-jsx", [\
-      ["npm:3.2.0", {\
-        "packageLocation": "./.yarn/cache/mdast-util-mdx-jsx-npm-3.2.0-5ecac0b4b2-3acadaf3b9.zip/node_modules/mdast-util-mdx-jsx/",\
-        "packageDependencies": [\
-          ["@types/estree-jsx", "npm:1.0.5"],\
-          ["@types/hast", "npm:3.0.4"],\
-          ["@types/mdast", "npm:4.0.4"],\
-          ["@types/unist", "npm:3.0.3"],\
-          ["ccount", "npm:2.0.1"],\
-          ["devlop", "npm:1.1.0"],\
-          ["mdast-util-from-markdown", "npm:2.0.3"],\
-          ["mdast-util-mdx-jsx", "npm:3.2.0"],\
-          ["mdast-util-to-markdown", "npm:2.1.2"],\
-          ["parse-entities", "npm:4.0.2"],\
-          ["stringify-entities", "npm:4.0.4"],\
-          ["unist-util-stringify-position", "npm:4.0.0"],\
-          ["vfile-message", "npm:4.0.3"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["mdast-util-mdxjs-esm", [\
-      ["npm:2.0.1", {\
-        "packageLocation": "./.yarn/cache/mdast-util-mdxjs-esm-npm-2.0.1-4431068664-5bda92fc15.zip/node_modules/mdast-util-mdxjs-esm/",\
-        "packageDependencies": [\
-          ["@types/estree-jsx", "npm:1.0.5"],\
-          ["@types/hast", "npm:3.0.4"],\
-          ["@types/mdast", "npm:4.0.4"],\
-          ["devlop", "npm:1.1.0"],\
-          ["mdast-util-from-markdown", "npm:2.0.3"],\
-          ["mdast-util-mdxjs-esm", "npm:2.0.1"],\
-          ["mdast-util-to-markdown", "npm:2.1.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["mdast-util-phrasing", [\
-      ["npm:4.1.0", {\
-        "packageLocation": "./.yarn/cache/mdast-util-phrasing-npm-4.1.0-30939ebbcd-bf6c31d513.zip/node_modules/mdast-util-phrasing/",\
-        "packageDependencies": [\
-          ["@types/mdast", "npm:4.0.4"],\
-          ["mdast-util-phrasing", "npm:4.1.0"],\
-          ["unist-util-is", "npm:6.0.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["mdast-util-to-hast", [\
-      ["npm:13.2.1", {\
-        "packageLocation": "./.yarn/cache/mdast-util-to-hast-npm-13.2.1-c34c4454f4-3eeaf28a5e.zip/node_modules/mdast-util-to-hast/",\
-        "packageDependencies": [\
-          ["@types/hast", "npm:3.0.4"],\
-          ["@types/mdast", "npm:4.0.4"],\
-          ["@ungap/structured-clone", "npm:1.3.2"],\
-          ["devlop", "npm:1.1.0"],\
-          ["mdast-util-to-hast", "npm:13.2.1"],\
-          ["micromark-util-sanitize-uri", "npm:2.0.1"],\
-          ["trim-lines", "npm:3.0.1"],\
-          ["unist-util-position", "npm:5.0.0"],\
-          ["unist-util-visit", "npm:5.1.0"],\
-          ["vfile", "npm:6.0.3"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["mdast-util-to-markdown", [\
-      ["npm:2.1.2", {\
-        "packageLocation": "./.yarn/cache/mdast-util-to-markdown-npm-2.1.2-40d984eac3-4649722a60.zip/node_modules/mdast-util-to-markdown/",\
-        "packageDependencies": [\
-          ["@types/mdast", "npm:4.0.4"],\
-          ["@types/unist", "npm:3.0.3"],\
-          ["longest-streak", "npm:3.1.0"],\
-          ["mdast-util-phrasing", "npm:4.1.0"],\
-          ["mdast-util-to-markdown", "npm:2.1.2"],\
-          ["mdast-util-to-string", "npm:4.0.0"],\
-          ["micromark-util-classify-character", "npm:2.0.1"],\
-          ["micromark-util-decode-string", "npm:2.0.1"],\
-          ["unist-util-visit", "npm:5.1.0"],\
-          ["zwitch", "npm:2.0.4"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -10722,15 +7910,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["object-assign", [\
-      ["npm:4.1.1", {\
-        "packageLocation": "./.yarn/cache/object-assign-npm-4.1.1-1004ad6dec-1f4df99451.zip/node_modules/object-assign/",\
-        "packageDependencies": [\
-          ["object-assign", "npm:4.1.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["object-inspect", [\
       ["npm:1.13.4", {\
         "packageLocation": "./.yarn/cache/object-inspect-npm-1.13.4-4e741f9806-d7f8711e80.zip/node_modules/object-inspect/",\
@@ -10836,16 +8015,16 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["open", [\
-      ["npm:11.0.0", {\
-        "packageLocation": "./.yarn/unplugged/open-npm-11.0.0-f702975017/node_modules/open/",\
+      ["npm:11.0.4", {\
+        "packageLocation": "./.yarn/unplugged/open-npm-11.0.4-83ea1c2e5d/node_modules/open/",\
         "packageDependencies": [\
-          ["default-browser", "npm:5.5.0"],\
+          ["default-browser", "npm:5.5.1"],\
           ["define-lazy-prop", "npm:3.0.0"],\
           ["is-in-ssh", "npm:1.0.0"],\
           ["is-inside-container", "npm:1.0.0"],\
-          ["open", "npm:11.0.0"],\
-          ["powershell-utils", "npm:0.1.0"],\
-          ["wsl-utils", "npm:0.3.1"]\
+          ["open", "npm:11.0.4"],\
+          ["powershell-utils", "npm:0.2.1"],\
+          ["wsl-utils", "npm:1.0.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -10938,22 +8117,6 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["callsites", "npm:3.1.0"],\
           ["parent-module", "npm:1.0.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["parse-entities", [\
-      ["npm:4.0.2", {\
-        "packageLocation": "./.yarn/cache/parse-entities-npm-4.0.2-e6f75f611a-a13906b115.zip/node_modules/parse-entities/",\
-        "packageDependencies": [\
-          ["@types/unist", "npm:2.0.11"],\
-          ["character-entities-legacy", "npm:3.0.0"],\
-          ["character-reference-invalid", "npm:2.0.1"],\
-          ["decode-named-character-reference", "npm:1.3.0"],\
-          ["is-alphanumerical", "npm:2.0.1"],\
-          ["is-decimal", "npm:2.0.1"],\
-          ["is-hexadecimal", "npm:2.0.1"],\
-          ["parse-entities", "npm:4.0.2"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -11075,17 +8238,17 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["powershell-utils", [\
-      ["npm:0.1.0", {\
-        "packageLocation": "./.yarn/cache/powershell-utils-npm-0.1.0-bce5e820f1-a64713cf35.zip/node_modules/powershell-utils/",\
-        "packageDependencies": [\
-          ["powershell-utils", "npm:0.1.0"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
       ["npm:0.2.0", {\
         "packageLocation": "./.yarn/cache/powershell-utils-npm-0.2.0-064921fe0c-0fa649e933.zip/node_modules/powershell-utils/",\
         "packageDependencies": [\
           ["powershell-utils", "npm:0.2.0"]\
+        ],\
+        "linkType": "HARD"\
+      }],\
+      ["npm:0.2.1", {\
+        "packageLocation": "./.yarn/cache/powershell-utils-npm-0.2.1-d48839f655-be60cd95e7.zip/node_modules/powershell-utils/",\
+        "packageDependencies": [\
+          ["powershell-utils", "npm:0.2.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -11114,36 +8277,6 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["parse-ms", "npm:4.0.0"],\
           ["pretty-ms", "npm:9.3.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["prismjs", [\
-      ["npm:1.30.0", {\
-        "packageLocation": "./.yarn/cache/prismjs-npm-1.30.0-c3c5ff824c-f56205bfd5.zip/node_modules/prismjs/",\
-        "packageDependencies": [\
-          ["prismjs", "npm:1.30.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["prop-types", [\
-      ["npm:15.8.1", {\
-        "packageLocation": "./.yarn/cache/prop-types-npm-15.8.1-17c71ee7ee-59ece7ca2f.zip/node_modules/prop-types/",\
-        "packageDependencies": [\
-          ["loose-envify", "npm:1.4.0"],\
-          ["object-assign", "npm:4.1.1"],\
-          ["prop-types", "npm:15.8.1"],\
-          ["react-is", "npm:16.13.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["property-information", [\
-      ["npm:7.2.0", {\
-        "packageLocation": "./.yarn/cache/property-information-npm-7.2.0-edf6d57a91-03662c8f9e.zip/node_modules/property-information/",\
-        "packageDependencies": [\
-          ["property-information", "npm:7.2.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -11186,169 +8319,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["react", [\
-      ["npm:19.3.0", {\
-        "packageLocation": "./.yarn/cache/react-npm-19.3.0-81507f077b-dd3099c3c4.zip/node_modules/react/",\
-        "packageDependencies": [\
-          ["react", "npm:19.3.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["react-dom", [\
-      ["npm:19.3.0", {\
-        "packageLocation": "./.yarn/cache/react-dom-npm-19.3.0-b16b0f2b73-c513044b72.zip/node_modules/react-dom/",\
-        "packageDependencies": [\
-          ["react-dom", "npm:19.3.0"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0", {\
-        "packageLocation": "./.yarn/__virtual__/react-dom-virtual-45582c8783/0/cache/react-dom-npm-19.3.0-b16b0f2b73-c513044b72.zip/node_modules/react-dom/",\
-        "packageDependencies": [\
-          ["@types/react", "npm:19.3.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["scheduler", "npm:0.28.0"]\
-        ],\
-        "packagePeers": [\
-          "@types/react",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:19.3.0", {\
-        "packageLocation": "./.yarn/__virtual__/react-dom-virtual-d022c74655/0/cache/react-dom-npm-19.3.0-b16b0f2b73-c513044b72.zip/node_modules/react-dom/",\
-        "packageDependencies": [\
-          ["@types/react", null],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:19.3.0"],\
-          ["scheduler", "npm:0.28.0"]\
-        ],\
-        "packagePeers": [\
-          "@types/react",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["react-is", [\
-      ["npm:16.13.1", {\
-        "packageLocation": "./.yarn/cache/react-is-npm-16.13.1-a9b9382b4f-33977da7a5.zip/node_modules/react-is/",\
-        "packageDependencies": [\
-          ["react-is", "npm:16.13.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["react-markdown", [\
-      ["npm:10.1.0", {\
-        "packageLocation": "./.yarn/cache/react-markdown-npm-10.1.0-6f8037a507-4a5dc7d15c.zip/node_modules/react-markdown/",\
-        "packageDependencies": [\
-          ["react-markdown", "npm:10.1.0"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0", {\
-        "packageLocation": "./.yarn/__virtual__/react-markdown-virtual-ea68d99524/0/cache/react-markdown-npm-10.1.0-6f8037a507-4a5dc7d15c.zip/node_modules/react-markdown/",\
-        "packageDependencies": [\
-          ["@types/hast", "npm:3.0.4"],\
-          ["@types/mdast", "npm:4.0.4"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["devlop", "npm:1.1.0"],\
-          ["hast-util-to-jsx-runtime", "npm:2.3.6"],\
-          ["html-url-attributes", "npm:3.0.1"],\
-          ["mdast-util-to-hast", "npm:13.2.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-markdown", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:10.1.0"],\
-          ["remark-parse", "npm:11.0.0"],\
-          ["remark-rehype", "npm:11.1.2"],\
-          ["unified", "npm:11.0.5"],\
-          ["unist-util-visit", "npm:5.1.0"],\
-          ["vfile", "npm:6.0.3"]\
-        ],\
-        "packagePeers": [\
-          "@types/react",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["react-router", [\
-      ["npm:8.5.2", {\
-        "packageLocation": "./.yarn/cache/react-router-npm-8.5.2-c8cd17d846-4ff6e74255.zip/node_modules/react-router/",\
-        "packageDependencies": [\
-          ["react-router", "npm:8.5.2"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:2d40c68d7d594499eee44436e8ffe68765125c3aa0e1d291e7e98ae6e0523d9e2f7addea97aa2302dd88440a6a08574f1532f5467d9b7c4bc8879237baa381e3#npm:8.5.2", {\
-        "packageLocation": "./.yarn/__virtual__/react-router-virtual-669429b590/0/cache/react-router-npm-8.5.2-c8cd17d846-4ff6e74255.zip/node_modules/react-router/",\
-        "packageDependencies": [\
-          ["@remix-run/route-pattern", "npm:0.22.1"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["cookie-es", "npm:3.1.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:19.3.0"],\
-          ["react-router", "virtual:2d40c68d7d594499eee44436e8ffe68765125c3aa0e1d291e7e98ae6e0523d9e2f7addea97aa2302dd88440a6a08574f1532f5467d9b7c4bc8879237baa381e3#npm:8.5.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2", {\
-        "packageLocation": "./.yarn/__virtual__/react-router-virtual-dd1d870e86/0/cache/react-router-npm-8.5.2-c8cd17d846-4ff6e74255.zip/node_modules/react-router/",\
-        "packageDependencies": [\
-          ["@remix-run/route-pattern", "npm:0.22.1"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["@types/react-dom", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:19.3.0"],\
-          ["cookie-es", "npm:3.1.1"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:3f0f767a8b612425719206950d899926cb3d5104f45605249983d62d8c49ecd6ac0384f4e743c9d7d689ecc38d559ce4f4a0ca9be0545e40b4339321b79f9a1e#npm:19.3.0"],\
-          ["react-router", "virtual:63bc1dd3b834558a82da8cc07750d49ff3669706117e403d040bb83f38c8c51955eb3894fffb0aeb4ee0d7116f34ee7028373c3dc4a21711c10ef6092298afa5#npm:8.5.2"]\
-        ],\
-        "packagePeers": [\
-          "@types/react-dom",\
-          "@types/react",\
-          "react-dom",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["react-syntax-highlighter", [\
-      ["npm:16.1.2", {\
-        "packageLocation": "./.yarn/cache/react-syntax-highlighter-npm-16.1.2-7b434b6dd0-88e44964f2.zip/node_modules/react-syntax-highlighter/",\
-        "packageDependencies": [\
-          ["react-syntax-highlighter", "npm:16.1.2"]\
-        ],\
-        "linkType": "SOFT"\
-      }],\
-      ["virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2", {\
-        "packageLocation": "./.yarn/__virtual__/react-syntax-highlighter-virtual-8b09f9ccfd/0/cache/react-syntax-highlighter-npm-16.1.2-7b434b6dd0-88e44964f2.zip/node_modules/react-syntax-highlighter/",\
-        "packageDependencies": [\
-          ["@babel/runtime", "npm:7.29.7"],\
-          ["@types/react", "npm:19.3.0"],\
-          ["highlight.js", "npm:10.7.3"],\
-          ["highlightjs-vue", "npm:1.0.0"],\
-          ["lowlight", "npm:1.20.0"],\
-          ["prismjs", "npm:1.30.0"],\
-          ["react", "npm:19.3.0"],\
-          ["react-syntax-highlighter", "virtual:8b709538934b78b72f8ee757b6ad89978c7b7a694cd2a27f3a72cdb492731d8b69ecf75c99c7dd665b9e95524ca4b75672f8533ecebd49df11c8a392ba097651#npm:16.1.2"],\
-          ["refractor", "npm:5.0.0"]\
-        ],\
-        "packagePeers": [\
-          "@types/react",\
-          "react"\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["reflect.getprototypeof", [\
       ["npm:1.0.10", {\
         "packageLocation": "./.yarn/cache/reflect.getprototypeof-npm-1.0.10-8c3ce862a2-7facec28c8.zip/node_modules/reflect.getprototypeof/",\
@@ -11366,19 +8336,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["refractor", [\
-      ["npm:5.0.0", {\
-        "packageLocation": "./.yarn/cache/refractor-npm-5.0.0-e9b599ac72-7b69a3b525.zip/node_modules/refractor/",\
-        "packageDependencies": [\
-          ["@types/hast", "npm:3.0.4"],\
-          ["@types/prismjs", "npm:1.26.6"],\
-          ["hastscript", "npm:9.0.1"],\
-          ["parse-entities", "npm:4.0.2"],\
-          ["refractor", "npm:5.0.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["regexp.prototype.flags", [\
       ["npm:1.5.4", {\
         "packageLocation": "./.yarn/cache/regexp.prototype.flags-npm-1.5.4-39008ab64c-83b88e6115.zip/node_modules/regexp.prototype.flags/",\
@@ -11390,33 +8347,6 @@ const RAW_RUNTIME_STATE =
           ["gopd", "npm:1.2.0"],\
           ["regexp.prototype.flags", "npm:1.5.4"],\
           ["set-function-name", "npm:2.0.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["remark-parse", [\
-      ["npm:11.0.0", {\
-        "packageLocation": "./.yarn/cache/remark-parse-npm-11.0.0-6484fba69e-6eed15ddb8.zip/node_modules/remark-parse/",\
-        "packageDependencies": [\
-          ["@types/mdast", "npm:4.0.4"],\
-          ["mdast-util-from-markdown", "npm:2.0.3"],\
-          ["micromark-util-types", "npm:2.0.2"],\
-          ["remark-parse", "npm:11.0.0"],\
-          ["unified", "npm:11.0.5"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["remark-rehype", [\
-      ["npm:11.1.2", {\
-        "packageLocation": "./.yarn/cache/remark-rehype-npm-11.1.2-26f5ed7456-f9eccacfb5.zip/node_modules/remark-rehype/",\
-        "packageDependencies": [\
-          ["@types/hast", "npm:3.0.4"],\
-          ["@types/mdast", "npm:4.0.4"],\
-          ["mdast-util-to-hast", "npm:13.2.1"],\
-          ["remark-rehype", "npm:11.1.2"],\
-          ["unified", "npm:11.0.5"],\
-          ["vfile", "npm:6.0.3"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -11506,15 +8436,14 @@ const RAW_RUNTIME_STATE =
           ["@changesets/cli", "npm:3.0.3"],\
           ["@commitlint/cli", "npm:21.2.4"],\
           ["@commitlint/config-conventional", "npm:21.2.4"],\
+          ["@crab-dev/aot-dom", "npm:0.2.0"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
-          ["@crab-dev/wake", "virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:0.1.57"],\
+          ["@crab-dev/wake", "npm:0.2.0"],\
           ["@playwright/test", "npm:1.65.1"],\
           ["@types/node", "npm:26.6.6"],\
           ["@typescript/old", "patch:typescript@npm%3A6.0.2#optional!builtin<compat/typescript>::version=6.0.2&hash=5786d5"],\
           ["@yarnpkg/sdks", "patch:@yarnpkg/sdks@npm%3A3.3.1#~/.yarn/patches/@yarnpkg-sdks-npm-3.3.1-7005f833be.patch::version=3.3.1&hash=86c3c2"],\
           ["husky", "npm:9.1.7"],\
-          ["react", "npm:19.3.0"],\
-          ["react-dom", "virtual:dc3fc578bfa5e06182a4d2be39ede0bc5b74940b1ffe0d70c26892ab140a4699787750fba175dc306292e80b4aa2c8c5f68c2a821e69b2c37e360c0dff36ff66#npm:19.3.0"],\
           ["root-workspace-0b6124", "workspace:."],\
           ["turbo", "npm:2.11.13"],\
           ["typescript", "patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"]\
@@ -11587,15 +8516,6 @@ const RAW_RUNTIME_STATE =
           ["es-errors", "npm:1.3.0"],\
           ["is-regex", "npm:1.2.1"],\
           ["safe-regex-test", "npm:1.1.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["scheduler", [\
-      ["npm:0.28.0", {\
-        "packageLocation": "./.yarn/cache/scheduler-npm-0.28.0-94e213070c-783c8e5ce8.zip/node_modules/scheduler/",\
-        "packageDependencies": [\
-          ["scheduler", "npm:0.28.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -11761,15 +8681,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["space-separated-tokens", [\
-      ["npm:2.0.2", {\
-        "packageLocation": "./.yarn/cache/space-separated-tokens-npm-2.0.2-b7ff42c9c6-6173e1d903.zip/node_modules/space-separated-tokens/",\
-        "packageDependencies": [\
-          ["space-separated-tokens", "npm:2.0.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["stop-iteration-iterator", [\
       ["npm:1.1.0", {\
         "packageLocation": "./.yarn/cache/stop-iteration-iterator-npm-1.1.0-057344287e-de4e45706b.zip/node_modules/stop-iteration-iterator/",\
@@ -11792,45 +8703,12 @@ const RAW_RUNTIME_STATE =
         ],\
         "linkType": "HARD"\
       }],\
-      ["npm:8.2.2", {\
-        "packageLocation": "./.yarn/cache/string-width-npm-8.2.2-0bda90c64f-895624534e.zip/node_modules/string-width/",\
+      ["npm:9.0.0", {\
+        "packageLocation": "./.yarn/cache/string-width-npm-9.0.0-851b46c78a-fe42088317.zip/node_modules/string-width/",\
         "packageDependencies": [\
-          ["get-east-asian-width", "npm:1.6.0"],\
-          ["string-width", "npm:8.2.2"],\
+          ["get-east-asian-width", "npm:1.7.0"],\
+          ["string-width", "npm:9.0.0"],\
           ["strip-ansi", "npm:7.2.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["string.prototype.matchall", [\
-      ["npm:4.0.12", {\
-        "packageLocation": "./.yarn/cache/string.prototype.matchall-npm-4.0.12-0bc859367d-1a53328ada.zip/node_modules/string.prototype.matchall/",\
-        "packageDependencies": [\
-          ["call-bind", "npm:1.0.9"],\
-          ["call-bound", "npm:1.0.4"],\
-          ["define-properties", "npm:1.2.1"],\
-          ["es-abstract", "npm:1.24.2"],\
-          ["es-errors", "npm:1.3.0"],\
-          ["es-object-atoms", "npm:1.1.2"],\
-          ["get-intrinsic", "npm:1.3.1"],\
-          ["gopd", "npm:1.2.0"],\
-          ["has-symbols", "npm:1.1.0"],\
-          ["internal-slot", "npm:1.1.0"],\
-          ["regexp.prototype.flags", "npm:1.5.4"],\
-          ["set-function-name", "npm:2.0.2"],\
-          ["side-channel", "npm:1.1.1"],\
-          ["string.prototype.matchall", "npm:4.0.12"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["string.prototype.repeat", [\
-      ["npm:1.0.0", {\
-        "packageLocation": "./.yarn/cache/string.prototype.repeat-npm-1.0.0-3f87f5fd9e-94c7978566.zip/node_modules/string.prototype.repeat/",\
-        "packageDependencies": [\
-          ["define-properties", "npm:1.2.1"],\
-          ["es-abstract", "npm:1.24.2"],\
-          ["string.prototype.repeat", "npm:1.0.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -11873,17 +8751,6 @@ const RAW_RUNTIME_STATE =
           ["define-properties", "npm:1.2.1"],\
           ["es-object-atoms", "npm:1.1.2"],\
           ["string.prototype.trimstart", "npm:1.0.8"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["stringify-entities", [\
-      ["npm:4.0.4", {\
-        "packageLocation": "./.yarn/cache/stringify-entities-npm-4.0.4-68e836e40b-537c7e6563.zip/node_modules/stringify-entities/",\
-        "packageDependencies": [\
-          ["character-entities-html4", "npm:2.1.0"],\
-          ["character-entities-legacy", "npm:3.0.0"],\
-          ["stringify-entities", "npm:4.0.4"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -11940,26 +8807,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["style-to-js", [\
-      ["npm:1.1.21", {\
-        "packageLocation": "./.yarn/cache/style-to-js-npm-1.1.21-dde24b7a46-94231aa80f.zip/node_modules/style-to-js/",\
-        "packageDependencies": [\
-          ["style-to-js", "npm:1.1.21"],\
-          ["style-to-object", "npm:1.0.14"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["style-to-object", [\
-      ["npm:1.0.14", {\
-        "packageLocation": "./.yarn/cache/style-to-object-npm-1.0.14-fd5f299af0-854d9e9b77.zip/node_modules/style-to-object/",\
-        "packageDependencies": [\
-          ["inline-style-parser", "npm:0.2.7"],\
-          ["style-to-object", "npm:1.0.14"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["subsume", [\
       ["npm:4.0.0", {\
         "packageLocation": "./.yarn/cache/subsume-npm-4.0.0-48e4b80fd5-f77349c6e1.zip/node_modules/subsume/",\
@@ -11995,15 +8842,6 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/system-architecture-npm-0.1.0-d273b78665-1969974ea5.zip/node_modules/system-architecture/",\
         "packageDependencies": [\
           ["system-architecture", "npm:0.1.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["tabbable", [\
-      ["npm:6.5.0", {\
-        "packageLocation": "./.yarn/cache/tabbable-npm-6.5.0-2a0c623af6-7d778af05a.zip/node_modules/tabbable/",\
-        "packageDependencies": [\
-          ["tabbable", "npm:6.5.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -12073,24 +8911,6 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/treeify-npm-1.1.0-abf9292333-2f0dea9e89.zip/node_modules/treeify/",\
         "packageDependencies": [\
           ["treeify", "npm:1.1.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["trim-lines", [\
-      ["npm:3.0.1", {\
-        "packageLocation": "./.yarn/cache/trim-lines-npm-3.0.1-24471f7e84-3a1611fa9e.zip/node_modules/trim-lines/",\
-        "packageDependencies": [\
-          ["trim-lines", "npm:3.0.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["trough", [\
-      ["npm:2.2.0", {\
-        "packageLocation": "./.yarn/cache/trough-npm-2.2.0-270c93d515-58b671fc97.zip/node_modules/trough/",\
-        "packageDependencies": [\
-          ["trough", "npm:2.2.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -12313,48 +9133,12 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["unified", [\
-      ["npm:11.0.5", {\
-        "packageLocation": "./.yarn/cache/unified-npm-11.0.5-ac5333017e-53c8e685f5.zip/node_modules/unified/",\
-        "packageDependencies": [\
-          ["@types/unist", "npm:3.0.3"],\
-          ["bail", "npm:2.0.2"],\
-          ["devlop", "npm:1.1.0"],\
-          ["extend", "npm:3.0.2"],\
-          ["is-plain-obj", "npm:4.1.0"],\
-          ["trough", "npm:2.2.0"],\
-          ["unified", "npm:11.0.5"],\
-          ["vfile", "npm:6.0.3"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["unique-string", [\
       ["npm:3.0.0", {\
         "packageLocation": "./.yarn/cache/unique-string-npm-3.0.0-1a556e406a-b35ea034b1.zip/node_modules/unique-string/",\
         "packageDependencies": [\
           ["crypto-random-string", "npm:4.0.0"],\
           ["unique-string", "npm:3.0.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["unist-util-is", [\
-      ["npm:6.0.1", {\
-        "packageLocation": "./.yarn/cache/unist-util-is-npm-6.0.1-fc17ba6acb-5a487d3901.zip/node_modules/unist-util-is/",\
-        "packageDependencies": [\
-          ["@types/unist", "npm:3.0.3"],\
-          ["unist-util-is", "npm:6.0.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["unist-util-position", [\
-      ["npm:5.0.0", {\
-        "packageLocation": "./.yarn/cache/unist-util-position-npm-5.0.0-38f216b0a0-dde3b31e31.zip/node_modules/unist-util-position/",\
-        "packageDependencies": [\
-          ["@types/unist", "npm:3.0.3"],\
-          ["unist-util-position", "npm:5.0.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -12369,57 +9153,12 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["unist-util-visit", [\
-      ["npm:5.1.0", {\
-        "packageLocation": "./.yarn/cache/unist-util-visit-npm-5.1.0-768083cd0a-a56e1bbbf6.zip/node_modules/unist-util-visit/",\
-        "packageDependencies": [\
-          ["@types/unist", "npm:3.0.3"],\
-          ["unist-util-is", "npm:6.0.1"],\
-          ["unist-util-visit", "npm:5.1.0"],\
-          ["unist-util-visit-parents", "npm:6.0.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["unist-util-visit-parents", [\
-      ["npm:6.0.2", {\
-        "packageLocation": "./.yarn/cache/unist-util-visit-parents-npm-6.0.2-985c6332b5-f1e4019dbd.zip/node_modules/unist-util-visit-parents/",\
-        "packageDependencies": [\
-          ["@types/unist", "npm:3.0.3"],\
-          ["unist-util-is", "npm:6.0.1"],\
-          ["unist-util-visit-parents", "npm:6.0.2"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["uri-js", [\
       ["npm:4.4.1", {\
         "packageLocation": "./.yarn/cache/uri-js-npm-4.4.1-66d11cbcaf-4ef57b45aa.zip/node_modules/uri-js/",\
         "packageDependencies": [\
           ["punycode", "npm:2.3.1"],\
           ["uri-js", "npm:4.4.1"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["vfile", [\
-      ["npm:6.0.3", {\
-        "packageLocation": "./.yarn/cache/vfile-npm-6.0.3-a16e09914c-e5d9eb4810.zip/node_modules/vfile/",\
-        "packageDependencies": [\
-          ["@types/unist", "npm:3.0.3"],\
-          ["vfile", "npm:6.0.3"],\
-          ["vfile-message", "npm:4.0.3"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["vfile-message", [\
-      ["npm:4.0.3", {\
-        "packageLocation": "./.yarn/cache/vfile-message-npm-4.0.3-dee0694ee9-33d9f21961.zip/node_modules/vfile-message/",\
-        "packageDependencies": [\
-          ["@types/unist", "npm:3.0.3"],\
-          ["unist-util-stringify-position", "npm:4.0.0"],\
-          ["vfile-message", "npm:4.0.3"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -12539,12 +9278,12 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["wsl-utils", [\
-      ["npm:0.3.1", {\
-        "packageLocation": "./.yarn/cache/wsl-utils-npm-0.3.1-a4942ec282-b3ba99cc6b.zip/node_modules/wsl-utils/",\
+      ["npm:1.0.1", {\
+        "packageLocation": "./.yarn/cache/wsl-utils-npm-1.0.1-28072e47b2-535a7684d6.zip/node_modules/wsl-utils/",\
         "packageDependencies": [\
           ["is-wsl", "npm:3.1.1"],\
-          ["powershell-utils", "npm:0.1.0"],\
-          ["wsl-utils", "npm:0.3.1"]\
+          ["powershell-utils", "npm:0.2.0"],\
+          ["wsl-utils", "npm:1.0.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -12614,15 +9353,6 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/yoctocolors-npm-2.2.0-a17f3c9d07-ca179aa834.zip/node_modules/yoctocolors/",\
         "packageDependencies": [\
           ["yoctocolors", "npm:2.2.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
-    ["zwitch", [\
-      ["npm:2.0.4", {\
-        "packageLocation": "./.yarn/cache/zwitch-npm-2.0.4-13220031e2-3c7830cdd3.zip/node_modules/zwitch/",\
-        "packageDependencies": [\
-          ["zwitch", "npm:2.0.4"]\
         ],\
         "linkType": "HARD"\
       }]\

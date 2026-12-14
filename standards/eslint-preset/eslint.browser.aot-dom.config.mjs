@@ -2,7 +2,6 @@ import globals from "globals";
 import pluginJs from "@eslint/js";
 import tsPlugin from "@typescript-eslint/eslint-plugin";
 import tsParser from "@typescript-eslint/parser";
-import pluginReact from "eslint-plugin-react";
 import pluginImport from "eslint-plugin-import";
 
 /** @type {import('eslint').Linter.Config[]} */
@@ -47,23 +46,17 @@ export default [
             }],
         }
     },
-    { languageOptions: { globals: globals.browser } },
+    { languageOptions: { globals: globals.browser, parserOptions: { ecmaFeatures: { jsx: true } } } },
     pluginJs.configs.recommended,
-    pluginReact.configs.flat.recommended,
     {
         plugins: {
-            import: pluginImport, 
-        },
-        settings: {
-            react: {
-                version: "19.0",
-            }
+            import: pluginImport,
         },
         rules: {
             "no-unused-vars": "off",
             "import/extensions": [
-                "error", 
-                "ignorePackages", // 忽略 npm 第三方包（例如 import React from 'react' 不需要加后缀）
+                "error",
+                "ignorePackages",
                 {
                     js: "always",
                     jsx: "always",
@@ -71,8 +64,6 @@ export default [
                     tsx: "always"
                 }
             ],
-            "react/react-in-jsx-scope": "off",
-            "react/jsx-uses-react": "off",
         }
     }
 ];

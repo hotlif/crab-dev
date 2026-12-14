@@ -1,8 +1,8 @@
-import browserReact from "./eslint.browser.react.config.mjs";
+import browserAotDom from "./eslint.browser.aot-dom.config.mjs";
 import node from "./eslint.node.config.mjs";
 
 export const Browser = {
-    react: browserReact
-}
+    aotDom: browserAotDom,
+};
 
 export const Node = node;
