@@ -1,42 +1,33 @@
-import { Component } from 'react';
-import type { ComponentType, ReactNode } from 'react';
+import { ErrorBoundary, useCell, type ComponentType, type Child } from '@crab-dev/aot-dom';
 import type { RouteErrorBoundaryProps } from './types.js';
 
 interface BoundaryProps {
     locationKey: string;
     fallback: ComponentType<RouteErrorBoundaryProps>;
-    children: ReactNode;
+    children: Child;
 }
 
-interface BoundaryState {
-    locationKey: string;
-    failed: boolean;
-    error: unknown;
-}
-
-// React error boundaries require a class lifecycle. Healthy children are not
-// keyed by location, so navigation does not remount persistent layouts.
-export default class RouteErrorBoundary extends Component<BoundaryProps, BoundaryState> {
-    state: BoundaryState = { locationKey: this.props.locationKey, failed: false, error: undefined };
-
-    static getDerivedStateFromProps(props: BoundaryProps, state: BoundaryState): Partial<BoundaryState> | null {
-        return props.locationKey !== state.locationKey
-            ? { locationKey: props.locationKey, failed: false, error: undefined }
-            : null;
-    }
-
-    static getDerivedStateFromError(error: unknown): Partial<BoundaryState> {
-        return { failed: true, error };
-    }
-
-    reset = (): void => {
-        this.setState({ failed: false, error: undefined });
+export default function RouteErrorBoundary(props: BoundaryProps) {
+    const [attempt, change] = useCell(0);
+    const reset = () => change(value => value + 1);
+    let failedAt: string | undefined;
+    const fallback = (error: unknown) => {
+        failedAt = props.locationKey;
+        const Fallback = props.fallback;
+        return <Fallback error={error} reset={reset} />;
     };
-
-    render(): ReactNode {
-        const Fallback = this.props.fallback;
-        return this.state.failed
-            ? <Fallback error={this.state.error} reset={this.reset} />
-            : this.props.children;
-    }
+    let generation = -1;
+    let boundary: Child;
+    return () => {
+        // Track the location even before the first failure is reported.
+        const locationKey = props.locationKey;
+        // A successful recovery becomes the retained branch. A subsequent
+        // healthy navigation must not undo the reset and recreate its page.
+        if (generation !== attempt() || (failedAt !== undefined && failedAt !== locationKey)) {
+            generation = attempt();
+            failedAt = undefined;
+            boundary = <ErrorBoundary fallback={fallback}>{props.children}</ErrorBoundary>;
+        }
+        return boundary;
+    };
 }

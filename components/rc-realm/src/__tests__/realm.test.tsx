@@ -1,26 +1,17 @@
-import {
-    act,
-    beforeAll,
-    describe,
-    expect,
-    fireEvent,
-    it,
-    mock,
-    render,
-    screen,
-    type MockFunction,
-} from '@crab-dev/wake/test/react';
-import { StrictMode, memo } from 'react';
+import { beforeAll, describe, expect, fireEvent, it, mock, render, screen } from "@crab-dev/wake/test/dom";
+import { type MockFunction } from "@crab-dev/wake/test";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 
 import { RealmError } from '../types.js';
 import type { MountLifecycle, RealmError as RealmErrorType, RealmRemoteProps } from '../types.js';
+import { flushSync } from "@crab-dev/aot-dom";
+import { renderComponent } from "@crab-dev/wake/test/dom";
 
 type LoaderModule = typeof import('../loader.js');
 
 const loadMock = mock.fn<LoaderModule['loadRemoteModule']>();
 
-// realm.tsx 使用该相对说明符加载远程模块；以受控替身驱动组件状态机。
+// legacyRealm.tsx 使用此入口加载 Webpack 容器。
 mock.module('./loader.js', () => ({
     loadRemoteModule: loadMock,
     preloadRemote: mock.fn(),
@@ -28,10 +19,10 @@ mock.module('./loader.js', () => ({
     canUseDom: () => true,
 }));
 
-let Realm: (typeof import('../realm.js'))['default'];
+let Realm: (typeof import('../legacyRealm.js'))['default'];
 
 beforeAll(async () => {
-    const realmModule = await mock.import<typeof import('../realm.js')>('../realm.js');
+    const realmModule = await mock.import<typeof import('../legacyRealm.js')>('../legacyRealm.js');
     Realm = realmModule.default;
 });
 
@@ -53,10 +44,10 @@ const deferLoad = (): Deferred[] => {
 };
 
 const flush = async () => {
-    await act(async () => {
+    await (async () => {
         await Promise.resolve();
         await Promise.resolve();
-    });
+    })(); flushSync();
 };
 
 const BASE = { entry: 'https://cdn.example.com/remoteEntry.js', scope: 'demo', module: './Widget' };
@@ -65,7 +56,7 @@ const RemoteHello = ({ message }: { message?: unknown }) => (
     <div>远程内容: {String(message ?? 'hello')}</div>
 );
 
-describe('Realm', () => {
+describe('LegacyRealm', () => {
     it('loading：容器 aria-busy=true, delay=0 时 Spin 指示器可见', async () => {
         deferLoad();
         const { container } = await render(<Realm {...BASE} delay={0} data-testid="realm" />);
@@ -112,11 +103,11 @@ describe('Realm', () => {
         expect(screen.getByText('远程内容: hello')).toBeDefined();
     });
 
-    it('memo 包裹的远程组件（$$typeof 对象）通过协议校验', async () => {
+    it('带静态字段的函数组件通过协议校验', async () => {
         const handles = deferLoad();
         await render(<Realm {...BASE} delay={0} />);
         await flush();
-        handles[0].resolve({ default: memo(RemoteHello) });
+        handles[0].resolve({ default: Object.assign(RemoteHello, { displayName: 'RemoteHello' }) });
         await flush();
         expect(screen.getByText('远程内容: hello')).toBeDefined();
     });
@@ -179,10 +170,10 @@ describe('Realm', () => {
     it('updates a built-in error when locale changes without loading again, then retries once', async () => {
         const handles = deferLoad();
         const onError = mock.fn<(error: RealmErrorType) => void>();
-        const viewFor = (locale: 'zh-CN' | 'en-US') => <ConfigProvider locale={locale}>
+        const Fixture = ({ locale }: { locale: 'zh-CN' | 'en-US' }) => <ConfigProvider locale={locale}>
             <Realm {...BASE} delay={0} onError={onError} data-testid="localized-realm" />
         </ConfigProvider>;
-        const view = await render(viewFor('zh-CN'));
+        const view = await renderComponent(Fixture, { locale: 'zh-CN' });
         await flush();
         handles[0].resolve({ default: 42 });
         await flush();
@@ -191,15 +182,15 @@ describe('Realm', () => {
         const original = onError.calls.calls[0][0];
         expect(screen.getByText(original.message)).toBeDefined();
 
-        await view.rerender(viewFor('en-US'));
+        await view.updateProps({ locale: 'en-US' });
         await flush();
         expect(screen.getByText('Unable to load remote module')).toBeDefined();
-        expect(screen.getByText('Remote export \'default\' is not a React component. If it exports mount/unmount lifecycles, use protocol="mount".')).toBeDefined();
+        expect(screen.getByText('Remote export \'default\' is not an AOT DOM component. If it exports mount/unmount lifecycles, use protocol="mount".')).toBeDefined();
         expect(screen.getByTestId('localized-realm')).toBe(host);
         expect(screen.getByRole('button', { name: 'Retry' })).toBe(retry);
         expect(loadMock).toHaveBeenCalledTimes(1);
         expect(onError).toHaveBeenCalledTimes(1);
-        expect(original.message).toContain('不是 React 组件');
+        expect(original.message).toContain('不是 AOT DOM 组件');
 
         await fireEvent.click(retry);
         await flush();
@@ -207,7 +198,7 @@ describe('Realm', () => {
         handles[1].resolve({ default: RemoteHello });
         await flush();
         const remote = screen.getByText('远程内容: hello');
-        await view.rerender(viewFor('zh-CN'));
+        await view.updateProps({ locale: 'zh-CN' });
         await flush();
         expect(screen.getByText('远程内容: hello')).toBe(remote);
         expect(screen.getByTestId('localized-realm')).toBe(host);
@@ -222,10 +213,10 @@ describe('Realm', () => {
         it(`preserves caller-owned ${error.name} details across locale changes`, async () => {
             const handles = deferLoad();
             const onError = mock.fn<(error: RealmErrorType) => void>();
-            const viewFor = (locale: 'zh-CN' | 'en-US') => <ConfigProvider locale={locale}>
+            const Fixture = ({ locale }: { locale: 'zh-CN' | 'en-US' }) => <ConfigProvider locale={locale}>
                 <Realm {...BASE} delay={0} onError={onError} />
             </ConfigProvider>;
-            const view = await render(viewFor('en-US'));
+            const view = await renderComponent(Fixture, { locale: 'en-US' });
             await flush();
             handles[0].reject(error);
             await flush();
@@ -233,7 +224,7 @@ describe('Realm', () => {
             const delivered = onError.calls.calls[0][0];
             if (error instanceof RealmError) expect(delivered).toBe(error);
             else expect(delivered.cause).toBe(error);
-            await view.rerender(viewFor('zh-CN'));
+            await view.updateProps({ locale: 'zh-CN' });
             await flush();
             expect(screen.getByText(error.message)).toBe(description);
             expect(loadMock).toHaveBeenCalledTimes(1);
@@ -244,19 +235,19 @@ describe('Realm', () => {
     it('passes the unchanged built-in diagnostic to an explicit errorFallback', async () => {
         const handles = deferLoad();
         const onError = mock.fn<(error: RealmErrorType) => void>();
-        const viewFor = (locale: 'zh-CN' | 'en-US') => <ConfigProvider locale={locale}>
+        const Fixture = ({ locale }: { locale: 'zh-CN' | 'en-US' }) => <ConfigProvider locale={locale}>
             <Realm {...BASE} delay={0} onError={onError}
                 errorFallback={error => <div data-testid="own-error">{error.message}</div>} />
         </ConfigProvider>;
-        const view = await render(viewFor('en-US'));
+        const view = await renderComponent(Fixture, { locale: 'en-US' });
         await flush();
         handles[0].resolve({ default: 42 });
         await flush();
         const original = onError.calls.calls[0][0];
         const custom = screen.getByTestId('own-error');
         expect(custom.textContent).toBe(original.message);
-        expect(original.message).toContain('不是 React 组件');
-        await view.rerender(viewFor('zh-CN'));
+        expect(original.message).toContain('不是 AOT DOM 组件');
+        await view.updateProps({ locale: 'zh-CN' });
         await flush();
         expect(screen.getByTestId('own-error')).toBe(custom);
         expect(custom.textContent).toBe(original.message);
@@ -277,14 +268,12 @@ describe('Realm', () => {
         errorSpy.restore();
     });
 
-    it('StrictMode 双跑：onReady 仍恰一次', async () => {
+    it('卸载再挂载时忽略旧模块，onReady 仍恰一次', async () => {
         const handles = deferLoad();
         const onReady = mock.fn();
-        await render(
-            <StrictMode>
-                <Realm {...BASE} delay={0} onReady={onReady} />
-            </StrictMode>,
-        );
+        const first = await render(<Realm {...BASE} delay={0} onReady={onReady} />);
+        await first.unmount();
+        await render(<Realm {...BASE} delay={0} onReady={onReady} />);
         await flush();
         handles.forEach((handle) => handle.resolve({ default: RemoteHello }));
         await flush();
@@ -294,13 +283,13 @@ describe('Realm', () => {
 
     it('remoteProps 变化：component 协议不触发重新加载', async () => {
         const handles = deferLoad();
-        const { rerender } = await render(<Realm {...BASE} delay={0} remoteProps={{ message: 'a' }} />);
+        const { updateProps } = await renderComponent(Realm<RealmRemoteProps>, { ...(BASE), delay: 0, remoteProps: { message: 'a' } });
         await flush();
         handles[0].resolve({ default: RemoteHello });
         await flush();
         expect(screen.getByText('远程内容: a')).toBeDefined();
 
-        await rerender(<Realm {...BASE} delay={0} remoteProps={{ message: 'b' }} />);
+        await updateProps({ ...(BASE), delay: 0, remoteProps: { message: 'b' } });
         await flush();
         expect(screen.getByText('远程内容: b')).toBeDefined();
         expect(loadMock).toHaveBeenCalledTimes(1);
@@ -309,15 +298,10 @@ describe('Realm', () => {
     it('entry 变化：作废旧加载并重新加载新目标', async () => {
         const handles = deferLoad();
         const onError = mock.fn();
-        const { rerender } = await render(<Realm {...BASE} delay={0} onError={onError} />);
+        const { updateProps: updateProps2 } = await renderComponent(Realm<RealmRemoteProps>, { ...(BASE), delay: 0, onError: onError });
         await flush();
-        await rerender(
-            <Realm
-                {...BASE}
-                entry="https://cdn.example.com/v2/remoteEntry.js"
-                delay={0}
-                onError={onError}
-            />,
+        await updateProps2(
+            { ...(BASE), entry: "https://cdn.example.com/v2/remoteEntry.js", delay: 0, onError: onError },
         );
         await flush();
         expect(loadMock).toHaveBeenCalledTimes(2);
@@ -331,7 +315,7 @@ describe('Realm', () => {
 
     describe('渲染期错误', () => {
         beforeAll(() => {
-            // React 会向 console.error 打印边界捕获的错误, 静音以保持输出干净
+
             mock.spyOn(console, 'error').implement(() => undefined);
         });
 
@@ -379,8 +363,8 @@ describe('Realm', () => {
                 update: mock.fn<(props: RealmRemoteProps) => void>(),
                 unmount: mock.fn<(container: HTMLElement) => void>(),
             };
-            const { container, rerender, unmount } = await render(
-                <Realm {...BASE} protocol="mount" delay={0} remoteProps={{ label: 'a' }} />,
+            const { container, updateProps: updateProps3, unmount } = await renderComponent(
+                Realm<RealmRemoteProps>, { ...(BASE), protocol: "mount", delay: 0, remoteProps: { label: 'a' } },
             );
             await flush();
             handles[0].resolve({ default: lifecycle });
@@ -392,7 +376,7 @@ describe('Realm', () => {
             expect(host.textContent).toBe('mounted:a');
 
             const nextProps = { label: 'b' };
-            await rerender(<Realm {...BASE} protocol="mount" delay={0} remoteProps={nextProps} />);
+            await updateProps3({ ...(BASE), protocol: "mount", delay: 0, remoteProps: nextProps });
             await flush();
             expect(lifecycle.update).toHaveBeenCalledWith(nextProps);
             expect(lifecycle.mount).toHaveBeenCalledTimes(1);
@@ -411,15 +395,15 @@ describe('Realm', () => {
                     container.textContent = `full:${String(props.label)}`;
                 }),
             };
-            const { container, rerender } = await render(
-                <Realm {...BASE} protocol="mount" delay={0} remoteProps={{ label: 'a' }} />,
+            const { container, updateProps: updateProps4 } = await renderComponent(
+                Realm<RealmRemoteProps>, { ...(BASE), protocol: "mount", delay: 0, remoteProps: { label: 'a' } },
             );
             await flush();
             handles[0].resolve({ default: lifecycle });
             await flush();
             expect(lifecycle.mount).toHaveBeenCalledTimes(1);
 
-            await rerender(<Realm {...BASE} protocol="mount" delay={0} remoteProps={{ label: 'b' }} />);
+            await updateProps4({ ...(BASE), protocol: "mount", delay: 0, remoteProps: { label: 'b' } });
             await flush();
             expect(lifecycle.mount).toHaveBeenCalledTimes(2);
             expect(container.querySelector('[data-realm-host]')?.textContent).toBe('full:b');
@@ -496,7 +480,7 @@ describe('Realm', () => {
             <Realm
                 {...BASE}
                 delay={0}
-                ref={(el) => {
+                ref={(el: HTMLDivElement | null) => {
                     node = el;
                 }}
             />,

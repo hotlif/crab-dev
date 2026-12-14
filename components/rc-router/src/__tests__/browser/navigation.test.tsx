@@ -1,14 +1,15 @@
-import { StrictMode, useState } from 'react';
+import { useState } from "@crab-dev/aot-dom";
 import { afterEach, describe, expect, it } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen, waitFor } from '@crab-dev/wake/test/react';
+import { fireEvent, render, screen, waitFor } from "@crab-dev/wake/test/dom";
 import Router from '../../router.js';
 import Outlet from '../../outlet.js';
 import Navigate from '../../navigate.js';
-import { Link } from '../../link.js';
-import { useBlocker, useLocation, useNavigate, useSearchParams } from '../../hooks.js';
+import { Link, NavLink } from '../../link.js';
+import { useBlocker, useLocation, useMatch, useMatches, useNavigate, useParams, useSearchParams } from '../../hooks.js';
 import type { RouteObject } from '../../types.js';
 import type { Blocker } from '../../types.js';
 import { createBrowserHistory } from '../../history.js';
+import { flushSync } from "@crab-dev/aot-dom";
 
 const initialUrl = window.location.href;
 const initialState: unknown = window.history.state;
@@ -17,7 +18,7 @@ afterEach(() => window.history.replaceState(initialState, '', initialUrl));
 function Shell() {
     const location = useLocation();
     const [session, setSession] = useState('session');
-    return <><input aria-label="Session" value={session} onChange={event => setSession(event.target.value)} />
+    return <><input aria-label="Session" value={session} onInput={event => setSession(event.currentTarget.value)} />
         <button onClick={() => setSession('retained session')}>Start session</button>
         <p data-testid="location">{location.pathname}{location.search}</p><Outlet /></>;
 }
@@ -50,10 +51,10 @@ const routes: RouteObject[] = [{ Component: Shell, children: [
 ] }];
 
 async function traverse(delta: number, expectedPath: string) {
-    await act(async () => {
+    await (async () => {
         window.history.go(delta);
         await waitFor(() => expect(window.location.pathname).toBe(expectedPath));
-    });
+    })(); flushSync();
 }
 
 describe('native browser navigation', () => {
@@ -94,29 +95,29 @@ describe('native browser navigation', () => {
     });
     it('restores a blocked back traversal, retains drafts on cancellation, then continues and goes forward', async () => {
         window.history.replaceState(null, '', '/router-test/');
-        const result = await render(<StrictMode><Router basename="/router-test" routes={routes} /></StrictMode>);
+        const result = await render(<Router basename="/router-test" routes={routes} />);
         await fireEvent.click(screen.getByText('Start session'));
         expect((screen.getByLabelText('Session') as HTMLInputElement).value).toBe('retained session');
         await fireEvent.click(screen.getByText('Open editor'));
         await fireEvent.click(screen.getByText('Edit draft'));
-        await act(async () => {
+        await (async () => {
             window.history.back();
             await waitFor(() => expect(screen.getByText('Leave for /')).toBeTruthy());
-        });
+        })(); flushSync();
         expect(window.location.pathname).toBe('/router-test/edit');
         expect(screen.getByText('Editor one')).toBeTruthy();
         await fireEvent.click(screen.getByText('Fail save'));
         expect(await screen.findByText('Save failed')).toBeTruthy();
         expect(window.location.pathname).toBe('/router-test/edit');
         await fireEvent.click(screen.getByText('Stay'));
-        await act(async () => {
+        await (async () => {
             window.history.back();
             await waitFor(() => expect(screen.getByText('Leave for /')).toBeTruthy());
-        });
-        await act(async () => {
+        })(); flushSync();
+        await (async () => {
             await fireEvent.click(screen.getByText('Save and leave'));
             await waitFor(() => expect(window.location.pathname).toBe('/router-test/'));
-        });
+        })(); flushSync();
         expect(screen.getByText('Open editor')).toBeTruthy();
         expect((screen.getByLabelText('Session') as HTMLInputElement).value).toBe('retained session');
         await traverse(1, '/router-test/edit');
@@ -154,5 +155,46 @@ describe('native browser navigation', () => {
         const missing = await render(<Router basename="/router-test" routes={routes} />);
         expect(screen.getByText('Not found')).toBeTruthy();
         await missing.unmount();
+    });
+});
+
+describe('links inside a shared layout', () => {
+    it('keeps the same anchor, parameter, match and search output through PUSH and native POP', async () => {
+        function Layout() {
+            const params = useParams<'team'>();
+            const match = useMatch('/teams/:team/activity');
+            const matches = useMatches();
+            const [query] = useSearchParams();
+            return <>
+                <Link to="/teams/red/activity?tab=two">Switch teams</Link>
+                <NavLink to="activity">Team activity</NavLink>
+                <Link to="overview">Team overview</Link>
+                <p data-testid="state">{params.team}/{matches.at(-1)?.id}/{match()?.params.team ?? 'none'}/{query.get('tab')}</p>
+                <Outlet />
+            </>;
+        }
+        window.history.replaceState(null, '', '/native/teams/blue/overview?tab=one');
+        const view = await render(<Router basename="/native" routes={[{
+            id: 'layout', path: '/teams/:team', Component: Layout,
+            children: [
+                { id: 'start', path: 'overview', element: <p>Overview page</p> },
+                { id: 'activity', path: 'activity', element: <p>Activity page</p> },
+            ],
+        }]} />);
+        const state = screen.getByTestId('state');
+        const activity = screen.getByText('Team activity') as HTMLAnchorElement;
+        const overview = screen.getByText('Team overview') as HTMLAnchorElement;
+        expect(state.textContent).toBe('blue/start/none/one');
+        expect(activity.pathname).toBe('/native/teams/blue/activity');
+        await fireEvent.click(screen.getByText('Switch teams'));
+        expect(state.textContent).toBe('red/activity/red/two');
+        expect(overview.pathname).toBe('/native/teams/red/overview');
+        expect(activity.getAttribute('aria-current')).toBe('page');
+        await traverse(-1, '/native/teams/blue/overview');
+        await waitFor(() => expect(state.textContent).toBe('blue/start/none/one'));
+        expect(screen.getByText('Team activity')).toBe(activity);
+        expect(activity.getAttribute('aria-current')).toBeNull();
+        expect(overview.pathname).toBe('/native/teams/blue/overview');
+        await view.unmount();
     });
 });

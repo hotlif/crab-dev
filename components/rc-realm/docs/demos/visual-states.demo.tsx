@@ -1,8 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import token from '@crab-dev/rc-token-semantic';
 import Button from '@crab-dev/rc-button';
-import Realm, { clearRemoteCache, type RemoteContainer } from '@crab-dev/rc-realm';
+import { LegacyRealm as Realm, clearRemoteCache, type RemoteContainer } from '@crab-dev/rc-realm';
 
 export const meta = {
     title: '可重放的加载与错误',
@@ -48,7 +48,7 @@ export default function VisualStatesDemo() {
             clearRemoteCache(entry, scope);
             if (registry[scope] === container) delete registry[scope];
         };
-    }, [scope]);
+    });
 
     const finish = (failure: boolean) => {
         for (const request of pending.current) {

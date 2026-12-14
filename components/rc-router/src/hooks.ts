@@ -1,5 +1,5 @@
-import { use, useEffect, useEffectEvent, useState } from 'react';
-import type { ReactElement } from 'react';
+import { bind, useBeforeUpdate, useContext, useEffect, useEvent, useState } from '@crab-dev/aot-dom';
+import type { Child } from '@crab-dev/aot-dom';
 import { LocationContext, MatchesContext, NavigationContext, OutletContext, RouteContext, } from './contexts.js';
 import type { LocationContextValue, NavigationContextValue, RouteContextValue, } from './contexts.js';
 import { joinPaths, matchPath, normalizeBasename, resolveTo } from './path.js';
@@ -9,7 +9,7 @@ import type { Blocker, BlockerFunction, BlockerFunctionArgs, RouteMatch } from '
 import { stripBasename } from './path.js';
 
 export function useNavigationContext(): NavigationContextValue {
-    const context = use(NavigationContext);
+    const context = useContext(NavigationContext);
     if (context === null) {
         throw new Error('Router: this hook must be used within <Router>.');
     }
@@ -18,7 +18,7 @@ export function useNavigationContext(): NavigationContextValue {
 
 export function useLocationContext(): LocationContextValue {
     useNavigationContext();
-    const context = use(LocationContext);
+    const context = useContext(LocationContext);
     if (context === null) {
         throw new Error('Router: location context is unavailable.');
     }
@@ -27,7 +27,7 @@ export function useLocationContext(): LocationContextValue {
 
 export function useRouteContext(): RouteContextValue {
     useNavigationContext();
-    const context = use(RouteContext);
+    const context = useContext(RouteContext);
     if (context === null) {
         throw new Error('Router: route context is unavailable.');
     }
@@ -41,28 +41,19 @@ function getRoutePathnames(context: RouteContextValue): string[] {
     return pathnames.length === 0 ? ['/'] : pathnames;
 }
 
-export function useResolvedPath(
+/** Both href generation and imperative navigation use the same route base. */
+export function resolveRouteTarget(
     to: To,
-    relative: 'route' | 'path' = 'route',
-): Path {
-    const { location } = useLocationContext();
-    const routeContext = useRouteContext();
-    return resolveTo(to, location, getRoutePathnames(routeContext), relative);
-}
-
-export function useHref(
-    to: To,
-    relative: 'route' | 'path' = 'route',
-): string {
-    const { basename, history } = useNavigationContext();
-    const path = useResolvedPath(to, relative);
-    return history.createHref({
-        ...path,
-        pathname:
-            normalizeBasename(basename) === '/'
-                ? path.pathname
-                : joinPaths([basename, path.pathname]),
-    });
+    relative: NavigateOptions['relative'],
+    location: Location,
+    context: RouteContextValue,
+    basename: string,
+): { pathname: string; historyPath: Path } {
+    const path = resolveTo(to, location, getRoutePathnames(context), relative);
+    return {
+        pathname: path.pathname,
+        historyPath: basename === '/' ? path : { ...path, pathname: joinPaths([basename, path.pathname]) },
+    };
 }
 
 export function useNavigate(): NavigateFunction {
@@ -84,19 +75,7 @@ function useNavigateWithCommit(): (to: To | number, options?: NavigateOptions, o
             return;
         }
 
-        const path = resolveTo(
-            to,
-            location,
-            getRoutePathnames(routeContext),
-            options.relative,
-        );
-        const historyPath = {
-            ...path,
-            pathname:
-                normalizeBasename(basename) === '/'
-                    ? path.pathname
-                    : joinPaths([basename, path.pathname]),
-        };
+        const { historyPath } = resolveRouteTarget(to, options.relative, location, routeContext, basename);
         if (options.replace) {
             history.replace(historyPath, options.state, onCommit);
         } else {
@@ -111,16 +90,21 @@ export function useLocation<State = unknown>(): Location<State> {
     return useLocationContext().location as Location<State>;
 }
 
-export function useNavigationType(): NavigationType {
-    return useLocationContext().navigationType;
+export function useNavigationType(): () => NavigationType {
+    const context = useLocationContext();
+    return () => context.navigationType;
 }
 
 /** 返回整个 Router 的命中链；Handle 泛型由应用与路由表共享。 */
 export function useMatches<Handle = unknown>(): readonly RouteMatch<Handle>[] {
     useNavigationContext();
-    return use(MatchesContext).map(({ id, params, pathname, pathnameBase, route }) => ({
+    const read = useContext(MatchesContext);
+    const collect = () => read().map(({ id, params, pathname, pathnameBase, route }) => ({
         id, params, pathname, pathnameBase, handle: route.handle as Handle | undefined,
     }));
+    const [matches] = useState(collect);
+    useBeforeUpdate(() => { matches.splice(0, matches.length, ...collect()); }, () => [read()]);
+    return matches;
 }
 
 export function useBlocker(shouldBlock: boolean | BlockerFunction): Blocker {
@@ -130,54 +114,65 @@ export function useBlocker(shouldBlock: boolean | BlockerFunction): Blocker {
         ...location,
         pathname: stripBasename(location.pathname, normalizeBasename(basename)) ?? location.pathname,
     });
-    const evaluate = useEffectEvent((args: BlockerFunctionArgs): boolean => (
+    const evaluate = useEvent((args: BlockerFunctionArgs): boolean => (
         typeof shouldBlock === 'boolean' ? shouldBlock : shouldBlock({
             ...args,
             currentLocation: toAppLocation(args.currentLocation),
             nextLocation: toAppLocation(args.nextLocation),
         })
     ));
-    const update = useEffectEvent((next: Blocker): void => {
+    const update = useEvent((next: Blocker): void => {
         setBlocker(next.state === 'unblocked' ? next : { ...next, location: toAppLocation(next.location) });
     });
-    useEffect(() => history.block(evaluate, update), [history]);
-    return blocker;
+    useEffect(() => history.block(evaluate, update));
+    return {
+        get state() { return blocker.state; },
+        get location() { return blocker.location; },
+        get proceed() { return blocker.proceed; },
+        get reset() { return blocker.reset; },
+    } as Blocker;
 }
 
 /** 刷新或关闭文档时请求浏览器原生确认；不能等待异步保存。 */
-export function useBeforeUnload(enabled: boolean = true): void {
+export function useBeforeUnload(enabled?: boolean | (() => boolean)): void {
     const { history } = useNavigationContext();
+    const active = () => typeof enabled === 'function' ? enabled() : enabled ?? true;
     useEffect(() => {
-        if (!enabled) return;
+        if (!active()) return;
         const handleBeforeUnload = (event: BeforeUnloadEvent): void => {
             event.preventDefault();
             event.returnValue = '';
         };
         history.window.addEventListener('beforeunload', handleBeforeUnload);
         return () => history.window.removeEventListener('beforeunload', handleBeforeUnload);
-    }, [enabled, history]);
+    });
 }
 
 export function useParams<Key extends string = string>(): Params<Key> {
     const context = useRouteContext();
-    const match = context.matches.at(-1);
-    return (match?.params ?? {}) as Params<Key>;
+    const [values] = useState(() => ({ ...context.matches.at(-1)?.params }));
+    useBeforeUpdate(() => {
+        for (const key of Object.keys(values)) delete values[key];
+        Object.assign(values, context.matches.at(-1)?.params);
+    }, () => [context.matches]);
+    return values as Params<Key>;
 }
 
 export function useMatch<ParamKey extends string = string>(
     pattern: PathPattern | string,
-): PathMatch<ParamKey> | null {
+): () => PathMatch<ParamKey> | null {
     const location = useLocation();
-    return matchPath<ParamKey>(pattern, location.pathname);
+    return bind(() => matchPath<ParamKey>(pattern, location.pathname), () => [location.pathname]);
 }
 
-export function useOutlet(): ReactElement | null {
-    return useRouteContext().outlet;
+export function useOutlet(): Child {
+    const route = useRouteContext();
+    return () => route.outlet;
 }
 
 export function useOutletContext<Context = unknown>(): Context {
     useNavigationContext();
-    return use(OutletContext) as Context;
+    return useContext(OutletContext) as Context;
 }
 
 export function useSearchParams(
@@ -187,19 +182,12 @@ export function useSearchParams(
     const navigate = useNavigateWithCommit();
     const [defaultParams] = useState(() => createSearchParams(defaultInit));
     const [hasSetSearchParams, setHasSearchParams] = useState(false);
-    const searchParams = createSearchParams(location.search);
-    if (!hasSetSearchParams && location.search === '') {
-        for (const key of new Set(defaultParams.keys())) {
-            if (!searchParams.has(key)) {
-                for (const value of defaultParams.getAll(key)) searchParams.append(key, value);
-            }
-        }
-    }
+    const params = createSearchParams(!hasSetSearchParams && location.search === '' ? defaultParams : location.search);
 
     const setSearchParams: SetURLSearchParams = (nextInit, navigateOptions) => {
         const nextValue =
             typeof nextInit === 'function'
-                ? nextInit(new URLSearchParams(searchParams))
+                ? nextInit(new URLSearchParams(params))
                 : nextInit;
         const nextParams = createSearchParams(nextValue);
         navigate(
@@ -209,5 +197,5 @@ export function useSearchParams(
         );
     };
 
-    return [searchParams, setSearchParams];
+    return [params, setSearchParams];
 }

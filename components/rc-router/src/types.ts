@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, ComponentType, ReactNode, Ref, } from 'react';
+import type { AnchorHTMLAttributes, ComponentType, Child, RefTarget, } from '@crab-dev/aot-dom';
 
 export type NavigationType = 'POP' | 'PUSH' | 'REPLACE';
 
@@ -31,7 +31,7 @@ export type NavigateFunction = (
 ) => void;
 
 interface ElementRouteContent {
-    element: ReactNode;
+    element: Child;
     Component?: never;
 }
 
@@ -52,7 +52,7 @@ type RouteContent =
 
 export interface RouteErrorBoundaryProps {
     error: unknown;
-    /** 清除当前渲染错误；不会重新请求 React.lazy 已缓存的失败模块。 */
+    /** 清除当前渲染错误；不会重新请求 已失效的远程模块。 */
     reset: () => void;
 }
 
@@ -122,7 +122,7 @@ export interface PathMatch<ParamKey extends string = string> {
 
 export interface LinkProps
     extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
-    ref?: Ref<HTMLAnchorElement>;
+    ref?: RefTarget<HTMLAnchorElement>;
     to: To;
     replace?: boolean;
     state?: unknown;
@@ -137,7 +137,7 @@ export interface NavLinkRenderProps {
 
 export interface NavLinkProps
     extends Omit<LinkProps, 'children' | 'className'> {
-    children?: ReactNode | ((props: NavLinkRenderProps) => ReactNode);
+    children?: Child | ((props: NavLinkRenderProps) => Child);
     className?: string | ((props: NavLinkRenderProps) => string | undefined);
     caseSensitive?: boolean;
     end?: boolean;

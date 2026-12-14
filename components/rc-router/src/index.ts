@@ -1,3 +1,4 @@
+export { lazyRoute } from './lazyRoute.js';
 import Router from './router.js';
 
 export { Link, NavLink } from './link.js';

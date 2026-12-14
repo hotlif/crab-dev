@@ -74,7 +74,7 @@ export function createBrowserHistory(targetWindow: Window): BrowserHistory {
     let afterRestore: (() => void) | null = null;
     let pending: PendingNavigation | null = null;
 
-    // Initialization is deferred to subscription/navigation, never React render.
+    // Initialization is deferred to subscription/navigation, never while creating a route.
     const initialize = (): void => {
         if (initialized) return;
         const raw: unknown = targetWindow.history.state;

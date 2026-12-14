@@ -18,7 +18,7 @@ for (const config of configurations) test(`Router workflow ${config.designSystem
     await page.keyboard.press('Enter');
     await expect(confirm).toHaveCount(0);
     expect(await draft.evaluate((node, original) => node === original, input)).toBe(true);
-    const next = { designSystem: config.designSystem === 'md3' ? 'macos' : 'md3', colorMode: config.colorMode === 'light' ? 'dark' : 'light' };
+    const next = { designSystem: 'crab', colorMode: config.colorMode === 'light' ? 'dark' : 'light' };
     await page.evaluate(value => globalThis.postMessage({ type: 'crab:preview-config', ...value }, globalThis.location.origin), next);
     await expect(boundary).toHaveAttribute('data-crab-design', next.designSystem);
     await expect(draft).toHaveValue('保留的编辑会话');
@@ -38,7 +38,7 @@ for (const config of configurations) test(`Router workflow ${config.designSystem
 test('Router workflow narrow keyboard and forced colors', { tag: ['@rc-router', '@environment'] }, async ({ page, previewOrigin }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
-    const boundary = await openDemo(page, previewOrigin, 'rc-router', 'workflow.demo.tsx', { designSystem: 'md3', colorMode: 'light' });
+    const boundary = await openDemo(page, previewOrigin, 'rc-router', 'workflow.demo.tsx', { designSystem: 'crab', colorMode: 'light' });
     await boundary.getByRole('link', { name: '编辑草稿', exact: true }).focus();
     await page.keyboard.press('Enter');
     const draft = boundary.getByRole('textbox', { name: '工作区草稿' });

@@ -1,11 +1,21 @@
-import Realm from './realm.js';
-import type { RealmProps as ComponentRealmProps, RealmRemoteProps } from './types.js';
+// Include the remote-only subpath in Wake's JS and declaration graphs.
+import './remote.js';
+export type {} from './remote.js';
+import RealmView from './realm.js';
+import { preload } from './runtime.js';
+import type { RealmProps as ComponentRealmProps, RealmData } from './types.js';
 
-// Wake 0.1.45 docgen cannot resolve a defaulted generic type alias in implementation props.
-// Restore the default in types.ts and a direct re-export when docgen supports that syntax.
-export type RealmProps<P extends RealmRemoteProps = RealmRemoteProps> = ComponentRealmProps<P>;
+export type RealmProps<T extends string | RealmData = string> = T extends string
+    ? ComponentRealmProps<T>
+    : Omit<ComponentRealmProps<string>, 'remoteProps'> & { remoteProps?: T };
+
+/** 由宿主项目的 Wake 声明索引按 URL 扩展。 */
+export interface RealmRegistry {}
 
 export type {
+    RealmData,
+    RealmValue,
+    LegacyRealmProps,
     RealmRemoteProps,
     RealmErrorCode,
     MountLifecycle,
@@ -16,8 +26,10 @@ export type {
     SharedEntryConfig,
 } from './types.js';
 export { RealmError } from './types.js';
+export { default as LegacyRealm } from './legacyRealm.js';
 export { loadRemoteModule, preloadRemote, clearRemoteCache } from './loader.js';
 export type { LoadRemoteOptions } from './loader.js';
 export { vars as TokenVars } from './token.js';
 export { vars } from './token.js';
+const Realm: typeof RealmView & { preload: typeof preload } = Object.assign(RealmView, { preload });
 export default Realm;

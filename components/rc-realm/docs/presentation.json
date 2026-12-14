@@ -1,8 +1,8 @@
 {
-    "heroDemo": "visual-matrix.demo.tsx",
+    "heroDemo": "error-retry.demo.tsx",
     "groups": [
         {
-            "title": "三体系视觉与交互矩阵",
+            "title": "远程加载",
             "demos": [
                 "visual-matrix.demo.tsx",
                 "network-web-component.demo.tsx"

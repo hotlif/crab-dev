@@ -1,56 +1,45 @@
-import type { MouseEvent as ReactMouseEvent } from 'react';
-import { useHref, useLocation, useNavigate, useNavigationContext, useResolvedPath, } from './hooks.js';
+import { bind, isMountable, type DOMEvent } from '@crab-dev/aot-dom';
+import { resolveRouteTarget, useLocation, useNavigate, useNavigationContext, useRouteContext } from './hooks.js';
 import { isAbsoluteUrl, normalizeBasename, stripBasename } from './path.js';
 import type { LinkProps, NavLinkProps, NavLinkRenderProps, To } from './types.js';
 
 interface LinkTarget {
-    external: boolean;
     href: string;
+    /** External URLs do not have an application pathname. */
+    pathname?: string;
     navigationTarget: To;
 }
 
-function useLinkTarget(
-    to: To,
-    relative: 'route' | 'path' = 'route',
-): LinkTarget {
-    const localHref = useHref(
-        typeof to === 'string' && isAbsoluteUrl(to) ? '/' : to,
-        relative,
-    );
+function useLinkTarget(readTo: () => To, relative: () => LinkProps['relative']): () => LinkTarget {
+    const context = useRouteContext();
     const { basename, history } = useNavigationContext();
-
-    if (typeof to !== 'string' || !isAbsoluteUrl(to)) {
-        return { external: false, href: localHref, navigationTarget: to };
-    }
-
-    let absoluteUrl: URL;
-    try {
-        absoluteUrl = new URL(to, history.window.location.href);
-    } catch {
-        return { external: true, href: to, navigationTarget: to };
-    }
-    const strippedPathname = stripBasename(
-        absoluteUrl.pathname,
-        normalizeBasename(basename),
-    );
-    const external =
-        absoluteUrl.origin !== history.window.location.origin ||
-        strippedPathname === null;
-    return {
-        external,
-        href: absoluteUrl.href,
-        navigationTarget: external
-            ? to
-            : {
-                pathname: strippedPathname,
-                search: absoluteUrl.search,
-                hash: absoluteUrl.hash,
-            },
-    };
+    const location = useLocation();
+    return bind((): LinkTarget => {
+        const to = readTo();
+        if (typeof to !== 'string' || !isAbsoluteUrl(to)) {
+            const { pathname, historyPath } = resolveRouteTarget(to, relative(), location, context, basename);
+            return { href: history.createHref(historyPath), pathname, navigationTarget: to };
+        }
+        let url: URL;
+        try {
+            url = new URL(to, history.window.location.href);
+        } catch {
+            return { href: to, navigationTarget: to };
+        }
+        const pathname = stripBasename(url.pathname, normalizeBasename(basename));
+        if (url.origin !== history.window.location.origin || pathname === null) {
+            return { href: url.href, navigationTarget: to };
+        }
+        return {
+            href: url.href,
+            pathname,
+            navigationTarget: { pathname, search: url.search, hash: url.hash },
+        };
+    }, () => [readTo(), relative(), basename, location.pathname, location.search, location.hash, context.matches]);
 }
 
 function shouldProcessClick(
-    event: ReactMouseEvent<HTMLAnchorElement>,
+    event: DOMEvent<HTMLAnchorElement, MouseEvent>,
     target: string | undefined,
 ): boolean {
     return (
@@ -79,28 +68,29 @@ export function Link({
     ...anchorProps
 }: LinkProps) {
     const navigate = useNavigate();
-    const linkTarget = useLinkTarget(to, relative);
+    const linkTarget = useLinkTarget(() => to, () => relative);
 
-    const handleClick = (event: ReactMouseEvent<HTMLAnchorElement>): void => {
+    const handleClick = (event: DOMEvent<HTMLAnchorElement, PointerEvent>): void => {
         onClick?.(event);
+        const destination = linkTarget();
         if (
             event.defaultPrevented ||
             reloadDocument ||
-            linkTarget.external ||
+            destination.pathname === undefined ||
             download !== undefined ||
             !shouldProcessClick(event, target)
         ) {
             return;
         }
         event.preventDefault();
-        navigate(linkTarget.navigationTarget, { replace, state, relative });
+        navigate(destination.navigationTarget, { replace, state, relative });
     };
 
     return (
         <a
             {...anchorProps}
             ref={ref}
-            href={linkTarget.href}
+            href={() => linkTarget().href}
             target={target}
             download={download}
             onClick={handleClick}
@@ -139,30 +129,22 @@ export function NavLink({
     ...linkProps
 }: NavLinkProps) {
     const location = useLocation();
-    const linkTarget = useLinkTarget(to, relative);
-    const resolvedPath = useResolvedPath(
-        linkTarget.external ? '/' : linkTarget.navigationTarget,
-        relative,
-    );
-    const isActive = !linkTarget.external && isPathActive(
-        location.pathname,
-        resolvedPath.pathname,
-        end,
-        caseSensitive,
-    );
-    const renderProps: NavLinkRenderProps = { isActive, isPending: false };
-    const resolvedClassName =
-        typeof className === 'function' ? className(renderProps) : className;
-    const resolvedChildren =
-        typeof children === 'function' ? children(renderProps) : children;
+    const linkTarget = useLinkTarget(() => to, () => relative);
+    const active = bind(() => {
+        const path = linkTarget().pathname;
+        return path !== undefined && isPathActive(location.pathname, path, end, caseSensitive);
+    }, () => [location.pathname, linkTarget(), end, caseSensitive]);
+    const renderProps: NavLinkRenderProps = { get isActive() { return active(); }, isPending: false };
+    const resolvedChildren = () => typeof children === 'function' && !isMountable(children)
+        ? children(renderProps) : children;
 
     return (
         <Link
             {...linkProps}
             to={to}
             relative={relative}
-            className={resolvedClassName}
-            aria-current={isActive ? (ariaCurrent ?? 'page') : undefined}
+            className={typeof className === 'function' ? className(renderProps) : className}
+            aria-current={active() ? (ariaCurrent ?? 'page') : undefined}
         >
             {resolvedChildren}
         </Link>

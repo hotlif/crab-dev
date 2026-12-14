@@ -1,11 +1,11 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
-import Realm, { clearRemoteCache, type MountLifecycle, type RemoteContainer } from '@crab-dev/rc-realm';
+import { LegacyRealm as Realm, clearRemoteCache, type MountLifecycle, type RemoteContainer } from '@crab-dev/rc-realm';
 import Button from '@crab-dev/rc-button';
 import { useLocale } from '@crab-dev/rc-config-provider';
 import token from '@crab-dev/rc-token-semantic';
 
-export const meta = { title: '远程协议视觉矩阵', description: '真实容器 Promise 保持待定，完成、失败和重试均通过公开协议；含保留草稿的 React 远程和 Shadow DOM mount 远程。' };
+export const meta = { title: '远程协议视觉矩阵', description: '真实容器 Promise 保持待定，完成、失败和重试均通过公开协议；含保留草稿的 AOT DOM 远程和 Shadow DOM mount 远程。' };
 const stackStyle = css`display: flex; flex-direction: column; gap: ${token.space['stack-gap']};`;
 const rowStyle = css`display: flex; flex-wrap: wrap; gap: ${token.space['component-gap']};`;
 const sceneStyle = css`padding: ${token.space['card-padding']}; background: ${token.color.surface.content}; border: 1px solid ${token.color.border.default}; min-block-size: 160px; overflow-wrap: anywhere;`;
@@ -18,7 +18,7 @@ function RemoteContent() {
     const [draft, setDraft] = useState('CRAB-2026');
     return <div data-remote-ready="component">
         <p>{locale === 'en-US' ? 'Remote content is ready. The host owns configuration.' : '远程内容已就绪，配置由最近宿主边界提供。'}</p>
-        <label>Remote draft<input className={fieldStyle} value={draft} onChange={event => setDraft(event.target.value)} /></label>
+        <label>Remote draft<input className={fieldStyle} value={draft} onInput={event => setDraft(event.currentTarget.value)} /></label>
     </div>;
 }
 
@@ -55,7 +55,7 @@ export default function VisualMatrixDemo() {
             requests.clear(); clearRemoteCache(entry, scope);
             if (registry[scope] === container) delete registry[scope];
         };
-    }, [scope]);
+    });
     function finish(failure: boolean) {
         for (const request of pending.current) {
             if (failure) request.reject(new Error('Deliberate remote transport failure'));

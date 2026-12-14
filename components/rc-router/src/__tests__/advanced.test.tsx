@@ -1,11 +1,13 @@
-import { lazy, StrictMode, Suspense, useState } from 'react';
-import { act, afterEach, describe, expect, fireEvent, it, mock, render, screen } from '@crab-dev/wake/test/react';
+import { useState } from "@crab-dev/aot-dom";
+import { lazyRoute } from '../lazyRoute.js';
+import { afterEach, describe, expect, fireEvent, it, mock, render, screen } from "@crab-dev/wake/test/dom";
 import Router from '../router.js';
 import Outlet from '../outlet.js';
 import { Link } from '../link.js';
 import { useBeforeUnload, useBlocker, useLocation, useMatches, useSearchParams } from '../hooks.js';
 import type { RouteErrorBoundaryProps, RouteObject } from '../types.js';
 import { createTestWindow } from './testWindow.js';
+import { flushSync } from "@crab-dev/aot-dom";
 
 afterEach(() => mock.restoreAll());
 
@@ -55,14 +57,14 @@ describe('route metadata and recovery', () => {
     it('supports lazy loading and routes a rejected import to the nearest boundary', async () => {
         mock.spyOn(console, 'error').implement(() => undefined);
         let rejectLoad: (error: Error) => void = () => {};
-        const Page = lazy(() => new Promise<{ default: () => null }>((_resolve, reject) => { rejectLoad = reject; }));
-        function Shell() { return <Suspense fallback={<p>Loading module</p>}><Outlet /></Suspense>; }
+        const Page = lazyRoute(() => new Promise<{ default: () => null }>((_resolve, reject) => { rejectLoad = reject; }), <p>Loading module</p>);
+        function Shell() { return <Outlet />; }
         function Fallback({ error }: RouteErrorBoundaryProps) { return <p>{String(error)}</p>; }
         await render(<Router window={createTestWindow()} routes={[{
             Component: Shell, children: [{ path: '/', Component: Page, ErrorBoundary: Fallback }],
         }]} />);
         expect(screen.getByText('Loading module')).toBeTruthy();
-        await act(async () => { rejectLoad(new Error('module unavailable')); });
+        await (async () => { rejectLoad(new Error('module unavailable')); })(); flushSync();
         expect(await screen.findByText('Error: module unavailable')).toBeTruthy();
     });
 
@@ -108,12 +110,12 @@ describe('navigation contracts', () => {
         expect(screen.getByText('Filters:')).toBeTruthy();
     });
 
-    it('blocks links with basename, uses current dirty state, and cleans up in StrictMode', async () => {
+    it('blocks links with basename, uses current dirty state, and cleans up on unmount', async () => {
         const target = createTestWindow('/app/edit');
         function Editor() {
             const [dirty, setDirty] = useState(false);
             const blocker = useBlocker(({ nextLocation }) => dirty && nextLocation.pathname !== '/edit');
-            useBeforeUnload(dirty);
+            useBeforeUnload(() => dirty);
             const location = useLocation();
             return <><p>{location.pathname}</p><button onClick={() => setDirty(true)}>Edit</button>
                 <Link to="/next">Next</Link>
@@ -122,9 +124,9 @@ describe('navigation contracts', () => {
                     <button onClick={() => { setDirty(false); blocker.proceed(); }}>Save</button></>}
             </>;
         }
-        const result = await render(<StrictMode><Router basename="/app" window={target} routes={[
+        const result = await render(<Router basename="/app" window={target} routes={[
             { path: 'edit', Component: Editor }, { path: 'next', element: <p>Done</p> },
-        ]} /></StrictMode>);
+        ]} />);
         await fireEvent.click(screen.getByText('Edit'));
         const beforeUnload = new Event('beforeunload', { cancelable: true });
         target.dispatchEvent(beforeUnload);

@@ -1,11 +1,11 @@
-import { StrictMode } from 'react';
-import { act, afterEach, describe, expect, fireEvent, it, mock, render, screen, waitFor } from '@crab-dev/wake/test/react';
+import { afterEach, describe, expect, fireEvent, it, mock, render, screen, waitFor } from "@crab-dev/wake/test/dom";
 import { Link, NavLink } from '../link.js';
 import Navigate from '../navigate.js';
 import Outlet from '../outlet.js';
 import Router from '../router.js';
 import { useLocation, useNavigate, useNavigationType, useOutletContext, useParams, useSearchParams, } from '../hooks.js';
 import type { RouteObject } from '../types.js';
+import { flushSync } from "@crab-dev/aot-dom";
 
 function createTestWindow(pathname = '/'): Window {
     let currentUrl = new URL(pathname, 'https://router.test');
@@ -164,7 +164,7 @@ describe('Router integration', () => {
     it('responds to popstate and exposes the navigation type', async () => {
         function Page() {
             const navigationType = useNavigationType();
-            return <p>{navigationType}</p>;
+            return <p>{navigationType()}</p>;
         }
         const popRoutes: RouteObject[] = [
             { path: '/', Component: Page },
@@ -173,10 +173,10 @@ describe('Router integration', () => {
         const targetWindow = createTestWindow();
         await render(<Router routes={popRoutes} window={targetWindow} />);
 
-        await act(() => {
+        await (() => {
             targetWindow.history.pushState(null, '', '/next');
             targetWindow.dispatchEvent(new PopStateEvent('popstate'));
-        });
+        })(); flushSync();
 
         expect(await screen.findByText('POP')).toBeTruthy();
         expect(targetWindow.location.pathname).toBe('/next');
@@ -253,9 +253,9 @@ describe('Router integration', () => {
         expect(dispatchClick(screen.getByText('Target'))).toBe(false);
         expect(dispatchClick(screen.getByText('Reload'))).toBe(false);
         let internalPrevented = false;
-        await act(() => {
+        await (() => {
             internalPrevented = dispatchClick(screen.getByText('Internal'));
-        });
+        })(); flushSync();
         expect(internalPrevented).toBe(true);
     });
 
@@ -271,14 +271,12 @@ describe('Router integration', () => {
         );
     });
 
-    it('cleans up popstate listeners across StrictMode mounts', async () => {
+    it('cleans up popstate listeners across mounts', async () => {
         const targetWindow = createTestWindow();
         const removeListener = mock.spyOn(targetWindow, 'removeEventListener');
-        const result = await render(
-            <StrictMode>
-                <Router routes={routes} window={targetWindow} />
-            </StrictMode>,
-        );
+        const first = await render(<Router routes={routes} window={targetWindow} />);
+        await first.unmount();
+        const result = await render(<Router routes={routes} window={targetWindow} />);
 
         await result.unmount();
 

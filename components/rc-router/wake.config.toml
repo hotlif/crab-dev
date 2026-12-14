@@ -1,7 +1,7 @@
 [docs]
 source_dir = "docs"
 title = "Router 路由"
-description = "面向 React 19 浏览器应用的轻量对象式路由组件"
+description = "面向 AOT DOM 浏览器应用的轻量对象式路由组件"
 locale = "zh-CN"
 theme_css = "docs/theme.css"
 preview = "docs/preview.tsx"
@@ -17,10 +17,8 @@ exclude = ["**/node_modules/**", "**/coverage/**", "**/esm/**", "**/cjs/**", "**
 timeout_ms = 5000
 leaks = "error"
 
-[test.react]
-strict_mode = false
+[test.dom]
 cleanup = true
-act_warnings = "error"
 test_id_attribute = "data-testid"
 
 [test.network]

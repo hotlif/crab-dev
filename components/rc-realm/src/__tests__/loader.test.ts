@@ -8,7 +8,7 @@ import {
     it,
     mock,
 } from '@crab-dev/wake/test';
-import * as ReactNS from 'react';
+import { version } from '@crab-dev/aot-dom';
 
 import { getRealmErrorMessage } from '../errorMessages.js';
 import { RealmError } from '../types.js';
@@ -80,7 +80,7 @@ describe('loadRemoteModule', () => {
         expect(canUseDom()).toBe(true);
     });
 
-    it('完整成功链：注入 script → init 收到含宿主 react 的 scope → 返回模块', async () => {
+    it('完整成功链：注入 script → init 收到含宿主 AOT DOM 的 scope → 返回模块', async () => {
         const container = makeContainer({ [MODULE]: { default: 'remote-widget' } });
         const promise = loadRemoteModule<{ default: string }>({
             entry: ENTRY,
@@ -99,9 +99,9 @@ describe('loadRemoteModule', () => {
         expect(mod.default).toBe('remote-widget');
         expect(container.init).toHaveBeenCalledTimes(1);
         const shareScope = container.init.calls.calls[0][0];
-        const reactEntry = shareScope.react?.[ReactNS.version];
-        expect(reactEntry).toBeDefined();
-        expect(reactEntry.loaded).toBe(1);
+        const runtimeEntry = shareScope['@crab-dev/aot-dom']?.[version];
+        expect(runtimeEntry).toBeDefined();
+        expect(runtimeEntry.loaded).toBe(1);
     });
 
     it('预注册短路：globalThis[scope] 已存在合法容器时不注入 script', async () => {

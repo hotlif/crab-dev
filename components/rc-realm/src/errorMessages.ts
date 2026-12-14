@@ -3,12 +3,18 @@ import { RealmError } from './types.js';
 import type { RealmErrorCode } from './types.js';
 
 type BuiltinErrorDetails =
+    | { readonly id: 'share'; readonly diagnostic: string }
+    | { readonly id: 'runtime' }
+    | { readonly id: 'shadow' }
     | { readonly id: 'script-load' | 'module-import' | 'global-container' | 'module-container' | 'init' | 'ssr' | 'load' | 'render' | 'mount' }
     | { readonly id: 'module-get' | 'factory'; readonly module: string }
     | { readonly id: 'component-protocol' | 'mount-protocol'; readonly exportName: string }
     | { readonly id: 'timeout'; readonly timeout: number };
 
 const errorCodes: Record<BuiltinErrorDetails['id'], RealmErrorCode> = {
+    share: 'share',
+    runtime: 'runtime',
+    shadow: 'protocol',
     'script-load': 'script',
     'module-import': 'script',
     'global-container': 'container',
@@ -42,6 +48,17 @@ function formatBuiltinMessage(
 ): string {
     const english = locale === 'en-US';
     switch (details.id) {
+        case 'share':
+            if (diagnostic) return details.diagnostic;
+            return english
+                ? 'The remote component could not load its shared dependencies.'
+                : '远程组件无法加载所需的共享依赖。';
+        case 'shadow': return english
+            ? 'The Wake component did not create an open ShadowRoot.'
+            : 'Wake 组件没有创建开放的 ShadowRoot。';
+        case 'runtime': return english
+            ? 'Initialize the Wake Federation v2 component runtime before using Realm.'
+            : '请先初始化 Wake Federation v2 组件运行时。';
         case 'script-load': return english
             ? `Unable to load remoteEntry script: ${entry}`
             : `remoteEntry 脚本加载失败：${entry}`;
@@ -73,11 +90,11 @@ function formatBuiltinMessage(
                 : `远程模块加载超过 ${duration}ms 期限`;
         }
         case 'component-protocol': return english
-            ? `Remote export '${details.exportName}' is not a React component. If it exports mount/unmount lifecycles, use protocol="mount".`
-            : `远程导出 '${details.exportName}' 不是 React 组件；若远程导出 mount/unmount 生命周期, 请改用 protocol="mount"`;
+            ? `Remote export '${details.exportName}' is not an AOT DOM component. If it exports mount/unmount lifecycles, use protocol="mount".`
+            : `远程导出 '${details.exportName}' 不是 AOT DOM 组件；若远程导出 mount/unmount 生命周期, 请改用 protocol="mount"`;
         case 'mount-protocol': return english
-            ? `Remote export '${details.exportName}' has no mount() lifecycle. If it is a React component, use protocol="component".`
-            : `远程导出 '${details.exportName}' 不含 mount() 生命周期；若远程导出的是 React 组件, 请改用 protocol="component"`;
+            ? `Remote export '${details.exportName}' has no mount() lifecycle. If it is an AOT DOM component, use protocol="component".`
+            : `远程导出 '${details.exportName}' 不含 mount() 生命周期；若远程导出的是 AOT DOM 组件, 请改用 protocol="component"`;
         case 'load': return english ? 'The remote module could not be loaded.' : '远程模块加载失败';
         case 'render': return english ? 'The remote component threw while rendering.' : '远程组件渲染时抛出异常';
         case 'mount': return english ? 'The remote module threw in mount().' : '远程模块 mount() 抛出异常';
@@ -89,7 +106,7 @@ export function createBuiltinRealmError(
     entry: string,
     scope: string,
     details: BuiltinErrorDetails,
-    options?: { cause?: unknown },
+    options?: { cause?: unknown; phase?: RealmError['phase'] },
 ): RealmError {
     const message = formatBuiltinMessage(entry, scope, details, 'zh-CN', true);
     const error = new RealmError(errorCodes[details.id], entry, scope, message, options);

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, mock } from '@crab-dev/wake/test';
-import * as ReactNS from 'react';
+import * as HostRuntime from '@crab-dev/aot-dom';
+import { version } from '@crab-dev/aot-dom';
 
 import { resolveShareScope as resolveViaDefaultRegistry } from '../shareScope.js';
 import type { ShareScope, SharedVersionEntry } from '../types.js';
@@ -15,12 +16,12 @@ const importIsolated = async (): Promise<ShareScopeModule> => {
     return mod as ShareScopeModule;
 };
 
-const hostReact = (): unknown => {
-    const ns = ReactNS as { default?: unknown };
+const hostRuntime = (): unknown => {
+    const ns = HostRuntime as { default?: unknown };
     return ns.default ?? ns;
 };
 
-const BUILTINS = ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime'];
+const BUILTINS = ['@crab-dev/aot-dom', '@crab-dev/aot-dom/jsx-runtime'];
 
 describe('resolveShareScope', () => {
     afterEach(() => {
@@ -29,24 +30,24 @@ describe('resolveShareScope', () => {
         mock.restoreAll();
     });
 
-    it('非 webpack 宿主：自建 scope 并注入 react 四件套, loaded=1 且版本为运行时真值', async () => {
+    it('非 webpack 宿主：自建 scope 并注入 AOT DOM 和 JSX, loaded=1 且版本为运行时真值', async () => {
         const { resolveShareScope } = await importIsolated();
         const scope = await resolveShareScope();
         for (const name of BUILTINS) {
-            const entry = scope[name]?.[ReactNS.version];
+            const entry = scope[name]?.[version];
             expect(entry).toBeDefined();
             expect(entry.loaded).toBe(1);
             expect(entry.from).toBe('@crab-dev/rc-realm');
         }
     });
 
-    it('注入的 react 工厂产物与宿主 React 是同一实例', async () => {
-        // 此用例必须用默认模块注册表的实例：isolate 会连 react 一起
-        // 重新实例化, 造成"两份 react"的假象——真实宿主环境只有一份
+    it('注入的 AOT DOM 工厂产物与宿主 AOT DOM 是同一实例', async () => {
+        // 此用例必须用默认模块注册表的实例：isolate 会连 AOT DOM 一起
+        // 重新实例化, 造成"两份 AOT DOM"的假象——真实宿主环境只有一份
         const scope = await resolveViaDefaultRegistry();
-        const factory = await scope.react[ReactNS.version].get();
+        const factory = await scope['@crab-dev/aot-dom'][version].get();
         const produced = factory() as { default?: unknown };
-        expect(produced.default ?? produced).toBe(hostReact());
+        expect(produced.default ?? produced).toBe(hostRuntime());
     });
 
     it('自建 scope 是单例：两次调用返回同一对象引用', async () => {
@@ -56,7 +57,7 @@ describe('resolveShareScope', () => {
         expect(second).toBe(first);
     });
 
-    it('webpack MF 宿主：复用其 default scope, 保留既有条目并补齐 react', async () => {
+    it('webpack MF 宿主：复用其 default scope, 保留既有条目并补齐 AOT DOM', async () => {
         const initSharing = mock.fn<(scopeName: string) => Promise<void>>(async () => undefined);
         const lodashEntry: SharedVersionEntry = {
             get: () => Promise.resolve(() => ({})),
@@ -71,11 +72,11 @@ describe('resolveShareScope', () => {
         expect(initSharing).toHaveBeenCalledWith('default');
         expect(scope).toBe(hostScope);
         expect(scope.lodash['4.17.21']).toBe(lodashEntry);
-        expect(scope.react?.[ReactNS.version]).toBeDefined();
+        expect(scope['@crab-dev/aot-dom']?.[version]).toBeDefined();
     });
 
-    it('只补缺不覆盖：宿主已注册的 react 条目不被替换', async () => {
-        const hostReactEntry: SharedVersionEntry = {
+    it('只补缺不覆盖：宿主已注册的 AOT DOM 条目不被替换', async () => {
+        const hostRuntimeEntry: SharedVersionEntry = {
             get: () => Promise.resolve(() => ({})),
             loaded: 1,
             from: 'host-webpack',
@@ -84,12 +85,12 @@ describe('resolveShareScope', () => {
             async () => undefined,
         );
         (globalThis as Record<string, unknown>).__webpack_share_scopes__ = {
-            default: { react: { [ReactNS.version]: hostReactEntry } },
+            default: { '@crab-dev/aot-dom': { [version]: hostRuntimeEntry } },
         };
 
         const { resolveShareScope } = await importIsolated();
         const scope = await resolveShareScope();
-        expect(scope.react[ReactNS.version]).toBe(hostReactEntry);
+        expect(scope['@crab-dev/aot-dom'][version]).toBe(hostRuntimeEntry);
     });
 
     it('webpack sharing 运行时异常：降级自建 scope', async () => {
@@ -100,7 +101,7 @@ describe('resolveShareScope', () => {
 
         const { resolveShareScope } = await importIsolated();
         const scope = await resolveShareScope();
-        expect(scope.react?.[ReactNS.version]).toBeDefined();
+        expect(scope['@crab-dev/aot-dom']?.[version]).toBeDefined();
         // 降级后与 webpack 的 scope 容器无关
         expect((globalThis as { __webpack_share_scopes__?: Record<string, ShareScope> })
             .__webpack_share_scopes__?.default).toBeUndefined();

@@ -1,6 +1,7 @@
 {
     "name": "@crab-dev/rc-realm",
-    "description": "运行时加载 webpack Module Federation 远程模块并嵌入宿主页面",
+    "description": "通过 URL 挂载 Wake Federation 远程组件，按实例隔离内容与生命周期",
+    "docgen": { "entry": "src/realm.tsx" },
     "packageManager": "yarn@4.18.0",
     "type": "module",
     "version": "0.1.1",
@@ -38,11 +39,16 @@
             "import": "./esm/index.mjs",
             "require": "./cjs/index.cjs"
         },
+        "./remote": {
+            "types": "./declarations/_wake/src/remote.d.ts",
+            "import": "./esm/_wake/src/remote.mjs",
+            "require": "./cjs/_wake/src/remote.cjs"
+        },
         "./css/index.css": "./css/index.css",
         "./package.json": "./package.json"
     },
     "dependencies": {
-        "@crab-dev/css": "0.1.57",
+        "@crab-dev/css": "0.2.0",
         "@crab-dev/rc-alert": "workspace:^",
         "@crab-dev/rc-button": "workspace:^",
         "@crab-dev/rc-config-provider": "workspace:^",
@@ -50,16 +56,12 @@
         "@crab-dev/rc-spin": "workspace:^"
     },
     "devDependencies": {
+        "@crab-dev/aot-dom": "0.2.0",
         "@crab-dev/rc-token-semantic": "workspace:^",
         "@crab-dev/standards-typescript-preset": "workspace:^",
-        "@crab-dev/wake": "0.1.57",
+        "@crab-dev/wake": "0.2.0",
         "@types/node": "^26.6.6",
-        "@types/react": "^19.3.0",
-        "@types/react-dom": "^19.3.0",
         "prettier": "^3.10.1",
-        "react": "19.3.0",
-        "react-dom": "19.3.0",
-        "react-router": "^8.5.2",
         "typescript": "7.0.2"
     },
     "engines": {
@@ -69,7 +71,6 @@
         "docsDependencies": []
     },
     "peerDependencies": {
-        "react": "^19.2.0",
-        "react-dom": "^19.2.0"
+        "@crab-dev/aot-dom": "^0.2.0"
     }
 }

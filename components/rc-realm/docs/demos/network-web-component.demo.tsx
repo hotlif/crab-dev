@@ -1,6 +1,6 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
-import Realm from '@crab-dev/rc-realm';
+import { LegacyRealm as Realm } from '@crab-dev/rc-realm';
 import Button from '@crab-dev/rc-button';
 import token from '@crab-dev/rc-token-semantic';
 
@@ -20,7 +20,7 @@ export default function NetworkWebComponentDemo() {
     const entry = `${remoteBase}web-component-entry.${entryType === 'var' ? 'js' : 'mjs'}`;
     return <div>
         <div className={rowStyle}>
-            <label>远程入口格式 <select aria-label="远程入口格式" value={entryType} disabled={mounted} onChange={event => setEntryType(event.target.value as 'var' | 'module')}><option value="var">script / var</option><option value="module">ES module</option></select></label>
+            <label>远程入口格式 <select aria-label="远程入口格式" value={entryType} disabled={mounted} onInput={event => setEntryType(event.currentTarget.value as 'var' | 'module')}><option value="var">script / var</option><option value="module">ES module</option></select></label>
             <Button appearance="outlined" disabled={!remoteBase || mounted} onClick={() => { setStatus('loading'); setMounted(true); }}>加载远程 Web Component</Button>
             <Button appearance="outlined" disabled={!mounted} onClick={() => { setMounted(false); setStatus('idle'); }}>卸载远程内容</Button>
             <Button appearance="outlined" disabled={status !== 'ready'} onClick={() => setCaption('Updated through the mount lifecycle')}>更新远程属性</Button>

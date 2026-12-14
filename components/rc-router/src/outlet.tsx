@@ -7,7 +7,7 @@ function Outlet({ context }: OutletProps) {
     if (outlet === null) {
         return null;
     }
-    return <OutletContext value={context}>{outlet}</OutletContext>;
+    return <OutletContext.Provider value={context}>{outlet}</OutletContext.Provider>;
 }
 
 export default Outlet;
