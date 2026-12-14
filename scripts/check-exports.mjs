@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { access, readdir } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { legacyRuntimeImports } from "./aot-dom-peer-contract.mjs";
 import { loadLibraryManifest } from "./library-manifest.mjs";
 
 export function exportTargets(exports) {
@@ -52,6 +53,24 @@ export async function verifyTarget(directory, target) {
     return false;
 }
 
+/** Check all shipped chunks and declarations, including modules hidden behind an entrypoint. */
+export async function publishedRuntimeProblems(directory) {
+    const problems = [];
+    for (const folder of ["esm", "cjs", "declarations"]) {
+        let files;
+        try { files = await readdir(join(directory, folder), { recursive: true, withFileTypes: true }); }
+        catch (error) { if (error.code === "ENOENT") continue; throw error; }
+        for (const file of files) {
+            if (!file.isFile() || !/\.(?:[cm]?js|d\.[cm]?ts)$/.test(file.name)) continue;
+            const path = join(file.parentPath, file.name);
+            for (const specifier of legacyRuntimeImports(await readFile(path, "utf8"))) {
+                problems.push(`${relative(directory, path).replaceAll("\\", "/")} imports obsolete runtime ${specifier}.`);
+            }
+        }
+    }
+    return problems.sort();
+}
+
 /** Verify packaged artifacts through manifest entrypoints; never import component source. */
 export async function checkBuiltExports() {
     const { packages } = await loadLibraryManifest();
@@ -62,6 +81,11 @@ export async function checkBuiltExports() {
         for (const { subpath, condition, target } of targets) {
             if (!await verifyTarget(entry.directory, target)) errors.push(`${entry.name}${subpath === "." ? "" : subpath.slice(1)} (${condition}): missing or unsafe ${target}`);
             entrypoints++;
+        }
+        const problems = await publishedRuntimeProblems(entry.directory);
+        if (problems.length) {
+            errors.push(...problems.map(problem => `${entry.name}: ${problem}`));
+            continue;
         }
         const roots = targets.filter(({ subpath }) => subpath === ".");
         const esm = roots.find(({ condition, target }) => condition === "import" && /\.[cm]?js$/.test(target));

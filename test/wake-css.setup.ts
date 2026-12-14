@@ -57,8 +57,8 @@ function assignVars(variables: Readonly<Record<string, string | number>>): Recor
     }));
 }
 
-// Wake Test 0.1.23 does not yet run Crab CSS extraction for its CommonJS test graph.
-// Component behavior tests use deterministic identifiers while Library builds keep the real compiler contract.
+// Component tests use deterministic CSS names. Library builds and browser fixtures
+// that load published styles exercise the extracted CSS.
 mock.module("@crab-dev/css", () => ({
     css: () => nextName("class"),
     cx,

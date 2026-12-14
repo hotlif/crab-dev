@@ -34,15 +34,21 @@ try {
     const { fs } = typecheckFileSystem(join(workspace, "tsconfig.json"));
     const localModules = join(workspace, "node_modules");
     assert.ok(fs.fileExists(join(localModules, "@crab-dev/wake/package.json")));
-    const reactTypes = fs.realpath(join(localModules, "@types/react"));
-    assert.ok(fs.fileExists(join(reactTypes, "node_modules/csstype/package.json")));
-    // TypeScript walks ancestor directories on a miss. React's declarations must not
-    // inherit this workspace's Wake dependency anywhere along that walk.
-    for (let dir = resolve(reactTypes); dirname(dir) !== dir; dir = dirname(dir)) {
+    const nodeTypes = fs.realpath(join(localModules, "@types/node"));
+    assert.ok(fs.fileExists(join(nodeTypes, "node_modules/undici-types/package.json")));
+    const dom = fs.realpath(join(localModules, "@crab-dev/aot-dom"));
+    const domPackage = JSON.parse(fs.readFile(join(dom, "package.json")));
+    for (const entry of [".", "./jsx-runtime", "./jsx-dev-runtime"]) {
+        assert.ok(fs.fileExists(join(dom, domPackage.exports[entry].types)), entry);
+    }
+    // TypeScript walks ancestor directories on a miss. AOT DOM must not inherit
+    // this workspace's Wake dependency anywhere along that walk.
+    for (let dir = resolve(dom); dirname(dir) !== dir; dir = dirname(dir)) {
         assert.ok(!fs.fileExists(join(dir, "node_modules/@crab-dev/wake/package.json")));
     }
     const cases = [
-        ["valid", "index.tsx", 'import type { ReactNode } from "react";\nexport const view: ReactNode = <button>Save</button>;\n'],
+        ["valid", "index.tsx", 'import { mount, type Child } from "@crab-dev/aot-dom";\nexport const view: Child = <button>Save</button>;\nexport const dispose: () => void = mount(document.body, view);\n'],
+        ["invalid-child", "index.tsx", 'import { mount } from "@crab-dev/aot-dom";\nmount(document.body, { notAChild: true });\n'],
         ["invalid-type", "index.ts", '/* 类型 */ export const count: number = "three";\n'],
         ["strict-null", "index.ts", "export const count: number = null;\n"],
         // The root declares Changesets, but this workspace must not see it.
@@ -53,7 +59,7 @@ try {
         const directory = join(fixtures, name);
         await mkdir(directory);
         await writeFile(join(directory, "tsconfig.json"), JSON.stringify({
-            extends: "@crab-dev/standards-typescript-preset/tsconfig.browser.react.json",
+            extends: "@crab-dev/standards-typescript-preset/tsconfig.browser.aot-dom.json",
             // Deliberately validate declaration files as well as source files.
             compilerOptions: { skipLibCheck: false },
             include: ["*.ts", "*.tsx"],

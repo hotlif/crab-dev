@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { copyFile, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { loadLibraryManifest, repositoryRoot } from "./library-manifest.mjs";
 import { resolveYarnEntry } from "./package-manager.mjs";
-import { exportTargets } from "./check-exports.mjs";
+import { AOT_DOM } from "./aot-dom-peer-contract.mjs";
+import { exportTargets, publishedRuntimeProblems } from "./check-exports.mjs";
 
 function run(command, args, options) {
     return new Promise((resolveRun, reject) => {
@@ -28,7 +29,40 @@ export function offlineConsumerEnvironment(parent) {
     const env = { ...parent, YARN_ENABLE_NETWORK: "false", YARN_ENABLE_HARDENED_MODE: "false" };
     delete env.NODE_OPTIONS;
     delete env.NODE_PATH;
+    delete env.WAKE_NATIVE_PATH;
+    delete env.WAKE_TEST_HOST_PATH;
     return env;
+}
+
+async function packLocalRuntime(source, archive) {
+    const yarn = await resolveYarnEntry(process.env.npm_execpath);
+    const env = offlineConsumerEnvironment(process.env);
+    await run(process.execPath, [yarn, "pack", "--out", archive], { cwd: source, env });
+}
+
+/** Keep local release trials relocatable without carrying Wake or the host workspace into the consumer. */
+export async function consumerManifest(rootPackage, components, root, directory, pack = packLocalRuntime) {
+    const resolutions = { ...components };
+    for (const name of [AOT_DOM, "@crab-dev/css"]) {
+        const resolution = rootPackage.resolutions?.[name];
+        if (resolution?.startsWith("portal:")) {
+            const source = resolve(root, resolution.slice("portal:".length));
+            const file = basename(name) + ".tgz";
+            await pack(source, join(directory, "packages", file));
+            resolutions[name] = "file:./packages/" + file;
+            continue;
+        }
+        if (!resolution?.startsWith("file:") || !resolution.endsWith(".tgz")) continue;
+        const archive = resolve(root, resolution.slice(5));
+        const file = basename(archive);
+        await copyFile(archive, join(directory, "packages", file));
+        resolutions[name] = `file:./packages/${file}`;
+    }
+    return {
+        name: "crab-library-consumer-check", private: true, type: "module", packageManager: rootPackage.packageManager,
+        dependencies: { ...components, typescript: rootPackage.devDependencies.typescript, [AOT_DOM]: rootPackage.devDependencies[AOT_DOM] },
+        resolutions,
+    };
 }
 
 /** Pack real publish artifacts, then install them outside the repository without network access. */
@@ -47,26 +81,24 @@ export async function checkConsumer() {
     for (let offset = 0; offset < packages.length; offset += 4) {
         const batch = packages.slice(offset, offset + 4);
         const results = await Promise.allSettled(batch.map(async (entry) => {
+            const problems = await publishedRuntimeProblems(entry.directory);
+            if (problems.length) throw new Error(`${entry.name}: ${problems.join("\n")}`);
             const archive = join(archives, `${entry.slug}.tgz`);
             await run(process.execPath, [yarn, "pack", "--out", archive], { cwd: entry.directory, env });
             dependencies[entry.name] = `file:./packages/${entry.slug}.tgz`;
         }));
         const failures = results.filter((result) => result.status === "rejected");
-        if (failures.length) throw new AggregateError(failures.map((result) => result.reason), "Library packing failed.");
+        if (failures.length) throw new Error(failures.map(({ reason }) => reason.message).join("\n"));
     }
     await copyFile(join(repositoryRoot, "yarn.lock"), join(directory, "yarn.lock"));
-    await writeFile(join(directory, "package.json"), JSON.stringify({
-        name: "crab-library-consumer-check", private: true, type: "module", packageManager: rootPackage.packageManager,
-        dependencies: { ...dependencies, typescript: rootPackage.devDependencies.typescript, react: rootPackage.devDependencies.react, "react-dom": rootPackage.devDependencies["react-dom"], "@types/react": "^19.3.0", "@types/react-dom": "^19.3.0" },
-        resolutions: dependencies,
-    }, null, 4));
+    const manifest = await consumerManifest(rootPackage, dependencies, repositoryRoot, directory);
+    await writeFile(join(directory, "package.json"), JSON.stringify(manifest, null, 4));
     await writeFile(join(directory, ".yarnrc.yml"), JSON.stringify({
-        nodeLinker: "pnp", pnpFallbackMode: "none", enableScripts: false, enableNetwork: false, enableGlobalCache: false,
+        nodeLinker: "pnp", pnpMode: "strict", pnpFallbackMode: "none", enableScripts: false, enableNetwork: false, enableGlobalCache: false,
         cacheFolder: join(repositoryRoot, ".yarn", "cache"),
         // Third-party package metadata fixes; no library package receives injected dependencies.
         packageExtensions: {
             "elkjs@0.12.1": { dependencies: { "web-worker": "1.4.1" } },
-            "lucide-react@*": { dependencies: { "@types/react": "^19.3.0" } },
         },
     }, null, 4));
     console.log(`Packed ${packages.length} libraries; installing independent PnP consumer without network (${directory}).`);
@@ -81,11 +113,15 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const pnp = require('pnpapi');
 const keys = module => Object.keys(module).filter(key => key !== '__esModule').sort();
+const runtime = ${JSON.stringify(AOT_DOM)};
+const provider = require.resolve(runtime);
+const peers = new Set(${JSON.stringify(javascript.filter(({ packageJson }) => packageJson.peerDependencies?.[AOT_DOM]).map(({ name }) => name))});
 const errors = [];
 for (const name of ${JSON.stringify(javascript.map(({ name }) => name))}) {
     try {
         const location = pnp.getPackageInformation(pnp.findPackageLocator(require.resolve(name))).packageLocation;
         assert.ok(!location.includes('/components/') && !location.includes('\\\\components\\\\'), name + ' resolved workspace source');
+        if (peers.has(name)) assert.equal(createRequire(require.resolve(name)).resolve(runtime), provider, name + ' resolved a different AOT DOM provider');
         assert.deepEqual(keys(await import(name)), keys(require(name)), name + ' ESM/CJS exports differ');
     } catch (error) { errors.push(name + ': ' + error.message); }
 }
@@ -128,15 +164,22 @@ console.log('Independent packaged ESM/CommonJS, internal and asset entrypoints v
 `);
     const failures = [];
     try {
-        const output = await run(process.execPath, [yarn, "node", "consume.mjs"], { cwd: directory, env });
+        const output = await run(process.execPath, [yarn, "node", "consume.mjs"], { cwd: directory, env: installEnv });
         process.stdout.write(output);
     } catch (error) { failures.push(error.message); }
     const imports = javascript.map(({ name }, index) => `import * as Package${index} from ${JSON.stringify(name)};\nvoid Package${index};`).join("\n");
     await writeFile(join(directory, "consumer.tsx"), `${imports}
+import { lazyRoute, useBeforeUnload } from '@crab-dev/rc-router';
+export function useRouteDefaults() {
+    useBeforeUnload();
+    useBeforeUnload(undefined);
+    useBeforeUnload(() => true);
+    return lazyRoute(async () => ({ default: () => null }));
+}
 import { uniqueId } from '@crab-dev/rc-hooks';
 import { useDevicePixelRatio } from '@crab-dev/rc-hooks/internal';
 import type { OverlayLayer } from '@crab-dev/rc-hooks/internal';
-import type { RefObject } from 'react';
+import type { Ref } from '@crab-dev/aot-dom';
 import { useConfigStyleBoundary } from '@crab-dev/rc-config-provider/internal';
 import type { ConfigStyleBoundary } from '@crab-dev/rc-config-provider/internal';
 import { describeCron, parseCron } from '@crab-dev/rc-cron-picker';
@@ -150,10 +193,10 @@ const cron = parseCron('* * * * *');
 if (cron) { const text: string = describeCron(cron); void text; }
 export function useOptionalRoutingContract() { return useEdgeRouting({}, []); }
 export function useInternalConfigBoundaryContract(): ConfigStyleBoundary { return useConfigStyleBoundary(); }
-export function useInternalRasterContract(target: RefObject<Element | null>) {
-    const inherited: number = useDevicePixelRatio(target);
-    const explicit: number = useDevicePixelRatio(target, false);
-    const defaulted: number = useDevicePixelRatio(target, undefined);
+export function useInternalRasterContract(target: Ref<Element | null>) {
+    const inherited: () => number = useDevicePixelRatio(target);
+    const explicit: () => number = useDevicePixelRatio(target, false);
+    const defaulted: () => number = useDevicePixelRatio(target, undefined);
     // @ts-expect-error The internal flag accepts booleans, never string values.
     useDevicePixelRatio(target, 'false');
     return { inherited, explicit, defaulted };
@@ -161,13 +204,13 @@ export function useInternalRasterContract(target: RefObject<Element | null>) {
 export type { OverlayLayer, DefaultRealmProps, TypedRealmProps };
 `);
     await copyFile(join(repositoryRoot, "components", "rc-card", "src", "__tests__", "card-public.typecheck.tsx"), join(directory, "card-public.typecheck.tsx"));
-    await writeFile(join(directory, "tsconfig.json"), JSON.stringify({ compilerOptions: { target: "ESNext", module: "ESNext", moduleResolution: "Bundler", jsx: "react-jsx", strict: true, noEmit: true, skipLibCheck: false, types: ["react", "react-dom"], lib: ["ESNext", "DOM", "DOM.Iterable"] }, include: ["consumer.tsx", "card-public.typecheck.tsx"] }, null, 4));
+    await writeFile(join(directory, "tsconfig.json"), JSON.stringify({ compilerOptions: { target: "ESNext", module: "ESNext", moduleResolution: "Bundler", jsx: "react-jsx", jsxImportSource: AOT_DOM, strict: true, noEmit: true, skipLibCheck: false, types: [], lib: ["ESNext", "DOM", "DOM.Iterable"] }, include: ["consumer.tsx", "card-public.typecheck.tsx"] }, null, 4));
     try {
         // Resolve the compiler and PnP map exclusively from the packed consumer.
         for (const file of ["typecheck.mjs", "typescript-pnp-fs.mjs"]) {
             await copyFile(join(repositoryRoot, "scripts", file), join(directory, file));
         }
-        await run(process.execPath, [yarn, "node", "typecheck.mjs"], { cwd: directory, env });
+        await run(process.execPath, [yarn, "node", "typecheck.mjs"], { cwd: directory, env: installEnv });
     } catch (error) { failures.push(error.message); }
     if (failures.length) throw new Error(failures.join("\n\n"));
     assert.equal(packages.length, Object.keys(dependencies).length);

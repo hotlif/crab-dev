@@ -10,12 +10,12 @@ import { resolveYarnEntry, runYarn } from "./package-manager.mjs";
 import { buildEnvironment } from "./build-library.mjs";
 import { packageBuildGroups } from "./ci-build-groups.mjs";
 import { generatedContentChanges, generatedLibraryPaths } from "./check-generated.mjs";
-import { exportTargets, verifyTarget } from "./check-exports.mjs";
-import { offlineConsumerEnvironment } from "./check-consumer.mjs";
-import { validateReactPeers } from "./check-library.mjs";
-import { requiredReactPeers } from "./react-peer-contract.mjs";
+import { exportTargets, publishedRuntimeProblems, verifyTarget } from "./check-exports.mjs";
+import { consumerManifest, offlineConsumerEnvironment } from "./check-consumer.mjs";
+import { validateAotDomPeers, validateLibrary } from "./check-library.mjs";
+import { requiredAotDomPeers } from "./aot-dom-peer-contract.mjs";
 import { validateDesignVerification } from "./design-verification.mjs";
-import { missingWakeWorkspaceResolutions, readWorkspaceManifests, requiredCheckScripts, validateWakeToolchain } from "./check-commands.mjs";
+import { readWorkspaceManifests, requiredCheckScripts, validateWakeToolchain } from "./check-commands.mjs";
 import { requiredCheckPlan, requiredCheckShard, requiredTestArgs } from "./check-required.mjs";
 import { waitForOwnDevTools } from "./published-browser-readiness.mjs";
 import { projectCheckGroup, repositoryCheckPlan, repositoryProjectCheckPlan, workspaceCheckPlan } from "./check-plan.mjs";
@@ -24,40 +24,63 @@ import { loadLibraryManifest, readLibraryMetadata, repositoryRoot } from "./libr
 
 test('offline consumer isolation preserves parent PR hardening and rejects workspace loader inheritance', () => {
     const parent = { YARN_ENABLE_HARDENED_MODE: 'true', YARN_ENABLE_NETWORK: 'true',
-        NODE_OPTIONS: '--require ./.pnp.cjs', NODE_PATH: '/workspace', CI: 'true' };
+        NODE_OPTIONS: '--require ./.pnp.cjs', NODE_PATH: '/workspace', WAKE_NATIVE_PATH: '/native', WAKE_TEST_HOST_PATH: '/host', CI: 'true' };
     const before = { ...parent };
     const child = offlineConsumerEnvironment(parent);
     assert.equal(child.YARN_ENABLE_NETWORK, 'false');
     assert.equal(child.YARN_ENABLE_HARDENED_MODE, 'false');
     assert.ok(!('NODE_OPTIONS' in child));
     assert.ok(!('NODE_PATH' in child));
+    assert.ok(!('WAKE_NATIVE_PATH' in child));
+    assert.ok(!('WAKE_TEST_HOST_PATH' in child));
     assert.equal(child.CI, 'true');
     assert.deepEqual(parent, before);
     assert.equal(offlineConsumerEnvironment({}).YARN_ENABLE_NETWORK, 'false');
 });
 
-test('Wake controls stay on local workspaces after version bumps', () => {
-    const wake = { dependencies: { '@crab-dev/rc-alert': '^0.0.2', external: '^1.0.0' } };
-    const workspaces = [{ packageJson: { name: '@crab-dev/rc-alert' } }];
-    assert.deepEqual(missingWakeWorkspaceResolutions({ resolutions: {} }, wake, workspaces), ['@crab-dev/rc-alert']);
-    assert.deepEqual(missingWakeWorkspaceResolutions({ resolutions: { '@crab-dev/rc-alert': 'workspace:^' } }, wake, workspaces), []);
+test("the independent consumer pins AOT DOM and carries only local runtime archives", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "crab-consumer-"));
+    try {
+        const root = { packageManager: "yarn@4.18.0", devDependencies: { [runtime]: release, typescript: "7.0.2" } };
+        const components = { button: "file:./packages/button.tgz" };
+        const registry = await consumerManifest(root, components, directory, directory);
+        assert.deepEqual(registry.dependencies, { ...components, typescript: "7.0.2", [runtime]: release });
+        assert.deepEqual(registry.resolutions, components);
+        await mkdir(join(directory, "packages"));
+        for (const archive of ["dom.tgz", "css.tgz"]) await writeFile(join(directory, archive), archive);
+        const resolutions = { [runtime]: "file:./dom.tgz", "@crab-dev/css": "file:./css.tgz", "@crab-dev/wake": "file:./ignored.tgz" };
+        const local = await consumerManifest({ ...root, resolutions }, components, directory, directory);
+        assert.deepEqual(local.resolutions, { ...components, [runtime]: "file:./packages/dom.tgz", "@crab-dev/css": "file:./packages/css.tgz" });
+        for (const archive of ["dom.tgz", "css.tgz"]) assert.equal(await readFile(join(directory, "packages", archive), "utf8"), archive);
+        const portals = { [runtime]: "portal:../wake/npm/aot-dom", "@crab-dev/css": "portal:../wake/npm/css" };
+        const packed = [];
+        const sibling = await consumerManifest({ ...root, resolutions: portals }, components, directory, directory,
+            async (source, archive) => packed.push([source, archive]));
+        assert.deepEqual(sibling.resolutions, { ...components,
+            [runtime]: "file:./packages/aot-dom.tgz", "@crab-dev/css": "file:./packages/css.tgz" });
+        assert.deepEqual(packed, ["aot-dom", "css"].map(name =>
+            [join(directory, "..", "wake", "npm", name), join(directory, "packages", name + ".tgz")]));
+        assert.deepEqual(components, { button: "file:./packages/button.tgz" });
+    } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
-test("Wake and Crab CSS use the exact version pinned by the root workspace", async () => {
+test("Wake, AOT DOM and Crab CSS use the exact version pinned by the root workspace", async () => {
     const root = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
     const version = root.devDependencies["@crab-dev/wake"];
     assert.deepEqual(validateWakeToolchain(root, await readWorkspaceManifests()), []);
 
+    assert.ok(validateWakeToolchain({ devDependencies: { "@crab-dev/wake": version } }, []).some(problem => problem.includes("@crab-dev/aot-dom")));
     const mismatchedWorkspace = {
         packageJson: {
             name: "fixture",
             dependencies: { "@crab-dev/css": `^${version}` },
-            devDependencies: { "@crab-dev/wake": `^${version}` },
+            devDependencies: { "@crab-dev/wake": "^" + version, "@crab-dev/aot-dom": "^" + version },
         },
     };
     assert.deepEqual(validateWakeToolchain(root, [mismatchedWorkspace]), [
         `fixture: @crab-dev/css must be pinned to ${version}.`,
         `fixture: @crab-dev/wake must be pinned to ${version}.`,
+        `fixture: @crab-dev/aot-dom must be pinned to ${version}.`,
     ]);
     assert.deepEqual(validateWakeToolchain({ devDependencies: { "@crab-dev/wake": `^${version}` } }, []), [
         "Root devDependencies must pin an exact @crab-dev/wake release.",
@@ -106,6 +129,16 @@ test("shared verification plans reference real scripts and retain every register
         }
         for (const name of requiredCheckScripts(pkg)) assert.equal(plan.filter(step => step.args[0] === "run" && step.args[1] === name).length, 1, pkg.name);
     }
+});
+
+test("Crab UI is the only library design, including for newly added packages", () => {
+    const manifest = readLibraryMetadata();
+    assert.deepEqual(manifest.designSystems.map(({ id }) => id), ["crab"]);
+    assert.equal(manifest.defaultDesignSystem, "crab");
+    const empty = { ...manifest, packages: [] };
+    assert.deepEqual(validateLibrary(empty, new Map(), "", new Set()), []);
+    const second = { ...manifest.designSystems[0], id: "extra" };
+    assert.ok(validateLibrary({ ...empty, designSystems: [...empty.designSystems, second] }, new Map(), "", new Set()).length > 0);
 });
 
 test("design registry and selectors follow authored identities instead of a second name table", () => {
@@ -296,24 +329,79 @@ test("local generated freshness compares content snapshots independently of unco
     assert.deepEqual(generatedContentChanges(new Map([["token.ts", "old"], ["removed.ts", "hash"]]), new Map([["token.ts", "new"], ["added.ts", "hash"]])), ["added.ts", "removed.ts", "token.ts"]);
 });
 
-test("React peers propagate through runtime wrappers and external peer requirements", () => {
+const runtime = "@crab-dev/aot-dom";
+const release = "0.2.0";
+
+test("AOT DOM peer requirements propagate through wrapper components and external runtime dependencies", () => {
     const manifest = { packages: [
         { name: "page", packageJson: { dependencies: { dialog: "workspace:^" } } },
         { name: "dialog", packageJson: { dependencies: { positioning: "1.0.0" } } },
-        { name: "tokens", packageJson: {} },
+        { name: "button", packageJson: {} },
+        { name: "tokens", packageJson: { devDependencies: { [runtime]: release } } },
     ] };
-    const facts = new Map(manifest.packages.map(({ name }) => [name, { productionImports: new Set() }]));
-    const peers = requiredReactPeers(manifest, facts, new Map([["dialog", new Set(["react", "react-dom"])]]));
-    assert.deepEqual([...peers.get("page")], ["react", "react-dom"]);
+    const facts = new Map(manifest.packages.map(({ name }) => [name, { productionImports: new Set(name === "button" ? [runtime] : []) }]));
+    const peers = requiredAotDomPeers(manifest, facts, new Map([["dialog", new Set([runtime])]]));
+    assert.deepEqual([...peers.get("page")], [runtime]);
+    assert.deepEqual([...peers.get("button")], [runtime]);
     assert.deepEqual([...peers.get("tokens")], []);
 });
 
-test("React runtime imports require explicit supported peers and retain development dependencies", () => {
-    const imports = new Set(["react"]);
-    assert.deepEqual(validateReactPeers({ peerDependencies: { react: "^19.2.0" }, devDependencies: { react: "19.3.0" } }, imports), []);
-    assert.equal(validateReactPeers({ devDependencies: { react: "19.3.0" } }, imports).length, 1);
-    assert.ok(validateReactPeers({ dependencies: { react: "19.3.0" } }, imports).some((error) => error.includes("bundled")));
-    assert.ok(validateReactPeers({ peerDependencies: { "react-dom": "^19.2.0" } }, new Set()).some((error) => error.includes("unused")));
+test("AOT DOM is an exact development dependency and a required peer only on runtime chains", () => {
+    const needs = new Set([runtime]);
+    const devDependencies = { [runtime]: release };
+    const pkg = { peerDependencies: { [runtime]: `^${release}` }, devDependencies };
+    assert.deepEqual(validateAotDomPeers(pkg, needs, release), []);
+    assert.deepEqual(validateAotDomPeers({ devDependencies }, new Set(), release), []);
+    for (const value of [
+        { devDependencies },
+        { ...pkg, dependencies: devDependencies },
+        { ...pkg, optionalDependencies: devDependencies },
+        { ...pkg, peerDependencies: { [runtime]: "*" } },
+        { ...pkg, peerDependenciesMeta: { [runtime]: { optional: true } } },
+        { ...pkg, devDependencies: { [runtime]: `^${release}` } },
+        { ...pkg, dependencies: { react: "19.3.0" } },
+        { ...pkg, devDependencies: { ...devDependencies, "@types/react": "*" } },
+        { ...pkg, peerDependencies: { ...pkg.peerDependencies, "react-dom": "*" } },
+    ]) assert.ok(validateAotDomPeers(value, needs, release).length > 0, JSON.stringify(value));
+    assert.ok(validateAotDomPeers({}, new Set(), release).length > 0);
+    assert.ok(validateAotDomPeers(pkg, new Set(), release).some(error => error.includes("unused")));
+});
+
+test("JSX in production introduces the automatic runtime but strings, tests and demos do not", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "crab-runtime-"));
+    try {
+        await mkdir(join(directory, "src", "__tests__"), { recursive: true });
+        await mkdir(join(directory, "docs"));
+        await writeFile(join(directory, "src", "index.tsx"), 'export const label = "<span/>";');
+        await writeFile(join(directory, "docs", "demo.tsx"), "export const demo = <main/>;");
+        await writeFile(join(directory, "src", "__tests__", "example.tsx"), "export const demo = <>ok</>;");
+        assert.ok(!(await inspectPackage({ directory })).productionImports.has(runtime));
+        await writeFile(join(directory, "src", "index.tsx"), "export function View() { return <><span/></>; }");
+        assert.ok((await inspectPackage({ directory })).productionImports.has(runtime));
+        await writeFile(join(directory, "src", "old.ts"), 'export { render } from "@crab-dev/wake/test/react";');
+        assert.deepEqual((await inspectPackage({ directory })).legacyImports, [{ source: "src/old.ts", specifier: "@crab-dev/wake/test/react" }]);
+    } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test("published output rejects legacy runtime, test adapters and type-only entrypoints", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "crab-published-"));
+    try {
+        const files = {
+            "esm/internal/runtime.mjs": 'export{jsx}from"react/jsx-runtime";',
+            "cjs/index.cjs": 'const renderer = require("react-dom/client");',
+            "declarations/props.d.ts": 'export type Props = import("react").ReactNode;',
+            "declarations/setup.d.ts": '/// <reference types="react-dom" />',
+            "esm/test.mjs": 'export { render } from "@crab-dev/wake/test/react";',
+            "esm/valid.mjs": 'const docs = "React example"; /* import "react"; */ export { jsx } from "@crab-dev/aot-dom/jsx-runtime";',
+        };
+        for (const [file, source] of Object.entries(files)) {
+            await mkdir(join(directory, posix.dirname(file)), { recursive: true });
+            await writeFile(join(directory, file), source);
+        }
+        const problems = await publishedRuntimeProblems(directory);
+        assert.equal(problems.length, 5, problems.join("\n"));
+        for (const file of Object.keys(files).filter(path => !path.includes("valid"))) assert.ok(problems.some(issue => issue.includes(file)), file);
+    } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
 test("export verification follows root and internal condition targets without treating CSS as JavaScript", () => {

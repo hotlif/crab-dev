@@ -1,9 +1,9 @@
-import { access, readdir } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { loadLibraryManifest, repositoryRoot } from "./library-manifest.mjs";
 import { findDependencyCycle, inspectLibrary, libraryBuildGraph } from "./library-graph.mjs";
-import { loadReactPeerRequirements, reactPeerRanges, requiredReactPeers } from "./react-peer-contract.mjs";
+import { AOT_DOM, isLegacyRuntime, loadAotDomPeerRequirements, requiredAotDomPeers } from "./aot-dom-peer-contract.mjs";
 import { validateDesignVerification } from "./design-verification.mjs";
 
 const maturity = new Set(["experimental", "stable", "deprecated"]);
@@ -16,19 +16,26 @@ const allowedFamilies = {
     integration: new Set(["foundation", "base", "composite", "integration"]),
     devtool: new Set(["foundation", "base", "composite", "extension", "integration", "devtool"]),
 };
-export function validateReactPeers(pkg, requiredPeers) {
+export function validateAotDomPeers(pkg, requiredPeers, version) {
     const errors = [];
-    for (const [name, range] of Object.entries(reactPeerRanges)) {
-        if (pkg.dependencies?.[name]) errors.push(`${name} must be a peer instead of a bundled dependency.`);
-        if (requiredPeers.has(name)) {
-            if (pkg.peerDependencies?.[name] !== range) errors.push(`${name} runtime dependency chain requires the supported ${range} peer range.`);
-            if (!pkg.devDependencies?.[name]) errors.push(`${name} peers need a development dependency for local checks.`);
-        } else if (pkg.peerDependencies?.[name]) errors.push(`${name} peer is unused by the runtime dependency graph.`);
+    for (const section of ["dependencies", "optionalDependencies", "peerDependencies", "devDependencies"]) {
+        for (const [name, value] of Object.entries(pkg[section] ?? {})) {
+            if (isLegacyRuntime(name) || (value.startsWith("npm:") && isLegacyRuntime(value.slice(4).replace(/@[^@]+$/, "")))) {
+                errors.push(`${section} must not reference the legacy runtime ${name}.`);
+            }
+        }
     }
+    if (pkg.dependencies?.[AOT_DOM] || pkg.optionalDependencies?.[AOT_DOM]) errors.push(`${AOT_DOM} must be provided by the consumer.`);
+    if (!version || pkg.devDependencies?.[AOT_DOM] !== version) errors.push(`${AOT_DOM} must be pinned to ${version} for local checks.`);
+    if (requiredPeers.has(AOT_DOM)) {
+        if (pkg.peerDependencies?.[AOT_DOM] !== `^${version}` || pkg.peerDependenciesMeta?.[AOT_DOM]?.optional) {
+            errors.push(`${AOT_DOM} runtime dependency chain requires a non-optional ^${version} peer.`);
+        }
+    } else if (pkg.peerDependencies?.[AOT_DOM]) errors.push(`${AOT_DOM} peer is unused by the runtime dependency graph.`);
     return errors;
 }
 
-export function validateLibrary(manifest, inspection, peers = requiredReactPeers(manifest, inspection)) {
+export function validateLibrary(manifest, inspection, version, peers = requiredAotDomPeers(manifest, inspection)) {
     const errors = [];
     const report = (entry, problem) => errors.push(`${entry.name}: ${problem}`);
     const packages = new Map(manifest.packages.map((entry) => [entry.name, entry]));
@@ -41,7 +48,7 @@ export function validateLibrary(manifest, inspection, peers = requiredReactPeers
     }
     if (manifest.schemaVersion !== 1) errors.push("Unsupported library manifest schema.");
     if (packages.size !== manifest.packages.length) errors.push("Duplicate library package names.");
-    if (new Set(designs).size !== 3 || !["md3", "macos", "shadcn"].every((id) => designs.includes(id))) errors.push("Design system IDs must be md3, macos and shadcn.");
+    if (designs.length !== 1 || designs[0] !== "crab") errors.push("Only the Crab UI design system is supported.");
     for (const entry of manifest.packages) {
         const pkg = entry.packageJson;
         const facts = inspection.get(entry.name);
@@ -72,16 +79,17 @@ export function validateLibrary(manifest, inspection, peers = requiredReactPeers
                 if (section === "dependencies" && pkg.devDependencies?.[name]) report(entry, `${name} is duplicated in dependency sections.`);
             }
         }
-        for (const problem of validateReactPeers(pkg, peers.get(entry.name))) report(entry, problem);
+        for (const problem of validateAotDomPeers(pkg, peers.get(entry.name), version)) report(entry, problem);
+        for (const { source, specifier } of facts.legacyImports ?? []) report(entry, `${source} imports obsolete runtime ${specifier}.`);
         for (const { source, specifier } of facts.boundaryImports ?? []) {
             report(entry, `${source} imports ${specifier} outside its package; runtime and declarations must use declared public package entries.`);
         }
         for (const name of facts.productionImports) {
-            if (name === entry.name || Object.hasOwn(reactPeerRanges, name) || name.startsWith("@types/")) continue;
+            if (name === entry.name || name === AOT_DOM || isLegacyRuntime(name) || name.startsWith("@types/")) continue;
             if (!pkg.dependencies?.[name]) report(entry, `production import ${name} is missing from dependencies.`);
         }
         for (const name of Object.keys(pkg.devDependencies ?? {})) {
-            if (facts.docsImports.has(name) && !facts.productionImports.has(name) && !facts.tokenImports.has(name) && !docsDependencies.has(name)) report(entry, `${name} needs an explicit docs dependency role.`);
+            if (name !== AOT_DOM && facts.docsImports.has(name) && !facts.productionImports.has(name) && !facts.tokenImports.has(name) && !docsDependencies.has(name)) report(entry, `${name} needs an explicit docs dependency role.`);
         }
         for (const name of Object.keys(pkg.dependencies ?? {})) {
             const dependency = packages.get(name);
@@ -96,7 +104,8 @@ export function validateLibrary(manifest, inspection, peers = requiredReactPeers
 export async function checkLibrary({ root = repositoryRoot } = {}) {
     const manifest = await loadLibraryManifest({ root });
     const inspection = await inspectLibrary(manifest);
-    const errors = validateLibrary(manifest, inspection, await loadReactPeerRequirements(manifest, inspection));
+    const rootPackage = JSON.parse(await readFile(resolve(root, "package.json"), "utf8"));
+    const errors = validateLibrary(manifest, inspection, rootPackage.devDependencies["@crab-dev/wake"], await loadAotDomPeerRequirements(manifest, inspection));
     for (const entry of manifest.packages) {
         for (const record of Object.values(entry.verification ?? {})) {
             for (const path of Array.isArray(record?.evidencePaths) ? record.evidencePaths : []) {

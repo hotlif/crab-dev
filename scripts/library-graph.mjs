@@ -1,5 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import { dirname, join, relative, resolve, isAbsolute } from "node:path";
+import { AOT_DOM, legacyRuntimeImports, usesJsx } from "./aot-dom-peer-contract.mjs";
 import { stripJavaScriptComments } from "./javascript-comments.mjs";
 
 const sourceExtension = /\.(?:[cm]?[jt]sx?)$/;
@@ -61,12 +62,20 @@ export async function inspectPackage(entry) {
     const sources = await sourceFiles(join(entry.directory, "src"));
     const productionFiles = sources.filter(file => !testFile.test(file));
     const boundaryImports = [];
+    const productionImports = new Set();
+    const legacyImports = [];
     for (const file of productionFiles) {
-        for (const specifier of extractImportSpecifiers(await readFile(file, "utf8"))) {
+        const contents = await readFile(file, "utf8");
+        const source = relative(entry.directory, file).replaceAll("\\", "/");
+        for (const specifier of legacyRuntimeImports(contents)) legacyImports.push({ source, specifier });
+        if (!productionImports.has(AOT_DOM) && usesJsx(file, contents)) productionImports.add(AOT_DOM);
+        for (const specifier of extractImportSpecifiers(contents)) {
+            const name = packageName(specifier);
+            if (name) productionImports.add(name);
             if (!specifier.startsWith(".")) continue;
             const target = relative(entry.directory, resolve(dirname(file), specifier));
             if (target === ".." || target.startsWith("../") || target.startsWith("..\\") || isAbsolute(target)) {
-                boundaryImports.push({ source: relative(entry.directory, file).replaceAll("\\", "/"), specifier });
+                boundaryImports.push({ source, specifier });
             }
         }
     }
@@ -79,7 +88,8 @@ export async function inspectPackage(entry) {
         if (error.code !== "ENOENT") throw error;
     }
     return {
-        productionImports: await importsFrom(productionFiles),
+        productionImports,
+        legacyImports,
         boundaryImports,
         testImports: await importsFrom([
             ...sources.filter((file) => testFile.test(file)),

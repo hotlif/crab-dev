@@ -16,6 +16,33 @@ import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, readFile, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { workbenchCatalog } from '../components/rc-theme/docs/workbench-catalog.mjs';
+
+test('workbench uses presentation groups, preserves deep links and puts the primary example first', () => {
+    const examples = ['size', 'basic', 'loading'].map(name => ({
+        id: `docs/demos/${name}.demo.tsx`, title: name, group: 'Other', component: name, load: () => name,
+    }));
+    const catalog = workbenchCatalog(examples, {
+        heroDemo: 'basic.demo.tsx',
+        groups: [
+            { title: '状态', demos: ['loading.demo.tsx'] },
+            { title: '外观', demos: ['basic.demo.tsx', 'size.demo.tsx'] },
+        ],
+    });
+    assert.deepEqual(catalog.map(item => [item.group, item.component, item.title]), [
+        ['全部示例', '外观', 'basic'], ['全部示例', '外观', 'size'], ['全部示例', '状态', 'loading'],
+    ]);
+    assert.equal(catalog[0].id, examples[1].id);
+    assert.equal(catalog[0].load, examples[1].load);
+});
+
+test('workbench presents ungrouped demos under the package title without filename folders', () => {
+    const demos = ['custom', 'basic'].map(name => ({ id: `docs/demos/${name}.demo.tsx`, component: name }));
+    const catalog = workbenchCatalog(demos, {}, 'Alert 提示');
+    assert.deepEqual(catalog.map(item => [item.component, item.id]), [
+        ['Alert 提示', 'docs/demos/basic.demo.tsx'], ['Alert 提示', 'docs/demos/custom.demo.tsx'],
+    ]);
+});
 
 test('headful Firefox isolation is restricted to the pinned Linux image and preserves native arguments', async () => {
     const root = await mkdtemp(path.join(tmpdir(), 'crab-firefox-display-'));

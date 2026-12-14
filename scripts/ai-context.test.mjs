@@ -110,20 +110,47 @@ test("Button, Form, tokens, teaching examples and engineering scripts expose tas
     ].map(target => buildContext(target)));
     assert.ok(!paths(button.rules).some(path => path.includes("rc-form")));
     assert.ok(paths(button.sources).includes("components/rc-button/src/__tests__"));
+    assert.ok(button.commands.some(item => item.script === "test"));
     assert.ok(paths(form.rules).includes("components/rc-form/AGENTS.md"));
     assert.ok(form.commands.some(item => item.script === "test:browser"));
-    assert.ok(paths(token.skills).includes(".agents/skills/token-change/SKILL.md"));
+    assert.deepEqual(paths(token.skills), [".agents/skills/token-change/SKILL.md"]);
     assert.ok(paths(token.generated).includes("components/rc-token-semantic/src/density-geometry.ts"));
     assert.ok(paths(teaching.documents).includes(".website/content/rc-button.json"));
     assert.ok(paths(teaching.documents).includes("components/rc-button/docs/demos"));
     assert.ok(paths(teaching.generated).includes(".website/docs/_generated_tutorials/rc-button.ts"));
     assert.ok(paths(tooling.rules).includes("scripts/AGENTS.md"));
     assert.ok(tooling.commands.some(item => item.script === "lint:tools"));
+    for (const context of [button, form, teaching, tooling]) assert.deepEqual(context.skills, [], context.target);
     for (const context of [button, form, token, teaching, tooling]) {
         const output = formatContext(context);
-        assert.ok(!output.includes("# crab-dev 工作入口"));
+        assert.ok(!output.includes("# crab-dev 开发约定"));
         assert.ok(!output.includes("# 组件实现约定"));
     }
+});
+
+test("layout packages and their source point to geometry checks without redirecting docs or tokens", async () => {
+    const [layout, source, docs, token] = await Promise.all([
+        "rc-masonry", "components/rc-app-main-layout/src/tabContextMenu.tsx",
+        "components/rc-masonry/docs/index.mdx", "components/rc-masonry/token.toml",
+    ].map(target => buildContext(target)));
+    for (const context of [layout, source]) {
+        assert.deepEqual(paths(context.skills), [".agents/skills/layout-geometry/SKILL.md"], context.target);
+    }
+    assert.deepEqual(docs.skills, []);
+    assert.deepEqual(paths(token.skills), [".agents/skills/token-change/SKILL.md"]);
+});
+
+test("specialized workflows follow the editing source, not incidental words in a path", async () => {
+    const [docs, tokens, registry, release] = await Promise.all([
+        "components/rc-token-semantic/docs/index.mdx", "components/rc-button/src/token.ts",
+        "components/rc-token-semantic/src/design-system.ts", "scripts/check-release.mjs",
+    ].map(target => buildContext(target)));
+    assert.deepEqual(docs.skills, []);
+    assert.ok(paths(docs.documents).includes(".website/AGENTS.md"));
+    assert.deepEqual(paths(tokens.skills), [".agents/skills/token-change/SKILL.md"]);
+    assert.deepEqual(paths(registry.skills), [".agents/skills/library-inventory/SKILL.md"]);
+    assert.deepEqual(release.skills, []);
+    assert.ok(paths(release.documents).includes(".changeset/README.md"));
 });
 
 test("generated tokens, API, tutorials, component pages and topology resolve back to editing sources", async () => {
@@ -134,6 +161,10 @@ test("generated tokens, API, tutorials, component pages and topology resolve bac
         [".website/docs/_generated_api/rc-button-ButtonGroupProps.ts", "components/rc-button/src", "generate:docs"],
         [".website/docs/components/rc-button.mdx", "components/rc-button/docs/index.mdx", "generate:docs"],
         [".website/docs/_generated_tutorials/rc-button.ts", ".website/docs/examples/rc-button", "generate:docs"],
+        [".website/docs/_generated/button-state.ts", "components/rc-button/token.toml", "generate:docs"],
+        [".website/docs/_generated/button-state.ts", "components/rc-token-semantic/token.toml", "generate:docs"],
+        [".website/docs/_generated/component-demo-designs.ts", ".website/scripts/generate/presentation.mjs", "generate:docs"],
+        [".website/docs/_generated/library.ts", ".website/scripts/generate/render-library-pages.mjs", "generate:docs"],
         [".website/docs/_generated/globalTokenReference.ts", "components/rc-token-global/token.toml", "generate:docs"],
         ["turbo.json", "scripts/generate-library-tasks.mjs", "generate:architecture"],
     ];
@@ -156,6 +187,7 @@ test("website development tools expose their dedicated public test without execu
 
 test("inventory changes expose derived outputs while README keeps its handwritten editing boundary", async () => {
     const inventory = await buildContext("library.manifest.json");
+    assert.deepEqual(paths(inventory.skills), [".agents/skills/library-inventory/SKILL.md"]);
     assert.ok(paths(inventory.generated).includes("turbo.json"));
     assert.ok(paths(inventory.generated).includes(".website/docs/navigation.toml"));
     assert.ok(inventory.commands.some(item => item.script === "generate:architecture"));
@@ -207,14 +239,16 @@ async function brokenLinks(file, source) {
 }
 
 test("maintained task navigation, local rules and skills contain no broken local links", async () => {
-    const files = ["AGENTS.md", "README.md", "components/AGENTS.md", "scripts/AGENTS.md", ".agents/README.md", ".website/README.md"];
+    const root = await buildContext(".");
+    const skills = (await readdir(resolve(repositoryRoot, ".agents/skills"))).map(name => `.agents/skills/${name}/SKILL.md`);
+    assert.deepEqual(paths(root.skills).sort(), skills.sort());
+    const files = ["AGENTS.md", "README.md", "components/AGENTS.md", "scripts/AGENTS.md", ".website/AGENTS.md", ".website/README.md", ".changeset/README.md", ...skills];
     for (const entry of await readdir(resolve(repositoryRoot, "components"), { withFileTypes: true })) {
         if (!entry.isDirectory()) continue;
         const file = `components/${entry.name}/AGENTS.md`;
         try { await stat(resolve(repositoryRoot, file)); files.push(file); }
         catch (error) { if (error.code !== "ENOENT") throw error; }
     }
-    for (const name of await readdir(resolve(repositoryRoot, ".agents/skills"))) files.push(`.agents/skills/${name}/SKILL.md`);
     for (const file of files) assert.deepEqual(await brokenLinks(resolve(repositoryRoot, file), await readFile(resolve(repositoryRoot, file), "utf8")), [], file);
     assert.deepEqual(await brokenLinks(resolve(fixture, "AGENTS.md"), "[missing](does-not-exist.md)"), ["does-not-exist.md"]);
 });

@@ -30,24 +30,33 @@ export function generationFor(path, manifest) {
     const site = ".website/docs/";
     if (!path.startsWith(site)) return null;
     const local = path.slice(site.length);
-    if (!/^(?:_generated[^/]*(?:\/|$)|components(?:\/|$)|navigation\.toml$|learn\/(?:components|practice-[^/]+)\.mdx$|guides\/(?:dependencies|design-coverage)\.mdx$)/.test(local)) return null;
+    if (!/^(?:_generated[^/]*(?:\/|$)|components(?:\/|$)|navigation\.toml$|learn\/components\.mdx$|guides\/(?:dependencies|design-coverage)\.mdx$)/.test(local)) return null;
     const stem = local.split("/").at(-1).replace(/\.[^.]+$/, "");
     const entry = [...manifest.packages].sort((a, b) => b.slug.length - a.slug.length)
         .find(item => stem === item.slug || stem.startsWith(`${item.slug}-`));
     let sources;
-    if (local.startsWith("_generated_tutorials/") || local.startsWith("learn/practice-")) {
+    if (local.startsWith("_generated_tutorials/")) {
         sources = stem === "home" ? [reference(".website/docs/examples/home/profile.tsx", "首页运行示例")]
             : [reference(`.website/content/${stem}.json`, "教学文字与运行文件关联"),
                 reference(`.website/docs/examples/${stem}`, "独立教学运行文件"),
                 ...(entry ? [reference(`${entry.path}/docs/demos`, "教程引用的隔离工作台示例")] : [])];
     } else if (entry) {
         sources = [reference(`${entry.path}/docs/index.mdx`, "组件正文及 API 标签"),
-            reference(`${entry.path}/docs/presentation.json`, "预览布局、密度与 Demo 分组（若存在）"),
+            reference(`${entry.path}/docs/presentation.json`, "分组、预览和专属示例（若存在）"),
             reference(`${entry.path}/docs/demos`, "组件交互 Demo"), reference(`${entry.path}/src`, "真实类型"),
             reference(`${entry.path}/public/docgen.json`, "原始 API 元数据（生成物，继续查询可追溯类型）"),
             reference(`.website/content/${entry.slug}.json`, "教学文字"),
             reference(".website/content/component-guides.json", "场景与使用建议"),
             reference(".website/content/catalog/overview.json", "目录用途介绍")];
+    } else if (stem === "button-state") {
+        sources = ["rc-button", "rc-token-semantic", "rc-token-global"].map(slug => reference(`components/${slug}/token.toml`, "按钮状态层令牌来源"));
+        sources.push(reference(".website/scripts/generate/generate-token-reference.mjs", "状态层数值解析"));
+    } else if (stem === "component-demo-designs" || stem === "component-previews") {
+        sources = [reference("components", "各包 docs/presentation.json 和 docs/demos/"),
+            reference(".website/scripts/generate/presentation.mjs", "公开示例与设计限制")];
+    } else if (stem === "library" || local === "navigation.toml") {
+        sources = [reference("library.manifest.json", "产品与分类"), reference(".website/docs/design", "设计原型"),
+            reference(".website/scripts/generate/render-library-pages.mjs", "导航与原型链接")];
     } else if (stem === "globalTokenReference") {
         sources = [reference("components/rc-token-global/token.toml", "全局令牌定义"),
             reference(".website/scripts/generate/generate-token-reference.mjs", "参考手册生成器")];

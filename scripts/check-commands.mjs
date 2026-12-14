@@ -1,7 +1,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { createRequire } from "node:module";
+import { AOT_DOM } from "./aot-dom-peer-contract.mjs";
 import { repositoryRoot } from "./library-manifest.mjs";
 
 export function requiredCheckScripts(pkg) {
@@ -16,11 +16,6 @@ export function requiredCheckScripts(pkg) {
     return [...checks];
 }
 
-export function missingWakeWorkspaceResolutions(rootPackage, wake, workspaces) {
-    const names = new Set(workspaces.map(({ packageJson }) => packageJson.name));
-    return Object.keys(wake.dependencies ?? {}).filter(name => names.has(name) && rootPackage.resolutions?.[name] !== 'workspace:^');
-}
-
 export function validateWakeToolchain(rootPackage, workspaces) {
     const version = rootPackage.devDependencies?.["@crab-dev/wake"];
     if (typeof version !== "string" || !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) {
@@ -28,9 +23,10 @@ export function validateWakeToolchain(rootPackage, workspaces) {
     }
 
     const errors = [];
+    if (!rootPackage.devDependencies[AOT_DOM]) errors.push(`Root devDependencies must pin ${AOT_DOM} to ${version}.`);
     for (const pkg of [rootPackage, ...workspaces.map(({ packageJson }) => packageJson)]) {
         for (const section of ["dependencies", "devDependencies", "optionalDependencies"]) {
-            for (const name of ["@crab-dev/wake", "@crab-dev/css"]) {
+            for (const name of ["@crab-dev/wake", "@crab-dev/css", AOT_DOM]) {
                 if (Object.hasOwn(pkg[section] ?? {}, name) && pkg[section][name] !== version) {
                     errors.push(`${pkg.name ?? "root"}: ${name} must be pinned to ${version}.`);
                 }
@@ -73,11 +69,6 @@ export async function checkCommandContracts({ root = repositoryRoot } = {}) {
     if (compilerVersion !== "7.0.2") errors.push("The repository must pin official TypeScript 7.0.2.");
     const workspaces = await readWorkspaceManifests({ root });
     errors.push(...validateWakeToolchain(rootPackage, workspaces));
-    // Wake's own controls are also workspaces in this repository. Its pinned
-    // published dependency ranges can stop matching after a Changesets bump.
-    const require = createRequire(resolve(root, 'package.json'));
-    const wake = JSON.parse(await readFile(require.resolve('@crab-dev/wake/package.json'), 'utf8'));
-    for (const name of missingWakeWorkspaceResolutions(rootPackage, wake, workspaces)) errors.push(`Wake dependency ${name} must resolve to workspace:^.`);
     for (const { path, directory, packageJson: pkg } of workspaces) {
         const runner = relative(directory, resolve(root, "scripts/check-package.mjs")).replaceAll("\\", "/");
         if (pkg.scripts?.check !== `node ${runner}`) errors.push(`${pkg.name}: check must use the shared workspace check runner.`);
