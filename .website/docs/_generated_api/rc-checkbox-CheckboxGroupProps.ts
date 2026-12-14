@@ -7,18 +7,18 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
 };
 type Array<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type CheckboxGroupChangeDetails = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
+type Child = DocsTypePlaceholder;
 
 export interface CheckboxGroupProps {
+    /**
+     * 子元素
+     */
+    "children": Child;
+
     /**
      * 自定义类名
      */
     "className"?: string;
-
-    /**
-     * 子元素
-     */
-    "children": ReactNode;
 
     /**
      * 是否禁用所有复选框
@@ -31,17 +31,17 @@ export interface CheckboxGroupProps {
     "size"?: 'large' | 'medium' | 'small';
 
     /**
-     * 暂无说明。 与 defaultValue 互斥，不能同时提供。
+     * 受控值。收到 onValueChange 后由调用方更新。 与 defaultValue 互斥，不能同时提供。
      */
     "value"?: Array<string | number>;
 
     /**
-     * 暂无说明。 与 value 互斥，不能同时提供。
+     * 非受控模式的初始值，后续变化由组件管理。 与 value 互斥，不能同时提供。
      */
     "defaultValue"?: Array<string | number>;
 
     /**
-     * 暂无说明。
+     * 值变化时接收新值。受控模式下请同步更新 value。
      */
     "onValueChange"?: ((value: (string | number)[], details: CheckboxGroupChangeDetails) => void);
 }

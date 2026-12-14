@@ -6,27 +6,24 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: number]: DocsTypePlaceholder;
 };
 type ButtonAppearance = DocsTypePlaceholder;
+type Child = DocsTypePlaceholder;
 type ClickHandler<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
-type DO_NOT_USE_OR_YOU_WILL_BE_FIRED_EXPERIMENTAL_FORM_ACTIONS = DocsTypePlaceholder;
-type FormData = DocsTypePlaceholder;
+type DataValue = DocsTypePlaceholder;
 type HTMLAnchorElement = DocsTypePlaceholder;
-type HTMLAttributeAnchorTarget = DocsTypePlaceholder;
-type HTMLAttributeReferrerPolicy = DocsTypePlaceholder;
 type HTMLButtonElement = DocsTypePlaceholder;
 type LegacyButtonAppearance = DocsTypePlaceholder;
-type Promise<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
-type ReactNode = DocsTypePlaceholder;
+type ReferrerPolicy = DocsTypePlaceholder;
 
 export interface ButtonProps {
     /**
      * 图标（左侧）
      */
-    "icon"?: ReactNode;
+    "icon"?: Child;
 
     /**
      * 图标（右侧）
      */
-    "iconAfter"?: ReactNode;
+    "iconAfter"?: Child;
 
     /**
      * 加载中
@@ -37,10 +34,11 @@ export interface ButtonProps {
     /**
      * 自定义加载图标，替换默认旋转 Spinner
      */
-    "loadingIcon"?: ReactNode;
+    "loadingIcon"?: Child;
 
     /**
      * 外观：elevated（浮起）、primary（实色）、tonal（浅色）、outlined（描边，默认）、text（文字）。subtle 兼容映射为 outlined。
+     * @default outlined
      */
     "appearance"?: ButtonAppearance | LegacyButtonAppearance;
 
@@ -50,12 +48,12 @@ export interface ButtonProps {
     "danger"?: boolean;
 
     /**
-     * 显式五档 xs/s/m/l/xl；省略时 MD3 按全局三档使用 32/36/40px，macOS/shadcn 映射 xs/s/m
+     * 显式设置 xs/s/m/l/xl，省略时跟随全局尺寸。
      */
     "size"?: 'xs' | 's' | 'm' | 'l' | 'xl';
 
     /**
-     * 省略时随设计风格：Material 为 round；macOS xs/s/m 为圆角矩形、l/xl 为胶囊；shadcn 为 square；circle 适用于纯图标按钮
+     * 默认使用控件圆角，circle 适用于纯图标按钮。
      */
     "shape"?: 'round' | 'square' | 'circle';
 
@@ -71,102 +69,112 @@ export interface ButtonProps {
     "shouldFitContainer"?: boolean;
 
     /**
-     * 暂无说明。
+     * 组件内显示的内容。
      */
-    "children"?: ReactNode;
+    "children"?: Child;
 
     /**
-     * Defines a string value that labels the current element.
+     * 为缺少可见标签的控件提供无障碍名称。
      */
-    "aria-label"?: (string) & ((string) & (string | undefined));
+    "aria-label"?: (string) & (DataValue);
 
     /**
-     * 暂无说明。 与 form、formAction、formEncType、formMethod、formNoValidate、formTarget、name、value 互斥，不能同时提供。
+     * 打开链接时使用的来源信息策略。 与 form、name、formAction、formEncType、formMethod、formNoValidate、formTarget、value、popoverTarget、popoverTargetAction 互斥，不能同时提供。
      */
-    "referrerPolicy"?: HTMLAttributeReferrerPolicy | undefined;
+    "referrerPolicy"?: ReferrerPolicy;
 
     /**
-     * 暂无说明。 与 form、formAction、formEncType、formMethod、formNoValidate、formTarget、name、value 互斥，不能同时提供。
+     * 提示浏览器下载链接资源，可指定建议文件名。 与 form、name、formAction、formEncType、formMethod、formNoValidate、formTarget、value、popoverTarget、popoverTargetAction 互斥，不能同时提供。
      */
-    "download"?: any;
+    "download"?: boolean | string;
 
     /**
-     * 暂无说明。
+     * 设置链接地址，提供后按钮以链接形式呈现。
      */
     "href"?: (undefined) & (never) | string;
 
     /**
-     * 暂无说明。 与 form、formAction、formEncType、formMethod、formNoValidate、formTarget、name、value 互斥，不能同时提供。
+     * 链接目标的语言。 与 form、name、formAction、formEncType、formMethod、formNoValidate、formTarget、value、popoverTarget、popoverTargetAction 互斥，不能同时提供。
      */
-    "hrefLang"?: string | undefined;
+    "hrefLang"?: string;
 
     /**
-     * 暂无说明。 与 form、formAction、formEncType、formMethod、formNoValidate、formTarget、name、value 互斥，不能同时提供。
+     * 访问链接时发送通知的地址列表。 与 form、name、formAction、formEncType、formMethod、formNoValidate、formTarget、value、popoverTarget、popoverTargetAction 互斥，不能同时提供。
      */
-    "media"?: string | undefined;
+    "ping"?: string;
 
     /**
-     * 暂无说明。 与 form、formAction、formEncType、formMethod、formNoValidate、formTarget、name、value 互斥，不能同时提供。
+     * 当前页面与目标资源的关系。 与 form、name、formAction、formEncType、formMethod、formNoValidate、formTarget、value、popoverTarget、popoverTargetAction 互斥，不能同时提供。
      */
-    "ping"?: string | undefined;
+    "rel"?: string;
 
     /**
-     * 暂无说明。 与 form、formAction、formEncType、formMethod、formNoValidate、formTarget、name、value 互斥，不能同时提供。
+     * 指定打开链接的浏览上下文。 与 form、name、formAction、formEncType、formMethod、formNoValidate、formTarget、value、popoverTarget、popoverTargetAction 互斥，不能同时提供。
      */
-    "target"?: HTMLAttributeAnchorTarget | undefined;
+    "target"?: string;
 
     /**
-     * 暂无说明。 与 referrerPolicy、download、hrefLang、media、ping、target 互斥，不能同时提供。
+     * 禁用交互。
      */
-    "form"?: string | undefined;
+    "disabled"?: boolean;
 
     /**
-     * 暂无说明。
+     * 关联表单的 ID。 与 referrerPolicy、download、hrefLang、ping、rel、target 互斥，不能同时提供。
      */
-    "disabled"?: boolean | undefined | boolean;
+    "form"?: string;
 
     /**
-     * 暂无说明。 与 referrerPolicy、download、hrefLang、media、ping、target 互斥，不能同时提供。
+     * 提交表单时使用的字段名。 与 referrerPolicy、download、hrefLang、ping、rel、target 互斥，不能同时提供。
      */
-    "formAction"?: string | ((formData: FormData) => void | Promise<void>) | DO_NOT_USE_OR_YOU_WILL_BE_FIRED_EXPERIMENTAL_FORM_ACTIONS[keyof DO_NOT_USE_OR_YOU_WILL_BE_FIRED_EXPERIMENTAL_FORM_ACTIONS] | undefined;
+    "name"?: string;
 
     /**
-     * 暂无说明。 与 referrerPolicy、download、hrefLang、media、ping、target 互斥，不能同时提供。
+     * 覆盖所属表单的提交地址。 与 referrerPolicy、download、hrefLang、ping、rel、target 互斥，不能同时提供。
      */
-    "formEncType"?: string | undefined;
+    "formAction"?: string;
 
     /**
-     * 暂无说明。 与 referrerPolicy、download、hrefLang、media、ping、target 互斥，不能同时提供。
+     * 覆盖所属表单的提交编码。 与 referrerPolicy、download、hrefLang、ping、rel、target 互斥，不能同时提供。
      */
-    "formMethod"?: string | undefined;
+    "formEncType"?: string;
 
     /**
-     * 暂无说明。 与 referrerPolicy、download、hrefLang、media、ping、target 互斥，不能同时提供。
+     * 覆盖所属表单的提交方法。 与 referrerPolicy、download、hrefLang、ping、rel、target 互斥，不能同时提供。
      */
-    "formNoValidate"?: boolean | undefined;
+    "formMethod"?: string;
 
     /**
-     * 暂无说明。 与 referrerPolicy、download、hrefLang、media、ping、target 互斥，不能同时提供。
+     * 提交时跳过表单校验。 与 referrerPolicy、download、hrefLang、ping、rel、target 互斥，不能同时提供。
      */
-    "formTarget"?: string | undefined;
+    "formNoValidate"?: boolean;
 
     /**
-     * 暂无说明。 与 referrerPolicy、download、hrefLang、media、ping、target 互斥，不能同时提供。
+     * 指定显示表单提交结果的浏览上下文。 与 referrerPolicy、download、hrefLang、ping、rel、target 互斥，不能同时提供。
      */
-    "name"?: string | undefined;
+    "formTarget"?: string;
 
     /**
-     * 暂无说明。 与 referrerPolicy、download、hrefLang、media、ping、target 互斥，不能同时提供。
+     * 用此按钮提交表单时，与 name 一起提交的值。 与 referrerPolicy、download、hrefLang、ping、rel、target 互斥，不能同时提供。
      */
-    "value"?: string | readonly string[] | number | undefined;
+    "value"?: string | number;
 
     /**
-     * 暂无说明。
+     * 要控制的弹出元素 ID。 与 referrerPolicy、download、hrefLang、ping、rel、target 互斥，不能同时提供。
+     */
+    "popoverTarget"?: string;
+
+    /**
+     * 指定对目标弹出元素执行的操作。 与 referrerPolicy、download、hrefLang、ping、rel、target 互斥，不能同时提供。
+     */
+    "popoverTargetAction"?: 'hide' | 'show' | 'toggle';
+
+    /**
+     * 点击时调用，接收点击事件。
      */
     "onClick"?: ClickHandler<HTMLButtonElement> | ClickHandler<HTMLAnchorElement>;
 
     /**
-     * 暂无说明。
+     * 在捕获阶段处理点击事件。
      */
     "onClickCapture"?: ClickHandler<HTMLButtonElement> | ClickHandler<HTMLAnchorElement>;
 }

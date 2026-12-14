@@ -5,26 +5,26 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type PreviewCodeTheme = DocsTypePlaceholder;
 type PreviewDensity = DocsTypePlaceholder;
 type Promise<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
-type ReactNode = DocsTypePlaceholder;
 
 export interface PreviewProps {
     /**
-     * 中间信息栏的标题；可以是文本或自定义节点
+     * 预览顶部的标题，支持文本或自定义节点。
      */
-    "title"?: ReactNode;
+    "title"?: Child;
 
     /**
-     * 描述内容（标题下方一行）。 - 传入 string 时按 Markdown 内联语法渲染； - 传入 ReactNode 时原样渲染。
+     * 描述内容（标题下方一行）。 - 传入 string 时按 Markdown 内联语法渲染； - 传入 Child 时原样渲染。
      */
-    "description"?: ReactNode;
+    "description"?: Child;
 
     /**
-     * 附加预览操作，显示在复制和源码按钮之前。
+     * 预览底部的附加操作，排在内置图标按钮之前。
      */
-    "actions"?: ReactNode;
+    "actions"?: Child;
 
     /**
      * 在新窗口打开的 URL；为空时隐藏外链按钮
@@ -37,26 +37,22 @@ export interface PreviewProps {
     "sourceCode"?: string;
 
     /**
-     * 源码语言，默认 tsx
-     * @default ’tsx’
+     * 源码语言，默认 tsx。TSX、JSX、TypeScript、JavaScript 和 AOT DOM 使用同一分词器，其他语言按纯文本展示。
      */
     "language"?: string;
 
     /**
      * 源码高亮主题，默认 light
-     * @default ’light’
      */
     "codeTheme"?: PreviewCodeTheme;
 
     /**
      * 预览区密度，控制舞台留白
-     * @default ’regular’
      */
     "density"?: PreviewDensity;
 
     /**
      * 默认是否展开代码，默认 false
-     * @default false
      */
     "defaultExpanded"?: boolean;
 

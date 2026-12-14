@@ -12,7 +12,7 @@ import SizeShowcase from "../site/sizeShowcase.js";
 尺寸描述控件的视觉档位，密度描述内容间距与行的疏密。两者独立，也不隐式改变设计体系、明暗或品牌。
 
 ```tsx
-<ConfigProvider designSystem="md3" colorMode="light" size="medium" density="standard">
+<ConfigProvider designSystem="crab" colorMode="light" size="medium" density="standard">
     <Form />
 </ConfigProvider>
 ```
@@ -21,12 +21,12 @@ import SizeShowcase from "../site/sizeShowcase.js";
 
 | 配置 | 取值 | 选择依据 |
 | --- | --- | --- |
-| designSystem | md3 / macos / shadcn | 组件形态、角色与反馈规则 |
+| designSystem | crab | 组件形态、角色与反馈规则 |
 | colorMode | light / dark | 解析后的明暗模式 |
 | size | small / medium / large | 控件的组件专属尺寸档位 |
 | density | compact / standard / comfortable | 间距、内容区与数据行节奏 |
 
-默认 MD3 Expressive、light、medium、standard，语言 zh-CN、方向 ltr。局部 Provider 只覆盖显式传入的轴，其余继承；切换尺寸或密度不应重建组件、清空草稿或改变值。
+默认 Crab UI、light、medium、standard，语言 zh-CN、方向 ltr。局部 Provider 只覆盖显式传入的轴，其余继承；切换尺寸或密度不应重建组件、清空草稿或改变值。
 
 ## 交互对照
 
@@ -38,11 +38,11 @@ import SizeShowcase from "../site/sizeShowcase.js";
 
 `small / medium / large` 是统一选择入口，不能据此推断所有控件使用同一高度。字段需要保留标签和说明空间，复选框/单选框的视觉大小与交互命中区分别定义，多行文本和内容卡片随内容扩展。
 
-Button 显式 `size` 使用 `xs / s / m / l / xl`，是组件自己的 Expressive 尺寸变体；MD3 下继承 Provider 的按钮采用 32 / 36 / 40px 桌面尺寸，显式五档规格保持独立。画布坐标、PDF 页面、图表数据和正文排版不随控件尺寸等比缩放。
+Button 显式 `size` 使用 `xs / s / m / l / xl`。省略按钮尺寸时，按钮与同级单行字段在桌面上对齐到 32 / 40 / 48px。显式五档规格保持独立。画布坐标、PDF 页面、图表数据和正文排版不随控件尺寸等比缩放。
 
-TextEdit 的 `rows` / `autoSize` 管内容高度，`size` 管输入边界的最小高度和间距，不缩放正文。字段几何由语义层 `components/rc-token-semantic/src/design-geometry.ts` 的 `designFieldContract` 按体系分档，Theme 负责 CSS 边界映射：macOS 三档为本库 Web 几何；shadcn/ui 的 medium 采用固定 New York V4 的 64px 最小高度、上下 8px、左右 12px，small/large 是显式扩展。具体数值及全部外观见 [TextEdit 尺寸契约](/components/rc-text-edit)。
+TextEdit 的 `rows` 和 `autoSize` 控制内容高度，`size` 控制输入边界的最小高度和间距。详见 [TextEdit 尺寸契约](/components/rc-text-edit)。
 
-TextEdit 在 MD3 下采用桌面扩展：small / medium / large 的最小高度为 32 / 40 / 48px，上下内边距为 4 / 8 / 12px，左右为 8 / 12 / 16px；正文始终为 16px / 24px。标签统一外置，距离控件 4px，rows 与 autoSize 继续决定实际内容高度。无边框模式由宿主提供几何。
+TextEdit 在 Crab UI 下采用桌面扩展：small / medium / large 的最小高度为 32 / 40 / 48px，上下内边距为 4 / 8 / 12px，左右为 8 / 12 / 16px；正文始终为 16px / 24px。标签统一外置，距离控件 4px，rows 与 autoSize 继续决定实际内容高度。无边框模式由宿主提供几何。
 
 密度可以调整布局间距和数据行节奏，但不能减少必要的标签空间、焦点可见性和触控命中区域。不可用更小字号掩盖宽度不足；窄屏改为合适布局，长内容保持阅读和操作顺序。
 
@@ -52,11 +52,13 @@ Table/TablePro 的虚拟行几何使用独立 density；size 只影响内部控�
 
 Tree 的节点高度优先采用 node.height，其次采用显式 defaultNodeHeight，未提供时使用自动默认几何。Table/Tree 的粗指针最低高度只用于自动默认值，不覆盖显式行高或节点高度；显式较小高度保持传入值，由应用按实际输入方式选择尺寸。
 
-## MD3 桌面紧凑扩展
+## Crab UI 桌面紧凑扩展
 
-MD3 单行字段三档为 32 / 40 / 48px；带标签的 LineEdit 描边字段采用原型的 56px 最小高度，Tab 三档为 32 / 36 / 40px。默认 Switch 轨道 40×24px、桌面布局最小高度 36px；Dialog 内边距 20px、标题 20px / 28px。字段采用 14px / 20px 外置标签和 16px / 24px 输入文字，LineEdit 的描边浮动标签在轮廓上留出缺口，其余上置标签的 Outlined 使用连续边框，Filled 保留底线。粗指针命中区域仍至少 48px，必要时自然增加控件布局空间。
+Crab UI 单行控件三档为 32 / 40 / 48px。上方标签使用 14px / 20px，输入文字使用 16px / 24px。标签、控件与反馈行相隔 4px。描边和轻填充都使用 8px 圆角与完整边框。粗指针命中区域仍至少 48px，必要时自然增加布局空间。
 
-这是 Crab 的 MD3 Web 桌面适配，保留语义颜色、状态与动效；不作为官方移动端几何。macOS 和 shadcn 保留各自尺寸。公共配置与数据接口不变，固定高度容器迁移见[迁移指南](/guides/migration)。
+Tab 三档为 32 / 36 / 40px。默认 Switch 轨道为 40×24px，桌面布局最小高度为 36px。Dialog 内边距为 20px，标题为 20px / 28px。
+
+用语义令牌调整间距，避免对整组控件做比例缩放。
 
 ## 验证
 

@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { parseTypeScript } from "./syntax.mjs";
 import { normalizeCommentText, parseSourceApiProps } from "./api-source.mjs";
+import { describeProperty } from "./api-guidance.mjs";
 
 export const MAX_API_TYPE_TEXT_LENGTH = 400;
 
@@ -120,7 +121,7 @@ export async function extractApiRecord(componentDirectory, canonicalMdx, canonic
     const started = performance.now();
     const sourceProps = parseSourceApiProps(sourcePath, symbol);
     if (process.env.CRAB_DOCS_TRACE) console.log(`API ${componentName}: ${(performance.now() - started).toFixed(0)}ms`);
-    const props = normalizeApiProps(docgenProps, sourceProps, docgenPath);
+    const props = normalizeApiProps(docgenProps, sourceProps, docgenPath).map(prop => describeProperty(symbol, prop));
 
     return {
         component: componentName,

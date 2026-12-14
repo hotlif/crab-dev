@@ -12,72 +12,72 @@ type PointerHitEvent = DocsTypePlaceholder;
 
 export interface TextProps {
     /**
-     * 暂无说明。
+     * 设置内容的不透明度。
      */
     "opacity"?: number;
 
     /**
-     * 暂无说明。
+     * 控制重叠内容的绘制顺序。
      */
     "zIndex"?: number;
 
     /**
-     * 暂无说明。
+     * 允许拖动。
      */
     "draggable"?: boolean;
 
     /**
-     * 暂无说明。
+     * 指针悬停时使用的光标。
      */
     "cursor"?: string;
 
     /**
-     * 暂无说明。
+     * 点击时调用，接收点击事件。
      */
     "onClick"?: (e: PointerHitEvent) => void;
 
     /**
-     * 暂无说明。
+     * 指针移入时调用。
      */
     "onMouseEnter"?: (e: PointerHitEvent) => void;
 
     /**
-     * 暂无说明。
+     * 指针移出时调用。
      */
     "onMouseLeave"?: (e: PointerHitEvent) => void;
 
     /**
-     * 暂无说明。
+     * 开始拖动时调用。
      */
     "onDragStart"?: (e: DragStartEvent) => void;
 
     /**
-     * 暂无说明。
+     * 拖动过程中调用。
      */
     "onDrag"?: (e: DragMoveEvent) => void;
 
     /**
-     * 暂无说明。
+     * 结束拖动时调用。
      */
     "onDragEnd"?: (e: DragEndEvent) => void;
 
     /**
-     * 暂无说明。
+     * 横坐标。
      */
     "x": number;
 
     /**
-     * 暂无说明。
+     * 纵坐标。
      */
     "y": number;
 
     /**
-     * 暂无说明。
+     * 组件内显示的内容。
      */
     "children": string;
 
     /**
-     * 暂无说明。
+     * 文字字号。
      */
     "fontSize"?: number;
 
@@ -87,7 +87,7 @@ export interface TextProps {
     "minScreenFontSize"?: number;
 
     /**
-     * 暂无说明。
+     * 绘制文字时使用的字体族。
      */
     "fontFamily"?: string;
 
@@ -97,7 +97,7 @@ export interface TextProps {
     "fontWeight"?: string | number;
 
     /**
-     * 暂无说明。
+     * 绘制内容的填充色。
      */
     "fill"?: string;
 

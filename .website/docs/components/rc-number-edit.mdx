@@ -8,16 +8,44 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-number-edit.js";
+import { demos } from "../_generated/rc-number-edit.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as NumberEditPropsNativeAttributesRows } from "../_generated_api/rc-number-edit-native.js";
 
 # NumberEdit 数字输入框
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-number-edit</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+使用 min、max 和 step 约束数量。
+
+```tsx
+import NumberEdit from "@crab-dev/rc-number-edit";
+export default function Example() {
+    return (
+        <NumberEdit
+            label="购买数量"
+            supportingText="可输入 1–10，或使用加减按钮和方向键调整。"
+            appearance="filled"
+            defaultValue={2}
+            min={1}
+            max={10}
+            step={1}
+        />
+    );
+}
+```
+
+### 适用场景
+
+- 数量、比例、金额或阈值需要精确输入。
+- 用户既需要直接键入，也需要按固定 step 微调。
+
+大致连续范围使用 Slider；有限固定数字使用 Select；电话号码等数字字符串仍用文本输入。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -39,13 +67,43 @@ import { demos, documents, guide } from "../_generated/rc-number-edit.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+NumberEdit 输入一个数值，并可通过步进按钮、键盘、上下限和格式化辅助编辑。显示字符串和提交数值是两个层次，格式化不能改变真实数值含义。
+
+### 使用要点
+
+- value 是数值状态，formatter/parser 只负责显示与解析。
+- min、max 和 step 要与业务单位一致，并处理小数精度。
+- 空值、无效中间输入和最终提交值要分开考虑。
+
+### 使用注意事项
+
+用 `label` 提供字段名称，`supportingText` 说明单位或取值范围。接近上限时用 `warningText` 提醒核对，仍可继续步进。校验失败时 `errorText` 替换说明并标记输入无效。仅设置 `status="error"` 时仍需提供具体的错误原因。
+
+### 无障碍
+
+- 提供 label、单位和允许范围，步进按钮要有增加/减少的可访问名称。
+- 超出范围的错误用文字说明，键盘方向键行为不得阻止正常页面导航。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-number-edit.ts" symbol="NumberEditProps" component="NumberEdit" />
+
+<details data-docs-native-props>
+<summary>NumberEdit 继承的原生属性（389 项）</summary>
+
+<NativeAttributes symbol="NumberEditPropsNativeAttributes" rows={NumberEditPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -53,13 +111,10 @@ import { demos, documents, guide } from "../_generated/rc-number-edit.js";
 
 null 表示尚未输入数字，和有效数值 0 不同。计算前应明确处理空值。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-number-edit.ts" symbol="NumberEditProps" component="NumberEdit" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>NumberEdit 继承的原生属性（299 项）</summary>
+[Slider 滑块](/components/rc-slider) [LineEdit 单行输入框](/components/rc-line-edit)
 
-<API source="../_generated_api/rc-number-edit-native.ts" symbol="NumberEditPropsNativeAttributes" component="NumberEdit 继承的原生属性" />
-
-</details>
+</div>

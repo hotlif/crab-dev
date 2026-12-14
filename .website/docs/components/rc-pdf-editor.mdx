@@ -8,16 +8,29 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-pdf-editor.js";
+import { demos } from "../_generated/rc-pdf-editor.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as PdfEditorPropsNativeAttributesRows } from "../_generated_api/rc-pdf-editor-native.js";
 
 # PdfEditor PDF 编辑器
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-pdf-editor</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+接入项目需要部署 Worker 与 WASM 静态资源。初始业务文档通过 initialDocument 提供，后续通过 ref.open 切换。修改文字需提供覆盖目标字符的 TTF 字体。
+
+[在独立工作台运行示例](/components/rc-pdf-editor/workbench/#/components/docs%2Fdemos%2Fbasic.demo.tsx)
+
+### 适用场景
+
+- 业务需要在网页内查看并修改 PDF 对象。
+- 需要用工具栏、区域选择或 OCR 流程处理文档，而不是仅提供下载。
+
+只需阅读时使用轻量 PDF 查看器；敏感文件不能在当前环境处理时不要加载到浏览器。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,9 +38,13 @@ import { demos, documents, guide } from "../_generated/rc-pdf-editor.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
+#### 文档与资源
+
 ##### 真实资源、编辑与专业动作 — 同源PDF、完整Liberation TTF及PNG夹具；使用公开文字/图片编辑、历史、保存、工具栏与区域插件，不上传文档。复制时部署public/fixtures及runtime资源。
 
-##### 独立 Web Component 与远程文档 — 加载实际独立JS产物，内部生产React/CSS/Worker/WASM保持隔离；八项配置显式传入真实元素，同源PDF与字体通过网络加载。
+##### 独立 Web Component 与远程文档 — 加载实际独立JS产物，内部生产AOT DOM/CSS/Worker/WASM保持隔离；八项配置显式传入真实元素，同源PDF与字体通过网络加载。
+
+#### 能力与集成示例
 
 ##### 本地编辑 — 打开 PDF，上传项目提供的 TTF 字体后修改文字；图片与页面操作无需额外字体。
 
@@ -39,13 +56,43 @@ import { demos, documents, guide } from "../_generated/rc-pdf-editor.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+PdfEditor 在浏览器中加载 PDF，允许选择、编辑、标注、OCR 区域或只读浏览，并导出处理后的文档。它是复杂编辑器，需要同时处理文件生命周期、工具状态和页面坐标。
+
+### 使用要点
+
+- 先区分只读、编辑和区域工具模式，避免同一手势有多个含义。
+- 文档坐标、缩放比例和屏幕坐标必须正确换算。
+- 导出前明确未保存状态、文件名、处理进度和失败恢复。
+
+### 使用注意事项
+
+让常用动作可以从工具栏和键盘到达。页面缩放只改变阅读视口，标注和编辑位置应以文档坐标保存。
+
+### 无障碍
+
+- 工具栏按钮有文字名称和选中状态，常用操作提供键盘路径。
+- PDF 画面不能成为唯一内容来源；应保留页码、文本或结构化替代信息并管理长任务通告。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-pdf-editor.ts" symbol="PdfEditorProps" component="PdfEditor" />
+
+<details data-docs-native-props>
+<summary>PdfEditor 继承的原生属性（360 项）</summary>
+
+<NativeAttributes symbol="PdfEditorPropsNativeAttributes" rows={PdfEditorPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -65,13 +112,10 @@ import { demos, documents, guide } from "../_generated/rc-pdf-editor.js";
 
 没有。组件提供跨页选区、PNG 采集、坐标映射与取消信号；使用方通过 recognize 注入浏览器模型或服务端识别接口。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-pdf-editor.ts" symbol="PdfEditorProps" component="PdfEditor" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>PdfEditor 继承的原生属性（274 项）</summary>
+[Canvas WebGL 画布](/components/rc-canvas) [SplitPane 分栏面板](/components/rc-split-pane)
 
-<API source="../_generated_api/rc-pdf-editor-native.ts" symbol="PdfEditorPropsNativeAttributes" component="PdfEditor 继承的原生属性" />
-
-</details>
+</div>

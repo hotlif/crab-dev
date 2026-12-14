@@ -8,16 +8,45 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-scatter-chart.js";
+import { demos } from "../_generated/rc-scatter-chart.js";
+import ApiPanel from "../site/apiPanel.js";
 
 # ScatterChart 散点图
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-scatter-chart</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+按实际数值定位每次骑行的里程与耗时。
+
+```tsx
+import ScatterChart from '@crab-dev/rc-scatter-chart';
+
+export default function Example() {
+    return (
+        <ScatterChart
+            aria-label="通勤路骑行里程与耗时"
+            width="auto"
+            height={240}
+            labels={{ x: '里程', y: '耗时' }}
+            formatX={value => `${value} km`}
+            formatY={value => `${value} 分钟`}
+            series={[{ name: '通勤路', data: [
+                { x: 4, y: 16, label: '周一' },
+                { x: 6, y: 23, label: '周三' },
+                { x: 11, y: 34, label: '周五' },
+            ] }]}
+        />
+    );
+}
+```
+
+### 适用场景
+
+- 需要探索两个数值指标之间的关系，例如距离与送达用时。
+- 需要比较不同组别的分布，或查找明显偏离同类记录的观测点。
+
+如果要追踪同一指标随时间的变化，折线图可以用相邻数据点之间的连线呈现过程。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,21 +54,44 @@ import { demos, documents, guide } from "../_generated/rc-scatter-chart.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
+#### 读数与分组
+
 ##### 比较两条配送线路 — 横轴为配送里程，纵轴为配送用时。点击图例切换线路，检查相近里程下的单次配送记录。
 
 ##### 保留不规则采样间隔 — 按实际经过的分钟定位水温样本，前两分钟的三次观测与后段的稀疏观测共享同一数值轴。
+
+#### 查看样本
 
 ##### 选择包裹查看处理记录 — 读取包裹重量与分拣耗时，点击数据点或用键盘激活样本，在图下显示所选记录。
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+ScatterChart 用每个观测对象的两个数值决定点在图上的横向和纵向位置。读者可以沿坐标轴读取一条记录，也可以观察整组数据是否集中在某个区域。
+
+### 使用要点
+
+- 先为两个轴分别选定指标和单位，所有系列按相同口径提供坐标。
+- 让每个点对应一条观测记录，保留负值和零值各自的含义。
+- 给分组使用容易辨认的系列名，读者就能借助图例单独查看每组分布。
+
+### 无障碍
+
+- 用 aria-label 说明所比较的两个指标，必要时补上单位和观测范围。
+- 键盘聚焦数据点可以查看观测值，读屏用户也可通过数据表按行核对两个坐标。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-scatter-chart.ts" symbol="ScatterChartProps" component="ScatterChart" />
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -51,6 +103,10 @@ import { demos, documents, guide } from "../_generated/rc-scatter-chart.js";
 
 提供 onPointClick，在回调中读取 point、seriesIndex 和 pointIndex。点击或通过键盘激活数据点即可获得该样本。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-scatter-chart.ts" symbol="ScatterChartProps" component="ScatterChart" />
+<div className="crab-docs-related">
+
+[LineChart 折线图](/components/rc-line-chart) [BarChart 柱状图](/components/rc-bar-chart) [PieChart 饼图](/components/rc-pie-chart)
+
+</div>

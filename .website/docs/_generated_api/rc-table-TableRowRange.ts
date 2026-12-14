@@ -5,12 +5,12 @@
 
 export interface TableRowRange {
     /**
-     * 暂无说明。
+     * 请求范围的起始行索引。
      */
     "startIndex": number;
 
     /**
-     * 暂无说明。
+     * 请求范围的结束行索引。
      */
     "endIndex": number;
 }

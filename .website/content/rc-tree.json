@@ -1,5 +1,9 @@
 {
     "id": "rc-tree",
+    "quickStart": {
+        "goal": "用 parent 关联父子节点，并通过 expandedKeys 控制展开的目录。",
+        "source": "rc-tree/quick-start.tsx"
+    },
     "title": "Tree 层级列表",
     "summary": "树节点用 parent 表达层级，展开与选中是两份不同的状态。",
     "prerequisite": "已经了解 JSX、组件属性与 useState。先安装本页组件包；示例中的其他 Crab UI 组件也需安装。示例使用公开组件入口，样式由 Wake 自动加载。",

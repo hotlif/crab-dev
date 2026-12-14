@@ -6,17 +6,18 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: number]: DocsTypePlaceholder;
 };
 type Array<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type Child = DocsTypePlaceholder;
 type ConfigDensity = DocsTypePlaceholder;
 type ConfigSize = DocsTypePlaceholder;
 type Dispatch<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type DOMEvent<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0, T1] };
 type HTMLDivElement = DocsTypePlaceholder;
 type Key = DocsTypePlaceholder;
-type MouseEvent<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0, T1] };
+type MouseEvent = DocsTypePlaceholder;
 type Node = DocsTypePlaceholder;
 type NodeItemProps = DocsTypePlaceholder;
 type OverStateEnum = DocsTypePlaceholder;
 type Promise<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
-type ReactNode = DocsTypePlaceholder;
 type SetStateAction<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type TreeCheckedKeysChangeDetails = DocsTypePlaceholder;
 type TreeDragAbortEvent = DocsTypePlaceholder;
@@ -84,7 +85,7 @@ export interface TreeProps {
     /**
      * 渲染右键菜单
      */
-    "rendererContextMenu"?: (param: { node: Node | null; hide: () => void; }) => ReactNode;
+    "rendererContextMenu"?: (param: { node: Node | null; hide: () => void; }) => Child;
 
     /**
      * 展开节点的事件
@@ -134,7 +135,7 @@ export interface TreeProps {
     /**
      * 右键点击的时候触发的事件
      */
-    "onContextMenu"?: (event: MouseEvent<HTMLDivElement, globalThis.MouseEvent>, node: Node | null) => void;
+    "onContextMenu"?: (event: DOMEvent<HTMLDivElement, MouseEvent>, node: Node | null) => void;
 
     /**
      * 是否开启复选框
@@ -154,7 +155,7 @@ export interface TreeProps {
     /**
      * 双击节点标题行时触发。常用于进入 inline 编辑模式。
      */
-    "onNodeDoubleClick"?: (node: Node, event: MouseEvent<HTMLDivElement, globalThis.MouseEvent>) => void;
+    "onNodeDoubleClick"?: (node: Node, event: DOMEvent<HTMLDivElement, MouseEvent>) => void;
 
     /**
      * 节点 inline 编辑完成时触发。 cancelled=true 表示按 Esc 取消，此时 newTitle 无意义。 调用方应在此回调里更新标题并清除 editState。
@@ -177,35 +178,32 @@ export interface TreeProps {
     "onTreeNodeChange": Dispatch<SetStateAction<TreeProps["treeData"]>>;
 
     /**
-     * 暂无说明。 与 defaultSelectedKeys 互斥，不能同时提供。
+     * 当前选中的节点键集合。 与 defaultSelectedKeys 互斥，不能同时提供。
      */
     "selectedKeys"?: Key[];
 
     /**
-     * 暂无说明。 与 selectedKeys 互斥，不能同时提供。
-     * @default []
+     * 初始选中的条目键集合。 与 selectedKeys 互斥，不能同时提供。
      */
     "defaultSelectedKeys"?: Key[];
 
     /**
-     * 暂无说明。 与 defaultCheckedKeys 互斥，不能同时提供。
+     * 当前勾选的节点键集合。 与 defaultCheckedKeys 互斥，不能同时提供。
      */
     "checkedKeys"?: Key[];
 
     /**
-     * 暂无说明。 与 checkedKeys 互斥，不能同时提供。
-     * @default []
+     * 初始勾选的节点键集合。 与 checkedKeys 互斥，不能同时提供。
      */
     "defaultCheckedKeys"?: Key[];
 
     /**
-     * 暂无说明。 与 defaultExpandedKeys 互斥，不能同时提供。
+     * 当前展开的节点键集合。 与 defaultExpandedKeys 互斥，不能同时提供。
      */
     "expandedKeys"?: Key[];
 
     /**
-     * 暂无说明。 与 expandedKeys 互斥，不能同时提供。
-     * @default []
+     * 初始展开的节点键集合。 与 expandedKeys 互斥，不能同时提供。
      */
     "defaultExpandedKeys"?: Key[];
 }

@@ -8,16 +8,44 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-config-provider.js";
+import { demos } from "../_generated/rc-config-provider.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as ConfigProviderPropsNativeAttributesRows } from "../_generated_api/rc-config-provider-native.js";
 
 # ConfigProvider 全局配置
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-config-provider</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+为卡片内的组件统一提供深色主题、英文和大尺寸。
+
+```tsx
+import ConfigProvider from '@crab-dev/rc-config-provider';
+import Button from '@crab-dev/rc-button';
+import Empty from '@crab-dev/rc-empty';
+import Card from '@crab-dev/rc-card';
+
+export default function Example() {
+    return (
+        <ConfigProvider colorMode="dark" locale="en-US" size="large">
+            <Card title="Application settings">
+                <Empty action={<Button appearance="primary">Add item</Button>} />
+            </Card>
+        </ConfigProvider>
+    );
+}
+```
+
+### 适用场景
+
+- 整个应用需要统一默认配置。
+- 某个局部区域要临时切换语言、密度或主题，而不影响页面其他部分。
+
+只影响一个组件的一次性属性直接传 prop；不要用全局配置隐藏业务状态。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,25 +53,53 @@ import { demos, documents, guide } from "../_generated/rc-config-provider.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
+#### 配置边界
+
 ##### 嵌套配置与明暗边界 — 内层分别覆盖明暗与尺寸，设计、语言和其他未指定配置继续继承父级。
 
 ##### iframe 与 Shadow DOM 配置边界 — 向目标文档安装真实样式，Portal 延续最近配置；跨文档输入共享草稿。
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+ConfigProvider 在 AOT DOM 子树中统一提供主题、语言、尺寸等配置。内层 Provider 可以覆盖外层的一部分值，其余配置继续继承。
+
+### 使用要点
+
+- 最外层放应用默认值，局部覆盖只写确实不同的字段。
+- Provider 边界决定配置作用域，弹层挂载到边界外时要检查是否仍能继承。
+- 配置是默认策略，不应覆盖组件显式传入的值。
+
+### 无障碍
+
+- 语言切换要同步文档语言、读屏文本与格式化规则。
+- 主题和尺寸覆盖后仍需检查对比度、焦点可见性和 200% 缩放。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-config-provider.ts" symbol="ConfigProviderProps" component="ConfigProvider" />
+
+<details data-docs-native-props>
+<summary>ConfigProvider 继承的原生属性（364 项）</summary>
+
+<NativeAttributes symbol="ConfigProviderPropsNativeAttributes" rows={ConfigProviderPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
 ### 设计体系与明暗模式有什么区别？
 
-designSystem 选择 md3、macos 或 shadcn，colorMode 只接受已解析的 light 或 dark。库、网站和工作台默认 md3/light/medium/standard/zh-CN/ltr。网站跟随系统属于应用偏好，解析后传给 Provider；历史偏好仅在浏览器存储入口迁移。
+designSystem 只接受 crab，可以省略。colorMode 取 light 或 dark。若选择跟随系统，请在应用中解析明暗后传给 Provider。
 
 ### 哪些组件会跟随配置？
 
@@ -51,15 +107,12 @@ designSystem 选择 md3、macos 或 shadcn，colorMode 只接受已解析的 lig
 
 ### Portal 浮层如何继承主题？
 
-将浮层放在主题容器内，或在 Portal 内再包一层无配置属性的 ConfigProvider，从 React Context 继承配置并重建 CSS 边界。
+将浮层放在主题容器内，或在 Portal 内再包一层无配置属性的 ConfigProvider，从 AOT DOM 上下文 继承配置并重建 CSS 边界。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-config-provider.ts" symbol="ConfigProviderProps" component="ConfigProvider" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>ConfigProvider 继承的原生属性（278 项）</summary>
+[Theme 主题样式](/components/rc-theme) [Semantic Tokens 语义令牌](/components/rc-token-semantic)
 
-<API source="../_generated_api/rc-config-provider-native.ts" symbol="ConfigProviderPropsNativeAttributes" component="ConfigProvider 继承的原生属性" />
-
-</details>
+</div>

@@ -10,27 +10,27 @@ type Params = DocsTypePlaceholder;
 
 export interface RouteMatch {
     /**
-     * 暂无说明。
+     * 匹配的路由标识。
      */
     "id": string;
 
     /**
-     * 暂无说明。
+     * 已匹配的路径。
      */
     "pathname": string;
 
     /**
-     * 暂无说明。
+     * 子路由继续匹配时使用的基础路径。
      */
     "pathnameBase": string;
 
     /**
-     * 暂无说明。
+     * 从路径解析出的动态参数。
      */
     "params": Params;
 
     /**
-     * 暂无说明。
+     * 路由定义附带的自定义数据。
      */
     "handle": Handle | undefined;
 }

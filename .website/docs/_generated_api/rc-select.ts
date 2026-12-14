@@ -6,15 +6,15 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: number]: DocsTypePlaceholder;
 };
 type Array<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type Child = DocsTypePlaceholder;
+type DOMEvent<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type DropdownOpenChangeDetails = DocsTypePlaceholder;
 type HTMLDivElement = DocsTypePlaceholder;
 type HTMLElement = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type SelectChangeDetails = DocsTypePlaceholder;
 type SelectOption = DocsTypePlaceholder;
 type SelectOptionOrGroup = DocsTypePlaceholder;
-type SyntheticEvent<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 
 export interface SelectProps {
     /**
@@ -23,12 +23,28 @@ export interface SelectProps {
     "autoFocus"?: boolean;
 
     /**
+     * 为缺少可见标签的控件提供无障碍名称。
+     */
+    "aria-label"?: string;
+
+    /**
+     * 引用提供无障碍名称的元素 ID。
+     */
+    "aria-labelledby"?: string;
+
+    /**
+     * 引用提供补充说明的元素 ID。
+     */
+    "aria-describedby"?: string;
+
+    /**
      * 字段外观，默认 outlined
+     * @default outlined
      */
     "appearance"?: "outlined" | "filled";
 
     /**
-     * 可见的浮动字段标签
+     * 始终显示在选择框上方的标签
      */
     "label"?: string;
 
@@ -43,6 +59,11 @@ export interface SelectProps {
     "errorText"?: string;
 
     /**
+     * 警告会替换帮助文字，保留有效输入，允许继续提交。
+     */
+    "warningText"?: string;
+
+    /**
      * 表单必填语义与标签星号
      */
     "required"?: boolean;
@@ -50,7 +71,7 @@ export interface SelectProps {
     /**
      * combobox 容器 DOM 节点的 ref
      */
-    "ref"?: Ref<HTMLDivElement>;
+    "ref"?: RefTarget<HTMLDivElement>;
 
     /**
      * 数据源：支持扁平选项数组或分组数组
@@ -100,7 +121,7 @@ export interface SelectProps {
     /**
      * 无匹配项时的自定义渲染内容
      */
-    "notFoundContent"?: ReactNode;
+    "notFoundContent"?: Child;
 
     /**
      * 下拉菜单额外 className
@@ -115,50 +136,51 @@ export interface SelectProps {
     /**
      * 自定义选项渲染函数，提供当前选项及其选中状态
      */
-    "optionRender"?: (option: SelectOption, info: { selected: boolean; }) => ReactNode;
+    "optionRender"?: (option: SelectOption, info: { selected: boolean; }) => Child;
 
     /**
      * 自定义 tag 渲染（多选时）
      */
-    "tagRender"?: (option: SelectOption, onClose: (event?: SyntheticEvent<HTMLElement>) => void) => ReactNode;
+    "tagRender"?: (option: SelectOption, onClose: (event?: DOMEvent<HTMLElement>) => void) => Child;
 
     /**
      * 自定义下拉菜单整体渲染（包裹原始菜单）
      */
-    "dropdownRender"?: (menu: ReactNode) => ReactNode;
+    "dropdownRender"?: (menu: Child) => Child;
 
     /**
-     * 暂无说明。 与 defaultValue 互斥，不能同时提供。
+     * 受控值。收到 onValueChange 后由调用方更新。 与 defaultValue 互斥，不能同时提供。
      */
     "value"?: string | null | Array<string>;
 
     /**
-     * 暂无说明。 与 value 互斥，不能同时提供。
+     * 非受控模式的初始值，后续变化由组件管理。 与 value 互斥，不能同时提供。
      */
     "defaultValue"?: string | null | Array<string>;
 
     /**
-     * 暂无说明。
+     * 选项变化时接收新值和操作详情。单选返回字符串或 null，多选返回字符串数组。
      */
     "onValueChange"?: (((value: string | null, details: SelectChangeDetails) => void)) | (((value: string[], details: SelectChangeDetails) => void));
 
     /**
-     * 暂无说明。 与 defaultOpen 互斥，不能同时提供。
+     * 控制是否打开。受控模式下通过 onOpenChange 同步状态。 与 defaultOpen 互斥，不能同时提供。
      */
     "open"?: boolean;
 
     /**
-     * 暂无说明。 与 open 互斥，不能同时提供。
+     * 非受控模式下首次渲染时是否打开。 与 open 互斥，不能同时提供。
      */
     "defaultOpen"?: boolean;
 
     /**
-     * 暂无说明。
+     * 请求打开或关闭时接收下一次的打开状态。
      */
     "onOpenChange"?: ((open: boolean, details: DropdownOpenChangeDetails) => void);
 
     /**
-     * 暂无说明。
+     * 开启多选，值使用字符串数组。单选清空时值为 null。
+     * @default false
      */
     "multiple"?: false | true;
 }

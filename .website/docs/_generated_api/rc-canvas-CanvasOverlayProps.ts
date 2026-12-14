@@ -6,7 +6,7 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: number]: DocsTypePlaceholder;
 };
 type CanvasOverlayState = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
+type Child = DocsTypePlaceholder;
 
 export interface CanvasOverlayProps {
     /**
@@ -15,17 +15,17 @@ export interface CanvasOverlayProps {
     "x": number;
 
     /**
-     * 暂无说明。
+     * 纵坐标。
      */
     "y": number;
 
     /**
-     * 暂无说明。
+     * 组件内显示的内容。
      */
-    "children": ReactNode | ((state: CanvasOverlayState) => ReactNode);
+    "children": Child | ((state: CanvasOverlayState) => Child);
 
     /**
-     * 暂无说明。
+     * 控制重叠内容的绘制顺序。
      */
     "zIndex"?: number;
 }

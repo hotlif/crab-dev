@@ -8,16 +8,34 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-router.js";
+import { demos } from "../_generated/rc-router.js";
+import ApiPanel from "../site/apiPanel.js";
 
 # Router 路由
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-router</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+在应用入口挂载 Router，使用 NavLink 在已声明的页面间导航。
+
+```tsx
+import Router, { NavLink } from "@crab-dev/rc-router";
+
+export default function Example() {
+    return <Router routes={[
+        { path: "/", element: <NavLink to="/members">查看成员</NavLink> },
+        { path: "/members", element: <p>成员有林晓、周宁</p> },
+    ]} />;
+}
+```
+
+### 适用场景
+
+- 应用有多个可直接访问的页面或嵌套路由。
+- 浏览器前进后退、深链接和当前导航状态必须一致。
+
+组件内部的局部视图切换使用状态或 Tabs；不要为一个弹层创建难以理解的伪页面。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -31,21 +49,30 @@ import { demos, documents, guide } from "../_generated/rc-router.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Router 把 URL、路由配置和页面组件连接起来，处理匹配、参数、嵌套页面与导航。它让地址成为可分享、可返回的应用状态，而不是只在内存中切换视图。
 
-## 常见问题
+### 使用要点
 
-### 生产页面也需要这些模拟代码吗？
+- 路由表从具体到通用组织，并为未知地址提供明确兜底。
+- 导航使用链接语义，编程式跳转只用于提交后等业务结果。
+- 页面参数来自 URL 时需要解析、校验并处理缺失值。
 
-不需要。在应用入口使用 &lt;Router routes=&#123;routes&#125; /&gt;，移除 iframe、createDemoWindow 与 window 属性即可使用浏览器真实 History。这里的代理只隔离教程导航。
+### 无障碍
+
+- 路由切换后更新页面标题，并把焦点或阅读起点移到新内容的合理位置。
+- 链接能用浏览器标准方式打开和复制，当前导航项使用 aria-current。
+
+<ApiPanel>
 
 ## API
+
+[RouterProps](#api-RouterProps) · [RouteMatch](#api-RouteMatch) · [RouteErrorBoundaryProps](#api-RouteErrorBoundaryProps) · [BlockerFunctionArgs](#api-BlockerFunctionArgs)
 
 <API source="../_generated_api/rc-router.ts" symbol="RouterProps" component="Router" />
 
@@ -54,3 +81,19 @@ import { demos, documents, guide } from "../_generated/rc-router.js";
 <API source="../_generated_api/rc-router-RouteErrorBoundaryProps.ts" symbol="RouteErrorBoundaryProps" component="ErrorBoundary" />
 
 <API source="../_generated_api/rc-router-BlockerFunctionArgs.ts" symbol="BlockerFunctionArgs" component="useBlocker" />
+
+</ApiPanel>
+
+## 常见问题
+
+### 生产页面也需要这些模拟代码吗？
+
+不需要。在应用入口使用 &lt;Router routes=&#123;routes&#125; /&gt;，移除 iframe、createDemoWindow 与 window 属性即可使用浏览器真实 History。这里的代理只隔离教程导航。
+
+## 相关组件
+
+<div className="crab-docs-related">
+
+[Breadcrumbs 面包屑导航](/components/rc-breadcrumbs) [Menu 菜单](/components/rc-menu)
+
+</div>

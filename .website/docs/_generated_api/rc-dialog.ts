@@ -5,39 +5,38 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type DialogI18n = DocsTypePlaceholder;
 type DialogOpenChangeDetails = DocsTypePlaceholder;
 type DialogResultHandler = DocsTypePlaceholder;
 type HTMLDialogElement = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 
 export interface DialogProps {
     /**
      * 对话框根元素（原生 dialog）的 ref
      */
-    "ref"?: Ref<HTMLDialogElement>;
+    "ref"?: RefTarget<HTMLDialogElement>;
 
     /**
      * 国际化内容
-     * @default {}
      */
     "i18n"?: DialogI18n;
 
     /**
      * 标题
      */
-    "title"?: ReactNode;
+    "title"?: Child;
 
     /**
      * 自定义标题区；undefined 使用默认标题和关闭按钮，null 隐藏。自定义时需提供可访问名称。
      */
-    "header"?: ReactNode;
+    "header"?: Child;
 
     /**
      * 自定义操作区；undefined 使用默认取消和确定按钮，null 隐藏。
      */
-    "footer"?: ReactNode;
+    "footer"?: Child;
 
     /**
      * 是否在关闭的时候重置内容
@@ -60,17 +59,17 @@ export interface DialogProps {
     "onCancel"?: DialogResultHandler;
 
     /**
-     * 暂无说明。 与 defaultOpen 互斥，不能同时提供。
+     * 控制是否打开。受控模式下通过 onOpenChange 同步状态。 与 defaultOpen 互斥，不能同时提供。
      */
     "open"?: boolean;
 
     /**
-     * 暂无说明。 与 open 互斥，不能同时提供。
+     * 非受控模式下首次渲染时是否打开。 与 open 互斥，不能同时提供。
      */
     "defaultOpen"?: boolean;
 
     /**
-     * 暂无说明。
+     * 请求打开或关闭时接收下一次的打开状态。
      */
     "onOpenChange"?: ((open: boolean, details: DialogOpenChangeDetails) => void);
 }

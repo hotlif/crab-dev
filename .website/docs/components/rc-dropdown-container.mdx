@@ -8,16 +8,60 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-dropdown-container.js";
+import { demos } from "../_generated/rc-dropdown-container.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as DropdownContainerPropsNativeAttributesRows } from "../_generated_api/rc-dropdown-container-native.js";
 
 # DropdownContainer 下拉容器
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-dropdown-container</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+通过 useDropdownContext 关联触发器，并用 dispatch 控制浮层开关。
+
+```tsx
+import { useId } from "@crab-dev/aot-dom";
+import { css } from "@crab-dev/css";
+import token from "@crab-dev/rc-token-semantic";
+import DropdownContainer, { useDropdownContext } from "@crab-dev/rc-dropdown-container";
+import Button from "@crab-dev/rc-button";
+const panelStyle = css`padding: ${token.space["section-gap"]};`;
+function Trigger({ panelId }: { panelId: string }) {
+    const { refs, state, dispatch } = useDropdownContext<HTMLSpanElement>();
+    return (
+        <span ref={refs.setReference}>
+            <Button aria-controls={panelId} aria-expanded={state.open}
+                onClick={() => dispatch({ type: "setOpen", payload: !state.open })}
+                onKeyDown={(event) => {
+                    if (event.key === "Escape") dispatch({ type: "setOpen", payload: false });
+                }}>
+                查看说明
+            </Button>
+        </span>
+    );
+}
+export default function Example() {
+    const panelId = useId();
+    return (
+        <DropdownContainer overlayClassName={panelStyle}
+            floatingContainerProps={{ id: panelId, role: "region", "aria-label": "项目说明" }}
+            overlay={<p>项目的附加说明。</p>}>
+            <Trigger panelId={panelId} />
+        </DropdownContainer>
+    );
+}
+```
+
+### 适用场景
+
+- 现有输入或按钮需要挂载自定义下拉内容。
+- 需要统一处理锚点定位、容器尺寸和开合事件。
+
+标准选项选择直接使用 Select，命令列表使用 Menu，说明文字使用 Tooltip。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,17 +69,49 @@ import { demos, documents, guide } from "../_generated/rc-dropdown-container.js"
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
+#### 功能演示
+
 ##### 基本 — 输入框聚焦时展开浮层，失焦或按 Escape 收起；按 ArrowDown 可重新展开，输入焦点保持不变。
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+DropdownContainer 连接一个触发器和一个定位浮层，并通过上下文管理引用元素、开合状态与定位。它是组合基础设施，不自动决定浮层是菜单、列表还是自定义面板。
+
+### 使用要点
+
+- 触发器必须把 reference ref 交给容器，否则浮层无法可靠定位。
+- 打开原因、关闭原因和焦点行为取决于承载内容的真实语义。
+- 不要只依赖 blur 关闭复杂浮层，否则点击浮层内部也可能意外消失。
+
+### 使用注意事项
+
+触发器、面板和后代 Portal 属于同一焦点分支。Escape 关闭顶层并恢复到触发器，焦点移到外部时不夺回焦点。内容组件负责选项导航与选中语义。
+
+### 无障碍
+
+- 触发器使用 aria-expanded，并按浮层类型补充 aria-controls 或 aria-haspopup。
+- 菜单、列表框和对话框拥有不同键盘模型，容器不能把它们统一成同一种行为。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-dropdown-container.ts" symbol="DropdownContainerProps" component="DropdownContainer" />
+
+<details data-docs-native-props>
+<summary>DropdownContainer 继承的原生属性（364 项）</summary>
+
+<NativeAttributes symbol="DropdownContainerPropsNativeAttributes" rows={DropdownContainerPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -43,13 +119,10 @@ import { demos, documents, guide } from "../_generated/rc-dropdown-container.js"
 
 已有等价组件时优先使用 Select。DropdownContainer 用于尚无现成组件的自定义浮层。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-dropdown-container.ts" symbol="DropdownContainerProps" component="DropdownContainer" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>DropdownContainer 继承的原生属性（278 项）</summary>
+[Menu 菜单](/components/rc-menu) [Select 选择器](/components/rc-select) [Tooltip 文字提示](/components/rc-tooltip)
 
-<API source="../_generated_api/rc-dropdown-container-native.ts" symbol="DropdownContainerPropsNativeAttributes" component="DropdownContainer 继承的原生属性" />
-
-</details>
+</div>

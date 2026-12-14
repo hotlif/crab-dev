@@ -17,13 +17,13 @@ type PdfEditorToolbar = DocsTypePlaceholder;
 type PdfExportResult = DocsTypePlaceholder;
 type PdfFont = DocsTypePlaceholder;
 type PdfSaveHandler = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 
 export interface PdfEditorProps {
     /**
      * 文档命令接口；不是根 div 的 DOM ref。
      */
-    "ref"?: Ref<PdfEditorRef>;
+    "ref"?: RefTarget<PdfEditorRef>;
 
     /**
      * 仅在挂载时读取；之后通过 ref.open / ref.close 切换文档。
@@ -31,7 +31,7 @@ export interface PdfEditorProps {
     "initialDocument"?: PdfDocumentInput;
 
     /**
-     * 挂载时的运行时配置；更换运行时请使用 React key 重建编辑器。
+     * 挂载时的运行时配置；更换运行时请使用 组件 key 重建编辑器。
      */
     "runtime": PdfEditorRuntime;
 

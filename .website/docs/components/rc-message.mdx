@@ -8,16 +8,47 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-message.js";
+import { demos } from "../_generated/rc-message.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as MessagePropsNativeAttributesRows } from "../_generated_api/rc-message-native.js";
 
 # Message 全局提示
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-message</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+调用 useMessage，并把 holder 放入渲染树。
+
+```tsx
+import { css } from "@crab-dev/css";
+import token from "@crab-dev/rc-token-semantic";
+import { useMessage } from "@crab-dev/rc-message";
+import Button from "@crab-dev/rc-button";
+const layout = css`
+    display: grid;
+    gap: ${token.space["group-gap"]};
+`;
+export default function Example() {
+    const [message, holder] = useMessage();
+    return (
+        <div className={layout}>
+            {holder}
+            <Button onClick={() => { message.success("资料已保存"); }}>保存资料</Button>
+        </div>
+    );
+}
+```
+
+### 适用场景
+
+- 操作结果无需保留在页面中，用户读到后可以继续。
+- 需要通过 useMessage 在当前应用上下文中触发短消息。
+
+必须阅读或处理的错误使用 Alert、Notification 或 Dialog；表单字段错误放在字段附近。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -37,13 +68,43 @@ import { demos, documents, guide } from "../_generated/rc-message.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Message 显示短暂、轻量的全局操作反馈，例如保存成功或复制失败。它通常自动消失，只应承载一条能快速读完的信息。
+
+### 使用要点
+
+- 一句话说明结果，避免把原因、详情和多个动作都塞进去。
+- duration 要给用户足够阅读时间，重要消息不要自动过快消失。
+- 通过上下文 holder 保持主题和挂载位置，不要在任意模块创建孤立实例。
+
+### 使用注意事项
+
+短暂反馈应说明操作结果。需要反复阅读或需要用户处理的问题，改用页面内的 Alert 或可持续显示的通知。
+
+### 无障碍
+
+- 根据重要程度选择礼貌或紧急通告，避免连续消息让读屏队列失控。
+- 消息关闭后不移动当前焦点；仅靠颜色不能表达成功或失败。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-message.ts" symbol="MessageProps" component="Message" />
+
+<details data-docs-native-props>
+<summary>Message 继承的原生属性（365 项）</summary>
+
+<NativeAttributes symbol="MessagePropsNativeAttributes" rows={MessagePropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -51,13 +112,10 @@ import { demos, documents, guide } from "../_generated/rc-message.js";
 
 检查是否渲染了 useMessage 返回的 contextHolder，并确认事件实际执行。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-message.ts" symbol="MessageProps" component="Message" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Message 继承的原生属性（276 项）</summary>
+[Notification 通知提醒](/components/rc-notification) [Alert 警告提示](/components/rc-alert)
 
-<API source="../_generated_api/rc-message-native.ts" symbol="MessagePropsNativeAttributes" component="Message 继承的原生属性" />
-
-</details>
+</div>

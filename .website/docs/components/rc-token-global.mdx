@@ -11,12 +11,9 @@ import TokenReference from "../site/tokenReference.js";
 import Tutorial from "../site/tutorial.js";
 import { tutorial } from "../_generated_tutorials/rc-token-global.js";
 import ComponentDemos from "../site/componentDemos.js";
-import { DesignIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents } from "../_generated/rc-token-global.js";
+import { demos } from "../_generated/rc-token-global.js";
 
 # Global Tokens 全局令牌
-
-<DesignIntroduction documents={documents} />
 
 全局令牌是 Crab 的基础材料库。它记录颜色、距离、字体与时间等原始值，让设计与代码共享同一把标尺。**先理解角色，再选择尺度，最后通过语义层应用到界面。**
 
@@ -39,13 +36,13 @@ import { demos, documents } from "../_generated/rc-token-global.js";
 | 编写项目台账等业务页面 | 语义令牌与现有组件 | 使用角色和组件属性，避免在每个页面分别选色阶 |
 | 展示设计基元、制作尺度比较 | 可直接引用 L1 | 本页样本属于此场景；框架与说明文字仍使用 L2 |
 
-**现有实现**：公共色板包含 Zinc、Neutral、Blue、Red、Green、Amber、Purple、参考色阶及黑白。当前参数由本页下方的令牌参考区读取源定义生成。公共 L2 为当前设计映射颜色、字阶和动效；L1 本身不承担“品牌”或“错误”等语义。色阶的来源名称属于共享原始数据，不表示当前主题采用对应的组件设计。
+公共色板包含 Zinc、Neutral、Blue、Red、Green、Amber、Purple、参考色阶及黑白。`vscode` 分组收录 [VS Code 浅色和深色主题](https://github.com/microsoft/vscode/tree/main/extensions/theme-defaults/themes)中的编辑器参考色。下方的令牌参考区从源定义读取当前值。L2 为当前设计映射颜色、字阶和动效。L1 本身不承担“品牌”或“错误”等语义。
 
 **设计要求**：基元名称不携带业务语义。`red.600` 是颜色，不能替代“删除”“失败”等可感知名称；状态必须结合文字、图标与行为表达。色阶的用途建议不构成已经通过对比度验证的前景背景组合。
 
 ## 基础示例
 
-需要了解 TypeScript 导入与 CSS 声明；不需要为令牌建立 React 状态。项目应已接入 Crab CSS 的构建处理。下面两步分别观察返回值与静态样式，完整代码可在示例中展开。
+需要了解 TypeScript 导入与 CSS 声明；不需要为令牌建立 组件状态。项目应已接入 Crab CSS 的构建处理。下面两步分别观察返回值与静态样式，完整代码可在示例中展开。
 
 <Tutorial tutorial={tutorial} />
 
@@ -135,7 +132,7 @@ const group = css`
 
 **正例**：成员表单字段组内统一间隔，组标题与下一组使用更大间隔。**反例**：以连续空格或空白 div 排版；应改用 `gap` 与容器留白。
 
-原始尺度不是密度 API。默认组件使用本库 MD3 桌面角色：继承通用尺寸的按钮为 36px、单行字段为 40px、页签和导航行为 36px；独立触控目标为至少 48px。显式按钮尺寸沿用各变体规格，字段标签置于控件上方，数据行由表格或树的布局模型统一计算。
+原始尺度不是密度 API。默认组件使用本库 Crab UI 桌面角色：继承默认尺寸的按钮和单行字段均为 40px、页签和导航行为 36px；独立触控目标为至少 48px。显式按钮尺寸沿用各变体规格，字段标签置于控件上方，数据行由表格或树的布局模型统一计算。
 
 ## 圆角
 
@@ -143,16 +140,17 @@ const group = css`
 
 | 当前 L2 名称 | 对应 L1 | 适用判断 |
 | --- | --- | --- |
-| `radius.sm` | `radius.1`，2px | 轻微修饰的小边缘 |
-| `radius.md` | `radius.3`，6px | 兼容尺度；默认组件改用 shape.* 用途角色 |
-| `radius.lg` | `radius.4`，8px | 容器形状参考 |
-| `radius.xl` | `radius.6`，12px | 较大容器与浮层形状参考 |
-| `radius.pill` | `radius.full`，9999px | 胶囊；圆形还要求等宽等高 |
+| `selection.checkbox.radius` | `radius.2`，4px | 复选框 |
+| `status.tag.shape`、`field.option.radius` | `radius.3`，6px | 标签与候选项 |
+| `shape.control`、`shape.button` | `radius.4`，8px | 单行控件与默认按钮 |
+| `shape.card`、`overlay.popover.shape` | `radius.6`，12px | 卡片与菜单浮层 |
+| `shape.overlay` | `radius.8`，16px | 对话框 |
+| `radius.pill` | `radius.full`，9999px | 胶囊与等宽高的圆形 |
 
 <TokenReference group="radius" />
 
 ```tsx
-const panel = css`border-radius: ${token.radius.lg};`;
+const panel = css`border-radius: ${token.shape.card};`;
 ```
 
 **正例**：卡片使用一个连续外轮廓，内部列表用分隔表达关系。**反例**：每层嵌套容器都增加圆角、边框、阴影；应去掉没有职责的包围层。焦点与错误状态不得通过改变圆角或边框宽度引发布局跳动。
@@ -170,7 +168,7 @@ const panel = css`border-radius: ${token.radius.lg};`;
 | 决策 | 规则 | 边界 |
 | --- | --- | --- |
 | 普通界面文字 | 优先使用 `font.family.body` 等语义角色 | L1 sans 声明 Inter 等回退，不负责下载字体 |
-| 系统界面字体 | `font.family.system` 提供 macOS 优先的系统字体栈 | 供 macOS 风格映射，Windows 自动回退 Segoe UI 和本机中文字体 |
+| 系统界面字体 | `font.family.system` 使用平台默认字体 | 适合桌面界面 |
 | 代码、令牌键、机器标识 | 使用 mono 基元或项目对应语义角色 | 当前 mono 列表包含 Geist Mono 等；未安装时继续回退 |
 | 中文混排 | 检查系统回退后的字面大小、标点与基线 | 不能根据拉丁字体名称声称已包含中文 |
 | 标题与标签 | 用层级与字重共同区分，避免所有内容加粗 | 缺少真实字重时浏览器可能合成；需在目标设备验收 |
@@ -222,9 +220,9 @@ const floatingSurface = css`box-shadow: ${token.shadow.float};`;
 
 | 当前语义动效 | 组合来源 | 用途与边界 |
 | --- | --- | --- |
-| `motion.interaction` | fast 与 normal 的平均值，加 easing.out | 150ms，用于即时状态反馈；不是 L1 `duration.normal` |
-| `motion.fade` | duration.normal + easing.out | 200ms 的淡入淡出组合 |
-| `motion.expand` | duration.slow + easing.out | 300ms 的展开组合；不能据此推断所有组件动画参数 |
+| `motion.interaction` | `duration.fast` 与 `easing.expressive-effects-fast` | 100ms，用于颜色和状态反馈 |
+| `motion.fade` | `duration.normal` 与 `easing.expressive-effects-default` | 200ms 的淡入淡出组合 |
+| `motion.expand` | `duration.normal` 与 `easing.out` | 200ms 的展开组合；不能据此推断所有组件动画参数 |
 
 <TokenReference group="motion" />
 
@@ -381,9 +379,7 @@ yarn build
 
 下方独立示例展示 L1 颜色与尺度，说明文字继承工作台样式。两层对照见基础示例，完整目录和选择规则以上文为准。
 
-<ComponentDemos demos={demos} documents={documents} />
-
-[打开完整组件工作台](/components/rc-token-global/workbench/)
+<ComponentDemos demos={demos} />
 
 <div hidden aria-hidden="true" data-docs-search-index="tokens">
 
@@ -538,6 +534,46 @@ amber.950 · oklch(0.332 0.080 67) · globalToken.amber["950"] · --token-global
 white · oklch(1.000 0 0) · globalToken.white · --token-global-white
 
 black · oklch(0.000 0 0) · globalToken.black · --token-global-black
+
+vscode.blue · oklch(0.45201372 0.31321437 264.052021) · globalToken.vscode.blue · --token-global-vscode-blue
+
+vscode.violet · oklch(0.55948350 0.27353247 316.435735) · globalToken.vscode.violet · --token-global-vscode-violet
+
+vscode.navy · oklch(0.28571004 0.17803676 264.193780) · globalToken.vscode.navy · --token-global-vscode-navy
+
+vscode.teal · oklch(0.55659446 0.09006045 221.729823) · globalToken.vscode.teal · --token-global-vscode-teal
+
+vscode.ochre · oklch(0.49776499 0.08115691 83.014404) · globalToken.vscode.ochre · --token-global-vscode-ochre
+
+vscode.brick · oklch(0.45866327 0.17496375 27.738076) · globalToken.vscode.brick · --token-global-vscode-brick
+
+vscode.maroon · oklch(0.37669209 0.15457669 29.233885) · globalToken.vscode.maroon · --token-global-vscode-maroon
+
+vscode.red · oklch(0.57891583 0.23755979 29.233885) · globalToken.vscode.red · --token-global-vscode-red
+
+vscode.green · oklch(0.51975183 0.17685825 142.495339) · globalToken.vscode.green · --token-global-vscode-green
+
+vscode.jade · oklch(0.54813402 0.12150001 160.166172) · globalToken.vscode.jade · --token-global-vscode-jade
+
+vscode.charcoal · oklch(0.23503112 0 0) · globalToken.vscode.charcoal · --token-global-vscode-charcoal
+
+vscode.silver · oklch(0.86994354 0 0) · globalToken.vscode.silver · --token-global-vscode-silver
+
+vscode.azure · oklch(0.67134269 0.11184646 245.539545) · globalToken.vscode.azure · --token-global-vscode-azure
+
+vscode.mauve · oklch(0.70238666 0.10878941 329.423055) · globalToken.vscode.mauve · --token-global-vscode-mauve
+
+vscode.sky · oklch(0.86320592 0.08013275 232.079832) · globalToken.vscode.sky · --token-global-vscode-sky
+
+vscode.mint · oklch(0.76035381 0.11523324 177.181609) · globalToken.vscode.mint · --token-global-vscode-mint
+
+vscode.sand · oklch(0.88211750 0.06562744 107.672789) · globalToken.vscode.sand · --token-global-vscode-sand
+
+vscode.peach · oklch(0.71043372 0.08252425 43.169976) · globalToken.vscode.peach · --token-global-vscode-peach
+
+vscode.moss · oklch(0.63230751 0.10919414 136.614281) · globalToken.vscode.moss · --token-global-vscode-moss
+
+vscode.sage · oklch(0.82259083 0.05858106 134.905752) · globalToken.vscode.sage · --token-global-vscode-sage
 
 space.0 · 0px · globalToken.space["0"] · --token-global-space-0
 
@@ -925,11 +961,71 @@ size.136 · 136px · globalToken.size["136"] · --token-global-size-136
 
 radius.24 · 48px · globalToken.radius["24"] · --token-global-radius-24
 
+tide.10 · oklch(0.246 0.039 177) · globalToken.tide["10"] · --token-global-tide-10
+
+tide.20 · oklch(0.33 0.052 177) · globalToken.tide["20"] · --token-global-tide-20
+
+tide.30 · oklch(0.400 0.064 177) · globalToken.tide["30"] · --token-global-tide-30
+
+tide.40 · oklch(0.488 0.081 177) · globalToken.tide["40"] · --token-global-tide-40
+
+tide.80 · oklch(0.821 0.098 177) · globalToken.tide["80"] · --token-global-tide-80
+
+tide.90 · oklch(0.946 0.033 177) · globalToken.tide["90"] · --token-global-tide-90
+
+tide.100 · oklch(1 0 177) · globalToken.tide["100"] · --token-global-tide-100
+
+ink.4 · oklch(0.155 0.016 208) · globalToken.ink["4"] · --token-global-ink-4
+
+ink.6 · oklch(0.183 0.016 208) · globalToken.ink["6"] · --token-global-ink-6
+
+ink.10 · oklch(0.232 0.016 208) · globalToken.ink["10"] · --token-global-ink-10
+
+ink.12 · oklch(0.251 0.016 208) · globalToken.ink["12"] · --token-global-ink-12
+
+ink.17 · oklch(0.28 0.016 208) · globalToken.ink["17"] · --token-global-ink-17
+
+ink.20 · oklch(0.303 0.016 208) · globalToken.ink["20"] · --token-global-ink-20
+
+ink.22 · oklch(0.329 0.016 208) · globalToken.ink["22"] · --token-global-ink-22
+
+ink.24 · oklch(0.347 0.016 208) · globalToken.ink["24"] · --token-global-ink-24
+
+ink.30 · oklch(0.435 0.016 208) · globalToken.ink["30"] · --token-global-ink-30
+
+ink.40 · oklch(0.49 0.016 208) · globalToken.ink["40"] · --token-global-ink-40
+
+ink.50 · oklch(0.57 0.016 208) · globalToken.ink["50"] · --token-global-ink-50
+
+ink.60 · oklch(0.673 0.016 208) · globalToken.ink["60"] · --token-global-ink-60
+
+ink.70 · oklch(0.74 0.009 208) · globalToken.ink["70"] · --token-global-ink-70
+
+ink.80 · oklch(0.81 0.009 208) · globalToken.ink["80"] · --token-global-ink-80
+
+ink.87 · oklch(0.889 0.009 208) · globalToken.ink["87"] · --token-global-ink-87
+
+ink.90 · oklch(0.92 0.009 208) · globalToken.ink["90"] · --token-global-ink-90
+
+ink.92 · oklch(0.94 0.009 208) · globalToken.ink["92"] · --token-global-ink-92
+
+ink.94 · oklch(0.96 0.004 208) · globalToken.ink["94"] · --token-global-ink-94
+
+ink.95 · oklch(0.968 0.004 208) · globalToken.ink["95"] · --token-global-ink-95
+
+ink.96 · oklch(0.976 0.004 208) · globalToken.ink["96"] · --token-global-ink-96
+
+ink.98 · oklch(0.994 0.001 208) · globalToken.ink["98"] · --token-global-ink-98
+
+ink.99 · oklch(0.997 0.001 208) · globalToken.ink["99"] · --token-global-ink-99
+
+ink.100 · oklch(1 0 208) · globalToken.ink["100"] · --token-global-ink-100
+
 </div>
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
-#### 边界与视觉矩阵
+#### 颜色与尺度
 
 ##### 全局颜色与尺度 — 直接引用全局基元构建色块，展示颜色、间距与圆角；说明文字继承工作台。
 

@@ -8,22 +8,53 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-prose.js";
+import { demos } from "../_generated/rc-prose.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as ProsePropsNativeAttributesRows } from "../_generated_api/rc-prose-native.js";
+
+import { rows as ProseScrollRegionPropsNativeAttributesRows } from "../_generated_api/rc-prose-ProseScrollRegionProps-native.js";
 
 # Prose 长文本排版
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-prose</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+将语义化标题、段落和列表作为 children。
+
+```tsx
+import Prose from "@crab-dev/rc-prose";
+export default function Example() {
+    return (
+        <Prose>
+            <h2>项目说明</h2>
+            <p>统一标题、正文和列表的阅读节奏。</p>
+            <ul>
+                <li>先阅读最小用法</li>
+                <li>再组合业务场景</li>
+            </ul>
+        </Prose>
+    );
+}
+```
+
+### 适用场景
+
+- 帮助文档、发布说明或富文本内容需要稳定阅读样式。
+- Markdown 或 CMS 输出需要一层可控的语义排版容器。
+
+表单、仪表盘和紧凑数据界面使用各自组件布局，不要套用文章行高。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
 ## 示例
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
+
+#### 文章与排版
 
 ##### 基础用法 — 默认 `size=base`，包含标题、段落、链接、粗体等基础排版元素
 
@@ -35,17 +66,60 @@ import { demos, documents, guide } from "../_generated/rc-prose.js";
 
 ##### 宽表与代码局部滚动 — 在窄容器中按 Tab 聚焦表格或代码，使用方向键查看剩余内容。
 
+#### 主题与内容边界
+
 ##### 嵌入独立内容 — not-prose 排除区域自身及后代的直接排版规则；字体和颜色仍会正常继承，独立区域可定义自己的外观。
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Prose 为长文章统一标题、段落、列表、引用、代码和表格的排版节奏。它只作用于内容阅读，不应覆盖业务控件自身的组件样式。
+
+### 使用要点
+
+- 使用正确 HTML 语义，让样式跟随 h1、p、ul、code 等结构。
+- size 调整整体阅读尺度，但标题层级仍由文档结构决定。
+- 表格和代码块要处理窄屏溢出，而不是压缩到不可读。
+
+### 使用注意事项
+
+正文内的链接和嵌入控件要保留键盘焦点。长表格、代码等宽内容可在局部滚动，避免撑宽整页。
+
+### 无障碍
+
+- 标题不能跳级，链接文字要描述目标，图片和代码有必要说明。
+- 在 200% 缩放、长中文和高对比模式下检查行长、换行和焦点。
+
+<ApiPanel>
+
+## API
+
+[ProseProps](#api-ProseProps) · [ProseScrollRegionProps](#api-ProseScrollRegionProps)
+
+<API source="../_generated_api/rc-prose.ts" symbol="ProseProps" component="Prose" />
+
+<details data-docs-native-props>
+<summary>Prose 继承的原生属性（364 项）</summary>
+
+<NativeAttributes symbol="ProsePropsNativeAttributes" rows={ProsePropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-prose-ProseScrollRegionProps.ts" symbol="ProseScrollRegionProps" component="ProseScrollRegion" />
+
+<details data-docs-native-props>
+<summary>ProseScrollRegion 继承的原生属性（362 项）</summary>
+
+<NativeAttributes symbol="ProseScrollRegionPropsNativeAttributes" rows={ProseScrollRegionPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -53,22 +127,10 @@ import { demos, documents, guide } from "../_generated/rc-prose.js";
 
 不会。先由 Markdown/MDX 工具解析，再将结果放入 Prose。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-prose.ts" symbol="ProseProps" component="Prose" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Prose 继承的原生属性（278 项）</summary>
+[Card 卡片](/components/rc-card) [Divider 分割线](/components/rc-divider)
 
-<API source="../_generated_api/rc-prose-native.ts" symbol="ProsePropsNativeAttributes" component="Prose 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-prose-ProseScrollRegionProps.ts" symbol="ProseScrollRegionProps" component="ProseScrollRegion" />
-
-<details data-docs-native-props>
-<summary>ProseScrollRegion 继承的原生属性（274 项）</summary>
-
-<API source="../_generated_api/rc-prose-ProseScrollRegionProps-native.ts" symbol="ProseScrollRegionPropsNativeAttributes" component="ProseScrollRegion 继承的原生属性" />
-
-</details>
+</div>

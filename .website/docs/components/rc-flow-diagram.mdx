@@ -8,22 +8,55 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-flow-diagram.js";
+import { demos } from "../_generated/rc-flow-diagram.js";
+import ApiPanel from "../site/apiPanel.js";
 
 # FlowDiagram 流程图
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-flow-diagram</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+声明两个节点和一条连线，按布局结果绘制节点与路径。
+
+```tsx
+import FlowDiagram, { FlowEdge, FlowNode } from "@crab-dev/rc-flow-diagram";
+
+const nodes = [
+    { id: "提交", width: 80, height: 40 },
+    { id: "审核", width: 80, height: 40 },
+];
+const edges = [{ id: "review", source: "提交", target: "审核" }];
+
+export default function Example() {
+    return (
+        <FlowDiagram nodes={nodes} edges={edges} width={260} height={200}>
+            {({ nodeRects, routes, crossings }) => (
+                <>
+                    {routes.review && <FlowEdge points={routes.review.points} crossings={crossings.review} />}
+                    {nodes.map(({ id }) => nodeRects[id] &&
+                        <FlowNode key={id} {...nodeRects[id]} label={id} />)}
+                </>
+            )}
+        </FlowDiagram>
+    );
+}
+```
+
+### 适用场景
+
+- 流程编排、审批路径或系统拓扑需要可视化关系。
+- 节点数量和关系使普通列表难以理解，但仍需要选择或编辑。
+
+简单线性步骤用有序列表更清楚；大量精确数据比较使用表格或图表。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
 ## 示例
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
+
+#### 能力与集成示例
 
 ##### 键盘选择与移动节点 — 用 Tab 进入节点列表，再用 Enter 或 Space 选中节点。方向键和拖动共享位置与连线。
 
@@ -39,21 +72,34 @@ import { demos, documents, guide } from "../_generated/rc-flow-diagram.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+FlowDiagram 用节点和连线表达步骤、依赖或系统关系，可结合自动布局与边动画。它负责关系图的渲染与交互，业务仍要定义节点类型、连接规则和保存格式。
 
-## 常见问题
+### 使用要点
 
-### 为什么需要文字流程？
+- 节点和边都要有稳定 ID，数据模型与屏幕坐标分开保存。
+- 自动布局负责初始位置，用户调整后要定义是否覆盖或保留。
+- 动画只提示方向或变化，不能成为关系含义的唯一载体。
 
-流程图不应只靠画布传达业务关系。保留文字步骤，让辅助技术也能读取流程。
+### 使用注意事项
+
+拖拽和键盘移动应更新同一份节点坐标。画布内容需要由宿主提供可聚焦的节点入口。缩放视口时保持节点的业务坐标不变。
+
+### 无障碍
+
+- 提供节点列表、连接说明或其他等价文本视图，确保非视觉用户也能理解关系。
+- 选择、连接和移动都要有键盘路径，减少动态效果时关闭非必要边动画。
+
+<ApiPanel>
 
 ## API
+
+[FlowDiagramProps](#api-FlowDiagramProps) · [FlowNodeReadability](#api-FlowNodeReadability) · [FlowConnectionsOptions](#api-FlowConnectionsOptions) · [FlowDiagramControls](#api-FlowDiagramControls)
 
 <API source="../_generated_api/rc-flow-diagram.ts" symbol="FlowDiagramProps" component="FlowDiagram" />
 
@@ -62,3 +108,19 @@ import { demos, documents, guide } from "../_generated/rc-flow-diagram.js";
 <API source="../_generated_api/rc-flow-diagram-FlowConnectionsOptions.ts" symbol="FlowConnectionsOptions" component="useFlowConnections" />
 
 <API source="../_generated_api/rc-flow-diagram-FlowDiagramControls.ts" symbol="FlowDiagramControls" component="FlowDiagramControls" />
+
+</ApiPanel>
+
+## 常见问题
+
+### 为什么需要文字流程？
+
+流程图不应只靠画布传达业务关系。保留文字步骤，让辅助技术也能读取流程。
+
+## 相关组件
+
+<div className="crab-docs-related">
+
+[Canvas WebGL 画布](/components/rc-canvas) [Tree 树形控件](/components/rc-tree)
+
+</div>

@@ -5,8 +5,8 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type EmptyPreset = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
 
 export interface EmptyProps {
     /**
@@ -18,7 +18,7 @@ export interface EmptyProps {
     /**
      * 自定义图像/图标节点，设置后忽略 preset 的内置图示
      */
-    "image"?: ReactNode;
+    "image"?: Child;
 
     /**
      * 图像区域的宽高，默认 80px
@@ -28,15 +28,15 @@ export interface EmptyProps {
     /**
      * 主标题，不传则显示 preset 对应默认文案
      */
-    "title"?: ReactNode;
+    "title"?: Child;
 
     /**
      * 补充说明文字
      */
-    "description"?: ReactNode;
+    "description"?: Child;
 
     /**
      * 操作区域（如按钮、链接），位于描述文字下方
      */
-    "action"?: ReactNode;
+    "action"?: Child;
 }

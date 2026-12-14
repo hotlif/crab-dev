@@ -7,10 +7,15 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
 };
 type HTMLDivElement = DocsTypePlaceholder;
 type HTMLTextAreaElement = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type TextEditChangeDetails = DocsTypePlaceholder;
 
 export interface TextEditProps {
+    /**
+     * 以空格分隔的说明元素 ID，与内置说明和计数合并。
+     */
+    "aria-describedby"?: string;
+
     /**
      * 字段外观，默认 outlined；bordered=false 时由宿主提供外观。
      * @default "outlined"
@@ -18,7 +23,7 @@ export interface TextEditProps {
     "appearance"?: "outlined" | "filled";
 
     /**
-     * 可见标签；三套设计体系均使用上方标签。
+     * 显示在输入框上方的可见标签。
      */
     "label"?: string;
 
@@ -33,17 +38,22 @@ export interface TextEditProps {
     "errorText"?: string;
 
     /**
+     * 警告会替换帮助文字，保留有效输入，允许继续提交。
+     */
+    "warningText"?: string;
+
+    /**
      * textarea 元素的 ref
      */
-    "ref"?: Ref<HTMLTextAreaElement>;
+    "ref"?: RefTarget<HTMLTextAreaElement>;
 
     /**
      * 容器 div 的 ref
      */
-    "containerRef"?: Ref<HTMLDivElement>;
+    "containerRef"?: RefTarget<HTMLDivElement>;
 
     /**
-     * 控件几何档位，默认为 medium；不缩放正文，内容高度由 rows / autoSize 决定。 三套体系分别调整内边距和最小高度；MD3 使用桌面紧凑几何。bordered=false 时几何和排版由宿主提供。
+     * 控件几何档位，默认为 medium；不缩放正文，内容高度由 rows / autoSize 决定。 bordered=false 时几何和排版由宿主提供。
      */
     "size"?: "large" | "medium" | "small";
 
@@ -85,17 +95,17 @@ export interface TextEditProps {
     "resize"?: "none" | "vertical" | "both";
 
     /**
-     * 暂无说明。 与 defaultValue 互斥，不能同时提供。
+     * 受控值。收到 onValueChange 后由调用方更新。 与 defaultValue 互斥，不能同时提供。
      */
     "value"?: string;
 
     /**
-     * 暂无说明。 与 value 互斥，不能同时提供。
+     * 非受控模式的初始值，后续变化由组件管理。 与 value 互斥，不能同时提供。
      */
     "defaultValue"?: string;
 
     /**
-     * 暂无说明。
+     * 值变化时接收新值。受控模式下请同步更新 value。
      */
     "onValueChange"?: ((value: string, details: TextEditChangeDetails) => void);
 }

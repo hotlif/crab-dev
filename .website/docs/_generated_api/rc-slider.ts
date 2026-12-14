@@ -14,41 +14,42 @@ export interface SliderProps {
     "size"?: 'xs' | 's' | 'm' | 'l' | 'xl';
 
     /**
-     * 暂无说明。
+     * 允许选择的最小值。
      * @default 0
      */
     "min"?: number;
 
     /**
-     * 暂无说明。
+     * 允许选择的最大值。
      * @default 100
      */
     "max"?: number;
 
     /**
-     * 暂无说明。
+     * 相邻可选值之间的步长。
      * @default 1
      */
     "step"?: number;
 
     /**
-     * 暂无说明。
+     * 禁用交互。
      * @default false
      */
     "disabled"?: boolean;
 
     /**
-     * 暂无说明。 与 defaultValue 互斥，不能同时提供。
+     * 受控值。收到 onValueChange 后由调用方更新。 与 defaultValue 互斥，不能同时提供。
      */
     "value"?: number;
 
     /**
-     * 暂无说明。 与 value 互斥，不能同时提供。
+     * 非受控模式的初始值，后续变化由组件管理。 与 value 互斥，不能同时提供。
+     * @default 0
      */
     "defaultValue"?: number;
 
     /**
-     * 暂无说明。
+     * 值变化时接收新值。受控模式下请同步更新 value。
      */
     "onValueChange"?: ((value: number, details: SliderChangeDetails) => void);
 }

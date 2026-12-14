@@ -5,19 +5,20 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
+type DataValue = DocsTypePlaceholder;
 type RadioChangeDetails = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
 
 export interface RadioProps {
     /**
-     * Defines a string value that labels the current element.
+     * 组件内显示的内容。
      */
-    "aria-label"?: (string | undefined) & (string);
+    "children"?: Child;
 
     /**
-     * 暂无说明。
+     * 为缺少可见标签的控件提供无障碍名称。
      */
-    "children"?: (ReactNode | undefined) & (ReactNode);
+    "aria-label"?: (DataValue) & (string);
 
     /**
      * 单选框的大小, 默认为 medium
@@ -30,17 +31,17 @@ export interface RadioProps {
     "value"?: string | number;
 
     /**
-     * 暂无说明。 与 defaultChecked 互斥，不能同时提供。
+     * 控制是否选中。通过 onCheckedChange 同步选中状态。 与 defaultChecked 互斥，不能同时提供。
      */
     "checked"?: boolean;
 
     /**
-     * 暂无说明。 与 checked 互斥，不能同时提供。
+     * 非受控模式下首次渲染时是否选中。 与 checked 互斥，不能同时提供。
      */
     "defaultChecked"?: boolean;
 
     /**
-     * 暂无说明。
+     * 选中状态变化时接收新的选中状态。
      */
     "onCheckedChange"?: ((checked: boolean, details: RadioChangeDetails) => void);
 }

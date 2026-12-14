@@ -6,7 +6,7 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: number]: DocsTypePlaceholder;
 };
 type HTMLDivElement = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type SegmentedChangeDetails = DocsTypePlaceholder;
 type SegmentedRawOption = DocsTypePlaceholder;
 type SegmentedSize = DocsTypePlaceholder;
@@ -43,20 +43,20 @@ export interface SegmentedProps {
     /**
      * 根节点 ref
      */
-    "ref"?: Ref<HTMLDivElement>;
+    "ref"?: RefTarget<HTMLDivElement>;
 
     /**
-     * 暂无说明。 与 defaultValue 互斥，不能同时提供。
+     * 受控值。收到 onValueChange 后由调用方更新。 与 defaultValue 互斥，不能同时提供。
      */
     "value"?: SegmentedValue;
 
     /**
-     * 暂无说明。 与 value 互斥，不能同时提供。
+     * 非受控模式的初始值，后续变化由组件管理。 与 value 互斥，不能同时提供。
      */
     "defaultValue"?: SegmentedValue;
 
     /**
-     * 暂无说明。
+     * 值变化时接收新值。受控模式下请同步更新 value。
      */
     "onValueChange"?: ((value: SegmentedValue, details: SegmentedChangeDetails) => void);
 }

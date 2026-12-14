@@ -1,4 +1,4 @@
-import { useState, useTransition } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
 import Spin from "@crab-dev/rc-spin";
@@ -8,18 +8,22 @@ const layout = css`
     gap: ${token.space["group-gap"]};
 `;
 export default function Example() {
-    const [pending, startTransition] = useTransition();
+    const [pending, setPending] = useState(false);
     const [count, setCount] = useState(0);
     return (
         <div className={layout}>
             <Button
                 loading={pending}
-                onClick={() =>
-                    startTransition(async () => {
+                onClick={async () => {
+                    if (pending) return;
+                    setPending(true);
+                    try {
                         await new Promise((resolve) => setTimeout(resolve, 700));
                         setCount((value) => value + 1);
-                    })
-                }
+                    } finally {
+                        setPending(false);
+                    }
+                }}
             >
                 重新读取
             </Button>

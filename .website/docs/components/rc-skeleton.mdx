@@ -8,16 +8,34 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-skeleton.js";
+import { demos } from "../_generated/rc-skeleton.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as SkeletonPropsNativeAttributesRows } from "../_generated_api/rc-skeleton-native.js";
 
 # Skeleton 骨架屏
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-skeleton</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+使用 rows 表示待加载的段落。
+
+```tsx
+import Skeleton from "@crab-dev/rc-skeleton";
+export default function Example() {
+    return <Skeleton rows={3} />;
+}
+```
+
+### 适用场景
+
+- 首屏内容需要等待，且最终结构大致可预测。
+- 卡片、列表或详情加载时希望保持页面几何稳定。
+
+短小、不可预测的任务使用 Spin/Progress；请求失败或空数据必须显示真实状态。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -37,13 +55,43 @@ import { demos, documents, guide } from "../_generated/rc-skeleton.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Skeleton 在真实内容到达前显示结构占位，帮助用户预期页面布局并减少跳动。它表示“正在加载内容”，不是无数据、错误或装饰背景。
+
+### 使用要点
+
+- 占位数量和形状接近最终内容，但不要伪造不存在的信息。
+- loaded 后替换真实内容，容器尺寸尽量保持稳定。
+- 动画用于提示进行中，持续时间不确定时不要显示伪造百分比。
+
+### 使用注意事项
+
+占位结构尽量接近加载后的内容。需要向读屏用户通告加载状态时，在内容区域单独提供忙碌状态或进度说明。
+
+### 无障碍
+
+- Skeleton 通常是装饰，应隐藏重复形状并在容器提供简洁加载状态。
+- 减少动态效果时关闭闪烁/波纹；完成后清除 busy 状态并避免焦点跳动。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-skeleton.ts" symbol="SkeletonProps" component="Skeleton" />
+
+<details data-docs-native-props>
+<summary>Skeleton 继承的原生属性（362 项）</summary>
+
+<NativeAttributes symbol="SkeletonPropsNativeAttributes" rows={SkeletonPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -51,13 +99,10 @@ import { demos, documents, guide } from "../_generated/rc-skeleton.js";
 
 内容结构不确定或只是执行操作时，用 Spin 提供加载反馈。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-skeleton.ts" symbol="SkeletonProps" component="Skeleton" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Skeleton 继承的原生属性（276 项）</summary>
+[Spin 加载中](/components/rc-spin) [Empty 空状态](/components/rc-empty)
 
-<API source="../_generated_api/rc-skeleton-native.ts" symbol="SkeletonPropsNativeAttributes" component="Skeleton 继承的原生属性" />
-
-</details>
+</div>

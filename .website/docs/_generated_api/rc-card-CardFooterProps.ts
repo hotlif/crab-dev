@@ -5,18 +5,18 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type HTMLDivElement = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 
 export interface CardFooterProps {
     /**
      * 操作组内容
      */
-    "children"?: ReactNode;
+    "children"?: Child;
 
     /**
      * 根节点 ref
      */
-    "ref"?: Ref<HTMLDivElement>;
+    "ref"?: RefTarget<HTMLDivElement>;
 }

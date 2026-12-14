@@ -96,7 +96,7 @@ export function extractDemoLearning(sourceCode, filePath) {
         if (
             node.type === "CallExpression"
             && node.callee.type === "Identifier"
-            && ["useState", "useReducer", "useActionState", "useTransition"].includes(node.callee.name)
+            && ["useState", "useCell"].includes(node.callee.name)
         ) {
             hasState = true;
         }

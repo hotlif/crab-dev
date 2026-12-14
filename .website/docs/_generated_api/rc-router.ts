@@ -10,7 +10,7 @@ type Window = DocsTypePlaceholder;
 
 export interface RouterProps {
     /**
-     * 暂无说明。
+     * 参与匹配的路由配置。
      */
     "routes": readonly RouteObject[];
 
@@ -21,7 +21,7 @@ export interface RouterProps {
     "basename"?: string;
 
     /**
-     * 暂无说明。
+     * 路由监听和操作历史记录所用的窗口。
      */
     "window"?: Window;
 }

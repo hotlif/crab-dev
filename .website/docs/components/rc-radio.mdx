@@ -8,16 +8,42 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-radio.js";
+import { demos } from "../_generated/rc-radio.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as RadioPropsNativeAttributesRows } from "../_generated_api/rc-radio-native.js";
+
+import { rows as RadioGroupPropsNativeAttributesRows } from "../_generated_api/rc-radio-RadioGroupProps-native.js";
 
 # Radio 单选框
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-radio</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+将互斥选项放入同一个 RadioGroup，使用 defaultValue 设置初始选择。
+
+```tsx
+import Radio, { RadioGroup } from "@crab-dev/rc-radio";
+
+export default function Example() {
+    return (
+        <RadioGroup aria-label="通知频率" defaultValue="weekly">
+            <Radio value="daily">每天摘要</Radio>
+            <Radio value="weekly">每周摘要</Radio>
+        </RadioGroup>
+    );
+}
+```
+
+### 适用场景
+
+- 选项数量少且需要并列比较。
+- 选择是必需或有合理默认值，并且每项含义稳定。
+
+可多选使用 Checkbox；选项很多或需要搜索使用 Select；即时二态设置使用 Switch。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -37,13 +63,56 @@ import { demos, documents, guide } from "../_generated/rc-radio.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Radio 表示一组互斥选项中的一个，RadioGroup 管理组值和变更。用户应能同时看到所有主要选项，并且只能选择一项。
+
+### 使用要点
+
+- 把 Radio 放进 RadioGroup，由 group value 维护唯一选中项。
+- 每个 value 稳定且唯一，label 使用用户语言而不是内部代码。
+- 默认值必须是安全、可解释的选择；不应为了省一步替用户同意重要条款。
+
+### 使用注意事项
+
+组件使用 AOT DOM。用户切换选项时触发原生 change；受控组在上层接受请求前保留原来的选中项。更新参数时保留当前输入节点和焦点。
+
+使用 `aria-label` 或 `aria-labelledby` 为 RadioGroup 命名。校验提示通过 `aria-invalid` 和 `aria-describedby` 关联到对应选项。
+
+### 无障碍
+
+- 组需要可访问名称，方向键在组内移动，Tab 只进入当前组一次。
+- 错误和禁用原因用文字说明，选中圆点之外保留清楚的状态语义。
+
+<ApiPanel>
+
+## API
+
+[RadioProps](#api-RadioProps) · [RadioGroupProps](#api-RadioGroupProps)
+
+<API source="../_generated_api/rc-radio.ts" symbol="RadioProps" component="Radio" />
+
+<details data-docs-native-props>
+<summary>Radio 继承的原生属性（390 项）</summary>
+
+<NativeAttributes symbol="RadioPropsNativeAttributes" rows={RadioPropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-radio-RadioGroupProps.ts" symbol="RadioGroupProps" component="RadioGroup" />
+
+<details data-docs-native-props>
+<summary>RadioGroup 继承的原生属性（362 项）</summary>
+
+<NativeAttributes symbol="RadioGroupPropsNativeAttributes" rows={RadioGroupPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -51,22 +120,10 @@ import { demos, documents, guide } from "../_generated/rc-radio.js";
 
 选项较多时用 Select；Radio 适合直接比较少量选项。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-radio.ts" symbol="RadioProps" component="Radio" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Radio 继承的原生属性（301 项）</summary>
+[Checkbox 复选框](/components/rc-checkbox) [Segmented 分段控制器](/components/rc-segmented) [Select 选择器](/components/rc-select)
 
-<API source="../_generated_api/rc-radio-native.ts" symbol="RadioPropsNativeAttributes" component="Radio 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-radio-RadioGroupProps.ts" symbol="RadioGroupProps" component="RadioGroup" />
-
-<details data-docs-native-props>
-<summary>RadioGroup 继承的原生属性（275 项）</summary>
-
-<API source="../_generated_api/rc-radio-RadioGroupProps-native.ts" symbol="RadioGroupPropsNativeAttributes" component="RadioGroup 继承的原生属性" />
-
-</details>
+</div>

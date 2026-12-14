@@ -10,7 +10,6 @@
 /.website/docs/_generated/*.ts text eol=lf
 /.website/docs/_generated_api/*.ts text eol=lf
 /.website/docs/_generated_tutorials/*.ts text eol=lf
-/.website/docs/learn/practice-*.mdx text eol=lf
 /.website/docs/learn/components.mdx text eol=lf
 /.website/docs/components/*.mdx text eol=lf
 /.website/docs/**/*.mdx text eol=lf

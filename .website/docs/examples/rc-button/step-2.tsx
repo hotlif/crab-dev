@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 
 export default function Example() {

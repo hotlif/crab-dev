@@ -2,7 +2,7 @@
     "id": "rc-line-chart",
     "title": "LineChart 折线图",
     "summary": "用等距采样数据绘制趋势，比较两组观测，并保留缺测时段。",
-    "prerequisite": "已安装 @crab-dev/rc-line-chart，能够在 React 组件中传入数组属性。",
+    "prerequisite": "已安装 @crab-dev/rc-line-chart，能够在 AOT DOM 组件中传入数组属性。",
     "steps": [
         {
             "id": "step-1",

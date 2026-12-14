@@ -5,10 +5,13 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Exclude<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0, T1] };
 type HTMLDivElement = DocsTypePlaceholder;
+type HTMLElement = DocsTypePlaceholder;
+type ProseRoot = DocsTypePlaceholder;
 type ProseSize = DocsTypePlaceholder;
 type ProseTag = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 
 export interface ProseProps {
     /**
@@ -27,10 +30,10 @@ export interface ProseProps {
      * 根元素的 HTML 标签名
      * @default ’div’
      */
-    "as"?: ProseTag;
+    "as"?: (ProseTag) & ('div' | Exclude<ProseTag, 'div'> | ProseTag);
 
     /**
-     * 暂无说明。
+     * 根节点引用。默认元素为 HTMLDivElement，语义标签对应 HTMLElement。
      */
-    "ref"?: Ref<HTMLDivElement>;
+    "ref"?: (ProseRoot['ref']) & (RefTarget<HTMLDivElement> | null | RefTarget<HTMLElement> | null);
 }

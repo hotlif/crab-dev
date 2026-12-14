@@ -8,16 +8,49 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-auto-sizer.js";
+import { demos } from "../_generated/rc-auto-sizer.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as AutoSizerPropsNativeAttributesRows } from "../_generated_api/rc-auto-sizer-native.js";
 
 # AutoSizer 自适应容器
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-auto-sizer</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+把 AutoSizer 放入有明确高度的容器。
+
+```tsx
+import { css } from "@crab-dev/css";
+import token from "@crab-dev/rc-token-semantic";
+import AutoSizer from "@crab-dev/rc-auto-sizer";
+const frame = css`
+    height: calc(${token.space["section-gap"]} * 8);
+`;
+export default function Example() {
+    return (
+        <div className={frame}>
+            <AutoSizer>
+                {({ width, height }) => (
+                    <output>
+                        可用空间：{Math.round(width)} × {Math.round(height)}
+                    </output>
+                )}
+            </AutoSizer>
+        </div>
+    );
+}
+```
+
+### 适用场景
+
+- 子组件必须拿到数字宽高才能布局或虚拟化。
+- 容器会随窗口、侧栏或分栏变化而改变尺寸。
+
+普通 CSS 自适应已经足够时直接使用布局规则，不要为了读取尺寸增加测量链路。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -27,17 +60,43 @@ import { demos, documents, guide } from "../_generated/rc-auto-sizer.js";
 
 ##### 基础用法 — AutoSizer 自动感知容器尺寸，将 width 和 height 传入子渲染函数。拖拽窗口边缘或改变面板大小时，子内容会随之更新。
 
-##### 配合虚拟滚动 — AutoSizer 将容器尺寸透传给 Virtual 组件的 viewportWidth / viewportHeight，实现响应式虚拟滚动。
+##### 配合虚拟滚动 — 调整窗口，观察可以传给 Virtual 的 viewportWidth 和 viewportHeight。
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+AutoSizer 读取父容器实际可用的宽度和高度，再把尺寸交给表格、图表或虚拟列表。它解决的是测量和同步问题，本身不会为父容器创造高度。
+
+### 使用要点
+
+- 父容器必须先有可计算的尺寸，尤其要明确高度来自哪里。
+- render 函数收到的是测量结果，业务组件应直接消费而不是再次测量。
+- 尺寸变化可能很频繁，避免在回调中执行与布局无关的昂贵工作。
+
+### 无障碍
+
+- 测量容器不应改变内容的语义顺序或制造额外可聚焦元素。
+- 缩放到 200% 和窄屏时仍要确保内容可达，不能因为宽高为零而永久隐藏状态说明。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-auto-sizer.ts" symbol="AutoSizerProps" component="AutoSizer" />
+
+<details data-docs-native-props>
+<summary>AutoSizer 继承的原生属性（362 项）</summary>
+
+<NativeAttributes symbol="AutoSizerPropsNativeAttributes" rows={AutoSizerPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -45,13 +104,10 @@ import { demos, documents, guide } from "../_generated/rc-auto-sizer.js";
 
 父级必须提供可测量高度。只需要宽度时使用 disableHeight。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-auto-sizer.ts" symbol="AutoSizerProps" component="AutoSizer" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>AutoSizer 继承的原生属性（277 项）</summary>
+[Virtual 虚拟滚动](/components/rc-virtual) [Table 表格](/components/rc-table) [Flex 弹性布局](/components/rc-flex)
 
-<API source="../_generated_api/rc-auto-sizer-native.ts" symbol="AutoSizerPropsNativeAttributes" component="AutoSizer 继承的原生属性" />
-
-</details>
+</div>

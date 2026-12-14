@@ -8,22 +8,52 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-card.js";
+import { demos } from "../_generated/rc-card.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as CardPropsNativeAttributesRows } from "../_generated_api/rc-card-native.js";
+
+import { rows as CardCoverPropsNativeAttributesRows } from "../_generated_api/rc-card-CardCoverProps-native.js";
+
+import { rows as CardHeaderPropsNativeAttributesRows } from "../_generated_api/rc-card-CardHeaderProps-native.js";
+
+import { rows as CardBodyPropsNativeAttributesRows } from "../_generated_api/rc-card-CardBodyProps-native.js";
+
+import { rows as CardFooterPropsNativeAttributesRows } from "../_generated_api/rc-card-CardFooterProps-native.js";
+
+import { rows as CardMetaPropsNativeAttributesRows } from "../_generated_api/rc-card-CardMetaProps-native.js";
 
 # Card 卡片
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-card</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+使用 title 与 children 构建最小卡片。
+
+```tsx
+import Card from "@crab-dev/rc-card";
+export default function Example() {
+    return <Card title="设计规范">统一团队的组件用法和交互细节。</Card>;
+}
+```
+
+### 适用场景
+
+- 多个同级内容单元需要重复排列，例如项目、文章或商品摘要。
+- 一组内容需要自己的标题、媒体、正文和少量就近动作。
+
+内容天然属于同一连续页面时优先用标题、留白和 Divider；不要层层嵌套卡片。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
 ## 示例
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
+
+#### 基础与布局
 
 ##### 基础用法 — title 与 extra 组成标题区, 裸内容自动落入内容区。
 
@@ -35,6 +65,8 @@ import { demos, documents, guide } from "../_generated/rc-card.js";
 
 ##### 三种变体 — outlined 描边 / elevated 微投影 / filled 弱灰底；省略 variant 时随统一设计风格切换。
 
+#### 交互与状态
+
 ##### 整卡可点击 — clickable 赋予按钮语义：浮起反馈、键盘激活与焦点环; extra 与 actions 的点击自动与整卡隔离。
 
 ##### 交互状态 — 三种变体保留各自的表面色和层级，支持鼠标、键盘及禁用状态。
@@ -43,13 +75,90 @@ import { demos, documents, guide } from "../_generated/rc-card.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Card 把一组相关内容与动作放在同一个表面上，建立可扫读的信息单元。卡片边界表达归属，不意味着卡片的每个位置都应该可点击。
+
+### 使用要点
+
+- 先确定 elevated、filled 或 outlined 变体，再保持同一列表中的层级一致。
+- 可点击卡片需要一个清楚主动作，次要按钮不能与整卡点击冲突。
+- loading 骨架要尽量保持最终内容结构，避免加载完成后大幅跳动。
+
+### 使用注意事项
+
+整卡可激活时，避免嵌套独立链接或按钮。卡片内有多个操作时，分别给它们命名并检查 Tab 顺序。
+
+### 无障碍
+
+- 整卡可点击时使用真实链接或按钮语义，并给内部独立操作清楚的焦点顺序。
+- 标题层级、图片替代文本和状态信息不能因为放进 Card 就省略。
+
+<ApiPanel>
+
+## API
+
+[CardProps](#api-CardProps) · [CardCoverProps](#api-CardCoverProps) · [CardHeaderProps](#api-CardHeaderProps) · [CardBodyProps](#api-CardBodyProps) · [CardFooterProps](#api-CardFooterProps) · [CardMetaProps](#api-CardMetaProps)
+
+<API source="../_generated_api/rc-card.ts" symbol="CardProps" component="Card" />
+
+<details data-docs-native-props>
+<summary>Card 继承的原生属性（361 项）</summary>
+
+<NativeAttributes symbol="CardPropsNativeAttributes" rows={CardPropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-card-CardCoverProps.ts" symbol="CardCoverProps" component="Card.Cover" />
+
+<details data-docs-native-props>
+<summary>Card.Cover 继承的原生属性（363 项）</summary>
+
+<NativeAttributes symbol="CardCoverPropsNativeAttributes" rows={CardCoverPropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-card-CardHeaderProps.ts" symbol="CardHeaderProps" component="Card.Header" />
+
+<details data-docs-native-props>
+<summary>Card.Header 继承的原生属性（363 项）</summary>
+
+<NativeAttributes symbol="CardHeaderPropsNativeAttributes" rows={CardHeaderPropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-card-CardBodyProps.ts" symbol="CardBodyProps" component="Card.Body" />
+
+<details data-docs-native-props>
+<summary>Card.Body 继承的原生属性（363 项）</summary>
+
+<NativeAttributes symbol="CardBodyPropsNativeAttributes" rows={CardBodyPropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-card-CardFooterProps.ts" symbol="CardFooterProps" component="Card.Footer" />
+
+<details data-docs-native-props>
+<summary>Card.Footer 继承的原生属性（363 项）</summary>
+
+<NativeAttributes symbol="CardFooterPropsNativeAttributes" rows={CardFooterPropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-card-CardMetaProps.ts" symbol="CardMetaProps" component="Card.Meta" />
+
+<details data-docs-native-props>
+<summary>Card.Meta 继承的原生属性（363 项）</summary>
+
+<NativeAttributes symbol="CardMetaPropsNativeAttributes" rows={CardMetaPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -57,58 +166,10 @@ import { demos, documents, guide } from "../_generated/rc-card.js";
 
 当内容区块顺序需要自定义时，组合 Card.Header、Card.Body 等子组件。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-card.ts" symbol="CardProps" component="Card" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Card 继承的原生属性（275 项）</summary>
+[Flex 弹性布局](/components/rc-flex) [Divider 分割线](/components/rc-divider)
 
-<API source="../_generated_api/rc-card-native.ts" symbol="CardPropsNativeAttributes" component="Card 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-card-CardCoverProps.ts" symbol="CardCoverProps" component="Card.Cover" />
-
-<details data-docs-native-props>
-<summary>Card.Cover 继承的原生属性（277 项）</summary>
-
-<API source="../_generated_api/rc-card-CardCoverProps-native.ts" symbol="CardCoverPropsNativeAttributes" component="Card.Cover 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-card-CardHeaderProps.ts" symbol="CardHeaderProps" component="Card.Header" />
-
-<details data-docs-native-props>
-<summary>Card.Header 继承的原生属性（277 项）</summary>
-
-<API source="../_generated_api/rc-card-CardHeaderProps-native.ts" symbol="CardHeaderPropsNativeAttributes" component="Card.Header 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-card-CardBodyProps.ts" symbol="CardBodyProps" component="Card.Body" />
-
-<details data-docs-native-props>
-<summary>Card.Body 继承的原生属性（277 项）</summary>
-
-<API source="../_generated_api/rc-card-CardBodyProps-native.ts" symbol="CardBodyPropsNativeAttributes" component="Card.Body 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-card-CardFooterProps.ts" symbol="CardFooterProps" component="Card.Footer" />
-
-<details data-docs-native-props>
-<summary>Card.Footer 继承的原生属性（277 项）</summary>
-
-<API source="../_generated_api/rc-card-CardFooterProps-native.ts" symbol="CardFooterPropsNativeAttributes" component="Card.Footer 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-card-CardMetaProps.ts" symbol="CardMetaProps" component="Card.Meta" />
-
-<details data-docs-native-props>
-<summary>Card.Meta 继承的原生属性（277 项）</summary>
-
-<API source="../_generated_api/rc-card-CardMetaProps-native.ts" symbol="CardMetaPropsNativeAttributes" component="Card.Meta 继承的原生属性" />
-
-</details>
+</div>

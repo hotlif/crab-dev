@@ -8,16 +8,41 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-text-edit.js";
+import { demos } from "../_generated/rc-text-edit.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as TextEditPropsNativeAttributesRows } from "../_generated_api/rc-text-edit-native.js";
 
 # TextEdit 多行文本输入框
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-text-edit</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+使用 TextEdit 录入多行文本并设置长度上限。
+
+```tsx
+import TextEdit from "@crab-dev/rc-text-edit";
+export default function Example() {
+    return (
+        <TextEdit
+            label="项目说明"
+            supportingText="描述本次改版目标，最多 120 字。"
+            appearance="filled"
+            maxLength={120}
+        />
+    );
+}
+```
+
+### 适用场景
+
+- 用户需要输入可换行的较长文字。
+- 需要字符计数、自动增高、清除或错误说明。
+
+单行名称使用 LineEdit；富文本格式编辑使用专门编辑器。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -39,17 +64,47 @@ import { demos, documents, guide } from "../_generated/rc-text-edit.js";
 
 ##### 尺寸与多行几何 — 比较无标签、Outlined 与 Filled 的尺寸；rows 决定内容行数，字段继承当前主题。
 
-##### 验证状态 — 此示例固定展示 error / warning 两种状态，配合可见文字与 aria-describedby；error 默认提供 aria-invalid。实际业务按校验结果更新 status
+##### 验证状态 — 此示例固定展示 error / warning 两种状态，配合可见文字与 aria-describedby；error 默认提供 aria-invalid。可用 warningText 提供建议
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+TextEdit 是多行文本输入，适合备注、描述和正文草稿。它共享 Text field 的标签与状态规则，并通过 autoSize 或固定行数管理高度。
+
+### 使用要点
+
+- label 说明内容目的，placeholder 给出简短格式提示。
+- autoSize 设置合理最小/最大行数，避免输入后无限撑高页面。
+- showCount 是反馈，不应替代真实 maxLength 和服务端校验。
+
+### 使用注意事项
+
+`rows` 决定初始行数，`autoSize` 根据内容调整高度。用 `label` 说明输入用途，用 `supportingText` 说明篇幅或用途。编辑区下方优先显示 `errorText`，其次是 `warningText`，清除后恢复说明。长提示自动换行，`showCount` 将计数保留在另一侧。切换外观时保留多行草稿和选区。
+
+### 无障碍
+
+- label、帮助文字、计数和错误都要与 textarea 关联。
+- 错误出现和自动增高时保留光标与滚动位置，禁用与只读语义分开。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-text-edit.ts" symbol="TextEditProps" component="TextEdit" />
+
+<details data-docs-native-props>
+<summary>TextEdit 继承的原生属性（375 项）</summary>
+
+<NativeAttributes symbol="TextEditPropsNativeAttributes" rows={TextEditPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -61,13 +116,10 @@ import { demos, documents, guide } from "../_generated/rc-text-edit.js";
 
 在根级 ConfigProvider 设置当前设计、明暗和尺寸，无需逐个字段覆写样式。rows 或 autoSize 控制内容高度；标签、说明和错误保留各自位置。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-text-edit.ts" symbol="TextEditProps" component="TextEdit" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>TextEdit 继承的原生属性（290 项）</summary>
+[LineEdit 单行输入框](/components/rc-line-edit) [Form 表单](/components/rc-form)
 
-<API source="../_generated_api/rc-text-edit-native.ts" symbol="TextEditPropsNativeAttributes" component="TextEdit 继承的原生属性" />
-
-</details>
+</div>

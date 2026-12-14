@@ -5,7 +5,7 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type SpinSize = DocsTypePlaceholder;
 type SVGSVGElement = DocsTypePlaceholder;
 
@@ -18,5 +18,5 @@ export interface SpinIndicatorProps {
     /**
      * 根节点 ref
      */
-    "ref"?: Ref<SVGSVGElement>;
+    "ref"?: RefTarget<SVGSVGElement>;
 }

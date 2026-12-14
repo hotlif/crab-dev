@@ -7,12 +7,12 @@ status = "experimental"
 
 # 开始使用
 
-Crab UI 按包提供 React 19 组件。先从[组件目录](/learn/components)选择所需能力，安装对应包，不需要引入整个组件库。
+Crab UI 按包提供 AOT DOM 组件。先从[组件目录](/learn/components)选择所需能力，安装对应包。
 
-应用提供满足包声明范围的 React 宿主；实际使用 ReactDOM 的包也声明对应 peer。库包保留自身开发依赖供构建和测试，严格 PnP 消费不会依赖它们替应用提供 React。
+应用提供共享的 `@crab-dev/aot-dom`，确保组件和宿主共用同一套作用域。使用 Wake 编译 TSX，并将 TypeScript 的 `jsxImportSource` 指向该包。
 
 ```sh
-yarn add @crab-dev/rc-button @crab-dev/rc-config-provider @crab-dev/rc-theme
+yarn add @crab-dev/aot-dom @crab-dev/rc-button @crab-dev/rc-config-provider @crab-dev/rc-theme
 ```
 
 ## 创建第一个界面
@@ -22,7 +22,7 @@ import Button from "@crab-dev/rc-button";
 import ConfigProvider from "@crab-dev/rc-config-provider";
 
 export default function App() {
-    return <ConfigProvider designSystem="md3" colorMode="light" size="medium" density="standard">
+    return <ConfigProvider designSystem="crab" colorMode="light" size="medium" density="standard">
         <Button appearance="primary">保存修改</Button>
     </ConfigProvider>;
 }
@@ -44,17 +44,17 @@ Wake Docs 通过项目内的 `theme_css` 文件加载主题；本仓库配置为
 
 ## 选择外观与密度
 
-公共配置的四个独立轴为 designSystem、colorMode、size、density。设计体系是 MD3 Expressive（md3，默认）、macOS（macos）与 shadcn/ui（shadcn）；明暗是 light、dark；跟随系统属于应用偏好，解析后再传入；通用尺寸是 small、medium、large，密度是 compact、standard、comfortable。
+默认使用 Crab UI。用 colorMode 指定明暗，size 管理控件尺寸，density 管理布局疏密。
 
 ```tsx
-<ConfigProvider designSystem="macos" colorMode="dark" density="compact">
+<ConfigProvider designSystem="crab" colorMode="dark" density="compact">
     <Profile />
 </ConfigProvider>
 ```
 
-嵌套 Provider 继承省略项，显式品牌色通过 brandColor 覆盖，null 恢复当前设计体系默认品牌。macOS 以 Tahoe 26 Liquid Glass 为基准，提供适用于浏览器的材质与桌面控件。
+嵌套 Provider 继承省略项。传入 brandColor 可指定局部品牌色，传入 null 恢复默认品牌。
 
-文档站和工作台默认同样使用 MD3 Expressive。外观菜单分别保存设计体系和明暗偏好；历史设计偏好仅在存储入口迁移，切换不清空正在编辑的组件状态。更多规则见[设计体系](/guides/design-styles)与[尺寸密度](/guides/component-sizing)。
+文档和工作台共享明暗偏好，可以选择跟随系统。切换明暗时，正在编辑的内容会保留。
 
 ## 连接状态与表单
 

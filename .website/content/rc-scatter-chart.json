@@ -2,7 +2,7 @@
     "id": "rc-scatter-chart",
     "title": "ScatterChart 散点图",
     "summary": "把每次骑行的里程和耗时画在两个数值轴上，逐步比较两条路线的样本。",
-    "prerequisite": "已安装 @crab-dev/rc-scatter-chart，能够为 React 组件传入数组和格式化函数。",
+    "prerequisite": "已安装 @crab-dev/rc-scatter-chart，能够为 AOT DOM 组件传入数组和格式化函数。",
     "steps": [
         {
             "id": "step-1",

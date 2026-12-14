@@ -8,16 +8,46 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-menu.js";
+import { demos } from "../_generated/rc-menu.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as MenuPropsNativeAttributesRows } from "../_generated_api/rc-menu-native.js";
 
 # Menu 菜单
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-menu</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+用稳定 key 和可见 title 定义导航项。
+
+```tsx
+import Menu, { MenuItemType } from "@crab-dev/rc-menu";
+const items = [
+    {
+        key: "overview",
+        title: "项目概览",
+        type: MenuItemType.Item,
+    },
+    {
+        key: "members",
+        title: "成员管理",
+        type: MenuItemType.Item,
+    },
+];
+export default function Example() {
+    return <Menu items={items} mode="horizontal" />;
+}
+```
+
+### 适用场景
+
+- 应用侧栏或顶部需要组织多个目的地。
+- 入口存在稳定分组或层级，并需要展开、收起和当前项反馈。
+
+临时动作列表使用弹出菜单；同一区域切换少量同级内容使用 Tabs。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,9 +55,11 @@ import { demos, documents, guide } from "../_generated/rc-menu.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
-##### 设备命令与二级菜单 — 打开设备操作，用方向键进入导出命令。归档命令因权限不足不可执行。
+#### 功能演示
 
 ##### 基础用法 — 基础的垂直菜单，支持展开/收起子菜单和选中菜单项
+
+##### 设备命令与二级菜单 — 打开设备操作，用方向键进入导出命令。归档命令因权限不足不可执行。
 
 ##### 分组菜单 — 使用 `ItemGroup` 类型对菜单项进行分组
 
@@ -37,13 +69,43 @@ import { demos, documents, guide } from "../_generated/rc-menu.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Menu 在本项目中组织页面和功能入口，支持水平、垂直、内嵌、分组和收起模式。它的选中状态必须与当前内容或路由一致，不能只是视觉高亮。
+
+### 使用要点
+
+- 每个 item 使用稳定 key，title 是用户可读名称。
+- selectedKeys 表示当前位置，openKeys 表示展开层级，两者不是同一状态。
+- inlineCollapsed 只改变展示密度，收起后仍要让用户知道图标代表什么。
+
+### 使用注意事项
+
+当前页面用 `aria-current` 表达，子菜单展开用 `aria-expanded` 表达。键盘焦点移动到其他项时，当前页面仍应保持选中。
+
+### 无障碍
+
+- 导航容器提供名称，当前目的地与展开状态都要有语义。
+- 支持 Tab 进入、方向键移动和可见焦点；收起图标需要 Tooltip 或等价名称。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-menu.ts" symbol="MenuProps" component="Menu" />
+
+<details data-docs-native-props>
+<summary>Menu 继承的原生属性（363 项）</summary>
+
+<NativeAttributes symbol="MenuPropsNativeAttributes" rows={MenuPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -51,13 +113,10 @@ import { demos, documents, guide } from "../_generated/rc-menu.js";
 
 不会。通过选择回调更新路由或业务状态；不要仅改变高亮却保留旧页面内容。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-menu.ts" symbol="MenuProps" component="Menu" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Menu 继承的原生属性（277 项）</summary>
+[Breadcrumbs 面包屑导航](/components/rc-breadcrumbs) [Tabs 标签页](/components/rc-tabs) [DropdownContainer 下拉容器](/components/rc-dropdown-container)
 
-<API source="../_generated_api/rc-menu-native.ts" symbol="MenuPropsNativeAttributes" component="Menu 继承的原生属性" />
-
-</details>
+</div>

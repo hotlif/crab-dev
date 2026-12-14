@@ -1,15 +1,15 @@
 # Crab UI
 
-面向 React 19 的组件库，使用 Crab CSS 静态样式、三层令牌和统一公共接口。产品分为基础支撑、基础组件、组合组件、专业扩展、可选集成与开发支持；用途分类是独立的第二轴。
+基于 `@crab-dev/aot-dom` 的组件库，使用 Crab CSS 静态样式、三层令牌和统一公共接口。产品分为基础支撑、基础组件、组合组件、专业扩展、可选集成与开发支持；用途分类是独立的第二轴。
 
 - [开始使用](.website/docs/guides/getting-started.mdx)、[组件库体系](.website/docs/guides/library-architecture.mdx)、[公共 API](.website/docs/guides/public-api.mdx)
-- [三套设计体系](.website/docs/guides/design-styles.mdx)、[尺寸与密度](.website/docs/guides/component-sizing.mdx)、[迁移指南](.website/docs/guides/migration.mdx)
+- [Crab UI 设计语言](.website/docs/guides/design-styles.mdx)、[尺寸与密度](.website/docs/guides/component-sizing.mdx)、[迁移指南](.website/docs/guides/migration.mdx)
 - [贡献与维护](.website/docs/guides/contributing.mdx)、[工具链](.website/docs/guides/toolchain.mdx)、[项目规则](AGENTS.md)
 
 ## 产品清单
 
 <!-- library-inventory:start -->
-当前产品清单包含 58 个包，按 6 个能力族组织。
+当前产品清单包含 59 个包，按 6 个能力族组织。
 
 | 能力族 | 包数 | 职责 |
 | --- | --- | --- |
@@ -18,7 +18,7 @@
 | 组合组件 | 10 | 复用基础组件组织字段、集合与布局 |
 | 专业扩展 | 8 | 图形、复杂数据与文档编辑能力 |
 | 可选集成 | 2 | 独立选择的路由与远程模块集成 |
-| 开发支持 | 1 | 组件开发、演示与文档工具 |
+| 开发支持 | 2 | 组件开发、演示与文档工具 |
 
 **基础支撑**：[AutoSizer 自适应容器](components/rc-auto-sizer/docs/index.mdx) · [ConfigProvider 全局配置](components/rc-config-provider/docs/index.mdx) · [Hooks 通用钩子](components/rc-hooks/docs/index.mdx) · [Theme 主题样式](components/rc-theme/docs/index.mdx) · [Global Tokens 全局令牌](components/rc-token-global/docs/index.mdx) · [Semantic Tokens 语义令牌](components/rc-token-semantic/docs/index.mdx) · [Virtual 虚拟滚动](components/rc-virtual/docs/index.mdx)
 
@@ -30,7 +30,7 @@
 
 **可选集成**：[Realm 远程模块](components/rc-realm/docs/index.mdx) · [Router 路由](components/rc-router/docs/index.mdx)
 
-**开发支持**：[ComponentPreview 组件预览](components/rc-component-preview/docs/index.mdx)
+**开发支持**：[CodeHighlight 代码高亮](components/rc-code-highlight/docs/index.mdx) · [ComponentPreview 组件预览](components/rc-component-preview/docs/index.mdx)
 
 <!-- library-inventory:end -->
 
@@ -38,10 +38,10 @@
 
 ## 设计与配置
 
-设计体系为 MD3 Expressive（md3，默认）、Apple（apple）和 shadcn/ui（shadcn）。Apple 是依据 Apple 原则自主实现的 Web 设计，不复刻特定 macOS 版本。设计体系、明暗、品牌、尺寸和密度独立设置。
+整个组件库和文档站使用 Crab UI。应用可独立设置明暗、品牌色、尺寸和密度。
 
 ```tsx
-<ConfigProvider designSystem="md3" colorMode="light" size="medium" density="standard">
+<ConfigProvider colorMode="light" size="medium" density="standard">
     <App />
 </ConfigProvider>
 ```
@@ -60,6 +60,8 @@ AI 维护从 `yarn ai:context <包名或仓库相对路径>` 进入，例如 `ya
 | scripts/ | 产品清单、拓扑与工程契约检查 |
 
 Node.js ≥ 22，通过 Corepack 使用根 packageManager 指定的 Yarn 4 PnP。包内和全库的 `yarn typecheck` 使用官方 TypeScript 7.0.2。文档聚合和编辑器 SDK 使用 6.0.2 的 JavaScript API，运行 `yarn generate:sdk` 可刷新编辑器配置。Wake 负责 lint、构建、令牌、docgen、测试与文档，Turbo 按产品运行时拓扑编排。
+
+Yarn 从 npm 安装 Wake、对应平台的原生绑定、AOT DOM 和 Crab CSS。版本以根 `package.json` 固定的 Wake 版本为准。应用接入时，请按组件的 `peerDependencies` 安装 `@crab-dev/aot-dom`，让宿主和组件共享同一份运行时。
 
 ```sh
 corepack enable

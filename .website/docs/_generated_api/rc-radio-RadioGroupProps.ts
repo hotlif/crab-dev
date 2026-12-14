@@ -5,19 +5,19 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type RadioGroupChangeDetails = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
 
 export interface RadioGroupProps {
+    /**
+     * 子元素
+     */
+    "children": Child;
+
     /**
      * 自定义类名
      */
     "className"?: string;
-
-    /**
-     * 子元素
-     */
-    "children": ReactNode;
 
     /**
      * 是否禁用所有单选框
@@ -35,17 +35,17 @@ export interface RadioGroupProps {
     "name"?: string;
 
     /**
-     * 暂无说明。 与 defaultValue 互斥，不能同时提供。
+     * 受控值。收到 onValueChange 后由调用方更新。 与 defaultValue 互斥，不能同时提供。
      */
     "value"?: string | number;
 
     /**
-     * 暂无说明。 与 value 互斥，不能同时提供。
+     * 非受控模式的初始值，后续变化由组件管理。 与 value 互斥，不能同时提供。
      */
     "defaultValue"?: string | number;
 
     /**
-     * 暂无说明。
+     * 值变化时接收新值。受控模式下请同步更新 value。
      */
     "onValueChange"?: ((value: string | number, details: RadioGroupChangeDetails) => void);
 }

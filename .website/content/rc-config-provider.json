@@ -1,8 +1,8 @@
 {
     "id": "rc-config-provider",
     "title": "ConfigProvider 全局配置",
-    "summary": "通过独立的设计体系、明暗、尺寸、密度、语言与方向配置，统一后代组件及浮层边界。",
-    "prerequisite": "了解 React 属性与 useState，并安装示例使用的 Crab UI 组件。应用入口需加载 rc-colorMode CSS。",
+    "summary": "统一设置子组件与浮层的明暗、品牌色、尺寸、密度、语言和方向。",
+    "prerequisite": "了解 AOT DOM 属性与 useState，并安装示例使用的 Crab UI 组件。应用入口需加载 rc-theme CSS。",
     "steps": [
         {
             "id": "step-1",
@@ -46,7 +46,7 @@
     "faq": [
         {
             "question": "设计体系与明暗模式有什么区别？",
-            "answer": "designSystem 选择 md3、macos 或 shadcn，colorMode 只接受已解析的 light 或 dark。库、网站和工作台默认 md3/light/medium/standard/zh-CN/ltr。网站跟随系统属于应用偏好，解析后传给 Provider；历史偏好仅在浏览器存储入口迁移。"
+            "answer": "designSystem 只接受 crab，可以省略。colorMode 取 light 或 dark。若选择跟随系统，请在应用中解析明暗后传给 Provider。"
         },
         {
             "question": "哪些组件会跟随配置？",
@@ -54,7 +54,7 @@
         },
         {
             "question": "Portal 浮层如何继承主题？",
-            "answer": "将浮层放在主题容器内，或在 Portal 内再包一层无配置属性的 ConfigProvider，从 React Context 继承配置并重建 CSS 边界。"
+            "answer": "将浮层放在主题容器内，或在 Portal 内再包一层无配置属性的 ConfigProvider，从 AOT DOM 上下文 继承配置并重建 CSS 边界。"
         }
     ]
 }

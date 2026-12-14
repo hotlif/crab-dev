@@ -1,6 +1,6 @@
 +++
 title = "组件目录"
-description = "58 个组件与工具包，按场景查阅用法、示例和 API。"
+description = "59 个组件与工具包，按场景查阅用法、示例和 API。"
 kind = "guide"
 status = "experimental"
 +++
@@ -9,37 +9,7 @@ status = "experimental"
 
 import { CatalogIntro, CatalogItem } from "../site/componentCatalog.js";
 
-<CatalogIntro categories={[{"title":"基础支撑","count":7},{"title":"基础组件","count":30},{"title":"组合组件","count":10},{"title":"专业扩展","count":8},{"title":"可选集成","count":2},{"title":"开发支持","count":1}]} />
-
-<section className="crab-catalog-section">
-
-<div className="crab-catalog-section-heading">
-
-## 基础支撑
-
-<div className="crab-catalog-count">7 个</div>
-
-</div>
-
-<div className="crab-catalog-grid">
-
-<CatalogItem item={{"href":"/components/rc-auto-sizer","name":"AutoSizer","label":"自适应容器","description":"测量容器可用宽高，为图表、表格等提供自适应尺寸。","preview":"rc-auto-sizer","category":"工具"}} />
-
-<CatalogItem item={{"href":"/components/rc-config-provider","name":"ConfigProvider","label":"全局配置","description":"统一注入主题、语言和尺寸，支持继承与局部覆盖。","preview":"rc-config-provider","category":"设计基础"}} />
-
-<CatalogItem item={{"href":"/components/rc-hooks","name":"Hooks","label":"通用钩子","description":"复用状态管理与浏览器相关逻辑，为组件和业务交互提供基础能力。","preview":"rc-hooks","category":"设计基础"}} />
-
-<CatalogItem item={{"href":"/components/rc-theme","name":"Theme","label":"主题样式","description":"提供主题样式入口，通过语义变量让组件采用一致的明暗外观。","preview":"rc-theme","category":"设计基础"}} />
-
-<CatalogItem item={{"href":"/components/rc-token-global","name":"Global Tokens","label":"全局令牌","description":"提供颜色、间距和字体等基础值，作为设计令牌的原始基元。","preview":"rc-token-global","category":"设计基础"}} />
-
-<CatalogItem item={{"href":"/components/rc-token-semantic","name":"Semantic Tokens","label":"语义令牌","description":"将基础值映射为背景、文本和交互等语义，统一界面的设计规则。","preview":"rc-token-semantic","category":"设计基础"}} />
-
-<CatalogItem item={{"href":"/components/rc-virtual","name":"Virtual","label":"虚拟滚动","description":"只渲染可见区域附近的列表或网格内容，降低长列表渲染开销。","preview":"rc-virtual","category":"数据展示"}} />
-
-</div>
-
-</section>
+<CatalogIntro categories={[{"title":"基础组件","count":30},{"title":"组合组件","count":10},{"title":"专业扩展","count":8},{"title":"基础支撑","count":7},{"title":"可选集成","count":2},{"title":"开发支持","count":2}]} />
 
 <section className="crab-catalog-section">
 
@@ -189,6 +159,36 @@ import { CatalogIntro, CatalogItem } from "../site/componentCatalog.js";
 
 <div className="crab-catalog-section-heading">
 
+## 基础支撑
+
+<div className="crab-catalog-count">7 个</div>
+
+</div>
+
+<div className="crab-catalog-grid">
+
+<CatalogItem item={{"href":"/components/rc-auto-sizer","name":"AutoSizer","label":"自适应容器","description":"测量容器可用宽高，为图表、表格等提供自适应尺寸。","preview":"rc-auto-sizer","category":"工具"}} />
+
+<CatalogItem item={{"href":"/components/rc-config-provider","name":"ConfigProvider","label":"全局配置","description":"统一注入主题、语言和尺寸，支持继承与局部覆盖。","preview":"rc-config-provider","category":"设计基础"}} />
+
+<CatalogItem item={{"href":"/components/rc-hooks","name":"Hooks","label":"通用钩子","description":"复用状态管理与浏览器相关逻辑，为组件和业务交互提供基础能力。","preview":"rc-hooks","category":"设计基础"}} />
+
+<CatalogItem item={{"href":"/components/rc-theme","name":"Theme","label":"主题样式","description":"提供主题样式入口，通过语义变量让组件采用一致的明暗外观。","preview":"rc-theme","category":"设计基础"}} />
+
+<CatalogItem item={{"href":"/components/rc-token-global","name":"Global Tokens","label":"全局令牌","description":"提供颜色、间距和字体等基础值，作为设计令牌的原始基元。","preview":"rc-token-global","category":"设计基础"}} />
+
+<CatalogItem item={{"href":"/components/rc-token-semantic","name":"Semantic Tokens","label":"语义令牌","description":"将基础值映射为背景、文本和交互等语义，统一界面的设计规则。","preview":"rc-token-semantic","category":"设计基础"}} />
+
+<CatalogItem item={{"href":"/components/rc-virtual","name":"Virtual","label":"虚拟滚动","description":"只渲染可见区域附近的列表或网格内容，降低长列表渲染开销。","preview":"rc-virtual","category":"数据展示"}} />
+
+</div>
+
+</section>
+
+<section className="crab-catalog-section">
+
+<div className="crab-catalog-section-heading">
+
 ## 可选集成
 
 <div className="crab-catalog-count">2 个</div>
@@ -197,7 +197,7 @@ import { CatalogIntro, CatalogItem } from "../site/componentCatalog.js";
 
 <div className="crab-catalog-grid">
 
-<CatalogItem item={{"href":"/components/rc-realm","name":"Realm","label":"远程模块","description":"加载并呈现远程组件，将远程模块接入当前 React 页面。","preview":"rc-realm","category":"工具"}} />
+<CatalogItem item={{"href":"/components/rc-realm","name":"Realm","label":"远程模块","description":"加载并呈现远程组件，将远程模块接入当前 AOT DOM 页面。","preview":"rc-realm","category":"工具"}} />
 
 <CatalogItem item={{"href":"/components/rc-router","name":"Router","label":"路由","description":"将地址与页面关联，管理页面跳转、嵌套路由与导航状态。","preview":"rc-router","category":"导航"}} />
 
@@ -211,11 +211,13 @@ import { CatalogIntro, CatalogItem } from "../site/componentCatalog.js";
 
 ## 开发支持
 
-<div className="crab-catalog-count">1 个</div>
+<div className="crab-catalog-count">2 个</div>
 
 </div>
 
 <div className="crab-catalog-grid">
+
+<CatalogItem item={{"href":"/components/rc-code-highlight","name":"CodeHighlight","label":"代码高亮","description":"只读展示 TSX AOT DOM 源码，区分类型、标签、绑定与事件。","preview":"rc-code-highlight","category":"数据展示"}} />
 
 <CatalogItem item={{"href":"/components/rc-component-preview","name":"ComponentPreview","label":"组件预览","description":"组合运行示例与源代码展示，为组件文档提供可阅读的演示容器。","preview":"rc-component-preview","category":"设计基础"}} />
 

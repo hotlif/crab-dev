@@ -8,16 +8,34 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-segmented.js";
+import { demos } from "../_generated/rc-segmented.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as SegmentedPropsNativeAttributesRows } from "../_generated_api/rc-segmented-native.js";
 
 # Segmented 分段控制器
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-segmented</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+用 options 定义少量简短选项。
+
+```tsx
+import Segmented from "@crab-dev/rc-segmented";
+export default function Example() {
+    return <Segmented options={["日", "周", "月"]} defaultValue="周" />;
+}
+```
+
+### 适用场景
+
+- 二到五个选项需要快速比较和切换。
+- 选中结果立即改变当前视图或设置，并且选项标签很短。
+
+长标签或大量选项使用 Select；页面级导航使用 Tabs；普通动作不要伪装成选项。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -41,13 +59,45 @@ import { demos, documents, guide } from "../_generated/rc-segmented.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Segmented 把少量相关选项并排放在一个整体中，用于切换视图、筛选范围或选择一个模式。所有选项应属于同一维度，并能在有限宽度内清楚展示。
+
+### 使用要点
+
+- options 的 value 稳定唯一，label 描述同一维度下的不同值。
+- 受控 value 与 onValueChange 同步，block 只改变占用宽度。
+- 图标是标签的辅助，不能用难懂图标完全替代文字。
+
+### 使用注意事项
+
+组件使用 AOT DOM。改变选项或受控值会同步更新选中状态；未改变标识的选项保留原有节点和焦点。
+
+读屏通过原生 radio 的 `checked` 状态读取选择，方向键在可用选项之间移动。禁用项不能改变当前值。
+
+### 无障碍
+
+- 根据选择模型提供 radio group 或 toolbar 中 toggle button 的正确语义。
+- 方向键、Tab 和选中状态要可预测，焦点不能只靠背景色表现。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-segmented.ts" symbol="SegmentedProps" component="Segmented" />
+
+<details data-docs-native-props>
+<summary>Segmented 继承的原生属性（364 项）</summary>
+
+<NativeAttributes symbol="SegmentedPropsNativeAttributes" rows={SegmentedPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -55,13 +105,10 @@ import { demos, documents, guide } from "../_generated/rc-segmented.js";
 
 Segmented 只管理选值；需要面板关联和标签页语义时使用 Tabs。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-segmented.ts" symbol="SegmentedProps" component="Segmented" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Segmented 继承的原生属性（277 项）</summary>
+[Radio 单选框](/components/rc-radio) [Tabs 标签页](/components/rc-tabs)
 
-<API source="../_generated_api/rc-segmented-native.ts" symbol="SegmentedPropsNativeAttributes" component="Segmented 继承的原生属性" />
-
-</details>
+</div>

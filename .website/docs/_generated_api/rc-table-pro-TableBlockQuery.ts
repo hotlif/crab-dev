@@ -12,32 +12,32 @@ type SortColumn = DocsTypePlaceholder;
 
 export interface TableBlockQuery {
     /**
-     * 暂无说明。
+     * 当前列筛选条件。
      */
     "filters": Readonly<Record<string, string>>;
 
     /**
-     * 暂无说明。
+     * 查询关键词。
      */
     "keyword"?: string;
 
     /**
-     * 暂无说明。
+     * 请求范围的起始行索引。
      */
     "startIndex": number;
 
     /**
-     * 暂无说明。
+     * 请求范围的结束行索引。
      */
     "endIndex": number;
 
     /**
-     * 暂无说明。
+     * 当前排序条件。
      */
     "sort": readonly SortColumn[];
 
     /**
-     * 暂无说明。
+     * 监听此信号以取消过期请求。
      */
     "signal": AbortSignal;
 }

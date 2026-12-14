@@ -8,16 +8,47 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-table-pro.js";
+import { demos } from "../_generated/rc-table-pro.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as TableProPropsNativeAttributesRows } from "../_generated_api/rc-table-pro-native.js";
 
 # TablePro 高级表格
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-table-pro</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+分别提供列定义和数据加载函数，并为表格容器指定高度。
+
+```tsx
+import { css } from "@crab-dev/css";
+import TablePro, { type ProtocolColumnType } from "@crab-dev/rc-table-pro";
+
+const frame = css`height: 320px;`;
+const columns: ProtocolColumnType[] = [
+    { name: "$.name", title: "姓名", dataType: "text", width: 120 },
+    { name: "$.team", title: "团队", dataType: "text", width: 120 },
+];
+const rows = [
+    { id: "1", dataRef: { name: "林晓", team: "设计" } },
+    { id: "2", dataRef: { name: "周宁", team: "研发" } },
+];
+
+export default function Example() {
+    return <TablePro className={frame} fetchColumns={async () => columns}
+        fetchData={async () => rows} />;
+}
+```
+
+### 适用场景
+
+- 页面需要围绕一个数据源提供完整查询和管理工具。
+- 多个项目要复用一致的分页、列配置、导出和刷新流程。
+
+只展示本地小数据集时直接使用 Table；页面交互特殊到无法共享协议时先拆分需求。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,11 +56,15 @@ import { demos, documents, guide } from "../_generated/rc-table-pro.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
+#### 业务实战
+
 ##### 订单履约工作台：跨页查询与拣货 — 模拟 960 笔多区域订单。尝试在右侧筛选「待发货」、按承诺日期排序、跨页选择订单并生成拣货单；搜索、金额汇总和全量导出覆盖全部匹配订单。request 真正处理分页、筛选、排序及 AbortSignal。
 
 ##### 库存补货决策：仓库分组与汇总 — 模拟 720 条真实库存组合。按仓库分组，查看可用库存、7 日需求及补货建议；展开行看供应商和采购提前期，筛选缺货风险后勾选并生成模拟采购建议。底部汇总随筛选结果变化。
 
 ##### 应收账款复核：持久化视图与催收清单 — 模拟 840 张企业发票（固定快照日 2026-09-24）。筛选客户、负责人或风险等级；拖拽和固定列会写入 localStorage，刷新页面仍保留视图。底部汇总和 CSV 涵盖全部筛选结果，选择逾期发票生成模拟催收计划。
+
+#### 基础与数据
 
 ##### 基础用法 — 通过 fetchData 与 fetchColumns 异步加载数据和列定义，TablePro 会自动适应容器宽高。
 
@@ -41,11 +76,15 @@ import { demos, documents, guide } from "../_generated/rc-table-pro.js";
 
 ##### 远程分块与无限滚动 — 跳到第 900,015 行，再回到首行。查看请求次数，验证远距离定位只请求目标块，回滚可复用缓存。可输入订单编号搜索。
 
+#### 工作区能力
+
 ##### 全局关键字搜索 — showSearchBar=true 在表格顶部显示内置搜索栏，输入关键字后所有可见列匹配到的文字会高亮显示，并支持上一个 / 下一个导航。DataTypeLoader.getSearchText 可为枚举等类型自定义匹配文本。
 
 ##### 侧边栏（列 / 过滤器） — sideBar 在右侧展示工具栏：点击「列」图标可切换列的显隐、拖拽改变顺序、固定到左/右侧、开关排序；点击「过滤器」图标进入过滤条件面板。
 
 ##### 服务端分页 — 设置 pagination 属性后，fetchData 会接收 page 与 pageSize 参数，由服务端完成数据切片并返回 （ rows, total ），组件根据 total 渲染分页器。分页栏末尾始终显示刷新按钮；若设置 autoRefreshInterval，还会按指定间隔自动重拉当前页数据。
+
+#### 导出与状态
 
 ##### CSV 导出 — 设置 exportFileName 后侧边栏出现导出按钮，点击后将当前可见列导出为 UTF-8 CSV 文件。DataTypeLoader.exportValue 可自定义每种数据类型的导出文本——例如将枚举值转换为中文标签，或对数值格式化。
 
@@ -53,13 +92,55 @@ import { demos, documents, guide } from "../_generated/rc-table-pro.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+TablePro 在 Table 之上组合数据加载、搜索、分页、列管理、自动刷新、导出和状态持久化，面向完整的数据工作台。它协调协议与界面，不替服务端定义查询语义。
+
+### 使用要点
+
+- loader 的输入、返回总数和取消/竞态行为必须明确。
+- 搜索、分页和列状态使用单一来源，持久化只保存可恢复的用户偏好。
+- 导出、自动刷新和侧栏都要展示独立的进行中、成功和失败结果。
+
+### 使用注意事项
+
+TablePro 默认开启排序动效。客户端排序时，表头图标和可见行会平滑过渡。服务端排序时，异步返回的结果直接显示。设置 `animateSort={false}` 可关闭排序动效。系统开启减少动态效果时自动停用。
+
+TablePro 和 Table 默认对大步滚轮输入启用平滑滚动。设置 `smoothWheel={false}` 可关闭缓动。拖动滚动条和按行定位仍即时响应。系统开启减少动态效果时自动停用缓动。
+
+`size` 设置内置控件尺寸，`density` 调整默认数据行和列面板节点高度。显式行高优先。切换外观时保留列配置、查询条件和编辑中的内容。
+
+### 无障碍
+
+- 工具栏有名称和逻辑顺序，刷新后不重置用户焦点或朗读整个表格。
+- 查询错误、空结果和导出状态提供文字反馈，列管理可完全使用键盘。
+
+<ApiPanel>
+
+## API
+
+[TableProProps](#api-TableProProps) · [TableRemoteRows](#api-TableRemoteRows) · [TableBlockQuery](#api-TableBlockQuery) · [TableProHandle](#api-TableProHandle)
+
+<API source="../_generated_api/rc-table-pro.ts" symbol="TableProProps" component="TablePro" />
+
+<details data-docs-native-props>
+<summary>TablePro 继承的原生属性（361 项）</summary>
+
+<NativeAttributes symbol="TableProPropsNativeAttributes" rows={TableProPropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-table-pro-TableRemoteRows.ts" symbol="TableRemoteRows" component="TableRemoteRows" />
+
+<API source="../_generated_api/rc-table-pro-TableBlockQuery.ts" symbol="TableBlockQuery" component="TableBlockQuery" />
+
+<API source="../_generated_api/rc-table-pro-TableProHandle.ts" symbol="TableProHandle" component="TableProHandle" />
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -75,19 +156,10 @@ searchMode 设为 server 后，request 接收 keyword。返回 summary 可显示
 
 使用 fetchColumns 加载列协议，通过 request(&#123; page, pageSize, filters, sort, signal &#125;) 调用后端并返回 &#123; rows, total &#125;。total 是筛选后的总条数，signal 传给 fetch 以取消过期请求。页面中的示例使用本地模拟数据。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-table-pro.ts" symbol="TableProProps" component="TablePro" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>TablePro 继承的原生属性（275 项）</summary>
+[Table 表格](/components/rc-table) [Form 表单](/components/rc-form) [Pagination 分页](/components/rc-pagination)
 
-<API source="../_generated_api/rc-table-pro-native.ts" symbol="TableProPropsNativeAttributes" component="TablePro 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-table-pro-TableRemoteRows.ts" symbol="TableRemoteRows" component="TableRemoteRows" />
-
-<API source="../_generated_api/rc-table-pro-TableBlockQuery.ts" symbol="TableBlockQuery" component="TableBlockQuery" />
-
-<API source="../_generated_api/rc-table-pro-TableProHandle.ts" symbol="TableProHandle" component="TableProHandle" />
+</div>

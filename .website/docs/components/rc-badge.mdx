@@ -8,16 +8,38 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-badge.js";
+import { demos } from "../_generated/rc-badge.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as BadgePropsNativeAttributesRows } from "../_generated_api/rc-badge-native.js";
 
 # Badge 徽标数
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-badge</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+将需要附着徽标的元素作为 children。
+
+```tsx
+import Badge from "@crab-dev/rc-badge";
+export default function Example() {
+    return (
+        <Badge count={5}>
+            <span>待办消息</span>
+        </Badge>
+    );
+}
+```
+
+### 适用场景
+
+- 图标、头像或导航入口需要显示未读数量。
+- 需要用一个很短的状态标记吸引注意，但不应打断当前任务。
+
+较长状态文字使用 Tag 或正文；需要用户立即处理的错误使用 Alert、Notification 或 Dialog。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -37,13 +59,43 @@ import { demos, documents, guide } from "../_generated/rc-badge.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Badge 把简短数量或状态贴近相关对象展示，例如未读数或新内容标记。它只负责提醒“这里有变化”，详细含义仍由附近文字或目标页面解释。
+
+### 使用要点
+
+- 数字要设置合理上限，避免大数撑坏目标元素。
+- dot 适合只表达有无，count 适合数量本身有意义。
+- Badge 应依附清楚的宿主，单独出现通常缺少上下文。
+
+### 使用注意事项
+
+计数和状态补充宿主信息。把状态写进可访问名称，避免给仅用于展示的徽标增加 Tab 停靠点。
+
+### 无障碍
+
+- 为宿主提供包含数量含义的可访问名称，不能只让读屏读出一个孤立数字。
+- 状态变化不要只用颜色表达；频繁更新时避免把每次计数都作为强制通告。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-badge.ts" symbol="BadgeProps" component="Badge" />
+
+<details data-docs-native-props>
+<summary>Badge 继承的原生属性（359 项）</summary>
+
+<NativeAttributes symbol="BadgePropsNativeAttributes" rows={BadgePropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -51,13 +103,10 @@ import { demos, documents, guide } from "../_generated/rc-badge.js";
 
 不能。使用状态点时应提供 text 或邻近文字，说明状态含义。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-badge.ts" symbol="BadgeProps" component="Badge" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Badge 继承的原生属性（273 项）</summary>
+[Tag 标签](/components/rc-tag) [Avatar 头像](/components/rc-avatar)
 
-<API source="../_generated_api/rc-badge-native.ts" symbol="BadgePropsNativeAttributes" component="Badge 继承的原生属性" />
-
-</details>
+</div>

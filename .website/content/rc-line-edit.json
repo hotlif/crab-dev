@@ -1,16 +1,20 @@
 {
     "id": "rc-line-edit",
+    "quickStart": {
+        "goal": "用 label 说明字段用途，设置 allowClear 让用户可以一键清空内容。",
+        "source": "rc-line-edit/quick-start.tsx"
+    },
     "title": "LineEdit 单行输入",
-    "summary": "MD3 描边字段使用浮动标签和 56px 控件，填充字段使用上置标签。macOS 与 shadcn/ui 使用侧置标签、紧凑输入和各自的焦点反馈，统一跟随全局风格。",
+    "summary": "使用固定在控件上方的标签，练习清除内容、处理校验和显示输入计数。",
     "prerequisite": "已经了解 JSX、组件属性与 useState。先安装本页组件包；示例中的其他 Crab UI 组件也需安装。示例使用公开组件入口，样式由 Wake 自动加载。",
     "steps": [
         {
             "id": "step-1",
             "title": "试一试输入",
-            "goal": "切换填充与描边，输入或清除项目名称，再体验全局风格切换。",
+            "goal": "切换填充与描边，输入或清除项目名称，再体验明暗切换。",
             "why": "业务状态保存输入值，标签说明输入目的，长度限制要在输入前可见。",
-            "instruction": "输入名称，再切换外观和清除内容；在顶部外观菜单选择 macOS、MD3 Expressive 或 shadcn/ui。",
-            "expected": "MD3 的描边标签聚焦时浮起，macOS 与 shadcn/ui 的标签保持同排；切换保留输入，清除后焦点返回字段，计数与预览同步。",
+            "instruction": "输入项目名称，切换明暗模式，再清除内容。",
+            "expected": "切换时保留输入，清除后焦点返回字段，计数与预览同步。",
             "changes": [
                 "使用 label、supportingText 和 appearance 配置字段。"
             ],
@@ -21,8 +25,8 @@
             "title": "两种外观",
             "goal": "并排体验 Filled 与 Outlined。",
             "why": "业务状态保存输入值，标签说明输入目的，长度限制要在输入前可见。",
-            "instruction": "选 MD3 Expressive 风格，聚焦空字段，输入后移开焦点；再切换 macOS 与 shadcn/ui 比较标签、高度和焦点反馈。",
-            "expected": "MD3 Expressive 的 Filled 使用上置标签并强调底线，Outlined 在轮廓为浮起的标签留出缺口；macOS 与 shadcn/ui 使用静态外置标签和紧凑边框，分别提供蓝色与中性色外侧焦点环。",
+            "instruction": "聚焦空字段，输入后移开焦点，比较填充与描边字段的标签位置。",
+            "expected": "两种外观都保留完整边框，只有底色不同。聚焦和输入时，标签位置保持不变。",
             "changes": [
                 "使用相同结构呈现两种外观。"
             ],
@@ -36,7 +40,7 @@
             "instruction": "补全联系邮箱并移开焦点，切换密码可见性。",
             "expected": "有效邮箱恢复辅助说明，密码值保持不变。",
             "changes": [
-                "使用 errorText 自动关联错误原因。"
+                "用 errorText 指明修改方法，用 warningText 提供非阻断建议。"
             ],
             "source": "rc-line-edit/step-3.tsx"
         }
@@ -48,7 +52,7 @@
         },
         {
             "question": "为什么输入框高度不同？",
-            "answer": "字段高度由当前设计与 size 决定。通过 ConfigProvider 统一设置，MD3 带标签的描边控件最小高度为 56px；colorMode 独立控制明暗。"
+            "answer": "用 size 调整字段尺寸。桌面控件高 32、40 或 48px，标签与说明另占空间，colorMode 只改变配色。"
         }
     ]
 }

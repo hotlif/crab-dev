@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const ts = require("@typescript/old");
 const printer = ts.createPrinter({ removeComments: true });
 const options = { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.ReactJSX,
+    moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.ReactJSX, jsxImportSource: "@crab-dev/aot-dom",
     strict: true, noEmit: true, skipLibCheck: true, esModuleInterop: true, types: [] };
 const contexts = new Map();
 const batches = new AsyncLocalStorage();
@@ -53,7 +53,7 @@ function createProgram(roots, manifest) {
             }
         }
         const resolved = ts.resolveModuleName(name, containingFile, options, host).resolvedModule;
-        // Temporary contract fixtures still use the website's declared React types.
+        // Temporary contract fixtures still use the website's declared AOT DOM types.
         return resolved ?? ts.resolveModuleName(name, path.join(repositoryRoot, ".website/api-source-host.ts"), options, host).resolvedModule;
     });
     return ts.createProgram(roots, options, host);
@@ -83,6 +83,17 @@ function programFor(sourcePath) {
     return next.program;
 }
 
+// Yarn portals and packed installs put the same declarations in different directories.
+const aotDomDirectory = path.dirname(require.resolve("@crab-dev/aot-dom/package.json"));
+
+function fromNativeAttributes(declaration) {
+    const file = declaration.getSourceFile().fileName.replaceAll("\\", "/");
+    // Unaliased listeners map over lib.dom's GlobalEventHandlersEventMap.
+    const relative = path.relative(aotDomDirectory, file);
+    return (!path.isAbsolute(relative) && !relative.startsWith(".." + path.sep)) ||
+        (file.endsWith("/lib.dom.d.ts") && declaration.parent?.name?.text === "GlobalEventHandlersEventMap");
+}
+
 function orderedProperties(type, checker, seen = new Set()) {
     if (seen.has(type)) return [];
     seen.add(type);
@@ -90,6 +101,19 @@ function orderedProperties(type, checker, seen = new Set()) {
     const inherited = type.getBaseTypes?.()?.flatMap(base => orderedProperties(base, checker, seen)) ?? [];
     const byName = new Map(own.map(property => [property.name, property]));
     const order = [...new Set([...inherited, ...own].map(property => property.name))];
+    // keyof in Omit can absorb explicit aria-* names into a template index.
+    // Restore names only if this actual type still accepts the matching index.
+    const indexes = checker.getIndexInfosOfType(type).filter(index => index.keyType.flags & ts.TypeFlags.TemplateLiteral);
+    if (indexes.length) {
+        const sources = new Set(own.flatMap(property => property.declarations ?? []).filter(fromNativeAttributes).map(node => node.parent));
+        for (const parent of sources) for (const member of parent.members ?? []) {
+            if (!ts.isPropertySignature(member) || !ts.isStringLiteral(member.name)) continue;
+            const name = member.name.text;
+            if (byName.has(name) || !indexes.some(index => checker.isTypeAssignableTo(checker.getStringLiteralType(name), index.keyType))) continue;
+            const property = checker.getSymbolAtLocation(member.name);
+            if (property) { byName.set(name, property); if (!order.includes(name)) order.push(name); }
+        }
+    }
     return order.map(name => byName.get(name)).filter(Boolean);
 }
 
@@ -167,12 +191,13 @@ export function parseSourceApiProps(sourcePath, name) {
         if (type.isUnion()) return mergeUnionRecords(type.types.map(records));
         return orderedProperties(type, checker).map(property => {
             const declarations = property.declarations ?? [];
+            const roots = declarations.length ? declarations : checker.getRootSymbols(property).flatMap(symbol => symbol.declarations ?? []);
             return { name: property.name, required: !(property.flags & ts.SymbolFlags.Optional),
                 description: normalizeCommentText(ts.displayPartsToString(property.getDocumentationComment(checker))) || (declarations[0] ? leadingLineComment(declarations[0]) : ""),
                 typeText: propertyTypeText(property, checker, source), defaultValue: null,
                 ...(declarations.some(declaration => declaration.type?.kind === ts.SyntaxKind.UnknownKeyword) ? { explicitUnknown: true } : {}),
                 deprecated: property.getJsDocTags(checker).some(tag => tag.name === "deprecated"),
-                native: declarations.length > 0 && declarations.every(declaration => declaration.getSourceFile().fileName.replaceAll("\\", "/").includes("/@types/react/")),
+                native: roots.length > 0 && roots.every(fromNativeAttributes),
             };
         });
     }

@@ -6,21 +6,21 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: number]: DocsTypePlaceholder;
 };
 type CanvasPalette = DocsTypePlaceholder;
+type Child = DocsTypePlaceholder;
 type CSSProperties = DocsTypePlaceholder;
 type HTMLCanvasElement = DocsTypePlaceholder;
 type KeyboardEvent = DocsTypePlaceholder;
 type Partial<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
-type ReactNode = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 
 export interface CanvasProps {
     /**
-     * 暂无说明。
+     * 渲染区域的宽度。
      */
     "width"?: number;
 
     /**
-     * 暂无说明。
+     * 渲染区域的高度。
      */
     "height"?: number;
 
@@ -36,22 +36,22 @@ export interface CanvasProps {
     "dpr"?: number;
 
     /**
-     * 暂无说明。
+     * 组件内显示的内容。
      */
-    "children"?: ReactNode;
+    "children"?: Child;
 
     /**
-     * 暂无说明。
+     * 接收挂载后的元素或组件实例，具体类型见签名。
      */
-    "ref"?: Ref<HTMLCanvasElement>;
+    "ref"?: RefTarget<HTMLCanvasElement>;
 
     /**
-     * 暂无说明。
+     * 附加到根元素的 CSS 类名。
      */
     "className"?: string;
 
     /**
-     * 暂无说明。
+     * 根元素的内联样式。
      */
     "style"?: CSSProperties;
 

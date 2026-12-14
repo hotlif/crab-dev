@@ -5,21 +5,29 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
+type CSSProperties = DocsTypePlaceholder;
+type DataValue = DocsTypePlaceholder;
+type DOMEvent<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0, T1] };
 type HTMLButtonElement = DocsTypePlaceholder;
+type MouseEvent = DocsTypePlaceholder;
 type PresetTagColor = DocsTypePlaceholder;
-type ReactMouseEvent<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
-type ReactNode = DocsTypePlaceholder;
 
 export interface TagProps {
     /**
-     * Defines a string value that labels the current element.
+     * 组件内显示的内容。
      */
-    "aria-label"?: (string | undefined) & (string);
+    "children"?: Child;
 
     /**
-     * 暂无说明。
+     * 为缺少可见标签的控件提供无障碍名称。
      */
-    "children"?: (ReactNode | undefined) & (ReactNode);
+    "aria-label"?: (DataValue) & (string);
+
+    /**
+     * 根元素的内联样式。
+     */
+    "style"?: CSSProperties;
 
     /**
      * 标签颜色预设
@@ -47,7 +55,7 @@ export interface TagProps {
     /**
      * 自定义关闭图标，设置为 false 可隐藏默认关闭图标
      */
-    "closeIcon"?: ReactNode | false;
+    "closeIcon"?: Child | false;
 
     /**
      * 关闭按钮的无障碍标签，默认跟随 ConfigProvider 的语言；同一容器内出现多个可关闭标签时应传入可区分的描述
@@ -57,10 +65,10 @@ export interface TagProps {
     /**
      * 标签图标
      */
-    "icon"?: ReactNode;
+    "icon"?: Child;
 
     /**
      * 关闭回调
      */
-    "onClose"?: (e: ReactMouseEvent<HTMLButtonElement>) => void;
+    "onClose"?: (e: DOMEvent<HTMLButtonElement, MouseEvent>) => void;
 }

@@ -9,12 +9,15 @@ type AvatarFit = DocsTypePlaceholder;
 type AvatarShape = DocsTypePlaceholder;
 type AvatarSize = DocsTypePlaceholder;
 type AvatarVariant = DocsTypePlaceholder;
+type Child = DocsTypePlaceholder;
 type CSSProperties = DocsTypePlaceholder;
-type Event = DocsTypePlaceholder;
+type DataValue = DocsTypePlaceholder;
+type DOMEvent<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0, T1] };
+type HTMLButtonElement = DocsTypePlaceholder;
+type HTMLElement = DocsTypePlaceholder;
 type HTMLImageElement = DocsTypePlaceholder;
 type ImgHTMLAttributes<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
-type ReactNode = DocsTypePlaceholder;
-type SyntheticEvent<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0, T1] };
+type MouseEvent = DocsTypePlaceholder;
 
 export interface AvatarProps {
     /**
@@ -23,14 +26,9 @@ export interface AvatarProps {
     "style"?: CSSProperties;
 
     /**
-     * Defines a string value that labels the current element.
+     * 为缺少可见标签的控件提供无障碍名称。
      */
-    "aria-label"?: (string | undefined) & (string);
-
-    /**
-     * 图片加载失败回调，返回 false 可阻止回退
-     */
-    "onError"?: (event: SyntheticEvent<HTMLImageElement, Event>) => boolean | void;
+    "aria-label"?: (DataValue) & (string);
 
     /**
      * 形状
@@ -85,7 +83,22 @@ export interface AvatarProps {
     /**
      * 自定义图标
      */
-    "icon"?: ReactNode;
+    "icon"?: Child;
+
+    /**
+     * 可点击头像使用按钮作为操作根节点。
+     */
+    "onClick"?: (event: DOMEvent<HTMLButtonElement, MouseEvent>) => void;
+
+    /**
+     * 在捕获阶段处理点击事件。
+     */
+    "onClickCapture"?: (event: DOMEvent<HTMLElement, MouseEvent>) => void;
+
+    /**
+     * 图片加载失败回调，返回 false 可阻止回退
+     */
+    "onError"?: (event: DOMEvent<HTMLImageElement>) => boolean | void;
 
     /**
      * img crossOrigin 属性
@@ -103,7 +116,7 @@ export interface AvatarProps {
     "referrerPolicy"?: ImgHTMLAttributes<HTMLImageElement>['referrerPolicy'];
 
     /**
-     * 暂无说明。
+     * 组件内显示的内容。
      */
-    "children"?: ReactNode;
+    "children"?: Child;
 }

@@ -10,6 +10,11 @@ type FlexVirtualOptions = DocsTypePlaceholder;
 
 export interface FlexVirtualProps {
     /**
+     * 根元素的内联样式。
+     */
+    "style"?: CSSProperties;
+
+    /**
      * 数据数量、项目尺寸与按索引渲染的回调。
      */
     "virtual": FlexVirtualOptions;

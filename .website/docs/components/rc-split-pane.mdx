@@ -8,16 +8,43 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-split-pane.js";
+import { demos } from "../_generated/rc-split-pane.js";
+import ApiPanel from "../site/apiPanel.js";
 
 # SplitPane 分栏面板
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-split-pane</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+提供两个子区域及 defaultSize、min、max。
+
+```tsx
+import { css } from "@crab-dev/css";
+import token from "@crab-dev/rc-token-semantic";
+import SplitPane from "@crab-dev/rc-split-pane";
+const frame = css`
+    height: calc(${token.space["section-gap"]} * 10);
+    min-width: 0;
+`;
+export default function Example() {
+    return (
+        <div className={frame}>
+            <SplitPane defaultSize={120} min={70} max={200}>
+                <p>导航区域</p>
+                <p>正文区域：拖动分隔条调整空间。</p>
+            </SplitPane>
+        </div>
+    );
+}
+```
+
+### 适用场景
+
+- 用户需要在两个相关区域之间分配空间。
+- 两个面板需要同时可见，并可能记住用户上次尺寸。
+
+窄屏无法同时容纳内容时改为分步、Tabs 或 Drawer；纯装饰分栏使用 CSS Grid。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,7 +52,9 @@ import { demos, documents, guide } from "../_generated/rc-split-pane.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
-##### 基础用法 — 左右分栏，拖动分隔条调整左侧宽度；双击分隔条复位到 defaultSize
+#### 分栏与尺寸控制
+
+##### 基础用法 — 拖动分隔条或按左右方向键调整目录宽度，双击或按 Enter 复位。
 
 ##### 上下分栏 — direction=vertical 时拖动调整上方面板高度，适合主区 + 控制台的布局
 
@@ -35,13 +64,38 @@ import { demos, documents, guide } from "../_generated/rc-split-pane.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+SplitPane 把相邻区域分成可拖动调整大小的面板，常见于编辑器、预览器和数据工作台。分隔条既是视觉边界，也是一个可操作控件。
+
+### 使用要点
+
+- orientation、primary、min/max 共同决定尺寸计算。
+- 拖动过程中限制合法范围，结束后再持久化最终尺寸。
+- 内容溢出由各面板处理，不能让分隔条被滚动内容遮住。
+
+### 使用注意事项
+
+拖动和键盘调整应遵循相同的尺寸限制。分隔条可用方向键、Home 和 End 调整，触摸操作的命中区可以宽于可见分隔线。
+
+按左键始终向左移动分隔条，按右键始终向右移动。在从右向左的界面里，首个面板在右侧，向左拖动会增大它。窄容器中可用 `useSize` 测量可用空间，设置动态 `max`，为分隔条和另一侧内容预留宽度。
+
+### 无障碍
+
+- 分隔条使用 separator 语义并提供当前值、方向键调整和可见焦点。
+- 触控命中区可以大于可见线；缩放和窄屏时两个面板仍要可达。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-split-pane.ts" symbol="SplitPaneProps" component="SplitPane" />
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -49,6 +103,10 @@ import { demos, documents, guide } from "../_generated/rc-split-pane.js";
 
 父容器必须有明确尺寸；窄屏可以改为上下方向或单列布局。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-split-pane.ts" symbol="SplitPaneProps" component="SplitPane" />
+<div className="crab-docs-related">
+
+[Flex 弹性布局](/components/rc-flex) [AppMainLayout 布局](/components/rc-app-main-layout)
+
+</div>

@@ -43,6 +43,7 @@ export async function validateTeachingInventory(repositoryRoot, records, additio
     const extras = files.filter(file => !expected.has(file));
     if (extras.length) throw new Error(`存在未关联页面的教程：${extras.join(", ")}`);
     const referenced = new Set(records.flatMap(record => record.steps.flatMap(step => step.source ? [step.source] : [])));
+    for (const record of records) if (record.quickStart) referenced.add(record.quickStart.source);
     for (const example of additionalExamples) referenced.add(example);
     const examplesRoot = path.join(website, "docs/examples");
     const examples = (await readdir(examplesRoot, { recursive: true })).filter(file => file.endsWith(".tsx"));
@@ -67,6 +68,7 @@ export async function createHomeExample(repositoryRoot) {
 }
 
 export function createLearningMap(navigation, records, descriptions = catalogDescriptions, products = []) {
+    const productById = new Map(products.map(product => [product.slug, product]));
     const sections = navigation.split("[[group.section]]").filter(section => section.includes('"components/')).map(section => ({
         title: section.match(/title = "([^"]+)"/)?.[1],
         records: [...section.matchAll(/"components\/(rc-[^"]+)"/g)].map(match => {
@@ -76,7 +78,9 @@ export function createLearningMap(navigation, records, descriptions = catalogDes
         }),
     }));
     // 组件目录先呈现常用界面能力，基础工具仍保留原分类锚点。
-    sections.sort((a, b) => Number(a.title === "基础能力") - Number(b.title === "基础能力"));
+    const interfaceFamilies = new Set(["base", "composite", "extension"]);
+    const isInterface = section => interfaceFamilies.has(productById.get(section.records[0].id)?.family);
+    sections.sort((a, b) => Number(isInterface(b)) - Number(isInterface(a)));
     const total = sections.reduce((sum, section) => sum + section.records.length, 0);
     const categories = sections.map(({ title, records: items }) => ({ title, count: items.length }));
     let body = `+++\ntitle = "组件目录"\ndescription = "${total} 个组件与工具包，按场景查阅用法、示例和 API。"\nkind = "guide"\nstatus = "experimental"\n+++\n\n{/* ${marker.slice(3)} */}\n\nimport { CatalogIntro, CatalogItem } from "../site/componentCatalog.js";\n\n<CatalogIntro categories={${JSON.stringify(categories)}} />\n`;
@@ -86,7 +90,7 @@ export function createLearningMap(navigation, records, descriptions = catalogDes
             const parts = record.title.match(/^(.+?)\s+([\u3400-\u9fff].*)$/u);
             const description = descriptions[record.id];
             if (typeof description !== "string" || !description.trim()) throw new Error(`组件概览缺少 ${record.id} 的用途介绍`);
-            const product = products.find(item => item.slug === record.id);
+            const product = productById.get(record.id);
             const props = { href: `/components/${record.id}`, name: parts?.[1] ?? record.title, label: parts?.[2] ?? "", description, preview: record.id, ...(product ? { category: product.categoryTitle } : {}) };
             // Wake MDX 当前不能正确编译 JSX 属性展开，使用单个显式数据属性。
             body += `<CatalogItem item={${JSON.stringify(props)}} />\n\n`;
@@ -103,42 +107,40 @@ export async function loadTutorial(repositoryRoot, id, demos = []) {
     validateTutorial(record, source);
     if (record.id !== id) throw new Error(`${source}: ID 与文件名不一致`);
     const serializedSteps = [];
+    const examplesRoot = path.join(website, "docs/examples");
+    async function readExample(example) {
+        const file = path.resolve(examplesRoot, example);
+        if (!file.startsWith(examplesRoot + path.sep) || !file.endsWith(".tsx")) throw new Error(`${source}: 示例路径越界`);
+        const code = (await readFile(file, "utf8")).replace(/\r\n?/g, "\n");
+        assertExampleImports(code, file);
+        return code;
+    }
+    let quickStart;
+    if (record.quickStart) {
+        const { goal, source: example } = record.quickStart;
+        if (!goal?.trim() || !example?.trim()) throw new Error(`${source}: 快速开始缺少 goal 或 source`);
+        quickStart = { goal, sourceCode: await readExample(example) };
+    }
     for (const step of record.steps) {
         const { source: example, workbench, ...content } = step;
         if (workbench) {
             const demo = demos.find(item => item.id === `docs/demos/${workbench}`);
             if (!demo) throw new Error(`${source}: 找不到工作台示例 ${workbench}`);
+            quickStart ??= { goal: record.prerequisite, href: demo.workbenchPath };
             // 隔离示例保留运行原文，复制时明确提供源文件及依赖，不伪装为独立站内示例。
             serializedSteps.push(JSON.stringify({ ...content, sourceCode: demo.sourceCode, preview: { kind: "workbench", demo } }));
         } else {
-            const examplesRoot = path.join(website, "docs/examples");
-            const file = path.resolve(examplesRoot, example);
-            if (!file.startsWith(examplesRoot + path.sep) || !file.endsWith(".tsx")) throw new Error(`${source}: 示例路径越界`);
-            const sourceCode = (await readFile(file, "utf8")).replace(/\r\n?/g, "\n");
-            assertExampleImports(sourceCode, file);
+            const sourceCode = await readExample(example);
+            quickStart ??= { goal: step.goal, sourceCode };
             serializedSteps.push(`{ ...${JSON.stringify({ ...content, sourceCode })}, preview: { kind: "inline", load: () => import(${JSON.stringify(`../examples/${example.replace(/\.tsx$/, ".js")}`)}) } }`);
         }
     }
     return {
         record,
+        quickStart,
         output: {
             filePath: path.join(website, "docs/_generated_tutorials", `${id}.ts`),
             content: `${marker}\nimport type { TutorialRecord } from "../site/tutorial.js";\nexport const tutorial = { id: ${JSON.stringify(id)}, title: ${JSON.stringify(record.title)}, steps: [\n${serializedSteps.map(step => `    ${step}`).join(",\n")}\n] } satisfies TutorialRecord;\n`,
         },
     };
-}
-
-export function tutorialMarkup(record) {
-    // 教学字段是文字；JSX 与花括号应显示给读者，不能被 MDX 当作运行代码。
-    const text = value => value.replace(/[&<>{}]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "{": "&#123;", "}": "&#125;" })[character]);
-    const faq = record.faq.map(item => `### ${text(item.question)}\n\n${text(item.answer)}`).join("\n\n");
-    const searchable = record.steps.map(step => `**${text(step.title)}**\n\n${[step.goal, step.why, step.instruction, step.expected].map(text).join(" ")}`).join("\n\n");
-    return `## 开始之前\n\n${text(record.prerequisite)}\n\n## 跟着做\n\n${text(record.summary)}\n\n<Tutorial tutorial={tutorial} />\n\n<div hidden aria-hidden="true" data-docs-search-index="tutorial">\n\n${searchable}\n\n</div>\n\n## 常见问题\n\n${faq}\n`;
-}
-
-export async function loadPracticeTutorials(repositoryRoot) {
-    const content = path.join(repositoryRoot, ".website/content");
-    const names = (await readdir(content)).filter(name => name.startsWith("practice-") && name.endsWith(".json")).sort();
-    if (names.length !== 3) throw new Error("必须维护三个实战教程");
-    return Promise.all(names.map(name => loadTutorial(repositoryRoot, name.slice(0, -5))));
 }

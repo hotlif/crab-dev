@@ -5,8 +5,8 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type CSSProperties = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
 type SkeletonAnimation = DocsTypePlaceholder;
 type SkeletonSize = DocsTypePlaceholder;
 type SkeletonVariant = DocsTypePlaceholder;
@@ -72,5 +72,5 @@ export interface SkeletonProps {
     /**
      * 加载完成后要渲染的真实内容
      */
-    "children"?: ReactNode;
+    "children"?: Child;
 }

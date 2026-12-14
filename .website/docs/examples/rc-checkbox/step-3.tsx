@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
 import Checkbox, { CheckboxGroup } from "@crab-dev/rc-checkbox";
@@ -35,7 +35,7 @@ function ThemePanel({ theme }: { theme: "light" | "dark" }) {
     const title = theme === "light" ? "浅色" : "深色";
     return (
         <ConfigProvider colorMode={theme} className={panel}>
-            <section className={layout} aria-label={`${title} MD3 Checkbox`}>
+            <section className={layout} aria-label={`${title} Crab UI Checkbox`}>
                 <strong>{title}</strong>
                 <div>
                     <Checkbox checked={selected.length === 2} indeterminate={selected.length === 1}

@@ -5,15 +5,26 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
-type AvatarProps = DocsTypePlaceholder;
+type AvatarGroupItem = DocsTypePlaceholder;
 type AvatarShape = DocsTypePlaceholder;
 type AvatarSize = DocsTypePlaceholder;
-type HTMLSpanElement = DocsTypePlaceholder;
-type MouseEvent<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
-type ReactElement<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
-type ReactNode = DocsTypePlaceholder;
+type Child = DocsTypePlaceholder;
+type CSSProperties = DocsTypePlaceholder;
+type DOMEvent<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0, T1] };
+type HTMLButtonElement = DocsTypePlaceholder;
+type MouseEvent = DocsTypePlaceholder;
 
 export interface AvatarGroupProps {
+    /**
+     * 按展示顺序排列的头像属性。重排列表时使用稳定的 key。
+     */
+    "items": readonly AvatarGroupItem[];
+
+    /**
+     * 根元素的内联样式。
+     */
+    "style"?: CSSProperties;
+
     /**
      * 统一的头像尺寸，可被子 Avatar 的 size prop 覆盖；传数字时单位为 px
      */
@@ -35,12 +46,12 @@ export interface AvatarGroupProps {
     "spacing"?: number | string;
 
     /**
-     * 自定义折叠计数的渲染内容；入参为隐藏数量与被隐藏的 Avatar 元素列表
+     * 自定义折叠计数的渲染内容；入参为隐藏数量与被隐藏的成员属性列表
      */
-    "renderExtra"?: (hiddenCount: number, hiddenAvatars: ReactElement<AvatarProps>[]) => ReactNode;
+    "renderExtra"?: (hiddenCount: number, hiddenAvatars: readonly AvatarGroupItem[]) => Child;
 
     /**
      * 点击折叠计数时触发；提供后 `+N` 会变为可聚焦、可点击元素
      */
-    "onExtraClick"?: (event: MouseEvent<HTMLSpanElement>) => void;
+    "onExtraClick"?: (event: DOMEvent<HTMLButtonElement, MouseEvent>) => void;
 }

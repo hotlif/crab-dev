@@ -8,16 +8,49 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-date-picker.js";
+import { demos } from "../_generated/rc-date-picker.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as DatePickerPropsNativeAttributesRows } from "../_generated_api/rc-date-picker-native.js";
 
 # DatePicker 日期选择器
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-date-picker</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+指定业务时区，用 value 与 onValueChange 保存选中日期。
+
+```tsx
+import { useId, useState } from "@crab-dev/aot-dom";
+import { css } from "@crab-dev/css";
+import token from "@crab-dev/rc-token-semantic";
+import { DatePicker } from "@crab-dev/rc-date-picker";
+const fieldStyle = css`
+    display: grid;
+    gap: ${token.space["component-gap"]};
+    max-width: calc(${token.space["page-padding"]} * 12);
+`;
+export default function Example() {
+    const id = useId();
+    const [value, setValue] = useState<Temporal.ZonedDateTime | null>(null);
+    return (
+        <div className={fieldStyle}>
+            <label htmlFor={id}>计划日期</label>
+            <DatePicker id={id} timeZone="Asia/Shanghai" value={value} onValueChange={setValue} />
+        </div>
+    );
+}
+```
+
+### 适用场景
+
+- 用户从日历或时间面板选择一个明确值或范围。
+- 需要通过最小/最大值、禁用日期或时区限制合法输入。
+
+生日等容易直接输入的已知日期可优先文本字段；复杂重复日程使用专门规则编辑器。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,19 +58,25 @@ import { demos, documents, guide } from "../_generated/rc-date-picker.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
-##### 手输日期与可选范围 — 手输交接日期，试用闰日、范围错误和 Escape，然后用日历切换日期。
+#### 日期选择
 
 ##### 日期选择器 — 日期字段与面板继承当前文档主题；选择日期、清除并检查标签与焦点。
+
+##### 手输日期与可选范围 — 手输交接日期，试用闰日、范围错误和 Escape，然后用日历切换日期。
 
 ##### 可选日期范围 — 限制单个日期只能在今天前后 7 天内选择；范围外的日期禁用。
 
 ##### 日期面板 — 基础的日期选择面板组件示例。
 
+#### 日期时间
+
 ##### 带时间的日期选择器 — 三种不同规格的带时间的日期选择器示例
 
 ##### 日期时间面板 — 基础的日期时间选择面板组件示例。
 
-##### 体系默认的时间输入 — macOS 使用紧凑数字字段；显式表盘仍可通过 panelProps 请求。
+#### 时间选择
+
+##### 数字时间输入 — 使用数字字段编辑时间，空间充足时可切换到表盘。
 
 ##### 时间选择与字段尺寸 — 从字段下方展开时间面板，可切换键盘输入；字段支持 small、medium、large 三档尺寸。
 
@@ -47,13 +86,47 @@ import { demos, documents, guide } from "../_generated/rc-date-picker.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+DatePicker、TimePicker 和 DateTimePicker 分别选择日期、时间或两者组合；Panel 变体适合嵌入现有容器。组件负责选择过程，业务仍要定义时区、允许范围和提交格式。
+
+### 使用要点
+
+- Date、Time 与 DateTime 是不同数据模型，先选对组件。TimePicker 从字段下方展开，可在表盘和键盘输入之间切换；确认后才更新值。
+- 受控 value、onValueChange 和显示时区要来自同一业务约定；独立时间默认选择小时与分钟，秒输入需显式启用。
+- Panel 不自带弹层触发器，嵌入时由外层负责打开、关闭、校验与焦点恢复；DateTimePicker 是日期和时间的组合扩展。
+
+### 使用注意事项
+
+日期、日期时间和时间字段的标签固定在输入区上方。使用 `supportingText` 提示格式，`warningText` 提醒核对日期，`errorText` 说明必须修改的内容。手动输入无法解析时优先显示格式错误。
+
+字段回调直接接收原生 DOM 事件。打开和关闭面板不会替换输入节点。清除和确认分别透传触发操作的事件，使用 `event.currentTarget` 读取当前控件。
+
+今天、当前选中值、键盘焦点和不可选日期分别表示不同状态。编辑中切换外观时保留字段焦点和未提交的内容。
+
+### 无障碍
+
+- 输入框要有 label 和格式说明，日历网格支持方向键、确认和退出。
+- 当前日期、选中日期、不可选日期与错误必须同时有非颜色状态。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-date-picker.ts" symbol="DatePickerProps" component="DatePicker" />
+
+<details data-docs-native-props>
+<summary>DatePicker 继承的原生属性（391 项）</summary>
+
+<NativeAttributes symbol="DatePickerPropsNativeAttributes" rows={DatePickerPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -61,13 +134,10 @@ import { demos, documents, guide } from "../_generated/rc-date-picker.js";
 
 运行环境必须支持 Temporal；不支持的浏览器应由应用入口按项目策略加载 Temporal polyfill。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-date-picker.ts" symbol="DatePickerProps" component="DatePicker" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>DatePicker 继承的原生属性（301 项）</summary>
+[CronPicker Cron 表达式选择器](/components/rc-cron-picker) [Form 表单](/components/rc-form)
 
-<API source="../_generated_api/rc-date-picker-native.ts" symbol="DatePickerPropsNativeAttributes" component="DatePicker 继承的原生属性" />
-
-</details>
+</div>

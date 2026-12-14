@@ -6,41 +6,42 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: number]: DocsTypePlaceholder;
 };
 type CheckableTagChangeDetails = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
+type Child = DocsTypePlaceholder;
+type DataValue = DocsTypePlaceholder;
 
 export interface CheckableTagProps {
     /**
-     * React-specific Attributes 与 checked 互斥，不能同时提供。
+     * 组件内显示的内容。
      */
-    "defaultChecked"?: (boolean | undefined) & (boolean);
+    "children"?: Child;
 
     /**
-     * Defines a string value that labels the current element.
+     * 为缺少可见标签的控件提供无障碍名称。
      */
-    "aria-label"?: (string | undefined) & (string);
+    "aria-label"?: (DataValue) & (string);
 
     /**
-     * 暂无说明。
+     * 内容前显示的图标。
      */
-    "children"?: (ReactNode | undefined) & (ReactNode);
+    "icon"?: Child;
 
     /**
-     * 暂无说明。
-     */
-    "icon"?: ReactNode;
-
-    /**
-     * 暂无说明。
+     * 禁用交互。
      */
     "disabled"?: boolean;
 
     /**
-     * 暂无说明。 与 defaultChecked 互斥，不能同时提供。
+     * 控制是否选中。通过 onCheckedChange 同步选中状态。 与 defaultChecked 互斥，不能同时提供。
      */
     "checked"?: boolean;
 
     /**
-     * 暂无说明。
+     * 非受控模式下首次渲染时是否选中。 与 checked 互斥，不能同时提供。
+     */
+    "defaultChecked"?: boolean;
+
+    /**
+     * 选中状态变化时接收新的选中状态。
      */
     "onCheckedChange"?: ((checked: boolean, details: CheckableTagChangeDetails) => void);
 }

@@ -8,16 +8,50 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-dialog.js";
+import { demos } from "../_generated/rc-dialog.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as DialogPropsNativeAttributesRows } from "../_generated_api/rc-dialog-native.js";
 
 # Dialog 对话框
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-dialog</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+使用 open 与 onOpenChange 管理对话框。
+
+```tsx
+import { useState } from "@crab-dev/aot-dom";
+import { css } from "@crab-dev/css";
+import token from "@crab-dev/rc-token-semantic";
+import Dialog from "@crab-dev/rc-dialog";
+import Button from "@crab-dev/rc-button";
+const layout = css`
+    display: grid;
+    gap: ${token.space["group-gap"]};
+`;
+export default function Example() {
+    const [open, setOpen] = useState(false);
+    return (
+        <div className={layout}>
+            <Button onClick={() => setOpen(true)}>查看说明</Button>
+            <Dialog title="发布说明" open={open} onOpenChange={setOpen}>
+                发布后团队成员可以查看当前版本。
+            </Dialog>
+        </div>
+    );
+}
+```
+
+### 适用场景
+
+- 删除、授权、离开未保存内容等关键决定需要明确确认。
+- 一项短小任务必须先完成或取消，才能回到原页面。
+
+长表单和复杂工作流使用独立页面或 Drawer；非阻塞说明使用 Alert、Notification 或 Tooltip。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,7 +59,9 @@ import { demos, documents, guide } from "../_generated/rc-dialog.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
-##### 基本 — 一个基础的对话框
+#### 功能演示
+
+##### 发布前确认 — 先说明发布范围。确认后可恢复草稿，取消或按 Esc 不改变原来的状态。
 
 ##### 连续开关与草稿保留 — 在退出过程中重新打开，检查画面、草稿和焦点是否连续。系统减少动画时直接呈现状态。
 
@@ -33,13 +69,43 @@ import { demos, documents, guide } from "../_generated/rc-dialog.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Dialog 在顶层表面中聚焦一项需要确认、输入或决定的任务，并暂时限制用户与背景内容交互。它不是普通信息卡片，打开和关闭都必须管理焦点。
+
+### 使用要点
+
+- 标题说明决定对象，正文解释影响，按钮使用具体动作名称。
+- 受控 open 决定是否显示，onClose 统一处理取消、Escape 和遮罩等关闭来源。
+- 内容过长时保持标题与操作可理解，不要把完整页面塞进小对话框。
+
+### 使用注意事项
+
+打开时将焦点放到合适的控件，关闭时恢复到触发入口。确认过程中防止重复提交，并在失败后保留表单内容。
+
+### 无障碍
+
+- 打开时把焦点放到合理元素，Tab 留在对话框内，关闭后恢复到触发器。
+- 对话框必须有可访问名称；危险确认的默认焦点要经过审慎选择。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-dialog.ts" symbol="DialogProps" component="Dialog" />
+
+<details data-docs-native-props>
+<summary>Dialog 继承的原生属性（363 项）</summary>
+
+<NativeAttributes symbol="DialogPropsNativeAttributes" rows={DialogPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -47,13 +113,10 @@ import { demos, documents, guide } from "../_generated/rc-dialog.js";
 
 优先提供可见 title；没有标题时必须提供 aria-label 说明对话框用途。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-dialog.ts" symbol="DialogProps" component="Dialog" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Dialog 继承的原生属性（278 项）</summary>
+[Drawer 抽屉](/components/rc-drawer) [Message 全局提示](/components/rc-message)
 
-<API source="../_generated_api/rc-dialog-native.ts" symbol="DialogPropsNativeAttributes" component="Dialog 继承的原生属性" />
-
-</details>
+</div>

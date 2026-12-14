@@ -21,7 +21,7 @@ export function readGlobalTokens(source) {
         if (seen.has(key)) throw new Error(`Duplicate global token: ${key}`);
         seen.add(key);
         const value = JSON.parse(literal);
-        const group = /^(material|neutral|purple|zinc|blue|red|green|amber)\./.test(key) || key === "white" || key === "black"
+        const group = /^(tide|ink|material|neutral|purple|zinc|blue|red|green|amber|vscode)\./.test(key) || key === "white" || key === "black"
             ? "colors" : key.startsWith("font.") || key.startsWith("line.") ? "typography"
                 : /^(duration|easing)\./.test(key) ? "motion" : key.startsWith('size.') ? 'space' : key.split(".")[0];
         if (!["colors", "space", "radius", "typography", "shadow", "motion", "opacity", "z-index"].includes(group)) {
@@ -54,4 +54,20 @@ export function createTokenReferenceData(source) {
     const entries = readGlobalTokens(source);
     const layerEntries = entries.filter(entry => entry.group === "z-index");
     return `// THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY.\n// Source: components/rc-token-global/token.toml\n// Reset only the sampled variable so site overrides cannot replace its public fallback.\nimport { css } from "@crab-dev/css";\nimport globalToken from "@crab-dev/rc-token-global";\n\nexport const tokenEntries = [\n${entries.map(entry => `    { ...${JSON.stringify(entry)}, sampleClass: css\`&.tgr-item[data-token-key] .tgr-sample { ${entry.variable}: initial; ${sampleStyle(entry, layerEntries.indexOf(entry))} }\` },`).join("\n")}\n];\n`;
+}
+
+// Button state layers can override the semantic opacity. Only plain numbers and
+// direct references are valid here, so an unsupported expression fails the build.
+export function readButtonStateTokens(button, semantic, globals) {
+    const values = source => new Map([...source.matchAll(/^([\w.-]+)\s*=\s*"([^"]+)"/gm)].map(([, key, value]) => [key, value]));
+    const layers = [values(button), values(semantic), new Map(globals.map(({ key, value }) => [key, value]))];
+    function resolve(key, layer = 0) {
+        const raw = layers[layer]?.get(key);
+        const reference = raw?.match(/^\$ref\(([\w.-]+)\)$/);
+        if (reference) return resolve(reference[1], layer + 1);
+        const number = Number(raw);
+        if (!raw?.trim() || !Number.isFinite(number) || number < 0 || number > 1) throw new Error(`无效的按钮状态层令牌 ${key}`);
+        return number;
+    }
+    return Object.fromEntries(["hover", "focus", "active"].map(state => [state, resolve("state-layer.opacity-" + state)]));
 }

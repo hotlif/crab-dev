@@ -1,5 +1,9 @@
 {
     "id": "rc-radio",
+    "quickStart": {
+        "goal": "将互斥选项放入同一个 RadioGroup，使用 defaultValue 设置初始选择。",
+        "source": "rc-radio/quick-start.tsx"
+    },
     "title": "Radio 单选框",
     "summary": "从少量可见选项中选择一项，用清晰的分组和及时反馈帮助用户做决定。",
     "prerequisite": "已经了解 JSX、组件属性与 useState。先安装本页组件包；示例中的其他 Crab UI 组件也需安装。示例使用公开组件入口，样式由 Wake 自动加载。",
@@ -33,7 +37,7 @@
             "id": "step-3",
             "title": "交互试验区",
             "goal": "直接切换主题、品牌色和状态，检查真实交互。",
-            "why": "Radio 保留 MD3 Expressive 的圆环和圆点；页面按 Expressive 的用途色、排版和分组表达重点。",
+            "why": "圆环和圆点共同指示选中项，文字标签说明每个选项的作用。",
             "instruction": "切换浅色或深色、品牌色，再体验禁用和校验状态；选择一项解除错误。",
             "expected": "禁用选项不响应；校验提示与输入关联，选择后立即恢复正常。",
             "changes": [

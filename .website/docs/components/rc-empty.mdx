@@ -8,16 +8,34 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-empty.js";
+import { demos } from "../_generated/rc-empty.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as EmptyPropsNativeAttributesRows } from "../_generated_api/rc-empty-native.js";
 
 # Empty 空状态
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-empty</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+同时提供原因说明和结果预期。
+
+```tsx
+import Empty from "@crab-dev/rc-empty";
+export default function Example() {
+    return <Empty title="还没有项目" description="创建第一个项目后，它会出现在这里。" />;
+}
+```
+
+### 适用场景
+
+- 列表第一次为空，需要引导创建内容。
+- 筛选或搜索后没有结果，需要说明如何恢复或调整条件。
+
+仍在加载时使用 Skeleton 或 Spin；请求失败时显示错误原因和重试，而不是伪装成空数据。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -35,13 +53,43 @@ import { demos, documents, guide } from "../_generated/rc-empty.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Empty 在没有数据、搜索无结果或尚未创建内容时解释当前状态，并给出合适的下一步。它不是错误页，也不应只展示一张插图。
+
+### 使用要点
+
+- 标题明确说明“没有什么”，描述解释为什么以及下一步。
+- action 只放最可能的恢复动作，例如新建或清除筛选。
+- preset 负责常见视觉，custom 用于确有业务意义的插图。
+
+### 使用注意事项
+
+区分暂无数据、搜索无结果和没有权限。给出与原因匹配的操作，例如清空条件或申请权限。
+
+### 无障碍
+
+- 空状态必须包含真实文本，插图应是装饰或有恰当替代文本。
+- 从有数据变为空时，焦点不要落在已卸载项目上，并按任务重要程度提供状态通告。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-empty.ts" symbol="EmptyProps" component="Empty" />
+
+<details data-docs-native-props>
+<summary>Empty 继承的原生属性（363 项）</summary>
+
+<NativeAttributes symbol="EmptyPropsNativeAttributes" rows={EmptyPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -49,13 +97,10 @@ import { demos, documents, guide } from "../_generated/rc-empty.js";
 
 优先解释筛选条件，并提供清除或调整筛选的操作。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-empty.ts" symbol="EmptyProps" component="Empty" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Empty 继承的原生属性（277 项）</summary>
+[Skeleton 骨架屏](/components/rc-skeleton) [Spin 加载中](/components/rc-spin)
 
-<API source="../_generated_api/rc-empty-native.ts" symbol="EmptyPropsNativeAttributes" component="Empty 继承的原生属性" />
-
-</details>
+</div>

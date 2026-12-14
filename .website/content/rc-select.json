@@ -2,7 +2,7 @@
     "id": "rc-select",
     "title": "Select 选择器",
     "summary": "先用 options 显示城市列表，再通过 value 和 onValueChange 读取选择结果，并加入本地搜索和清除。",
-    "prerequisite": "安装 @crab-dev/rc-select 并接入组件样式。第二个示例使用 React useState 保存选中值；本页预览已配置 Wake 样式加载。",
+    "prerequisite": "安装 @crab-dev/rc-select 并接入组件样式。第二个示例使用 AOT DOM useState 保存选中值；本页预览已配置 Wake 样式加载。",
     "steps": [
         {
             "id": "step-1",

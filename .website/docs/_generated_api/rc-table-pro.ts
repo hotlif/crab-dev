@@ -7,6 +7,7 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
 };
 type Array<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type CellEditRecord = DocsTypePlaceholder;
+type Child = DocsTypePlaceholder;
 type ConfigDensity = DocsTypePlaceholder;
 type ConfigSize = DocsTypePlaceholder;
 type DataTypeLoader<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
@@ -20,9 +21,8 @@ type PaginationConfig = DocsTypePlaceholder;
 type Promise<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type ProtocolColumnType = DocsTypePlaceholder;
 type ProtocolTableState = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
 type Record<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0, T1] };
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type ResultSelectionConfig<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type RowEventHandler<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type RowSelection<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
@@ -40,10 +40,10 @@ export interface TableProProps {
     /**
      * 刷新当前查询、定位可展示行或恢复表格焦点。
      */
-    "ref"?: Ref<TableProHandle>;
+    "ref"?: RefTarget<TableProHandle>;
 
     /**
-     * 暂无说明。
+     * 设置组件尺寸。
      */
     "size"?: ConfigSize;
 
@@ -53,137 +53,148 @@ export interface TableProProps {
     "density"?: ConfigDensity;
 
     /**
-     * 暂无说明。
+     * 表格的大步滚轮输入默认平滑滚动，设为 false 可关闭。
+     */
+    "smoothWheel"?: boolean;
+
+    /**
+     * 配置筛选栏。
      */
     "filterBar"?: boolean;
 
     /**
-     * 暂无说明。
+     * 按列类型提供按需加载函数。
      */
     "typeLoaders"?: DataTypeLoader<T>[];
 
     /**
-     * 暂无说明。
+     * 按需获取列定义。
      */
     "fetchColumns": () => Promise<ProtocolColumnType[]>;
 
     /**
-     * 暂无说明。 与 defaultExpandedGroupIds、defaultExpandAll 互斥，不能同时提供。
+     * 受控的已展开分组 ID。 与 defaultExpandedGroupIds、defaultExpandAll 互斥，不能同时提供。
      */
     "expandedGroupIds"?: Set<Key>;
 
     /**
-     * 暂无说明。
+     * 分组展开或收起时接收新的 ID 集合。
      */
     "onExpandedGroupIdsChange"?: (ids: Set<Key>) => void;
 
     /**
-     * 暂无说明。
+     * 自定义默认筛选编辑器。
      */
-    "renderDefaultFilterEditor"?: ((param: FilterEditorParam<T>) => ReactNode);
+    "renderDefaultFilterEditor"?: ((param: FilterEditorParam<T>) => Child);
 
     /**
-     * 暂无说明。
+     * 无数据时展示的内容。
      */
-    "empty"?: ReactNode;
+    "empty"?: Child;
 
     /**
-     * 暂无说明。 与 remoteRows、request、fetchData 互斥，不能同时提供。
+     * 配置单元格合并规则。 与 remoteRows、request、fetchData 互斥，不能同时提供。
      */
     "mergeCells"?: (MergeCell[]) & (never);
 
     /**
-     * 暂无说明。
+     * 复制单元格时调用。
      */
     "onCopy"?: (cells: Array<{ rowId: Key; rowIndex: number; columnIndex: number; columnName: string; value: unknown; }>) => void;
 
     /**
-     * 暂无说明。 与 remoteRows、request、fetchData 互斥，不能同时提供。
+     * 根据行数据计算行高。 与 remoteRows、request、fetchData 互斥，不能同时提供。
      */
     "getRowHeight"?: (((row: T, rowIndex: number) => number | undefined)) & (never);
 
     /**
-     * 暂无说明。
+     * 表头行高。
      */
     "headerRowHeight"?: number;
 
     /**
-     * 暂无说明。
+     * 筛选行高。
      */
     "filterRowHeight"?: number;
 
     /**
-     * 暂无说明。
+     * 筛选单元格的附加类名。
      */
     "filterCellClassName"?: string;
 
     /**
-     * 暂无说明。
+     * 允许手动调整列宽。
      */
     "resizable"?: boolean;
 
     /**
-     * 暂无说明。
+     * 调整列宽时接收列和宽度信息。
      */
     "onColumnResize"?: (columnName: string, width: number) => void;
 
     /**
-     * 暂无说明。
+     * 允许拖动列调整顺序。
      */
     "draggableColumns"?: boolean;
 
     /**
-     * 暂无说明。
+     * 列顺序变化时调用。
      */
     "onColumnOrderChange"?: (orderedColumnNames: string[]) => void;
 
     /**
-     * 暂无说明。
+     * 分组列顺序变化时调用。
      */
     "onGroupColumnOrderChange"?: (groupName: string, orderedChildNames: string[]) => void;
 
     /**
-     * 暂无说明。 与 remoteRows、request、fetchData 互斥，不能同时提供。
+     * 指定用于行分组的字段。 与 remoteRows、request、fetchData 互斥，不能同时提供。
      */
     "groupBy"?: (string[]) & (never);
 
     /**
-     * 暂无说明。
+     * 分组标题行高。
      */
     "groupRowHeight"?: number;
 
     /**
-     * 暂无说明。 与 expandedGroupIds 互斥，不能同时提供。
+     * 初始展开的分组 ID。 与 expandedGroupIds 互斥，不能同时提供。
      */
     "defaultExpandedGroupIds"?: Set<Key>;
 
     /**
-     * 暂无说明。 与 expandedGroupIds 互斥，不能同时提供。
+     * 初始展开所有分组。 与 expandedGroupIds 互斥，不能同时提供。
      */
     "defaultExpandAll"?: boolean;
 
     /**
-     * 暂无说明。
+     * 自定义分组单元格内容。
      */
-    "renderGroupCell"?: ((param: GroupCellRenderParam<T>) => ReactNode);
+    "renderGroupCell"?: ((param: GroupCellRenderParam<T>) => Child);
 
     /**
-     * 暂无说明。 与 defaultSortColumns 互斥，不能同时提供。
+     * 排序图标和可见行默认启用排序动效，设为 false 可关闭。
+     */
+    "animateSort"?: boolean;
+
+    /**
+     * 受控的排序列和方向。 与 defaultSortColumns 互斥，不能同时提供。
      */
     "sortColumns"?: SortColumn[];
 
     /**
      * server 仅维护排序状态，排序结果由 request 返回。默认 client。
+     * @default ’client’
      */
     "sortMode"?: ('client' | 'server') & ('client' | 'server' | 'client' | 'server');
 
     /**
-     * 暂无说明。 与 sortColumns 互斥，不能同时提供。
+     * 初始排序列和方向。 与 sortColumns 互斥，不能同时提供。
      */
     "defaultSortColumns"?: SortColumn[];
 
     /**
-     * 暂无说明。
+     * 排序变化时接收新的排序规则。
      */
     "onSortColumnsChange"?: (columns: SortColumn[]) => void;
 
@@ -193,142 +204,142 @@ export interface TableProProps {
     "onExportAll"?: (query: Omit<TableQuery, 'page' | 'pageSize'>) => void | Promise<void>;
 
     /**
-     * 暂无说明。
+     * 高亮显示与关键词匹配的内容。
      */
     "highlightKeyword"?: string;
 
     /**
-     * 暂无说明。
+     * 当前定位到的匹配项索引。
      */
     "activeMatchIndex"?: number;
 
     /**
-     * 暂无说明。
+     * 匹配项总数变化时调用。
      */
     "onMatchCountChange"?: (count: number) => void;
 
     /**
-     * 暂无说明。
+     * 显示汇总行。
      */
     "showSummary"?: boolean;
 
     /**
-     * 暂无说明。
+     * 汇总行高。
      */
     "summaryRowHeight"?: number;
 
     /**
-     * 暂无说明。
+     * 当前选中的单元格范围。
      */
     "selectCells"?: Key[];
 
     /**
-     * 暂无说明。
+     * 选区变化时调用。
      */
     "onSelectCellsChange"?: (selectCells: Key[]) => void;
 
     /**
-     * 暂无说明。 与 request、fetchData 互斥，不能同时提供。
+     * 启用树形行展示。 与 request、fetchData 互斥，不能同时提供。
      */
     "treeData"?: (boolean) & (false);
 
     /**
-     * 暂无说明。
+     * 读取指定行的子行。
      */
     "getChildRows"?: ((row: T) => T[] | null | undefined);
 
     /**
-     * 暂无说明。
+     * 显示树形层级和展开按钮的列。
      */
     "treeColumn"?: string;
 
     /**
-     * 暂无说明。 与 defaultExpandedRowIds、defaultTreeExpandAll 互斥，不能同时提供。
+     * 当前展开的树节点 ID。 与 defaultExpandedRowIds、defaultTreeExpandAll 互斥，不能同时提供。
      */
     "expandedRowIds"?: Set<Key>;
 
     /**
-     * 暂无说明。 与 expandedRowIds 互斥，不能同时提供。
+     * 初始展开的树节点 ID。 与 expandedRowIds 互斥，不能同时提供。
      */
     "defaultExpandedRowIds"?: Set<Key>;
 
     /**
-     * 暂无说明。 与 expandedRowIds 互斥，不能同时提供。
+     * 初始展开整棵树。 与 expandedRowIds 互斥，不能同时提供。
      */
     "defaultTreeExpandAll"?: boolean;
 
     /**
-     * 暂无说明。
+     * 树节点展开状态变化时调用。
      */
     "onExpandedRowIdsChange"?: (ids: Set<Key>) => void;
 
     /**
-     * 暂无说明。 与 remoteRows、request、fetchData 互斥，不能同时提供。
+     * 渲染行下方的展开内容。 与 remoteRows、request、fetchData 互斥，不能同时提供。
      */
-    "expandedRowRender"?: (((row: T) => ReactNode)) & (never);
+    "expandedRowRender"?: (((row: T) => Child)) & (never);
 
     /**
-     * 暂无说明。
+     * 判断当前行能否展开详情。
      */
     "isRowExpandable"?: ((row: T) => boolean);
 
     /**
-     * 暂无说明。 与 defaultExpandedRowKeys 互斥，不能同时提供。
+     * 当前展示详情的行键。 与 defaultExpandedRowKeys 互斥，不能同时提供。
      */
     "expandedRowKeys"?: Set<Key>;
 
     /**
-     * 暂无说明。 与 expandedRowKeys 互斥，不能同时提供。
+     * 初始展示详情的行键。 与 expandedRowKeys 互斥，不能同时提供。
      */
     "defaultExpandedRowKeys"?: Set<Key>;
 
     /**
-     * 暂无说明。
+     * 详情行展开状态变化时调用。
      */
     "onExpandedRowKeysChange"?: (keys: Set<Key>) => void;
 
     /**
-     * 暂无说明。
+     * 展开内容区域的行高。
      */
     "expandedRowHeight"?: number;
 
     /**
-     * 暂无说明。
+     * 根据行数据计算展开内容的高度。
      */
     "getExpandedRowHeight"?: ((row: T) => number | undefined);
 
     /**
-     * 暂无说明。
+     * 展开按钮列的宽度。
      */
     "expandColumnWidth"?: number;
 
     /**
-     * 暂无说明。
+     * 展开按钮列的固定位置。
      */
     "expandColumnFixed"?: boolean;
 
     /**
-     * 暂无说明。 与 remoteRows、request、fetchData 互斥，不能同时提供。
+     * 选择表格编辑模式。 与 remoteRows、request、fetchData 互斥，不能同时提供。
      */
     "editType"?: ("cell" | "row") & (never);
 
     /**
-     * 暂无说明。 与 defaultEditingRowId 互斥，不能同时提供。
+     * 当前编辑行的 ID。 与 defaultEditingRowId 互斥，不能同时提供。
      */
     "editingRowId"?: Key | null;
 
     /**
-     * 暂无说明。 与 editingRowId 互斥，不能同时提供。
+     * 初始编辑行的 ID。 与 editingRowId 互斥，不能同时提供。
      */
     "defaultEditingRowId"?: Key | null;
 
     /**
-     * 暂无说明。
+     * 编辑行变化时接收新的行 ID。
      */
     "onEditingRowIdChange"?: (id: Key | null) => void;
 
     /**
-     * 暂无说明。
+     * 提交行编辑时调用。
      */
     "onRowCommit"?: TableProps<T>['onRowCommit'];
 
@@ -343,107 +354,108 @@ export interface TableProProps {
     "onRowDoubleClick"?: RowEventHandler<T>;
 
     /**
-     * 暂无说明。 与 remoteRows、request、fetchData 互斥，不能同时提供。
+     * 单元格编辑产生变更时调用。 与 remoteRows、request、fetchData 互斥，不能同时提供。
      */
     "onCellsChange"?: (TableProps<T>['onCellsChange']) & (never);
 
     /**
-     * 暂无说明。
+     * 重做编辑时调用。
      */
     "onRedo"?: TableProps<T>['onRedo'];
 
     /**
-     * 暂无说明。
+     * 取消行编辑时调用。
      */
     "onRowCancel"?: (rowId: Key) => void;
 
     /**
-     * 暂无说明。
+     * 单元格编辑记录。
      */
     "cellEditRecords"?: CellEditRecord[];
 
     /**
-     * 暂无说明。
+     * 编辑记录变化时调用。
      */
     "onCellEditRecordsChange"?: (records: CellEditRecord[]) => void;
 
     /**
-     * 暂无说明。
+     * 撤销编辑时调用。
      */
     "onUndo"?: (record: CellEditRecord) => void;
 
     /**
-     * 暂无说明。
+     * 配置表格侧栏。
      */
     "sideBar"?: boolean;
 
     /**
-     * 暂无说明。
+     * 初始是否打开侧栏。
      */
     "defaultSideBarOpen"?: boolean;
 
     /**
-     * 暂无说明。
+     * 首次渲染时应用的表格状态。
      */
     "initialState"?: ProtocolTableState;
 
     /**
-     * 暂无说明。
+     * 表格状态变化时接收更新。
      */
     "onStateChange"?: (state: ProtocolTableState) => void;
 
     /**
-     * 暂无说明。
+     * 自动刷新数据的时间间隔。
      */
     "autoRefreshInterval"?: number;
 
     /**
-     * 暂无说明。 与 remoteRows、request、fetchData 互斥，不能同时提供。
+     * 导出数据使用的文件名。 与 remoteRows、request、fetchData 互斥，不能同时提供。
      */
     "exportFileName"?: (string) & (never);
 
     /**
-     * 暂无说明。
+     * 显示搜索栏。
      */
     "showSearchBar"?: boolean;
 
     /**
-     * 暂无说明。
+     * 处理表格操作中产生的错误。
      */
     "onError"?: (error: Error, source: "columns" | "data") => void;
 
     /**
      * 是否在最左侧显示行序号列（默认 true）
+     * @default true
      */
     "showRowNumber"?: boolean;
 
     /**
-     * 暂无说明。 与 request、fetchData 互斥，不能同时提供。
+     * 配置远程行数据加载。 与 request、fetchData 互斥，不能同时提供。
      */
     "remoteRows"?: TableRemoteRows<T>;
 
     /**
-     * 暂无说明。
+     * 指定搜索模式。
      */
     "searchMode"?: 'loaded' | 'server' | 'loaded' | 'server';
 
     /**
-     * 暂无说明。 与 fetchData、remoteRows 互斥，不能同时提供。
+     * 提供数据请求函数。 与 fetchData、remoteRows 互斥，不能同时提供。
      */
     "request"?: TableDataRequest<T>;
 
     /**
-     * 暂无说明。 与 request、remoteRows 互斥，不能同时提供。
+     * 根据查询条件加载表格数据。 与 request、remoteRows 互斥，不能同时提供。
      */
     "fetchData"?: ((filters: Record<string, string>) => Promise<T[]>) | ((page: number, pageSize: number, filters: Record<string, string>) => Promise<TableDataResult<T>>);
 
     /**
-     * 暂无说明。
+     * 配置分页。
      */
     "pagination"?: PaginationConfig | false | false | PaginationConfig | false;
 
     /**
-     * 暂无说明。 与 resultSelection 互斥，不能同时提供。
+     * 配置行选择。 与 resultSelection 互斥，不能同时提供。
      */
     "rowSelection"?: RowSelection<T>;
 

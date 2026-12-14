@@ -5,19 +5,19 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
-type ReactNode = DocsTypePlaceholder;
+type Child = DocsTypePlaceholder;
 type ReadonlyMap<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0, T1] };
 type T = DocsTypePlaceholder;
 type TableRowRange = DocsTypePlaceholder;
 
 export interface TableIndexedRows {
     /**
-     * 暂无说明。
+     * 数据源的总行数。
      */
     "count": number;
 
     /**
-     * 暂无说明。
+     * 用于展示的行数据。
      */
     "rows": ReadonlyMap<number, T>;
 
@@ -34,5 +34,5 @@ export interface TableIndexedRows {
     /**
      * 缺少该坐标的数据时渲染占位内容。
      */
-    "renderPlaceholder"?: (rowIndex: number, range: TableRowRange) => ReactNode;
+    "renderPlaceholder"?: (rowIndex: number, range: TableRowRange) => Child;
 }

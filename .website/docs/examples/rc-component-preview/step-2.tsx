@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Preview from "@crab-dev/rc-component-preview";
 import Button from "@crab-dev/rc-button";
 const snippet =

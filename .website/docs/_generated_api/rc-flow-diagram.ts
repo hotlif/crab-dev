@@ -5,6 +5,7 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type CSSProperties = DocsTypePlaceholder;
 type ElkLayoutEdge = DocsTypePlaceholder;
 type ElkLayoutNode = DocsTypePlaceholder;
@@ -14,7 +15,6 @@ type FlowDiagramRenderContext = DocsTypePlaceholder;
 type ManualRoute = DocsTypePlaceholder;
 type Omit<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0, T1] };
 type Partial<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
-type ReactNode = DocsTypePlaceholder;
 type Record<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0, T1] };
 type UseEdgeRoutingOptions = DocsTypePlaceholder;
 type ViewportState = DocsTypePlaceholder;
@@ -46,17 +46,17 @@ export interface FlowDiagramProps {
     "layoutMode"?: 'auto' | 'manual';
 
     /**
-     * 暂无说明。
+     * 当前视口的位置和缩放比例。
      */
     "viewport"?: ViewportState;
 
     /**
-     * 暂无说明。
+     * 初始视口位置和缩放比例。
      */
     "defaultViewport"?: ViewportState;
 
     /**
-     * 暂无说明。
+     * 视口平移或缩放时接收新视口。
      */
     "onViewportChange"?: (viewport: ViewportState) => void;
 
@@ -76,17 +76,17 @@ export interface FlowDiagramProps {
     "routingOptions"?: Omit<UseEdgeRoutingOptions, 'manualRoutes'>;
 
     /**
-     * 暂无说明。
+     * 渲染区域的宽度。
      */
     "width"?: number;
 
     /**
-     * 暂无说明。
+     * 渲染区域的高度。
      */
     "height"?: number;
 
     /**
-     * 暂无说明。
+     * 根元素的内联样式。
      */
     "style"?: CSSProperties;
 
@@ -101,12 +101,12 @@ export interface FlowDiagramProps {
     "palette"?: Partial<FlowDiagramPalette>;
 
     /**
-     * 暂无说明。
+     * 基础网格间距。
      */
     "gridBaseSpacing"?: number;
 
     /**
-     * 暂无说明。
+     * 每个主网格的细分数量。
      */
     "gridSubdivisions"?: number;
 
@@ -118,5 +118,5 @@ export interface FlowDiagramProps {
     /**
      * render prop：在画布上下文中渲染流程图内容
      */
-    "children": (ctx: FlowDiagramRenderContext) => ReactNode;
+    "children": (ctx: FlowDiagramRenderContext) => Child;
 }

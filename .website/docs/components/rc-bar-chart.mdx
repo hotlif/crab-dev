@@ -8,16 +8,52 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-bar-chart.js";
+import { demos } from "../_generated/rc-bar-chart.js";
+import ApiPanel from "../site/apiPanel.js";
 
 # BarChart 柱状图
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-bar-chart</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+声明三个分类与等长 data 数组。
+
+```tsx
+import { css } from "@crab-dev/css";
+import token from "@crab-dev/rc-token-semantic";
+import BarChart from "@crab-dev/rc-bar-chart";
+const layout = css`
+    display: grid;
+    gap: ${token.space["group-gap"]};
+`;
+export default function Example() {
+    return (
+        <div className={layout}>
+            <BarChart
+                aria-label="本周任务数量"
+                categories={["周一", "周二", "周三"]}
+                series={[
+                    {
+                        name: "完成任务",
+                        data: [8, 12, 10],
+                    },
+                ]}
+                width="auto"
+                height={240}
+            />
+            <p>完成任务：周一 8，周二 12，周三 10。</p>
+        </div>
+    );
+}
+```
+
+### 适用场景
+
+- 比较不同类别的数量、金额、排名或完成率。
+- 用堆叠柱展示总量及其组成，并为每个系列提供图例。
+
+类别过多、标签很长或必须查看精确明细时，表格通常更清楚；时间连续趋势可考虑折线图。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,9 +61,11 @@ import { demos, documents, guide } from "../_generated/rc-bar-chart.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
-##### 数值标签与参考线 — showValues 在柱端标注数值（空间不足以容纳的自动省略；堆叠模式标注类目合计）；referenceLines 绘制均值 / 目标虚线，参考值自动纳入值轴刻度域。
+#### 能力与集成示例
 
 ##### 基础用法 — 单系列柱状图：单系列不出现图例，悬停任意类目列即可读取数值，完整数据同时以隐藏数据表提供给辅助技术。
+
+##### 数值标签与参考线 — showValues 在柱端标注数值（空间不足以容纳的自动省略；堆叠模式标注类目合计）；referenceLines 绘制均值 / 目标虚线，参考值自动纳入值轴刻度域。
 
 ##### 横向条形与自适应宽度 — 横向条形让类目沿纵轴排列；设置 width 为 auto，通过 rc-auto-sizer 跟随父容器宽度。调整窗口宽度可查看布局变化。
 
@@ -43,13 +81,36 @@ import { demos, documents, guide } from "../_generated/rc-bar-chart.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+BarChart 用柱形长度比较分类数据，可以横向、纵向、分组或堆叠展示。它帮助回答谁更高、差距多大和组成如何，不适合表达需要精确连续阅读的复杂关系。
+
+### 使用要点
+
+- 数据轴必须从合理基线开始，避免用截断尺度夸大差异。
+- series、category 与 value 是三种不同概念，先整理数据再配置视觉。
+- 实时更新要保持对象身份和过渡可理解，不能让柱形不断闪烁重排。
+
+### 使用注意事项
+
+图例、键盘提示和数据表应使用同一组系列名与单位。切换配色时保持数据顺序和坐标范围，方便比较同一类目。
+
+### 无障碍
+
+- 颜色之外还要提供图例、标签或可读数据摘要，并确保键盘能取得关键数据。
+- 动画应响应减少动态效果偏好；悬停提示也必须能通过键盘焦点获得。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-bar-chart.ts" symbol="BarChartProps" component="BarChart" />
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -57,6 +118,10 @@ import { demos, documents, guide } from "../_generated/rc-bar-chart.js";
 
 每个系列的 data 长度和顺序必须对应 categories。图表使用 WebGL，业务仍应保留文字或表格替代。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-bar-chart.ts" symbol="BarChartProps" component="BarChart" />
+<div className="crab-docs-related">
+
+[LineChart 折线图](/components/rc-line-chart) [PieChart 饼图](/components/rc-pie-chart) [ScatterChart 散点图](/components/rc-scatter-chart)
+
+</div>

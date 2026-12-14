@@ -8,16 +8,51 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-breadcrumbs.js";
+import { demos } from "../_generated/rc-breadcrumbs.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as BreadcrumbsPropsNativeAttributesRows } from "../_generated_api/rc-breadcrumbs-native.js";
 
 # Breadcrumbs 面包屑导航
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-breadcrumbs</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+使用 items 按从上级到当前页的顺序声明路径。
+
+```tsx
+import Breadcrumbs from "@crab-dev/rc-breadcrumbs";
+export default function Example() {
+    return (
+        <Breadcrumbs
+            items={[
+                {
+                    key: "home",
+                    title: "工作区",
+                },
+                {
+                    key: "users",
+                    title: "成员",
+                },
+                {
+                    key: "detail",
+                    title: "成员详情",
+                },
+            ]}
+        />
+    );
+}
+```
+
+### 适用场景
+
+- 信息结构有两级以上，用户可能从搜索或深链接直接进入内页。
+- 同一内容有稳定的父子层级，并且返回任一上级都合理。
+
+层级很浅或路径只是用户刚才点击过的历史时不必使用；页内步骤流程应使用 Stepper 类模式。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,9 +60,11 @@ import { demos, documents, guide } from "../_generated/rc-breadcrumbs.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
-##### 按钮式路径操作 — 不提供 href 时，上级路径使用原生按钮语义，支持键盘激活。
+#### 使用示例
 
 ##### 基础用法 — 通过 items 快速配置基础面包屑
+
+##### 按钮式路径操作 — 不提供 href 时，上级路径使用原生按钮语义，支持键盘激活。
 
 ##### 自定义分隔符 — 通过 separator 属性替换默认斜杠分隔
 
@@ -37,13 +74,43 @@ import { demos, documents, guide } from "../_generated/rc-breadcrumbs.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Breadcrumbs 用一串上级入口说明当前页面位于哪一层。它回答“我在哪里、怎样回到上一级”，不是浏览器历史记录，也不替代应用的主导航。
+
+### 使用要点
+
+- 每一项代表信息架构中的真实层级，不要把按钮操作塞进路径。
+- 当前页通常不可点击，并通过语义声明为当前位置。
+- 空间不足时折叠中间层级，但保留根节点、最近上级和当前页。
+
+### 使用注意事项
+
+折叠路径始终保留当前位置。`maxCount={2}` 只显示省略号和当前位置。设置 `expandCollapsed` 后可用键盘展开路径。选择路径后收起列表，点击或聚焦外部时保留目标焦点。
+
+### 无障碍
+
+- 整个路径使用有名称的导航区域，当前项标记 aria-current。
+- 分隔符应作为装饰隐藏，链接文字要能脱离视觉位置单独理解。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-breadcrumbs.ts" symbol="BreadcrumbsProps" component="Breadcrumbs" />
+
+<details data-docs-native-props>
+<summary>Breadcrumbs 继承的原生属性（363 项）</summary>
+
+<NativeAttributes symbol="BreadcrumbsPropsNativeAttributes" rows={BreadcrumbsPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -51,13 +118,10 @@ import { demos, documents, guide } from "../_generated/rc-breadcrumbs.js";
 
 使用 href 提供真实链接，或在 onClick 中调用应用路由。不要让可点击项没有结果。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-breadcrumbs.ts" symbol="BreadcrumbsProps" component="Breadcrumbs" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Breadcrumbs 继承的原生属性（277 项）</summary>
+[Menu 菜单](/components/rc-menu) [Tabs 标签页](/components/rc-tabs)
 
-<API source="../_generated_api/rc-breadcrumbs-native.ts" symbol="BreadcrumbsPropsNativeAttributes" component="Breadcrumbs 继承的原生属性" />
-
-</details>
+</div>

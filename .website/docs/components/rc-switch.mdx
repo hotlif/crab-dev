@@ -8,16 +8,34 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-switch.js";
+import { demos } from "../_generated/rc-switch.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as SwitchPropsNativeAttributesRows } from "../_generated_api/rc-switch-native.js";
 
 # Switch 开关
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-switch</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+使用 defaultChecked 设置初始选中状态。
+
+```tsx
+import Switch from "@crab-dev/rc-switch";
+export default function Example() {
+    return <Switch defaultChecked>接收项目通知</Switch>;
+}
+```
+
+### 适用场景
+
+- 切换后可以立即保存或应用，例如通知、同步、显示选项。
+- 当前值比一次性动作更重要，用户需要随时看到开关状态。
+
+提交表单时才生效的多个选择使用 Checkbox；普通动作使用 Button。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,7 +43,7 @@ import { demos, documents, guide } from "../_generated/rc-switch.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
-##### 基础用法 — 最简单的 Switch 用法
+##### 基础用法 — 切换后立即生效，点击说明文字也能切换。
 
 ##### 当前主题的交互状态 — 观察当前主题下的选中、禁用和焦点反馈；示例继承文档配置，可直接操作。
 
@@ -37,13 +55,43 @@ import { demos, documents, guide } from "../_generated/rc-switch.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Switch 表示一个立即生效的开/关设置。它只适合清楚的二态值，标签描述设置本身，选中状态表示当前是否开启。
+
+### 使用要点
+
+- checked 与 onValueChange 构成受控状态，label 不要写“开启/关闭”两套文案。
+- 切换失败时恢复真实值并说明原因，不能保持虚假视觉状态。
+- disabled 只在确实不可操作时使用，并就近解释限制。
+
+### 使用注意事项
+
+设置行的标签也能触发切换。异步保存时用受控 `checked` 表示已确认的状态，并在失败时保留明确的重试方式。
+
+### 无障碍
+
+- 提供与设置含义一致的可访问名称，状态通过 checked 语义表达。
+- 标签与开关都可点击，焦点环清楚，RTL 下视觉方向与逻辑含义保持一致。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-switch.ts" symbol="SwitchProps" component="Switch" />
+
+<details data-docs-native-props>
+<summary>Switch 继承的原生属性（371 项）</summary>
+
+<NativeAttributes symbol="SwitchPropsNativeAttributes" rows={SwitchPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -51,13 +99,10 @@ import { demos, documents, guide } from "../_generated/rc-switch.js";
 
 同一实例应选择一种方式。需要业务代码读取或修改状态时，用 checked 和 onCheckedChange。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-switch.ts" symbol="SwitchProps" component="Switch" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Switch 继承的原生属性（282 项）</summary>
+[Checkbox 复选框](/components/rc-checkbox) [Radio 单选框](/components/rc-radio)
 
-<API source="../_generated_api/rc-switch-native.ts" symbol="SwitchPropsNativeAttributes" component="Switch 继承的原生属性" />
-
-</details>
+</div>

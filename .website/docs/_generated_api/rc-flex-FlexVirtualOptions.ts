@@ -5,8 +5,8 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type Key = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
 
 export interface FlexVirtualOptions {
     /**
@@ -37,5 +37,5 @@ export interface FlexVirtualOptions {
     /**
      * 渲染指定索引的项目，仅访问当前窗口。
      */
-    "renderItem": (index: number) => ReactNode;
+    "renderItem": (index: number) => Child;
 }

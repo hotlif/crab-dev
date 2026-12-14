@@ -8,16 +8,47 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-slider.js";
+import { demos } from "../_generated/rc-slider.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as SliderPropsNativeAttributesRows } from "../_generated_api/rc-slider-native.js";
 
 # Slider 滑块
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-slider</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+将 value 与 onValueChange 连接到亮度状态。
+
+```tsx
+import { useState } from "@crab-dev/aot-dom";
+import { css } from "@crab-dev/css";
+import token from "@crab-dev/rc-token-semantic";
+import Slider from "@crab-dev/rc-slider";
+const layout = css`
+    display: grid;
+    gap: ${token.space["group-gap"]};
+`;
+export default function Example() {
+    const [value, setValue] = useState(40);
+    return (
+        <div className={layout}>
+            <Slider min={0} max={100} value={value} onValueChange={setValue} />
+            <output>亮度：{value}%</output>
+        </div>
+    );
+}
+```
+
+### 适用场景
+
+- 音量、亮度、比例等范围值需要快速调整。
+- min、max 和 step 明确，用户可以根据相对位置做决定。
+
+精确数值输入使用 NumberEdit；少量离散选择使用 Segmented 或 Radio。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -33,13 +64,45 @@ import { demos, documents, guide } from "../_generated/rc-slider.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Slider 通过拖动轨道上的手柄选择连续或分段数值，适合快速调整并即时看到效果。它强调相对位置，不如数字输入适合精确键入。
+
+### 使用要点
+
+- min、max、step 和 value 必须使用同一单位。
+- 受控 value 与 onValueChange 配对，拖动和键盘调整都会通知最新值。
+- 标签或值显示帮助用户理解手柄位置代表什么。
+
+### 使用注意事项
+
+组件使用 AOT DOM。拖动、键盘操作和外部参数更新都使用最新的范围与步长。更新数值时保留当前操作手柄和焦点。
+
+`size` 提供 `xs`、`s`、`m`、`l`、`xl`，默认 `xs`。方向键调整一步，Home 和 End 到达边界，PageUp 和 PageDown 调整十步。RTL 下低值在行首，指针与左右方向键同步反转，上下方向键仍表示增减。
+
+### 无障碍
+
+- 提供可访问名称、当前值文字、上下限和键盘增减操作。
+- 轨道颜色之外要有可定位手柄与焦点，触控目标大于可见手柄。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-slider.ts" symbol="SliderProps" component="Slider" />
+
+<details data-docs-native-props>
+<summary>Slider 继承的原生属性（364 项）</summary>
+
+<NativeAttributes symbol="SliderPropsNativeAttributes" rows={SliderPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -47,13 +110,10 @@ import { demos, documents, guide } from "../_generated/rc-slider.js";
 
 需要键入时配合 NumberEdit，并让两个控件共享同一数值状态。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-slider.ts" symbol="SliderProps" component="Slider" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Slider 继承的原生属性（277 项）</summary>
+[NumberEdit 数字输入框](/components/rc-number-edit) [Switch 开关](/components/rc-switch)
 
-<API source="../_generated_api/rc-slider-native.ts" symbol="SliderPropsNativeAttributes" component="Slider 继承的原生属性" />
-
-</details>
+</div>

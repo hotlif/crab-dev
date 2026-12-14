@@ -5,17 +5,17 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type DOMEvent<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0, T1] };
 type HTMLElement = DocsTypePlaceholder;
 type Item = DocsTypePlaceholder;
 type Key = DocsTypePlaceholder;
 type MenuOpenKeysChangeDetails = DocsTypePlaceholder;
 type MenuSelectionChangeDetails = DocsTypePlaceholder;
-type MouseEvent<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type MouseEvent = DocsTypePlaceholder;
 
 export interface MenuProps {
     /**
      * 垂直、水平、和内嵌模式三种, 默认情况下为垂直模式 `vertical`
-     * @default "vertical"
      */
     "mode"?: "vertical" | "horizontal" | "inline";
 
@@ -42,7 +42,7 @@ export interface MenuProps {
     /**
      * 点击事件
      */
-    "onClick"?: (param: { event: MouseEvent<HTMLElement>; item: Item; }) => void;
+    "onClick"?: (param: { event: DOMEvent<HTMLElement, MouseEvent>; item: Item; }) => void;
 
     /**
      * 受控的选中键集合 与 defaultSelectedKeys 互斥，不能同时提供。
@@ -50,8 +50,7 @@ export interface MenuProps {
     "selectedKeys"?: Key[];
 
     /**
-     * 暂无说明。 与 selectedKeys 互斥，不能同时提供。
-     * @default []
+     * 初始选中的条目键集合。 与 selectedKeys 互斥，不能同时提供。
      */
     "defaultSelectedKeys"?: Key[];
 
@@ -61,8 +60,7 @@ export interface MenuProps {
     "openKeys"?: Key[];
 
     /**
-     * 暂无说明。 与 openKeys 互斥，不能同时提供。
-     * @default []
+     * 初始打开的子菜单键集合。 与 openKeys 互斥，不能同时提供。
      */
     "defaultOpenKeys"?: Key[];
 }

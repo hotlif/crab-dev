@@ -8,16 +8,44 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-hooks.js";
+import { demos } from "../_generated/rc-hooks.js";
 
 # Hooks 通用钩子
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-hooks</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+用 defaultValue 提供内部状态初值。
+
+```tsx
+import { css } from "@crab-dev/css";
+import token from "@crab-dev/rc-token-semantic";
+import { useControllableValue } from "@crab-dev/rc-hooks";
+import Button from "@crab-dev/rc-button";
+const layout = css`
+    display: grid;
+    gap: ${token.space["group-gap"]};
+`;
+export default function Example() {
+    const [value, setValue] = useControllableValue({
+        defaultValue: 0,
+    });
+    return (
+        <div className={layout}>
+            <Button onClick={() => setValue(value + 1)}>增加数量</Button>
+            <output>数量：{value}</output>
+        </div>
+    );
+}
+```
+
+### 适用场景
+
+- 多个组件需要共享同一套交互状态机。
+- 浏览器事件、订阅或测量逻辑需要安全地处理挂载和卸载。
+
+只在一个组件中使用的简单状态保留在组件内部；不要用 Hook 隐藏不可见的全局副作用。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,22 +53,41 @@ import { demos, documents, guide } from "../_generated/rc-hooks.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
-##### useDragResize 拖拽调整尺寸 — 把 handleProps 铺到分隔条上即可；edge 决定把手在目标的哪一缘（方向系数），dragging 可用于拖拽期间关闭过渡动画
+##### useDragResize 拖拽调整尺寸 — 拖动分隔条，或聚焦后用左右方向键调整宽度。Home 和 End 可快速移到边界，Enter 恢复初始宽度。
 
 ##### Use Key Down — Use Key Down 示例
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+rc-hooks 收集可复用的 AOT DOM 状态与浏览器交互逻辑，例如键盘、拖拽、尺寸和受控值。Hook 不渲染界面，使用者必须把返回状态和事件正确连接到有语义的组件。
+
+### 使用要点
+
+- 先读清输入、返回值和生命周期，再把 Hook 接到组件。
+- 受控/非受控逻辑要明确默认值、外部值和变更回调的优先级。
+- 事件监听、计时器和观察器必须在卸载时清理。
+
+### 无障碍
+
+- 键盘 Hook 只是能力，最终元素仍需正确角色、名称和焦点管理。
+- 拖拽或动画 Hook 必须提供键盘替代操作并尊重减少动态效果。
 
 ## 常见问题
 
 ### 所有状态都应使用这个 Hook 吗？
 
 不需要。简单页面状态直接 useState；需要同时支持受控与非受控的可复用能力再使用它。
+
+## 相关组件
+
+<div className="crab-docs-related">
+
+[ConfigProvider 全局配置](/components/rc-config-provider) [AutoSizer 自适应容器](/components/rc-auto-sizer)
+
+</div>

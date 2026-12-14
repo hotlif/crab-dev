@@ -4,16 +4,16 @@ import { parse } from "@babel/parser";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { loadLibraryManifest } from "../../../scripts/library-manifest.mjs";
-import { createTokenReferenceData, readGlobalTokens } from "./generate-token-reference.mjs";
-import { readPresentation, validatePresentation } from "./presentation.mjs";
-import { validateDesignDocuments, readDesignDocuments } from "./design-documents.mjs";
+import { createTokenReferenceData, readButtonStateTokens, readGlobalTokens } from "./generate-token-reference.mjs";
+import { publicDemos, readPresentation, validatePresentation } from "./presentation.mjs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateTutorial, assertExampleImports, loadTutorial, tutorialMarkup, validateTeachingInventory, createLearningMap, createHomeExample } from "./generate-tutorials.mjs";
+import { validateTutorial, assertExampleImports, loadTutorial, validateTeachingInventory, createLearningMap, createHomeExample } from "./generate-tutorials.mjs";
 
 import {
     componentGuideMarkup,
+    createDataModule,
     createComponentPreviews,
     createLibraryNavigation,
     createDependencyRecords,
@@ -27,7 +27,6 @@ import {
     extractDemoLearning,
     extractApiRecord,
     isValidTypeText,
-    layoutFor,
     normalizeApiProps,
     organizeDemos,
     parseSourceApiProps,
@@ -40,35 +39,122 @@ import {
 const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "crab-docs-generator-"));
 const tests = [];
 
-test("主题文档拒绝缺项、重复文案、跨主题说明和越界示例", () => {
-    const demos = [{ id: "docs/demos/basic.demo.tsx", title: "基础", description: "基础示例", sourceCode: "export default () => null;" }];
-    const documents = Object.fromEntries(["md3", "macos", "shadcn"].map(design => [design, {
-        summary: `${design} 的独立组件介绍，说明当前主题下的视觉层级与内容组织方式。`,
-        usage: `${design} 的独立使用建议，围绕真实组件能力选择适合当前任务的操作。`,
-        exampleDescription: `${design} 的示例操作指引，检查当前控件、标签与状态之间的清晰关系。`,
-        demos: ["basic.demo.tsx"],
-    }]));
-    validateDesignDocuments(documents, demos, "fixture");
-    assert.throws(() => validateDesignDocuments({ md3: documents.md3 }, demos, "fixture"), /完整/);
-    assert.throws(() => validateDesignDocuments({ ...documents, macos: { ...documents.macos, summary: documents.md3.summary } }, demos, "fixture"), /其他主题/);
-    assert.throws(() => validateDesignDocuments({ ...documents, md3: { ...documents.md3, demos: ["../basic.demo.tsx"] } }, demos, "fixture"), /不存在/);
-    assert.throws(() => validateDesignDocuments(documents, [{ ...demos[0], sourceCode: '<ConfigProvider designSystem="macos" />' }], "fixture"), /其他主题/);
+test("原生属性保留逐页明细和锚点，不让每个组件的 DOM 类型进入全站初始 API 索引", () => {
+    const api = { symbol: "CardProps", component: "Card", props: [
+        { name: "variant", typeText: "string", native: false },
+        { name: "aria-label", typeText: "string", native: true },
+    ] };
+    const page = createPage('+++\ntitle = "Card"\n+++\n\n# Card\n\n[打开组件工作台](/components/rc-card/workbench/)\n\n<Demos />\n\n<API />', "rc-card", [], api);
+    assert.ok(!page.includes('<API source="../_generated_api/rc-card-native.ts"'), "原生属性不应再进入全站 API 索引");
+    assert.match(page, /<NativeAttributes symbol="CardPropsNativeAttributes"/);
+    assert.match(page, /rc-card-native.js/);
 });
 
-test("全部组件都有独立主题文档，实际示例和生成页面不会混用主题正文", async () => {
+test("复制按钮示例时使用公开入口并带上实际使用的图标，不携带工作台元数据", async () => {
+    const directory = fileURLToPath(new URL("../../../components/rc-button/", import.meta.url));
+    const id = "docs/demos/icon-after.demo.tsx";
+    const sourceCode = await readFile(path.join(directory, id), "utf8");
+    const output = createDataModule([{ id, sourceCode }], directory, "@crab-dev/rc-button");
+    const example = JSON.parse(output.match(/"sourceCode": (".*")/)[1]);
+    assert.match(example, /import Button from ["']@crab-dev\/rc-button["']/);
+    assert.doesNotMatch(example, /from ["']\.|export const meta/);
+    assert.match(example, /const ArrowRight = icon/);
+    assert.doesNotMatch(example, /const Underline = icon/);
+    parse(example, { sourceType: "module", plugins: ["typescript", "jsx"] });
+});
+
+test("SpinIndicator 的 SVG 字体度量属性放在继承的原生属性中，尺寸保留在主要 API", async () => {
+    const directory = fileURLToPath(new URL("../../../components/rc-spin/", import.meta.url));
+    const file = path.join(directory, "docs/index.mdx");
+    const mdx = await readFile(file, "utf8");
+    const tag = mdx.match(/<API\b[^>]*symbol="SpinIndicatorProps"[^>]*\/>/)[0];
+    const api = await extractApiRecord(directory, mdx, file, tag);
+    for (const name of ["accentHeight", "accent-height", "xHeight", "x-height"]) {
+        assert.equal(api.props.find(prop => prop.name === name).native, true, name);
+    }
+    assert.equal(api.props.find(prop => prop.name === "size").native, false);
+});
+
+test("内嵌日期面板的公开用法明确由选择器打开，不伪装成面板导出", async () => {
+    const directory = fileURLToPath(new URL("../../../components/rc-date-picker/", import.meta.url));
+    for (const name of ["datePicker", "dateTimePicker", "timePicker"]) {
+        const id = "docs/demos/" + name + "Panel.demo.tsx";
+        const sourceCode = await readFile(path.join(directory, id), "utf8");
+        const data = createDataModule([{ id, sourceCode }], directory, "@crab-dev/rc-date-picker");
+        const example = JSON.parse(data.match(/"sourceCode": (".*")/)[1]);
+        assert.doesNotMatch(example, /PickerPanel/);
+        assert.match(example, /打开面板/);
+    }
+});
+
+test("按钮原型从令牌读取状态层，语义引用和局部覆盖变化同步传递", () => {
+    const button = '[token]\nstate-layer.opacity-hover = "$ref(state.opacity.hover)"\nstate-layer.opacity-focus = "0.17"\nstate-layer.opacity-active = "0.21"';
+    const semantic = '[token]\nstate.opacity.hover = "$ref(opacity.5)"';
+    const globals = [{ key: "opacity.5", value: "0.05" }];
+    assert.deepEqual(readButtonStateTokens(button, semantic, globals), { hover: 0.05, focus: 0.17, active: 0.21 });
+    assert.throws(() => readButtonStateTokens(button, semantic, []), /opacity.5/);
+    assert.throws(() => readButtonStateTokens(button.replace("0.17", "1.4"), semantic, globals), /opacity-focus/);
+});
+
+test("公开示例只接受 Crab UI，工程验收样例不进入文档", () => {
+    const basic = { id: "docs/demos/basic.demo.tsx", title: "基础", description: "基础示例", sourceCode: "" };
+    const matrix = { ...basic, id: "docs/demos/visual-matrix.demo.tsx" };
+    const desktop = { ...basic, id: "docs/demos/desktop.demo.tsx", title: "macOS", sourceCode: '<ConfigProvider designSystem="macos" />' };
+    const select = (demos, config = {}) => publicDemos(demos, validatePresentation(config, "fixture"), "fixture");
+    assert.deepEqual(select([basic, matrix]), [basic]);
+    const config = { demoDesigns: { "desktop.demo.tsx": ["crab"] } };
+    assert.deepEqual(select([basic], { demoDesigns: { "basic.demo.tsx": ["crab"] } }), [{ ...basic, designs: ["crab"] }]);
+    assert.throws(() => select([basic], config), /不存在/);
+    assert.throws(() => select([basic, desktop]), /其他主题/);
+    assert.throws(() => select([{ ...basic, sourceCode: desktop.sourceCode }]), /固定了其他主题/);
+    for (const ids of [[], ["apple"], ["md3"], ["macos"], ["shadcn"], ["crab", "crab"]]) {
+        assert.throws(() => select([basic], { demoDesigns: { "basic.demo.tsx": ids } }), /demoDesigns/);
+    }
+});
+
+test("组件正文从可复制的快速开始进入基础示例，末尾链接到清单中的相关组件", async () => {
+    const { packages } = await loadLibraryManifest();
+    const titles = new Map(packages.map(item => [item.slug, item.title]));
+    for (const { slug } of packages) {
+        if (slug === "rc-token-global") continue;
+        const page = await readFile(new URL(`../../docs/components/${slug}.mdx`, import.meta.url), "utf8");
+        const start = page.split("## 示例")[0];
+        assert.match(start, /^## 快速开始$/m, slug);
+        if (slug === "rc-pdf-editor") assert.match(start, /在独立工作台运行示例/);
+        else {
+            const code = start.match(/```tsx\n([\s\S]*?)\n```/)?.[1];
+            assert.ok(code, slug);
+            assertExampleImports(code, slug);
+            if (slug === "rc-table") assert.doesNotMatch(code, /Array\.from|AutoSizer/);
+        }
+        const related = page.split("## 相关组件")[1];
+        assert.ok(related, slug);
+        const links = [...related.matchAll(/\[([^\]]+)\]\(\/components\/(rc-[\w-]+)\)/g)];
+        assert.ok(links.length > 0, slug);
+        for (const [, title, target] of links) {
+            assert.notEqual(target, slug);
+            assert.equal(title, titles.get(target));
+        }
+        if (["rc-button", "rc-select", "rc-line-edit", "rc-table"].includes(slug)) {
+            assert.match(page.split("##### ")[1], /^基础/, slug);
+        }
+    }
+});
+
+test("组件页只发布公共用法与可用示例，设计依据和验收矩阵留在设计区", async () => {
     const manifest = await loadLibraryManifest();
-    for (const product of manifest.packages) {
-        const files = await readdir(path.join(product.directory, "docs/demos"));
-        const demos = await Promise.all(files.filter(file => file.endsWith(".demo.tsx")).map(async file => {
-            const sourceCode = await readFile(path.join(product.directory, "docs/demos", file), "utf8");
-            return { id: `docs/demos/${file}`, ...extractDemoMeta(sourceCode, file), sourceCode };
-        }));
-        const documents = await readDesignDocuments(product.directory, demos, product.slug);
-        const page = await readFile(new URL(`../../docs/components/${product.slug}.mdx`, import.meta.url), "utf8");
-        assert.match(page, /<DesignIntroduction documents=\{documents\} \/>/);
-        assert.match(page, /<ComponentDemos demos=\{demos\} documents=\{documents\} \/>/);
-        assert.doesNotMatch(page, /### (三套|三体系)|\*\*(MD3 Expressive|macOS|shadcn\/ui)\*\*：/);
-        assert.equal(Object.keys(documents).length, manifest.designSystems.length);
+    const guides = JSON.parse(await readFile(new URL("../../content/component-guides.json", import.meta.url), "utf8"));
+    for (const { slug } of manifest.packages) {
+        const page = await readFile(new URL(`../../docs/components/${slug}.mdx`, import.meta.url), "utf8");
+        assert.match(page, /<ComponentDemos demos=\{demos\} \/>/);
+        assert.doesNotMatch(page, /DesignIntroduction|ComponentDesignGuide|设计与用法|设计依据与覆盖|打开完整组件工作台/);
+        assert.equal(guides[slug].designSystems, undefined);
+        if (slug !== "rc-token-global") {
+            assert.match(page, /### 适用场景/);
+            assert.match(page, /### 无障碍/);
+        }
+        const data = await readFile(new URL(`../../docs/_generated/${slug}.ts`, import.meta.url), "utf8");
+        assert.doesNotMatch(data, /export const documents|visual-(matrix|states)\.demo\.tsx/);
     }
 });
 
@@ -76,11 +162,11 @@ function test(name, run) {
     tests.push({ name, run });
 }
 
-test("展示配置有明确默认值并拒绝无效布局、越界文件与重复分组", () => {
+test("示例统一单列，展示配置拒绝单独调整布局、越界文件与重复分组", () => {
     const defaults = validatePresentation({}, "fixture");
-    assert.equal(defaults.layout, "wide");
+    assert.equal("layout" in defaults, false);
     assert.equal(defaults.previewDensity, "regular");
-    for (const value of [{ layout: "unknown" }, { previewDensity: "unknown" }, { heroDemo: "../outside.demo.tsx" }, { unknown: true }]) {
+    for (const value of [{ layout: "grid" }, { layout: "wide" }, { previewDensity: "unknown" }, { heroDemo: "../outside.demo.tsx" }, { unknown: true }]) {
         assert.throws(() => validatePresentation(value, "fixture"));
     }
     assert.throws(() => validatePresentation({ groups: [{ title: "Basics", demos: ["basic.demo.tsx"] }, { title: "State", demos: ["basic.demo.tsx"] }] }, "fixture"), /Demo 分组重复/);
@@ -90,9 +176,9 @@ test("展示配置随源文件内容更新", async () => {
     const root = path.join(temporaryDirectory, "presentation-fixture");
     const directory = path.join(root, "components/rc-fixture/docs");
     await mkdir(directory, { recursive: true });
-    assert.equal(readPresentation("rc-fixture", { root }).layout, "wide");
-    await writeFile(path.join(directory, "presentation.json"), '{"layout":"grid"}');
-    assert.equal(readPresentation("rc-fixture", { root }).layout, "grid");
+    assert.equal(readPresentation("rc-fixture", { root }).previewDensity, "regular");
+    await writeFile(path.join(directory, "presentation.json"), '{"previewDensity":"compact"}');
+    assert.equal(readPresentation("rc-fixture", { root }).previewDensity, "compact");
 });
 
 test("Windows 生成文件短暂访问冲突有限重试，非临时错误直接失败", async () => {
@@ -110,7 +196,7 @@ test("Windows 生成文件短暂访问冲突有限重试，非临时错误直接
 
 test("依赖图从真实角色来源生成三类边，排除自身与清单外依赖", () => {
     const packages = ["a", "b", "c"].map(slug => ({ name: `@crab-dev/rc-${slug}`, slug: `rc-${slug}`, title: slug, family: "base", packageJson: {} }));
-    packages[0].packageJson = { dependencies: { "@crab-dev/rc-b": "workspace:^", react: "*" }, crab: { docsDependencies: ["@crab-dev/rc-c"] } };
+    packages[0].packageJson = { dependencies: { "@crab-dev/rc-b": "workspace:^", "@crab-dev/css": "*" }, crab: { docsDependencies: ["@crab-dev/rc-c"] } };
     const inspection = new Map(packages.map(item => [item.name, { productionImports: new Set(), docsImports: new Set(), tokenImports: new Set() }]));
     inspection.set(packages[0].name, { productionImports: new Set([packages[0].name, packages[1].name]), docsImports: new Set([packages[1].name]), tokenImports: new Set([packages[2].name]) });
     const graph = createDependencyRecords({ packages }, inspection);
@@ -123,7 +209,20 @@ test("依赖图从真实角色来源生成三类边，排除自身与清单外�
 test("导航与覆盖矩阵从产品清单派生能力族、完整包集合和独立用途", async () => {
     const manifest = await loadLibraryManifest();
     const navigation = createLibraryNavigation(manifest);
-    for (const page of ["design/index", "design/button", "design/line-edit", "design/checkbox", "design/radio", "design/switch", "design/segmented", "design/text-edit", "design/number-edit", "design/slider", "design/select", "design/form", "design/dialog", "design/dropdown-container", "design/menu", "design/drawer", "design/date-picker", "design/color-picker", "design/cron-picker", "design/tabs", "design/breadcrumbs", "design/pagination", "design/tree", "design/app-main-layout", "design/split-pane", "design/divider", "design/masonry", "design/alert", "design/message", "design/notification", "design/tooltip", "design/empty", "design/spin", "design/skeleton", "design/avatar", "design/badge", "design/card", "design/prose", "design/tag", "design/table", "design/table-pro", "design/bar-chart", "design/canvas", "design/flow-diagram", "design/pdf-editor", "design/save-profile", "guides/design-styles", "guides/component-sizing", "guides/design-coverage"]) {
+    assert.deepEqual(navigation.match(/"learn\/[^"]+"/g), ['"learn/components"']);
+    const designFiles = await readdir(new URL("../../docs/design/", import.meta.url));
+    const pages = designFiles.filter(file => file.endsWith(".mdx")).map(file => "design/" + file.slice(0, -4));
+    const library = await readFile(new URL("../../docs/_generated/library.ts", import.meta.url), "utf8");
+    const paths = JSON.parse(library.match(/export const prototypePaths[^=]*= (.+);/)?.[1] ?? "{}");
+    assert.equal(paths["rc-button"], "/design/button");
+    assert.equal(paths["rc-hooks"], undefined);
+    for (const [slug, route] of Object.entries(paths)) {
+        const source = await readFile(new URL(`../../docs${route}.mdx`, import.meta.url), "utf8");
+        const modulePath = source.match(/import \w+Prototype from "([^"]+)"/)?.[1];
+        assert.ok(modulePath && library.includes(`"${slug}": () => import("${modulePath}")`), slug);
+    }
+    assert.deepEqual(Object.values(paths).sort(), pages.filter(page => !["design/index", "design/save-profile"].includes(page)).map(page => "/" + page).sort());
+    for (const page of [...pages, "guides/design-styles", "guides/component-sizing", "guides/design-coverage"]) {
         assert.equal(navigation.split(JSON.stringify(page)).length - 1, 1, page);
         await access(new URL(`../../docs/${page}.mdx`, import.meta.url));
     }
@@ -273,6 +372,14 @@ test("真实 Button 与 workspace Controlled 状态的 value/checked/open/size �
         if (slug === "rc-checkbox") assert.ok(api.props.find(prop => prop.name === "checked").description.includes("defaultChecked"));
         if (slug === "rc-button") assert.ok(api.props.find(prop => prop.name === "size").typeText.includes("xl"));
         if (slug === "rc-line-edit") assert.ok(api.props.find(prop => prop.name === "onValueChange").typeText.includes("string"));
+        if (slug === "rc-button") {
+            assert.equal(api.props.find(prop => prop.name === "appearance").defaultValue, "outlined");
+            assert.match(api.props.find(prop => prop.name === "href").description, /链接/);
+        }
+        if (slug === "rc-line-edit") {
+            assert.match(api.props.find(prop => prop.name === "value").description, /受控/);
+            assert.match(api.props.find(prop => prop.name === "onValueChange").description, /新值/);
+        }
     }
 });
 
@@ -329,13 +436,17 @@ test("映射类型的键保留为局部参数，不生成同名占位声明", ()
     assert.match(content, /type Value = DocsTypePlaceholder/);
 });
 
-test("Button 文档使用单列宽预览", () => {
-    assert.equal(layoutFor("rc-button"), "wide");
-    assert.equal(layoutFor("rc-alert"), "grid");
+test("所有组件的独立文档都按一列展示示例", async () => {
+    const { packages } = await loadLibraryManifest();
+    for (const { slug } of packages) {
+        const source = await readFile(new URL(`../../../components/${slug}/docs/index.mdx`, import.meta.url), "utf8");
+        const demos = source.match(/<Demos\b[^>]*\/>/g) ?? [];
+        assert.ok(demos.length, slug);
+        for (const tag of demos) assert.match(tag, /\bcolumns=\{1\}/, slug);
+    }
 });
 
-test("Select 文档使用单列紧凑预览", () => {
-    assert.equal(layoutFor("rc-select"), "wide");
+test("Select 文档使用紧凑预览", () => {
     assert.equal(densityFor("rc-select"), "compact");
 });
 
@@ -356,7 +467,6 @@ test("顶部真实预览索引只保留首个演示的轻量描述，TextEdit �
         sourceCode: "SOURCE_CODE_MUST_NOT_ENTER_THE_REGISTRY".repeat(100),
         learning: { components: ["Button"] },
         description: "下面的完整演示才需要这段说明。",
-        layout: "wide",
     };
     const textEditDemo = {
         ...demo,
@@ -367,7 +477,7 @@ test("顶部真实预览索引只保留首个演示的轻量描述，TextEdit �
         density: "regular",
     };
     const source = createComponentPreviews([
-        { slug: "rc-button", demos: [demo, { ...demo, id: "docs/demos/size.demo.tsx" }] },
+        { slug: "rc-button", presentation: {}, demos: [demo, { ...demo, id: "docs/demos/size.demo.tsx" }] },
         { slug: "rc-text-edit", demos: [{ ...textEditDemo, id: "docs/demos/allow-clear.demo.tsx" }, textEditDemo] },
     ]);
     const previews = readComponentPreviewRecords(source);
@@ -387,9 +497,11 @@ test("顶部真实预览索引只保留首个演示的轻量描述，TextEdit �
 });
 
 test("顶部真实预览索引拒绝空演示、失效例外和重复组件", () => {
-    assert.throws(() => createComponentPreviews([{ slug: "rc-button", demos: [] }]), /rc-button: 顶部预览缺少可用 Demo/);
+    assert.throws(() => createComponentPreviews([{ slug: "rc-button", presentation: {}, demos: [] }]), /rc-button: 顶部预览缺少可用 Demo/);
     assert.throws(() => createComponentPreviews([{ slug: "rc-text-edit", demos: [{ id: "docs/demos/allow-clear.demo.tsx" }] }]), /指定 Demo docs\/demos\/simple.demo.tsx/);
-    const record = { slug: "rc-button", demos: [{ id: "docs/demos/basic.demo.tsx" }] };
+    assert.throws(() => createComponentPreviews([{ slug: "rc-fixture", presentation: { heroByDesign: { md3: "desktop.demo.tsx" } },
+        demos: [{ id: "docs/demos/basic.demo.tsx" }, { id: "docs/demos/desktop.demo.tsx", designs: ["macos"] }] }]), /指定 Demo/);
+    const record = { slug: "rc-button", presentation: {}, demos: [{ id: "docs/demos/basic.demo.tsx" }] };
     assert.throws(() => createComponentPreviews([record, record]), /顶部预览组件重复：rc-button/);
 });
 
@@ -404,10 +516,14 @@ test("生成的顶部真实预览索引覆盖完整产品清单，并使用对�
     assert.deepEqual(Object.keys(previews).sort(), slugs);
     for (const slug of slugs) {
         const preview = previews[slug];
-        assert.deepEqual(Object.keys(preview), ["id", "title", "previewPath", "workbenchPath", "density", "designs"]);
+        const presentation = readPresentation(slug);
         for (const design of manifest.designSystems) {
-            const documents = JSON.parse(await readFile(new URL(`../../../components/${slug}/docs/designs.json`, import.meta.url), "utf8"));
-            assert.equal(preview.designs[design.id].id, `docs/demos/${documents[design.id].demos[0]}`);
+            const selected = preview.designs?.[design.id] ?? preview;
+            const name = path.posix.basename(selected.id);
+            assert.doesNotMatch(name, /^visual-(matrix|states)\./);
+            const allowed = presentation.demoDesigns?.[name];
+            assert.ok(!allowed || allowed.includes(design.id));
+            if (presentation.heroByDesign?.[design.id]) assert.equal(name, presentation.heroByDesign[design.id]);
         }
         assert.ok(preview.title.length > 0, `${slug}: 缺少预览标题`);
         assert.ok(["compact", "regular", "spacious"].includes(preview.density), `${slug}: 无效预览密度`);
@@ -417,8 +533,10 @@ test("生成的顶部真实预览索引覆盖完整产品清单，并使用对�
     }
     assert.equal(previews["rc-text-edit"].id, "docs/demos/simple.demo.tsx");
     assert.doesNotMatch(source, /"(?:sourceCode|learning|description|layout)"\s*:|import(?! type)/);
-    // One default plus a lightweight descriptor per design, never full sources.
-    assert.ok(source.length < manifest.packages.length * (1 + manifest.designSystems.length) * 600, "顶部预览索引仅包含轻量描述");
+    assert.equal(previews["rc-hooks"].designs, undefined);
+    assert.equal(previews["rc-virtual"].designs, undefined);
+    assert.equal(previews["rc-button"].designs, undefined);
+    assert.ok(source.length < manifest.packages.length * 650, "顶部预览索引仅包含轻量描述");
 });
 
 test("从联合 Props 合并公共字段、变体类型和源码说明", async () => {
@@ -564,14 +682,14 @@ test("开发增量生成按内容失效类型缓存，不保留旧源码", async
     assert.equal(parseSourceApiProps(sourcePath, "Props")[0].typeText, "number");
 });
 
-test("Cron 原生 Pick 字段从真实 React 类型导出，onChange 保留 DOM 事件", async () => {
+test("Cron 原生 Pick 字段从真实 AOT DOM 类型导出，onChange 保留 DOM 事件", async () => {
     const directory = fileURLToPath(new URL("../../../components/rc-cron-picker/", import.meta.url));
     const mdxPath = path.join(directory, "docs/index.mdx");
     const api = await extractApiRecord(directory, await readFile(mdxPath, "utf8"), mdxPath);
     for (const name of ["id", "name", "required", "readOnly", "aria-labelledby", "aria-describedby", "aria-invalid", "onChange", "onInput", "onFocus", "onBlur"]) {
         assert.ok(api.props.some(prop => prop.name === name), `缺少 ${name}`);
     }
-    assert.match(api.props.find(prop => prop.name === "onChange").typeText, /ChangeEventHandler<HTMLInputElement(?:, HTMLInputElement)?>/);
+    assert.match(api.props.find(prop => prop.name === "onChange").typeText, /DOMEventHandler<HTMLInputElement(?:, Event)?>/);
     assert.doesNotMatch(api.props.find(prop => prop.name === "onChange").typeText, /value: string/);
 });
 
@@ -581,16 +699,18 @@ test("继承原生属性按真实声明来源折叠，组件语义及覆盖属�
     const source = await readFile(mdxPath, "utf8");
     const api = await extractApiRecord(directory, source, mdxPath);
     const { primary, native } = splitApiRecord(api, "rc-card");
-    for (const name of ["variant", "size", "title", "onClick", "children", "ref"]) {
+    for (const name of ["variant", "size", "compound", "title", "onClick", "children", "ref"]) {
         assert.ok(primary.props.some(prop => prop.name === name), `${name} 必须常显`);
         assert.ok(!native.props.some(prop => prop.name === name), `${name} 不应重复折叠`);
     }
     for (const name of ["aria-label", "id", "className", "onKeyDown"]) {
-        assert.ok(native.props.some(prop => prop.name === name), `${name} 完整保留`);
+        assert.equal(native.props.filter(prop => prop.name === name).length, 1, `${name} 完整保留且不重复`);
     }
     assert.deepEqual([...primary.props, ...native.props].map(prop => prop.name).sort(), api.props.map(prop => prop.name).sort());
     assert.equal(primary.props.length + native.props.length, api.props.length);
     const page = createPage(source, "rc-card", [], api);
+    assert.ok(page.includes("<ApiPanel>\n\n## API"));
+    assert.ok(page.indexOf("</ApiPanel>") > page.indexOf("</details>"));
     const beforeDisclosure = page.slice(page.indexOf("## API"), page.indexOf("<details data-docs-native-props>"));
     assert.match(beforeDisclosure, /symbol="CardProps"/);
     assert.match(page, /<details data-docs-native-props>\n<summary>Card 继承的原生属性（\d+ 项）<\/summary>/);
@@ -660,7 +780,6 @@ test("生成的 API 适配接口可解析，并由 Wake 原生 API 建立属性�
         previewPath: "/preview",
         workbenchPath: "/workbench",
         density: "compact",
-        layout: "grid",
         group: "数据与搜索",
     }];
     const page = createPage(`+++
@@ -694,10 +813,13 @@ status = "experimental"
     assert.doesNotMatch(page, /ComponentApi/);
 });
 
-test("真实 React 原生说明中的撇号可通过 Wake Docs API 构建", async () => {
+test("真实 AOT DOM 原生说明中的撇号可通过 Wake Docs API 构建", async () => {
     const componentDirectory = fileURLToPath(new URL("../../../components/rc-alert/", import.meta.url));
     const mdxPath = path.join(componentDirectory, "docs/index.mdx");
     const api = await extractApiRecord(componentDirectory, await readFile(mdxPath, "utf8"), mdxPath);
+    const inherited = api.props.find(prop => prop.name === "id");
+    assert.equal(inherited?.native, true);
+    inherited.description = "The element\'s unique id.";
     const source = createSearchableApiSource(api);
     assert.ok(source.includes("element’s"));
     const temporaryRoot = fileURLToPath(new URL("../../.tmp/", import.meta.url));
@@ -706,7 +828,7 @@ test("真实 React 原生说明中的撇号可通过 Wake Docs API 构建", asyn
     try {
         await mkdir(path.join(fixture, "docs"));
         const host = JSON.parse(await readFile(new URL("../../package.json", import.meta.url), "utf8"));
-        await writeFile(path.join(fixture, "package.json"), JSON.stringify({ name: "crab-docs-api-contract", private: true, type: "module", devDependencies: { react: host.devDependencies.react, "react-dom": host.devDependencies["react-dom"] } }));
+        await writeFile(path.join(fixture, "package.json"), JSON.stringify({ name: "crab-docs-api-contract", private: true, type: "module", devDependencies: { "@crab-dev/aot-dom": host.devDependencies["@crab-dev/aot-dom"] } }));
         await writeFile(path.join(fixture, "wake.config.toml"), '[docs]\nsource_dir = "docs"\ntitle = "API contract"\n');
         await writeFile(path.join(fixture, "docs/navigation.toml"), '[[group]]\nid = "project"\ntitle = "API"\npages = ["index"]\n');
         const { primary, native } = splitApiRecord(api, "rc-alert");
@@ -714,7 +836,7 @@ test("真实 React 原生说明中的撇号可通过 Wake Docs API 构建", asyn
         await writeFile(path.join(fixture, "api.ts"), createSearchableApiSource(primary));
         await writeFile(path.join(fixture, "native.ts"), createSearchableApiSource(native));
         const require = createRequire(import.meta.url);
-        const wakeBin = path.join(path.dirname(require.resolve("@crab-dev/wake/package.json")), "bin/wake.mjs");
+        const wakeBin = path.resolve(path.dirname(require.resolve("@crab-dev/wake/package.json")), require("@crab-dev/wake/package.json").bin);
         execFileSync(process.execPath, [wakeBin, "docs", "build", fixture, "--outdir", "dist"], { cwd: fileURLToPath(new URL("../../", import.meta.url)), stdio: "pipe" });
         await access(path.join(fixture, "dist/index.html"));
     } finally {
@@ -808,21 +930,16 @@ const guide = {
     avoidWhen: ["已有更符合任务语义的组件时，不要只因为外观相似而替换。"],
     essentials: ["先理解组件负责什么，再选择属性。", "受控状态与变更事件保持单一数据来源。", "默认、错误、禁用和窄屏状态都要检查。"],
     accessibility: ["组件必须有可访问名称和清楚的键盘路径。", "状态不能只靠颜色表达，焦点必须始终可见。"],
-    designSystems: Object.fromEntries(["md3", "macos", "shadcn"].map(design => [design, {
-        basis: "示例通过对应体系的组件职责和状态规则确定设计依据，完整覆盖另行验收。",
-        references: [`https://example.com/${design}`],
-    }])),
 };
 
-test("组件新手指南要求完整场景、概念、无障碍和官方依据", () => {
+test("一份用法涵盖场景、概念与无障碍，正文安全处理 MDX 特殊字符", () => {
     validateComponentGuide(guide, "rc-example");
     assert.throws(() => validateComponentGuide({ ...guide, useWhen: ["太短"] }, "rc-example"), /useWhen/);
-    const markup = componentGuideMarkup(guide);
+    const markup = componentGuideMarkup({ ...guide, definition: "使用 <Button> 并传入 {value}" });
     assert.match(markup, /### 适用场景/);
     assert.match(markup, /### 使用要点/);
-    for (const label of ["MD3 Expressive", "macOS", "shadcn/ui"]) assert.ok(markup.includes(label));
-    assert.match(markup, /覆盖矩阵/);
-    assert.throws(() => validateComponentGuide({ ...guide, designSystems: { md3: guide.designSystems.md3 } }, "rc-example"), /macos/);
+    assert.match(markup, /&lt;Button&gt;.*&#123;value&#125;/);
+    assert.doesNotMatch(markup, /设计依据|覆盖矩阵/);
 });
 
 test("教程要求完整步骤、唯一 ID 与互斥示例来源", () => {
@@ -856,42 +973,54 @@ test("生成数据保留实际源码，使用动态导入并防止路径越界",
     const recordPath = path.join(content, "rc-example.json");
     await writeFile(recordPath, JSON.stringify(lesson));
     const loaded = await loadTutorial(root, lesson.id);
+    const page = createPage('+++\ntitle = "组件"\n+++\n# 组件\n[打开工作台](/components/rc-example/workbench/)\n<Demos />',
+        lesson.id, [{ title: "保存", description: "保存示例", group: null }], null, loaded.record, [], guide, "", { quickStart: loaded.quickStart });
+    assert.match(page, /## 快速开始\n\n读取状态\n\n```tsx\nimport Button/);
+    assert.ok(page.includes(source.trim().replaceAll("\r\n", "\n")));
+    assert.ok(page.indexOf("## 快速开始") < page.indexOf("## 示例"));
+    assert.doesNotMatch(page, /step-2|<Tutorial /);
     assert.ok(loaded.output.content.includes(JSON.stringify(source.replaceAll("\r\n", "\n"))));
     assert.match(loaded.output.content, /load: \(\) => import\("\.\.\/examples\/rc-example\/step-1\.js"\)/);
     assert.deepEqual(await validateTeachingInventory(root, [lesson]), { tutorials: 1, examples: 2 });
     await writeFile(path.join(examples, "unused.tsx"), source);
     await assert.rejects(validateTeachingInventory(root, [lesson]), /未关联步骤/);
+    const short = { source: "rc-example/unused.tsx", goal: "显示保存按钮" };
+    const customized = { ...lesson, quickStart: short };
+    await writeFile(recordPath, JSON.stringify(customized));
+    assert.deepEqual((await loadTutorial(root, lesson.id)).quickStart, { goal: short.goal, sourceCode: source.replaceAll("\r\n", "\n") });
+    assert.deepEqual(await validateTeachingInventory(root, [customized]), { tutorials: 1, examples: 3 });
+    await writeFile(recordPath, JSON.stringify({ ...lesson, quickStart: { ...short, source: "../outside.tsx" } }));
+    await assert.rejects(loadTutorial(root, lesson.id), /越界/);
     await writeFile(recordPath, JSON.stringify({ ...lesson, steps: [{ ...lesson.steps[0], source: "../outside.tsx" }, lesson.steps[1]] }));
     await assert.rejects(loadTutorial(root, lesson.id), /越界/);
 });
 
-test("教学步骤可搜索，隐藏索引不生成无效目录锚点", () => {
-    const markup = tutorialMarkup(lesson);
-    assert.match(markup, /data-docs-search-index="tutorial"/);
-    assert.ok(markup.includes("结果增加"));
-    assert.ok(!markup.includes("### 第 1 步"));
+test("学习地图包含组件用途和页面链接", () => {
     const navigation = '[[group.section]]\ntitle = "基础"\npages = ["components/rc-example"]';
     const map = createLearningMap(navigation, [lesson], { "rc-example": "用于展示示例内容。" });
     assert.match(map, /用于展示示例内容/);
     assert.match(map, /\/components\/rc-example/);
 });
 
-test("教学文字中的 JSX 与表达式不会成为 MDX 运行代码", () => {
-    const markup = tutorialMarkup({ ...lesson, faq: [{ question: "如何接入？", answer: "使用 <Router routes={routes} />，保留 A & B。" }] });
-    assert.ok(markup.includes("&lt;Router routes=&#123;routes&#125; /&gt;"));
-    assert.ok(!markup.includes("<Router"));
-    assert.ok(markup.includes("A &amp; B"));
+test("组件正文只带入包内的使用注意事项，忽略维护记录且不重复 API", () => {
+    const source = [
+        "+++", 'title = "示例"', "+++", "", "# 示例", "[打开工作台](/components/rc-example/workbench/)",
+        "## 使用注意事项", "按 Escape 后焦点回到触发器。", "## 维护记录", "仅用于内部验证。", "<Demos />",
+    ].join("\n");
+    const page = createPage(source, "rc-example", [], null, lesson, [], guide);
+    assert.equal(page.split("按 Escape 后焦点回到触发器。").length, 2);
+    assert.doesNotMatch(page, /仅用于内部验证/);
 });
 
-test("没有工作台演示时只展示一次教程，并保留原有说明和工作台入口", () => {
+test("没有工作台演示时只展示一次教程并保留原有说明", () => {
     const source = '+++\ntitle = "组件"\n+++\n\n# 组件\n\n[打开工作台](/components/rc-example/workbench/)\n\n## 何时使用\n\n原有说明。\n\n<Demos />\n';
     const page = createPage(source, "rc-example", [], null, lesson);
     assert.match(page, /<Tutorial tutorial=\{tutorial\} \/>/);
-    assert.match(page, /\/components\/rc-example\/workbench\//);
+    assert.doesNotMatch(page, /\/components\/rc-example\/workbench\//);
     assert.match(page, /原有说明/);
     assert.equal((page.match(/<Tutorial /g) ?? []).length, 1);
     assert.doesNotMatch(page, /<FirstExample |<ComponentDemos |## 基础示例|## 全部示例/);
-    assert.ok(page.indexOf("## 示例") < page.indexOf("## 使用说明"));
+    assert.ok(page.indexOf("## 示例") < page.indexOf("## 使用指南"));
 });
 
 test("组件页连续展示唯一示例集，随后提供说明和 API，保留旧示例锚点", () => {
@@ -905,30 +1034,40 @@ test("组件页连续展示唯一示例集，随后提供说明和 API，保留�
         previewPath: "/preview",
         workbenchPath: "/workbench",
         density: "regular",
-        layout: "wide",
         group: null,
     }];
-    const page = createPage(source, "rc-example", demos, { symbol: "ExampleProps", component: "Example" }, lesson, [], guide);
+    const page = createPage(source, "rc-example", demos, { symbol: "ExampleProps", component: "Example" }, lesson, [],
+        { ...guide, related: ["rc-choice"] }, "", {
+            quickStart: { goal: "演示基础配置", sourceCode: "export default () => null;" },
+            titles: new Map([["rc-choice", "Choice 选择"]]),
+        });
+    const chapters = [...page.matchAll(/^## (.+)$/gm)].map(match => match[1]);
+    assert.deepEqual(chapters, ["快速开始", "示例", "使用指南", "API", "常见问题", "相关组件"]);
+    assert.ok(page.indexOf("### 适用场景") < page.indexOf("## 示例"));
+    assert.equal(page.split(guide.useWhen[0]).length, 2);
+    assert.match(page, /\[Choice 选择\]\(\/components\/rc-choice\)/);
+    assert.match(page, /id="使用说明"/);
     assert.equal((page.match(/<ComponentDemos /g) ?? []).length, 1);
     assert.doesNotMatch(page, /<FirstExample |<Tutorial |## 基础示例|## 全部示例|## 组件入门|<details>/);
     assert.match(page, /id="基础示例"/);
     assert.match(page, /id="全部示例"/);
     assert.match(page, /基础 — 展示基础能力/);
-    assert.match(page, /原有说明/);
+    assert.doesNotMatch(page, /原有说明/);
+    assert.ok(page.includes(guide.definition));
     assert.match(page, /### 无障碍/);
-    assert.ok(page.indexOf("## 示例") < page.indexOf("## 使用说明"));
-    assert.ok(page.indexOf("## 使用说明") < page.indexOf("## API"));
+    assert.ok(page.indexOf("## 示例") < page.indexOf("## 使用指南"));
+    assert.ok(page.indexOf("## 使用指南") < page.indexOf("## API"));
 });
 
-test("孤儿教学页面只清理生成文件，保留手写实战入口", async () => {
+test("孤儿教学页面只清理生成文件，保留手写入口", async () => {
     const directory = path.join(temporaryDirectory, "orphan-lessons");
     await mkdir(directory, { recursive: true });
     const manual = path.join(directory, "index.mdx");
-    const orphan = path.join(directory, "practice-old.mdx");
-    await writeFile(manual, "# 实战入口\n");
+    const orphan = path.join(directory, "old.mdx");
+    await writeFile(manual, "# 手写入口\n");
     await writeFile(orphan, "{/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}\n");
     await removeOrphanGeneratedFiles(directory, new Set(), [], false);
-    assert.equal(await readFile(manual, "utf8"), "# 实战入口\n");
+    assert.equal(await readFile(manual, "utf8"), "# 手写入口\n");
     await assert.rejects(access(orphan), { code: "ENOENT" });
 });
 
@@ -985,11 +1124,13 @@ test("站点、教学示例和预览组件不得另写库中已有的基础交�
 test("Demo 学习说明从实际组件、属性、事件和状态中提取", () => {
     const source = `
 import Button from "../../src/index.js";
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 export default function Demo() {
     const [selected, setSelected] = useState(false);
     return <Button appearance="primary" isSelected={selected} onClick={() => setSelected(true)}>保存</Button>;
 }`;
+    const explicit = source.replaceAll("useState", "useCell").replace("{selected}", "{selected()}");
+    assert.equal(extractDemoLearning(explicit, "button.demo.tsx").hasState, true);
     assert.deepEqual(extractDemoLearning(source, "button.demo.tsx"), {
         components: ["Button"],
         props: ["appearance", "isSelected", "onClick"],
@@ -1007,15 +1148,30 @@ test("Radio 页面保留 Radio 和 RadioGroup 两个 API", () => {
     assert.doesNotMatch(page, /<FirstExample /);
     assert.match(page, /symbol="RadioProps"/);
     assert.match(page, /symbol="RadioGroupProps"/);
+    assert.ok(page.includes("[RadioProps](#api-RadioProps)"));
+    assert.ok(page.includes("[RadioGroupProps](#api-RadioGroupProps)"));
     assert.ok(page.includes('../_generated_api/rc-radio-RadioGroupProps.ts'));
-    assert.match(page, /\/components\/rc-radio\/workbench\//);
+    assert.doesNotMatch(page, /\/components\/rc-radio\/workbench\//);
+});
+
+test("组件目录按清单中的能力族优先展示界面组件，标题变化不影响目录与正文顺序", () => {
+    const navigation = '[[group.section]]\ntitle = "工具组"\npages = ["components/rc-tools"]\n[[group.section]]\ntitle = "控件组"\npages = ["components/rc-example"]';
+    const map = createLearningMap(navigation, [{ id: "rc-tools", title: "Tools 工具" }, lesson],
+        { "rc-tools": "工具。", "rc-example": "示例。" }, [
+            { slug: "rc-tools", family: "foundation" }, { slug: "rc-example", family: "base" },
+        ]);
+    assert.deepEqual([...map.matchAll(/^## (.+)$/gm)].map(match => match[1]), ["控件组", "工具组"]);
+    assert.ok(map.indexOf('"title":"控件组"') < map.indexOf('"title":"工具组"'));
 });
 
 test("组件概览保留分类锚点与入口，为每张卡片提供用途介绍与对应示意图", () => {
     const navigation = '[[group.section]]\ntitle = "基础能力"\npages = ["components/rc-tools"]\n[[group.section]]\ntitle = "输入与操作"\npages = ["components/rc-example"]';
     const records = [{ ...lesson, id: "rc-tools", title: "Global Tokens 设计基元" }, { ...lesson, title: "Example 示例" }];
     const descriptions = { "rc-example": "示例组件的用途。", "rc-tools": "设计基础值。" };
-    const map = createLearningMap(navigation, records, descriptions);
+    const products = [
+        { slug: "rc-tools", family: "foundation" }, { slug: "rc-example", family: "base" },
+    ];
+    const map = createLearningMap(navigation, records, descriptions, products);
     assert.match(map, /description = "2 个组件与工具包/);
     assert.ok(map.indexOf("## 输入与操作") < map.indexOf("## 基础能力"));
     assert.equal((map.match(/^## /gm) ?? []).length, 2);
@@ -1024,7 +1180,7 @@ test("组件概览保留分类锚点与入口，为每张卡片提供用途介�
     assert.deepEqual(entries.map(item => item.href), ["/components/rc-example", "/components/rc-tools"]);
     assert.deepEqual(entries[1], { href: "/components/rc-tools", name: "Global Tokens", label: "设计基元", description: descriptions["rc-tools"], preview: "rc-tools" });
     assert.ok(entries.every(item => !Object.hasOwn(item, "steps")));
-    assert.throws(() => createLearningMap(navigation, records, {}), /组件概览缺少 rc-example 的用途介绍/);
+    assert.throws(() => createLearningMap(navigation, records, {}, products), /组件概览缺少 rc-example 的用途介绍/);
     assert.throws(() => createLearningMap(navigation, [lesson]), /学习地图缺少 rc-tools/);
 });
 
@@ -1086,12 +1242,20 @@ test("站点样式模板的 CSS 规则保持完整，不让无效闭括号吞掉
     for (const entry of ["siteStyles.ts", "documentStyles.ts", "homeStyles.ts", "designStyles.ts"]) await check(new URL(`../../docs/site/${entry}`, import.meta.url));
 });
 
+test("全局令牌目录将编辑器参考色列入色板", () => {
+    const [entry] = readGlobalTokens('[token]\nvscode.teal = "oklch(0.55 0.09 221)"');
+    assert.equal(entry.group, "colors");
+    assert.equal(entry.expression, "globalToken.vscode.teal");
+});
+
 test("全局令牌目录完整覆盖原始定义并保留非标准键和零值", async () => {
     const source = await readFile(new URL("../../../components/rc-token-global/token.toml", import.meta.url), "utf8");
     const entries = readGlobalTokens(source);
+    for (const key of ["tide.40", "ink.10"]) assert.equal(entries.find(item => item.key === key)?.group, "colors");
     const declared = [...source.slice(source.indexOf("[token]")).matchAll(/^([\w.-]+)\s*=/gm)].map(match => match[1]);
     assert.deepEqual(entries.map(entry => entry.key), declared);
-    assert.equal(entries.filter(entry => entry.group === "colors").length, 128);
+    assert.deepEqual(entries.filter(entry => entry.group === "colors").map(entry => entry.key),
+        entries.filter(entry => entry.value.startsWith("oklch(")).map(entry => entry.key));
     const neutral = entries.filter(entry => entry.key.startsWith("neutral."));
     assert.equal(neutral.length, 11);
     assert.ok(neutral.every(entry => entry.group === "colors" && / 0 0\)$/.test(entry.value)));
@@ -1120,7 +1284,7 @@ test("全局令牌参考页保留章节层级与原有示例锚点且不重复�
     assert.match(page, /^## 三层令牌与主题$/m);
     assert.doesNotMatch(page, /## 使用说明|FirstExample|token-reference:/);
     assert.match(page, /<Tutorial tutorial=\{tutorial\} \/>/);
-    assert.match(page, /<ComponentDemos demos=\{demos\} documents=\{documents\} \/>/);
+    assert.match(page, /<ComponentDemos demos=\{demos\} \/>/);
 });
 
 let passed = 0;

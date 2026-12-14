@@ -8,16 +8,74 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-virtual.js";
+import { demos } from "../_generated/rc-virtual.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as VirtualPropsNativeAttributesRows } from "../_generated_api/rc-virtual-native.js";
+
+import { rows as VirtualWindowPropsNativeAttributesRows } from "../_generated_api/rc-virtual-VirtualWindowProps-native.js";
 
 # Virtual 虚拟滚动
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-virtual</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+提供行高数组与 renderRows，按包含末项的范围切片。
+
+```tsx
+import { css } from "@crab-dev/css";
+import token from "@crab-dev/rc-token-semantic";
+import Virtual from "@crab-dev/rc-virtual";
+const items = Array.from(
+    {
+        length: 1000,
+    },
+    (_, index) => `记录 ${index + 1}`,
+);
+const heights = items.map(() => 32);
+const row = css`
+    height: calc(${token.space["section-gap"]} * 2);
+    box-sizing: border-box;
+    border-bottom: 1px solid ${token.color.border.subtle};
+`;
+const topSpace = css`
+    height: var(--crab-rc-virtual-top-padding-height, 0);
+`;
+const bottomSpace = css`
+    height: var(--crab-rc-virtual-bottom-padding-height, 0);
+`;
+export default function Example() {
+    return (
+        <Virtual
+            gridTemplateColumns={[240]}
+            gridTemplateRows={heights}
+            viewportWidth={240}
+            viewportHeight={240}
+            renderRows={([start, end]) => (
+                <>
+                    <div className={topSpace} />
+                    {items.slice(start, end + 1).map((item) => (
+                        <div className={row} key={item}>
+                            {item}
+                        </div>
+                    ))}
+                    <div className={bottomSpace} />
+                </>
+            )}
+        />
+    );
+}
+```
+
+### 适用场景
+
+- 长列表或网格的 DOM 数量已经造成明显性能问题。
+- 项目尺寸固定或可测量，并能用稳定 key 表示。
+
+数据量很小不需要虚拟化；内容高度完全不可预测且无法测量时先简化布局。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -31,13 +89,60 @@ import { demos, documents, guide } from "../_generated/rc-virtual.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Virtual 只挂载视口附近的列表或网格项目，使数万到百万条数据仍能滚动。用户看到的是一个连续集合，内部渲染窗口只是性能实现。
+
+### 使用要点
+
+- 容器必须有明确尺寸，itemCount 和 itemSize/测量结果要准确。
+- 滚动位置依赖稳定 key，不要在每次渲染重建对象身份。
+- 虚拟化不等于分页，数据获取、总数和缓存仍由业务层管理。
+
+### 使用注意事项
+
+`smoothWheel` 默认关闭。开启后，大步滚轮输入使用 140ms 缓动，按住 Shift 可横向滚动。小幅连续的像素输入直接跟随。系统开启减少动态效果时不使用缓动。拖动滚动条、原生滚动和主动定位会中断缓动。
+
+内容外观由使用方控制，切换明暗不会自动调整逻辑行高和列宽。实际尺寸或行间距改变时，同时更新渲染与测量参数。
+
+### 无障碍
+
+- 提供集合总数、项目位置和可理解的键盘导航，不能让读屏误以为只有当前 DOM 数量。
+- 焦点项目滚出渲染窗口时要有保留策略，缩放后重新测量避免内容重叠。
+
+<ApiPanel>
+
+## API
+
+[VirtualProps](#api-VirtualProps) · [VirtualWindowProps](#api-VirtualWindowProps) · [VirtualPadding](#api-VirtualPadding) · [UniformVirtualAxis](#api-UniformVirtualAxis)
+
+<API source="../_generated_api/rc-virtual.ts" symbol="VirtualProps" component="Virtual" />
+
+<details data-docs-native-props>
+<summary>Virtual 继承的原生属性（363 项）</summary>
+
+<NativeAttributes symbol="VirtualPropsNativeAttributes" rows={VirtualPropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-virtual-VirtualWindowProps.ts" symbol="VirtualWindowProps" component="Virtual 直接设置占位尺寸" />
+
+<details data-docs-native-props>
+<summary>Virtual 直接设置占位尺寸 继承的原生属性（363 项）</summary>
+
+<NativeAttributes symbol="VirtualWindowPropsNativeAttributes" rows={VirtualWindowPropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-virtual-VirtualPadding.ts" symbol="VirtualPadding" component="VirtualPadding" />
+
+<API source="../_generated_api/rc-virtual-UniformVirtualAxis.ts" symbol="UniformVirtualAxis" component="UniformVirtualAxis" />
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -45,26 +150,10 @@ import { demos, documents, guide } from "../_generated/rc-virtual.js";
 
 实际行高必须与 gridTemplateRows 一致，并保留顶部和底部占位。生产环境可用 AutoSizer 获取视口尺寸。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-virtual.ts" symbol="VirtualProps" component="Virtual" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Virtual 继承的原生属性（277 项）</summary>
+[AutoSizer 自适应容器](/components/rc-auto-sizer) [Table 表格](/components/rc-table) [Flex 弹性布局](/components/rc-flex)
 
-<API source="../_generated_api/rc-virtual-native.ts" symbol="VirtualPropsNativeAttributes" component="Virtual 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-virtual-VirtualWindowProps.ts" symbol="VirtualWindowProps" component="Virtual 直接设置占位尺寸" />
-
-<details data-docs-native-props>
-<summary>Virtual 直接设置占位尺寸 继承的原生属性（277 项）</summary>
-
-<API source="../_generated_api/rc-virtual-VirtualWindowProps-native.ts" symbol="VirtualWindowPropsNativeAttributes" component="Virtual 直接设置占位尺寸 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-virtual-VirtualPadding.ts" symbol="VirtualPadding" component="VirtualPadding" />
-
-<API source="../_generated_api/rc-virtual-UniformVirtualAxis.ts" symbol="UniformVirtualAxis" component="UniformVirtualAxis" />
+</div>

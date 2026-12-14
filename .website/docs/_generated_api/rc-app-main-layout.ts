@@ -5,11 +5,11 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type ContentLandmark = DocsTypePlaceholder;
 type HeaderUserEntity = DocsTypePlaceholder;
 type Key = DocsTypePlaceholder;
 type Promise<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
-type ReactNode = DocsTypePlaceholder;
 type SidebarProps = DocsTypePlaceholder;
 
 export interface LayoutProps {
@@ -21,12 +21,12 @@ export interface LayoutProps {
     /**
      * 侧边栏顶部 Logo
      */
-    "sidebarLogo"?: ReactNode;
+    "sidebarLogo"?: Child;
 
     /**
      * 侧边栏顶部标题
      */
-    "sidebarTitle"?: ReactNode;
+    "sidebarTitle"?: Child;
 
     /**
      * 点击 Logo

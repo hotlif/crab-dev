@@ -8,16 +8,47 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-avatar.js";
+import { demos } from "../_generated/rc-avatar.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as AvatarPropsNativeAttributesRows } from "../_generated_api/rc-avatar-native.js";
+
+import { rows as AvatarGroupPropsNativeAttributesRows } from "../_generated_api/rc-avatar-AvatarGroupProps-native.js";
 
 # Avatar 头像
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-avatar</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+使用文字作为头像内容，并保留可见姓名。
+
+```tsx
+import { css } from "@crab-dev/css";
+import token from "@crab-dev/rc-token-semantic";
+import Avatar from "@crab-dev/rc-avatar";
+const layout = css`
+    display: grid;
+    gap: ${token.space["group-gap"]};
+`;
+export default function Example() {
+    return (
+        <div className={layout}>
+            <Avatar>林</Avatar>
+            <p>林晓 · 产品设计</p>
+        </div>
+    );
+}
+```
+
+### 适用场景
+
+- 成员列表、评论、审批记录等场景需要快速识别人或组织。
+- 空间有限时需要用缩写或图像作为文字名称的辅助线索。
+
+对象身份必须精确确认时同时显示名称；不要把难以识别的随机图案当成唯一信息。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -39,13 +70,54 @@ import { demos, documents, guide } from "../_generated/rc-avatar.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Avatar 用图片、图标或文字缩写代表一个人、团队或对象；AvatarGroup 用重叠或汇总方式表示一组对象。它提供识别线索，不应单独承担姓名、状态或权限说明。
+
+### 使用要点
+
+- 优先提供稳定图片，加载失败时回退到可预测的文字缩写。
+- size 控制视觉尺寸，shape 只改变轮廓，不改变对象语义。
+- 组内数量多时显示汇总，不要无限压缩到无法辨认。
+
+### 使用注意事项
+
+头像旁已经显示姓名时，避免重复朗读。可点击头像应由具有明确名称的链接或按钮承载。
+
+### 无障碍
+
+- 装饰性头像使用空替代文本；头像本身承担识别任务时提供与可见名称一致的替代文本。
+- 可点击头像必须有明确操作名称和键盘焦点，不能只靠圆形外观看起来像按钮。
+
+<ApiPanel>
+
+## API
+
+[AvatarProps](#api-AvatarProps) · [AvatarGroupProps](#api-AvatarGroupProps)
+
+<API source="../_generated_api/rc-avatar.ts" symbol="AvatarProps" component="Avatar" />
+
+<details data-docs-native-props>
+<summary>Avatar 继承的原生属性（357 项）</summary>
+
+<NativeAttributes symbol="AvatarPropsNativeAttributes" rows={AvatarPropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-avatar-AvatarGroupProps.ts" symbol="AvatarGroupProps" component="AvatarGroup" />
+
+<details data-docs-native-props>
+<summary>AvatarGroup 继承的原生属性（362 项）</summary>
+
+<NativeAttributes symbol="AvatarGroupPropsNativeAttributes" rows={AvatarGroupPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -53,22 +125,10 @@ import { demos, documents, guide } from "../_generated/rc-avatar.js";
 
 提供有意义的文字或图标作为回退，并在附近保留姓名。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-avatar.ts" symbol="AvatarProps" component="Avatar" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Avatar 继承的原生属性（273 项）</summary>
+[Badge 徽标数](/components/rc-badge) [Tooltip 文字提示](/components/rc-tooltip)
 
-<API source="../_generated_api/rc-avatar-native.ts" symbol="AvatarPropsNativeAttributes" component="Avatar 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-avatar-AvatarGroupProps.ts" symbol="AvatarGroupProps" component="AvatarGroup" />
-
-<details data-docs-native-props>
-<summary>AvatarGroup 继承的原生属性（278 项）</summary>
-
-<API source="../_generated_api/rc-avatar-AvatarGroupProps-native.ts" symbol="AvatarGroupPropsNativeAttributes" component="AvatarGroup 继承的原生属性" />
-
-</details>
+</div>

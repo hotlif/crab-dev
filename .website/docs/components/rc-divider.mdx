@@ -8,16 +8,46 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-divider.js";
+import { demos } from "../_generated/rc-divider.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as DividerPropsNativeAttributesRows } from "../_generated_api/rc-divider-native.js";
 
 # Divider 分割线
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-divider</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+在两组内容之间加入 Divider。
+
+```tsx
+import { css } from "@crab-dev/css";
+import token from "@crab-dev/rc-token-semantic";
+import Divider from "@crab-dev/rc-divider";
+const layout = css`
+    display: grid;
+    gap: ${token.space["group-gap"]};
+`;
+export default function Example() {
+    return (
+        <div className={layout}>
+            <p>基本资料</p>
+            <Divider />
+            <p>通知设置</p>
+        </div>
+    );
+}
+```
+
+### 适用场景
+
+- 列表、菜单或内容区中相邻组需要轻量边界。
+- 水平或垂直布局需要清楚但不过度强调的结构分隔。
+
+仅靠间距已经能表达分组时无需增加线条；不要让每个元素四周都出现 Divider。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -39,13 +69,43 @@ import { demos, documents, guide } from "../_generated/rc-divider.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Divider 是低强调度的分隔线，用来说明相邻内容属于不同组。它只帮助识别结构，不应该代替足够的留白、标题或容器层级。
+
+### 使用要点
+
+- orientation 要与布局方向匹配，垂直分隔必须有可计算高度。
+- variant 与 inset 用来对齐内容边缘，而不是随意装饰。
+- 带文字的分隔要确保文字确实是分组标题而非普通句子。
+
+### 使用注意事项
+
+仅用于装饰时使用 `decorative`，避免辅助技术把装饰线读成内容分隔。用于区分内容时保留 separator 语义。
+
+### 无障碍
+
+- 纯装饰分隔隐藏语义；确实表示主题断点时保留 separator 角色和正确方向。
+- 不要只用 Divider 表达不可见的关系，标题与 DOM 结构仍要正确。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-divider.ts" symbol="DividerProps" component="Divider" />
+
+<details data-docs-native-props>
+<summary>Divider 继承的原生属性（362 项）</summary>
+
+<NativeAttributes symbol="DividerPropsNativeAttributes" rows={DividerPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -53,13 +113,10 @@ import { demos, documents, guide } from "../_generated/rc-divider.js";
 
 不能。标题提供分组名称，不应被移出无障碍树。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-divider.ts" symbol="DividerProps" component="Divider" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Divider 继承的原生属性（277 项）</summary>
+[Flex 弹性布局](/components/rc-flex) [Card 卡片](/components/rc-card)
 
-<API source="../_generated_api/rc-divider-native.ts" symbol="DividerPropsNativeAttributes" component="Divider 继承的原生属性" />
-
-</details>
+</div>

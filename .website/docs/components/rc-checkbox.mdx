@@ -8,16 +8,36 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-checkbox.js";
+import { demos } from "../_generated/rc-checkbox.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as CheckboxPropsNativeAttributesRows } from "../_generated_api/rc-checkbox-native.js";
+
+import { rows as CheckboxGroupPropsNativeAttributesRows } from "../_generated_api/rc-checkbox-CheckboxGroupProps-native.js";
 
 # Checkbox 复选框
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-checkbox</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+使用 defaultChecked 设置初始选中状态。
+
+```tsx
+import Checkbox from "@crab-dev/rc-checkbox";
+export default function Example() {
+    return <Checkbox defaultChecked>接收项目通知</Checkbox>;
+}
+```
+
+### 适用场景
+
+- 用户可以从多个选项中选择任意数量。
+- 需要全选/部分选择父子关系，或接受一项非即时生效的确认。
+
+只能选一个时使用 Radio；设置切换后立即生效时优先使用 Switch。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,7 +45,7 @@ import { demos, documents, guide } from "../_generated/rc-checkbox.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
-##### 基础用法 — 最简单的 Checkbox 用法
+##### 基础用法 — 点击文字或按空格键切换勾选状态。
 
 ##### 当前主题的交互状态 — 观察当前主题下的选中、禁用和焦点反馈；示例继承文档配置，可直接操作。
 
@@ -39,13 +59,56 @@ import { demos, documents, guide } from "../_generated/rc-checkbox.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Checkbox 表示一个可以独立开关的选择；CheckboxGroup 管理多个可同时选择的值。indeterminate 表示一组子项只选中了一部分，不是第三个可提交值。
+
+### 使用要点
+
+- 受控模式由 checked 与 onValueChange 共同组成，不能只传 checked。
+- 组内每项 value 必须稳定且唯一，显示标签应能单独理解。
+- 父级 indeterminate 要从子项计算，并在点击后明确转为全选或全不选。
+
+### 使用注意事项
+
+组件使用 AOT DOM。用户操作先触发原生 change，再发出选中请求。受控值未变时，输入框会恢复原选中状态和半选标记；只更新参数不会重新挂载输入框。
+
+半选表示一组子项中仅部分选中。使用 Space 切换，禁用的选项不能被操作。
+
+### 无障碍
+
+- 每个框都要与可点击标签关联，整组使用 fieldset/legend 或等价的组名称。
+- 错误、必填和禁用原因应通过文字传达，焦点指示不能被容器裁掉。
+
+<ApiPanel>
+
+## API
+
+[CheckboxProps](#api-CheckboxProps) · [CheckboxGroupProps](#api-CheckboxGroupProps)
+
+<API source="../_generated_api/rc-checkbox.ts" symbol="CheckboxProps" component="Checkbox" />
+
+<details data-docs-native-props>
+<summary>Checkbox 继承的原生属性（389 项）</summary>
+
+<NativeAttributes symbol="CheckboxPropsNativeAttributes" rows={CheckboxPropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-checkbox-CheckboxGroupProps.ts" symbol="CheckboxGroupProps" component="CheckboxGroup" />
+
+<details data-docs-native-props>
+<summary>CheckboxGroup 继承的原生属性（362 项）</summary>
+
+<NativeAttributes symbol="CheckboxGroupPropsNativeAttributes" rows={CheckboxGroupPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -53,22 +116,10 @@ import { demos, documents, guide } from "../_generated/rc-checkbox.js";
 
 同一实例应选择一种方式。需要业务代码读取或修改状态时，用 checked 和 onCheckedChange。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-checkbox.ts" symbol="CheckboxProps" component="Checkbox" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Checkbox 继承的原生属性（301 项）</summary>
+[Radio 单选框](/components/rc-radio) [Switch 开关](/components/rc-switch) [Select 选择器](/components/rc-select)
 
-<API source="../_generated_api/rc-checkbox-native.ts" symbol="CheckboxPropsNativeAttributes" component="Checkbox 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-checkbox-CheckboxGroupProps.ts" symbol="CheckboxGroupProps" component="CheckboxGroup" />
-
-<details data-docs-native-props>
-<summary>CheckboxGroup 继承的原生属性（275 项）</summary>
-
-<API source="../_generated_api/rc-checkbox-CheckboxGroupProps-native.ts" symbol="CheckboxGroupPropsNativeAttributes" component="CheckboxGroup 继承的原生属性" />
-
-</details>
+</div>

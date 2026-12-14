@@ -5,22 +5,22 @@
 
 export interface VirtualPadding {
     /**
-     * 暂无说明。
+     * 顶部预留空间。
      */
     "top": number;
 
     /**
-     * 暂无说明。
+     * 底部预留空间。
      */
     "bottom": number;
 
     /**
-     * 暂无说明。
+     * 左侧预留空间。
      */
     "left": number;
 
     /**
-     * 暂无说明。
+     * 右侧预留空间。
      */
     "right": number;
 }

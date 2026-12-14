@@ -8,22 +8,43 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-tooltip.js";
+import { demos } from "../_generated/rc-tooltip.js";
+import ApiPanel from "../site/apiPanel.js";
 
 # Tooltip 文字提示
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-tooltip</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+为真实可聚焦的触发器添加 title 说明。
+
+```tsx
+import Tooltip from "@crab-dev/rc-tooltip";
+import Button from "@crab-dev/rc-button";
+export default function Example() {
+    return (
+        <Tooltip title="保存后团队成员可看到修改">
+            <Button>保存</Button>
+        </Tooltip>
+    );
+}
+```
+
+### 适用场景
+
+- 图标按钮需要解释动作名称。
+- 简短术语或截断内容需要非阻塞补充。
+
+错误、帮助步骤和长说明应直接显示；包含按钮或表单的内容使用 Popover/Dialog 类组件。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
 ## 示例
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
+
+#### 基础与位置
 
 ##### 基础用法 — 鼠标悬停或键盘聚焦按钮时展示提示文字，按 Escape 关闭。
 
@@ -33,13 +54,36 @@ import { demos, documents, guide } from "../_generated/rc-tooltip.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Tooltip 在悬停或键盘聚焦时提供一小段补充说明，常用于只有图标的控件或被截断的术语。它不能承载完成任务所必需的信息或交互控件。
+
+### 使用要点
+
+- title 简短直接，用户不看 Tooltip 也能完成主要任务。
+- placement 是偏好，碰撞时允许浮层自动调整。
+- arrow 只加强锚点关系，不应遮住触发器或内容。
+
+### 使用注意事项
+
+提示适合简短的补充说明。必读信息和交互动作应在页面上直接提供。键盘聚焦和鼠标悬停显示同一说明，Escape 关闭，触发器用 `aria-describedby` 关联提示。
+
+### 无障碍
+
+- 键盘聚焦与指针悬停都能打开，Escape 可关闭，移出后有合理延迟。
+- 触发器通过 aria-describedby 关联说明；Tooltip 本身不接收焦点。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-tooltip.ts" symbol="TooltipProps" component="Tooltip" />
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -47,6 +91,10 @@ import { demos, documents, guide } from "../_generated/rc-tooltip.js";
 
 不应这样做。必填、错误和重要操作说明应直接可见，Tooltip 只作补充。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-tooltip.ts" symbol="TooltipProps" component="Tooltip" />
+<div className="crab-docs-related">
+
+[DropdownContainer 下拉容器](/components/rc-dropdown-container) [Alert 警告提示](/components/rc-alert)
+
+</div>

@@ -6,31 +6,31 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: number]: DocsTypePlaceholder;
 };
 type ButtonProps = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
+type Child = DocsTypePlaceholder;
 
 export interface ButtonGroupProps {
     /**
-     * 暂无说明。
+     * 组件内显示的内容。
      */
-    "children": ReactNode;
+    "children": Child;
 
     /**
-     * 暂无说明。
+     * 附加到根元素的 CSS 类名。
      */
     "className"?: string;
 
     /**
-     * 暂无说明。
+     * 设置组件尺寸。
      */
     "size"?: ButtonProps['size'];
 
     /**
-     * 暂无说明。
+     * 设置组内按钮的默认外观。
      */
     "appearance"?: ButtonProps['appearance'];
 
     /**
-     * 暂无说明。
+     * 使用危险操作的强调色。
      */
     "danger"?: boolean;
 

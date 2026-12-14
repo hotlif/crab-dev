@@ -4,7 +4,7 @@ export default function Example() {
     return (
         <Flex
             aria-label="图幅目录"
-            style={{ height: 200 }}
+            style={{ height: "200px" }}
             gap={12}
             virtual={{
                 itemCount: 10_000,

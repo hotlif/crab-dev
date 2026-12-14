@@ -8,16 +8,42 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-color-picker.js";
+import { demos } from "../_generated/rc-color-picker.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as ColorPickerPropsNativeAttributesRows } from "../_generated_api/rc-color-picker-native.js";
 
 # ColorPicker 颜色选择器
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-color-picker</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+提供 OKLCH 格式的 defaultValue。
+
+```tsx
+import ColorPicker from "@crab-dev/rc-color-picker";
+export default function Example() {
+    return (
+        <ColorPicker
+            defaultValue={{
+                lightness: 0.65,
+                chroma: 0.16,
+                hue: 250,
+            }}
+        />
+    );
+}
+```
+
+### 适用场景
+
+- 主题、标注、图表或内容编辑允许用户自定义颜色。
+- 既需要快速预设，也需要输入精确颜色值。
+
+业务状态色应由设计令牌决定，不应让用户随意选择；只需少量固定主题时使用 Radio 或 Select 更清楚。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,21 +51,55 @@ import { demos, documents, guide } from "../_generated/rc-color-picker.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
-##### 颜色草稿与校验 — 打开颜色面板，输入无效的颜色。改正或选择预设后，再应用到巡检标记。
+#### 功能演示
 
 ##### 颜色选择器 — 可视化取色:透明度、文本输入、格式切换、预设色板、吸管取色、受控/非受控、尺寸与禁用。
+
+##### 颜色草稿与校验 — 打开颜色面板，输入无效的颜色。改正或选择预设后，再应用到巡检标记。
 
 ##### 颜色面板 — 内嵌式颜色面板:亮度 / 色度 / 色相 / 透明度 + 文本输入 + 预设色板。
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+ColorPicker 让用户从色板、预设或文本值中选择颜色；ColorPickerPanel 提供可嵌入的完整编辑面板。它负责颜色输入，不自动保证选出的颜色满足品牌或对比度要求。
+
+### 使用要点
+
+- 明确 value 的颜色格式、透明度和受控更新方式。
+- 预设色用于快速选择，文本输入用于精确校正，两者必须保持同步。
+- 选择结果要在真实背景上预览，单个色块不能证明可读性。
+
+### 使用注意事项
+
+确认时通过 `onValueChange` 交付颜色值，事件字段保留相应的原生 DOM 事件。打开和关闭面板时保留触发器节点，取消时不提交草稿。
+
+让用户既能在面板上选择颜色，也能读取具体色值。把颜色用途写进标签，透明度和无效输入应有文字说明。
+
+### 无障碍
+
+- 色块要有可读名称或数值，并提供键盘选择和可见焦点。
+- 任何颜色含义都必须有文字、图标或图案补充，同时验证前景背景对比度。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-color-picker.ts" symbol="ColorPickerProps" component="ColorPicker" />
+
+<details data-docs-native-props>
+<summary>ColorPicker 继承的原生属性（363 项）</summary>
+
+<NativeAttributes symbol="ColorPickerPropsNativeAttributes" rows={ColorPickerPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -47,13 +107,10 @@ import { demos, documents, guide } from "../_generated/rc-color-picker.js";
 
 组件的受控值使用 OKLCHValue；需要其他格式时在业务边界显式转换。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-color-picker.ts" symbol="ColorPickerProps" component="ColorPicker" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>ColorPicker 继承的原生属性（276 项）</summary>
+[LineEdit 单行输入框](/components/rc-line-edit) [Form 表单](/components/rc-form)
 
-<API source="../_generated_api/rc-color-picker-native.ts" symbol="ColorPickerPropsNativeAttributes" component="ColorPicker 继承的原生属性" />
-
-</details>
+</div>

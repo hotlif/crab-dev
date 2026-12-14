@@ -5,21 +5,22 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
+type Mountable = DocsTypePlaceholder;
 type Placement = DocsTypePlaceholder;
-type ReactElement = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
 type TooltipOpenChangeDetails = DocsTypePlaceholder;
+type TooltipTriggerProps = DocsTypePlaceholder;
 
 export interface TooltipProps {
     /**
      * 提示文字内容
      */
-    "title": ReactNode;
+    "title": Child;
 
     /**
-     * 触发元素，必须是单个可接受 ref 的 React 元素
+     * 单个触发元素，或将 trigger.ref 交给原生控件的渲染函数
      */
-    "children": ReactElement;
+    "children": Mountable | ((trigger: TooltipTriggerProps) => Mountable);
 
     /**
      * 气泡相对于触发元素的位置
@@ -51,17 +52,17 @@ export interface TooltipProps {
     "className"?: string;
 
     /**
-     * 暂无说明。 与 defaultOpen 互斥，不能同时提供。
+     * 控制是否打开。受控模式下通过 onOpenChange 同步状态。 与 defaultOpen 互斥，不能同时提供。
      */
     "open"?: boolean;
 
     /**
-     * 暂无说明。 与 open 互斥，不能同时提供。
+     * 非受控模式下首次渲染时是否打开。 与 open 互斥，不能同时提供。
      */
     "defaultOpen"?: boolean;
 
     /**
-     * 暂无说明。
+     * 请求打开或关闭时接收下一次的打开状态。
      */
     "onOpenChange"?: ((open: boolean, details: TooltipOpenChangeDetails) => void);
 }

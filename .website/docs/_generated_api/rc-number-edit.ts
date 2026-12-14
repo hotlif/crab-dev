@@ -5,34 +5,24 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type HTMLDivElement = DocsTypePlaceholder;
 type HTMLInputElement = DocsTypePlaceholder;
 type NumberEditChangeDetails = DocsTypePlaceholder;
 type NumberEditCommitDetails = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type ScientificMode = DocsTypePlaceholder;
 
 export interface NumberEditProps {
     /**
-     * 前缀图标
-     */
-    "prefix"?: ReactNode;
-
-    /**
-     * 验证状态，影响边框颜色以提供即时反馈
-     */
-    "status"?: "error" | "warning";
-
-    /**
-     * 与输入框关联的可见标签。MD3 描边字段使用浮动标签，桌面主题的标签在输入框起始侧。
+     * 与输入框关联的可见标签。固定显示在控件上方。
      */
     "label"?: string;
 
     /**
      * input 元素的 ref
      */
-    "ref"?: Ref<HTMLInputElement>;
+    "ref"?: RefTarget<HTMLInputElement>;
 
     /**
      * 字段外观，默认 outlined；bordered=false 时由宿主提供外观。
@@ -55,9 +45,19 @@ export interface NumberEditProps {
     "errorText"?: string;
 
     /**
+     * 警告会替换帮助文字，保留有效输入，允许继续提交。
+     */
+    "warningText"?: string;
+
+    /**
+     * 前缀图标
+     */
+    "prefix"?: Child;
+
+    /**
      * 后缀图标
      */
-    "suffix"?: ReactNode;
+    "suffix"?: Child;
 
     /**
      * 是否允许一键清除内容；触发 onValueChange，受控模式由父组件接受新值
@@ -72,7 +72,12 @@ export interface NumberEditProps {
     /**
      * 容器 div 的 ref
      */
-    "containerRef"?: Ref<HTMLDivElement>;
+    "containerRef"?: RefTarget<HTMLDivElement>;
+
+    /**
+     * 验证状态，影响边框颜色以提供即时反馈
+     */
+    "status"?: "error" | "warning";
 
     /**
      * 是否显示外层边框/背景/阴影，默认为 true。 设为 false 时容器变为无样式（透明、无边框、高度随内容自适应）， 用于嵌入到已有边框的宿主容器中（例如作为另一个组件内部的搜索框）
@@ -80,17 +85,17 @@ export interface NumberEditProps {
     "bordered"?: boolean;
 
     /**
-     * 暂无说明。 与 defaultValue 互斥，不能同时提供。
+     * 受控值。收到 onValueChange 后由调用方更新。 与 defaultValue 互斥，不能同时提供。
      */
     "value"?: number | null;
 
     /**
-     * 暂无说明。 与 value 互斥，不能同时提供。
+     * 非受控模式的初始值，后续变化由组件管理。 与 value 互斥，不能同时提供。
      */
     "defaultValue"?: number | null;
 
     /**
-     * 暂无说明。
+     * 值变化时接收新值。受控模式下请同步更新 value。
      */
     "onValueChange"?: ((value: number | null, details: NumberEditChangeDetails) => void);
 
@@ -101,16 +106,19 @@ export interface NumberEditProps {
 
     /**
      * 最小值，默认 `-Infinity`
+     * @default -Infinity
      */
     "min"?: number;
 
     /**
      * 最大值，默认 `Infinity`
+     * @default Infinity
      */
     "max"?: number;
 
     /**
      * 步进步长，默认 `1`
+     * @default 1
      */
     "step"?: number;
 
@@ -126,21 +134,25 @@ export interface NumberEditProps {
 
     /**
      * 科学计数法策略，默认 `auto`
+     * @default "auto"
      */
     "scientific"?: ScientificMode;
 
     /**
      * `auto` 模式触发阈值：十进制有效数字位数超过它即转科学计数法，默认 `15` （贴近 JS number 的精度极限）。
+     * @default 15
      */
     "scientificThreshold"?: number;
 
     /**
      * 千分位分隔：`true` 用 `,`，或传自定义分隔符字符串；默认关闭
+     * @default false
      */
     "thousandSeparator"?: boolean | string;
 
     /**
      * 小数点符号，默认 `.`
+     * @default "."
      */
     "decimalSeparator"?: string;
 
@@ -156,6 +168,7 @@ export interface NumberEditProps {
 
     /**
      * 是否显示步进按钮，默认 `true`
+     * @default true
      */
     "controls"?: boolean;
 

@@ -6,24 +6,25 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: number]: DocsTypePlaceholder;
 };
 type CheckboxChangeDetails = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
+type Child = DocsTypePlaceholder;
+type DataValue = DocsTypePlaceholder;
 
 export interface CheckboxProps {
     /**
-     * Defines a string value that labels the current element.
+     * 组件内显示的内容。
      */
-    "aria-label"?: (string | undefined) & (string);
-
-    /**
-     * 暂无说明。
-     */
-    "children"?: (ReactNode | undefined) & (ReactNode);
+    "children"?: Child;
 
     /**
      * 是否半选状态
      * @default false
      */
     "indeterminate"?: boolean;
+
+    /**
+     * 为缺少可见标签的控件提供无障碍名称。
+     */
+    "aria-label"?: (DataValue) & (string);
 
     /**
      * 复选框的大小, 默认为 medium
@@ -36,17 +37,17 @@ export interface CheckboxProps {
     "value"?: string | number;
 
     /**
-     * 暂无说明。 与 defaultChecked 互斥，不能同时提供。
+     * 控制是否选中。通过 onCheckedChange 同步选中状态。 与 defaultChecked 互斥，不能同时提供。
      */
     "checked"?: boolean;
 
     /**
-     * 暂无说明。 与 checked 互斥，不能同时提供。
+     * 非受控模式下首次渲染时是否选中。 与 checked 互斥，不能同时提供。
      */
     "defaultChecked"?: boolean;
 
     /**
-     * 暂无说明。
+     * 选中状态变化时接收新的选中状态。
      */
     "onCheckedChange"?: ((checked: boolean, details: CheckboxChangeDetails) => void);
 }

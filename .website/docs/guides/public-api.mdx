@@ -12,14 +12,14 @@ status = "experimental"
 ## 全局配置
 
 ```tsx
-<ConfigProvider designSystem="md3" colorMode="light" size="medium" density="standard">
+<ConfigProvider designSystem="crab" colorMode="light" size="medium" density="standard">
     <App />
 </ConfigProvider>
 ```
 
 | 字段 | 取值 | 含义 |
 | --- | --- | --- |
-| designSystem | md3 / macos / shadcn | MD3 Expressive、macOS、shadcn/ui；默认 md3 |
+| designSystem | crab | 可省略，始终使用 Crab UI |
 | colorMode | light / dark | 解析后的明暗；默认 light |
 | brandColor | 不透明十六进制颜色 / null | 显式品牌覆盖；null 恢复所选体系默认品牌 |
 | size | small / medium / large | 控件尺寸档位；默认 medium |
@@ -60,6 +60,10 @@ Menu 使用 `openKeys` / `defaultOpenKeys` / `onOpenKeysChange` 表达子菜单�
 
 字段型选择器的弹层定位包含自身标签、控件和说明或错误信息，向上翻转时也不遮挡字段内容。定位边界与实际焦点、悬停和宽度参照分别管理，不扩大到相邻字段或整个表单。
 
+## 字段反馈
+
+`label` 固定在编辑区上方。`errorText`、`warningText`、`supportingText` 按优先级共用下方的反馈区。错误默认设置 `aria-invalid`，警告保留有效状态。为独立错误说明设置 `aria-describedby` 时，控件会合并内部提示和计数的关联。
+
 ## Form 适配
 
 Form 默认连接 `value` / `onValueChange`。Checkbox、Radio、Switch 等布尔控件使用 `adapter="checked"`；原生 input/textarea 使用 `adapter="native"`，原生 checkbox 使用 `adapter="nativeChecked"`。复杂控件通过公开 `FieldAdapter` 和 `fieldAdapters` 明确读写规则。
@@ -76,7 +80,7 @@ Form 默认连接 `value` / `onValueChange`。Checkbox、Radio、Switch 等布�
 
 ## 可访问性与扩展
 
-原生属性经 `Omit` 继承后声明必要覆盖；互斥能力和图标按钮名称等约束由联合类型表达。ref 使用 React 19 普通 prop，关联 ID 使用 `useId`；键盘模型、焦点恢复、禁用和加载语义不随设计体系变化。
+原生属性经 `Omit` 继承后声明必要覆盖；互斥能力和图标按钮名称等约束由联合类型表达。ref 作为普通属性接收节点引用或清理回调，关联 ID 使用 `useId`；键盘模型、焦点恢复、禁用和加载语义不随设计体系变化。
 
 专门能力允许独立接口，例如 Button 的 `xs / s / m / l / xl`、分页的 pageSize、树的具名集合、编辑器的内容模型。扩展必须在组件 API 中明确，不能以一个泛用 onChange 混合不同数据模型。
 

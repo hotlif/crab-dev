@@ -15,23 +15,23 @@ type HTMLElement = DocsTypePlaceholder;
 type InteractionEvent<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type Pt = DocsTypePlaceholder;
 type Record<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0, T1] };
-type RefObject<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type RoutingRect = DocsTypePlaceholder;
 type ViewportState = DocsTypePlaceholder;
 
 export interface FlowConnectionsOptions {
     /**
-     * 暂无说明。
+     * 可用于连线的端口。
      */
     "ports": readonly FlowPort[];
 
     /**
-     * 暂无说明。
+     * 画布上的连线集合。
      */
     "edges": readonly FlowConnectionEdge[];
 
     /**
-     * 暂无说明。
+     * 各条连线的路径信息。
      */
     "routes": EdgeRoutes;
 
@@ -41,32 +41,32 @@ export interface FlowConnectionsOptions {
     "nodeRects"?: Record<string, RoutingRect>;
 
     /**
-     * 暂无说明。
+     * 当前选中的连线 ID。
      */
     "selectedEdgeId"?: string | null;
 
     /**
-     * 暂无说明。
+     * 画布容器的元素引用。
      */
-    "containerRef": RefObject<HTMLElement | null>;
+    "containerRef": Ref<HTMLElement | null>;
 
     /**
-     * 暂无说明。
+     * 当前视口的位置和缩放比例。
      */
     "viewport": ViewportState;
 
     /**
-     * 暂无说明。
+     * 标记画布数据的修订版本。
      */
     "revision": string | number | object;
 
     /**
-     * 暂无说明。
+     * 禁用交互。
      */
     "disabled"?: boolean;
 
     /**
-     * 暂无说明。
+     * 标记当前交互是否激活。
      */
     "active"?: boolean;
 
@@ -81,17 +81,17 @@ export interface FlowConnectionsOptions {
     "validateConnection"?: (change: FlowConnectionChange) => string | null | undefined;
 
     /**
-     * 暂无说明。
+     * 建立连接时接收连接信息。
      */
     "onConnect"?: (change: FlowConnectionChange) => void;
 
     /**
-     * 暂无说明。
+     * 连线路径变化时调用。
      */
     "onRouteChange"?: (change: { edgeId: string; points: Pt[] | null; }) => void;
 
     /**
-     * 暂无说明。
+     * 连线交互状态变化时调用。
      */
     "onInteractionChange"?: (event: InteractionEvent<FlowInteraction>) => void;
 
@@ -101,7 +101,7 @@ export interface FlowConnectionsOptions {
     "hitRadius"?: number;
 
     /**
-     * 暂无说明。
+     * 开始拖动所需的最小位移。
      */
     "dragThreshold"?: number;
 }

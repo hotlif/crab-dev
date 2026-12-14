@@ -5,13 +5,18 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type HTMLDivElement = DocsTypePlaceholder;
 type HTMLInputElement = DocsTypePlaceholder;
 type LineEditChangeDetails = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 
 export interface LineEditProps {
+    /**
+     * 以空格分隔的说明元素 ID，与内置说明和计数合并。
+     */
+    "aria-describedby"?: string;
+
     /**
      * 字段外观，默认 outlined；bordered=false 时由宿主提供外观。
      * @default "outlined"
@@ -19,7 +24,7 @@ export interface LineEditProps {
     "appearance"?: "outlined" | "filled";
 
     /**
-     * 与输入框关联的可见标签。MD3 描边字段使用浮动标签，桌面主题的标签在输入框起始侧。
+     * 与输入框关联的可见标签。固定显示在控件上方。
      */
     "label"?: string;
 
@@ -34,14 +39,19 @@ export interface LineEditProps {
     "errorText"?: string;
 
     /**
+     * 警告会替换帮助文字，保留有效输入，允许继续提交。
+     */
+    "warningText"?: string;
+
+    /**
      * input 元素的 ref
      */
-    "ref"?: Ref<HTMLInputElement>;
+    "ref"?: RefTarget<HTMLInputElement>;
 
     /**
      * 容器 div 的 ref
      */
-    "containerRef"?: Ref<HTMLDivElement>;
+    "containerRef"?: RefTarget<HTMLDivElement>;
 
     /**
      * 设置单行文本输入框的大小，默认为 medium
@@ -51,12 +61,12 @@ export interface LineEditProps {
     /**
      * 前缀图标
      */
-    "prefix"?: ReactNode;
+    "prefix"?: Child;
 
     /**
      * 后缀图标
      */
-    "suffix"?: ReactNode;
+    "suffix"?: Child;
 
     /**
      * 验证状态，影响边框颜色以提供即时反馈
@@ -85,17 +95,17 @@ export interface LineEditProps {
     "showCount"?: boolean;
 
     /**
-     * 暂无说明。 与 defaultValue 互斥，不能同时提供。
+     * 受控值。收到 onValueChange 后由调用方更新。 与 defaultValue 互斥，不能同时提供。
      */
     "value"?: string;
 
     /**
-     * 暂无说明。 与 value 互斥，不能同时提供。
+     * 非受控模式的初始值，后续变化由组件管理。 与 value 互斥，不能同时提供。
      */
     "defaultValue"?: string;
 
     /**
-     * 暂无说明。
+     * 值变化时接收新值。受控模式下请同步更新 value。
      */
     "onValueChange"?: ((value: string, details: LineEditChangeDetails) => void);
 }

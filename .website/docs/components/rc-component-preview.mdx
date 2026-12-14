@@ -8,16 +8,38 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-component-preview.js";
+import { demos } from "../_generated/rc-component-preview.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as PreviewPropsNativeAttributesRows } from "../_generated_api/rc-component-preview-native.js";
 
 # ComponentPreview 组件预览
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-component-preview</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+传入 title、sourceCode，并渲染对应 children。
+
+```tsx
+import Preview from "@crab-dev/rc-component-preview";
+export default function Example() {
+    return (
+        <Preview title="欢迎信息" sourceCode={"<p>欢迎学习 Crab UI</p>"} defaultExpanded>
+            <p>欢迎学习 Crab UI</p>
+        </Preview>
+    );
+}
+```
+
+### 适用场景
+
+- 组件文档需要同时展示效果、解释和可复制源码。
+- 示例要在隔离工作台中打开，同时保留站内阅读上下文。
+
+业务内容展示请使用 Card；纯代码文档不需要启动交互预览。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,17 +47,49 @@ import { demos, documents, guide } from "../_generated/rc-component-preview.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
+#### 代码展示
+
 ##### 代码主题 — 浅色和深色源码同时展开，核对语法颜色、背景与行号；实时按钮跟随页面主题。
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+ComponentPreview 把运行中的示例、标题说明、源码、复制和工作台入口组合成文档卡片。它服务于学习和验证，不是业务页面中的普通 Card。
+
+### 使用要点
+
+- title 说明示例主题，description 解释学习目标，不能只重复组件名。
+- sourceCode 必须与实际运行示例来自同一文件，避免效果与代码漂移。
+- density 调整舞台留白，不能掩盖示例自身的尺寸问题。
+
+### 使用注意事项
+
+`compact`、`regular` 和 `spacious` 控制演示区域留白，与全局数据密度独立。调用方通过 `onCopyCode` 处理复制结果，失败时应在操作附近说明原因。
+
+### 无障碍
+
+- 预览操作要形成命名清楚的操作组，展开源码时同步 aria-expanded。
+- iframe 或隔离预览需要可访问标题、合理 Tab 顺序和可恢复的失败状态。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-component-preview.ts" symbol="PreviewProps" component="Preview" />
+
+<details data-docs-native-props>
+<summary>Preview 继承的原生属性（365 项）</summary>
+
+<NativeAttributes symbol="PreviewPropsNativeAttributes" rows={PreviewPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -43,13 +97,10 @@ import { demos, documents, guide } from "../_generated/rc-component-preview.js";
 
 不会。sourceCode 只用于阅读和复制，运行效果来自 children。网站生成器从真实示例文件读取源码。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-component-preview.ts" symbol="PreviewProps" component="Preview" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Preview 继承的原生属性（277 项）</summary>
+[Prose 长文本排版](/components/rc-prose) [ConfigProvider 全局配置](/components/rc-config-provider)
 
-<API source="../_generated_api/rc-component-preview-native.ts" symbol="PreviewPropsNativeAttributes" component="Preview 继承的原生属性" />
-
-</details>
+</div>

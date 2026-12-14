@@ -8,16 +8,38 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-spin.js";
+import { demos } from "../_generated/rc-spin.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as SpinPropsNativeAttributesRows } from "../_generated_api/rc-spin-native.js";
+
+import { rows as SpinIndicatorPropsNativeAttributesRows } from "../_generated_api/rc-spin-SpinIndicatorProps-native.js";
+
+import { rows as ExpressiveSpinIndicatorPropsNativeAttributesRows } from "../_generated_api/rc-spin-ExpressiveSpinIndicatorProps-native.js";
 
 # Spin 加载中
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-spin</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+通过 tip 说明正在执行的操作。
+
+```tsx
+import Spin from "@crab-dev/rc-spin";
+export default function Example() {
+    return <Spin tip="正在读取项目" />;
+}
+```
+
+### 适用场景
+
+- 局部请求或计算没有可靠完成比例。
+- 内容需要暂时阻止重复操作，并用 tip 解释正在做什么。
+
+页面结构可预测时 Skeleton 更稳定；有真实进度值时使用 determinate Progress。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -41,13 +63,63 @@ import { demos, documents, guide } from "../_generated/rc-spin.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Spin 显示不确定时长的处理状态，可以单独出现或覆盖某个内容区域。它告诉用户任务仍在进行，但不代表具体百分比。
+
+### 使用要点
+
+- spinning 控制状态，delay 避免极短任务闪一下。
+- wrapper 模式只覆盖相关区域，不应冻结整个应用。
+- tip 使用具体动词，如“正在保存报表”，不要只写“加载中”。
+
+### 使用注意事项
+
+延迟显示只影响指示器出现的时机。忙碌期间保留可读的状态说明，减少动画时也要让用户知道任务仍在运行。
+
+### 无障碍
+
+- 容器设置 busy 状态并提供简短 status 文本，完成后及时移除。
+- 减少动态效果时保留静态进度提示；不要让装饰指示器进入 Tab 顺序。
+
+<ApiPanel>
+
+## API
+
+[SpinProps](#api-SpinProps) · [SpinIndicatorProps](#api-SpinIndicatorProps) · [ExpressiveSpinIndicatorProps](#api-ExpressiveSpinIndicatorProps)
+
+<API source="../_generated_api/rc-spin.ts" symbol="SpinProps" component="Spin" />
+
+<details data-docs-native-props>
+<summary>Spin 继承的原生属性（363 项）</summary>
+
+<NativeAttributes symbol="SpinPropsNativeAttributes" rows={SpinPropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-spin-SpinIndicatorProps.ts" symbol="SpinIndicatorProps" component="SpinIndicator" />
+
+<details data-docs-native-props>
+<summary>SpinIndicator 继承的原生属性（546 项）</summary>
+
+<NativeAttributes symbol="SpinIndicatorPropsNativeAttributes" rows={SpinIndicatorPropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-spin-ExpressiveSpinIndicatorProps.ts" symbol="ExpressiveSpinIndicatorProps" component="ExpressiveSpinIndicator" />
+
+<details data-docs-native-props>
+<summary>ExpressiveSpinIndicator 继承的原生属性（363 项）</summary>
+
+<NativeAttributes symbol="ExpressiveSpinIndicatorPropsNativeAttributes" rows={ExpressiveSpinIndicatorPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -55,31 +127,10 @@ import { demos, documents, guide } from "../_generated/rc-spin.js";
 
 不会。这里的 700 ms 定时等待模拟请求；接入业务时替换为真实异步函数。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-spin.ts" symbol="SpinProps" component="Spin" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Spin 继承的原生属性（277 项）</summary>
+[Skeleton 骨架屏](/components/rc-skeleton) [Empty 空状态](/components/rc-empty)
 
-<API source="../_generated_api/rc-spin-native.ts" symbol="SpinPropsNativeAttributes" component="Spin 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-spin-SpinIndicatorProps.ts" symbol="SpinIndicatorProps" component="SpinIndicator" />
-
-<details data-docs-native-props>
-<summary>SpinIndicator 继承的原生属性（485 项）</summary>
-
-<API source="../_generated_api/rc-spin-SpinIndicatorProps-native.ts" symbol="SpinIndicatorPropsNativeAttributes" component="SpinIndicator 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-spin-ExpressiveSpinIndicatorProps.ts" symbol="ExpressiveSpinIndicatorProps" component="ExpressiveSpinIndicator" />
-
-<details data-docs-native-props>
-<summary>ExpressiveSpinIndicator 继承的原生属性（277 项）</summary>
-
-<API source="../_generated_api/rc-spin-ExpressiveSpinIndicatorProps-native.ts" symbol="ExpressiveSpinIndicatorPropsNativeAttributes" component="ExpressiveSpinIndicator 继承的原生属性" />
-
-</details>
+</div>

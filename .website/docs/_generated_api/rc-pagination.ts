@@ -5,26 +5,25 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type Event = DocsTypePlaceholder;
 type PaginationChangeDetails = DocsTypePlaceholder;
 type PaginationShowTotal = DocsTypePlaceholder;
 type PaginationSize = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
-type SyntheticEvent = DocsTypePlaceholder;
 
 export interface PaginationProps {
     /**
-     * 暂无说明。 与 defaultValue 互斥，不能同时提供。
+     * 受控值。收到 onValueChange 后由调用方更新。 与 defaultValue 互斥，不能同时提供。
      */
     "value"?: number;
 
     /**
-     * 暂无说明。 与 value 互斥，不能同时提供。
+     * 非受控模式的初始值，后续变化由组件管理。 与 value 互斥，不能同时提供。
      */
     "defaultValue"?: number;
 
     /**
-     * 暂无说明。
+     * 值变化时接收新值。受控模式下请同步更新 value。
      */
     "onValueChange"?: ((value: number, details: PaginationChangeDetails) => void);
 
@@ -72,12 +71,12 @@ export interface PaginationProps {
     /**
      * 每页条数变更回调（下拉切换时触发；同时触发 `onValueChange`，reason 为 page-size）
      */
-    "onPageSizeChange"?: (pageSize: number, details: { page: number; event?: SyntheticEvent | Event; }) => void;
+    "onPageSizeChange"?: (pageSize: number, details: { page: number; event?: Event; }) => void;
 
     /**
      * 每页条数下拉项的文本格式化（默认 `${n} / 页`）
      */
-    "pageSizeLabel"?: (pageSize: number) => ReactNode;
+    "pageSizeLabel"?: (pageSize: number) => Child;
 
     /**
      * 上一页 aria-label 默认使用当前语言的“上一页”。
@@ -95,12 +94,12 @@ export interface PaginationProps {
     "pageLabel"?: (page: number) => string;
 
     /**
-     * 暂无说明。 与 defaultPageSize 互斥，不能同时提供。
+     * 每页显示的条目数。 与 defaultPageSize 互斥，不能同时提供。
      */
     "pageSize"?: number;
 
     /**
-     * 暂无说明。 与 pageSize 互斥，不能同时提供。
+     * 非受控模式的初始每页条目数。 与 pageSize 互斥，不能同时提供。
      */
     "defaultPageSize"?: number;
 }

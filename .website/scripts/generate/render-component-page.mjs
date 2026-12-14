@@ -1,6 +1,5 @@
 import { parseTypeScript, visitSyntax } from "./syntax.mjs";
 import { GENERATED_MARKER, normalizeNewlines } from "./format.mjs";
-import { readLibraryMetadata } from "../../../scripts/library-manifest.mjs";
 
 export function escapeJsDoc(value) {
     // Wake 0.1.45 scans interface braces without treating JSDoc apostrophes as
@@ -120,7 +119,7 @@ export function apiRecordMarkup(record, slug) {
     const tag = current => `<API source="../_generated_api/${current.generatedFileName}" symbol="${current.symbol}" component="${current.component}" />`;
     return [
         primary.props?.length === 0 ? `### ${record.component}` : tag(primary),
-        native && `<details data-docs-native-props>\n<summary>${record.component} 继承的原生属性（${native.props.length} 项）</summary>\n\n${tag(native)}\n\n</details>`,
+        native && `<details data-docs-native-props>\n<summary>${record.component} 继承的原生属性（${native.props.length} 项）</summary>\n\n<NativeAttributes symbol="${native.symbol}" rows={${native.symbol}Rows} />\n\n</details>`,
     ].filter(Boolean).join("\n\n");
 }
 
@@ -152,49 +151,34 @@ export function validateComponentGuide(guide, slug) {
     assertDetailedItems(guide.avoidWhen, 1, "avoidWhen", slug);
     assertDetailedItems(guide.essentials, 3, "essentials", slug);
     assertDetailedItems(guide.accessibility, 2, "accessibility", slug);
-    for (const { id: design } of readLibraryMetadata().designSystems) {
-        const reference = guide.designSystems?.[design];
-        if (typeof reference?.basis !== "string" || reference.basis.trim().length < 20) {
-            throw new Error(`${slug}: 新手指南 designSystems.${design}.basis 过短`);
-        }
-        if (!Array.isArray(reference.references) || reference.references.length === 0
-            || reference.references.some(link => typeof link !== "string" || !link.startsWith("https://"))) {
-            throw new Error(`${slug}: 新手指南 designSystems.${design}.references 必须是 HTTPS 链接列表`);
-        }
-    }
 }
 
-export function markdownList(items) {
-    return items.map((item) => `- ${item}`).join("\n");
+function mdxText(value) {
+    return value.replace(/[&<>{}]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "{": "&#123;", "}": "&#125;" })[character]);
 }
 
-export function componentGuideMarkup(guide) {
-    if (!guide) return "";
-    const labels = Object.fromEntries(readLibraryMetadata().designSystems.map(design => [design.id, design.title]));
-    const references = Object.entries(labels).map(([design, label]) => {
-        const record = guide.designSystems[design];
-        return `- **${label}**：${record.basis} ${record.references.map((link, index) => `[依据 ${index + 1}](${link})`).join(" · ")}`;
-    }).join("\n");
+function markdownList(items) {
+    return items.map(item => `- ${mdxText(item)}`).join("\n");
+}
+
+function scenarios(guide) {
     return `### 适用场景
 
-${guide.useWhen.join(" ")}
+${markdownList(guide.useWhen)}
 
-${guide.avoidWhen.join(" ")}
+${guide.avoidWhen.map(mdxText).join("\n\n")}`;
+}
+
+export function componentGuideMarkup(guide, usageNotes = "", includeScenarios = true) {
+    return `${mdxText(guide.definition)}${includeScenarios ? "\n\n" + scenarios(guide) : ""}
 
 ### 使用要点
 
-${markdownList(guide.essentials)}
+${markdownList(guide.essentials)}${usageNotes ? `\n\n### 使用注意事项\n\n${usageNotes}` : ""}
 
 ### 无障碍
 
-${markdownList(guide.accessibility)}
-
-### 设计依据与覆盖
-
-${references}
-
-设计依据不等于完成验收；当前状态与适用边界见[覆盖矩阵](/guides/design-coverage)。
-`;
+${markdownList(guide.accessibility)}`;
 }
 
 export function createDemoSearchMetadata(demos) {
@@ -205,7 +189,7 @@ export function createDemoSearchMetadata(demos) {
     ];
     let currentGroup;
     for (const demo of demos) {
-        if (demo.group !== null && demo.group !== currentGroup) {
+        if (!demo.designs && demo.group !== null && demo.group !== currentGroup) {
             lines.push(`#### ${searchHeadingText(demo.group)}`, "");
             currentGroup = demo.group;
         }
@@ -217,54 +201,63 @@ export function createDemoSearchMetadata(demos) {
 
 export function componentFaqMarkup(lesson) {
     if (!lesson?.faq.length) return "";
-    const text = value => value.replace(/[&<>{}]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "{": "&#123;", "}": "&#125;" })[character]);
-    return `## 常见问题\n\n${lesson.faq.map(item => `### ${text(item.question)}\n\n${text(item.answer)}`).join("\n\n")}`;
+    return `## 常见问题\n\n${lesson.faq.map(item => `### ${mdxText(item.question)}\n\n${mdxText(item.answer)}`).join("\n\n")}`;
 }
 
-export function createPage(canonicalSource, slug, demos, api, lesson, referenceTokens = [], guide, description, documents) {
-    const searchDemos = documents ? demos.filter(demo => Object.values(documents).some(document => document.demos.includes(demo.id.split('/').at(-1))))
-        .map(demo => ({ ...demo, group: null })) : demos;
+function quickStartMarkup({ goal, sourceCode, href }) {
+    const example = href
+        ? `[在独立工作台运行示例](${href})`
+        : `\`\`\`tsx\n${sourceCode.trimEnd()}\n\`\`\``;
+    return `## 快速开始\n\n${mdxText(goal)}\n\n${example}`;
+}
+
+function relatedMarkup(slug, related, titles) {
+    if (!related?.length) return "";
+    const links = related.map(id => {
+        if (id === slug || !titles.has(id)) throw new Error(`${slug}: 无效相关组件 ${id}`);
+        return `[${mdxText(titles.get(id))}](/components/${id})`;
+    });
+    return `## 相关组件\n\n<div className="crab-docs-related">\n\n${links.join(" ")}\n\n</div>`;
+}
+
+export function createPage(canonicalSource, slug, demos, api, lesson, referenceTokens = [], guide, description, { quickStart, titles } = {}) {
     const normalized = normalizeNewlines(canonicalSource);
     const frontmatterMatch = normalized.match(/^(\+\+\+\n[\s\S]*?\n\+\+\+)\n+/);
     if (!frontmatterMatch) {
         throw new Error(`${slug}: index.mdx 缺少 TOML frontmatter`);
     }
     const body = normalized.slice(frontmatterMatch[0].length);
-    const workbenchLink = /^\[打开[^\]]*工作台\]\([^\n)]*\/workbench\/\)\s*$/m;
+    const workbenchLink = /^\[打开[^\]]*工作台\]\([^\n)]*\/workbench\/\)\s*$/gm;
     if (slug === "rc-token-global") {
-        const content = body.replace(/(^# [^\n]+\n)/, '$1\n<DesignIntroduction documents={documents} />\n')
+        const content = body
             .replace(workbenchLink, "")
-            .replace(/<Demos\b[^>]*\/>/g, '<ComponentDemos demos={demos} documents={documents} />')
+            .replace(/<Demos\b[^>]*\/>/g, '<ComponentDemos demos={demos} />')
             .replace(/\{\/\* token-reference:([\w-]+) \*\/\}/g, '<TokenReference group="$1" />')
             .replace("{/* token-tutorial */}", "<Tutorial tutorial={tutorial} />");
         const tokenIndex = referenceTokens.map(entry => `${entry.key} · ${entry.value} · ${entry.expression} · ${entry.variable}`).join("\n\n");
-        return `${frontmatterMatch[1]}\n\n{/* ${GENERATED_MARKER} */}\n\nimport TokenReference from "../site/tokenReference.js";\nimport Tutorial from "../site/tutorial.js";\nimport { tutorial } from "../_generated_tutorials/${slug}.js";\nimport ComponentDemos from "../site/componentDemos.js";\nimport { DesignIntroduction } from "../site/componentDesignGuide.js";\nimport { demos, documents } from "../_generated/${slug}.js";\n\n${content.trim()}\n\n<div hidden aria-hidden="true" data-docs-search-index="tokens">\n\n@crab-dev/rc-token-global\n\n${tokenIndex}\n\n</div>\n\n${createDemoSearchMetadata(demos).trimEnd()}\n`;
+        return `${frontmatterMatch[1]}\n\n{/* ${GENERATED_MARKER} */}\n\nimport TokenReference from "../site/tokenReference.js";\nimport Tutorial from "../site/tutorial.js";\nimport { tutorial } from "../_generated_tutorials/${slug}.js";\nimport ComponentDemos from "../site/componentDemos.js";\nimport { demos } from "../_generated/${slug}.js";\n\n${content.trim()}\n\n<div hidden aria-hidden="true" data-docs-search-index="tokens">\n\n@crab-dev/rc-token-global\n\n${tokenIndex}\n\n</div>\n\n${createDemoSearchMetadata(demos).trimEnd()}\n`;
     }
-    if (!workbenchLink.test(body)) {
+    if (!body.match(workbenchLink)) {
         throw new Error(`${slug}: index.mdx 缺少工作台入口，无法确定预览插入位置`);
     }
     if (!/<Demos\b[^>]*\/>/.test(body)) {
         throw new Error(`${slug}: index.mdx 缺少 Demos 标签`);
     }
 
-    // Component reference pages show one collection. Teaching steps remain in the
-    // practice tutorials; repeating their first step here separated related demos.
     const hasDemos = demos.length > 0;
     const heading = body.match(/^# [^\n]+/m)?.[0] ?? `# ${lesson?.title ?? slug}`;
     const frontmatter = description
         ? frontmatterMatch[1].replace(/^description = .+$/m, `description = ${JSON.stringify(description)}`)
         : frontmatterMatch[1];
-    const imports = documents
-        ? `import ComponentDemos from "../site/componentDemos.js";\nimport ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";\nimport { demos, documents, guide } from "../_generated/${slug}.js";`
-        : hasDemos || !lesson
+    const imports = hasDemos || !lesson
         ? `import ComponentDemos from "../site/componentDemos.js";\nimport { demos } from "../_generated/${slug}.js";`
         : `import Tutorial from "../site/tutorial.js";\nimport { tutorial } from "../_generated_tutorials/${slug}.js";`;
-    const examples = documents
-        ? `${createDemoSearchMetadata(searchDemos)}\n<DesignExampleIntroduction documents={documents} />\n\n<ComponentDemos demos={demos} documents={documents} />`
-        : hasDemos || !lesson
+    const examples = hasDemos || !lesson
         ? `${createDemoSearchMetadata(demos)}\n<ComponentDemos demos={demos} />`
         : '<Tutorial tutorial={tutorial} />';
-    const notes = body
+    const usageNotes = body.split(/^## 使用注意事项[ \t]*\n/m)[1]?.split(/^#{1,3} /m, 1)[0].trim();
+    const start = hasDemos && quickStart;
+    const guidance = guide ? componentGuideMarkup(guide, usageNotes, !start) : body
         .replace(/^# [^\n]+\n+/m, "")
         .replace(workbenchLink, "")
         .replace(/<Demos\b[^>]*\/>/g, "")
@@ -272,26 +265,37 @@ export function createPage(canonicalSource, slug, demos, api, lesson, referenceT
         .replace(/^## (?:API|代码演示|Light \/ Dark 并排示例)\s*$/gm, "")
         .replace(/^## /gm, "### ")
         .trim();
-    // Authored design documents replace the legacy mixed-design narrative.
-    // Public behavior and accessibility remain shared; API still comes from real types.
-    const guidance = documents ? '<ComponentDesignGuide guide={guide} documents={documents} />'
-        : [notes, componentGuideMarkup(guide).trim()].filter(Boolean).join("\n\n");
     const apiRecords = api === null ? [] : Array.isArray(api) ? api : [api];
-    const apiMarkup = apiRecords.length === 0 ? "" : "## API\n\n" + apiRecords.map(record => apiRecordMarkup(record, slug)).join("\n\n");
+    const inherited = apiRecords.map(record => splitApiRecord(record, slug).native).filter(Boolean);
+    const nativeImports = inherited.length ? [
+        'import NativeAttributes from "../site/nativeAttributes.js";',
+        ...inherited.map(item => `import { rows as ${item.symbol}Rows } from "../_generated_api/${item.generatedFileName.replace(/\.ts$/, ".js")}";`),
+    ] : [];
+    const types = apiRecords.filter(record => !record.props || record.props.some(prop => !prop.native));
+    const apiMarkup = apiRecords.length === 0 ? "" : [
+        "<ApiPanel>",
+        "## API",
+        types.length > 1 && types.map(({ symbol }) => `[${symbol}](#api-${symbol})`).join(" · "),
+        ...apiRecords.map(record => apiRecordMarkup(record, slug)),
+        "</ApiPanel>",
+    ].filter(Boolean).join("\n\n");
     return [
         frontmatter,
         `{/* ${GENERATED_MARKER} */}`,
-        imports,
+        apiMarkup ? `${imports}\nimport ApiPanel from "../site/apiPanel.js";` : imports,
+        ...nativeImports,
         heading,
         `<div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/${slug}</div>`,
-        documents && '## 设计与用法\n\n<DesignIntroduction documents={documents} />',
+        start && quickStartMarkup(start),
+        start && guide && scenarios(guide),
         // Keep existing deep links without reintroducing duplicate headings or previews.
         '<div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />',
         "## 示例",
         examples,
-        !documents && `[打开完整组件工作台](/components/${slug}/workbench/)`,
-        guidance && `## 使用说明\n\n${guidance}`,
-        componentFaqMarkup(lesson),
+        guidance && '<div id="使用说明" data-docs-example-anchor />',
+        guidance && `## 使用指南\n\n${guidance}`,
         apiMarkup,
+        componentFaqMarkup(lesson),
+        relatedMarkup(slug, guide?.related, titles),
     ].filter(Boolean).join("\n\n") + "\n";
 }

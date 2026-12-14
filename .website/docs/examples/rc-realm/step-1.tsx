@@ -1,5 +1,5 @@
-import { useState, useId, useEffect } from "react";
-import Realm, { type RemoteContainer } from "@crab-dev/rc-realm";
+import { useState, useId, useEffect } from "@crab-dev/aot-dom";
+import { LegacyRealm as Realm, type RemoteContainer } from "@crab-dev/rc-realm";
 function Welcome({ message }: { message: string }) {
     return <p>{message}</p>;
 }
@@ -20,7 +20,7 @@ export default function Example() {
         return () => {
             delete target[scope];
         };
-    }, [scope]);
+    });
     return ready ? (
         <Realm
             entry="/virtual/remoteEntry.js"

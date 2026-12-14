@@ -8,7 +8,7 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
 type CSSProperties = DocsTypePlaceholder;
 type HTMLDivElement = DocsTypePlaceholder;
 type Partial<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type ScatterChartPalette = DocsTypePlaceholder;
 type ScatterChartSeries = DocsTypePlaceholder;
 type ScatterPointClickInfo = DocsTypePlaceholder;
@@ -60,17 +60,17 @@ export interface ScatterChartProps {
     "labels"?: { legend?: string; series?: string; point?: string; x?: string; y?: string; };
 
     /**
-     * 暂无说明。
+     * 附加到根元素的 CSS 类名。
      */
     "className"?: string;
 
     /**
-     * 暂无说明。
+     * 根元素的内联样式。
      */
     "style"?: CSSProperties;
 
     /**
-     * 暂无说明。
+     * 接收挂载后的元素或组件实例，具体类型见签名。
      */
-    "ref"?: Ref<HTMLDivElement>;
+    "ref"?: RefTarget<HTMLDivElement>;
 }

@@ -14,7 +14,7 @@ type ConfigSize = DocsTypePlaceholder;
 
 export interface ConfigProviderProps {
     /**
-     * 设计体系；省略继承父级，根级默认 md3。
+     * 唯一设计标识为 crab，通常可省略。
      */
     "designSystem"?: ConfigDesignSystem;
 

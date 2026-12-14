@@ -5,73 +5,44 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
+type EventHandlers<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type HTMLDivElement = DocsTypePlaceholder;
-type P = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
+type Node = DocsTypePlaceholder;
+type Readonly<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RealmData = DocsTypePlaceholder;
 type RealmError = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
-type SharedConfig = DocsTypePlaceholder;
+type Record<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0, T1] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type Src = DocsTypePlaceholder;
 
 export interface RealmProps {
     /**
-     * Props forwarded to the remote component or mount lifecycle without changing its protocol.
-     */
-    "remoteProps"?: P;
-
-    /**
-     * remoteEntry.js 完整 URL
-     */
-    "entry": string;
-
-    /**
-     * MF 容器全局名（ModuleFederationPlugin 的 name）；module 型下仅作缓存键与错误信息
-     */
-    "scope": string;
-
-    /**
-     * exposes 键, 如 ’./Widget’
-     */
-    "module": string;
-
-    /**
-     * remote 产物格式：’var’（默认, script 注入后取 globalThis[scope]）| ’module’（ESM, 经 import() 加载）
-     */
-    "entryType"?: 'var' | 'module';
-
-    /**
-     * 远程模块上的导出名, 默认 ’default’
-     */
-    "exportName"?: string;
-
-    /**
-     * 额外注入 share scope 的共享依赖
-     */
-    "shared"?: SharedConfig;
-
-    /**
-     * 全程加载期限（毫秒, script → init → get 全覆盖）, 超时判失败并使缓存失效。默认 15000
+     * 首次就绪期限，单位毫秒，默认 15000。
+     * @default 15000
      */
     "timeout"?: number;
 
     /**
      * 透传 rc-spin 的 delay 防闪烁, 默认 300
+     * @default 300
      */
     "delay"?: number;
 
     /**
      * 透传 rc-spin 的 tip；缺省根据 locale 显示加载提示
      */
-    "tip"?: ReactNode;
+    "tip"?: Child;
 
     /**
      * loading 期 Spin 包裹的占位内容（如 rc-skeleton）；默认 min-block-size 占位 div
      */
-    "fallback"?: ReactNode;
+    "fallback"?: Child;
 
     /**
      * 自定义错误态，接收原始诊断；缺省为按 locale 显示的 rc-alert + 重试操作
      */
-    "errorFallback"?: (error: RealmError, retry: () => void) => ReactNode;
+    "errorFallback"?: (error: RealmError, retry: () => void) => Child;
 
     /**
      * 远程内容就绪（已渲染 / 已 mount）回调
@@ -86,20 +57,36 @@ export interface RealmProps {
     /**
      * ref 指向 Realm 容器 div
      */
-    "ref"?: Ref<HTMLDivElement>;
+    "ref"?: RefTarget<HTMLDivElement>;
 
     /**
-     * 暂无说明。
+     * 业务数据，已同步的 URL 按远程声明校验。
      */
-    "protocol"?: 'component' | 'mount';
+    "remoteProps"?: RealmData;
 
     /**
-     * 暂无说明。
+     * 仅接收当前挂载的事件。
      */
-    "sandbox"?: true | false;
+    "events"?: EventHandlers<Record<string, unknown>>;
 
     /**
-     * 暂无说明。
+     * 交给远程组件的具名节点，节点改变时重挂。
      */
-    "styleSheets"?: string[];
+    "slots"?: Readonly<Record<string, Node>>;
+
+    /**
+     * 改变时销毁当前实例并重新挂载。
+     */
+    "instanceKey"?: string | number;
+
+    /**
+     * 关闭时释放当前挂载，默认开启。
+     * @default true
+     */
+    "enabled"?: boolean;
+
+    /**
+     * 已授权的组件地址，可以在运行时传入。
+     */
+    "src": Src;
 }

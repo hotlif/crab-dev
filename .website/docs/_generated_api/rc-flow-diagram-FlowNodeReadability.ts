@@ -5,7 +5,7 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
-type ReactNode = DocsTypePlaceholder;
+type Child = DocsTypePlaceholder;
 
 export interface FlowNodeReadability {
     /**
@@ -31,7 +31,7 @@ export interface FlowNodeReadability {
     /**
      * Full, non-interactive details shown on hover/focus. Defaults to label.
      */
-    "details"?: ReactNode;
+    "details"?: Child;
 
     /**
      * Accessible name for the details button. Defaults to the complete label.

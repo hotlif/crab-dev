@@ -8,22 +8,55 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-tag.js";
+import { demos } from "../_generated/rc-tag.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as TagPropsNativeAttributesRows } from "../_generated_api/rc-tag-native.js";
+
+import { rows as CheckableTagPropsNativeAttributesRows } from "../_generated_api/rc-tag-CheckableTagProps-native.js";
 
 # Tag 标签
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-tag</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+使用文字说明分类与状态。
+
+```tsx
+import { css } from "@crab-dev/css";
+import token from "@crab-dev/rc-token-semantic";
+import Tag from "@crab-dev/rc-tag";
+const layout = css`
+    display: grid;
+    gap: ${token.space["group-gap"]};
+`;
+export default function Example() {
+    return (
+        <div className={layout}>
+            <Tag>设计系统</Tag>
+            <Tag color="success">已完成</Tag>
+        </div>
+    );
+}
+```
+
+### 适用场景
+
+- 记录需要显示类别、属性或简短状态。
+- 用户要移除一个已输入条件，或在一组标签中切换筛选。
+
+主要动作使用 Button；长说明使用正文；大量筛选需要更完整的筛选器。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
 ## 示例
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
+
+#### 基础与外观
 
 ##### 基础用法 — 基础的标签展示，通过 `color` 属性设置不同颜色预设
 
@@ -33,6 +66,8 @@ import { demos, documents, guide } from "../_generated/rc-tag.js";
 
 ##### 标签尺寸 — 通过 `size` 属性设置标签尺寸
 
+#### 交互与自定义
+
 ##### 可选中标签 — 通过 `CheckableTag` 实现可选中/取消选中的标签
 
 ##### 可关闭标签 — 添加 `closable` 属性使标签可关闭，配合 `onClose` 回调处理关闭逻辑
@@ -41,13 +76,56 @@ import { demos, documents, guide } from "../_generated/rc-tag.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Tag 用简短文字标记分类、属性或状态，也可以作为可关闭输入片段或可切换筛选。静态标签、可关闭标签和可选择标签是不同交互语义。
+
+### 使用要点
+
+- 先决定标签是只读、closable 还是 checkable。
+- 自定义颜色要保持文字对比，并避免与反馈色混淆。
+- 关闭只移除这一项，业务数据更新和撤销由外层处理。
+
+### 使用注意事项
+
+组件使用 AOT DOM。更新标签参数时保留当前节点。受控可选标签只发出切换请求，展示状态由最新的 checked 决定。
+
+用普通 Tag 展示状态，`CheckableTag` 表示可切换的筛选条件。禁用的筛选项退出 Tab 顺序。移除操作应有可区分的名称。
+
+### 无障碍
+
+- 关闭按钮有“移除 + 标签名”的可访问名称，不能只朗读“关闭”。
+- 可选择标签表达 pressed/selected 状态，静态 Tag 不应进入 Tab 顺序。
+
+<ApiPanel>
+
+## API
+
+[TagProps](#api-TagProps) · [CheckableTagProps](#api-CheckableTagProps)
+
+<API source="../_generated_api/rc-tag.ts" symbol="TagProps" component="Tag" />
+
+<details data-docs-native-props>
+<summary>Tag 继承的原生属性（359 项）</summary>
+
+<NativeAttributes symbol="TagPropsNativeAttributes" rows={TagPropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-tag-CheckableTagProps.ts" symbol="CheckableTagProps" component="CheckableTag" />
+
+<details data-docs-native-props>
+<summary>CheckableTag 继承的原生属性（362 项）</summary>
+
+<NativeAttributes symbol="CheckableTagPropsNativeAttributes" rows={CheckableTagPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -55,22 +133,10 @@ import { demos, documents, guide } from "../_generated/rc-tag.js";
 
 不一定。onClose 只通知关闭意图，删除业务数据需要另外处理，并提供确认或撤销。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-tag.ts" symbol="TagProps" component="Tag" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Tag 继承的原生属性（275 项）</summary>
+[Badge 徽标数](/components/rc-badge) [Checkbox 复选框](/components/rc-checkbox)
 
-<API source="../_generated_api/rc-tag-native.ts" symbol="TagPropsNativeAttributes" component="Tag 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-tag-CheckableTagProps.ts" symbol="CheckableTagProps" component="CheckableTag" />
-
-<details data-docs-native-props>
-<summary>CheckableTag 继承的原生属性（275 项）</summary>
-
-<API source="../_generated_api/rc-tag-CheckableTagProps-native.ts" symbol="CheckableTagPropsNativeAttributes" component="CheckableTag 继承的原生属性" />
-
-</details>
+</div>

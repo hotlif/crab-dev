@@ -8,16 +8,43 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-flex.js";
+import { demos } from "../_generated/rc-flex.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as FlexLayoutPropsNativeAttributesRows } from "../_generated_api/rc-flex-native.js";
+
+import { rows as FlexVirtualPropsNativeAttributesRows } from "../_generated_api/rc-flex-FlexVirtualProps-native.js";
 
 # Flex 弹性布局
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-flex</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+在一组子元素之间留出间距，空间不足时按原顺序换行。
+
+```tsx
+import Flex from '@crab-dev/rc-flex';
+
+const sheetIds = [41001, 41002, 41003, 41004, 41005, 41006];
+
+export default function Example() {
+    return (
+        <Flex wrap="wrap" gap={12}>
+            {sheetIds.map(id => <span key={id} style={{ whiteSpace: 'nowrap' }}>图幅 {id}</span>)}
+        </Flex>
+    );
+}
+```
+
+### 适用场景
+
+- 标签、工具项需要沿同一方向排列，并在宽度不足时自然换行。
+- 滚动区域中有大量等高记录，或有固定宽高、需要随容器重新分行的卡片。
+
+文本行数或媒体加载会改变每项高度时，使用普通布局让浏览器根据内容排版。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,21 +52,74 @@ import { demos, documents, guide } from "../_generated/rc-flex.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
-##### 让地图图层标签自然换行 — 标签按图层的阅读顺序排列，宽度不足时折到下一行。
+#### 基础布局
 
-##### 按行浏览一万条档案 — 聚焦列表并按 End 查看最后一条档案，按 Home 回到起点。
+##### 排列方向 — 切换 direction，比较四个色块在同一块区域中横向等分和纵向等分的效果。
 
-##### 按容器宽度排列图幅卡片 — 每张图幅宽 152 像素。缩窄窗口时每行容纳的图幅变少，纵向滚动可继续浏览。
+##### 主轴与交叉轴对齐 — 用 justify 分配水平方向的剩余空间，再用 align 比较四个不同高度色块的顶部、中心和底部。
+
+##### 间距 — 切换三个常用间距，或用滑块逐像素调整文件类型标签之间的留白。
+
+##### 换行 — 拖动滑块收窄容器，再切换换行方式。每个阶段保持原宽，单行模式可以横向滚动。
+
+#### 组合布局
+
+##### 嵌套布局 — 外层 Flex 并排放置日期与活动信息，内层纵向排列标题、地点和操作。展开日程可以看到内容区如何增高。
+
+#### 虚拟滚动
+
+##### 虚拟列表 · 切换行高 — 在一万条测绘档案中切换行高。聚焦列表后，按 End 跳到末条，按 Home 返回首条。
+
+##### 虚拟卡片 · 调整卡宽 — 切换卡宽或缩窄预览区，观察每行能容纳多少张图幅。向下滚动可继续浏览 1,001 张图幅。
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Flex 可以排列和对齐一组子元素。开启虚拟模式后，它会按容器尺寸确定行列数，只为可见行及其附近的条目调用渲染函数。
+
+### 使用要点
+
+- 普通布局由 children 提供内容，用 wrap、align 和 justify 控制排布。
+- 为虚拟容器提供可测量的宽高，使用非负像素数声明 gap，并将条目内容安排在指定的 itemHeight 内。
+- getItemKey 返回记录自身的稳定标识。条目移出渲染范围后会卸载，需持续保存的状态由外层管理。
+
+### 无障碍
+
+- 源码中的阅读顺序应符合用户完成任务的顺序，尤其要核对反向排列时的 Tab 顺序。
+- 为虚拟滚动区域提供可辨识的名称，聚焦后可用方向键逐行滚动或用 Home 和 End 访问首尾。
+
+<ApiPanel>
+
+## API
+
+[FlexLayoutProps](#api-FlexLayoutProps) · [FlexVirtualProps](#api-FlexVirtualProps) · [FlexVirtualOptions](#api-FlexVirtualOptions)
+
+<API source="../_generated_api/rc-flex.ts" symbol="FlexLayoutProps" component="Flex 普通布局" />
+
+<details data-docs-native-props>
+<summary>Flex 普通布局 继承的原生属性（364 项）</summary>
+
+<NativeAttributes symbol="FlexLayoutPropsNativeAttributes" rows={FlexLayoutPropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-flex-FlexVirtualProps.ts" symbol="FlexVirtualProps" component="Flex 虚拟布局" />
+
+<details data-docs-native-props>
+<summary>Flex 虚拟布局 继承的原生属性（363 项）</summary>
+
+<NativeAttributes symbol="FlexVirtualPropsNativeAttributes" rows={FlexVirtualPropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-flex-FlexVirtualOptions.ts" symbol="FlexVirtualOptions" component="虚拟条目配置" />
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -51,24 +131,10 @@ import { demos, documents, guide } from "../_generated/rc-flex.js";
 
 将编辑状态按稳定的业务 ID 存在列表外，并用相同 ID 作为 getItemKey 的返回值。离开渲染范围的条目会卸载，换列或数据重排时跨行的卡片也可能重新挂载，此时可按 ID 恢复草稿。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-flex.ts" symbol="FlexLayoutProps" component="Flex 普通布局" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Flex 普通布局 继承的原生属性（279 项）</summary>
+[Divider 分割线](/components/rc-divider) [Masonry 瀑布流](/components/rc-masonry) [SplitPane 分栏面板](/components/rc-split-pane)
 
-<API source="../_generated_api/rc-flex-native.ts" symbol="FlexLayoutPropsNativeAttributes" component="Flex 普通布局 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-flex-FlexVirtualProps.ts" symbol="FlexVirtualProps" component="Flex 虚拟布局" />
-
-<details data-docs-native-props>
-<summary>Flex 虚拟布局 继承的原生属性（277 项）</summary>
-
-<API source="../_generated_api/rc-flex-FlexVirtualProps-native.ts" symbol="FlexVirtualPropsNativeAttributes" component="Flex 虚拟布局 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-flex-FlexVirtualOptions.ts" symbol="FlexVirtualOptions" component="虚拟条目配置" />
+</div>

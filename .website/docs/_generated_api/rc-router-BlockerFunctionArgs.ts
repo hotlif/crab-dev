@@ -10,17 +10,17 @@ type NavigationType = DocsTypePlaceholder;
 
 export interface BlockerFunctionArgs {
     /**
-     * 暂无说明。
+     * 导航前的位置。
      */
     "currentLocation": Location;
 
     /**
-     * 暂无说明。
+     * 本次导航要前往的位置。
      */
     "nextLocation": Location;
 
     /**
-     * 暂无说明。
+     * 触发本次导航的历史记录操作。
      */
     "historyAction": NavigationType;
 }

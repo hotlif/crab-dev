@@ -8,9 +8,9 @@
             "id": "step-1",
             "title": "绑定字段",
             "goal": "用 name 关联字段，通过默认 value/onValueChange 协议绑定 LineEdit，并将标签交给编辑器。",
-            "why": "labelPlacement=\"control\" 将标签、说明与错误交给控件。LineEdit 描边字段在 MD3 下使用浮动标签，在 macOS 与 shadcn 下使用同排标签，说明与错误位于输入框下方。",
-            "instruction": "修改姓名并读取表单，再从顶部外观菜单切换 macOS、MD3 Expressive 与 shadcn/ui。",
-            "expected": "提交回调拿到当前字段值；切换风格保留输入，标签和输入框一起变化。",
+            "why": "使用 labelPlacement=\"control\" 时，控件呈现标签、说明与错误。标签固定在上方，错误或警告替换下方的说明。",
+            "instruction": "修改姓名并读取表单，再从顶部外观菜单切换明暗。",
+            "expected": "提交回调拿到当前字段值。切换明暗时保留姓名和标签位置。",
             "changes": [
                 "Item 默认连接 LineEdit 的 value/onValueChange，labelPlacement=\"control\" 将标签、说明与错误交给编辑器呈现。"
             ],
@@ -22,7 +22,7 @@
             "goal": "用 validator 拒绝空白值，成功后才处理业务提交。",
             "why": "字段错误由 Item 传给 LineEdit，在输入下方展示并关联到输入元素，无需额外的提示图标。",
             "instruction": "先空值提交，再填写姓名并提交。",
-            "expected": "空值在姓名字段下方显示错误，有效值进入成功回调；三种风格保留相同的标签与错误关联。",
+            "expected": "空值在姓名字段下方显示错误，有效值进入成功回调。",
             "changes": [
                 "用 validator 拒绝空白值，成功后才处理业务提交。"
             ],
@@ -36,7 +36,7 @@
         },
         {
             "question": "设计体系、明暗和尺寸如何一起设置？",
-            "answer": "在 ConfigProvider 分别设置当前设计、colorMode、size 与 density。字段采用对应的结构、焦点与视觉角色，尺寸与密度独立，切换配置保留字段值。"
+            "answer": "在 ConfigProvider 分别设置 colorMode、size 与 density。字段采用对应的结构、焦点与视觉角色，尺寸与密度独立，切换配置保留字段值。"
         }
     ]
 }

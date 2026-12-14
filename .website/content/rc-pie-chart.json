@@ -2,7 +2,7 @@
     "id": "rc-pie-chart",
     "title": "PieChart 饼图",
     "summary": "用烘焙坊一天的销售记录绘制饼图，比较不同品种的销量占比，并在圆环图中选取明细。",
-    "prerequisite": "已安装 @crab-dev/rc-pie-chart，了解 React 的属性和 useState。",
+    "prerequisite": "已安装 @crab-dev/rc-pie-chart，了解 AOT DOM 的属性和 useState。",
     "steps": [
         {
             "id": "step-1",

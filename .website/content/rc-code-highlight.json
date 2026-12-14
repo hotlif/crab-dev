@@ -1,0 +1,38 @@
+{
+    "id": "rc-code-highlight",
+    "title": "CodeHighlight 代码高亮",
+    "summary": "把计数器示例从一行状态声明扩展成完整组件，保留原有缩进和标签。",
+    "prerequisite": "在 AOT DOM 项目中安装 @crab-dev/rc-code-highlight。独立使用时加载包内的 css/index.css。",
+    "steps": [
+        {
+            "id": "step-1",
+            "title": "展示状态声明",
+            "goal": "显示带有泛型参数的 useState 调用。",
+            "why": "把完整代码放进字符串，尖括号和花括号就会作为源码展示。",
+            "changes": ["给 code 传入一行源码，用 aria-label 标明这段代码的用途。"],
+            "instruction": "选中并复制代码，检查 number 两边的尖括号。",
+            "expected": "可以复制完整的 useState<number>(0)，类型参数和调用都保留在原处。",
+            "source": "rc-code-highlight/step-1.tsx"
+        },
+        {
+            "id": "step-2",
+            "title": "阅读多行组件",
+            "goal": "对照事件处理函数与状态声明，找到更新计数的位置。",
+            "why": "用换行符连接各行，读者可以顺着缩进定位返回的标签。",
+            "changes": ["将完整的 Counter 源码保存为多行字符串并传给 code。"],
+            "instruction": "找到 onClick 和 setCount。缩窄预览后，用 Tab 聚焦代码块，再按右方向键。",
+            "expected": "看到按钮的标签和事件源码。长行超出可用宽度时可以滚动到行尾。",
+            "source": "rc-code-highlight/step-2.tsx"
+        }
+    ],
+    "faq": [
+        {
+            "question": "需要指定 language 或注册语法吗？",
+            "answer": "无需注册。当前组件只识别 tsx-aot-dom，直接传入 code 即可。"
+        },
+        {
+            "question": "源码中的脚本会运行吗？",
+            "answer": "不会。组件按文本写入源码，不将其解析成页面中的 HTML。"
+        }
+    ]
+}

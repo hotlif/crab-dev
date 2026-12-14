@@ -5,10 +5,15 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type CSSProperties = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
 
 export interface FlexLayoutProps {
+    /**
+     * 根元素的内联样式。
+     */
+    "style"?: CSSProperties;
+
     /**
      * 主轴方向，默认 row。
      */
@@ -37,7 +42,7 @@ export interface FlexLayoutProps {
     /**
      * 保留原有 DOM 层级的布局内容。
      */
-    "children"?: ReactNode;
+    "children"?: Child;
 
     /**
      * 普通布局直接接收 children。

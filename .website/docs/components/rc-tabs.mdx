@@ -8,22 +8,54 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-tabs.js";
+import { demos } from "../_generated/rc-tabs.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as TabsPropsNativeAttributesRows } from "../_generated_api/rc-tabs-native.js";
 
 # Tabs 标签页
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-tabs</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+为每个标签设置稳定 key、label 和 children。
+
+```tsx
+import Tabs from "@crab-dev/rc-tabs";
+const items = [
+    {
+        key: "overview",
+        label: "概览",
+        children: <p>项目运行正常。</p>,
+    },
+    {
+        key: "activity",
+        label: "活动",
+        children: <p>林晓更新了文档。</p>,
+    },
+];
+export default function Example() {
+    return <Tabs items={items} />;
+}
+```
+
+### 适用场景
+
+- 少量同级视图共享同一个页面上下文。
+- 用户经常在这些内容之间来回比较，并希望保留当前位置。
+
+不同页面目的地使用主导航；步骤流程使用逐步导航；大量标签考虑 Select 或其他信息架构。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
 ## 示例
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
+
+#### 使用示例
 
 ##### 基础用法 — 通过 items 配置基础标签页，默认使用 line 形态。
 
@@ -43,13 +75,45 @@ import { demos, documents, guide } from "../_generated/rc-tabs.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Tabs 在同一层级的一组相关内容之间切换，tab 是标签，tabpanel 是对应内容。当前激活项必须与可见面板同步，不能只移动指示器。
+
+### 使用要点
+
+- 每个 tab key 稳定并对应唯一面板。
+- 受控 value 与 onValueChange 同步路由或业务状态。
+- closable/card/pill 是不同视觉或管理能力，先确认是否符合内容层级。
+
+### 使用注意事项
+
+组件使用 AOT DOM。更新标签及受控值时保留相同标识的标签节点，重新测量选中指示器，并在卸载时释放监听器。
+
+页签与面板通过 `tablist`、`tab` 和 `tabpanel` 关联。方向键跳过禁用项，滚动容器要让获得焦点的页签完整可见。关闭页签后将焦点移到仍可用的相邻入口。
+
+### 无障碍
+
+- 使用 tablist、tab、tabpanel 关系和方向键模型，并管理 roving tabindex。
+- 选中指示器、aria-selected 和可见内容同时变化；关闭标签后把焦点放到相邻合理项。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-tabs.ts" symbol="TabsProps" component="Tabs" />
+
+<details data-docs-native-props>
+<summary>Tabs 继承的原生属性（364 项）</summary>
+
+<NativeAttributes symbol="TabsPropsNativeAttributes" rows={TabsPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -57,13 +121,10 @@ import { demos, documents, guide } from "../_generated/rc-tabs.js";
 
 先决定是否保留未激活面板状态，再选择 destroyInactiveTabPane；不要默认丢弃未保存输入。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-tabs.ts" symbol="TabsProps" component="Tabs" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Tabs 继承的原生属性（277 项）</summary>
+[Segmented 分段控制器](/components/rc-segmented) [Menu 菜单](/components/rc-menu)
 
-<API source="../_generated_api/rc-tabs-native.ts" symbol="TabsPropsNativeAttributes" component="Tabs 继承的原生属性" />
-
-</details>
+</div>

@@ -12,7 +12,7 @@ type LineChartReferenceLine = DocsTypePlaceholder;
 type LineChartSeries = DocsTypePlaceholder;
 type Partial<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type PointClickInfo = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 
 export interface LineChartProps {
     /**
@@ -71,17 +71,17 @@ export interface LineChartProps {
     "labels"?: { legend?: string; category?: string; };
 
     /**
-     * 暂无说明。
+     * 附加到根元素的 CSS 类名。
      */
     "className"?: string;
 
     /**
-     * 暂无说明。
+     * 根元素的内联样式。
      */
     "style"?: CSSProperties;
 
     /**
-     * 暂无说明。
+     * 接收挂载后的元素或组件实例，具体类型见签名。
      */
-    "ref"?: Ref<HTMLDivElement>;
+    "ref"?: RefTarget<HTMLDivElement>;
 }

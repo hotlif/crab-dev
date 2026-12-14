@@ -8,16 +8,57 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-app-main-layout.js";
+import { demos } from "../_generated/rc-app-main-layout.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as LayoutPropsNativeAttributesRows } from "../_generated_api/rc-app-main-layout-native.js";
 
 # AppMainLayout 布局
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-app-main-layout</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+用 Provider 提供初始标签，再渲染布局。
+
+```tsx
+import { css } from "@crab-dev/css";
+import token from "@crab-dev/rc-token-semantic";
+import AppMainLayout, { AppMainLayoutProvider } from "@crab-dev/rc-app-main-layout";
+const frame = css`
+    height: calc(${token.space["section-gap"]} * 30);
+    min-width: 0;
+    overflow: hidden;
+`;
+export default function Example() {
+    return (
+        <div className={frame}>
+            <AppMainLayoutProvider
+                initialTabs={[
+                    {
+                        key: "home",
+                        title: "概览",
+                        children: <p>欢迎进入项目工作区。</p>,
+                    },
+                ]}
+                initialActiveTabKey="home"
+            >
+                <AppMainLayout sidebarTitle="项目工作区" fullscreenable={false}
+                    contentLandmark={{ role: "region", "aria-label": "项目工作区示例" }} />
+            </AppMainLayoutProvider>
+        </div>
+    );
+}
+```
+
+### 适用场景
+
+- 企业后台需要长期存在的主导航、顶栏和可切换工作页。
+- 不同页面必须共享一致的响应式框架、焦点顺序和内容边界。
+
+单页落地页或只有一条简单流程时，不要为了形式套入复杂后台骨架。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,19 +66,51 @@ import { demos, documents, guide } from "../_generated/rc-app-main-layout.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
+#### 工作区与账户
+
 ##### 基础用法 — 点击侧边栏菜单打开标签页，顶部展示路径面包屑
 
 ##### 长账号信息 — 账号与角色文本在可用空间内省略，工具栏操作和头像保持可达。
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+AppMainLayout 把应用标题区、主导航、页签和内容区组合成稳定的后台框架。它负责页面骨架和区域关系，不替业务页面决定具体数据、表单或路由。
+
+### 使用要点
+
+- 先确定导航目的地，再把路由状态映射到选中项和当前页签。
+- Header、Sidebar、TabBar 与 Content 各有职责，业务内容只放进内容区。
+- 窄屏不是把桌面布局等比缩小，而是按可用空间收起或转换导航。
+
+### 使用注意事项
+
+侧栏选中项表示当前页面，页签记录已经打开的工作区。切换外观时保留活动页面、展开状态和编辑草稿。
+
+### 无障碍
+
+- 为导航、页签和主内容提供清楚的 landmark 与名称，并保留唯一主内容入口。
+- 打开、关闭侧栏或页签后要把焦点放到可预测位置，键盘顺序应与视觉顺序一致。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-app-main-layout.ts" symbol="LayoutProps" component="Layout" />
+
+<details data-docs-native-props>
+<summary>Layout 继承的原生属性（363 项）</summary>
+
+<NativeAttributes symbol="LayoutPropsNativeAttributes" rows={LayoutPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -45,13 +118,10 @@ import { demos, documents, guide } from "../_generated/rc-app-main-layout.js";
 
 页面内容放在 TabItem.children 中，由 Provider 管理。AppMainLayout 本身不通过 children 接收页面。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-app-main-layout.ts" symbol="LayoutProps" component="Layout" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Layout 继承的原生属性（277 项）</summary>
+[Tabs 标签页](/components/rc-tabs) [Menu 菜单](/components/rc-menu) [SplitPane 分栏面板](/components/rc-split-pane)
 
-<API source="../_generated_api/rc-app-main-layout-native.ts" symbol="LayoutPropsNativeAttributes" component="Layout 继承的原生属性" />
-
-</details>
+</div>

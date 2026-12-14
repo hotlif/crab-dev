@@ -8,16 +8,35 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-line-edit.js";
+import { demos } from "../_generated/rc-line-edit.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as LineEditPropsNativeAttributesRows } from "../_generated_api/rc-line-edit-native.js";
 
 # LineEdit 单行输入框
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-line-edit</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+用 label 说明字段用途，设置 allowClear 让用户可以一键清空内容。
+
+```tsx
+import LineEdit from "@crab-dev/rc-line-edit";
+
+export default function Example() {
+    return <LineEdit label="项目名称" defaultValue="工作空间" allowClear />;
+}
+```
+
+### 适用场景
+
+- 用户输入一行可编辑文本。
+- 需要前后缀、清除、密码可见性、字符计数或错误提示。
+
+长段落使用 TextEdit，数值使用 NumberEdit，有限选项使用 Select。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,7 +44,7 @@ import { demos, documents, guide } from "../_generated/rc-line-edit.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
-##### 标签、边界与状态 — 检查当前字段的标签、焦点、错误和禁用反馈，输入后观察清除行为。
+#### 基础与尺寸
 
 ##### 基础用法 — 使用带标签的输入框编辑单行内容，字段尺寸、表面和焦点反馈继承当前文档主题。
 
@@ -33,23 +52,59 @@ import { demos, documents, guide } from "../_generated/rc-line-edit.js";
 
 ##### 前缀和后缀 — 通过 `prefix` 和 `suffix` 属性设置前缀/后缀图标
 
-##### 可清除 — 设置 `allowClear` 后，输入框有内容时右侧显示清除按钮；配合受控 `value` 和 `onChange` 回调使用，`disabled` 或 `readOnly` 时清除按钮自动隐藏
+#### 输入能力
+
+##### 可清除 — 设置 `allowClear` 后，输入框有内容时右侧显示清除按钮；配合受控 `value` 和 `onValueChange` 回调使用，`disabled` 或 `readOnly` 时清除按钮自动隐藏
 
 ##### 密码输入 — 设置 `type=\"password\"` 时右侧自动出现可见性切换按钮（眼睛图标），用户可随时核查已输入的密码内容，降低因误输入导致的挫败感
 
 ##### 字符计数 — 设置 `showCount` 后在输入框右侧实时显示已输入字符数；配合 `maxLength` 使用时显示「已输入 / 上限」格式，帮助用户掌握剩余可输入量
 
-##### 验证状态 — 通过 `status` 属性设置 `error` 或 `warning` 验证状态。失焦时触发校验，边框颜色随状态改变，配合提示文字形成完整反馈闭环
+##### 验证状态 — 清空名称后移开焦点，或输入一两个字。字段下方依次显示错误、建议和填写说明。
+
+#### 标签与状态
+
+##### 标签、边界与状态 — 编辑工作邮箱或项目简称，离开字段后查看提示。清空内容或修正后再试。
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+LineEdit 是带标签、辅助文字和状态反馈的单行文本输入，适合名称、邮箱、搜索词等短内容。它支持填充与描边外观，但两者共享相同的输入语义。
+
+### 使用要点
+
+- label 描述字段含义，placeholder 只提供格式示例，不能代替标签。
+- 受控 value 与 onValueChange 配对；defaultValue 只在初始非受控场景使用。
+- status、supportingText 和计数要共同说明当前输入是否有效。
+
+### 使用注意事项
+
+只读输入仍可聚焦、选择和复制。清除时先恢复输入焦点，再调用 `onClear`。输入或校验状态更新时保留仍然可见的操作按钮、前后缀和当前焦点，避免中断长按或键盘操作。错误与警告应提供文字说明，并关联到对应输入框。
+
+### 无障碍
+
+- 使用 useId 关联 label、说明和错误，必填不能只靠星号表达。
+- 清除与密码可见按钮要有可访问名称，错误出现后不能让输入焦点丢失。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-line-edit.ts" symbol="LineEditProps" component="LineEdit" />
+
+<details data-docs-native-props>
+<summary>LineEdit 继承的原生属性（393 项）</summary>
+
+<NativeAttributes symbol="LineEditPropsNativeAttributes" rows={LineEditPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -59,15 +114,12 @@ allowClear 支持受控和非受控模式，清除会触发 onValueChange；受�
 
 ### 为什么输入框高度不同？
 
-字段高度由当前设计与 size 决定。通过 ConfigProvider 统一设置，MD3 带标签的描边控件最小高度为 56px；colorMode 独立控制明暗。
+用 size 调整字段尺寸。桌面控件高 32、40 或 48px，标签与说明另占空间，colorMode 只改变配色。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-line-edit.ts" symbol="LineEditProps" component="LineEdit" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>LineEdit 继承的原生属性（304 项）</summary>
+[TextEdit 多行文本输入框](/components/rc-text-edit) [NumberEdit 数字输入框](/components/rc-number-edit) [Select 选择器](/components/rc-select)
 
-<API source="../_generated_api/rc-line-edit-native.ts" symbol="LineEditPropsNativeAttributes" component="LineEdit 继承的原生属性" />
-
-</details>
+</div>

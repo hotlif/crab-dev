@@ -7,6 +7,86 @@ status = "experimental"
 
 # 迁移指南
 
+## Realm 迁移到 Wake 组件地址
+
+继续使用 Webpack 容器时，将默认导入改为 `import { LegacyRealm } from '@crab-dev/rc-realm'`，原属性和单独的模块加载工具仍然可用。旧属性类型改用 `LegacyRealmProps`。
+
+迁移到默认入口时，请使用提供组件桥的 Wake Federation v2 重新构建远端，并在宿主启动时安装运行时、批准目标发布记录。将 `entry`、`scope` 和 `module` 换成组件描述地址 `src`，移除 `sandbox` 与 `styleSheets`。业务数据放在 `remoteProps`，回调放在 `events`。旧容器脚本地址无法直接转换为组件描述地址。
+
+旧容器的 `shared` 属性只用于 `LegacyRealm`。使用支持自动依赖分析的 Wake 时，由宿主构建生成 `providers`，在启动时调用一次 `installFederationComponents({ locks, providers })`。远端保留正常的模块导入。遇到 `share` 错误时，在 `onError` 中检查共享范围和原始 Wake 诊断。
+
+## 升级到单一的 Crab UI
+
+这是一次破坏性变更。一起升级组件、主题 CSS、全局与语义令牌包，重新构建应用和独立工作台。移除设计切换器以及读取旧设计偏好的逻辑。文档站会忽略旧偏好，仍保留明暗选择。
+
+| 原有依赖 | 迁移方式 |
+| --- | --- |
+| `designSystem="md3"`、`"macos"`、`"shadcn"` | 删除该属性，或显式传 `"crab"`。TypeScript 的 `DesignSystem` 只接受 `"crab"` |
+| 自定义 CSS 和服务端 HTML | 改为 `[data-crab-design="crab"]`。保留 `data-theme="light"` 或 `"dark"` |
+| 工作台 iframe、PDF 自定义元素 | 消息传 `designSystem: "crab"`，元素用 `design-system="crab"`。旧消息无法应用 |
+| `md3ColorContract`、`macosColorContract`、`shadcnColorContract` | 改用 `crabColorContract` 或 `designColorContract.crab` |
+| `designActionContract`、`desktopTimePickerContract` 和旧的专属变量 | 移除旧覆盖，使用组件公开属性与 `TokenVars`。时间选择器需要数字输入时显式传 `panelProps={{ defaultMode: "input" }}` |
+
+```diff
+- <ConfigProvider designSystem="shadcn" colorMode="dark" density="compact">
++ <ConfigProvider colorMode="dark" density="compact">
+```
+
+原来的 `brandColor`、`size`、`density`、`locale`、`direction` 与 `nonce` 继续有效。回归时检查按钮宽度、字段标签、弹层内边距、焦点轮廓和明暗背景对比度。新形状与配色见[设计语言](/guides/design-styles)。
+
+## 迁入 AOT DOM
+
+宿主安装 `@crab-dev/aot-dom@^0.2.0`，让应用和组件共享同一份运行时。原有的
+`^0.1.x` 范围不包含 `0.2.0`，升级时请同步更新宿主依赖和远程模块的共享配置。
+使用 Wake 0.2.0 和同版本的 Crab CSS 编译 TSX。将 TypeScript 的 `jsxImportSource` 指向 `@crab-dev/aot-dom`，
+保留自动 JSX 模式。样式包与令牌包仍可单独消费。
+
+将应用入口改为 `mount(container, <App />)`，保留返回的清理函数，退出时调用它。
+事件参数使用浏览器原生类型。文本编辑监听 `onInput`，原生 `onChange` 仍表示提交变更。
+需要跟随外部状态更新的值要在绑定位置读取。函数组件只初始化一次，操作后的局部变量
+保留当次快照。对外暴露操作句柄的组件在卸载时撤销句柄。
+
+从 AOT DOM 0.1 升级时，纯派生值可以直接声明。需要保留读取函数和显式依赖时，将
+`useMemo(read, deps)` 改为 `bind(read, deps)`，用函数返回依赖数组。
+`useSyncExternalStore` 直接返回当前快照，在使用处读取它的字段。
+`useEffect(fn)` 自动跟踪同步读取，不再接收非空依赖列表。用 `useEffect(fn, [])`
+注册一次性挂载逻辑，并从 `fn` 返回清理函数。需要在布局阶段按指定依赖执行时使用
+`useLayoutEffect(fn, () => [...])`。
+
+从 `@crab-dev/wake/test/dom` 导入交互测试工具。验证受控状态和焦点时，
+使用 `renderComponent` 和 `updateProps`，传入完整的新属性。需要重挂载时使用
+`render` 和 `rerender`。
+
+### 共享布局中的路由读取
+
+父布局可在子路由切换时保持挂载。用 `const match = useMatch("/teams/:id")` 获取读取函数，
+在 JSX 或事件中用 `match()?.params.id` 读取当前位置。`useNavigationType()` 也返回读取函数。
+`useParams()` 和 `useMatches()` 保持对象和数组接口。需要确认离开时调用 `useBeforeUnload()`，
+或传入 `() => dirty` 跟随编辑状态。异步页面使用 `lazyRoute(load, pending?)`，省略占位内容时等待加载完成再显示页面。
+
+### Card 与 AvatarGroup 的显式组合
+
+用 `<Card compound>` 包围自定义的 `Card.Cover`、`Card.Header`、`Card.Body` 和
+`Card.Footer` 区块，避免正文再包一层。仅提供正文或 `Card.Meta` 时保持默认写法。
+`loadingContent` 仍然替换整个内容区，不需要额外包装。
+
+将 `AvatarGroup` 的成员子节点改成 `items` 属性。例如 `<Avatar>A</Avatar>` 对应
+`{ children: "A" }`，原有尺寸、形状和事件直接写在每个成员对象上。列表可变时将稳定
+标识写入 `key`。`renderExtra(count, hidden)` 的第二个参数现在是隐藏成员的属性列表，
+使用 `hidden[0]?.children` 读取首个成员内容。
+
+## 维护组件文档
+
+应用接入方式保持不变。查用法、示例和 API 请进入[组件目录](/learn/components)，比较外观和交互请进入[设计总览](/design)。
+
+维护者可移除包内的 `docs/designs.json`。用途和使用建议各维护一份，专属示例迁入 `docs/presentation.json` 的 `demoDesigns`，确有需要时用 `heroByDesign` 选择顶部示例。共用示例无需登记设计 ID。详见[来源与生成](/guides/contributing#来源与生成)。
+
+### 示例源码高亮
+
+文档和 ComponentPreview 统一使用 [CodeHighlight](/components/rc-code-highlight)。TSX、JSX、TypeScript、JavaScript 和 AOT DOM 共用一套规则。预览中的其他语言按原文显示，仍可复制。如果手动引入预览组件的样式，请同时加载 `@crab-dev/rc-code-highlight/css/index.css`。自定义配色请使用组件的颜色令牌，原来针对 `.token` 的样式不再生效。
+
+源码默认配色参考 VS Code Light+ 和 Dark+。如果自定义了 `color.code.light` 或 `color.code.dark`，请检查新增的 `control`（导入、导出和控制流）、`variable`（变量）、`type`（类型和组件名）与 `attribute`（JSX 属性和事件）角色。布尔值和空值沿用 `keyword` 配色。使用默认配色无需修改代码。
+
 ## 维护性重构与桌面数据密度
 
 组件包名、主入口、八项配置和受控状态协议保持一致。源码按样式、类型、布局和状态职责重组；应用继续使用公开入口，内部文件路径不作为稳定接口。
@@ -15,17 +95,17 @@ status = "experimental"
 
 开发环境已升级到官方 TypeScript 7.0.2。运行 `yarn install --immutable` 和 `yarn generate:sdk` 后，用包内或根目录的 `yarn typecheck` 执行支持 PnP 的类型检查。文档生成和 VS Code SDK 继续使用 6.0.2 的 JavaScript API。
 
-文档维护者将布局、预览密度和 Demo 分组写在包内 `docs/presentation.json`，再生成站点；运行示例和教学步骤仍分别维护。产品设计身份来自产品清单，生成的 registry 与选择器通过 `generate:architecture` 更新。
+组件文档中的示例统一按单列展示。维护者请从包内 `docs/presentation.json` 移除 `layout`，保留预览密度和 Demo 分组，在 `docs/index.mdx` 的 `<Demos>` 上设置 `columns={1}` 后重新生成站点。运行示例和教学步骤仍分别维护。产品设计身份来自产品清单，生成的 registry 与选择器通过 `generate:architecture` 更新。
 
 ## Button 专属几何
 
-MD3 按钮显式 `xs / s / m / l / xl` 保留 32/40/56/96/136px Expressive 规格。省略按钮 size 且 Group 未指定 size 时，继承 Provider 的 small / medium / large 改为 32/36/40px 桌面规格；显式 size 和 Group 的显式 size 仍优先。默认按钮为 36px，密度独立。
+Crab UI 按钮显式 `xs / s / m / l / xl` 保留 32/40/56/96/136px 规格。省略按钮 size 且 Group 未指定 size 时，继承 Provider 的 small / medium / large 改为 32/40/48px 桌面规格。默认按钮由 36px 调整到 40px，大号由 40px 调整到 48px。显式尺寸和 Group 的显式尺寸仍优先，密度独立。
 
-macOS 使用 24/28/32/40/48px 的自主 Web 桌面尺度；shadcn 使用 32/36/40px 的参考尺度，并保留 48/56px 项目扩展。应用继续使用原有 Props；通过公共 TokenVars 定制的应用应检查尺寸与焦点边界。具体角色和状态见 [Button](/components/rc-button)。
+如工具栏使用固定行高，检查默认按钮及图标按钮能否完整显示，优先让容器随内容撑开。加载时保留原标签和图标占位，进度指示器覆盖在中央。LineEdit 现在保持固定的字段容器以保留编辑焦点，请用公开的 className 或 ref 定位控件，避免依赖直接子元素的层数。具体角色和状态见 [Button](/components/rc-button)。
 
 ## 独立消费与宿主依赖
 
-实际使用 React / ReactDOM 的公开包改为显式声明对应 peerDependencies，并保留构建和测试所需的开发依赖；不放入 dependencies 引入额外 React 副本。消费方应安装满足声明范围的 React 宿主，严格 PnP 安装不再依赖单仓开发依赖提供隐式 peer。此项修正不改变组件导入方式。
+宿主应用安装 `@crab-dev/aot-dom`。组件包在 peerDependencies 声明对应范围，并将与 Wake 一致的精确版本用于开发和测试。
 
 本次统一公共接口，不保留并行旧 API。迁移应用代码、组件示例、Form 绑定和持久化偏好后，再运行对应验证。
 
@@ -33,27 +113,19 @@ macOS 使用 24/28/32/40/48px 的自主 Web 桌面尺度；shadcn 使用 32/36/4
 
 | 旧用法 | 新用法 |
 | --- | --- |
-| design="material" | designSystem="md3" |
-| designSystem="apple" | designSystem="macos" |
-| design="shadcn" | designSystem="shadcn" |
+| `design="material"`、`designSystem="apple"` 等旧字段 | 移除设计选择，使用默认 Crab UI |
 | theme="light" / "dark" | colorMode="light" / "dark" |
 | 跟随系统明暗 | 应用监听系统偏好后传 colorMode="light" / "dark" |
 | size="middle" | size="medium" |
 | 用 size 表达页面疏密 | 独立设置 density="compact" / "standard" / "comfortable" |
 
-`useConfig()` 使用 designSystem / colorMode / size / density 等同名新字段。ThemeDesign 改为 DesignSystem，themeColorContract 改为 md3ColorContract，appleColorContract 改为 macosColorContract。新设计名显示为 MD3 Expressive、macOS、shadcn/ui，根配置统一为 md3 / light / medium / standard / zh-CN / ltr。
+根配置为 crab / light / medium / standard / zh-CN / ltr。通过 `useConfig()` 读取当前配置。
 
-非 React 页面仍用 `data-crab-design` 和 `data-theme`，但前者的值必须迁移为 md3 / macos / shadcn；后者只写解析后的 light / dark。
-
-Card 切换设计体系或明暗时，内容表面与文字同步切换，背景色不再单独插值；位移、阴影、描边和状态层动效继续生效。无需修改 Props。自定义过渡的应用应一并核对标题、正文、Meta 和自定义子内容的中间态可读性。
+Card 切换明暗时，内容表面与文字同步切换，背景色不再单独插值；位移、阴影、描边和状态层动效继续生效。无需修改 Props。自定义过渡的应用应一并核对标题、正文、Meta 和自定义子内容的中间态可读性。
 
 PDF Web Component 同步迁移：`editor.theme` 改为 `editor.colorMode`，`<crab-pdf-editor theme="dark">` 改为 `color-mode="dark"`，不保留旧别名。元素的 `designSystem / colorMode / brandColor` 分别映射 `design-system / color-mode / brand-color`，`size / density` 使用同名属性，`locale / direction` 映射标准 `lang / dir`，`nonce` 保留 HTMLElement 原生属性。
 
-自定义元素创建独立 React root，宿主必须通过 property 或 HTML 属性显式传入配置；不能依赖外部 React Provider 或祖先 DOM 标记穿透。枚举 property 设置 `undefined` 或移除属性恢复库默认值，getter 返回显式配置或 `undefined`；`brandColor=null` 恢复当前设计默认品牌。动态配置不重建文档会话。原始 HTML 的非法配置按未提供处理，非法枚举 property 赋值同步拒绝；旧设计 ID 仍仅允许在浏览器历史偏好迁移边界读取。
-
-## 浏览器历史偏好
-
-网站保留已有偏好 key。只有读取浏览器存储时接受 material→md3、apple→macos，读取后写回新 ID；旧 shadcn 保持。新公共类型、Provider、CSS 属性和 iframe 消息不接受旧 ID。没有偏好或存储不可用时默认 MD3 Expressive。
+自定义元素创建独立 AOT DOM 挂载作用域，宿主必须通过 property 或 HTML 属性显式传入配置；不能依赖外部配置 Provider 或祖先 DOM 标记穿透。枚举 property 设置 `undefined` 或移除属性恢复库默认值，getter 返回显式配置或 `undefined`；`brandColor=null` 恢复当前设计默认品牌。动态配置不重建文档会话。原始 HTML 的非法配置按未提供处理，非法枚举 property 赋值同步拒绝。
 
 ## 控件与表单
 
@@ -74,13 +146,13 @@ PDF Web Component 同步迁移：`editor.theme` 改为 `editor.colorMode`，`<cr
 
 LineEdit/TextEdit 的原生 `onChange(event)` 继续保留；业务值更新建议用 `onValueChange(next)`。Form 中库内值控件采用默认适配，布尔控件采用 checked，原生字段采用 native/nativeChecked。Button 显式尺寸使用 xs/s/m/l/xl；其他通用尺寸使用 small/medium/large。
 
-Form 的 `Item labelPlacement="control"` 现在只提供整行控件槽，标签、辅助说明和错误信息由控件自身排布。macOS 与 shadcn 的 LineEdit 在表单内与独立使用时一致，标签与输入框同排；DatePicker、Select 等带结构容器的控件也占用整行，不再落入外部标签列。依赖旧同排标签效果的页面应改用 `labelPlacement="external"`（仍为默认值），由 Form 对齐外部标签。移除依赖 Form 深层 `data-field-*` 选择器或继承 `subgrid` 的覆盖；自定义控件须保持根容器适应槽宽，并继续传递标签、说明及无障碍关联属性。该布局修正不改变字段值协议、适配器或校验行为。
+Form 的 `Item labelPlacement="control"` 现在只提供整行控件槽，标签、辅助说明和错误信息由控件自身排布。依赖旧同排标签效果的页面应改用 `labelPlacement="external"`（仍为默认值），由 Form 对齐外部标签。移除依赖 Form 深层 `data-field-*` 选择器或继承 `subgrid` 的覆盖；自定义控件须保持根容器适应槽宽，并继续传递标签、说明及无障碍关联属性。该布局修正不改变字段值协议、适配器或校验行为。
 
 Form 中的 CheckboxGroup、RadioGroup 等选项组应使用 `Item labelPlacement="external" labelTarget="group"`。将渲染函数字段的 `id` 和 `aria-labelledby` 转发到组根，移除首选项上复用的字段 ID；各选项保留自己的可见名称和 ID。已有显式组名称继续优先，渲染函数不要把自动 `aria-labelledby` 与显式 `aria-label` 一并转发而改变原命名优先级。单个 Checkbox/Radio 和 `labelPlacement="control"` 无需迁移。组语义必须显式选择外部布局，不依赖宿主默认值或运行时类型猜测；值适配、回调与校验协议不变。
 
 Form 的内置 `required` 现在将空数组 `[]` 视为缺值；使用必填 CheckboxGroup、多选值集合的页面需处理空选项校验及重置后重新校验。`0` 和 `false` 仍是已提供的值；不自动 trim 空白、遍历对象或判断日期元组等非空数组内的业务完整性，这些需求继续使用 `rules`。
 
-TextEdit 三档尺寸分别控制最小高度和内边距，MD3 最小高度改为 32/40/48px；正文、rows、autoSize、密度和无边框宿主几何独立。详见[尺寸与密度](/guides/component-sizing)。
+TextEdit 三档尺寸分别控制最小高度和内边距，Crab UI 最小高度改为 32/40/48px；正文、rows、autoSize、密度和无边框宿主几何独立。详见[尺寸与密度](/guides/component-sizing)。
 
 NumberEdit 科学计数显示改用内部 Flex 对齐主数字与上标，保留语义上标、原有相对字号和输入字段几何。数值、受控协议及 Props 无需迁移；依赖内部上标原生行内定位的样式覆盖应重新核对只读和禁用显示。
 
@@ -98,20 +170,26 @@ Cron 的表达式字符串和表达式输入始终按 LTR 语法顺序显示，�
 
 Table/TablePro 的 getRowHeight / row.height 和 Tree 的 node.height / defaultNodeHeight 显式几何优先于自动默认值。粗指针的最低高度只调整自动默认几何，显式较小高度不再被统一放大；迁移时按应用实际输入方式选择行/节点尺寸，并核对滚动窗口与焦点位置。控件 size 与内容 density 继续独立。
 
+## 表格排序动效
+
+Table 和 TablePro 默认开启排序动效。需要保持原有的即时排序效果时，传入 `animateSort={false}`。该选项不影响排序规则或平滑滚动。系统开启减少动态效果时自动停用排序动效。
+
+## 表格平滑滚动
+
+Table 和 TablePro 默认对大步滚轮输入启用平滑滚动。需要保留原有即时滚动行为时，传入 `smoothWheel={false}`。开启系统的减少动态效果设置后，表格会自动停用缓动。单独使用 Virtual 时，平滑滚动仍默认关闭。
+
 ## 验证迁移
 
 日期选择器系列在焦点移出整个字段／面板分支时请求关闭，`DropdownOpenChangeDetails.reason` 增加 `focus-out`。若应用按原因穷尽处理 `onOpenChange`，补上该分支；受控用法按需同步 `open`。内部按钮和嵌套 Portal 之间移动焦点不关闭；原有 `DatePicker`／`DateTimePicker` 聚焦打开、`TimePicker` 激活打开的行为保持。
 
 检查受控更新、默认状态、清除/重置、校验、键盘、焦点、嵌套 Provider、Portal 和工作台。分别核对三体系、浅深色与实际使用的尺寸/密度；代码通过不等于所有视觉状态已验收。最后刷新生成文档和 API，执行漂移检查，并在变更记录中说明不兼容项。
 
-## MD3 外置标签与桌面默认尺寸
+## Crab UI 外置标签与桌面默认尺寸
 
-除带标签的 LineEdit 描边字段及其组合控件外，MD3 桌面字段使用上置标签，默认单行控件高 40px，Tab 高 36px。标签与说明在控件边界之外，整个字段的高度包括标签、4px 间距和说明；请移除按旧 56px 整体字段设置的固定高度。第一轮原型中的 LineEdit 描边字段最小高度为 56px，聚焦或有值时标签浮入轮廓缺口。macOS 与 shadcn 的标签位于输入框起始侧。使用固定行高或列宽的表单需为说明和同排标签预留空间。
+LineEdit、TextEdit、NumberEdit、Select 与日期、时间和计划选择器统一采用上置标签。桌面单行控件默认高 40px，小号 32px，大号 48px。删除基于 56px 的固定行高和标签偏移。将原有的 `appearance="filled"` 保留即可，轻填充使用完整边框。
+
+移除旧的 `field.outline.*`、`field.label.floating.*`、`field.label.filled.*`、`field.input.filled-padding-top` 和标签偏移令牌。请改用 `shape.control`、`field.label.font-size` 与 `field.layout.row-gap`。原有的 `field.outlined.*` 描边颜色继续有效。
+
+`showCount` 现在统一在控件下方显示。原有 `status="warning"` 配合 `supportingText` 仍可使用，也可传入 `warningText` 并保留平时的说明。Form 每个字段先展示首条错误，其次为首条警告。需要全部校验信息时，使用 `FormValidationError.fields`。
 
 label、aria-labelledby、错误说明、值及事件接口不变；依赖浮动标签位置、fieldset 缺口或旧内边距的自定义 CSS 应改用公开令牌与外部布局。切换主题保留原输入节点、选择和草稿。
-
-## macOS Tahoe 26
-
-将所有 `designSystem="apple"`、`data-crab-design="apple"` 和 iframe 配置中的 `apple` 改为 `macos`。`appleColorContract` 导出改为 `macosColorContract`，不提供旧公共别名。浏览器已保存的 apple 偏好会自动迁移，历史 macos 偏好继续有效。
-
-该切换同时改变组件外观：操作轮廓、浮层材质、导航选中块、字段边界和阴影按 Tahoe 26 适配。自定义 CSS 或 TokenVars 的消费方需要检查描边、焦点与内容可读性。明暗、品牌、尺寸、密度和交互事件不变。减少透明度模式会使用实色表面。

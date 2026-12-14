@@ -8,16 +8,33 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-theme.js";
+import { demos } from "../_generated/rc-theme.js";
 
 # Theme 主题样式
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-theme</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+导入主题 CSS，再在区域声明 data-theme。
+
+```tsx
+import Card from "@crab-dev/rc-card";
+export default function Example() {
+    return (
+        <div data-theme="dark">
+            <Card title="深色预览">此区域使用深色语义变量。</Card>
+        </div>
+    );
+}
+```
+
+### 适用场景
+
+- 应用根节点需要加载 Crab UI 的基础主题。
+- 某个局部区域需要在明确边界内覆盖浅色、深色或品牌语义变量。
+
+单个组件微调优先修改其 props 或 L3 token；不要在业务节点随意重写原始色阶。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,20 +42,41 @@ import { demos, documents, guide } from "../_generated/rc-theme.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
+#### 切换明暗
+
 ##### 当前主题的浅色与深色 — 同一设计提供浅色与深色配对，局部明暗边界中的表面、文字和强调色保持清晰。
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Theme 提供组件所需的全局样式入口和主题边界，让同一组语义令牌在浅色、深色或品牌覆盖下产生一致外观。它不应该让业务组件直接判断当前主题。
+
+### 使用要点
+
+- 主题覆盖发生在 L2 语义角色，组件继续消费相同 token 名称。
+- Theme 边界决定 CSS 变量继承，Portal 到边界外的浮层要单独检查。
+- 浅色和深色是两套角色映射，不是把颜色机械反相。
+
+### 无障碍
+
+- 每个主题分别验证文字、图标、边框、焦点与状态层对比度。
+- 遵循系统偏好时仍提供可理解的用户选择，并避免切换造成闪烁或焦点丢失。
 
 ## 常见问题
 
 ### 主题为什么没有变化？
 
 检查主题 CSS 是否加载、data-theme 是否正确，以及自定义样式是否使用了语义令牌。
+
+## 相关组件
+
+<div className="crab-docs-related">
+
+[ConfigProvider 全局配置](/components/rc-config-provider) [Semantic Tokens 语义令牌](/components/rc-token-semantic) [Global Tokens 全局令牌](/components/rc-token-global)
+
+</div>

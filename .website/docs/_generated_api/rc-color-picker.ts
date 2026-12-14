@@ -12,11 +12,11 @@ type DropdownOpenChangeDetails = DocsTypePlaceholder;
 type HTMLDivElement = DocsTypePlaceholder;
 type Locale = DocsTypePlaceholder;
 type OKLCHValue = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 
 export interface ColorPickerProps {
     /**
-     * 暂无说明。
+     * 设置组件使用的语言和地区。
      */
     "locale"?: Locale;
 
@@ -26,7 +26,7 @@ export interface ColorPickerProps {
     "disabled"?: boolean;
 
     /**
-     * 暂无说明。
+     * 设置组件尺寸。
      */
     "size"?: 'small' | 'medium' | 'large';
 
@@ -60,37 +60,37 @@ export interface ColorPickerProps {
     "allowClear"?: boolean;
 
     /**
-     * 暂无说明。
+     * 接收挂载后的元素或组件实例，具体类型见签名。
      */
-    "ref"?: Ref<HTMLDivElement>;
+    "ref"?: RefTarget<HTMLDivElement>;
 
     /**
-     * 暂无说明。 与 defaultValue 互斥，不能同时提供。
+     * 受控值。收到 onValueChange 后由调用方更新。 与 defaultValue 互斥，不能同时提供。
      */
     "value"?: OKLCHValue;
 
     /**
-     * 暂无说明。 与 value 互斥，不能同时提供。
+     * 非受控模式的初始值，后续变化由组件管理。 与 value 互斥，不能同时提供。
      */
     "defaultValue"?: OKLCHValue;
 
     /**
-     * 暂无说明。
+     * 值变化时接收新值。受控模式下请同步更新 value。
      */
     "onValueChange"?: ((value: OKLCHValue, details: ColorValueChangeDetails) => void);
 
     /**
-     * 暂无说明。 与 defaultOpen 互斥，不能同时提供。
+     * 控制是否打开。受控模式下通过 onOpenChange 同步状态。 与 defaultOpen 互斥，不能同时提供。
      */
     "open"?: boolean;
 
     /**
-     * 暂无说明。 与 open 互斥，不能同时提供。
+     * 非受控模式下首次渲染时是否打开。 与 open 互斥，不能同时提供。
      */
     "defaultOpen"?: boolean;
 
     /**
-     * 暂无说明。
+     * 请求打开或关闭时接收下一次的打开状态。
      */
     "onOpenChange"?: ((open: boolean, details: DropdownOpenChangeDetails) => void);
 }

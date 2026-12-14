@@ -8,16 +8,34 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-pagination.js";
+import { demos } from "../_generated/rc-pagination.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as PaginationPropsNativeAttributesRows } from "../_generated_api/rc-pagination-native.js";
 
 # Pagination 分页
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-pagination</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+传入 total 和初始每页条数。
+
+```tsx
+import Pagination from "@crab-dev/rc-pagination";
+export default function Example() {
+    return <Pagination total={45} defaultPageSize={10} />;
+}
+```
+
+### 适用场景
+
+- 用户需要在较大的结果集中稳定定位页码。
+- 服务器分页或业务要求明确的页数和每页条数。
+
+连续浏览内容可使用加载更多或虚拟滚动；结果很少时不要增加分页控制。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,11 +43,15 @@ import { demos, documents, guide } from "../_generated/rc-pagination.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
+#### 基础与外观
+
 ##### 基本用法 — 默认为非受控模式，提供 total 即可正常使用
 
 ##### 紧凑尺寸 — size=\"small\" 用于表格内联、抽屉底部等高密度场景
 
 ##### 禁用状态 — disabled 会整体锁定分页器，所有按钮与输入框不可交互
+
+#### 页码控制
 
 ##### 受控模式 — 通过 value 与 onValueChange 完全托管页码状态
 
@@ -43,13 +65,45 @@ import { demos, documents, guide } from "../_generated/rc-pagination.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Pagination 把大量结果分成可导航的页面，并可显示总数、快速跳转和每页数量。它控制当前页信息，不负责请求数据本身。
+
+### 使用要点
+
+- current、pageSize 与 total 共同决定合法页码。
+- 改变 pageSize 后要重新计算 current，避免落到不存在的页。
+- 请求中的页码状态、加载和错误由业务层管理。
+
+### 使用注意事项
+
+翻页、调整每页数量和跳到指定页应共享当前页状态。数据量变化后应同步处理越界页码。
+
+空间不足时，上一页和下一页留在两端，只有中间的页码横向滚动。切页后当前页会回到可见范围，表格本身不会随之横移。
+
+### 无障碍
+
+- 分页区域使用有名称的导航语义，当前页标记 aria-current。
+- 上一页、下一页、页码和跳转输入都有明确名称，禁用状态不能只变淡。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-pagination.ts" symbol="PaginationProps" component="Pagination" />
+
+<details data-docs-native-props>
+<summary>Pagination 继承的原生属性（364 项）</summary>
+
+<NativeAttributes symbol="PaginationPropsNativeAttributes" rows={PaginationPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -57,13 +111,10 @@ import { demos, documents, guide } from "../_generated/rc-pagination.js";
 
 通常将页码重置为 1，避免新结果不足以覆盖原来的页数。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-pagination.ts" symbol="PaginationProps" component="Pagination" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Pagination 继承的原生属性（277 项）</summary>
+[Table 表格](/components/rc-table) [TablePro 高级表格](/components/rc-table-pro)
 
-<API source="../_generated_api/rc-pagination-native.ts" symbol="PaginationPropsNativeAttributes" component="Pagination 继承的原生属性" />
-
-</details>
+</div>

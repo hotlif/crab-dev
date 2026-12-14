@@ -6,11 +6,11 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: number]: DocsTypePlaceholder;
 };
 type BreadcrumbsItem = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
+type Child = DocsTypePlaceholder;
 
 export interface BreadcrumbsProps {
     /**
-     * 暂无说明。
+     * 按显示顺序排列的条目。
      */
     "items": BreadcrumbsItem[];
 
@@ -18,18 +18,18 @@ export interface BreadcrumbsProps {
      * 暂无说明。
      * @default ’/’
      */
-    "separator"?: ReactNode;
+    "separator"?: Child;
 
     /**
-     * 暂无说明。
+     * 限制可见条目的数量。
      */
     "maxCount"?: number;
 
     /**
-     * 暂无说明。
+     * 替代被折叠条目的内容。
      * @default ’... ’
      */
-    "ellipsis"?: ReactNode;
+    "ellipsis"?: Child;
 
     /**
      * 用展开按钮公开 maxCount 折叠的路径。

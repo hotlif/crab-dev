@@ -1,6 +1,6 @@
 +++
 title = "Realm 远程模块"
-description = "加载并呈现远程组件，将远程模块接入当前 React 页面。"
+description = "加载并呈现远程组件，将远程模块接入当前 AOT DOM 页面。"
 kind = "component"
 status = "experimental"
 +++
@@ -8,16 +8,35 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-realm.js";
+import { demos } from "../_generated/rc-realm.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as RealmPropsNativeAttributesRows } from "../_generated_api/rc-realm-native.js";
 
 # Realm 远程模块
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-realm</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+宿主先批准发布记录，在启动时安装支持组件桥和自动依赖分析的 Wake Federation v2 运行时，再将示例 URL 替换成自己的组件地址。Wake 0.2.0 尚未提供这个入口。
+
+```tsx
+import Realm from "@crab-dev/rc-realm";
+
+export default function Example() {
+    return <Realm src="https://ui.example.com/orders/v1/OrderStatus" />;
+}
+```
+
+### 适用场景
+
+- 受信任的微前端或插件需要按运行时地址加载。
+- 宿主必须统一处理远程模块的挂载、卸载和错误恢复。
+
+同仓库代码优先静态导入；来源不可信或无法验证完整性的脚本不得直接执行。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,39 +44,78 @@ import { demos, documents, guide } from "../_generated/rc-realm.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
+#### 远程加载
+
 ##### 网络入口与真实 Web Component — 本机 public/remote 资源通过 Realm 的真实 script 或 ESM 入口加载；远程注册自定义元素并维护独立 Shadow DOM 草稿，未预注册容器。
 
-##### 基础用法 — component 协议加载远程 React 组件：远程与宿主共享同一 React 实例, remoteProps 实时透传, 与本地组件表现无异。此例通过预注册容器演示（globalThis[scope] 已存在时跳过 script 注入, 零网络）。
+#### 能力与集成示例
+
+##### 基础用法 — component 协议加载远程 AOT DOM 组件：远程与宿主共享同一 AOT DOM 实例, remoteProps 实时透传, 与本地组件表现无异。此例通过预注册容器演示（globalThis[scope] 已存在时跳过 script 注入, 零网络）。
 
 ##### 错误态与重试 — 远程模块首次加载必然失败（模拟弱网）：Realm 渲染 rc-alert 错误态并就近提供重试按钮；失败已自动使缓存失效, 点击重试即重走加载链路, 第二次成功。
 
-##### mount 协议 + Shadow DOM 沙箱 — mount 协议适配跨框架 / 不同 React 版本的远程, 可开启 sandbox 做样式隔离：下方宿主与远程各有一个 .sandbox-demo-title 元素——远程标题被 styleSheets 染色, 宿主标题不受影响；主题令牌 CSS 变量仍穿透沙箱。
+##### mount 协议 + Shadow DOM 沙箱 — mount 协议适配跨框架 / 不同 AOT DOM 版本的远程, 可开启 sandbox 做样式隔离：下方宿主与远程各有一个 .sandbox-demo-title 元素——远程标题被 styleSheets 染色, 宿主标题不受影响；主题令牌 CSS 变量仍穿透沙箱。
 
-##### 真实 script 注入链路 — 从 URL 加载 remoteEntry.js（本包 public/remote/ 下的手写 var 格式容器）：script 注入 → init 收到含宿主 React 的 share scope → get('./Widget') → 渲染。远程组件用 init 时注入的宿主 React 实例创建元素, 端到端验证共享机制。
+##### 真实 script 注入链路 — 从 URL 加载 remoteEntry.js（本包 public/remote/ 下的手写 var 格式容器）：script 注入 → init 收到含宿主 AOT DOM 的 share scope → get('./Widget') → 渲染。远程组件用 init 时注入的宿主 AOT DOM 实例创建元素, 端到端验证共享机制。
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Realm 将经宿主授权的 Wake 组件 URL 挂载到独立的 ShadowRoot。每个实例单独管理业务状态、事件和卸载，共享依赖由 Wake 协商。
 
-## 常见问题
+### 使用要点
 
-### 如何接真实远程模块？
+- 明确入口协议、AOT DOM 版本、依赖共享和卸载契约。
+- 加载、执行、渲染是不同失败阶段，错误信息和重试策略要分别处理。
+- 远程组件不能假设宿主全局状态，必要配置通过显式接口传入。
 
-移除本地注册 effect，填写实际 entry、scope 与 module，并在应用中配置错误和加载反馈。不要在渲染过程中修改全局容器。
+### 使用注意事项
+
+- 仅加载可信发布者。开放 ShadowRoot 限定普通样式选择器的范围，继承属性和 CSS 变量仍可传入。弹层使用 `portalRoot`。同页脚本仍能访问 window 和 document。
+- 同一地址的两次挂载分别拥有私有模块图和草稿。共享库的模块级状态对使用者可见。只共享兼容的公共能力，业务状态留在实例内。
+- 同一个 `src` 和 `instanceKey` 下更新 `remoteProps`、配置和事件可保留输入。切换地址、业务身份或插槽节点会重挂。关闭 `enabled` 会释放实例。
+- `onReady` 在挂载完成、初始输入追平后触发。默认等待上限为 15 秒，`delay` 只控制加载提示。失败时可重试，`onError` 保留阶段、错误码和原始原因。
+- 旧的 `entry`、`scope`、`module` 仅用于 `LegacyRealm`。迁移时重新构建远端并批准新的发布记录。旧 `remoteEntry.js` 不能直接作为 `src`。
+
+### 无障碍
+
+- 加载中提供状态，失败时给出可操作的重试并保留焦点。
+- 远程内容仍必须遵守宿主的语言、主题、键盘和无障碍标准。
+
+<ApiPanel>
 
 ## API
 
 <API source="../_generated_api/rc-realm.ts" symbol="RealmProps" component="Realm" />
 
 <details data-docs-native-props>
-<summary>Realm 继承的原生属性（276 项）</summary>
+<summary>Realm 继承的原生属性（362 项）</summary>
 
-<API source="../_generated_api/rc-realm-native.ts" symbol="RealmPropsNativeAttributes" component="Realm 继承的原生属性" />
+<NativeAttributes symbol="RealmPropsNativeAttributes" rows={RealmPropsNativeAttributesRows} />
 
 </details>
+
+</ApiPanel>
+
+## 常见问题
+
+### 如何接真实远程模块？
+
+新项目使用 Realm 的 src。地址可以来自后端，已同步到 RealmRegistry 的静态地址还有精确的属性和事件提示。旧 Webpack 容器继续使用 LegacyRealm。
+
+### 每个远程组件都要列出共享依赖吗？
+
+远端照常导入 Button 等组件。Wake 分析宿主业务入口并生成 providers，宿主安装运行时时注册一次。宿主已有兼容实现时跳过对应的备用脚本，缺少时按需加载。AOT DOM 和 JSX 运行包需要配套使用，Wake 统一选择来源。依赖协商失败时可从 onError 的 share 错误查看原始诊断。
+
+## 相关组件
+
+<div className="crab-docs-related">
+
+[Router 路由](/components/rc-router) [AppMainLayout 布局](/components/rc-app-main-layout)
+
+</div>

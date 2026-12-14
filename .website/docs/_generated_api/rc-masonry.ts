@@ -5,7 +5,7 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
-type ReactElement = DocsTypePlaceholder;
+type Child = DocsTypePlaceholder;
 
 export interface MasonryProps {
     /**
@@ -28,5 +28,5 @@ export interface MasonryProps {
     /**
      * 瀑布流子项
      */
-    "children"?: ReactElement | ReactElement[];
+    "children"?: Child;
 }

@@ -8,8 +8,8 @@ pages = ["index"]
 
 [[group.section]]
 id = "learning"
-title = "学习与实战"
-pages = ["learn/components","learn/index","learn/practice-profile","learn/practice-data","learn/practice-admin"]
+title = "组件目录"
+pages = ["learn/components"]
 
 [[group.section]]
 id = "guides"
@@ -74,4 +74,4 @@ pages = ["components/rc-realm","components/rc-router"]
 [[group.section]]
 id = "devtool"
 title = "开发支持"
-pages = ["components/rc-component-preview"]
+pages = ["components/rc-code-highlight","components/rc-component-preview"]

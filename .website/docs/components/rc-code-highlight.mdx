@@ -1,0 +1,109 @@
++++
+title = "CodeHighlight 代码高亮"
+description = "只读展示 TSX AOT DOM 源码，区分类型、标签、绑定与事件。"
+kind = "component"
+status = "experimental"
++++
+
+{/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
+
+import ComponentDemos from "../site/componentDemos.js";
+import { demos } from "../_generated/rc-code-highlight.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as CodeHighlightPropsNativeAttributesRows } from "../_generated_api/rc-code-highlight-native.js";
+
+# CodeHighlight 代码高亮
+
+<div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-code-highlight</div>
+
+## 快速开始
+
+显示带有泛型参数的 useState 调用。
+
+```tsx
+import CodeHighlight from '@crab-dev/rc-code-highlight';
+
+export default function Example() {
+    return <CodeHighlight code="const [count, setCount] = useState<number>(0);" aria-label="计数器状态" />;
+}
+```
+
+### 适用场景
+
+- 讲解组件的状态、事件或动态绑定时，需要读者对照源码。
+- 文档只需要显示一段可复制的 TSX 示例。
+
+要让读者操作运行中的组件时，可使用 ComponentPreview。
+
+编辑源码或检查语法错误时需要专用编辑器。
+
+<div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
+
+## 示例
+
+<div hidden aria-hidden="true" data-docs-search-index="demos">
+
+##### 计数器源码 — 阅读状态的初始值和点击事件，切换明暗模式比较配色。
+
+</div>
+
+<ComponentDemos demos={demos} />
+
+<div id="使用说明" data-docs-example-anchor />
+
+## 使用指南
+
+CodeHighlight 将 TSX AOT DOM 字符串显示为可选取的代码块，保留空白和换行。
+
+### 使用要点
+
+- 把原始字符串传给 code，无需预先转义尖括号。
+- 替换 code 可以切换示例，标题等其他属性的变化会保留代码节点。
+- 颜色跟随最近的 color-scheme，长行可在代码块内横向滚动。
+
+### 使用注意事项
+
+只支持 `tsx-aot-dom`，无需设置语言。组件识别常用的 AOT DOM 调用、事件属性、类型与 JSX 表达式。词法规则不解析作用域，别名、重名标识符和有歧义的语法可能着色不准确。源码不会作为 HTML 执行。
+
+独立使用时加载 `@crab-dev/rc-code-highlight/css/index.css`。明暗配色跟随最近的 CSS `color-scheme`，参考 VS Code 的 Light+ 和 Dark+。例如，`const` 和 `return` 使用不同颜色，`<Card>` 与 `<div>` 分别按组件和原生标签着色。聚焦代码块后，可用左右方向键阅读超出宽度的长行。
+
+### 无障碍
+
+- 同页有多段代码时，用 aria-label 或 aria-labelledby 标明每段的用途。
+- 用正文解释关键步骤，避免只用颜色指示需要修改的代码。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-code-highlight.ts" symbol="CodeHighlightProps" component="CodeHighlight" />
+
+<details data-docs-native-props>
+<summary>CodeHighlight 继承的原生属性（365 项）</summary>
+
+<NativeAttributes symbol="CodeHighlightPropsNativeAttributes" rows={CodeHighlightPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
+
+## 常见问题
+
+### 需要指定 language 或注册语法吗？
+
+无需注册。当前组件只识别 tsx-aot-dom，直接传入 code 即可。
+
+### 源码中的脚本会运行吗？
+
+不会。组件按文本写入源码，不将其解析成页面中的 HTML。
+
+## 相关组件
+
+<div className="crab-docs-related">
+
+[ComponentPreview 组件预览](/components/rc-component-preview) [Prose 长文本排版](/components/rc-prose)
+
+</div>

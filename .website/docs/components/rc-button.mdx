@@ -8,16 +8,39 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-button.js";
+import { demos } from "../_generated/rc-button.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as ButtonPropsNativeAttributesRows } from "../_generated_api/rc-button-native.js";
 
 # Button 按钮
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-button</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+用 primary 突出保存操作，通过 onClick 响应点击。
+
+```tsx
+import Button from "@crab-dev/rc-button";
+
+export default function Example() {
+    return (
+        <Button appearance="primary" onClick={() => console.log("保存更改")}>
+            保存更改
+        </Button>
+    );
+}
+```
+
+### 适用场景
+
+- 提交、保存、创建、取消或打开下一步等明确动作。
+- 需要用 Filled、Tonal、Outlined、Elevated 或 Text 区分一组操作的主次。
+
+页面跳转优先使用链接语义；二态设置使用 Switch，可多选条件使用 Checkbox。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,11 +48,11 @@ import { demos, documents, guide } from "../_generated/rc-button.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
-##### 当前主题的交互状态 — 观察当前主题下的选中、禁用和焦点反馈；示例继承文档配置，可直接操作。
+#### 基础与外观
 
 ##### 基础配置 — 在属性控件中组合文字、外观、尺寸与常用状态
 
-##### 五种按钮外观 — Elevated、Filled、Tonal、Outlined 与 Text。
+##### 五种按钮外观 — 比较主操作、辅助操作和低强调入口。
 
 ##### 圆形按钮 — `shape=\"circle\"` 搭配纯图标（无 children）适用于工具栏操作图标
 
@@ -41,7 +64,9 @@ import { demos, documents, guide } from "../_generated/rc-button.js";
 
 ##### 链接按钮 — 传入 `href` 时渲染为 ` a ` 元素，保留所有 Button 样式与交互
 
-##### 按钮尺寸 — 五档尺寸与五种外观共 25 种组合，同时展示默认高度与适用场景。
+##### 按钮尺寸 — 五档尺寸与五种外观共 25 种组合，展示当前环境下的实际高度与适用场景。
+
+#### 状态与反馈
 
 ##### 禁用状态 — 对照五种按钮外观的禁用状态。
 
@@ -49,21 +74,57 @@ import { demos, documents, guide } from "../_generated/rc-button.js";
 
 ##### 选中状态 — `isSelected` 用于工具栏过滤器、视图切换等 toggle 场景
 
+##### 当前主题的交互状态 — 观察当前主题下的选中、禁用和焦点反馈；示例继承文档配置，可直接操作。
+
+#### 组合
+
 ##### 按钮组 — `ButtonGroup` 统一管理子按钮的 `size` 和 `appearance`，适用于工具栏场景
 
 ##### 形状与连接式按钮组 — 按压和选中时保持 Round、Square 和组内按钮的轮廓，通过填色观察选中状态。
 
-##### macOS Tahoe：桌面控件与浮动玻璃操作 — 普通操作使用圆角矩形；浮动工具栏共享玻璃背板，突出内容。
-
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Button 触发一个清楚、立即的动作。不同 appearance 表达操作优先级，尺寸和形状只改变视觉呈现，不能替代正确的动作名称与业务语义。
+
+### 使用要点
+
+- 一个区域通常只有一个最高强调操作，避免所有按钮都用 primary。
+- loading 防止重复提交但仍要说明处理结果；disabled 应有可理解的原因。
+- isSelected 只用于真正的可切换动作，普通提交按钮不应伪装成选中状态。
+
+### 使用注意事项
+
+省略 `size` 时，Button 和 ButtonGroup 继承最近的尺寸配置。显式 `xs / s / m / l / xl` 独立于全局尺寸和数据密度。
+
+### 无障碍
+
+- 纯图标按钮必须有 aria-label；可见文字应直接描述动作而不是写“确定”。
+- 危险操作同时使用明确文案、错误色和必要的确认或撤销机制。
+
+<ApiPanel>
+
+## API
+
+[ButtonProps](#api-ButtonProps) · [ButtonGroupProps](#api-ButtonGroupProps)
+
+<API source="../_generated_api/rc-button.ts" symbol="ButtonProps" component="Button" />
+
+<details data-docs-native-props>
+<summary>Button 继承的原生属性（363 项）</summary>
+
+<NativeAttributes symbol="ButtonPropsNativeAttributes" rows={ButtonPropsNativeAttributesRows} />
+
+</details>
+
+<API source="../_generated_api/rc-button-ButtonGroupProps.ts" symbol="ButtonGroupProps" component="ButtonGroup" />
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -83,15 +144,10 @@ import { demos, documents, guide } from "../_generated/rc-button.js";
 
 subtle 继续可用，并映射为 outlined 描边外观。新代码使用 elevated、primary、tonal、outlined、text 五种公开外观；dashed、link 和 danger 保留旧接口兼容。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-button.ts" symbol="ButtonProps" component="Button" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Button 继承的原生属性（277 项）</summary>
+[Switch 开关](/components/rc-switch) [Checkbox 复选框](/components/rc-checkbox) [Tooltip 文字提示](/components/rc-tooltip)
 
-<API source="../_generated_api/rc-button-native.ts" symbol="ButtonPropsNativeAttributes" component="Button 继承的原生属性" />
-
-</details>
-
-<API source="../_generated_api/rc-button-ButtonGroupProps.ts" symbol="ButtonGroupProps" component="ButtonGroup" />
+</div>

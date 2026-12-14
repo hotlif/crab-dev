@@ -8,6 +8,7 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
 type Array<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type CellEditRecord = DocsTypePlaceholder;
 type CellsChangeHandler = DocsTypePlaceholder;
+type Child = DocsTypePlaceholder;
 type ColumnType<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type ConfigDensity = DocsTypePlaceholder;
 type ConfigSize = DocsTypePlaceholder;
@@ -15,9 +16,8 @@ type FilterEditorParam<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTy
 type GroupCellRenderParam<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type Key = DocsTypePlaceholder;
 type MergeCell = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
 type Record<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0, T1] };
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type RowCommitHandler = DocsTypePlaceholder;
 type RowEventHandler<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type RowSelection<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
@@ -32,7 +32,7 @@ export interface TableProps {
     /**
      * 定位当前可展示行或恢复表格焦点。
      */
-    "ref"?: Ref<TableHandle>;
+    "ref"?: RefTarget<TableHandle>;
 
     /**
      * 表格内置控件尺寸；不改变数据行几何。省略时继承 ConfigProvider。
@@ -45,7 +45,13 @@ export interface TableProps {
     "density"?: ConfigDensity;
 
     /**
-     * 表格的宽度
+     * 大步滚轮输入默认平滑滚动，设为 false 可关闭。
+     * @default true
+     */
+    "smoothWheel"?: boolean;
+
+    /**
+     * 表格宽度，单位为 px
      */
     "width": number;
 
@@ -55,12 +61,12 @@ export interface TableProps {
     "editType"?: (TableCellProps<T>["editType"]) & (never);
 
     /**
-     * 表格的高度
+     * 表格高度，单位为 px
      */
     "height": number;
 
     /**
-     * 表格的列定义
+     * 按显示顺序排列的列定义
      */
     "columns": ColumnType<T>[];
 
@@ -70,12 +76,12 @@ export interface TableProps {
     "mergeCells"?: (MergeCell[]) & (never);
 
     /**
-     * 选择单元格的
+     * 已选单元格的键列表
      */
     "selectCells"?: Key[];
 
     /**
-     * 选择单元格改变后触发的事件
+     * 选中的单元格变化时触发
      */
     "onSelectCellsChange"?: (selectCells: Key[]) => void;
 
@@ -91,6 +97,7 @@ export interface TableProps {
 
     /**
      * 是否展示过滤栏
+     * @default false
      */
     "filterBar"?: boolean;
 
@@ -100,7 +107,7 @@ export interface TableProps {
     "filterRowHeight"?: number;
 
     /**
-     * 过滤栏单元格样式类名（可传入 css`` 生成的 className）
+     * 过滤栏单元格的样式类名
      */
     "filterCellClassName"?: string;
 
@@ -112,7 +119,7 @@ export interface TableProps {
     /**
      * 自定义默认过滤编辑器（列级 filterEditor 优先级更高）
      */
-    "renderDefaultFilterEditor"?: ((param: FilterEditorParam<T>) => ReactNode);
+    "renderDefaultFilterEditor"?: ((param: FilterEditorParam<T>) => Child);
 
     /**
      * 过滤条件变化回调
@@ -120,39 +127,40 @@ export interface TableProps {
     "onFilterChange"?: (filters: Record<string, string>) => void;
 
     /**
-     * ====== 行分组 ====== 与 rows、indexedRows 互斥，不能同时提供。
+     * 指定用于行分组的字段。 与 rows、indexedRows 互斥，不能同时提供。
      */
     "groupBy"?: (string[]) & (never);
 
     /**
-     * 暂无说明。
+     * 分组标题行高。
      */
     "groupRowHeight"?: number;
 
     /**
-     * 暂无说明。 与 defaultExpandedGroupIds、defaultExpandAll 互斥，不能同时提供。
+     * 受控的已展开分组 ID。 与 defaultExpandedGroupIds、defaultExpandAll 互斥，不能同时提供。
      */
     "expandedGroupIds"?: Set<Key>;
 
     /**
-     * 暂无说明。 与 expandedGroupIds 互斥，不能同时提供。
+     * 初始展开的分组 ID。 与 expandedGroupIds 互斥，不能同时提供。
      */
     "defaultExpandedGroupIds"?: Set<Key>;
 
     /**
-     * 暂无说明。 与 expandedGroupIds 互斥，不能同时提供。
+     * 初始展开所有分组。 与 expandedGroupIds 互斥，不能同时提供。
+     * @default true
      */
     "defaultExpandAll"?: boolean;
 
     /**
-     * 暂无说明。
+     * 分组展开或收起时接收新的 ID 集合。
      */
     "onExpandedGroupIdsChange"?: (expandedGroupIds: Set<Key>) => void;
 
     /**
-     * 暂无说明。
+     * 自定义分组单元格内容。
      */
-    "renderGroupCell"?: ((param: GroupCellRenderParam<T>) => ReactNode);
+    "renderGroupCell"?: ((param: GroupCellRenderParam<T>) => Child);
 
     /**
      * 受控编辑操作记录
@@ -160,7 +168,7 @@ export interface TableProps {
     "cellEditRecords"?: CellEditRecord[];
 
     /**
-     * 暂无说明。
+     * 编辑记录变化时调用。
      */
     "onCellEditRecordsChange"?: (records: CellEditRecord[]) => void;
 
@@ -170,12 +178,12 @@ export interface TableProps {
     "onCellsChange"?: (CellsChangeHandler) & (never);
 
     /**
-     * 暂无说明。
+     * 重做编辑时调用。
      */
     "onRedo"?: (record: CellEditRecord) => void;
 
     /**
-     * 暂无说明。
+     * 撤销编辑时调用。
      */
     "onUndo"?: (record: CellEditRecord) => void;
 
@@ -210,27 +218,29 @@ export interface TableProps {
     "highlightKeyword"?: string;
 
     /**
-     * 暂无说明。
+     * 当前定位到的匹配项索引。
      */
     "activeMatchIndex"?: number;
 
     /**
-     * 暂无说明。
+     * 匹配项总数变化时调用。
      */
     "onMatchCountChange"?: (count: number) => void;
 
     /**
      * 是否允许拖拽调整列宽（默认 false；可通过 ColumnType.resizable 逐列覆盖）
+     * @default false
      */
     "resizable"?: boolean;
 
     /**
-     * 暂无说明。
+     * 调整列宽时接收列和宽度信息。
      */
     "onColumnResize"?: (columnName: string, width: number) => void;
 
     /**
      * 是否允许拖拽列头改变列顺序（默认 false；非固定的顶层列及分组内子列均生效）
+     * @default false
      */
     "draggableColumns"?: boolean;
 
@@ -248,6 +258,12 @@ export interface TableProps {
      * 按下 Ctrl/Cmd+C 时触发；携带当前选区内所有单元格的数据
      */
     "onCopy"?: (cells: Array<{ rowId: Key; rowIndex: number; columnIndex: number; columnName: string; value: unknown; }>) => void;
+
+    /**
+     * 排序图标和可见行默认启用排序动效，设为 false 可关闭。
+     * @default true
+     */
+    "animateSort"?: boolean;
 
     /**
      * 受控排序列配置 与 defaultSortColumns 互斥，不能同时提供。
@@ -270,7 +286,7 @@ export interface TableProps {
     "onSortColumnsChange"?: (columns: SortColumn[]) => void;
 
     /**
-     * ====== 行选中 ======
+     * 配置行选择。
      */
     "rowSelection"?: RowSelection<T>;
 
@@ -311,6 +327,7 @@ export interface TableProps {
 
     /**
      * 是否显示底部固定汇总行；各列内容由 ColumnType.summaryRender 提供，未设置的列为空
+     * @default false
      */
     "showSummary"?: boolean;
 
@@ -322,7 +339,7 @@ export interface TableProps {
     /**
      * 提供即启用行展开：返回某行展开后在其下方插入的详情内容 与 rows、indexedRows 互斥，不能同时提供。
      */
-    "expandedRowRender"?: (((row: T) => ReactNode)) & (never);
+    "expandedRowRender"?: (((row: T) => Child)) & (never);
 
     /**
      * 控制某行能否展开；默认所有数据行均可展开
@@ -346,6 +363,7 @@ export interface TableProps {
 
     /**
      * 展开内容区默认高度（默认 200）
+     * @default 200
      */
     "expandedRowHeight"?: number;
 
@@ -365,12 +383,13 @@ export interface TableProps {
     "expandColumnFixed"?: boolean;
 
     /**
-     * 无数据时渲染的空状态内容（rows 为空时显示）。 - 不传（undefined）：显示默认 <Empty /> 组件 - 传 null：不显示任何空状态 - 传 ReactNode：显示自定义内容
+     * 无数据时渲染的空状态内容（rows 为空时显示）。 - 不传（undefined）：显示默认 <Empty /> 组件 - 传 null：不显示任何空状态 - 传 Child：显示自定义内容
      */
-    "empty"?: ReactNode;
+    "empty"?: Child;
 
     /**
      * 是否在最左侧（功能列之后）显示行序号列，从 1 开始，分组行与展开内容行不计入序号
+     * @default false
      */
     "showRowNumber"?: boolean;
 
@@ -395,12 +414,12 @@ export interface TableProps {
     "onRowDoubleClick"?: RowEventHandler<T>;
 
     /**
-     * 暂无说明。 与 indexedRows 互斥，不能同时提供。
+     * 用于展示的行数据。 与 indexedRows 互斥，不能同时提供。
      */
     "rows"?: T[];
 
     /**
-     * 暂无说明。 与 rows 互斥，不能同时提供。
+     * 按索引读取行数据，适合按需访问大量行。 与 rows 互斥，不能同时提供。
      */
     "indexedRows"?: TableIndexedRows<T>;
 }

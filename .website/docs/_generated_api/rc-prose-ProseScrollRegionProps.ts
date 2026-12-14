@@ -5,22 +5,16 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
-type HTMLDivElement = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type DataValue = DocsTypePlaceholder;
 
 export interface ProseScrollRegionProps {
     /**
-     * 暂无说明。
+     * 为缺少可见标签的控件提供无障碍名称。
      */
-    "ref"?: Ref<HTMLDivElement>;
+    "aria-label"?: (DataValue) & (string);
 
     /**
-     * 暂无说明。
+     * 引用提供无障碍名称的元素 ID。
      */
-    "aria-label"?: string;
-
-    /**
-     * 暂无说明。
-     */
-    "aria-labelledby"?: string;
+    "aria-labelledby"?: (DataValue) & (string);
 }

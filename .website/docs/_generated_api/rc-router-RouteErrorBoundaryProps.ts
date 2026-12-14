@@ -5,12 +5,12 @@
 
 export interface RouteErrorBoundaryProps {
     /**
-     * 暂无说明。
+     * 当前路由捕获的错误。
      */
     "error": unknown;
 
     /**
-     * 清除当前渲染错误；不会重新请求 React.lazy 已缓存的失败模块。
+     * 清除当前渲染错误；不会重新请求 已失效的远程模块。
      */
     "reset": () => void;
 }

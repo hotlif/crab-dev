@@ -17,12 +17,12 @@ export default function Example() {
     return <div className={layout}>
         <section aria-label="填充外观">
             <h3>Filled · 填充</h3>
-            <p>Material 用表面色建立输入区域，聚焦时强调底线。</p>
-            <LineEdit label="团队名称" appearance="filled" placeholder="例如：产品设计组" supportingText="Material 为浮动标签；shadcn 使用外置标签。" />
+            <p>浅填充区分可编辑区域，聚焦时四边同时加深。</p>
+            <LineEdit label="团队名称" appearance="filled" placeholder="例如：产品设计组" supportingText="填写团队常用的显示名称。" />
         </section>
         <section aria-label="描边外观">
             <h3>Outlined · 描边</h3>
-            <p>Material 用轮廓明确边界，为浮动标签留出缺口。</p>
+            <p>用完整边框标出范围，标签始终在上方。</p>
             <LineEdit label="显示名称" appearance="outlined" placeholder="例如：林小蟹" supportingText="开始输入后，标签仍然可见。" />
         </section>
     </div>;

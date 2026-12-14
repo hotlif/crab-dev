@@ -8,16 +8,33 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-token-semantic.js";
+import { demos } from "../_generated/rc-token-semantic.js";
 
 # Semantic Tokens 语义令牌
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-token-semantic</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+从公开包导入令牌，观察返回的 CSS 变量引用。
+
+```tsx
+import token from "@crab-dev/rc-token-semantic";
+export default function Example() {
+    return (
+        <p>
+            正文颜色引用：<code>{token.color.text.primary}</code>
+        </p>
+    );
+}
+```
+
+### 适用场景
+
+- 应用需要统一浅色、深色和品牌主题。
+- 多个组件共享同一种内容、表面、焦点或反馈含义。
+
+组件独有视觉进入 L3；不要在 L2 中加入某一个页面或业务对象的名字。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,17 +42,30 @@ import { demos, documents, guide } from "../_generated/rc-token-semantic.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
+#### 语义角色
+
 ##### 语义颜色与边界 — 表面、文本与边框使用语义令牌，随设计风格和明暗主题同步切换。
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Semantic Tokens 是 L2 语义角色，把 L1 原始值命名为背景、文字、边框、品牌、反馈、尺寸和动效用途。组件只认用途，因此主题可以替换值而不改组件代码。
+
+### 使用要点
+
+- 颜色角色按 container/on-container 等前景背景成对使用。
+- 主题只覆盖角色值，不在组件里根据主题名称写分支。
+- 新增角色前先确认现有语义是否已经覆盖，避免同义 token 分裂。
+
+### 无障碍
+
+- 所有主题分别验证角色配对、状态叠加和焦点环，不只检查静态色值。
+- 错误、禁用和选中含义不能只由透明度或颜色承担。
 
 ## 常见问题
 
@@ -46,3 +76,11 @@ import { demos, documents, guide } from "../_generated/rc-token-semantic.js";
 ### 修改令牌定义后怎么办？
 
 修改 token.toml 后运行 generate:token，生成的 token.ts 必须由命令刷新。
+
+## 相关组件
+
+<div className="crab-docs-related">
+
+[Global Tokens 全局令牌](/components/rc-token-global) [Theme 主题样式](/components/rc-theme)
+
+</div>

@@ -1,16 +1,20 @@
 {
     "id": "rc-realm",
     "title": "Realm 远程模块",
-    "summary": "Realm 按容器协议加载组件。这里注册本地容器模拟远程模块，不发送网络请求。",
+    "summary": "Realm 通过 URL 挂载已获授权的 Wake 远程组件。下方的旧容器教程使用 LegacyRealm 离线演示迁移前的行为。",
+    "quickStart": {
+        "goal": "宿主先批准发布记录，在启动时安装支持组件桥和自动依赖分析的 Wake Federation v2 运行时，再将示例 URL 替换成自己的组件地址。Wake 0.2.0 尚未提供这个入口。",
+        "source": "rc-realm/quick-start.tsx"
+    },
     "prerequisite": "已经了解 JSX、组件属性与 useState。先安装本页组件包；示例中的其他 Crab UI 组件也需安装。示例使用公开组件入口，样式由 Wake 自动加载。",
     "steps": [
         {
             "id": "step-1",
-            "title": "挂载模拟模块",
+            "title": "旧容器迁移前的挂载方式",
             "goal": "在 effect 中注册独立 scope 的本地容器，卸载时清理。",
-            "why": "Realm 按容器协议加载组件。这里注册本地容器模拟远程模块，不发送网络请求。",
+            "why": "LegacyRealm 按容器协议加载组件。这里注册本地容器模拟远程模块，不发送网络请求。",
             "instruction": "等待模拟模块显示。",
-            "expected": "Realm 通过 get 返回的模块渲染问候。",
+            "expected": "LegacyRealm 通过 get 返回的模块渲染问候。",
             "changes": [
                 "在 effect 中注册独立 scope 的本地容器，卸载时清理。"
             ],
@@ -20,7 +24,7 @@
             "id": "step-2",
             "title": "传递业务属性",
             "goal": "通过 remoteProps 更新远程组件的业务输入。",
-            "why": "Realm 按容器协议加载组件。这里注册本地容器模拟远程模块，不发送网络请求。",
+            "why": "LegacyRealm 按容器协议加载组件。这里注册本地容器模拟远程模块，不发送网络请求。",
             "instruction": "切换当前成员。",
             "expected": "模块显示新的问候，不需要重新定义容器。",
             "changes": [
@@ -32,7 +36,11 @@
     "faq": [
         {
             "question": "如何接真实远程模块？",
-            "answer": "移除本地注册 effect，填写实际 entry、scope 与 module，并在应用中配置错误和加载反馈。不要在渲染过程中修改全局容器。"
+            "answer": "新项目使用 Realm 的 src。地址可以来自后端，已同步到 RealmRegistry 的静态地址还有精确的属性和事件提示。旧 Webpack 容器继续使用 LegacyRealm。"
+        },
+        {
+            "question": "每个远程组件都要列出共享依赖吗？",
+            "answer": "远端照常导入 Button 等组件。Wake 分析宿主业务入口并生成 providers，宿主安装运行时时注册一次。宿主已有兼容实现时跳过对应的备用脚本，缺少时按需加载。AOT DOM 和 JSX 运行包需要配套使用，Wake 统一选择来源。依赖协商失败时可从 onError 的 share 错误查看原始诊断。"
         }
     ]
 }

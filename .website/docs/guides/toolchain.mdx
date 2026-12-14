@@ -17,7 +17,7 @@ Wake 统一负责组件构建、令牌生成、API 提取、测试和文档。Tu
 | 运行组件测试 | `yarn test` | `wake test --serial --coverage` |
 | 启动组件工作台 | `yarn start` | `wake docs dev . --mode components` |
 
-Wake Library 输出 ESM、CommonJS、类型声明和静态 CSS。一般组件默认使用隔离 Wake DOM；依赖真实平台能力的包按配置使用 browser 环境。模块替身、计时器和 React 操作遵循 Wake 的异步 API。
+Wake Library 输出 ESM、CommonJS、类型声明和静态 CSS。一般组件默认使用隔离 Wake DOM；依赖真实平台能力的包按配置使用 browser 环境。模块替身、计时器和 DOM 交互使用 Wake 的异步 API。
 
 包的附加必跑测试通过 `package.json#crab.requiredChecks` 登记已有 `test:*` 脚本。包内 `yarn check` 在默认检查后执行登记项；根 `yarn test:required` 统一执行各工作区的登记项，根 check 和 CI 也包含该步骤。`yarn test:required --list` 仅校验和列出，不运行浏览器；普通 `yarn test` 的单文件调用语义保持不变。
 
@@ -29,9 +29,7 @@ Wake Library 输出 ESM、CommonJS、类型声明和静态 CSS。一般组件默
 
 使用 Node.js 22 或更高版本，通过 Corepack 使用根 `package.json` 中 `packageManager` 指定的 Yarn。首次检出后运行 `yarn install --immutable`。仓库采用 PnP，不创建 `node_modules`。
 
-实际使用 React / ReactDOM 的公开包显式声明对应 peerDependencies，消费方安装满足范围的 React 宿主；包内保留开发依赖以构建和测试。严格 PnP 独立消费需要这项声明，不能依赖单仓的开发依赖形成隐式 peer。
-
-Wake Test 0.1.57 验证 React 与 ReactDOM 的版本一致性，工作区的开发依赖固定为该版本支持的 React 19.3.0。升级开发依赖时先核对 Wake Test 的支持范围，再运行包内完整检查。
+直接使用 JSX、导入 AOT DOM 或经组件依赖使用它的公开包，声明与根 Wake 版本匹配的非可选 peer。应用提供同一份运行包。所有组件工作区都保留精确版本的开发依赖，纯令牌与仅提供样式的主题包无需运行时 peer。
 
 工具版本以 `package.json` 和 `yarn.lock` 为准。TypeScript 配置继承 `standards/` 中的共享预设。`yarn lint` 使用 Wake 原生检查；规则集中在仓库根 `wake.config.toml`，各工作区显式指定源路径和环境。组件的构建、测试与文档配置保留在包内 `wake.config.toml`。
 
@@ -53,9 +51,9 @@ SDK 生成器固定在开发依赖中，其 Yarn Core 固定为 4.9.1：当前�
 
 Wake 0.1.45 的 docgen 对联合 Props、外部泛型状态协议与部分副入口可能给出空或不完整结果。站点生成器通过官方检查器解析真实接口、别名、映射类型、泛型和 re-export，内部 workspace 引用定位到源码；互斥的 never 分支进入属性约束说明。每个 API 标签分别生成搜索适配接口，原始 public/docgen.json 仍由 Wake 命令维护，不手工补写。
 
-React 原生字段按真实声明来源分组；docgen 只补充现有属性的说明与默认值，不能重新引入已移除接口。作者类型别名在无需泛型替换时保留，无法可靠展示的类型使命令失败。真实组件与泛型/re-export 契约测试检查值、布尔、打开状态、尺寸及跨包工具类型不会遗漏。
+AOT DOM 原生字段按真实声明来源分组；docgen 只补充现有属性的说明与默认值，不能重新引入已移除接口。作者类型别名在无需泛型替换时保留，无法可靠展示的类型使命令失败。真实组件与泛型/re-export 契约测试检查值、布尔、打开状态、尺寸及跨包工具类型不会遗漏。
 
-组件专属和语义属性直接展示；从 React 原生声明继承的字段保留在可展开的原生属性区。分组按真实声明来源生成，组件自行覆盖的同名属性仍常显，不以删除字段缩短文档。
+组件专属和语义属性直接展示；从 AOT DOM 原生声明继承的字段保留在可展开的原生属性区。分组按真实声明来源生成，组件自行覆盖的同名属性仍常显，不以删除字段缩短文档。
 
 Wake 0.1.45 的声明生成还有一项已复现限制：公开函数参数写作 `arg: T = default` 时可能被输出为必填参数。受影响的公开函数显式声明 `arg?: T`，在函数体内应用 fallback，并用独立消费夹具验证省略参数调用；此适配不限制组件解构默认属性，也不要求改写内部 helper。工具修复后，需同时核对实际声明和严格 PnP 消费，再撤销该适配。Realm 的默认泛型通过公开入口类型别名保留，不能为绕过生成限制删除既有默认类型参数。
 
@@ -70,7 +68,7 @@ Wake 0.1.45 的声明生成还有一项已复现限制：公开函数参数写�
 | 完整教学示例 | `.website/docs/examples/` |
 | 教学展示与首页 | `.website/docs/site/` |
 | 聚合组件页面与示例、API 数据 | `.website/docs/components/`、`_generated/`、`_generated_api/`，由生成器维护 |
-| 教学数据、实战页面与学习地图 | `_generated_tutorials/`、`learn/practice-*.mdx`、`learn/components.mdx`，由生成器维护 |
+| 教学数据、与学习地图 | `_generated_tutorials/`、`learn/components.mdx`，由生成器维护 |
 
 修改源文档后，在 `.website` 目录运行 `yarn generate:docs` 同步页面，再运行 `yarn check:docs` 检查生成产物是否一致。修改生成器时还需运行 `yarn test:generator`。
 

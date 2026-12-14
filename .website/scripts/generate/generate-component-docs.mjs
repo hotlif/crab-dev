@@ -1,5 +1,6 @@
 import { GENERATED_MARKER, normalizeNewlines, serialize } from "./format.mjs";
 
+import { createUsageSource } from "./usage-source.mjs";
 import { extractDemoMeta, extractDemoLearning } from "./demo-source.mjs";
 import { isValidTypeText, normalizeApiProps, extractApiRecord, resolveApiSourcePath } from "./api-records.mjs";
 import { createSearchableApiSource, splitApiRecord, validateComponentGuide, componentGuideMarkup, createDemoSearchMetadata, searchHeadingText, createPage } from "./render-component-page.mjs";
@@ -7,14 +8,13 @@ import { withGeneratedFileRetry, removeOrphanGeneratedFiles } from "./generated-
 import { createLibraryNavigation, createLibraryData, createDependencyRecords, createDependenciesPage, updateReadmeInventory, createDesignCoverage } from "./render-library-pages.mjs";
 import { emitGeneratedFile } from "./generated-files.mjs";
 import { parseSourceApiProps, withApiSourceBatch } from "./api-source.mjs";
-import { densityFor, layoutFor, organizeDemos, readPresentation } from "./presentation.mjs";
-import { readDesignDocuments } from "./design-documents.mjs";
+import { densityFor, organizeDemos, publicDemos, readPresentation } from "./presentation.mjs";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { loadTutorial, loadPracticeTutorials, tutorialMarkup, validateTeachingInventory, createLearningMap, createHomeExample } from "./generate-tutorials.mjs";
-import { createTokenReferenceData, readGlobalTokens } from "./generate-token-reference.mjs";
+import { loadTutorial, validateTeachingInventory, createLearningMap, createHomeExample } from "./generate-tutorials.mjs";
+import { createTokenReferenceData, readButtonStateTokens, readGlobalTokens } from "./generate-token-reference.mjs";
 import { loadLibraryManifest } from "../../../scripts/library-manifest.mjs";
 import { inspectLibrary } from "../../../scripts/library-graph.mjs";
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -26,30 +26,28 @@ const generatedApiDirectory = path.join(websiteDocsDirectory, "_generated_api");
 const generatedPagesDirectory = path.join(websiteDocsDirectory, "components");
 
 
-function createDataModule(demos, documents, guide) {
-    const { designSystems: _references, ...sharedGuide } = guide;
-    return `/**\n * ${GENERATED_MARKER}\n */\n\nimport type { ComponentDemoRecord } from "../site/componentDemos.js";\nimport type { ComponentDesignDocuments } from "../site/componentDesignGuide.js";\n\nexport const demos = ${serialize(demos)} as const satisfies readonly ComponentDemoRecord[];\n\nexport const documents = ${serialize(documents)} as const satisfies ComponentDesignDocuments;\n\nexport const guide = ${serialize(sharedGuide)} as const;\n`;
+export function createDataModule(demos, directory, packageName) {
+    const usage = createUsageSource(directory, packageName);
+    const examples = demos.map(demo => ({ ...demo, sourceCode: usage(demo) }));
+    return `/**\n * ${GENERATED_MARKER}\n */\n\nimport type { ComponentDemoRecord } from "../site/componentDemos.js";\n\nexport const demos = ${serialize(examples)} as const satisfies readonly ComponentDemoRecord[];\n`;
 }
 
 function createComponentPreviews(records) {
     const previews = {};
-    for (const { slug, demos, documents } of records) {
-        if (Object.hasOwn(previews, slug)) {
-            throw new Error(`顶部预览组件重复：${slug}`);
+    for (const { slug, demos, presentation = readPresentation(slug) } of records) {
+        if (Object.hasOwn(previews, slug)) throw new Error(`顶部预览组件重复：${slug}`);
+        function preview(name, design) {
+            const override = name && `docs/demos/${name}`;
+            const demo = demos.find(item => (!override || item.id === override) && (!item.designs || item.designs.includes(design)));
+            if (!demo) throw new Error(`${slug}: 顶部预览缺少${override ? `指定 Demo ${override}` : "可用 Demo"}`);
+            const { id, title, previewPath, workbenchPath, density } = demo;
+            return { id, title, previewPath, workbenchPath, density };
         }
-        const heroDemo = readPresentation(slug).heroDemo;
-        const override = heroDemo ? `docs/demos/${heroDemo}` : undefined;
-        const demo = override ? demos.find(item => item.id === override) : demos[0];
-        if (!demo) {
-            throw new Error(`${slug}: 顶部预览缺少${override ? `指定 Demo ${override}` : "可用 Demo"}`);
+        const record = preview(presentation.heroDemo);
+        for (const [design, name] of Object.entries(presentation.heroByDesign ?? {})) {
+            (record.designs ??= {})[design] = preview(name, design);
         }
-        const { id, title, previewPath, workbenchPath, density } = demo;
-        previews[slug] = { id, title, previewPath, workbenchPath, density };
-        if (documents) previews[slug].designs = Object.fromEntries(Object.entries(documents).map(([design, document]) => {
-            const first = demos.find(item => item.id === `docs/demos/${document.demos[0]}`);
-            const { id, title, previewPath, workbenchPath, density } = first;
-            return [design, { id, title, previewPath, workbenchPath, density }];
-        }));
+        previews[slug] = record;
     }
     return `/**\n * ${GENERATED_MARKER}\n */\n\nimport type { ComponentPreviewRecord } from "../site/componentHeroPreview.js";\n\nexport const componentPreviews = ${serialize(previews)} as const satisfies Readonly<Record<string, ComponentPreviewRecord>>;\n`;
 }
@@ -57,6 +55,7 @@ function createComponentPreviews(records) {
 async function generateDocsBatch({ check: checkOnly = false } = {}) {
     const emitFile = (...args) => emitGeneratedFile(...args, { check: checkOnly });
     const manifest = await loadLibraryManifest();
+    const titles = new Map(manifest.packages.map(item => [item.slug, item.title]));
     // Dev regeneration reuses this module; read authored JSON again each run.
     const [componentGuides, componentDescriptions] = await Promise.all([
         readFile(path.join(repositoryRoot, ".website/content/component-guides.json"), "utf8").then(JSON.parse),
@@ -84,6 +83,7 @@ async function generateDocsBatch({ check: checkOnly = false } = {}) {
     for (const slug of componentSlugs) validateComponentGuide(componentGuides[slug], slug);
 
     const navigation = createLibraryNavigation(manifest);
+
     const navigationSlugs = new Set(
         [...navigation.matchAll(/"components\/(rc-[^"]+)"/g)].map((match) => match[1]),
     );
@@ -99,12 +99,19 @@ async function generateDocsBatch({ check: checkOnly = false } = {}) {
     const readmePath = path.join(repositoryRoot, "README.md");
     outputs.push({ filePath: readmePath, content: updateReadmeInventory(await readFile(readmePath, "utf8"), manifest) });
     outputs.push({ filePath: path.join(websiteDocsDirectory, "guides/design-coverage.mdx"), content: createDesignCoverage(manifest) });
-    outputs.push({ filePath: path.join(generatedDataDirectory, "library.ts"), content: createLibraryData(manifest) });
+    outputs.push({ filePath: path.join(generatedDataDirectory, "library.ts"), content: await createLibraryData(manifest, websiteDocsDirectory) });
     const dependencies = createDependencyRecords(manifest, await inspectLibrary(manifest));
     outputs.push({ filePath: path.join(generatedDataDirectory, "library-dependencies.ts"), content: `// ${GENERATED_MARKER}\nimport type { LibraryDependencyRecord } from "../site/libraryDependencies.js";\nexport const libraryDependencies = ${serialize(dependencies)} as const satisfies readonly LibraryDependencyRecord[];\n` });
     outputs.push({ filePath: path.join(websiteDocsDirectory, "guides/dependencies.mdx"), content: createDependenciesPage(dependencies) });
-    const referenceSource = await readFile(path.join(componentsDirectory, "rc-token-global/token.toml"), "utf8");
+    const [referenceSource, semanticSource, buttonSource] = await Promise.all(
+        ["rc-token-global", "rc-token-semantic", "rc-button"].map(slug => readFile(path.join(componentsDirectory, slug, "token.toml"), "utf8")),
+    );
     const referenceTokens = readGlobalTokens(referenceSource);
+    const stateOpacity = readButtonStateTokens(buttonSource, semanticSource, referenceTokens);
+    outputs.push({
+        filePath: path.join(generatedDataDirectory, "button-state.ts"),
+        content: `// ${GENERATED_MARKER}\nexport const buttonStateOpacity = ${serialize(stateOpacity)} as const;\n`,
+    });
     outputs.push({
         filePath: path.join(generatedDataDirectory, "globalTokenReference.ts"),
         content: createTokenReferenceData(referenceSource),
@@ -112,13 +119,21 @@ async function generateDocsBatch({ check: checkOnly = false } = {}) {
     outputs.push(await createHomeExample(repositoryRoot));
     const lessons = [];
     const componentPreviewRecords = [];
-    const designSummaries = {};
     const demoDesigns = {};
+    const apiOwners = [];
+    const ownersByProperty = new Map();
+    const exampleIds = {};
+    const components = {};
     const globalDemoKeys = new Set();
     let demoCount = 0;
 
     for (const slug of componentSlugs) {
         const product = manifest.packages.find(item => item.slug === slug);
+        components[slug] = {
+            title: product.title, version: product.packageJson.version, status: product.status,
+            category: manifest.categories.find(item => item.id === product.category).title,
+            description: componentDescriptions[slug],
+        };
         const componentDirectory = path.join(componentsDirectory, slug);
         const canonicalMdxPath = path.join(componentDirectory, "docs/index.mdx");
         const canonicalMdx = (await readFile(canonicalMdxPath, "utf8"))
@@ -130,6 +145,7 @@ async function generateDocsBatch({ check: checkOnly = false } = {}) {
             .map((entry) => entry.name)
             .sort();
 
+        const presentation = readPresentation(slug);
         const demos = [];
         for (const demoFile of demoFiles) {
             const sourcePath = path.join(demoDirectory, demoFile);
@@ -150,23 +166,26 @@ async function generateDocsBatch({ check: checkOnly = false } = {}) {
                 sourceCode,
                 previewPath: `/components/${slug}/workbench/?__wake_demo=${encodeURIComponent(id)}`,
                 workbenchPath: `/components/${slug}/workbench/#/components/${encodeURIComponent(id)}`,
-                density: densityFor(slug),
-                layout: layoutFor(slug),
+                density: presentation.previewDensity,
             });
         }
         const organizedDemos = organizeDemos(slug, demos);
-        const authoredDocuments = await readDesignDocuments(componentDirectory, organizedDemos, slug);
-        const documents = Object.fromEntries(Object.entries(authoredDocuments).map(([design, document]) => [design, {
-            ...document, references: componentGuides[slug].designSystems[design].references,
-        }]));
-        designSummaries[slug] = Object.fromEntries(Object.entries(documents).map(([design, document]) => [design, document.summary]));
-        demoDesigns[slug] = {};
-        for (const demo of organizedDemos) {
+        const published = publicDemos(organizedDemos, presentation, slug);
+        exampleIds[slug] = Object.fromEntries(published.map(demo => [
+            demo.title, demo.id.replace(/^docs\/demos\//, "").replace(/\.demo\.tsx$/, ""),
+        ]));
+        const sharedTitles = new Set();
+        for (const demo of published) {
             const title = searchHeadingText(`${demo.title} — ${demo.description}`);
-            const designs = Object.entries(documents).filter(([, document]) => document.demos.includes(path.posix.basename(demo.id))).map(([design]) => design);
-            demoDesigns[slug][title] = [...new Set([...(demoDesigns[slug][title] ?? []), ...designs])];
+            if (!demo.designs) {
+                sharedTitles.add(title);
+                if (demoDesigns[slug]) delete demoDesigns[slug][title];
+            } else if (!sharedTitles.has(title)) {
+                const restrictions = demoDesigns[slug] ??= {};
+                restrictions[title] = [...new Set([...(restrictions[title] ?? []), ...demo.designs])];
+            }
         }
-        componentPreviewRecords.push({ slug, demos: organizedDemos, documents });
+        componentPreviewRecords.push({ slug, demos: published, presentation });
         demoCount += organizedDemos.length;
 
         const api = [];
@@ -181,27 +200,47 @@ async function generateDocsBatch({ check: checkOnly = false } = {}) {
         outputs.push(lesson.output);
         outputs.push({
             filePath: path.join(generatedDataDirectory, `${slug}.ts`),
-            content: createDataModule(organizedDemos, documents, componentGuides[slug]),
+            content: createDataModule(published, componentDirectory, product.name),
         });
         for (const record of api) {
             const { primary, native } = splitApiRecord(record, slug);
-            for (const grouped of [primary, native].filter(group => group && group.props.length > 0)) outputs.push({
-                filePath: path.join(generatedApiDirectory, grouped.generatedFileName),
-                content: createSearchableApiSource(grouped),
+            for (const table of [primary, native]) {
+                if (!table?.props.length) continue;
+                const owner = apiOwners.push([slug, table.symbol]) - 1;
+                for (const { name } of table.props) {
+                    if (!ownersByProperty.has(name)) ownersByProperty.set(name, []);
+                    ownersByProperty.get(name).push(owner);
+                }
+            }
+            if (primary.props.length) outputs.push({
+                filePath: path.join(generatedApiDirectory, primary.generatedFileName),
+                content: createSearchableApiSource(primary),
             });
+            if (native) {
+                // Wake eagerly embeds every <API> tag in its entry. Keep the full
+                // inherited types in the corresponding route and share name sets.
+                const rows = native.props.map(prop => [
+                    prop.name, prop.typeText, prop.description === "暂无说明。" ? "" : prop.description,
+                    prop.required, prop.defaultValue, prop.deprecated,
+                ]);
+                outputs.push({
+                    filePath: path.join(generatedApiDirectory, native.generatedFileName),
+                    content: `// ${GENERATED_MARKER}\nimport type { NativeRow } from "../site/nativeAttributes.js";\nexport const rows: readonly NativeRow[] = ${JSON.stringify(rows)};\n`,
+                });
+            }
         }
         outputs.push({
             filePath: path.join(generatedPagesDirectory, `${slug}.mdx`),
             content: createPage(
                 canonicalMdx,
                 slug,
-                organizedDemos,
+                published,
                 api,
                 lesson.record,
                 slug === "rc-token-global" ? referenceTokens : [],
                 componentGuides[slug],
                 componentDescriptions[slug],
-                documents,
+                { quickStart: lesson.quickStart, titles },
             ),
         });
     }
@@ -211,24 +250,32 @@ async function generateDocsBatch({ check: checkOnly = false } = {}) {
     }
 
     outputs.push({
-        filePath: path.join(generatedDataDirectory, "component-design-summaries.ts"),
-        content: `// ${GENERATED_MARKER}\nimport type { DesignSystem } from "@crab-dev/rc-token-semantic";\nexport const componentDesignSummaries: Readonly<Partial<Record<string, Record<DesignSystem, string>>>> = ${serialize(designSummaries)};\n\nexport const componentDemoDesigns: Readonly<Partial<Record<string, Readonly<Partial<Record<string, readonly DesignSystem[]>>>>>> = ${serialize(demoDesigns)};\n`,
+        filePath: path.join(generatedDataDirectory, "component-demo-designs.ts"),
+        content: `// ${GENERATED_MARKER}\nimport type { DesignSystem } from "@crab-dev/rc-token-semantic";\nexport const componentDemoDesigns: Readonly<Partial<Record<string, Readonly<Partial<Record<string, readonly DesignSystem[]>>>>>> = ${serialize(demoDesigns)};\n`,
     });
     outputs.push({
         filePath: path.join(generatedDataDirectory, "component-previews.ts"),
         content: createComponentPreviews(componentPreviewRecords),
     });
 
-    const practices = await loadPracticeTutorials(repositoryRoot);
-    const teaching = await validateTeachingInventory(repositoryRoot, [...lessons, ...practices.map(item => item.record)], ["home/profile.tsx"]);
-    outputs.push({ filePath: path.join(websiteDocsDirectory, "learn/components.mdx"), content: createLearningMap(navigation, lessons, componentDescriptions, manifest.packages.map(item => ({ ...item, categoryTitle: manifest.categories.find(category => category.id === item.category).title }))) });
-    for (const { record, output } of practices) {
-        outputs.push(output);
-        outputs.push({
-            filePath: path.join(websiteDocsDirectory, "learn", `${record.id}.mdx`),
-            content: `+++\ntitle = ${JSON.stringify(record.title)}\ndescription = ${JSON.stringify(record.summary)}\nkind = "guide"\nstatus = "experimental"\n+++\n\n{/* ${GENERATED_MARKER} */}\n\nimport Tutorial from "../site/tutorial.js";\nimport { tutorial } from "../_generated_tutorials/${record.id}.js";\n\n# ${record.title}\n\n${tutorialMarkup(record)}\n\n[返回实战教程](/learn)\n`,
-        });
+    // Most DOM events share the same set of interfaces. Store each set once.
+    const groups = new Map();
+    for (const [name, owners] of ownersByProperty) {
+        const key = owners.join(",");
+        if (!groups.has(key)) groups.set(key, { owners, names: [] });
+        groups.get(key).names.push(name);
     }
+    outputs.push({
+        filePath: path.join(generatedDataDirectory, "component-info.ts"),
+        content: `// ${GENERATED_MARKER}
+export const componentInfo: Record<string, { title: string; description: string; version: string; status: string; category: string }> = ${serialize(components)};
+export const apiOwners: [string, string][] = ${JSON.stringify(apiOwners)};
+export const propertyGroups: [string[], number[]][] = ${JSON.stringify(Array.from(groups.values(), ({ names, owners }) => [names, owners]))};
+export const exampleIds: Record<string, Record<string, string>> = ${JSON.stringify(exampleIds)};
+`,
+    });
+    const teaching = await validateTeachingInventory(repositoryRoot, lessons, ["home/profile.tsx"]);
+    outputs.push({ filePath: path.join(websiteDocsDirectory, "learn/components.mdx"), content: createLearningMap(navigation, lessons, componentDescriptions, manifest.packages.map(item => ({ ...item, categoryTitle: manifest.categories.find(category => category.id === item.category).title }))) });
     const drift = [];
     for (const output of outputs) {
         await emitFile(output.filePath, output.content, drift);
@@ -239,7 +286,7 @@ async function generateDocsBatch({ check: checkOnly = false } = {}) {
             .filter((filePath) => path.dirname(filePath) === generatedApiDirectory),
     );
     await removeOrphanGeneratedFiles(generatedApiDirectory, expectedApiFiles, drift, checkOnly);
-    for (const directory of [path.join(websiteDocsDirectory, "_generated_tutorials"), path.join(websiteDocsDirectory, "learn")]) {
+    for (const directory of [generatedDataDirectory, path.join(websiteDocsDirectory, "_generated_tutorials"), path.join(websiteDocsDirectory, "learn")]) {
         const expectedFiles = new Set(outputs.map(output => output.filePath).filter(file => path.dirname(file) === directory));
         await removeOrphanGeneratedFiles(directory, expectedFiles, drift, checkOnly);
     }
@@ -276,7 +323,6 @@ export {
     extractApiRecord,
     generateDocs,
     isValidTypeText,
-    layoutFor,
     normalizeApiProps,
     organizeDemos,
     parseSourceApiProps,

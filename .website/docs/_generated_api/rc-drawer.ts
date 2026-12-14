@@ -5,29 +5,28 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type DrawerOpenChangeDetails = DocsTypePlaceholder;
 type DrawerPlacement = DocsTypePlaceholder;
 type DrawerSize = DocsTypePlaceholder;
-type KeyboardEvent = DocsTypePlaceholder;
+type Event = DocsTypePlaceholder;
 type Promise<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
-type ReactNode = DocsTypePlaceholder;
-type SyntheticEvent = DocsTypePlaceholder;
 
 export interface DrawerProps {
     /**
      * 关闭前回调。返回 `false` 或 resolve 为 `false` 时可阻止关闭。
      */
-    "onClose"?: (event: SyntheticEvent | KeyboardEvent) => boolean | Promise<boolean> | void | Promise<void>;
+    "onClose"?: (event: Event) => boolean | Promise<boolean> | void | Promise<void>;
 
     /**
      * 抽屉标题
      */
-    "title"?: ReactNode;
+    "title"?: Child;
 
     /**
      * 抽屉底部操作区
      */
-    "footer"?: ReactNode;
+    "footer"?: Child;
 
     /**
      * 弹出位置
@@ -66,17 +65,17 @@ export interface DrawerProps {
     "closeLabel"?: string;
 
     /**
-     * 暂无说明。 与 defaultOpen 互斥，不能同时提供。
+     * 控制是否打开。受控模式下通过 onOpenChange 同步状态。 与 defaultOpen 互斥，不能同时提供。
      */
     "open"?: boolean;
 
     /**
-     * 暂无说明。 与 open 互斥，不能同时提供。
+     * 非受控模式下首次渲染时是否打开。 与 open 互斥，不能同时提供。
      */
     "defaultOpen"?: boolean;
 
     /**
-     * 暂无说明。
+     * 请求打开或关闭时接收下一次的打开状态。
      */
     "onOpenChange"?: ((open: boolean, details: DrawerOpenChangeDetails) => void);
 }

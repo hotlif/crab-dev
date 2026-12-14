@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
 import globalToken from "@crab-dev/rc-token-global";
@@ -218,7 +218,7 @@ export default function ComponentGallery() {
     // DOM references preserve the submission origin; user navigation cancels restoration.
     const emailInput = useRef<HTMLInputElement>(null);
     const submissionFocus = useRef<HTMLElement | null>(null);
-    const [pending, startTransition] = useTransition();
+    const [pending, setPending] = useState(false);
     const [notifications, setNotifications] = useState(true);
     const [digest, setDigest] = useState(false);
     useEffect(() => {
@@ -234,7 +234,7 @@ export default function ComponentGallery() {
             document.removeEventListener("pointerdown", releaseFocus);
             document.removeEventListener("focusin", releaseFocus);
         };
-    }, [pending]);
+    });
     const done = tasks.filter((task) => task.done).length;
     const visits =
         period === "week"
@@ -252,11 +252,14 @@ export default function ComponentGallery() {
         const active = document.activeElement;
         submissionFocus.current = active instanceof HTMLElement && emailInput.current?.closest(".demo-form")?.contains(active) ? active : null;
         setFeedback({ kind: "idle", message: invitationHelp });
-        startTransition(async () => {
+        setPending(true);
+        try {
             // 本地模拟提交；实际项目中替换为邀请接口。
             await new Promise<void>((resolve) => setTimeout(resolve, 600));
             setFeedback({ kind: "success", message: `已为 ${address} 创建演示邀请，未发送邮件。` });
-        });
+        } finally {
+            setPending(false);
+        }
     }
 
     return (
@@ -298,11 +301,11 @@ export default function ComponentGallery() {
                             ))}
                         </div>
                         <div className="demo-row demo-rule">
-                            <AvatarGroup size="small">
-                                <Avatar variant="primary">林</Avatar>
-                                <Avatar variant="warning">周</Avatar>
-                                <Avatar variant="success">许</Avatar>
-                            </AvatarGroup>
+                            <AvatarGroup size="small" items={[
+                                { variant: "primary", children: "林" },
+                                { variant: "warning", children: "周" },
+                                { variant: "success", children: "许" },
+                            ]} />
                             <span className="demo-secondary">一起把细节做好</span>
                         </div>
                     </div>

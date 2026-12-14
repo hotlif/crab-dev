@@ -193,6 +193,16 @@ export const libraryDependencies = [
         ]
     },
     {
+        "slug": "rc-code-highlight",
+        "title": "CodeHighlight 代码高亮",
+        "family": "devtool",
+        "production": [],
+        "docs": [],
+        "token": [
+            "rc-token-semantic"
+        ]
+    },
+    {
         "slug": "rc-color-picker",
         "title": "ColorPicker 颜色选择器",
         "family": "composite",
@@ -220,6 +230,7 @@ export const libraryDependencies = [
         "family": "devtool",
         "production": [
             "rc-button",
+            "rc-code-highlight",
             "rc-config-provider"
         ],
         "docs": [
@@ -389,8 +400,13 @@ export const libraryDependencies = [
             "rc-virtual"
         ],
         "docs": [
+            "rc-button",
             "rc-card",
-            "rc-tag"
+            "rc-radio",
+            "rc-segmented",
+            "rc-slider",
+            "rc-tag",
+            "rc-token-semantic"
         ],
         "token": []
     },
@@ -809,6 +825,7 @@ export const libraryDependencies = [
             "rc-hooks"
         ],
         "docs": [
+            "rc-hooks",
             "rc-token-semantic"
         ],
         "token": [
@@ -847,7 +864,7 @@ export const libraryDependencies = [
         "docs": [
             "rc-auto-sizer",
             "rc-button",
-            "rc-config-provider",
+            "rc-checkbox",
             "rc-line-edit",
             "rc-number-edit",
             "rc-select",

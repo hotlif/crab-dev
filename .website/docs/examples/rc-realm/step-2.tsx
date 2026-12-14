@@ -1,7 +1,7 @@
-import { useState, useId, useEffect } from "react";
+import { useState, useId, useEffect } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
-import Realm, { type RemoteContainer } from "@crab-dev/rc-realm";
+import { LegacyRealm as Realm, type RemoteContainer } from "@crab-dev/rc-realm";
 import Button from "@crab-dev/rc-button";
 const layout = css`
     display: grid;
@@ -28,7 +28,7 @@ export default function Example() {
         return () => {
             delete target[scope];
         };
-    }, [scope]);
+    });
     return (
         <div className={layout}>
             <Button

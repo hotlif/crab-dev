@@ -5,28 +5,28 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type HTMLDivElement = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 
 export interface CardMetaProps {
     /**
      * 头像区, 建议传入 rc-avatar
      */
-    "avatar"?: ReactNode;
+    "avatar"?: Child;
 
     /**
      * 标题
      */
-    "title"?: ReactNode;
+    "title"?: Child;
 
     /**
      * 描述文字
      */
-    "description"?: ReactNode;
+    "description"?: Child;
 
     /**
      * 根节点 ref
      */
-    "ref"?: Ref<HTMLDivElement>;
+    "ref"?: RefTarget<HTMLDivElement>;
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
 import Router, { NavLink, type RouteObject } from "@crab-dev/rc-router";
@@ -81,7 +81,7 @@ export default function Example() {
     useEffect(() => {
         const target = frame?.contentWindow;
         if (target) setRouterWindow(createDemoWindow(target));
-    }, [frame]);
+    });
     return (
         <div className={layout}>
             <iframe ref={setFrame} hidden title="教程专用 History" />

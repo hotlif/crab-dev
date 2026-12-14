@@ -7,10 +7,15 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
 };
 type BadgePresetColor = DocsTypePlaceholder;
 type BadgeStatus = DocsTypePlaceholder;
+type Child = DocsTypePlaceholder;
 type CSSProperties = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
 
 export interface BadgeProps {
+    /**
+     * 包裹的子节点；角标位于上方逻辑末端（LTR 右上、RTL 左上），以实际 DOM dir 为准。
+     */
+    "children"?: Child;
+
     /**
      * 自定义类名
      */
@@ -27,14 +32,9 @@ export interface BadgeProps {
     "color"?: BadgePresetColor | string;
 
     /**
-     * 包裹的子节点；角标位于上方逻辑末端（LTR 右上、RTL 左上），以实际 DOM dir 为准。
-     */
-    "children"?: ReactNode;
-
-    /**
      * 展示的数字，大于 overflowCount 时显示为 `${overflowCount}+`
      */
-    "count"?: number | ReactNode;
+    "count"?: number | Child;
 
     /**
      * 最大显示数，count 超出时显示为 `${overflowCount}+`。默认 99
@@ -61,7 +61,7 @@ export interface BadgeProps {
     /**
      * 设置状态点的文字（与 status 搭配）
      */
-    "text"?: ReactNode;
+    "text"?: Child;
 
     /**
      * 角标尺寸

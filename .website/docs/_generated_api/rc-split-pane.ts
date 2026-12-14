@@ -5,16 +5,16 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type CSSProperties = DocsTypePlaceholder;
 type HTMLDivElement = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 
 export interface SplitPaneProps {
     /**
      * 恰好两个面板：`[第一个, 第二个]`（horizontal 为左右，vertical 为上下）
      */
-    "children": [ ReactNode, ReactNode ];
+    "children": [ Child, Child ];
 
     /**
      * 分栏方向：`horizontal` 左右分栏（拖动调宽）；`vertical` 上下分栏（拖动调高）
@@ -40,7 +40,6 @@ export interface SplitPaneProps {
 
     /**
      * 主面板尺寸下限（px）
-     * @default 0
      */
     "min"?: number;
 
@@ -67,7 +66,6 @@ export interface SplitPaneProps {
 
     /**
      * 禁用拖拽与键盘调整（分隔条仍渲染，仅作视觉分隔）
-     * @default false
      */
     "disabled"?: boolean;
 
@@ -77,17 +75,17 @@ export interface SplitPaneProps {
     "aria-label"?: string;
 
     /**
-     * 暂无说明。
+     * 附加到根元素的 CSS 类名。
      */
     "className"?: string;
 
     /**
-     * 暂无说明。
+     * 根元素的内联样式。
      */
     "style"?: CSSProperties;
 
     /**
-     * 暂无说明。
+     * 接收挂载后的元素或组件实例，具体类型见签名。
      */
-    "ref"?: Ref<HTMLDivElement>;
+    "ref"?: RefTarget<HTMLDivElement>;
 }

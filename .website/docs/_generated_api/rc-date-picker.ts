@@ -5,14 +5,14 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type DatePickerPanelProps = DocsTypePlaceholder;
 type DropdownOpenChangeDetails = DocsTypePlaceholder;
 type HTMLInputElement = DocsTypePlaceholder;
 type LineEditProps = DocsTypePlaceholder;
 type Omit<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0, T1] };
 type PickerValueChangeDetails = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 // eslint-disable-next-line @typescript-eslint/no-namespace -- Generated type-only namespace preserves the public qualified API name.
 declare namespace Temporal {
     type ZonedDateTime = DocsTypePlaceholder;
@@ -20,24 +20,14 @@ declare namespace Temporal {
 
 export interface DatePickerProps {
     /**
-     * 前缀图标
-     */
-    "prefix"?: ReactNode;
-
-    /**
-     * 验证状态，影响边框颜色以提供即时反馈
-     */
-    "status"?: "error" | "warning";
-
-    /**
-     * 与输入框关联的可见标签。MD3 描边字段使用浮动标签，桌面主题的标签在输入框起始侧。
+     * 与输入框关联的可见标签。固定显示在控件上方。
      */
     "label"?: string;
 
     /**
      * input 元素的 ref
      */
-    "ref"?: Ref<HTMLInputElement>;
+    "ref"?: RefTarget<HTMLInputElement>;
 
     /**
      * 字段外观，默认 outlined；bordered=false 时由宿主提供外观。
@@ -58,6 +48,21 @@ export interface DatePickerProps {
      * 错误说明；提供时自动启用 error 状态并替换辅助说明。
      */
     "errorText"?: string;
+
+    /**
+     * 警告会替换帮助文字，保留有效输入，允许继续提交。
+     */
+    "warningText"?: string;
+
+    /**
+     * 前缀图标
+     */
+    "prefix"?: Child;
+
+    /**
+     * 验证状态，影响边框颜色以提供即时反馈
+     */
+    "status"?: "error" | "warning";
 
     /**
      * 是否显示外层边框/背景/阴影，默认为 true。 设为 false 时容器变为无样式（透明、无边框、高度随内容自适应）， 用于嵌入到已有边框的宿主容器中（例如作为另一个组件内部的搜索框）
@@ -106,32 +111,32 @@ export interface DatePickerProps {
     "renderDisplayString"?: (value: Temporal.ZonedDateTime | null) => string;
 
     /**
-     * 暂无说明。 与 defaultValue 互斥，不能同时提供。
+     * 受控值。收到 onValueChange 后由调用方更新。 与 defaultValue 互斥，不能同时提供。
      */
     "value"?: Temporal.ZonedDateTime | null;
 
     /**
-     * 暂无说明。 与 value 互斥，不能同时提供。
+     * 非受控模式的初始值，后续变化由组件管理。 与 value 互斥，不能同时提供。
      */
     "defaultValue"?: Temporal.ZonedDateTime | null;
 
     /**
-     * 暂无说明。
+     * 值变化时接收新值。受控模式下请同步更新 value。
      */
     "onValueChange"?: ((value: Temporal.ZonedDateTime | null, details: PickerValueChangeDetails) => void);
 
     /**
-     * 暂无说明。 与 defaultOpen 互斥，不能同时提供。
+     * 控制是否打开。受控模式下通过 onOpenChange 同步状态。 与 defaultOpen 互斥，不能同时提供。
      */
     "open"?: boolean;
 
     /**
-     * 暂无说明。 与 open 互斥，不能同时提供。
+     * 非受控模式下首次渲染时是否打开。 与 open 互斥，不能同时提供。
      */
     "defaultOpen"?: boolean;
 
     /**
-     * 暂无说明。
+     * 请求打开或关闭时接收下一次的打开状态。
      */
     "onOpenChange"?: ((open: boolean, details: DropdownOpenChangeDetails) => void);
 }

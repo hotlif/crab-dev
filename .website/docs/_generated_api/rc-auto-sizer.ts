@@ -5,23 +5,23 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
-type ReactNode = DocsTypePlaceholder;
+type Child = DocsTypePlaceholder;
 type Size = DocsTypePlaceholder;
 
 export interface AutoSizerProps {
     /**
-     * 渲染函数，接收当前容器的 { width, height }，返回需要渲染的内容。 用法与 react-virtualized-auto-sizer 保持一致。
+     * 渲染函数，接收当前容器的 { width, height }，返回需要渲染的内容。
      */
-    "children": (size: Size) => ReactNode;
+    "children": (size: Size) => Child;
 
     /**
-     * SSR 或首帧渲染时的默认宽度，ResizeObserver 触发后自动替换。
+     * 首帧渲染时的默认宽度，ResizeObserver 触发后自动替换。
      * @default 0
      */
     "defaultWidth"?: number;
 
     /**
-     * SSR 或首帧渲染时的默认高度，ResizeObserver 触发后自动替换。
+     * 首帧渲染时的默认高度，ResizeObserver 触发后自动替换。
      * @default 0
      */
     "defaultHeight"?: number;

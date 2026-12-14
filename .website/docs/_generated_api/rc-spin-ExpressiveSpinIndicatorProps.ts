@@ -6,17 +6,17 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: number]: DocsTypePlaceholder;
 };
 type HTMLSpanElement = DocsTypePlaceholder;
-type Ref<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type SpinSize = DocsTypePlaceholder;
 
 export interface ExpressiveSpinIndicatorProps {
     /**
-     * 暂无说明。
+     * 设置组件尺寸。
      */
     "size"?: SpinSize;
 
     /**
-     * 暂无说明。
+     * 接收挂载后的元素或组件实例，具体类型见签名。
      */
-    "ref"?: Ref<HTMLSpanElement>;
+    "ref"?: RefTarget<HTMLSpanElement>;
 }

@@ -8,22 +8,55 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-tree.js";
+import { demos } from "../_generated/rc-tree.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as TreePropsNativeAttributesRows } from "../_generated_api/rc-tree-native.js";
 
 # Tree 树形控件
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-tree</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+用 parent 关联父子节点，并通过 expandedKeys 控制展开的目录。
+
+```tsx
+import { useState } from "@crab-dev/aot-dom";
+import Tree, { LoadStateType, NodeType, type Node } from "@crab-dev/rc-tree";
+
+const loadState = LoadStateType.LOADING_COMPLETED;
+const root: Node = { id: "root", title: "项目", parent: null, type: NodeType.FOLDER, loadState };
+const nodes: Node[] = [
+    root,
+    { id: "file", title: "README.md", parent: root, type: NodeType.FILE, loadState },
+];
+
+export default function Example() {
+    const [expanded, setExpanded] = useState<string[]>(["root"]);
+    const [data, setData] = useState(nodes);
+    return <Tree width={280} height={160} treeData={data}
+        onTreeNodeChange={setData} expandedKeys={expanded}
+        onExpandedKeysChange={keys => setExpanded(keys.map(String))} />;
+}
+```
+
+### 适用场景
+
+- 目录、组织架构或资源拥有清楚的父子关系。
+- 用户需要逐层展开，并可能移动、重命名或批量勾选节点。
+
+平面选项使用 List/Select；层级很深且需要精确比较字段时考虑 Tree table。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
 ## 示例
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
+
+#### 基础展示
 
 ##### 基础用法 — 最基本的树形组件用法，展示节点的展开、收起和选择功能。
 
@@ -33,9 +66,13 @@ import { demos, documents, guide } from "../_generated/rc-tree.js";
 
 ##### 图标插槽与禁用节点 — 通过 `icon` 字段为节点设置前置图标；`disabled` 字段禁用节点，禁用节点不可点击、不可拖拽、样式置灰。
 
+#### 选择与筛选
+
 ##### 复选框 checkable — 通过 `checkable` 开启复选框模式。选中父节点自动级联选中所有子节点；取消选中子节点时，父节点自动变为半选状态。`checkedKeys` 与 `onCheckedKeysChange` 实现受控。
 
 ##### 搜索过滤 filterTreeNode — 通过 `filterTreeNode` prop 过滤节点。返回 `true` 的节点及其所有祖先节点均会保留显示，其余节点被隐藏。结合展开所有匹配路径，可实现完整的搜索体验。
+
+#### 编辑与交互
 
 ##### 拖拽排序 — 通过 `draggable` 属性启用拖拽功能，支持节点的拖拽排序和层级调整。
 
@@ -49,13 +86,45 @@ import { demos, documents, guide } from "../_generated/rc-tree.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Tree 用可展开节点展示父子层级，支持选择、勾选、拖拽、筛选和内联编辑。它适合真实层级数据，展开状态、选择状态和勾选状态彼此独立。
+
+### 使用要点
+
+- 每个节点使用稳定 key，children 表示真实父子关系。
+- expandedKeys、selectedKeys 与 checkedKeys 分别管理不同状态。
+- 拖拽 allowDrop 只声明合法位置，数据更新仍由外层完成。
+
+### 使用注意事项
+
+树使用 AOT DOM。更新已展开的树节点时保留相同标识节点的焦点、编辑与选择状态。
+
+选中、勾选和展开是不同状态。启用虚拟滚动时，节点测量高度应随实际行高同步更新。
+
+### 无障碍
+
+- 实现 tree/treeitem 层级、展开、选中和集合位置信息，并支持方向键模型。
+- 拖拽、内联编辑和筛选都有键盘替代路径，焦点节点在数据更新后仍可定位。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-tree.ts" symbol="TreeProps" component="Tree" />
+
+<details data-docs-native-props>
+<summary>Tree 继承的原生属性（349 项）</summary>
+
+<NativeAttributes symbol="TreePropsNativeAttributes" rows={TreePropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -67,13 +136,10 @@ import { demos, documents, guide } from "../_generated/rc-tree.js";
 
 外部按钮演示业务操作如何更新受控的 expandedKeys 和 selectedKeys，不是节点交互的替代入口。关闭拖拽不会禁用节点；Tab 可聚焦树，上下方向键选择节点，左右方向键展开、收起或返回父节点，Enter 切换当前节点的选择状态。只有 node.disabled 为 true 时节点才会被禁用。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-tree.ts" symbol="TreeProps" component="Tree" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Tree 继承的原生属性（261 项）</summary>
+[Menu 菜单](/components/rc-menu) [Virtual 虚拟滚动](/components/rc-virtual)
 
-<API source="../_generated_api/rc-tree-native.ts" symbol="TreePropsNativeAttributes" component="Tree 继承的原生属性" />
-
-</details>
+</div>

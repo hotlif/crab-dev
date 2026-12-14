@@ -1,5 +1,6 @@
 {
     "rc-alert": {
+        "related": ["rc-message", "rc-notification", "rc-dialog"],
         "definition": "Alert 是放在页面内容中的持续提示，用标题说明发生了什么，用正文解释原因、影响和下一步。它不会像短暂消息那样自动消失，因此适合需要用户读完再继续的状态信息。",
         "useWhen": [
             "保存结果、权限限制或风险说明需要一直留在当前上下文中。",
@@ -16,34 +17,10 @@
         "accessibility": [
             "不要只靠颜色区分状态，标题或正文应直接写出成功、警告或错误含义。",
             "动态出现的重要错误需要合适的状态通告；可关闭提示必须提供可访问名称清楚的关闭按钮。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 没有与页面内持久 Alert 完全一一对应的组件；本组件借用 Snackbar 的反馈原则、错误色角色和可访问设计规则，保留持久阅读这一项目扩展。",
-                "references": [
-                    "https://m3.material.io/components/snackbar/overview",
-                    "https://material-web.dev/components/",
-                    "https://github.com/material-components/material-web"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-app-main-layout": {
+        "related": ["rc-tabs", "rc-menu", "rc-split-pane"],
         "definition": "AppMainLayout 把应用标题区、主导航、页签和内容区组合成稳定的后台框架。它负责页面骨架和区域关系，不替业务页面决定具体数据、表单或路由。",
         "useWhen": [
             "企业后台需要长期存在的主导航、顶栏和可切换工作页。",
@@ -60,34 +37,10 @@
         "accessibility": [
             "为导航、页签和主内容提供清楚的 landmark 与名称，并保留唯一主内容入口。",
             "打开、关闭侧栏或页签后要把焦点放到可预测位置，键盘顺序应与视觉顺序一致。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "组合 M3 Navigation rail、Navigation drawer、Tabs 与 Top app bar 的职责；组件库当前用项目布局规则把它们接成企业后台外壳。",
-                "references": [
-                    "https://m3.material.io/components/navigation-rail/overview",
-                    "https://material-web.dev/components/tabs/",
-                    "https://github.com/material-components/material-web/tree/main/tabs"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-auto-sizer": {
+        "related": ["rc-virtual", "rc-table", "rc-flex"],
         "definition": "AutoSizer 读取父容器实际可用的宽度和高度，再把尺寸交给表格、图表或虚拟列表。它解决的是测量和同步问题，本身不会为父容器创造高度。",
         "useWhen": [
             "子组件必须拿到数字宽高才能布局或虚拟化。",
@@ -104,34 +57,10 @@
         "accessibility": [
             "测量容器不应改变内容的语义顺序或制造额外可聚焦元素。",
             "缩放到 200% 和窄屏时仍要确保内容可达，不能因为宽高为零而永久隐藏状态说明。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "这是 Web 布局基础能力，没有对应的 M3 视觉组件；最终被测量的界面仍需遵循 M3 响应式、排版和可访问规则。",
-                "references": [
-                    "https://m3.material.io/foundations/layout/understanding-layout/overview",
-                    "https://material-web.dev/",
-                    "https://github.com/material-components/material-web"
-                ]
-            },
-            "macos": {
-                "basis": "本包没有独立的 macOS 视觉组件；配置、测量或运行能力为上层控件服务，行为和类型仍需独立验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "本包没有独立的 shadcn/ui 视觉组件；由使用它的上层组件决定外观，基础能力不因无独立视觉而免于行为和类型检查。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-avatar": {
+        "related": ["rc-badge", "rc-tooltip"],
         "definition": "Avatar 用图片、图标或文字缩写代表一个人、团队或对象；AvatarGroup 用重叠或汇总方式表示一组对象。它提供识别线索，不应单独承担姓名、状态或权限说明。",
         "useWhen": [
             "成员列表、评论、审批记录等场景需要快速识别人或组织。",
@@ -148,34 +77,10 @@
         "accessibility": [
             "装饰性头像使用空替代文本；头像本身承担识别任务时提供与可见名称一致的替代文本。",
             "可点击头像必须有明确操作名称和键盘焦点，不能只靠圆形外观看起来像按钮。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 将头像作为多种组件中的识别元素；本组件依据 M3 形状、颜色角色和列表/卡片中的 leading media 用法实现独立封装。",
-                "references": [
-                    "https://m3.material.io/components/lists/overview",
-                    "https://material-web.dev/components/list/",
-                    "https://github.com/material-components/material-web/tree/main/list"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-badge": {
+        "related": ["rc-tag", "rc-avatar"],
         "definition": "Badge 把简短数量或状态贴近相关对象展示，例如未读数或新内容标记。它只负责提醒“这里有变化”，详细含义仍由附近文字或目标页面解释。",
         "useWhen": [
             "图标、头像或导航入口需要显示未读数量。",
@@ -192,34 +97,10 @@
         "accessibility": [
             "为宿主提供包含数量含义的可访问名称，不能只让读屏读出一个孤立数字。",
             "状态变化不要只用颜色表达；频繁更新时避免把每次计数都作为强制通告。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考 M3 Badges 的 small 与 large 变体、颜色角色和宿主关系。",
-                "references": [
-                    "https://m3.material.io/components/badges/overview",
-                    "https://material-web.dev/components/",
-                    "https://github.com/material-components/material-web"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-bar-chart": {
+        "related": ["rc-line-chart", "rc-pie-chart", "rc-scatter-chart"],
         "definition": "BarChart 用柱形长度比较分类数据，可以横向、纵向、分组或堆叠展示。它帮助回答谁更高、差距多大和组成如何，不适合表达需要精确连续阅读的复杂关系。",
         "useWhen": [
             "比较不同类别的数量、金额、排名或完成率。",
@@ -236,34 +117,10 @@
         "accessibility": [
             "颜色之外还要提供图例、标签或可读数据摘要，并确保键盘能取得关键数据。",
             "动画应响应减少动态效果偏好；悬停提示也必须能通过键盘焦点获得。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 核心组件目录未定义完整 Web 图表组件；本组件使用 M3 颜色、排版、状态和动效原则扩展数据可视化。",
-                "references": [
-                    "https://m3.material.io/styles/color/overview",
-                    "https://material-web.dev/theming/color/",
-                    "https://github.com/material-components/material-web/tree/main/tokens"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-breadcrumbs": {
+        "related": ["rc-menu", "rc-tabs"],
         "definition": "Breadcrumbs 用一串上级入口说明当前页面位于哪一层。它回答“我在哪里、怎样回到上一级”，不是浏览器历史记录，也不替代应用的主导航。",
         "useWhen": [
             "信息结构有两级以上，用户可能从搜索或深链接直接进入内页。",
@@ -280,34 +137,10 @@
         "accessibility": [
             "整个路径使用有名称的导航区域，当前项标记 aria-current。",
             "分隔符应作为装饰隐藏，链接文字要能脱离视觉位置单独理解。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 没有独立 Breadcrumbs 组件；本组件以导航语义为主，并借用 M3 文本、图标、状态层和触控目标规则。",
-                "references": [
-                    "https://m3.material.io/foundations/accessible-design/overview",
-                    "https://material-web.dev/components/",
-                    "https://github.com/material-components/material-web"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-button": {
+        "related": ["rc-switch", "rc-checkbox", "rc-tooltip"],
         "definition": "Button 触发一个清楚、立即的动作。不同 appearance 表达操作优先级，尺寸和形状只改变视觉呈现，不能替代正确的动作名称与业务语义。",
         "useWhen": [
             "提交、保存、创建、取消或打开下一步等明确动作。",
@@ -324,34 +157,10 @@
         "accessibility": [
             "纯图标按钮必须有 aria-label；可见文字应直接描述动作而不是写“确定”。",
             "危险操作同时使用明确文案、错误色和必要的确认或撤销机制。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考当前 M3 Buttons 五种外观、Expressive 尺寸与形状，并对照 Material Web 2.5.0 的基线实现记录版本差异。",
-                "references": [
-                    "https://m3.material.io/components/buttons/overview",
-                    "https://material-web.dev/components/button/",
-                    "https://github.com/material-components/material-web/tree/main/button"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-canvas": {
+        "related": ["rc-flow-diagram", "rc-auto-sizer"],
         "definition": "Canvas 提供可组合的图形、文字、分组、拖拽和变换能力，用于自由画布或可视化编辑。它是绘制与交互基础设施，不会自动赋予图形可访问语义或业务规则。",
         "useWhen": [
             "需要自由摆放、缩放、旋转或拖拽二维对象。",
@@ -368,34 +177,10 @@
         "accessibility": [
             "为关键对象提供等价的 DOM 名称、列表或属性面板，不能让信息只存在像素中。",
             "所有核心操作都要有键盘替代路径，并在变换后通告可理解的结果。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 没有通用 Canvas 组件；编辑器外壳、控件、颜色、形状与动效仍遵循 M3，画布语义属于项目扩展。",
-                "references": [
-                    "https://m3.material.io/foundations/accessible-design/overview",
-                    "https://material-web.dev/",
-                    "https://github.com/material-components/material-web"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-card": {
+        "related": ["rc-flex", "rc-divider"],
         "definition": "Card 把一组相关内容与动作放在同一个表面上，建立可扫读的信息单元。卡片边界表达归属，不意味着卡片的每个位置都应该可点击。",
         "useWhen": [
             "多个同级内容单元需要重复排列，例如项目、文章或商品摘要。",
@@ -412,34 +197,10 @@
         "accessibility": [
             "整卡可点击时使用真实链接或按钮语义，并给内部独立操作清楚的焦点顺序。",
             "标题层级、图片替代文本和状态信息不能因为放进 Card 就省略。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考 M3 Cards 的 elevated、filled 与 outlined 变体、容器颜色、形状和交互状态。",
-                "references": [
-                    "https://m3.material.io/components/cards/overview",
-                    "https://material-web.dev/components/",
-                    "https://github.com/material-components/material-web"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-checkbox": {
+        "related": ["rc-radio", "rc-switch", "rc-select"],
         "definition": "Checkbox 表示一个可以独立开关的选择；CheckboxGroup 管理多个可同时选择的值。indeterminate 表示一组子项只选中了一部分，不是第三个可提交值。",
         "useWhen": [
             "用户可以从多个选项中选择任意数量。",
@@ -456,34 +217,31 @@
         "accessibility": [
             "每个框都要与可点击标签关联，整组使用 fieldset/legend 或等价的组名称。",
             "错误、必填和禁用原因应通过文字传达，焦点指示不能被容器裁掉。"
+        ]
+    },
+    "rc-code-highlight": {
+        "related": ["rc-component-preview", "rc-prose"],
+        "definition": "CodeHighlight 将 TSX AOT DOM 字符串显示为可选取的代码块，保留空白和换行。",
+        "useWhen": [
+            "讲解组件的状态、事件或动态绑定时，需要读者对照源码。",
+            "文档只需要显示一段可复制的 TSX 示例。"
         ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考 M3 Checkboxes 的选中、未选、indeterminate、disabled 与状态层规则，并对照 Material Web 实现。",
-                "references": [
-                    "https://m3.material.io/components/checkbox/overview",
-                    "https://material-web.dev/components/checkbox/",
-                    "https://github.com/material-components/material-web/tree/main/checkbox"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        "avoidWhen": [
+            "要让读者操作运行中的组件时，可使用 ComponentPreview。",
+            "编辑源码或检查语法错误时需要专用编辑器。"
+        ],
+        "essentials": [
+            "把原始字符串传给 code，无需预先转义尖括号。",
+            "替换 code 可以切换示例，标题等其他属性的变化会保留代码节点。",
+            "颜色跟随最近的 color-scheme，长行可在代码块内横向滚动。"
+        ],
+        "accessibility": [
+            "同页有多段代码时，用 aria-label 或 aria-labelledby 标明每段的用途。",
+            "用正文解释关键步骤，避免只用颜色指示需要修改的代码。"
+        ]
     },
     "rc-color-picker": {
+        "related": ["rc-line-edit", "rc-form"],
         "definition": "ColorPicker 让用户从色板、预设或文本值中选择颜色；ColorPickerPanel 提供可嵌入的完整编辑面板。它负责颜色输入，不自动保证选出的颜色满足品牌或对比度要求。",
         "useWhen": [
             "主题、标注、图表或内容编辑允许用户自定义颜色。",
@@ -500,34 +258,10 @@
         "accessibility": [
             "色块要有可读名称或数值，并提供键盘选择和可见焦点。",
             "任何颜色含义都必须有文字、图标或图案补充，同时验证前景背景对比度。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 未提供通用 Color picker 组件；本组件沿用 M3 色彩角色、文本字段、菜单和可访问设计原则。",
-                "references": [
-                    "https://m3.material.io/styles/color/overview",
-                    "https://material-web.dev/theming/color/",
-                    "https://github.com/material-components/material-web/tree/main/color"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-component-preview": {
+        "related": ["rc-prose", "rc-config-provider"],
         "definition": "ComponentPreview 把运行中的示例、标题说明、源码、复制和工作台入口组合成文档卡片。它服务于学习和验证，不是业务页面中的普通 Card。",
         "useWhen": [
             "组件文档需要同时展示效果、解释和可复制源码。",
@@ -544,35 +278,11 @@
         "accessibility": [
             "预览操作要形成命名清楚的操作组，展开源码时同步 aria-expanded。",
             "iframe 或隔离预览需要可访问标题、合理 Tab 顺序和可恢复的失败状态。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "这是文档站专用组合组件，以 M3 Cards、Buttons、surface 层级和代码阅读需求扩展。",
-                "references": [
-                    "https://m3.material.io/components/cards/overview",
-                    "https://material-web.dev/components/button/",
-                    "https://github.com/material-components/material-web/tree/main/button"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-config-provider": {
-        "definition": "ConfigProvider 在 React 子树中统一提供主题、语言、尺寸等配置。内层 Provider 可以覆盖外层的一部分值，其余配置继续继承。",
+        "related": ["rc-theme", "rc-token-semantic"],
+        "definition": "ConfigProvider 在 AOT DOM 子树中统一提供主题、语言、尺寸等配置。内层 Provider 可以覆盖外层的一部分值，其余配置继续继承。",
         "useWhen": [
             "整个应用需要统一默认配置。",
             "某个局部区域要临时切换语言、密度或主题，而不影响页面其他部分。"
@@ -588,34 +298,10 @@
         "accessibility": [
             "语言切换要同步文档语言、读屏文本与格式化规则。",
             "主题和尺寸覆盖后仍需检查对比度、焦点可见性和 200% 缩放。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "ConfigProvider 是实现基础设施，通过 M3 system tokens、排版和本地化规则把统一配置传给组件。",
-                "references": [
-                    "https://m3.material.io/styles/color/system/overview",
-                    "https://material-web.dev/theming/",
-                    "https://github.com/material-components/material-web/tree/main/tokens"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-cron-picker": {
+        "related": ["rc-date-picker", "rc-line-edit"],
         "definition": "CronPicker 用分段表单帮助用户配置周期、日期和时间，再生成 Cron 表达式。它把难懂的机器语法转为可检查的人类语言，但最终调度能力仍取决于服务端所采用的 Cron 方言。",
         "useWhen": [
             "定时任务需要由非专业用户配置常见周期。",
@@ -632,34 +318,10 @@
         "accessibility": [
             "每个分段字段都要有 label、说明和错误关联，分组名称说明当前配置哪一部分。",
             "时间与星期不能只用缩写，需提供可读文本并明确时区。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 没有 Cron picker；本组件组合 Text fields、Select/Menu、Checkbox 等输入规则形成项目扩展。",
-                "references": [
-                    "https://m3.material.io/components/text-fields/overview",
-                    "https://material-web.dev/components/select/",
-                    "https://github.com/material-components/material-web/tree/main/select"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-date-picker": {
+        "related": ["rc-cron-picker", "rc-form"],
         "definition": "DatePicker、TimePicker 和 DateTimePicker 分别选择日期、时间或两者组合；Panel 变体适合嵌入现有容器。组件负责选择过程，业务仍要定义时区、允许范围和提交格式。",
         "useWhen": [
             "用户从日历或时间面板选择一个明确值或范围。",
@@ -676,34 +338,10 @@
         "accessibility": [
             "输入框要有 label 和格式说明，日历网格支持方向键、确认和退出。",
             "当前日期、选中日期、不可选日期与错误必须同时有非颜色状态。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "日期和时间面板参考 M3 Date pickers 与 Time pickers；独立时间使用非模态下拉层，这是项目对标准模态时间选择器的交互扩展。",
-                "references": [
-                    "https://m3.material.io/components/date-pickers/overview",
-                    "https://material-web.dev/components/text-field/",
-                    "https://github.com/material-components/material-web/tree/main/textfield"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-dialog": {
+        "related": ["rc-drawer", "rc-message"],
         "definition": "Dialog 在顶层表面中聚焦一项需要确认、输入或决定的任务，并暂时限制用户与背景内容交互。它不是普通信息卡片，打开和关闭都必须管理焦点。",
         "useWhen": [
             "删除、授权、离开未保存内容等关键决定需要明确确认。",
@@ -720,34 +358,10 @@
         "accessibility": [
             "打开时把焦点放到合理元素，Tab 留在对话框内，关闭后恢复到触发器。",
             "对话框必须有可访问名称；危险确认的默认焦点要经过审慎选择。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考 M3 Dialogs 的 basic、full-screen 等行为、容器规格与无障碍要求，并对照 Material Web dialog 实现。",
-                "references": [
-                    "https://m3.material.io/components/dialogs/overview",
-                    "https://material-web.dev/components/dialog/",
-                    "https://github.com/material-components/material-web/tree/main/dialog"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-divider": {
+        "related": ["rc-flex", "rc-card"],
         "definition": "Divider 是低强调度的分隔线，用来说明相邻内容属于不同组。它只帮助识别结构，不应该代替足够的留白、标题或容器层级。",
         "useWhen": [
             "列表、菜单或内容区中相邻组需要轻量边界。",
@@ -764,34 +378,10 @@
         "accessibility": [
             "纯装饰分隔隐藏语义；确实表示主题断点时保留 separator 角色和正确方向。",
             "不要只用 Divider 表达不可见的关系，标题与 DOM 结构仍要正确。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考 M3 Dividers 的 full-width、inset、颜色和厚度，并对照 Material Web divider。",
-                "references": [
-                    "https://m3.material.io/components/divider/overview",
-                    "https://material-web.dev/components/divider/",
-                    "https://github.com/material-components/material-web/tree/main/divider"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-drawer": {
+        "related": ["rc-dialog", "rc-split-pane"],
         "definition": "Drawer 从屏幕边缘展开一块临时或补充表面，常用于查看详情、编辑少量字段或承载辅助导航。它保留原页面上下文，但打开时仍需明确层级和焦点范围。",
         "useWhen": [
             "用户需要边看列表边处理一条记录的详情。",
@@ -808,34 +398,10 @@
         "accessibility": [
             "打开时移动焦点、限制背景交互并在关闭后恢复焦点。",
             "标题、关闭按钮和 Escape 行为都必须可用；窄屏下内容仍应完整滚动。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "详情型 Drawer 接近 M3 Side sheets，导航型用法接近 Navigation drawer；本组件按具体内容选择相应焦点和布局规则。",
-                "references": [
-                    "https://m3.material.io/components/navigation-drawer/overview",
-                    "https://material-web.dev/components/",
-                    "https://github.com/material-components/material-web"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-dropdown-container": {
+        "related": ["rc-menu", "rc-select", "rc-tooltip"],
         "definition": "DropdownContainer 连接一个触发器和一个定位浮层，并通过上下文管理引用元素、开合状态与定位。它是组合基础设施，不自动决定浮层是菜单、列表还是自定义面板。",
         "useWhen": [
             "现有输入或按钮需要挂载自定义下拉内容。",
@@ -852,34 +418,10 @@
         "accessibility": [
             "触发器使用 aria-expanded，并按浮层类型补充 aria-controls 或 aria-haspopup。",
             "菜单、列表框和对话框拥有不同键盘模型，容器不能把它们统一成同一种行为。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "这是 M3 Menu、Select、Tooltip 等锚定表面的底层扩展；视觉与键盘模型由实际承载组件决定。",
-                "references": [
-                    "https://m3.material.io/components/menus/overview",
-                    "https://material-web.dev/components/menu/",
-                    "https://github.com/material-components/material-web/tree/main/menu"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-empty": {
+        "related": ["rc-skeleton", "rc-spin"],
         "definition": "Empty 在没有数据、搜索无结果或尚未创建内容时解释当前状态，并给出合适的下一步。它不是错误页，也不应只展示一张插图。",
         "useWhen": [
             "列表第一次为空，需要引导创建内容。",
@@ -896,34 +438,10 @@
         "accessibility": [
             "空状态必须包含真实文本，插图应是装饰或有恰当替代文本。",
             "从有数据变为空时，焦点不要落在已卸载项目上，并按任务重要程度提供状态通告。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 没有独立 Empty state 组件；本组件使用 M3 排版、图标、Button 和 surface 规则构成项目模式。",
-                "references": [
-                    "https://m3.material.io/foundations/layout/understanding-layout/overview",
-                    "https://material-web.dev/components/button/",
-                    "https://github.com/material-components/material-web/tree/main/button"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-flex": {
+        "related": ["rc-divider", "rc-masonry", "rc-split-pane"],
         "definition": "Flex 可以排列和对齐一组子元素。开启虚拟模式后，它会按容器尺寸确定行列数，只为可见行及其附近的条目调用渲染函数。",
         "useWhen": [
             "标签、工具项需要沿同一方向排列，并在宽度不足时自然换行。",
@@ -940,23 +458,10 @@
         "accessibility": [
             "源码中的阅读顺序应符合用户完成任务的顺序，尤其要核对反向排列时的 Tab 顺序。",
             "为虚拟滚动区域提供可辨识的名称，聚焦后可用方向键逐行滚动或用 Home 和 End 访问首尾。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "参考 Material 3 根据可用空间调整布局的原则，本库在 Web 容器内按卡宽和间距确定每行数量。",
-                "references": ["https://developer.android.com/codelabs/adaptive-material-guidance"]
-            },
-            "macos": {
-                "basis": "参考 Apple HIG 对窗口布局适应性的说明，应用可以在窗口缩放时让内容重新排列。",
-                "references": ["https://developer.apple.com/design/human-interface-guidelines/layout"]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 卡片的内容组合方式，卡片负责自身标题与正文，Flex 计算外层间距和行数。",
-                "references": ["https://ui.shadcn.com/docs/components/base/card"]
-            }
-        }
+        ]
     },
     "rc-flow-diagram": {
+        "related": ["rc-canvas", "rc-tree"],
         "definition": "FlowDiagram 用节点和连线表达步骤、依赖或系统关系，可结合自动布局与边动画。它负责关系图的渲染与交互，业务仍要定义节点类型、连接规则和保存格式。",
         "useWhen": [
             "流程编排、审批路径或系统拓扑需要可视化关系。",
@@ -973,34 +478,10 @@
         "accessibility": [
             "提供节点列表、连接说明或其他等价文本视图，确保非视觉用户也能理解关系。",
             "选择、连接和移动都要有键盘路径，减少动态效果时关闭非必要边动画。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 未定义通用流程图组件；工具栏、节点表面、颜色、焦点和动效使用 M3 规则，图关系语义是项目扩展。",
-                "references": [
-                    "https://m3.material.io/foundations/interaction/overview",
-                    "https://material-web.dev/",
-                    "https://github.com/material-components/material-web"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-form": {
+        "related": ["rc-line-edit", "rc-select", "rc-checkbox"],
         "definition": "Form 组织字段值、校验、错误和提交；FormItem 把 label、控件、帮助文字与错误关联起来；useForm 提供编程式读写。它的核心是单一数据来源和可预测的校验时机。",
         "useWhen": [
             "多个字段需要一起校验和提交。",
@@ -1017,35 +498,11 @@
         "accessibility": [
             "label、帮助文字和错误必须通过 ID 关联到实际输入控件。",
             "错误不能只显示红色；提交后保留用户输入，并提供错误摘要或准确焦点。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 没有单一 Form 容器规范；本组件组合 Text fields、Select、Checkbox、Button 等组件的标签、错误和状态规则。",
-                "references": [
-                    "https://m3.material.io/components/text-fields/overview",
-                    "https://material-web.dev/components/text-field/",
-                    "https://github.com/material-components/material-web/tree/main/textfield"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-hooks": {
-        "definition": "rc-hooks 收集可复用的 React 状态与浏览器交互逻辑，例如键盘、拖拽、尺寸和受控值。Hook 不渲染界面，使用者必须把返回状态和事件正确连接到有语义的组件。",
+        "related": ["rc-config-provider", "rc-auto-sizer"],
+        "definition": "rc-hooks 收集可复用的 AOT DOM 状态与浏览器交互逻辑，例如键盘、拖拽、尺寸和受控值。Hook 不渲染界面，使用者必须把返回状态和事件正确连接到有语义的组件。",
         "useWhen": [
             "多个组件需要共享同一套交互状态机。",
             "浏览器事件、订阅或测量逻辑需要安全地处理挂载和卸载。"
@@ -1061,34 +518,10 @@
         "accessibility": [
             "键盘 Hook 只是能力，最终元素仍需正确角色、名称和焦点管理。",
             "拖拽或动画 Hook 必须提供键盘替代操作并尊重减少动态效果。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "这是 React 实现基础设施，没有 M3 视觉对应；其输出应帮助上层组件落实 M3 交互、焦点和动效规则。",
-                "references": [
-                    "https://m3.material.io/foundations/interaction/overview",
-                    "https://material-web.dev/",
-                    "https://github.com/material-components/material-web"
-                ]
-            },
-            "macos": {
-                "basis": "本包没有独立的 macOS 视觉组件；配置、测量或运行能力为上层控件服务，行为和类型仍需独立验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "本包没有独立的 shadcn/ui 视觉组件；由使用它的上层组件决定外观，基础能力不因无独立视觉而免于行为和类型检查。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-line-chart": {
+        "related": ["rc-bar-chart", "rc-scatter-chart", "rc-pie-chart"],
         "definition": "LineChart 按类目顺序连接同一系列的观测值，展示上升、回落和转折。多条折线共用坐标轴，方便查看各系列在同一时间或阶段的差距。",
         "useWhen": [
             "需要查看每日、每周等固定间隔内指标的变化趋势。",
@@ -1105,23 +538,10 @@
         "accessibility": [
             "为图表提供包含指标和时段的名称，给每个系列使用可独立理解的名称。",
             "用键盘聚焦数据点可取得对应读数，读屏用户也可以按行列浏览数据表。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "沿用 Material Web 的表面、文字与状态颜色角色，通过库的语义图表色分配系列颜色。",
-                "references": ["https://material-web.dev/theming/color/"]
-            },
-            "macos": {
-                "basis": "参照 Apple HIG Charts 的折线与点标记组合，让读者既能看清变化趋势，也能定位个别观测值。",
-                "references": ["https://developer.apple.com/design/human-interface-guidelines/charts"]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui Chart 的系列命名、图例和提示组织方式，用本库的图表令牌呈现各系列。",
-                "references": ["https://ui.shadcn.com/docs/components/chart"]
-            }
-        }
+        ]
     },
     "rc-line-edit": {
+        "related": ["rc-text-edit", "rc-number-edit", "rc-select"],
         "definition": "LineEdit 是带标签、辅助文字和状态反馈的单行文本输入，适合名称、邮箱、搜索词等短内容。它支持填充与描边外观，但两者共享相同的输入语义。",
         "useWhen": [
             "用户输入一行可编辑文本。",
@@ -1138,34 +558,10 @@
         "accessibility": [
             "使用 useId 关联 label、说明和错误，必填不能只靠星号表达。",
             "清除与密码可见按钮要有可访问名称，错误出现后不能让输入焦点丢失。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考 M3 Text fields 的 filled、outlined、label、supporting text、error 与状态规则，并对照 Material Web text field。",
-                "references": [
-                    "https://m3.material.io/components/text-fields/overview",
-                    "https://material-web.dev/components/text-field/",
-                    "https://github.com/material-components/material-web/tree/main/textfield"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-masonry": {
+        "related": ["rc-flex", "rc-virtual"],
         "definition": "Masonry 把高度不同的内容按列紧密排列，减少瀑布流中的空白。视觉顺序可能与普通行优先阅读不同，因此只适合彼此相对独立的内容卡片。",
         "useWhen": [
             "图片、灵感卡片或作品集高度差异明显。",
@@ -1182,34 +578,10 @@
         "accessibility": [
             "DOM 顺序必须仍然形成可理解的阅读和 Tab 顺序。",
             "图片提供替代文本，加载更多后把状态通告与焦点留在可预测位置。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 没有独立 Masonry 组件；内容单元可使用 M3 Cards，整体按 M3 响应式布局和间距规则扩展。",
-                "references": [
-                    "https://m3.material.io/foundations/layout/understanding-layout/overview",
-                    "https://material-web.dev/components/",
-                    "https://github.com/material-components/material-web"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-menu": {
+        "related": ["rc-breadcrumbs", "rc-tabs", "rc-dropdown-container"],
         "definition": "Menu 在本项目中组织页面和功能入口，支持水平、垂直、内嵌、分组和收起模式。它的选中状态必须与当前内容或路由一致，不能只是视觉高亮。",
         "useWhen": [
             "应用侧栏或顶部需要组织多个目的地。",
@@ -1226,34 +598,10 @@
         "accessibility": [
             "导航容器提供名称，当前目的地与展开状态都要有语义。",
             "支持 Tab 进入、方向键移动和可见焦点；收起图标需要 Tooltip 或等价名称。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "本组件是持久导航，不等同于 M3 临时 Menu；设计主要参考 Navigation drawer/rail 与列表的选中、层级和触控目标。",
-                "references": [
-                    "https://m3.material.io/components/navigation-drawer/overview",
-                    "https://material-web.dev/components/list/",
-                    "https://github.com/material-components/material-web/tree/main/list"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-message": {
+        "related": ["rc-notification", "rc-alert"],
         "definition": "Message 显示短暂、轻量的全局操作反馈，例如保存成功或复制失败。它通常自动消失，只应承载一条能快速读完的信息。",
         "useWhen": [
             "操作结果无需保留在页面中，用户读到后可以继续。",
@@ -1270,34 +618,10 @@
         "accessibility": [
             "根据重要程度选择礼貌或紧急通告，避免连续消息让读屏队列失控。",
             "消息关闭后不移动当前焦点；仅靠颜色不能表达成功或失败。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考 M3 Snackbar 的短暂反馈、单行信息、动作数量和通告原则；视觉按项目 Message 变体扩展。",
-                "references": [
-                    "https://m3.material.io/components/snackbar/overview",
-                    "https://material-web.dev/components/",
-                    "https://github.com/material-components/material-web"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-notification": {
+        "related": ["rc-message", "rc-alert"],
         "definition": "Notification 是带标题和较完整说明的非模态通知，可同时展示多条并在角落堆叠。它比 Message 信息更丰富，但仍不应阻塞当前任务。",
         "useWhen": [
             "后台任务、系统事件或跨页面结果需要较长说明。",
@@ -1314,34 +638,10 @@
         "accessibility": [
             "通知出现时使用合适的 live region，但不要自动抢走键盘焦点。",
             "关闭按钮和通知动作要有清楚名称，自动关闭时间应与内容长度匹配。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 没有与桌面角落通知完全对应的核心组件；本组件结合 Snackbar 的反馈原则、Card 表面和项目级堆叠规则。",
-                "references": [
-                    "https://m3.material.io/components/snackbar/overview",
-                    "https://material-web.dev/components/",
-                    "https://github.com/material-components/material-web"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-number-edit": {
+        "related": ["rc-slider", "rc-line-edit"],
         "definition": "NumberEdit 输入一个数值，并可通过步进按钮、键盘、上下限和格式化辅助编辑。显示字符串和提交数值是两个层次，格式化不能改变真实数值含义。",
         "useWhen": [
             "数量、比例、金额或阈值需要精确输入。",
@@ -1358,34 +658,10 @@
         "accessibility": [
             "提供 label、单位和允许范围，步进按钮要有增加/减少的可访问名称。",
             "超出范围的错误用文字说明，键盘方向键行为不得阻止正常页面导航。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 没有独立 Number input；本组件以 Text field 为基础并扩展 spinbutton 语义、步进按钮和数值校验。",
-                "references": [
-                    "https://m3.material.io/components/text-fields/overview",
-                    "https://material-web.dev/components/text-field/",
-                    "https://github.com/material-components/material-web/tree/main/textfield"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-pagination": {
+        "related": ["rc-table", "rc-table-pro"],
         "definition": "Pagination 把大量结果分成可导航的页面，并可显示总数、快速跳转和每页数量。它控制当前页信息，不负责请求数据本身。",
         "useWhen": [
             "用户需要在较大的结果集中稳定定位页码。",
@@ -1402,34 +678,10 @@
         "accessibility": [
             "分页区域使用有名称的导航语义，当前页标记 aria-current。",
             "上一页、下一页、页码和跳转输入都有明确名称，禁用状态不能只变淡。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 核心组件目录未提供独立 Pagination；本组件使用 M3 Button、Text field、Select 和触控目标规则组合。",
-                "references": [
-                    "https://m3.material.io/components/buttons/overview",
-                    "https://material-web.dev/components/button/",
-                    "https://github.com/material-components/material-web/tree/main/button"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-pdf-editor": {
+        "related": ["rc-canvas", "rc-split-pane"],
         "definition": "PdfEditor 在浏览器中加载 PDF，允许选择、编辑、标注、OCR 区域或只读浏览，并导出处理后的文档。它是复杂编辑器，需要同时处理文件生命周期、工具状态和页面坐标。",
         "useWhen": [
             "业务需要在网页内查看并修改 PDF 对象。",
@@ -1446,34 +698,10 @@
         "accessibility": [
             "工具栏按钮有文字名称和选中状态，常用操作提供键盘路径。",
             "PDF 画面不能成为唯一内容来源；应保留页码、文本或结构化替代信息并管理长任务通告。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 没有 PDF editor；工具栏、按钮、菜单、对话框、进度和表面使用对应 M3 组件规则，文档编辑行为为项目扩展。",
-                "references": [
-                    "https://m3.material.io/components/buttons/overview",
-                    "https://material-web.dev/components/button/",
-                    "https://github.com/material-components/material-web/tree/main/button"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-pie-chart": {
+        "related": ["rc-bar-chart", "rc-line-chart", "rc-scatter-chart"],
         "definition": "PieChart 用扇区角度表示各项在总量中的份额。图例可以临时切换统计范围，扇区提示同时给出原始值和当前占比。",
         "useWhen": [
             "希望解释一个总量由哪几类组成，例如本月售出商品的品类分布。",
@@ -1491,29 +719,10 @@
         "accessibility": [
             "用 aria-label 说明总量所指的对象，给每个类别提供有意义的名称，方便读屏用户浏览数据表。",
             "通过方向键可以在扇区间移动，读取名称、数值与占比。提供明细操作时，Enter 和空格键都能激活当前扇区。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "沿用 Material Web 的表面色与配对前景色呈现提示及图例文字。扇区使用 Crab 的分类色，在同一表面上区分各部分。",
-                "references": [
-                    "https://material-web.dev/theming/color/"
-                ]
-            },
-            "macos": {
-                "basis": "参考 Apple HIG Charts 对图例、描述性名称和无障碍标签的建议。类别名称、原始读数与占比伴随扇区提供，读者也可以逐行浏览数据。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/charts"
-                ]
-            },
-            "shadcn": {
-                "basis": "借鉴 shadcn/ui Chart 将可读标签、图表颜色和提示配合使用的方式。相同类别在图例和绘图区共用颜色。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components/chart"
-                ]
-            }
-        }
+        ]
     },
     "rc-prose": {
+        "related": ["rc-card", "rc-divider"],
         "definition": "Prose 为长文章统一标题、段落、列表、引用、代码和表格的排版节奏。它只作用于内容阅读，不应覆盖业务控件自身的组件样式。",
         "useWhen": [
             "帮助文档、发布说明或富文本内容需要稳定阅读样式。",
@@ -1530,34 +739,10 @@
         "accessibility": [
             "标题不能跳级，链接文字要描述目标，图片和代码有必要说明。",
             "在 200% 缩放、长中文和高对比模式下检查行长、换行和焦点。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接使用 M3 Typography 角色、颜色与间距建立长文排版；Prose 是项目级内容模式。",
-                "references": [
-                    "https://m3.material.io/styles/typography/overview",
-                    "https://material-web.dev/theming/typography/",
-                    "https://github.com/material-components/material-web/tree/main/typography"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-radio": {
+        "related": ["rc-checkbox", "rc-segmented", "rc-select"],
         "definition": "Radio 表示一组互斥选项中的一个，RadioGroup 管理组值和变更。用户应能同时看到所有主要选项，并且只能选择一项。",
         "useWhen": [
             "选项数量少且需要并列比较。",
@@ -1574,35 +759,11 @@
         "accessibility": [
             "组需要可访问名称，方向键在组内移动，Tab 只进入当前组一次。",
             "错误和禁用原因用文字说明，选中圆点之外保留清楚的状态语义。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考 M3 Radio buttons 的组模型、尺寸、颜色、状态层和无障碍行为，并对照 Material Web radio。",
-                "references": [
-                    "https://m3.material.io/components/radio-button/overview",
-                    "https://material-web.dev/components/radio/",
-                    "https://github.com/material-components/material-web/tree/main/radio"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-realm": {
-        "definition": "Realm 加载并挂载远程 React 组件或脚本入口，把外部模块接入当前页面，同时提供加载、失败、重试和隔离边界。它涉及代码信任与版本兼容，不只是普通懒加载。",
+        "related": ["rc-router", "rc-app-main-layout"],
+        "definition": "Realm 将经宿主授权的 Wake 组件 URL 挂载到独立的 ShadowRoot。每个实例单独管理业务状态、事件和卸载，共享依赖由 Wake 协商。",
         "useWhen": [
             "受信任的微前端或插件需要按运行时地址加载。",
             "宿主必须统一处理远程模块的挂载、卸载和错误恢复。"
@@ -1611,41 +772,17 @@
             "同仓库代码优先静态导入；来源不可信或无法验证完整性的脚本不得直接执行。"
         ],
         "essentials": [
-            "明确入口协议、React 版本、依赖共享和卸载契约。",
+            "明确入口协议、AOT DOM 版本、依赖共享和卸载契约。",
             "加载、执行、渲染是不同失败阶段，错误信息和重试策略要分别处理。",
             "远程组件不能假设宿主全局状态，必要配置通过显式接口传入。"
         ],
         "accessibility": [
             "加载中提供状态，失败时给出可操作的重试并保留焦点。",
             "远程内容仍必须遵守宿主的语言、主题、键盘和无障碍标准。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "这是运行时基础设施，没有 M3 视觉对应；其加载、错误和重试界面使用 M3 Progress、Alert/Button 与 surface 规则。",
-                "references": [
-                    "https://m3.material.io/components/progress-indicators/overview",
-                    "https://material-web.dev/components/progress/",
-                    "https://github.com/material-components/material-web/tree/main/progress"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-router": {
+        "related": ["rc-breadcrumbs", "rc-menu"],
         "definition": "Router 把 URL、路由配置和页面组件连接起来，处理匹配、参数、嵌套页面与导航。它让地址成为可分享、可返回的应用状态，而不是只在内存中切换视图。",
         "useWhen": [
             "应用有多个可直接访问的页面或嵌套路由。",
@@ -1662,34 +799,10 @@
         "accessibility": [
             "路由切换后更新页面标题，并把焦点或阅读起点移到新内容的合理位置。",
             "链接能用浏览器标准方式打开和复制，当前导航项使用 aria-current。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "Router 是 Web 导航基础设施，没有 M3 视觉组件；它为 Navigation rail/drawer、Tabs 和页面层级提供真实状态。",
-                "references": [
-                    "https://m3.material.io/components/navigation-drawer/overview",
-                    "https://material-web.dev/components/tabs/",
-                    "https://github.com/material-components/material-web/tree/main/tabs"
-                ]
-            },
-            "macos": {
-                "basis": "本包没有独立的 macOS 视觉组件；配置、测量或运行能力为上层控件服务，行为和类型仍需独立验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "本包没有独立的 shadcn/ui 视觉组件；由使用它的上层组件决定外观，基础能力不因无独立视觉而免于行为和类型检查。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-scatter-chart": {
+        "related": ["rc-line-chart", "rc-bar-chart", "rc-pie-chart"],
         "definition": "ScatterChart 用每个观测对象的两个数值决定点在图上的横向和纵向位置。读者可以沿坐标轴读取一条记录，也可以观察整组数据是否集中在某个区域。",
         "useWhen": [
             "需要探索两个数值指标之间的关系，例如距离与送达用时。",
@@ -1706,23 +819,10 @@
         "accessibility": [
             "用 aria-label 说明所比较的两个指标，必要时补上单位和观测范围。",
             "键盘聚焦数据点可以查看观测值，读屏用户也可通过数据表按行核对两个坐标。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "参考 Material Web 的语义色角色，让轴文字与网格位于不同视觉层级，系列点使用库的图表颜色。",
-                "references": ["https://material-web.dev/theming/color/"]
-            },
-            "macos": {
-                "basis": "参考 Apple HIG Charts 对点标记的说明，使用位置表示两个属性，让单项读数和点群分布都可辨认。",
-                "references": ["https://developer.apple.com/design/human-interface-guidelines/charts"]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui Chart 的图例和提示组织方式，在读数中保留系列名及坐标值。",
-                "references": ["https://ui.shadcn.com/docs/components/chart"]
-            }
-        }
+        ]
     },
     "rc-segmented": {
+        "related": ["rc-radio", "rc-tabs"],
         "definition": "Segmented 把少量相关选项并排放在一个整体中，用于切换视图、筛选范围或选择一个模式。所有选项应属于同一维度，并能在有限宽度内清楚展示。",
         "useWhen": [
             "二到五个选项需要快速比较和切换。",
@@ -1739,34 +839,10 @@
         "accessibility": [
             "根据选择模型提供 radio group 或 toolbar 中 toggle button 的正确语义。",
             "方向键、Tab 和选中状态要可预测，焦点不能只靠背景色表现。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考 M3 Segmented buttons 的 single-select/multi-select、轮廓、选中图标和键盘模型。",
-                "references": [
-                    "https://m3.material.io/components/segmented-buttons/overview",
-                    "https://material-web.dev/components/",
-                    "https://github.com/material-components/material-web"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-select": {
+        "related": ["rc-radio", "rc-checkbox", "rc-line-edit"],
         "definition": "Select 将一组选项收起在下拉列表中，用户展开后选择一个或多个值。支持本地搜索、选项分组、清除和多选标签折叠。",
         "useWhen": [
             "选项多到不适合全部并列展示。",
@@ -1783,34 +859,10 @@
         "accessibility": [
             "触发器与列表框使用正确 combobox/listbox 语义，并支持方向键、Enter 和 Escape。",
             "多选标签、错误、必填和清除按钮都要有可读名称与稳定焦点。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考 M3 Exposed dropdown menu 与 Text field 的选择模型，并对照 Material Web select/menu 实现。",
-                "references": [
-                    "https://m3.material.io/components/menus/overview",
-                    "https://material-web.dev/components/select/",
-                    "https://github.com/material-components/material-web/tree/main/select"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-skeleton": {
+        "related": ["rc-spin", "rc-empty"],
         "definition": "Skeleton 在真实内容到达前显示结构占位，帮助用户预期页面布局并减少跳动。它表示“正在加载内容”，不是无数据、错误或装饰背景。",
         "useWhen": [
             "首屏内容需要等待，且最终结构大致可预测。",
@@ -1827,34 +879,10 @@
         "accessibility": [
             "Skeleton 通常是装饰，应隐藏重复形状并在容器提供简洁加载状态。",
             "减少动态效果时关闭闪烁/波纹；完成后清除 busy 状态并避免焦点跳动。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 核心目录未单列 Skeleton；本组件使用 M3 surface、shape、motion 与 Progress 的状态原则形成项目模式。",
-                "references": [
-                    "https://m3.material.io/components/progress-indicators/overview",
-                    "https://material-web.dev/components/progress/",
-                    "https://github.com/material-components/material-web/tree/main/progress"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-slider": {
+        "related": ["rc-number-edit", "rc-switch"],
         "definition": "Slider 通过拖动轨道上的手柄选择连续或分段数值，适合快速调整并即时看到效果。它强调相对位置，不如数字输入适合精确键入。",
         "useWhen": [
             "音量、亮度、比例等范围值需要快速调整。",
@@ -1871,34 +899,10 @@
         "accessibility": [
             "提供可访问名称、当前值文字、上下限和键盘增减操作。",
             "轨道颜色之外要有可定位手柄与焦点，触控目标大于可见手柄。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考 M3 Sliders 的 continuous/discrete、尺寸、值指示、状态与触控目标，并对照 Material Web slider。",
-                "references": [
-                    "https://m3.material.io/components/sliders/overview",
-                    "https://material-web.dev/components/slider/",
-                    "https://github.com/material-components/material-web/tree/main/slider"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-spin": {
+        "related": ["rc-skeleton", "rc-empty"],
         "definition": "Spin 显示不确定时长的处理状态，可以单独出现或覆盖某个内容区域。它告诉用户任务仍在进行，但不代表具体百分比。",
         "useWhen": [
             "局部请求或计算没有可靠完成比例。",
@@ -1915,34 +919,10 @@
         "accessibility": [
             "容器设置 busy 状态并提供简短 status 文本，完成后及时移除。",
             "减少动态效果时保留静态进度提示；不要让装饰指示器进入 Tab 顺序。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考 M3 Circular progress indicators 的不确定状态、尺寸、颜色和动效，并对照 Material Web progress。",
-                "references": [
-                    "https://m3.material.io/components/progress-indicators/overview",
-                    "https://material-web.dev/components/progress/",
-                    "https://github.com/material-components/material-web/tree/main/progress"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-split-pane": {
+        "related": ["rc-flex", "rc-app-main-layout"],
         "definition": "SplitPane 把相邻区域分成可拖动调整大小的面板，常见于编辑器、预览器和数据工作台。分隔条既是视觉边界，也是一个可操作控件。",
         "useWhen": [
             "用户需要在两个相关区域之间分配空间。",
@@ -1959,34 +939,10 @@
         "accessibility": [
             "分隔条使用 separator 语义并提供当前值、方向键调整和可见焦点。",
             "触控命中区可以大于可见线；缩放和窄屏时两个面板仍要可达。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 没有独立 Split pane；面板 surface、divider、focus 与触控目标使用 M3 规则，调整行为参考 Web separator 模式。",
-                "references": [
-                    "https://m3.material.io/components/divider/overview",
-                    "https://material-web.dev/components/divider/",
-                    "https://github.com/material-components/material-web/tree/main/divider"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-switch": {
+        "related": ["rc-checkbox", "rc-radio"],
         "definition": "Switch 表示一个立即生效的开/关设置。它只适合清楚的二态值，标签描述设置本身，选中状态表示当前是否开启。",
         "useWhen": [
             "切换后可以立即保存或应用，例如通知、同步、显示选项。",
@@ -2003,34 +959,10 @@
         "accessibility": [
             "提供与设置含义一致的可访问名称，状态通过 checked 语义表达。",
             "标签与开关都可点击，焦点环清楚，RTL 下视觉方向与逻辑含义保持一致。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考 M3 Switches 的 selected/unselected、icon、disabled、RTL 和状态层，并对照 Material Web switch。",
-                "references": [
-                    "https://m3.material.io/components/switch/overview",
-                    "https://material-web.dev/components/switch/",
-                    "https://github.com/material-components/material-web/tree/main/switch"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-table": {
+        "related": ["rc-table-pro", "rc-pagination", "rc-virtual"],
         "definition": "Table 按行列展示结构化数据，并提供排序、筛选、选择、编辑、固定区域和虚拟化等能力。列定义解释字段怎样显示，rows 提供每条记录，稳定行 ID 连接两者。",
         "useWhen": [
             "需要比较多条记录在相同字段上的值。",
@@ -2047,34 +979,10 @@
         "accessibility": [
             "表格提供描述用途的 aria-label，列标题简短可读，排序状态用 aria-sort。",
             "单元格内控件拥有带行上下文的名称；键盘选择、编辑和滚动后保持可见焦点。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 当前 Web 核心实现未覆盖完整 Data table；本组件沿用 Material 数据表层级、M3 颜色/排版/状态，并扩展企业级虚拟化交互。",
-                "references": [
-                    "https://m3.material.io/components",
-                    "https://material-web.dev/components/",
-                    "https://github.com/material-components/material-web"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-table-pro": {
+        "related": ["rc-table", "rc-form", "rc-pagination"],
         "definition": "TablePro 在 Table 之上组合数据加载、搜索、分页、列管理、自动刷新、导出和状态持久化，面向完整的数据工作台。它协调协议与界面，不替服务端定义查询语义。",
         "useWhen": [
             "页面需要围绕一个数据源提供完整查询和管理工具。",
@@ -2091,34 +999,10 @@
         "accessibility": [
             "工具栏有名称和逻辑顺序，刷新后不重置用户焦点或朗读整个表格。",
             "查询错误、空结果和导出状态提供文字反馈，列管理可完全使用键盘。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "这是企业数据工作台模式，组合 Table、Search/Text field、Pagination、Drawer 与 Button；M3 负责组成控件和视觉角色。",
-                "references": [
-                    "https://m3.material.io/components",
-                    "https://material-web.dev/components/",
-                    "https://github.com/material-components/material-web"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-tabs": {
+        "related": ["rc-segmented", "rc-menu"],
         "definition": "Tabs 在同一层级的一组相关内容之间切换，tab 是标签，tabpanel 是对应内容。当前激活项必须与可见面板同步，不能只移动指示器。",
         "useWhen": [
             "少量同级视图共享同一个页面上下文。",
@@ -2135,34 +1019,10 @@
         "accessibility": [
             "使用 tablist、tab、tabpanel 关系和方向键模型，并管理 roving tabindex。",
             "选中指示器、aria-selected 和可见内容同时变化；关闭标签后把焦点放到相邻合理项。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考 M3 Tabs 的 primary/secondary 层级、指示器、滚动和无障碍模型，并对照 Material Web tabs。",
-                "references": [
-                    "https://m3.material.io/components/tabs/overview",
-                    "https://material-web.dev/components/tabs/",
-                    "https://github.com/material-components/material-web/tree/main/tabs"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-tag": {
+        "related": ["rc-badge", "rc-checkbox"],
         "definition": "Tag 用简短文字标记分类、属性或状态，也可以作为可关闭输入片段或可切换筛选。静态标签、可关闭标签和可选择标签是不同交互语义。",
         "useWhen": [
             "记录需要显示类别、属性或简短状态。",
@@ -2179,34 +1039,10 @@
         "accessibility": [
             "关闭按钮有“移除 + 标签名”的可访问名称，不能只朗读“关闭”。",
             "可选择标签表达 pressed/selected 状态，静态 Tag 不应进入 Tab 顺序。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "交互型 Tag 对应 M3 Chips 的 input/filter/assist 语义；静态状态标签是项目扩展，复用其形状、颜色和状态规则。",
-                "references": [
-                    "https://m3.material.io/components/chips/overview",
-                    "https://material-web.dev/components/chip/",
-                    "https://github.com/material-components/material-web/tree/main/chips"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-text-edit": {
+        "related": ["rc-line-edit", "rc-form"],
         "definition": "TextEdit 是多行文本输入，适合备注、描述和正文草稿。它共享 Text field 的标签与状态规则，并通过 autoSize 或固定行数管理高度。",
         "useWhen": [
             "用户需要输入可换行的较长文字。",
@@ -2223,34 +1059,10 @@
         "accessibility": [
             "label、帮助文字、计数和错误都要与 textarea 关联。",
             "错误出现和自动增高时保留光标与滚动位置，禁用与只读语义分开。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考 M3 multiline Text fields 的 label、supporting text、error、filled/outlined 与状态规则。",
-                "references": [
-                    "https://m3.material.io/components/text-fields/overview",
-                    "https://material-web.dev/components/text-field/",
-                    "https://github.com/material-components/material-web/tree/main/textfield"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-theme": {
+        "related": ["rc-config-provider", "rc-token-semantic", "rc-token-global"],
         "definition": "Theme 提供组件所需的全局样式入口和主题边界，让同一组语义令牌在浅色、深色或品牌覆盖下产生一致外观。它不应该让业务组件直接判断当前主题。",
         "useWhen": [
             "应用根节点需要加载 Crab UI 的基础主题。",
@@ -2267,32 +1079,7 @@
         "accessibility": [
             "每个主题分别验证文字、图标、边框、焦点与状态层对比度。",
             "遵循系统偏好时仍提供可理解的用户选择，并避免切换造成闪烁或焦点丢失。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考 M3 Color system、light/dark schemes 与 Material Web theming 的 CSS custom properties 方式。",
-                "references": [
-                    "https://m3.material.io/styles/color/system/overview",
-                    "https://material-web.dev/theming/color/",
-                    "https://github.com/material-components/material-web/tree/main/tokens"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-token-global": {
         "definition": "Global Tokens 是三层令牌体系的 L1 原始基元，包含颜色、间距、圆角、字体、阴影、动效、透明度和层级。它们描述可复用数值，不直接表达业务用途。",
@@ -2311,34 +1098,10 @@
         "accessibility": [
             "原始色存在不代表任意前景背景组合都达标，必须在最终语义配对上验证。",
             "字体、间距和动效基元要在缩放、中文、减少动态效果等真实环境中检查。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "对应 Material 的 reference tokens，并结合项目 OKLCh 存储；不能把 OKLCh 色阶自动等同于 Material HCT tonal palette。",
-                "references": [
-                    "https://m3.material.io/styles/color/system/overview",
-                    "https://material-web.dev/theming/",
-                    "https://github.com/material-components/material-web/tree/main/tokens"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-token-semantic": {
+        "related": ["rc-token-global", "rc-theme"],
         "definition": "Semantic Tokens 是 L2 语义角色，把 L1 原始值命名为背景、文字、边框、品牌、反馈、尺寸和动效用途。组件只认用途，因此主题可以替换值而不改组件代码。",
         "useWhen": [
             "应用需要统一浅色、深色和品牌主题。",
@@ -2355,34 +1118,10 @@
         "accessibility": [
             "所有主题分别验证角色配对、状态叠加和焦点环，不只检查静态色值。",
             "错误、禁用和选中含义不能只由透明度或颜色承担。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "对应 Material system tokens，映射到项目 L2；参考 M3 Color、Typography、Shape、Motion 与 Material Web theming。",
-                "references": [
-                    "https://m3.material.io/styles/color/system/overview",
-                    "https://material-web.dev/theming/",
-                    "https://github.com/material-components/material-web/tree/main/tokens"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-tooltip": {
+        "related": ["rc-dropdown-container", "rc-alert"],
         "definition": "Tooltip 在悬停或键盘聚焦时提供一小段补充说明，常用于只有图标的控件或被截断的术语。它不能承载完成任务所必需的信息或交互控件。",
         "useWhen": [
             "图标按钮需要解释动作名称。",
@@ -2399,34 +1138,10 @@
         "accessibility": [
             "键盘聚焦与指针悬停都能打开，Escape 可关闭，移出后有合理延迟。",
             "触发器通过 aria-describedby 关联说明；Tooltip 本身不接收焦点。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "直接参考 M3 Tooltips 的 plain/rich 边界、显示时机、位置与无障碍要求；当前组件用于简短 plain tooltip。",
-                "references": [
-                    "https://m3.material.io/components/tooltips/overview",
-                    "https://material-web.dev/components/",
-                    "https://github.com/material-components/material-web"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-tree": {
+        "related": ["rc-menu", "rc-virtual"],
         "definition": "Tree 用可展开节点展示父子层级，支持选择、勾选、拖拽、筛选和内联编辑。它适合真实层级数据，展开状态、选择状态和勾选状态彼此独立。",
         "useWhen": [
             "目录、组织架构或资源拥有清楚的父子关系。",
@@ -2443,34 +1158,10 @@
         "accessibility": [
             "实现 tree/treeitem 层级、展开、选中和集合位置信息，并支持方向键模型。",
             "拖拽、内联编辑和筛选都有键盘替代路径，焦点节点在数据更新后仍可定位。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "M3 没有独立 Tree 组件；视觉参考 Lists、Checkbox、状态层和形状，键盘模型依据 Web tree pattern 扩展。",
-                "references": [
-                    "https://m3.material.io/components/lists/overview",
-                    "https://material-web.dev/components/list/",
-                    "https://github.com/material-components/material-web/tree/main/list"
-                ]
-            },
-            "macos": {
-                "basis": "依据 macOS HIG 的控件、内容层级与反馈原则自主实现 Web 适配；不复刻特定 macOS 版本，完整状态覆盖仍需按本库矩阵验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "参考 shadcn/ui 的组件用途、中性表面与设计变量，在本库公共语义和 React 交互模型中实现；完整状态覆盖仍需按矩阵验收。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     },
     "rc-virtual": {
+        "related": ["rc-auto-sizer", "rc-table", "rc-flex"],
         "definition": "Virtual 只挂载视口附近的列表或网格项目，使数万到百万条数据仍能滚动。用户看到的是一个连续集合，内部渲染窗口只是性能实现。",
         "useWhen": [
             "长列表或网格的 DOM 数量已经造成明显性能问题。",
@@ -2487,31 +1178,6 @@
         "accessibility": [
             "提供集合总数、项目位置和可理解的键盘导航，不能让读屏误以为只有当前 DOM 数量。",
             "焦点项目滚出渲染窗口时要有保留策略，缩放后重新测量避免内容重叠。"
-        ],
-        "designSystems": {
-            "md3": {
-                "basis": "这是性能基础设施，没有 M3 视觉组件；上层 List、Table 或 Grid 仍按各自 M3/项目规则呈现。",
-                "references": [
-                    "https://m3.material.io/foundations/layout/understanding-layout/overview",
-                    "https://material-web.dev/",
-                    "https://github.com/material-components/material-web"
-                ]
-            },
-            "macos": {
-                "basis": "本包没有独立的 macOS 视觉组件；配置、测量或运行能力为上层控件服务，行为和类型仍需独立验收。",
-                "references": [
-                    "https://developer.apple.com/design/human-interface-guidelines/components",
-                    "https://developer.apple.com/design/human-interface-guidelines/accessibility"
-                ]
-            },
-            "shadcn": {
-                "basis": "本包没有独立的 shadcn/ui 视觉组件；由使用它的上层组件决定外观，基础能力不因无独立视觉而免于行为和类型检查。",
-                "references": [
-                    "https://ui.shadcn.com/docs/components",
-                    "https://ui.shadcn.com/docs/theming",
-                    "https://github.com/shadcn-ui/ui/tree/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4"
-                ]
-            }
-        }
+        ]
     }
 }

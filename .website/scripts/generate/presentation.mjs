@@ -1,17 +1,30 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { repositoryRoot } from "../../../scripts/library-manifest.mjs";
+import { readLibraryMetadata, repositoryRoot } from "../../../scripts/library-manifest.mjs";
+
+const designIds = readLibraryMetadata().designSystems.map(item => item.id);
+const retiredDesigns = /\b(?:md3|shadcn|macos|material design|tahoe)\b/i;
 
 const densities = new Set(["compact", "regular", "spacious"]);
-const layouts = new Set(["grid", "wide"]);
 const demoName = /^[^/\\]+\.demo\.tsx$/;
 
 export function validatePresentation(value, context) {
     if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(`${context}: 展示配置必须是对象`);
-    for (const key of Object.keys(value)) if (!["layout", "previewDensity", "groups", "heroDemo"].includes(key)) throw new Error(`${context}: 未知展示配置 ${key}`);
-    if (value.layout !== undefined && !layouts.has(value.layout)) throw new Error(`${context}: 无效 layout`);
+    for (const key of Object.keys(value)) if (!["previewDensity", "groups", "heroDemo", "demoDesigns", "heroByDesign"].includes(key)) throw new Error(`${context}: 未知展示配置 ${key}`);
     if (value.previewDensity !== undefined && !densities.has(value.previewDensity)) throw new Error(`${context}: 无效 previewDensity`);
     if (value.heroDemo !== undefined && !demoName.test(value.heroDemo)) throw new Error(`${context}: 无效 heroDemo`);
+    for (const key of ["demoDesigns", "heroByDesign"]) {
+        const map = value[key];
+        if (map !== undefined && (!map || typeof map !== "object" || Array.isArray(map))) throw new Error(`${context}: ${key} 必须是对象`);
+    }
+    for (const [name, ids] of Object.entries(value.demoDesigns ?? {})) {
+        if (!demoName.test(name) || !Array.isArray(ids) || ids.length === 0 || new Set(ids).size !== ids.length || ids.some(id => !designIds.includes(id))) {
+            throw new Error(`${context}: 无效 demoDesigns 配置 ${name}`);
+        }
+    }
+    for (const [id, name] of Object.entries(value.heroByDesign ?? {})) {
+        if (!designIds.includes(id) || typeof name !== "string" || !demoName.test(name)) throw new Error(`${context}: 无效 heroByDesign 配置 ${id}`);
+    }
     if (value.groups !== undefined && !Array.isArray(value.groups)) throw new Error(`${context}: groups 必须是数组`);
     const names = new Set(), titles = new Set();
     for (const group of value.groups ?? []) {
@@ -24,7 +37,7 @@ export function validatePresentation(value, context) {
             names.add(name);
         }
     }
-    return { layout: "wide", previewDensity: "regular", groups: [], ...value };
+    return { previewDensity: "regular", groups: [], ...value };
 }
 
 /** Read authored metadata again so long-running documentation watches stay fresh. */
@@ -39,7 +52,6 @@ export function readPresentation(slug, { root = repositoryRoot } = {}) {
 }
 
 export const densityFor = slug => readPresentation(slug).previewDensity;
-export const layoutFor = slug => readPresentation(slug).layout;
 
 export function organizeDemos(slug, demos, options) {
     const { groups } = readPresentation(slug, options);
@@ -55,4 +67,25 @@ export function organizeDemos(slug, demos, options) {
     const unassigned = [...byName.keys()].filter(name => !assigned.has(name));
     if (unassigned.length) throw new Error(`${slug}: Demo 未分组：${unassigned.join(", ")}`);
     return organized;
+}
+
+/** Workbench matrices compare designs. Public examples inherit the reader's design by default. */
+export function publicDemos(demos, { demoDesigns = {} }, slug) {
+    const visible = demos.filter(demo => !/^visual-(?:matrix|states)\.demo\.tsx$/.test(path.posix.basename(demo.id)));
+    for (const name of Object.keys(demoDesigns)) {
+        if (!visible.some(demo => path.posix.basename(demo.id) === name)) throw new Error(`${slug}: 公开 Demo 不存在 ${name}`);
+    }
+    return visible.map(demo => {
+        const name = path.posix.basename(demo.id);
+        const designs = demoDesigns[name];
+        for (const design of designs ?? designIds) {
+            if (retiredDesigns.test(`${demo.title} ${demo.description}`)) {
+                throw new Error(`${slug}/${design}: Demo ${name} 的说明混入其他主题`);
+            }
+            for (const match of demo.sourceCode.matchAll(/["'](md3|macos|shadcn)["']/g)) {
+                if (match[1] !== design) throw new Error(`${slug}/${design}: Demo ${name} 固定了其他主题`);
+            }
+        }
+        return designs ? { ...demo, designs } : demo;
+    });
 }

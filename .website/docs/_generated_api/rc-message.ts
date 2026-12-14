@@ -5,34 +5,32 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type Child = DocsTypePlaceholder;
 type MessageType = DocsTypePlaceholder;
-type ReactNode = DocsTypePlaceholder;
 
 export interface MessageProps {
     /**
-     * 暂无说明。
-     * @default true
+     * 控制是否打开。受控模式下通过 onOpenChange 同步状态。
      */
     "open"?: boolean;
 
     /**
-     * 暂无说明。
+     * 退出动画完成后调用。
      */
     "onExitComplete"?: () => void;
 
     /**
-     * 暂无说明。
+     * 配置消息堆叠显示。
      */
     "stack"?: number;
 
     /**
-     * 暂无说明。
-     * @default true
+     * 显示自动关闭的倒计时进度。
      */
     "showProgress"?: boolean;
 
     /**
-     * 暂无说明。
+     * 距离自动关闭的剩余时间。
      */
     "remaining"?: number;
 
@@ -42,30 +40,27 @@ export interface MessageProps {
     "progressKey"?: string | number;
 
     /**
-     * 暂无说明。
-     * @default false
+     * 暂停自动关闭倒计时。
      */
     "paused"?: boolean;
 
     /**
      * 消息类型
-     * @default ’info’
      */
     "type"?: MessageType;
 
     /**
      * 消息内容
      */
-    "content": ReactNode;
+    "content": Child;
 
     /**
      * 倒计时动画长度；自动关闭由 useMessage 管理，独立组件通过 open 控制。
-     * @default 3000
      */
     "duration"?: number;
 
     /**
      * 自定义图标
      */
-    "icon"?: ReactNode;
+    "icon"?: Child;
 }

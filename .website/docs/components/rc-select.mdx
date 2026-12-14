@@ -8,16 +8,39 @@ status = "experimental"
 {/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
 
 import ComponentDemos from "../site/componentDemos.js";
-import ComponentDesignGuide, { DesignIntroduction, DesignExampleIntroduction } from "../site/componentDesignGuide.js";
-import { demos, documents, guide } from "../_generated/rc-select.js";
+import { demos } from "../_generated/rc-select.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as SelectPropsNativeAttributesRows } from "../_generated_api/rc-select-native.js";
 
 # Select 选择器
 
 <div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-select</div>
 
-## 设计与用法
+## 快速开始
 
-<DesignIntroduction documents={documents} />
+传入包含 value 和 label 的 options。
+
+```tsx
+import Select from "@crab-dev/rc-select";
+const options = [
+    { value: "hz", label: "杭州" },
+    { value: "sh", label: "上海" },
+    { value: "sg", label: "新加坡" },
+];
+export default function Example() {
+    return <Select label="工作城市" options={options} />;
+}
+```
+
+### 适用场景
+
+- 选项多到不适合全部并列展示。
+- 用户必须从合法集合中选择，并可能需要搜索或多选。
+
+少量互斥选项使用 Radio；用户应自由输入新值时使用 LineEdit 或组合输入。
 
 <div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
 
@@ -25,7 +48,7 @@ import { demos, documents, guide } from "../_generated/rc-select.js";
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
-##### 标签与选择状态 — 检查上置标签、选择面板、错误及禁用状态，当前值与说明保持关联。
+#### 基础与状态
 
 ##### 基础用法 — 单选模式下的基础选择
 
@@ -39,9 +62,15 @@ import { demos, documents, guide } from "../_generated/rc-select.js";
 
 ##### 可清除 — 设置 allowClear 可清空已选值；可切换主题，对比三种尺寸和两种外观
 
+##### 标签与选择状态 — 检查上置标签、选择面板、错误及禁用状态，当前值与说明保持关联。
+
+#### 数据与搜索
+
 ##### 分组选项 — 使用 （ label, options ） 结构对选项进行分组
 
-##### 可搜索 — 设置 searchable 支持关键字过滤
+##### 搜索城市 — 设置 searchable 后，输入城市名称就能筛选已有选项。选择后可用清除按钮重新选择。
+
+#### 多选能力
 
 ##### 多选模式 — 设置 multiple 启用多选
 
@@ -49,13 +78,45 @@ import { demos, documents, guide } from "../_generated/rc-select.js";
 
 </div>
 
-<DesignExampleIntroduction documents={documents} />
+<ComponentDemos demos={demos} />
 
-<ComponentDemos demos={demos} documents={documents} />
+<div id="使用说明" data-docs-example-anchor />
 
-## 使用说明
+## 使用指南
 
-<ComponentDesignGuide guide={guide} documents={documents} />
+Select 将一组选项收起在下拉列表中，用户展开后选择一个或多个值。支持本地搜索、选项分组、清除和多选标签折叠。
+
+### 使用要点
+
+- options 中的 value 是唯一且稳定的标识，label 是显示内容。
+- multiple 开启多选：单选值为 string 或 null，多选值为 string[]。
+- searchable 过滤已传入的 options；组件没有向外提供搜索词回调。
+
+### 使用注意事项
+
+选择器使用 AOT DOM。搜索使用原生 input 事件；外部更新选项或选中值时保留输入焦点，并按最新值重新计算可清除状态。
+
+Escape 关闭面板时，`onOpenChange` 的原因是 `escape`，并保留原始键盘事件。焦点恢复到实际的 combobox。切换外观时保留选中值、搜索草稿和展开状态。
+
+### 无障碍
+
+- 触发器与列表框使用正确 combobox/listbox 语义，并支持方向键、Enter 和 Escape。
+- 多选标签、错误、必填和清除按钮都要有可读名称与稳定焦点。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-select.ts" symbol="SelectProps" component="Select" />
+
+<details data-docs-native-props>
+<summary>Select 继承的原生属性（360 项）</summary>
+
+<NativeAttributes symbol="SelectPropsNativeAttributes" rows={SelectPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
 
 ## 常见问题
 
@@ -71,13 +132,10 @@ label 是用户看到的内容；value 是唯一且稳定的字符串标识，�
 
 不会。它只过滤传入的 options，当前没有搜索词回调。异步选项由应用加载后传入，loading 仅负责显示加载状态。
 
-## API
+## 相关组件
 
-<API source="../_generated_api/rc-select.ts" symbol="SelectProps" component="Select" />
+<div className="crab-docs-related">
 
-<details data-docs-native-props>
-<summary>Select 继承的原生属性（276 项）</summary>
+[Radio 单选框](/components/rc-radio) [Checkbox 复选框](/components/rc-checkbox) [LineEdit 单行输入框](/components/rc-line-edit)
 
-<API source="../_generated_api/rc-select-native.ts" symbol="SelectPropsNativeAttributes" component="Select 继承的原生属性" />
-
-</details>
+</div>
