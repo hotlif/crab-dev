@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
 import token, { vars as TokenVars } from '../token.js';
-import { md3ColorContract } from '../theme.js';
+import { crabColorContract } from '../theme.js';
 
 describe('semantic token contract', () => {
     it('provides complete standalone Material multiline geometry for every size', () => {
@@ -37,8 +37,8 @@ describe('semantic token contract', () => {
             expect(`color.feedback.${intent}` in TokenVars).toBe(false);
             const legacyReference = `var(--token-semantic-color-feedback-${intent},`;
             expect(JSON.stringify(token.color.feedback[intent])).not.toContain(legacyReference);
-            expect(JSON.stringify(md3ColorContract.light.feedback[intent])).not.toContain(legacyReference);
-            expect(JSON.stringify(md3ColorContract.dark.feedback[intent])).not.toContain(legacyReference);
+            expect(JSON.stringify(crabColorContract.light.feedback[intent])).not.toContain(legacyReference);
+            expect(JSON.stringify(crabColorContract.dark.feedback[intent])).not.toContain(legacyReference);
         }
     });
 
@@ -62,13 +62,13 @@ describe('semantic token contract', () => {
         }
         expect(token.color.feedback.error.text).toContain('--token-global-material-error-10');
         expect(token.color.feedback.success['on-solid']).toContain('--token-global-white');
-        expect(token.color.focus.ring).toContain('--token-global-purple-40');
-        expect(token.color.selection.foreground).toContain('--token-global-purple-10');
+        expect(token.color.focus.ring).toContain('--token-global-tide-40');
+        expect(token.color.selection.foreground).toContain('--token-global-tide-10');
         expect(token.color.highlight.foreground).toContain('--token-global-zinc-950');
     });
 
     it('keeps standalone L2 brand fallbacks equal to the default Light theme', () => {
-        const light = md3ColorContract.light;
+        const light = crabColorContract.light;
         for (const [fallback, themed] of [
             [token.color.brand.primary, light.brand.primary],
             [token.color.brand['primary-hover'], light.brand.hover],
@@ -90,4 +90,21 @@ describe('semantic token contract', () => {
             }),
         ]) expect(fallback).toContain(themed);
     });
+});
+
+it('keeps the resize grip visible and narrower than the hit area', () => {
+    const { split } = token.data;
+    const px = (value: string) => Number(value.match(/([\d.]+)px/)?.[1]);
+    const thickness = px(split['grip-width']);
+    expect(thickness).toBeGreaterThanOrEqual(3);
+    expect(thickness).toBeLessThan(px(split['handle-width']));
+    expect(px(split['grip-height'])).toBeGreaterThanOrEqual(20);
+});
+
+it('assigns a distinct fallback color to each chart series outside a provider', () => {
+    const colors = Object.values(token.data.chart.series).map(value =>
+        [...value.matchAll(/oklch\([^)]+\)/g)].map(match => match[0]).join(' '),
+    );
+    expect(colors).toHaveLength(8);
+    expect(new Set(colors).size).toBe(colors.length);
 });

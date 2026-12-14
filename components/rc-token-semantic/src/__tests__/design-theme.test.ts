@@ -1,8 +1,6 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
 import { designColorContract } from '../design-theme.js';
-import { macosColorContract } from '../macos-theme.js';
-import { shadcnColorContract } from '../shadcn-theme.js';
-import { md3ColorContract } from '../theme.js';
+import { crabColorContract } from '../theme.js';
 import token from '../token.js';
 
 function colors(expression: string): readonly { lightness: number; chroma: number; hue: number }[] {
@@ -21,7 +19,7 @@ function strings(value: unknown): string[] {
 
 function contrast(first: string, second: string, allowGamutMapping = false): number {
     // Evaluate the default OKLCh fallback in linear sRGB. L cubed alone
-    // is only valid for neutral colors and cannot test MD3/macOS chroma.
+    // is only valid for neutral colors and cannot test brand chroma.
     // Consumer CSS-variable overrides require separate rendered evidence.
     const luminance = (expression: string) => {
         const color = colors(expression).at(-1);
@@ -48,64 +46,46 @@ function contrast(first: string, second: string, allowGamutMapping = false): num
 }
 
 describe('design color contracts', () => {
+    it('uses tide for selected controls and ink for supporting surfaces', () => {
+        for (const theme of Object.values(crabColorContract)) {
+            for (const value of strings(theme.secondary)) expect(value).toContain('--token-global-tide-');
+            for (const value of strings(theme.tertiary)) expect(value).toContain('--token-global-ink-');
+        }
+    });
+    it('pairs blue declarations, purple control flow and green comments with neutral editor surfaces', () => {
+        for (const mode of ['light', 'dark'] as const) {
+            const palette = token.color.code[mode];
+            expect(colors(palette.background).at(-1)?.chroma).toBe(0);
+            for (const [role, min, max] of [
+                ['keyword', 240, 270], ['control', 310, 335], ['comment', 130, 145],
+                ['string', 20, 45], ['function', 80, 110], ['type', 175, 225],
+            ] as const) {
+                const hue = colors(palette[role]).at(-1)!.hue;
+                expect(hue).toBeGreaterThan(min);
+                expect(hue).toBeLessThan(max);
+            }
+        }
+    });
+
     it('keeps every syntax role readable on its independent code surface', () => {
         for (const mode of ['light', 'dark'] as const) {
             const palette = token.color.code[mode];
             for (const [role, foreground] of Object.entries(palette)) {
-                // Stock chromatic L1 code colors can exceed sRGB. Check bounded
-                // fallback channels here; Preview's browser regression separately
-                // measures the colors after the browser's actual gamut mapping.
-                if (role !== 'background') expect(contrast(foreground, palette.background, true)).toBeGreaterThanOrEqual(4.5);
+                if (role !== 'background') expect(contrast(foreground, palette.background)).toBeGreaterThanOrEqual(4.5);
             }
         }
     });
 
-    it('keeps every design as an independent Light / Dark contract', () => {
-        expect(designColorContract.md3).toBe(md3ColorContract);
-        expect(designColorContract.shadcn).toBe(shadcnColorContract);
-        expect(designColorContract.macos).toBe(macosColorContract);
-        expect(designColorContract.md3.light.brand.primary).toContain('--token-global-purple-40');
-        expect(designColorContract.md3.dark.brand.primary).toContain('--token-global-purple-80');
-        expect(designColorContract.md3.light.surface.container).toContain('--token-global-material-neutral-94');
-        expect(designColorContract.shadcn.light.brand.primary).toContain('--token-global-neutral-900');
-        expect(designColorContract.shadcn.dark.brand.primary).toContain('--token-global-neutral-50');
-        expect(designColorContract.macos.light.brand.primary).toContain('--token-global-blue-700');
-        expect(designColorContract.macos.dark.brand.primary).toContain('--token-global-blue-600');
+    it('uses the same Crab palette for component defaults and the stylesheet', () => {
+        expect(designColorContract.crab).toBe(crabColorContract);
+        expect(token.color.brand.primary).toContain('--token-global-tide-40');
+        expect(crabColorContract.light.brand.primary).toContain('--token-global-tide-40');
+        expect(crabColorContract.dark.brand.primary).toContain('--token-global-tide-80');
+        expect(token.shape.control).toContain('8px');
+        expect(token.shape.button).toContain('8px');
     });
 
-    it('reserves macOS blue for accents while keeping content and window surfaces neutral', () => {
-        for (const theme of [macosColorContract.light, macosColorContract.dark]) {
-            for (const expression of strings([theme.surface, theme.workspace, theme.text.primary, theme.text.secondary])) {
-                const values = colors(expression);
-                expect(values.length).toBeGreaterThan(0);
-                for (const value of values) expect(value.chroma).toBeLessThanOrEqual(0.014);
-            }
-            for (const expression of strings([theme.brand, theme.selection, theme.fill.active, theme.text.link])) {
-                expect(expression).toContain('--token-global-blue-');
-            }
-            expect(theme.focusRing).toContain('var(--token-semantic-color-border-focus,');
-            expect(theme.brandContainer.background).toContain('var(--token-semantic-color-selection-background,');
-            expect(theme.brandContainer.foreground).toContain('var(--token-semantic-color-selection-foreground,');
-        }
-    });
-
-    it('uses zero-chroma structural colors in both shadcn modes', () => {
-        for (const theme of [shadcnColorContract.light, shadcnColorContract.dark]) {
-            const expressions = strings([
-                theme.surface, theme.workspace, theme.brandContainer, theme.secondary, theme.tertiary,
-                theme.brand, theme.control, theme.background, theme.text, theme.selection, theme.fill,
-                theme.focusRing, theme.focusShadow,
-                Object.entries(theme.border).filter(([role]) => role !== 'error').map(([, value]) => value),
-            ]);
-            for (const expression of expressions) {
-                const values = colors(expression);
-                expect(values.length).toBeGreaterThan(0);
-                for (const value of values) expect(value.chroma).toBe(0);
-            }
-        }
-    });
-
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`keeps default primary/secondary text readable on ${designSystem}/${colorMode} surfaces`, () => {
                 const theme = designColorContract[designSystem][colorMode];
@@ -121,7 +101,7 @@ describe('design color contracts', () => {
     }
 
     it('keeps text, filled actions, selections and focus indicators readable', () => {
-        for (const theme of [shadcnColorContract.light, shadcnColorContract.dark]) {
+        for (const theme of [crabColorContract.light, crabColorContract.dark]) {
             for (const surface of [...Object.values(theme.surface), ...Object.values(theme.workspace)]) {
                 expect(contrast(theme.text.primary, surface)).toBeGreaterThanOrEqual(4.5);
                 expect(contrast(theme.text.secondary, surface)).toBeGreaterThanOrEqual(4.5);
@@ -140,18 +120,8 @@ describe('design color contracts', () => {
         }
     });
 
-    it('keeps the existing shared feedback mapping for shadcn', () => {
-        for (const mode of ['light', 'dark'] as const) {
-            for (const design of [shadcnColorContract]) {
-                expect(design[mode].feedback).toEqual(md3ColorContract[mode].feedback);
-                expect(design[mode].border.error).toBe(md3ColorContract[mode].border.error);
-                expect(design[mode].highlight).toEqual(md3ColorContract[mode].highlight);
-            }
-        }
-    });
-
-    it('keeps independent macOS feedback pairs readable in both modes', () => {
-        for (const theme of [macosColorContract.light, macosColorContract.dark]) {
+    it('keeps feedback pairs readable in both modes', () => {
+        for (const theme of [crabColorContract.light, crabColorContract.dark]) {
             for (const feedback of Object.values(theme.feedback)) {
                 for (const background of [feedback.background, feedback.backgroundHover]) {
                     expect(contrast(feedback.text, background, true)).toBeGreaterThanOrEqual(4.5);
@@ -162,4 +132,36 @@ describe('design color contracts', () => {
             }
         }
     });
+});
+
+it('scales corners from check marks and tags through options to popovers', () => {
+    expect(token.selection.checkbox.radius).toContain('4px');
+    expect(token.status.tag.shape).toContain('6px');
+    expect(token.field.option.radius).toContain('6px');
+    expect(token.overlay.popover.shape).toContain('12px');
+});
+
+it('preserves light brand tints and keeps the dark canvas black regardless of brand', () => {
+    const dark = crabColorContract.dark;
+    for (const role of [dark.background.sunken, dark.background.surface, dark.surface.canvas, dark.surface.content, dark.workspace.content, dark.workspace.frame]) {
+        expect(colors(role)).toEqual([{ lightness: 0, chroma: 0, hue: 0 }]);
+    }
+    for (const role of [...Object.values(dark.surface), ...Object.values(dark.workspace)]) {
+        expect(role).not.toContain('--token-semantic-color-brand-primary');
+        for (const color of colors(role)) expect(color.chroma).toBe(0);
+    }
+    const light = crabColorContract.light;
+    for (const surface of [light.background.sunken, light.surface.low, light.surface.container, light.workspace.sidebar]) {
+        expect(surface).toContain('--token-semantic-color-brand-primary');
+    }
+    for (const theme of Object.values(crabColorContract)) {
+        for (const role of [theme.text.primary, theme.background.surface, ...strings(theme.feedback)]) {
+            expect(role).not.toContain('--token-semantic-color-brand-primary');
+        }
+    }
+});
+
+it('keeps banner outlines quieter than their fills and leaves content visible through the tint', () => {
+    expect(token.feedback.banner.tint).toContain('64%');
+    expect(token.feedback.banner['border-tint']).toContain('32%');
 });

@@ -1,9 +1,8 @@
 {
-    "layout": "wide",
     "previewDensity": "regular",
     "groups": [
         {
-            "title": "边界与视觉矩阵",
+            "title": "切换明暗",
             "demos": [
                 "light-dark.demo.tsx",
                 "visual-matrix.demo.tsx"

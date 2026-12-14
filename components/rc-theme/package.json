@@ -36,19 +36,16 @@
         "./package.json": "./package.json"
     },
     "dependencies": {
-        "@crab-dev/css": "0.1.57",
+        "@crab-dev/css": "0.2.0",
         "@crab-dev/rc-token-global": "workspace:^",
         "@crab-dev/rc-token-semantic": "workspace:^"
     },
     "devDependencies": {
+        "@crab-dev/aot-dom": "0.2.0",
         "@crab-dev/standards-typescript-preset": "workspace:^",
-        "@crab-dev/wake": "0.1.57",
+        "@crab-dev/wake": "0.2.0",
         "@types/node": "^26.6.6",
-        "@types/react": "^19.3.0",
-        "@types/react-dom": "^19.3.0",
         "prettier": "^3.10.1",
-        "react": "19.3.0",
-        "react-dom": "19.3.0",
         "typescript": "7.0.2"
     },
     "engines": {
@@ -56,7 +53,7 @@
     },
     "crab": {
         "docsDependencies": [
-            "react"
+            "@crab-dev/aot-dom"
         ]
     }
 }

@@ -1,9 +1,8 @@
 {
-    "layout": "wide",
     "previewDensity": "regular",
     "groups": [
         {
-            "title": "边界与视觉矩阵",
+            "title": "颜色与尺度",
             "demos": [
                 "base.demo.tsx"
             ]

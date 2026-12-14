@@ -13,7 +13,7 @@ status = "experimental"
 
 ## 角色与默认主题
 
-业务样式消费角色，例如 `token.color.text.primary`、`token.color.brand.primary` 与 `token.color.selection.background`。默认 MD3 Expressive 将 L1 的 Purple 40 / 80 配对为浅色 / 深色品牌；shadcn/ui 使用零色度 Neutral 黑白灰，macOS 使用蓝色强调与分层灰色表面。三套设计体系使用相同的 L2 角色，独立定义颜色、排版、动效与组件规格。`TokenVars` 与 `vars` 均导出 `token.toml` 生成的正式变量映射。
+业务样式使用 `token.color.text.primary`、`token.color.brand.primary` 与 `token.color.selection.background` 等角色。Tide 40 和 80 分别作为浅色和深色模式的默认品牌。变量映射由 `token.toml` 生成。
 
 | 意图 | 背景或主色 | 配套前景 | 使用边界 |
 | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ status = "experimental"
 | 阅读容器 | color.background.surface | color.text.primary / secondary | 必要边界用 border.default，装饰分隔用 border.subtle |
 | 反馈 | color.feedback 中对应意图的 background / solid | text / on-solid | 不混用容器文字和实心按钮前景 |
 | 键盘位置 | color.focus.ring | 与所在表面比较 | 焦点独立于选中和错误 |
-| 独立源码 | color.code.light / dark.background | 同组 foreground、comment、keyword、string、number、function、tag 与 gutter | 由代码配色选择，独立于页面明暗；覆盖时成对检查文字对比度 |
+| 独立源码 | color.code.light / dark.background | 同组 foreground、gutter、comment、keyword、control、string、number、function、variable、type、tag、attribute | 代码配色独立于页面明暗，覆盖时成对检查文字对比度 |
 
 ```tsx
 import { css } from "@crab-dev/css";
@@ -37,19 +37,19 @@ const panel = css`
 
 ## 同一份配对数据与 CSS 主题
 
-`designSystemRegistry` 集中维护 `md3` / `macos` / `shadcn` 的展示名与来源，`defaultDesignSystem` 为 `md3`，`DesignSystem` 从注册表推导。`designColorContract` 按相同 ID 索引 `md3ColorContract`、`macosColorContract` 与 `shadcnColorContract`，每套含完整的 `light`、`dark` 配对。成员是 CSS 引用字符串，读取它们不会注入样式。
+`designSystemRegistry` 以 `crab` 为唯一标识，`defaultDesignSystem` 为 `crab`。`designColorContract.crab` 与 `crabColorContract` 指向同一组明暗配色，读取它们不会注入样式。
 
 ```ts
 import { designColorContract } from "@crab-dev/rc-token-semantic";
 import type { ThemeColors, DesignSystem } from "@crab-dev/rc-token-semantic";
 
-const design: DesignSystem = "shadcn";
+const design: DesignSystem = "crab";
 const light: ThemeColors = designColorContract[design].light;
 const brand = light.brand.primary; // L1 Neutral 900 的 CSS 引用
 const onBrand = light.text.onBrand;
 ```
 
-运行时加载 `@crab-dev/rc-theme/css/index.css`，通过 `data-crab-design` 与解析为明暗的 `data-theme` 选择映射。React 应用通过 `ConfigProvider designSystem="macos" colorMode="light"` 配置。TOML 保持无主题样式时的 MD3 Expressive Light 回退值；业务组件只消费默认 `token`，不按设计体系或颜色模式分支。
+运行时加载 `@crab-dev/rc-theme/css/index.css`，通过 `data-crab-design` 与解析为明暗的 `data-theme` 选择映射。AOT DOM 应用通过 `ConfigProvider designSystem="crab" colorMode="light"` 配置。TOML 保持无主题样式时的 Crab UI Light 回退值；业务组件只消费默认 `token`，不按设计体系或颜色模式分支。
 
 ## 覆盖、迁移与验收
 
@@ -61,26 +61,26 @@ const onBrand = light.text.onBrand;
 
 ### 从一个颜色生成配对
 
-`createBrandTheme('#1677ff')` 返回 `{ seed, light, dark }`，其中 seed 为标准化六位颜色，light / dark 为品牌相关的 L2 变量映射。颜色统一输出为经过 sRGB 色域收敛的 OKLCh，并检查主色上的文字可读性；secondary / tertiary 与品牌种子联动；中性表面和业务反馈保持独立。
+`createBrandTheme('#1677ff')` 返回 `{ seed, light, dark }`，其中 seed 为标准化六位颜色，light / dark 为品牌相关的 L2 变量映射。颜色统一输出为经过 sRGB 色域收敛的 OKLCh，并检查主色上的文字可读性。secondary / tertiary 与品牌种子联动。主题 CSS 用当前边界的主色轻调画布、容器和工作区侧栏，正文、内容底色和业务反馈保持独立。
 
-输入仅支持不透明 `#RGB` / `#RRGGBB`，非法值抛出 RangeError。`normalizeBrandColor(value)` 可独立校验并标准化输入。该函数本身不访问 DOM，也不会插入样式；React 应用通常直接使用 [ConfigProvider 的 brandColor](/components/rc-config-provider)，由 Provider 管理继承和作用域。
+输入仅支持不透明 `#RGB` / `#RRGGBB`，非法值抛出 RangeError。`normalizeBrandColor(value)` 可独立校验并标准化输入。该函数本身不访问 DOM，也不会插入样式；AOT DOM 应用通常直接使用 [ConfigProvider 的 brandColor](/components/rc-config-provider)，由 Provider 管理继承和作用域。
 
 ### 统一视觉尺度
 
 - small 控件横向内边距为 `space.control-padding-x-small`（8px），medium / large 为 `space.control-padding-x`（12px）。
-- 通用尺寸为 small / medium / large；输入、选择控件、开关、分段按钮和页签使用各自规格，不能用通用高度推断所有组件。MD3 单行字段采用 32/40/48px 桌面尺寸，标签置于控件上方；复选框和单选框交互区为 48px，触控目标保持独立。
+- 通用尺寸为 small / medium / large；输入、选择控件、开关、分段按钮和页签使用各自规格，不能用通用高度推断所有组件。Crab UI 单行字段采用 32/40/48px 桌面尺寸，标签置于控件上方；复选框和单选框交互区为 48px，触控目标保持独立。
 - 密度档位为 compact / standard / comfortable，对应 `density.<档位>.navigation / item / gap / padding / cell-padding`。当前生效角色为 `density.navigation / item / gap / padding / cell-padding`，默认引用 standard。密度不改写 `sizing.small / medium / large`，也不缩放字体。
 - 数据行与表头使用 `density.<档位>.row / header`。公开的 `densityGeometry` 从同一份 TOML 的 row / header / navigation / item 引用生成数值，供虚拟滚动测量使用；修改密度定义后必须运行 `generate:token`，不得手改生成的 `density-geometry.ts`。
-- MD3 Expressive 保留 4px 控件圆角、胶囊按钮、28px 弹层圆角和默认层级卡片；shadcn 使用 8px 控件圆角、方形按钮、12px 弹层圆角和默认描边卡片。风格切换统一覆盖共享形状角色。
-- macOS 通过共享形状与阴影角色提供 6px 控件和按钮圆角、12px 卡片与 16px 弹层圆角，输入采用外置标签和外圈蓝色焦点；这些是桌面风格扩展，不改变组件的无障碍语义与键盘操作。
+- 控件和按钮使用 8px 圆角，卡片 12px，浮层 16px。
+
 - 卡片和内容分隔使用 `color.border.subtle`；可输入控件保留 `color.border.default` 的辨识度。
 - 即时颜色、边框和阴影反馈使用 `motion.interaction`；大范围展开使用独立的 `motion.expand`。
 
 ### 排版与字体
 
-`typography.display / headline / title / body / label` 各有 large、medium、small，另提供相应 emphasized 角色。MD3 Expressive 使用 Roboto 的标准与强调字阶；macOS 使用系统字体和独立桌面字阶；shadcn/ui 使用 Inter 优先的 Web 字阶。三套体系同时重置字体、字号、行高和字重，避免嵌套边界继承另一体系。字体加载由应用负责。
+排版通过 `typography` 角色分别定义标题、标签和正文的字号、行高和字重。
 
-动效区分 effects 与 spatial 的 fast / default / slow，以及交互、淡入、展开、面板与布局角色。MD3 使用 Expressive 的 Web 时长与 easing 近似，带边界的 sheet 保留无过冲过渡；macOS 与 shadcn/ui 使用各自的时长和 easing。减少动态效果由组件保留最终状态并移除非必要运动，不能只取消某个主题的动画。
+动效分为 effects 与 spatial，按 fast / default / slow 选择时长。移动与展开使用平滑减速曲线。
 
 ### 组件类别角色
 
@@ -88,9 +88,9 @@ const onBrand = light.text.onBrand;
 
 ### 验收范围
 
-公共默认风格仍为 Material Design 3：品牌采用 Material Purple，表面采用 Material Neutral / Neutral Variant。shadcn 风格独立采用零色度 Neutral：浅色白底、深色近黑底，品牌操作、选中容器、文字、边框和焦点均为黑白灰。macOS 风格使用蓝色操作与选中角色，浅色银灰和深色灰阶分别定义表面层级。三套风格共用 lowest、low、container、high、highest、dim 和 bright 等角色，保留错误、成功、警告与信息的语义反馈色；自定义品牌不会改变基础表面。
+Crab UI 使用 Tide 品牌色和 Ink 中性色。建议消费语义角色，让文字与背景随明暗一起更新。
 
-L2 颜色变量名保持稳定；公开设计体系接口统一为新 ID 与新导出，不保留旧类型或主题导出别名。切换体系应复测已有业务覆盖：主色前景、悬停、按压、链接、选中与焦点必须成组评审。细描边不能成为控件唯一的可访问性标记；焦点与选择状态仍使用独立角色。macOS 以 Tahoe 26 Liquid Glass 为基准，material 角色将玻璃操作层与实色内容层分开；Web 适配不调用原生控件。
+迁移已有变量和导出时参考[迁移指南](/guides/migration)。
 
 - L1 修改会影响所有上层引用；业务品牌定制优先覆盖 L2。
 - L3 覆盖继续优先于 L2；应检查旧组件覆盖是否遮住新的公共默认。
@@ -101,10 +101,10 @@ L2 颜色变量名保持稳定；公开设计体系接口统一为新 ID 与新�
 
 ## 代码演示
 
-<Demos glob="./demos/*.demo.tsx" columns={2} />
+<Demos glob="./demos/*.demo.tsx" columns={1} />
 
 ## 语义配对验收
 
-包内角色样张实际消费品牌、反馈、表面、前景、边界与焦点令牌；三体系来源与参考提交沿用[设计体系](/guides/design-styles)。样张不复制色值表，也不将 L1 原始尺度当作通用组件高度。L2 没有独立的组件尺寸或密度状态，数字几何与 CSS 映射由相同契约派生，具体消费者另做尺寸、密度、禁用和选中矩阵。
+包内角色样张实际消费品牌、反馈、表面、前景、边界与焦点令牌；颜色与形状见[设计语言](/guides/design-styles)。样张不复制色值表，也不将 L1 原始尺度当作通用组件高度。L2 没有独立的组件尺寸或密度状态，数字几何与 CSS 映射由相同契约派生，具体消费者另做尺寸、密度、禁用和选中矩阵。
 
-`docs/visual.json` 声明角色样张、三体系明暗及键盘焦点，环境前提和截图策略复用原生 Playwright 夹具。自动检查、候选截图、人工复审及基准比较分别保留结果。
+`docs/visual.json` 声明角色样张、浅色、深色及键盘焦点，环境前提和截图策略复用原生 Playwright 夹具。自动检查、候选截图、人工复审及基准比较分别保留结果。

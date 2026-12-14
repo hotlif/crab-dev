@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import token, { vars, type DesignSystem } from '@crab-dev/rc-token-semantic';
 import { designTypographyContract, designMotionContract } from '../type-motion-values.js';
 
-const designs = ['md3', 'macos', 'shadcn'] as const satisfies readonly DesignSystem[];
+const designs = ['crab'] as const satisfies readonly DesignSystem[];
 
 function declaredProperties(source: string, design: DesignSystem): string[] {
     const selector = `[data-crab-design='${design}'] {`;
@@ -29,31 +29,22 @@ describe('complete design typography and motion', () => {
         }
     });
 
-    it('preserves the default MD3 scale while giving desktop designs their own hierarchy', () => {
+    it('preserves the Crab UI type scale', () => {
         for (const role of ['display', 'headline', 'title', 'body', 'label', 'caption'] as const) {
-            const style = designTypographyContract.md3.legacy[role];
+            const style = designTypographyContract.crab.legacy[role];
             expect(token.typography[role]['font-size']).toContain(style.fontSize);
             expect(token.typography[role]['font-weight']).toContain(style.fontWeight);
             expect(token.typography[role]['line-height']).toContain(style.lineHeight);
         }
-        expect(designTypographyContract.macos.typescale.displayLarge.fontSize)
-            .not.toBe(designTypographyContract.md3.typescale.displayLarge.fontSize);
-        expect(designTypographyContract.macos.typescale.titleLarge.fontWeight)
-            .not.toBe(designTypographyContract.md3.typescale.titleLarge.fontWeight);
-        expect(designTypographyContract.shadcn.typescale.bodyLarge.lineHeight)
-            .not.toBe(designTypographyContract.md3.typescale.bodyLarge.lineHeight);
     });
 
-    it('keeps spatial motion expressive only in MD3 and effects free of overshoot', () => {
-        expect(token.motion.spatial.default).toContain(designMotionContract.md3.spatialDefault);
-        expect(token.motion.effects.default).toContain(designMotionContract.md3.effectsDefault);
-        for (const design of ['macos', 'shadcn'] as const) {
+    it('uses non-overshooting spatial motion', () => {
+        expect(token.motion.spatial.default).toContain(designMotionContract.crab.spatialDefault);
+        expect(token.motion.effects.default).toContain(designMotionContract.crab.effectsDefault);
+        for (const design of ['crab'] as const) {
             for (const value of Object.values(designMotionContract[design])) {
-                expect(value).not.toContain('expressive');
+                expect(value).not.toContain('expressive-spatial');
             }
-            expect(designMotionContract[design].spatialDefault).not.toBe(designMotionContract.md3.spatialDefault);
         }
-        expect(designMotionContract.macos.sheetEasing).not.toBe(designMotionContract.md3.sheetEasing);
-        expect(designMotionContract.shadcn.sheetEnterDuration).not.toBe(designMotionContract.md3.sheetEnterDuration);
     });
 });

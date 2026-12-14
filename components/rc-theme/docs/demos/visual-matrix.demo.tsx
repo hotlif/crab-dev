@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import token, { designSystemRegistry } from '@crab-dev/rc-token-semantic';
 
@@ -30,9 +30,9 @@ export default function VisualMatrixDemo() {
     return <section className={frame} aria-label="Theme visual matrix">
         <label>验收状态 <select value={state} onChange={event => setState(event.currentTarget.value)}><option>default</option><option>nested</option></select></label>
         <h2 className={heading}>内容、层级与清晰焦点</h2>
-        <div className={glass} data-role="material">操作层 · Liquid Glass material</div>
+        <div className={glass} data-role="material">浮层表面</div>
         <div className={strip}><span className={brand} data-role="brand">Brand container</span><span className={raised} data-role="raised">Raised surface</span></div>
-        <label>主题草稿 <input className={focus} value={draft} onChange={event => setDraft(event.currentTarget.value)} /></label>
+        <label>主题草稿 <input className={focus} value={draft} onInput={event => setDraft(event.currentTarget.value)} /></label>
         {state === 'nested' && Object.entries(designSystemRegistry).map(([id, design]) => <section key={id} className={frame} data-crab-design={id} data-theme="light" aria-label={`${id} nested`}><strong>{design.label}</strong><span className={brand} data-role="brand">Explicit light boundary</span><span className={raised} data-role="raised">Independent geometry and color</span></section>)}
     </section>;
 }

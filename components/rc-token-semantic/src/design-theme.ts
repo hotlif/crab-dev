@@ -1,11 +1,6 @@
-import { macosColorContract } from './macos-theme.js';
-import { shadcnColorContract } from './shadcn-theme.js';
-import { md3ColorContract } from './theme.js';
+import { crabColorContract } from './theme.js';
 import type { DesignColorContract } from './types.js';
 
-/** Style and color mode are independent; Material remains the default contract. */
 export const designColorContract: DesignColorContract = {
-    md3: md3ColorContract,
-    macos: macosColorContract,
-    shadcn: shadcnColorContract,
+    crab: crabColorContract,
 };

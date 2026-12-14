@@ -2,6 +2,7 @@
 @import "../css/index.css";
 @import "./fonts.css";
 @import "./reduced-motion.css";
+@import "./workbench-shell.css";
 
 /* Reset the Wake host default so the switch uses its semantic handle color. */
 html:root[data-theme] :is(.workbench-shell, .demo-frame-root) {

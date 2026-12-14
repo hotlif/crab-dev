@@ -1,0 +1,266 @@
+/* Scope the chrome to standalone component workbenches. Embedded demos
+   have their own document and should keep the regular component sizes. */
+@media (min-width: 761px) {
+    #root > div:has(> aside nav) {
+        grid-template-columns: 260px minmax(0, 1fr);
+    }
+
+    #root > div > aside:has(nav) {
+        padding: 0 12px 16px;
+    }
+
+    #root aside:has(nav) > :has(> strong) {
+        min-height: 64px;
+        margin: 0 6px;
+    }
+
+    #root aside:has(nav) strong {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 16px;
+    }
+
+    #root aside:has(nav) strong::before {
+        content: "";
+        width: 18px;
+        height: 16px;
+        border: 2px solid;
+        border-radius: 4px;
+        color: var(--token-semantic-color-brand-primary);
+        background: linear-gradient(currentColor, currentColor) 0 4px / 100% 2px no-repeat,
+                    linear-gradient(currentColor, currentColor) 5px 100% / 2px 9px no-repeat;
+    }
+
+    #root aside:has(nav) strong + span {
+        font: inherit;
+        font-size: 11px;
+        letter-spacing: 0;
+        padding: 2px 7px;
+        border: 0;
+        border-radius: 6px;
+    }
+
+    #root aside nav {
+        margin-top: 12px;
+        padding-top: 0;
+        border: 0;
+    }
+
+    #root > div > aside + main > header button[aria-controls] {
+        display: none;
+    }
+
+    #root > div > aside + main > header + :has(iframe) {
+        padding: 20px;
+    }
+}
+
+@media (min-width: 1081px) {
+    #root > div:has(> aside nav) {
+        grid-template-columns: 260px minmax(0, 1fr) 280px;
+    }
+}
+
+[data-field-control]:has(+ nav[aria-label="组件示例"]) {
+    --line-edit-root-border-color: var(--token-semantic-color-border-subtle);
+    --line-edit-root-border-radius: 10px;
+    --line-edit-root-background-color: var(--token-semantic-color-surface-container);
+    --line-edit-field-input-font-size: 14px;
+    --line-edit-size-medium-font-size: 14px;
+    --line-edit-size-medium-height: 36px;
+    --line-edit-field-control-height: 36px;
+    --line-edit-field-control-min-height: 36px;
+    --line-edit-field-icon-width: 16px;
+    --line-edit-field-icon-height: 16px;
+}
+
+nav[aria-label="组件示例"] [role="tree"] {
+    --tree-indent-width: 5px;
+    --tree-root-border-radius: 8px;
+    --tree-node-background-color-selected: color-mix(in srgb, var(--token-semantic-color-brand-primary) 16%, transparent);
+    --tree-node-color-selected: var(--token-semantic-color-brand-primary);
+}
+
+nav[aria-label="组件示例"] [role="treeitem"] {
+    width: calc(100% - 4px);
+    margin-inline: 0 4px;
+    padding-inline-end: 0;
+    color: var(--token-semantic-color-text-secondary);
+    font-size: 13px;
+    letter-spacing: 0;
+}
+
+nav[aria-label="组件示例"] [role="treeitem"][aria-expanded] {
+    color: var(--token-semantic-color-text-primary);
+    font-weight: 600;
+}
+
+nav[aria-label="组件示例"] [role="treeitem"][aria-level="1"] {
+    font-size: 12px;
+    color: var(--token-semantic-color-text-secondary);
+}
+
+nav[aria-label="组件示例"] [data-expanded] {
+    margin-inline-start: 0;
+    color: inherit;
+}
+
+nav[aria-label="组件示例"] [aria-level="1"] [data-node-title] {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+nav[aria-label="组件示例"] [aria-level="1"] [data-node-title]::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--token-semantic-color-border-subtle);
+}
+
+nav[aria-label="组件示例"] [data-node-title] {
+    padding-inline-end: 2px;
+    /* Two lines fit the workbench's 32px virtual rows. */
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 15px;
+    text-wrap: balance;
+}
+
+nav[aria-label="组件示例"] [role="treeitem"]:not([aria-expanded]) > :first-child {
+    width: 4px;
+    height: 4px;
+    margin-inline: 6px;
+    border-radius: 50%;
+    background: var(--token-semantic-color-border-default);
+}
+
+@media (forced-colors: none) {
+    nav[aria-label="组件示例"] [role="treeitem"][aria-selected="true"] {
+        color: var(--tree-node-color-selected);
+        background: var(--tree-node-background-color-selected);
+    }
+
+    nav[aria-label="组件示例"] [aria-selected="true"]:not([aria-expanded]) > :first-child {
+        background: currentColor;
+    }
+}
+
+/* Let the actual preview column decide when to stack the title and tools. */
+#root > div > aside + main:has(> header) {
+    container-type: inline-size;
+}
+
+#root > div > aside + main > header {
+    gap: 8px 16px;
+    padding-inline: 20px;
+    box-shadow: none;
+}
+
+#root > div > aside + main > header strong {
+    flex-shrink: 0;
+    color: var(--token-semantic-color-text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+#root > div > aside + main > header strong + span {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--token-semantic-color-text-primary);
+    white-space: normal;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+
+#root > div > aside + main > header [role="radiogroup"] {
+    --segmented-track-border-radius: 10px;
+    --segmented-track-background-color: var(--token-semantic-color-surface-container);
+    --segmented-track-border-color: transparent;
+    --segmented-size-medium-track-padding: 3px;
+    --segmented-size-medium-border-radius: 7px;
+    --segmented-size-medium-height: 30px;
+    --segmented-size-medium-padding-inline: 12px;
+    --segmented-size-medium-font-size: 13px;
+    --segmented-size-medium-gap: 0px;
+    --segmented-item-border-color: transparent;
+    --segmented-item-color: var(--token-semantic-color-text-secondary);
+    --segmented-item-color-selected: var(--token-semantic-color-brand-primary);
+    --segmented-thumb-background-color: var(--token-semantic-color-surface-content);
+    --segmented-item-icon-width: 0px;
+    --segmented-item-check-display: none;
+}
+
+#root > div > aside + main > header [role="group"] {
+    gap: 3px;
+    padding-inline-start: 10px;
+    margin-inline-start: 4px;
+}
+
+#root > div > aside + main > header button {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    color: var(--token-semantic-color-text-secondary);
+}
+
+@container (610px <= width < 700px) {
+    #root > div > aside + main > header {
+        column-gap: 8px;
+        padding-inline-end: 12px;
+    }
+
+    #root > div > aside + main > header [role="radiogroup"] {
+        --segmented-size-medium-padding-inline: 9px;
+    }
+}
+
+@container (width < 610px) {
+    #root > div > aside + main > header {
+        grid-template-columns: minmax(0, 1fr);
+        padding-inline: 12px;
+    }
+
+    #root > div > aside + main > header > :has(> [role="radiogroup"]) {
+        display: flex;
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 760px) {
+    #root > div > aside + main > header {
+        padding-inline: 12px;
+    }
+
+    #root > div > aside + main > header > :has(> button[aria-controls]) {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    #root > div > aside + main > header > :has(> [role="radiogroup"]) {
+        display: grid;
+    }
+
+    #root > div > aside + main > header [role="group"] {
+        gap: 0;
+        margin: 0;
+        padding-inline-start: 6px;
+    }
+
+    #root > div > aside + main > header [role="radiogroup"] {
+        --segmented-size-medium-padding-inline: 4px;
+    }
+}
+
+@media (pointer: coarse) and (max-width: 380px) {
+    #root > div > aside + main > header > :has(> [role="radiogroup"]) {
+        grid-template-columns: 1fr;
+    }
+
+    #root > div > aside + main > header [role="group"] {
+        justify-self: stretch;
+        justify-content: space-around;
+        padding: 0;
+        border: 0;
+    }
+}

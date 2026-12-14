@@ -3,19 +3,12 @@ import { measureTextContrast } from '../../../test/visual/text-contrast.mjs';
 const spec = await readVisualSpec(import.meta.url);
 const nestedBrandCount = new Set(configurations.map(config => config.designSystem)).size + 1;
 for (const colorMode of ['light', 'dark']) {
-    test(`Tahoe material ${colorMode}`, { tag: ['@rc-theme', '@chromium-only'] }, async ({ page, previewOrigin }) => {
-        await openDemo(page, previewOrigin, 'rc-theme', spec.demo, { designSystem: 'macos', colorMode });
+    test(`Crab opaque surfaces ${colorMode}`, { tag: ['@rc-theme', '@chromium-only'] }, async ({ page, previewOrigin }) => {
+        await openDemo(page, previewOrigin, 'rc-theme', spec.demo, { designSystem: 'crab', colorMode });
         const material = page.locator('[data-role="material"]');
-        await expect(material).toHaveCSS('backdrop-filter', 'blur(24px) saturate(1.5)');
-        await expect(material).not.toHaveCSS('background-image', 'none');
-        const session = await page.context().newCDPSession(page);
-        await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] });
         await expect(material).toHaveCSS('backdrop-filter', 'none');
         await expect(material).toHaveCSS('background-image', 'none');
-        await session.send('Emulation.setEmulatedMedia', { features: [] });
-        await expect(material).toHaveCSS('backdrop-filter', 'blur(24px) saturate(1.5)');
-        // A nested non-macOS boundary must not inherit the outer glass effect.
-        await material.evaluate(node => { node.setAttribute('data-crab-design', 'shadcn'); node.setAttribute('data-theme', 'light'); });
+        await material.evaluate(node => { node.setAttribute('data-crab-design', 'crab'); node.setAttribute('data-theme', 'light'); });
         await expect(material).toHaveCSS('backdrop-filter', 'none');
         await expect(material).toHaveCSS('background-image', 'none');
     });

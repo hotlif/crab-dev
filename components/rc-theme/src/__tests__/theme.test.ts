@@ -1,15 +1,6 @@
 import { describe, expect, it } from "@crab-dev/wake/test";
 import { readFile } from "node:fs/promises";
-import {
-    designColorContract,
-    designFieldContract,
-    designMetricsContract,
-    designShapeContract,
-    designThemeSelectors,
-    shadcnColorContract,
-    md3ColorContract,
-    themeSelectors,
-} from "../theme-values.js";
+import { designColorContract, designFieldContract, designShapeContract, designThemeSelectors, crabColorContract, themeSelectors } from "../theme-values.js";
 
 const allThemes = Object.values(designColorContract).flatMap(design => [design.light, design.dark]);
 
@@ -150,11 +141,12 @@ describe("theme color contract", () => {
                 expectContrast(accent.onContainer, accent.container, 4.5);
             }
         }
-        const dark = md3ColorContract.dark.surface;
+        const dark = crabColorContract.dark.surface;
         const lightness = [dark.lowest, dark.canvas, dark.low, dark.container, dark.high, dark.highest]
             .map(value => resolveColor(value).lightness);
         expect(lightness).toEqual([...lightness].sort((a, b) => a - b));
-        expect(new Set(lightness).size).toBe(6);
+        expect(lightness.slice(0, 2)).toEqual([0, 0]);
+        expect(new Set(lightness.slice(1)).size).toBe(5);
     });
 
     it('exposes CSS as the only theme consumption entry', async () => {
@@ -174,17 +166,9 @@ describe("theme color contract", () => {
             forcedColors: "@media (forced-colors: active)",
         });
         expect(designThemeSelectors).toEqual({
-            md3: {
-                light: '[data-crab-design="md3"][data-theme="light"]',
-                dark: '[data-crab-design="md3"][data-theme="dark"]',
-            },
-            shadcn: {
-                light: '[data-crab-design="shadcn"][data-theme="light"]',
-                dark: '[data-crab-design="shadcn"][data-theme="dark"]',
-            },
-            macos: {
-                light: '[data-crab-design="macos"][data-theme="light"]',
-                dark: '[data-crab-design="macos"][data-theme="dark"]',
+            crab: {
+                light: '[data-crab-design="crab"][data-theme="light"]',
+                dark: '[data-crab-design="crab"][data-theme="dark"]',
             },
         });
     });
@@ -221,7 +205,7 @@ describe("theme color contract", () => {
                 4.5,
             );
         }
-        for (const theme of [md3ColorContract.light, md3ColorContract.dark]) {
+        for (const theme of [crabColorContract.light, crabColorContract.dark]) {
             expectContrast(theme.border.default, theme.background.surface, 3);
             expectContrast(theme.border.hover, theme.background.surface, 3);
         }
@@ -249,50 +233,33 @@ describe("theme color contract", () => {
         for (const theme of allThemes) {
             expectContrast(theme.control.toggleThumb, theme.surface.highest, 1.2);
         }
-        expectContrast(shadcnColorContract.dark.control.toggleThumb, shadcnColorContract.dark.surface.highest, 3);
+        expectContrast(crabColorContract.dark.control.toggleThumb, crabColorContract.dark.surface.highest, 3);
     });
 
-    it('preserves the Material purple brand independently of shadcn', () => {
-        expect(md3ColorContract.light.brand.primary).toContain('--token-global-purple-40');
-        expect(md3ColorContract.dark.brand.primary).toContain('--token-global-purple-80');
-        for (const theme of [md3ColorContract.light, md3ColorContract.dark]) {
+    it('pairs the tide brand with a readable foreground', () => {
+        expect(crabColorContract.light.brand.primary).toContain('--token-global-tide-40');
+        expect(crabColorContract.dark.brand.primary).toContain('--token-global-tide-80');
+        for (const theme of [crabColorContract.light, crabColorContract.dark]) {
             for (const value of [theme.brand.primary, theme.brand.hover, theme.brand.active]) {
                 expect(resolveColor(value).chroma).toBeGreaterThan(0.01);
             }
         }
     });
 
-    it('keeps shadcn structural roles neutral and brand states paired across themes', () => {
-        for (const mode of ['light', 'dark'] as const) {
-            const theme = shadcnColorContract[mode];
-            const structuralColors = [
-                ...Object.values(theme.workspace),
-                ...Object.values(theme.surface),
-                ...Object.values(theme.secondary),
-                ...Object.values(theme.tertiary),
-                ...Object.values(theme.brand),
-                ...Object.values(theme.background),
-                ...Object.values(theme.text),
-                theme.border.subtle,
-                theme.border.default,
-                theme.border.hover,
-                theme.border.strong,
-                theme.border.focus,
-                theme.focusRing,
-                ...Object.values(theme.selection),
-                ...Object.values(theme.fill),
-            ];
-            for (const value of structuralColors) {
-                expect(resolveColor(value).chroma).toBeLessThanOrEqual(0.000001);
-            }
-            const states = [theme.brand.primary, theme.brand.hover, theme.brand.active];
-            const lightness = states.map(value => resolveColor(value).lightness);
-            expect(new Set(lightness).size).toBe(3);
-            expect(lightness).toEqual([...lightness].sort((a, b) => mode === 'light' ? a - b : b - a));
-            for (const state of states) expectContrast(theme.text.onBrand, state, 4.5);
+    it("separates resting, hovered and pressed surfaces on a black canvas", () => {
+        const { background, surface, feedback } = crabColorContract.dark;
+        const raised = resolveColor(surface.raised).lightness;
+        const hover = resolveColor(background.hoverSubtle);
+        const pressed = resolveColor(background.activeSubtle);
+        expect(hover.lightness - raised).toBeGreaterThan(0.04);
+        expect(pressed.lightness - hover.lightness).toBeGreaterThan(0.025);
+        expect(hover.chroma).toBeLessThan(0.001);
+        expect(pressed.chroma).toBeLessThan(0.001);
+        for (const status of Object.values(feedback)) {
+            const rest = resolveColor(status.background);
+            expect(rest.lightness).toBeGreaterThan(raised);
+            expect(resolveColor(status.backgroundHover).lightness - rest.lightness).toBeGreaterThan(0.03);
         }
-        expect(resolveColor(shadcnColorContract.light.brand.primary).lightness)
-            .toBeLessThan(resolveColor(shadcnColorContract.dark.brand.primary).lightness);
     });
 
     it("keeps every feedback role readable in Light and Dark", () => {
@@ -313,7 +280,7 @@ describe("theme color contract", () => {
                 }
             }
         }
-        for (const feedback of [md3ColorContract.dark.feedback.success, md3ColorContract.dark.feedback.warning, md3ColorContract.dark.feedback.info]) {
+        for (const feedback of [crabColorContract.dark.feedback.success, crabColorContract.dark.feedback.warning, crabColorContract.dark.feedback.info]) {
             expect(feedback.background).toContain("18%");
             expect(feedback.backgroundHover).toContain("26%");
         }
@@ -346,28 +313,28 @@ describe("theme color contract", () => {
 
     it('selects exactly one design and mode for nested and updated boundaries', () => {
         const outer = document.createElement('section');
-        outer.dataset.crabDesign = 'shadcn';
+        outer.dataset.crabDesign = 'crab';
         outer.dataset.theme = 'dark';
         const inner = document.createElement('section');
         outer.append(inner);
-        for (const design of ['md3', 'shadcn', 'macos'] as const) {
+        for (const design of ['crab'] as const) {
             for (const mode of ['light', 'dark'] as const) {
                 inner.dataset.crabDesign = design;
                 inner.dataset.theme = mode;
-                for (const candidateDesign of ['md3', 'shadcn', 'macos'] as const) {
+                for (const candidateDesign of ['crab'] as const) {
                     for (const candidateMode of ['light', 'dark'] as const) {
                         expect(inner.matches(designThemeSelectors[candidateDesign][candidateMode]))
                             .toBe(candidateDesign === design && candidateMode === mode);
                     }
                 }
-                expect(outer.matches(designThemeSelectors.shadcn.dark)).toBe(true);
+                expect(outer.matches(designThemeSelectors.crab.dark)).toBe(true);
             }
         }
         inner.removeAttribute('data-theme');
-        expect(inner.matches(designThemeSelectors.shadcn.light)).toBe(false);
+        expect(inner.matches(designThemeSelectors.crab.light)).toBe(false);
     });
 
-    it('resets every themed property when switching between all designs', async () => {
+    it('resets every themed property across both modes', async () => {
         const source = await readFile(new URL('../theme.ts', import.meta.url), 'utf8');
         const ruleFor = (selector: string): string => {
             const start = source.indexOf(selector + ' {');
@@ -376,26 +343,26 @@ describe("theme color contract", () => {
         };
         const declarations = (selector: string) => [...ruleFor(selector).matchAll(/(--token-semantic-[\w-]+):/g)]
             .map(match => match[1]).sort();
-        const material = declarations(designThemeSelectors.md3.light);
-        expect(material).toContain('--token-semantic-color-brand-primary');
-        expect(material).toContain('--token-semantic-color-selection-background');
-        expect(material).toContain('--token-semantic-shape-button');
-        expect(material).toContain('--token-semantic-color-border-card');
-        expect(material).toContain('--token-semantic-shadow-card');
-        expect(material).toContain('--token-semantic-shadow-overlay');
-        expect(material).toContain('--token-semantic-form-layout-columns');
-        expect(material).toContain('--token-semantic-form-field-columns');
-        expect(material).toContain('--token-semantic-form-field-control-column');
-        expect(material).toContain('--token-semantic-form-field-inline');
-        expect(material).toContain('--token-semantic-field-required-color');
-        expect(material).toContain('--token-semantic-field-required-order');
-        expect(material).toContain('--token-semantic-field-required-gap');
-        for (const design of ['md3', 'shadcn', 'macos'] as const) {
+        const crab = declarations(designThemeSelectors.crab.light);
+        expect(crab).toContain('--token-semantic-color-brand-primary');
+        expect(crab).toContain('--token-semantic-color-selection-background');
+        expect(crab).toContain('--token-semantic-shape-button');
+        expect(crab).toContain('--token-semantic-color-border-card');
+        expect(crab).toContain('--token-semantic-shadow-card');
+        expect(crab).toContain('--token-semantic-shadow-overlay');
+        expect(crab).toContain('--token-semantic-form-layout-columns');
+        expect(crab).toContain('--token-semantic-form-field-columns');
+        expect(crab).toContain('--token-semantic-form-field-control-column');
+        expect(crab).toContain('--token-semantic-form-field-inline');
+        expect(crab).toContain('--token-semantic-field-required-color');
+        expect(crab).toContain('--token-semantic-field-required-order');
+        expect(crab).toContain('--token-semantic-field-required-gap');
+        for (const design of ['crab'] as const) {
             for (const mode of ['light', 'dark'] as const) {
                 const selector = designThemeSelectors[design][mode];
-                expect(declarations(selector)).toEqual(material);
+                expect(declarations(selector)).toEqual(crab);
                 const rule = ruleFor(selector);
-                const colorReference = design === 'md3' ? 'color' : design;
+                const colorReference = design === 'crab' ? 'color' : design;
                 expect(rule).toContain('--token-semantic-color-brand-primary: ${' + colorReference + '.' + mode + '.brand.primary};');
                 expect(rule).toContain('--token-semantic-shape-control: ${shape.' + design + '.shape.control};');
                 expect(rule).toContain('--token-semantic-shadow-overlay: ${shape.' + design + '.shadow.overlay};');
@@ -410,49 +377,26 @@ describe("theme color contract", () => {
         }
     });
 
-    it('changes shape and elevation independently of color mode and control size', () => {
-        const material = designShapeContract.md3;
-        const shadcn = designShapeContract.shadcn;
-        expect(material.shape.control).toContain('4px');
-        expect(material.shape.card).toContain('12px');
-        expect(material.shape.overlay).toContain('28px');
-        expect(material.shape.button).toContain('9999px');
-        expect(material.shape.buttonSelected).toContain('12px');
-        expect(material.shape.buttonPressed).toContain('8px');
-        expect(shadcn.shape.control).toContain('8px');
-        expect(shadcn.shape.card).toContain('12px');
-        expect(shadcn.shape.overlay).toContain('12px');
-        expect(shadcn.shape.button).toBe(shadcn.shape.control);
-        expect(shadcn.shape.buttonSelected).toBe(shadcn.shape.control);
-        expect(shadcn.shape.buttonPressed).toBe(shadcn.shape.control);
-        expect(material.shadow.control).toContain('--token-global-shadow-material-1');
-        expect(shadcn.shadow.control).toContain('--token-global-shadow-xs');
-        expect(shadcn.shadow.card).toContain('--token-global-shadow-sm');
-        const macos = designShapeContract.macos;
-        expect(macos.shape.control).toContain('8px');
-        expect(macos.shape.button).toContain('8px');
-        expect(macos.shape.buttonPressed).toBe(macos.shape.button);
-        expect(macos.shape.overlay).toContain('20px');
-        expect(macos.shadow.overlay).toContain('--token-global-shadow-xl');
-        expect(macos.shadow.card).not.toBe('none');
+    it('preserves the control silhouette across pressed and selected states', () => {
+        const { shape } = designShapeContract.crab;
+        expect(shape.control).toContain('8px');
+        expect(shape.card).toContain('12px');
+        expect(shape.overlay).toContain('16px');
+        expect(shape.button).toBe(shape.control);
+        expect(shape.buttonPressed).toBe(shape.button);
+        expect(shape.buttonSelected).toBe(shape.button);
     });
 
     it('defines all multiline size geometries and resets them at every design/mode boundary', async () => {
         const terminalLength = (value: string) => Number(value.match(/([\d.]+)px\)+$/)?.[1]);
         const expected = {
-            md3: { min: [32, 40, 48], inline: [8, 12, 16], block: [4, 8, 12] },
-            macos: { min: [28, 32, 36], inline: [8, 12, 16], block: [2, 4, 8] },
-            shadcn: { min: [56, 64, 72], inline: [8, 12, 16], block: [4, 8, 12] },
+            crab: { min: [32, 40, 48], inline: [8, 12, 16], block: [4, 8, 12] },
         } as const;
         const source = await readFile(new URL('../theme.ts', import.meta.url), 'utf8');
-        for (const design of ['md3', 'macos', 'shadcn'] as const) {
+        for (const design of ['crab'] as const) {
             for (const [index, size] of (['small', 'medium', 'large'] as const).entries()) {
                 const geometry = designFieldContract[design].multiline[size];
-                // The 72px size composes existing 64px + 8px L1 primitives.
-                if (design === 'shadcn' && size === 'large') {
-                    expect(geometry.minHeight).toContain('--token-global-size-64');
-                    expect(geometry.minHeight).toContain('--token-global-space-2');
-                } else expect(terminalLength(geometry.minHeight)).toBe(expected[design].min[index]);
+                                expect(terminalLength(geometry.minHeight)).toBe(expected[design].min[index]);
                 expect(terminalLength(geometry.paddingInline)).toBe(expected[design].inline[index]);
                 expect(terminalLength(geometry.paddingBlock)).toBe(expected[design].block[index]);
                 expect(terminalLength(geometry.filledPaddingTop)).toBe(expected[design].block[index]);
@@ -468,105 +412,37 @@ describe("theme color contract", () => {
         }
     });
 
-    it('switches the complete text-field layout between Material and shadcn', () => {
-        const material = designFieldContract.md3;
-        const shadcn = designFieldContract.shadcn;
-        expect(Object.keys(material).sort()).toEqual(Object.keys(shadcn).sort());
-        expect(material.controlMinHeight).toBe('0px');
-        expect(material.requiredColor).toBe('initial');
-        expect(material.requiredOrder).toBe('1');
-        expect(shadcn.requiredColor).toContain('--token-semantic-color-feedback-error-text');
-        expect(shadcn.requiredColor).toContain('--token-global-material-error-40');
-        expect(shadcn.requiredOrder).toBe('-1');
-        expect(material.requiredGap).toBe(shadcn.requiredGap);
-        expect(material.inputFontSize).toContain('16px');
-        expect(material.controlIconPaddingInline).toContain('12px');
-        expect(material.iconSize).toContain('20px');
-        expect(material.iconGap).toContain('8px');
+    it('defines the fixed label layout for Crab UI', () => {
+        const crab = designFieldContract.crab;
+        expect(crab.controlMinHeight).toBe('0px');
+        expect(crab.requiredColor).toBe('initial');
+        expect(crab.requiredOrder).toBe('1');
+        expect(crab.inputFontSize).toContain('16px');
+        expect(crab.controlIconPaddingInline).toContain('12px');
+        expect(crab.iconSize).toContain('20px');
+        expect(crab.iconGap).toContain('8px');
         const terminalLength = (value: string) => Number(value.match(/([\d.]+)px\)+$/)?.[1]);
-        expect(terminalLength(material.controlIconPaddingInline) + terminalLength(material.iconSize) + terminalLength(material.iconGap)).toBe(40);
-        expect(material.labelPrefixMarginInline).toBe('0px');
-        expect(material.labelFloatingFontSize).toContain('14px');
-        expect(material.layoutControlRow).toBe('2');
-        expect(material.layoutLabelRow).toBe('1');
-        expect(material.outlineDisplay).toBe('none');
-        expect(material.labelFloatingTransform).toBe('none');
-        expect(material.filledBorderWidth).toBe('0 0 1px');
-        expect(material.disabledColor).toContain('38%');
-        expect(material.disabledBorderColor).toContain('12%');
-        expect(material.disabledFilledBackground).toContain('4%');
-        expect(shadcn.controlMinHeight).toBe('0px');
-        expect(shadcn.iconSize).toContain('16px');
-        expect(shadcn.iconGap).toContain('8px');
-        expect(shadcn.layoutLabelRow).toBe('1');
-        expect(shadcn.layoutControlRow).toBe('2');
-        expect(shadcn.outlineDisplay).toBe('none');
-        expect(shadcn.labelFloatingTransform).toBe('none');
-        expect(shadcn.labelFontSize).toBe(shadcn.labelFloatingFontSize);
-        expect(shadcn.labelAlign).toBe('center');
-        expect(shadcn.labelFloatingAlign).toBe('center');
-        expect(shadcn.filledBorderWidth).toBe('1px');
-        expect(shadcn.inputFilledPaddingTop).toBe('0px');
+        expect(terminalLength(crab.controlIconPaddingInline) + terminalLength(crab.iconSize) + terminalLength(crab.iconGap)).toBe(40);
+        expect(crab.labelPrefixMarginInline).toBe('0px');
+        expect(crab.labelFontSize).toContain('14px');
+        expect(crab.layoutControlRow).toBe('2');
+        expect(crab.layoutLabelRow).toBe('1');
+        expect(crab.filledBorderWidth).toBe('1px');
+        expect(terminalLength(crab.filledBorderRadius)).toBe(8);
+        expect(crab.filledShadowFocus).toBe(crab.outlinedShadowFocus);
+        expect(crab.filledShadowError).toBe(crab.outlinedShadowError);
+        expect(crab.filledShadowWarning).toBe(crab.outlinedShadowWarning);
+        expect(crab.disabledColor).toContain('38%');
+        expect(crab.disabledBorderColor).toContain('12%');
+        expect(crab.disabledFilledBackground).toContain('4%');
     });
 
     it('keeps form label alignment in the design contract while standalone fields retain their rows', () => {
-        const material = designFieldContract.md3;
-        const shadcn = designFieldContract.shadcn;
-        expect(material.formLayoutColumns).toBe('auto minmax(0, 1fr) auto');
-        expect(material.formFieldColumns).toBe('minmax(0, 1fr)');
-        expect(material.formFieldControlColumn).toBe('1 / -1');
-        expect(material.formFieldInline).toBe('0');
-        expect(shadcn.formLayoutColumns).toBe('fit-content(35%) minmax(0, 1fr) auto');
-        expect(shadcn.formFieldColumns).toBe('subgrid');
-        expect(shadcn.formFieldControlColumn).toBe('2 / -1');
-        expect(shadcn.formFieldInline).toBe('1');
-        expect(shadcn.layoutLabelRow).toBe('1');
-        expect(shadcn.layoutControlRow).toBe('2');
-    });
-
-    it('keeps macOS desktop fields complete with an external focus ring and stable labels', () => {
-        const macos = designFieldContract.macos;
-        expect(Object.keys(macos).sort()).toEqual(Object.keys(designFieldContract.md3).sort());
-        expect(macos.layoutLabelRow).not.toBe(macos.layoutControlRow);
-        expect(macos.labelFontSize).toBe(macos.labelFloatingFontSize);
-        expect(macos.labelFloatingTransform).toBe('none');
-        expect(macos.outlinedShadowFocus).toBe('var(--token-semantic-shadow-focus-ring)');
-        expect(macos.filledShadowFocus).toBe(macos.outlinedShadowFocus);
-        expect(macos.filledBackgroundColor).toContain('--token-semantic-color-background-surface');
-        expect(macos.requiredColor).toContain('--token-semantic-color-feedback-error-text');
-    });
-
-    it('resets geometry when a nested boundary changes between desktop and Material designs', async () => {
-        const source = await readFile(new URL('../theme.ts', import.meta.url), 'utf8');
-        const propertiesFor = (design: keyof typeof designMetricsContract) => {
-            const start = source.indexOf('[data-crab-design="' + design + '"] {');
-            expect(start).toBeGreaterThanOrEqual(0);
-            const block = source.slice(start, source.indexOf('\n    }', start));
-            return [...block.matchAll(/(--token-semantic-[\w-]+):/g)].map(match => match[1]).sort();
-        };
-        expect(propertiesFor('macos')).toEqual(propertiesFor('md3'));
-        expect(propertiesFor('macos')).toEqual(propertiesFor('shadcn'));
-        expect(propertiesFor('macos')).toContain('--token-semantic-sizing-medium-toggle-handle-inset');
-        expect(propertiesFor('macos')).toContain('--token-semantic-overlay-dialog-padding');
-        expect(propertiesFor('macos')).toContain('--token-semantic-size-toggle-layout-block');
-        expect(designMetricsContract.md3.toggle.layoutBlock).toContain('36px');
-        for (const design of ['macos', 'shadcn'] as const) {
-            expect(designMetricsContract[design].toggle.layoutBlock).toContain('48px');
-            expect(designMetricsContract[design].toggle.layoutInline).toContain('48px');
-        }
-    });
-
-    it('keeps shadcn Filled surfaces paired with readable text in both color modes', async () => {
-        const source = await readFile(new URL('../theme.ts', import.meta.url), 'utf8');
-        for (const background of [designFieldContract.shadcn.filledBackgroundColor, designFieldContract.shadcn.filledBackgroundColorHover, designFieldContract.shadcn.disabledFilledBackground]) {
-            expect(background).toContain('var(--token-semantic-color-background-surface,');
-            expect(background).not.toContain('--token-semantic-color-surface-content');
-        }
-        for (const mode of ['light', 'dark'] as const) {
-            expect(source).toContain('--token-semantic-color-background-surface: ${shadcn.' + mode + '.background.surface};');
-            expectContrast(shadcnColorContract[mode].text.primary, shadcnColorContract[mode].background.surface, 4.5);
-            expectContrast(shadcnColorContract[mode].text.secondary, shadcnColorContract[mode].background.surface, 4.5);
-        }
+        const crab = designFieldContract.crab;
+        expect(crab.formLayoutColumns).toBe('auto minmax(0, 1fr) auto');
+        expect(crab.formFieldColumns).toBe('minmax(0, 1fr)');
+        expect(crab.formFieldControlColumn).toBe('1 / -1');
+        expect(crab.formFieldInline).toBe('0');
     });
 
     it("uses only the supported forced-color keywords and removes decorative shadows", async () => {

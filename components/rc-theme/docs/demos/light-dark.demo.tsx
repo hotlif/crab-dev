@@ -6,7 +6,7 @@ export const meta = {
 import { css } from "@crab-dev/css";
 import token, { defaultDesignSystem, designSystemRegistry } from "@crab-dev/rc-token-semantic";
 import type { DesignSystem } from "@crab-dev/rc-token-semantic";
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "@crab-dev/aot-dom";
 
 // This package is CSS-only. Wake loads its stylesheet; this example follows
 // the document's public CSS boundary without introducing a Provider dependency.
@@ -74,7 +74,7 @@ function ThemePanel({ designSystem, mode }: { designSystem: DesignSystem; mode: 
 }
 
 export default function LightDarkDemo() {
-    const designSystem = useSyncExternalStore(subscribeDesign, readDesign, () => defaultDesignSystem);
+    const designSystem = useSyncExternalStore(subscribeDesign, readDesign);
     return (
         <div className={layoutClass}>
             <ThemePanel designSystem={designSystem} mode="light" />
