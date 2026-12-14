@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type MutableRefObject, type Dispatch, type SetStateAction, type ReactNode } from "react";
+import { useLayoutEffect, useState, useRef, type Ref, type Dispatch, type SetStateAction, type Child } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import { NodeType, LoadStateType } from "@crab-dev/rc-tree";
 import type { Node as TreeNode, TreeProps } from "@crab-dev/rc-tree";
@@ -55,7 +55,7 @@ export interface UseColumnManagementOptions<T extends Row = Row> {
 export interface UseColumnManagementReturn<T extends Row> {
     columns: ColumnType<T>[];
     columnsLoading: boolean;
-    rawColumnsRef: MutableRefObject<ProtocolColumnType[]>;
+    rawColumnsRef: Ref<ProtocolColumnType[]>;
     revision: number;
     changeOrder: (names: string[], group?: string) => void;
     panelTreeData: TreeNode[];
@@ -101,7 +101,7 @@ function columnsToTreeNodes(
         const fixed = col.fixed as "left" | "right" | undefined;
         const sortable = !!col.sortable;
 
-        const title: ReactNode = hasChildren
+        const title: Child = hasChildren
             ? ((col.title ?? col.name) as string)
             : (onPinChange || onSortableChange)
                 ? (
@@ -132,9 +132,7 @@ function columnsToTreeNodes(
 /* ─── Hook ─── */
 
 export function useColumnManagement<T extends Row>(
-    options: UseColumnManagementOptions<T>
-): UseColumnManagementReturn<T> {
-    const {
+    {
         fetchColumns,
         typeLoaders,
         initialState,
@@ -142,7 +140,8 @@ export function useColumnManagement<T extends Row>(
         defaultSideBarOpen,
         onColumnResize,
         onError,
-    } = options;
+    }: UseColumnManagementOptions<T>
+): UseColumnManagementReturn<T> {
 
     const [columns, setColumns] = useState<ColumnType<T>[]>([]);
     const [columnsLoading, setColumnsLoading] = useState(true);
@@ -163,11 +162,6 @@ export function useColumnManagement<T extends Row>(
     const [panelSearchText, setPanelSearchText] = useState("");
     const [sideBarTab, setSideBarTab] = useState<"columns" | "filters">("columns");
 
-    // latest-ref 模式（例外 §4.1-2）：列操作读取最新 typeLoaders 和错误回调
-    const latestTypeLoaders = useRef(typeLoaders);
-    latestTypeLoaders.current = typeLoaders;
-    const latestOnError = useRef(onError);
-    latestOnError.current = onError;
 
     const notify = () => {
         savedLayout.current = buildCurrentState(rawColumnsRef.current, {});
@@ -185,7 +179,7 @@ export function useColumnManagement<T extends Row>(
         const next = reorder(rawColumnsRef.current);
         rawColumnsRef.current = next;
         setPanelTreeData(columnsToTreeNodes(next, null, handlePinChange, handleSortableChange));
-        setColumns(transformColumns(next, latestTypeLoaders.current));
+        setColumns(transformColumns(next, typeLoaders));
         notify();
     };
 
@@ -200,7 +194,7 @@ export function useColumnManagement<T extends Row>(
             });
         rawColumnsRef.current = updateFixed(rawColumnsRef.current);
         setPanelTreeData(columnsToTreeNodes(rawColumnsRef.current, null, handlePinChange, handleSortableChange));
-        setColumns(transformColumns(rawColumnsRef.current, latestTypeLoaders.current));
+        setColumns(transformColumns(rawColumnsRef.current, typeLoaders));
         notify();
     };
 
@@ -213,7 +207,7 @@ export function useColumnManagement<T extends Row>(
             });
         rawColumnsRef.current = update(rawColumnsRef.current);
         setPanelTreeData(columnsToTreeNodes(rawColumnsRef.current, null, handlePinChange, handleSortableChange));
-        setColumns(transformColumns(rawColumnsRef.current, latestTypeLoaders.current));
+        setColumns(transformColumns(rawColumnsRef.current, typeLoaders));
         notify();
     };
 
@@ -235,7 +229,7 @@ export function useColumnManagement<T extends Row>(
         if (dragId === targetId) return;
         rawColumnsRef.current = reorderColumnsByDrag(rawColumnsRef.current, dragId, targetId, overState.state);
         setPanelTreeData(columnsToTreeNodes(rawColumnsRef.current, null, handlePinChange, handleSortableChange));
-        setColumns(transformColumns(rawColumnsRef.current, latestTypeLoaders.current));
+        setColumns(transformColumns(rawColumnsRef.current, typeLoaders));
         notify();
     };
 
@@ -247,7 +241,7 @@ export function useColumnManagement<T extends Row>(
 
     const handleResetColumnWidths = () => {
         rawColumnsRef.current = resetColumnWidths(rawColumnsRef.current, initWidthMapRef.current);
-        setColumns(transformColumns(rawColumnsRef.current, latestTypeLoaders.current));
+        setColumns(transformColumns(rawColumnsRef.current, typeLoaders));
         notify();
     };
 
@@ -256,7 +250,7 @@ export function useColumnManagement<T extends Row>(
         const allLeafNames = new Set(collectAllLeafColumnNames(rawColumnsRef.current));
         const hiddenNames = new Set([...allLeafNames].filter(name => !nextCheckedKeys.includes(name)));
         rawColumnsRef.current = applyHiddenToColumns(rawColumnsRef.current, hiddenNames);
-        setColumns(transformColumns(rawColumnsRef.current, latestTypeLoaders.current));
+        setColumns(transformColumns(rawColumnsRef.current, typeLoaders));
         notify();
     };
 
@@ -277,13 +271,13 @@ export function useColumnManagement<T extends Row>(
             setPanelCheckedKeys(allIds);
             rawColumnsRef.current = applyHiddenToColumns(rawColumnsRef.current, new Set());
         }
-        setColumns(transformColumns(rawColumnsRef.current, latestTypeLoaders.current));
+        setColumns(transformColumns(rawColumnsRef.current, typeLoaders));
         notify();
     };
 
     /* ─── fetchColumns useEffect ─── */
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         setColumnsLoading(true);
         setColumnsError(null);
         let active = true;
@@ -293,7 +287,7 @@ export function useColumnManagement<T extends Row>(
             const restored = layout ? applyInitialState(resp, layout) : resp;
             rawColumnsRef.current = restored;
             initWidthMapRef.current = buildInitWidthMap(resp);
-            setColumns(transformColumns(restored, latestTypeLoaders.current));
+            setColumns(transformColumns(restored, typeLoaders));
 
             if (sideBar) {
                 const nodes = columnsToTreeNodes(restored, null, handlePinChange, handleSortableChange);
@@ -309,10 +303,10 @@ export function useColumnManagement<T extends Row>(
             const error = err instanceof Error ? err : new Error(String(err));
             setColumnsError(error);
             setColumnsLoading(false);
-            latestOnError.current?.(error);
+            onError?.(error);
         });
         return () => { active = false; };
-    }, [fetchColumns, sideBar, retryCount]);
+    }, () => [fetchColumns, sideBar, retryCount]);
 
     const retryLoadColumns = () => setRetryCount(c => c + 1);
 
@@ -328,34 +322,34 @@ export function useColumnManagement<T extends Row>(
         ]));
 
     return {
-        columns,
-        columnsLoading,
-        rawColumnsRef,
-        revision,
-        changeOrder,
-        panelTreeData,
-        setPanelTreeData,
-        panelExpandedKeys,
-        panelCheckedKeys,
-        panelOpen,
-        setPanelOpen,
-        panelSearchText,
-        setPanelSearchText,
-        sideBarTab,
-        setSideBarTab,
-        handlePinChange,
-        handleSortableChange,
-        handleColumnResize,
-        handleColumnDragEnd,
-        handleExpandAll,
-        handleCollapseAll,
-        handleResetColumnWidths,
-        handleTreeCheck,
-        handlePanelExpandedChange,
-        handleSelectAll,
-        buildPanelTreeNodes,
-        getLeafTitleMap,
-        columnsError,
-        retryLoadColumns,
+        get columns() { return columns; },
+        get columnsLoading() { return columnsLoading; },
+        get rawColumnsRef() { return rawColumnsRef; },
+        get revision() { return revision; },
+        get changeOrder() { return changeOrder; },
+        get panelTreeData() { return panelTreeData; },
+        get setPanelTreeData() { return setPanelTreeData; },
+        get panelExpandedKeys() { return panelExpandedKeys; },
+        get panelCheckedKeys() { return panelCheckedKeys; },
+        get panelOpen() { return panelOpen; },
+        get setPanelOpen() { return setPanelOpen; },
+        get panelSearchText() { return panelSearchText; },
+        get setPanelSearchText() { return setPanelSearchText; },
+        get sideBarTab() { return sideBarTab; },
+        get setSideBarTab() { return setSideBarTab; },
+        get handlePinChange() { return handlePinChange; },
+        get handleSortableChange() { return handleSortableChange; },
+        get handleColumnResize() { return handleColumnResize; },
+        get handleColumnDragEnd() { return handleColumnDragEnd; },
+        get handleExpandAll() { return handleExpandAll; },
+        get handleCollapseAll() { return handleCollapseAll; },
+        get handleResetColumnWidths() { return handleResetColumnWidths; },
+        get handleTreeCheck() { return handleTreeCheck; },
+        get handlePanelExpandedChange() { return handlePanelExpandedChange; },
+        get handleSelectAll() { return handleSelectAll; },
+        get buildPanelTreeNodes() { return buildPanelTreeNodes; },
+        get getLeafTitleMap() { return getLeafTitleMap; },
+        get columnsError() { return columnsError; },
+        get retryLoadColumns() { return retryLoadColumns; },
     };
 }

@@ -1,4 +1,4 @@
-import type { Key } from 'react';
+import type { Key } from '@crab-dev/aot-dom';
 import type { ColumnType, Row, SortColumn, TableHandle } from "@crab-dev/rc-table";
 import type { PaginationChangeDetails, PaginationChangeHandler, PaginationShowTotal, PaginationSize } from "@crab-dev/rc-pagination";
 

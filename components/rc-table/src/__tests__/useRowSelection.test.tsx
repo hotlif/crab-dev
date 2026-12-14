@@ -1,7 +1,8 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, renderHook } from '@crab-dev/wake/test/react';
+import { renderHook } from "@crab-dev/wake/test/dom";
 import { useRowSelection } from '../hooks/useRowSelection.js';
 import type { Row, RowSelection } from '../types.js';
+import { flushSync } from "@crab-dev/aot-dom";
 
 describe('Table row selection operations', () => {
     it('does not fabricate an event for programmatic row, all, and clear changes', async () => {
@@ -12,9 +13,9 @@ describe('Table row selection operations', () => {
             rowSelection: { type: 'checkbox', onSelectedRowIdsChange: changed },
         }));
 
-        await act(() => view.result.current.toggleRow('first'));
-        await act(() => view.result.current.selectAllRows());
-        await act(() => view.result.current.clearAllRows());
+        await (() => view.result.current.toggleRow('first'))(); flushSync();
+        await (() => view.result.current.selectAllRows())(); flushSync();
+        await (() => view.result.current.clearAllRows())(); flushSync();
 
         expect(changed).toHaveBeenCalledTimes(3);
         expect(changed.calls.calls.map(([ids, details]) => ({ ids, details }))).toEqual([

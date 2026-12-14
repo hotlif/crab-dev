@@ -1,8 +1,11 @@
-import { type Key, useCallback, useMemo, useState } from "react";
+import { bind, type Key, useEvent, useState } from "@crab-dev/aot-dom";
 import { buildGroupedDisplayRows, KEY_SEP } from "../util.js";
 import type { Row } from "../types.js";
 
-export function useRowGroup<T extends Row>(params: {
+export function useRowGroup<T extends Row>({
+        rows, groupBy: groupByProp, expandedGroupIds,
+        defaultExpandedGroupIds, defaultExpandAll = true, onExpandedGroupIdsChange
+    }: {
     rows: T[]
     groupBy?: string[]
     expandedGroupIds?: Set<Key>
@@ -15,13 +18,9 @@ export function useRowGroup<T extends Row>(params: {
     isGrouped: boolean;
     toggleGroup: (groupId: Key) => void;
 } {
-    const {
-        rows, groupBy: groupByProp, expandedGroupIds,
-        defaultExpandedGroupIds, defaultExpandAll = true, onExpandedGroupIdsChange
-    } = params;
 
     // 稳定化引用，避免字面量数组每次创建新引用导致下游 memo 雪崩
-    const groupBy = useMemo(() => groupByProp ?? [], [(groupByProp ?? []).join(KEY_SEP)]);
+    const readGroupBy = bind(() => groupByProp ?? [], () => [(groupByProp ?? []).join(KEY_SEP)]);
 
     const [innerExpandedGroupIds, setInnerExpandedGroupIds] = useState<Set<Key> | null>(() => {
         if (defaultExpandedGroupIds != null) return new Set(defaultExpandedGroupIds);
@@ -31,21 +30,21 @@ export function useRowGroup<T extends Row>(params: {
 
     const currentExpandedSet: Set<Key> | null = expandedGroupIds ?? innerExpandedGroupIds;
 
-    const { displayRows, allPossibleGroupIds } = useMemo(() => {
+    const readDisplayRowsLayout = bind(() => {
         return buildGroupedDisplayRows<T>({
             rows,
-            groupBy,
+            groupBy: readGroupBy(),
             expandedSet: currentExpandedSet,
             defaultExpanded: defaultExpandAll
         });
-    }, [rows, groupBy, currentExpandedSet, defaultExpandAll]);
+    }, () => [rows, readGroupBy(), currentExpandedSet, defaultExpandAll]);
 
-    const isGrouped = groupBy.length > 0;
+    const isGrouped = readGroupBy().length > 0;
 
-    const toggleGroup = useCallback((groupId: Key) => {
+    const toggleGroup = useEvent((groupId: Key) => {
         const base: Set<Key> = (() => {
             if (currentExpandedSet != null) return new Set(currentExpandedSet);
-            if (defaultExpandAll) return new Set<Key>(allPossibleGroupIds);
+            if (defaultExpandAll) return new Set<Key>(readDisplayRowsLayout().allPossibleGroupIds);
             return new Set<Key>();
         })();
         if (base.has(groupId)) {
@@ -55,7 +54,7 @@ export function useRowGroup<T extends Row>(params: {
         }
         if (expandedGroupIds == null) setInnerExpandedGroupIds(base);
         onExpandedGroupIdsChange?.(base);
-    }, [currentExpandedSet, defaultExpandAll, allPossibleGroupIds, expandedGroupIds, onExpandedGroupIdsChange]);
+    });
 
-    return { groupBy, displayRows, isGrouped, toggleGroup };
+    return { get groupBy() { return readGroupBy(); }, get displayRows() { return readDisplayRowsLayout().displayRows; }, get isGrouped() { return isGrouped; }, get toggleGroup() { return toggleGroup; } };
 }

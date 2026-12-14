@@ -1,7 +1,7 @@
 [docs]
 source_dir = "docs"
 title = "Tree 树形控件"
-description = "一个多功能且可定制的树形组件, 用于React应用程序, 提供高效的渲染和拖放功能。"
+description = "一个多功能且可定制的树形组件, 用于 AOT DOM 应用程序, 提供高效的渲染和拖放功能。"
 locale = "zh-CN"
 theme_css = "docs/theme.css"
 preview = "docs/preview.tsx"
@@ -14,10 +14,8 @@ exclude = ["**/node_modules/**", "**/coverage/**", "**/esm/**", "**/cjs/**", "**
 timeout_ms = 5000
 leaks = "error"
 
-[test.react]
-strict_mode = false
+[test.dom]
 cleanup = true
-act_warnings = "error"
 test_id_attribute = "data-testid"
 
 [test.network]

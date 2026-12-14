@@ -1,15 +1,16 @@
+import { px } from "./geometry.js";
 import { useFilterRowHeight } from "./hooks/useFilterRowHeight.js";
 import { useEditFocus } from "./hooks/useEditFocus.js";
 import type { TableProps } from "./table-props.js";
 export type { TableProps } from "./table-props.js";
 import ExpandedRowContent from "./expanded-row-content.js";
 import { horizontalSpacer, verticalSpacer } from "./virtual-spacers.js";
-import { makeRowReactKey, makeColumnReactKey } from "./util.js";
+import { makeRowKey, makeColumnKey } from "./util.js";
 import { useComponentSize, useConfig, useLocale, componentDensityMetrics, densityStyles } from '@crab-dev/rc-config-provider';
 import { RuntimeDirectionProvider } from '@crab-dev/rc-config-provider/internal';
 import Button from '@crab-dev/rc-button';
-import RcVirtual, { type VirtualPadding } from "@crab-dev/rc-virtual";
-import { type CSSProperties, type Key, type ReactNode, useCallback, useEffect, useEffectEvent, useId, useMemo, useRef } from "react";
+import RcVirtual, { type VirtualPadding, type VirtualWindowProps } from "@crab-dev/rc-virtual";
+import { bind, type CSSProperties, type Key, type Child, useBeforeUpdate, useEvent, useLayoutEffect, useId, useRef } from "@crab-dev/aot-dom";
 import { css, cx } from "@crab-dev/css";
 import Checkbox from "@crab-dev/rc-checkbox";
 import Radio from "@crab-dev/rc-radio";
@@ -34,6 +35,7 @@ import { useTreeData } from "./hooks/useTreeData.js";
 import { useRowEdit } from "./hooks/useRowEdit.js";
 import { useColumnDrag } from "./hooks/useColumnDrag.js";
 import { useColumnSort } from "./hooks/useColumnSort.js";
+import SortMotion from "./sort-motion.js";
 import { useCellEditNav } from "./hooks/useCellEditNav.js";
 import type { CellNavDirection } from "./hooks/useCellEditNav.js";
 import { useSummary } from "./hooks/useSummary.js";
@@ -79,13 +81,13 @@ const placeholderContentStyle = css`
 `;
 
 interface ColumnSpacers {
-    leftSpacer: ReactNode;
-    rightSpacer: ReactNode;
+    leftSpacer: Child;
+    rightSpacer: Child;
 }
 
 function ReportRowRange({ startIndex, endIndex, onChange }: TableRowRange & { onChange: (range: TableRowRange) => void }) {
-    const report = useEffectEvent(() => onChange({ startIndex, endIndex }));
-    useEffect(() => { report(); }, [startIndex, endIndex]);
+    const report = useEvent(() => onChange({ startIndex, endIndex }));
+    useLayoutEffect(() => { report(); }, () => [startIndex, endIndex]);
     return null;
 }
 
@@ -93,20 +95,19 @@ function ReportRowRange({ startIndex, endIndex, onChange }: TableRowRange & { on
 // typography, shape, focus and touch targets in each design system.
 const rowEditActionSizes = { small: 'xs', medium: 's', large: 'm' } as const;
 
+/** 虚拟化表格，可展示本地数据行或按索引分块加载的远程行。 */
+function Table<T extends Row>(props: TableProps<T>): Child {
+    // A JSX getter may allocate a new array. Sample once so that sort, layout
+    // and cell readers see the same rows and columns throughout this update.
+    const sampled = { ...props };
+    return <TableView {...sampled} />;
+}
 
-function Table<T extends Row>(props: TableProps<T>): ReactNode {
-    const size = useComponentSize(props.size);
-    const config = useConfig();
-    const direction = props.dir === 'ltr' || props.dir === 'rtl' ? props.dir : config.direction;
-    const { messages, locale } = useLocale();
-    const density = props.density ?? config.density;
-    const metrics = componentDensityMetrics[density];
-    const coarsePointer = useMediaQuery('(pointer: coarse)');
-    const defaultRowHeight = coarsePointer ? Math.max(metrics.row, 48) : metrics.row;
-    const {
+function TableView<T extends Row>({
         ref,
         size: _size,
         density: _density,
+        smoothWheel = true,
         width,
         height,
         rows = EMPTY_ROWS,
@@ -114,7 +115,7 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
         columns,
         mergeCells = EMPTY_MERGE_CELLS,
         getRowHeight,
-        headerRowHeight = metrics.header,
+        headerRowHeight: suppliedHeaderHeight,
         filterBar = false,
         filterRowHeight: suppliedFilterRowHeight,
         filterCellClassName,
@@ -125,7 +126,7 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
         renderDefaultFilterEditor,
         onFilterChange,
         groupBy: groupByProp,
-        groupRowHeight = defaultRowHeight,
+        groupRowHeight: suppliedGroupHeight,
         expandedGroupIds,
         defaultExpandedGroupIds,
         defaultExpandAll = true,
@@ -158,12 +159,13 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
         defaultTreeExpandAll,
         onExpandedRowIdsChange,
         sortColumns: sortColumnsProp,
+        animateSort = true,
         sortMode,
         defaultSortColumns,
         onSortColumnsChange,
         rowSelection,
         showSummary = false,
-        summaryRowHeight = defaultRowHeight,
+        summaryRowHeight: suppliedSummaryHeight,
         expandedRowRender,
         isRowExpandable,
         expandedRowKeys,
@@ -180,71 +182,81 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
         onRowClick,
         onRowDoubleClick,
         ...restProps
-    } = props;
+    }: TableProps<T>): Child {
+    let revision = 0;
+    useBeforeUpdate(() => { revision++; });
+    const size = useComponentSize(_size);
+    const config = useConfig();
+    const direction = restProps.dir === 'ltr' || restProps.dir === 'rtl' ? restProps.dir : config.direction;
+    const { messages, locale } = useLocale();
+    const density = _density ?? config.density;
+    const metrics = componentDensityMetrics[density];
+    const readCoarsePointer = useMediaQuery('(pointer: coarse)');
+    const defaultRowHeight = readCoarsePointer() ? Math.max(metrics.row, 48) : metrics.row;
+    const headerRowHeight = suppliedHeaderHeight ?? metrics.header;
+    const groupRowHeight = suppliedGroupHeight ?? defaultRowHeight;
+    const summaryRowHeight = suppliedSummaryHeight ?? defaultRowHeight;
+
 
     const { rootRef: interactionRootRef, activateInteraction, isInteractionActive } = useTableInteractionScope();
-    const { filterSizeRef, filterRowHeight } = useFilterRowHeight(metrics.header, suppliedFilterRowHeight);
+    const { filterSizeRef, filterRowHeight } = useFilterRowHeight(() => metrics.header, () => suppliedFilterRowHeight);
     const indexedCount = indexedRows?.count;
     const requestedRowHeight = indexedRows?.rowHeight ?? defaultRowHeight;
     const indexedHeight = Number.isFinite(requestedRowHeight) && requestedRowHeight > 0 ? requestedRowHeight : defaultRowHeight;
     // Stable geometry when cache entries change. The fixed-size axis allocates no per-row offsets.
-    const indexedAxis = useMemo(() => indexedCount === undefined ? undefined : {
+    const readIndexedAxis = bind(() => indexedCount === undefined ? undefined : {
         count: Number.isSafeInteger(indexedCount) && indexedCount > 0 ? indexedCount : 0,
         itemSize: indexedHeight,
-    }, [indexedCount, indexedHeight]);
+    }, () => [indexedCount, indexedHeight]);
     const indexedData = indexedRows?.rows;
 
     // ====== 行选中 ======
     const hasRowSelection = rowSelection != null;
-    const selectionRows = useMemo(() => indexedData && hasRowSelection ? [...indexedData.values()] : rows,
-        [indexedData, hasRowSelection, rows]);
+    const readSelectionRows = bind(() => indexedData && hasRowSelection ? [...indexedData.values()] : rows,
+        () => [indexedData, hasRowSelection, rows]);
     const { selectedRowIds, isAllSelected, isIndeterminate, toggleRow, selectAllRows, clearAllRows } = useRowSelection<T>({
-        dataRows: selectionRows,
+        get dataRows() { return readSelectionRows(); },
         rowSelection,
     });
 
-    // ref 持有最新选中状态，供选择列的 render 函数读取（避免 useMemo 闭包陈旧）
-    const selectionStateRef = useRef({ selectedRowIds, toggleRow });
-    selectionStateRef.current = { selectedRowIds, toggleRow };
-    const selectionConfigRef = useRef(rowSelection);
-    selectionConfigRef.current = rowSelection;
     const selectionType = rowSelection?.type;
     const selectionFixed = rowSelection?.fixed;
     const selectionColumnWidth = rowSelection?.columnWidth;
     const selectionShowColumn = rowSelection?.showColumn;
     const selectionGetDisabled = rowSelection?.getDisabled;
-    const selectionRenderVersion = useMemo(() => ({
+    const readSelectionRenderVersion = bind(() => ({
         selectedRowIds,
         type: selectionType,
         getDisabled: selectionGetDisabled,
-    }), [selectedRowIds, selectionType, selectionGetDisabled]);
+    }), () => [selectedRowIds, selectionType, selectionGetDisabled]);
 
-    const selectionColumn = useMemo<ColumnType<T> | null>(() => {
+    const readSelectionColumn = bind<ColumnType<T> | null>(() => {
         if (!hasRowSelection || selectionShowColumn === false) return null;
         const isFixed = selectionFixed !== false;
         return {
             name: SELECTION_COLUMN_NAME,
             title: '',
             fixed: isFixed ? 'left' : undefined,
-            width: Math.max(selectionColumnWidth ?? 40, coarsePointer ? 48 : 0),
+            width: Math.max(selectionColumnWidth ?? 40, readCoarsePointer() ? 48 : 0),
             selectable: false,
             sortable: false,
             resizable: false,
             filterable: false,
             align: 'center',
             render: ({ row }) => {
-                const { selectedRowIds: ids, toggleRow: toggle } = selectionStateRef.current;
-                const currentSelection = selectionConfigRef.current;
+                const ids = selectedRowIds;
+                const toggle = toggleRow;
+                const currentSelection = rowSelection;
                 const isSelected = ids.has(row.id);
                 const disabled = currentSelection?.getDisabled?.(row) ?? false;
                 if (currentSelection?.type === 'checkbox') {
                     return (
-                        <div data-table-selection-cell="" className={selectionCellStyle} onClick={event => {
+                        <div key="row-selection" data-table-selection-cell="" className={selectionCellStyle} onClick={event => {
                             if (event.target !== event.currentTarget) return;
                             event.stopPropagation();
                             if (!disabled) toggle(row.id, event);
                         }}>
-                            <Checkbox
+                            <Checkbox key="selection"
                                 checked={isSelected}
                                 disabled={disabled}
                                 aria-label={messages.table.selectRow}
@@ -255,12 +267,12 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                     );
                 }
                 return (
-                    <div data-table-selection-cell="" className={selectionCellStyle} onClick={event => {
+                    <div key="row-selection" data-table-selection-cell="" className={selectionCellStyle} onClick={event => {
                         if (event.target !== event.currentTarget) return;
                         event.stopPropagation();
                         if (!disabled) toggle(row.id, event);
                     }}>
-                        <Radio
+                        <Radio key="selection"
                             checked={isSelected}
                             disabled={disabled}
                             aria-label={messages.table.selectRow}
@@ -271,11 +283,11 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                 );
             },
         };
-    }, [
+    }, () => [
         selectionFixed,
         selectionColumnWidth,
         selectionShowColumn,
-        coarsePointer,
+        readCoarsePointer(),
         hasRowSelection,
         locale,
         size,
@@ -286,24 +298,21 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
         showRowNumber, rowNumberColumnFixed, rowNumberColumnWidth, indexed: indexedRows !== undefined,
     });
 
-    // 行展开状态 ref：供展开图标列 render 读取最新展开集合 / 切换函数（避免闭包陈旧，仿 selectionStateRef）
-    const expansionStateRef = useRef<{ expandedKeySet: Set<Key>; toggleExpandRow: (id: Key) => void; isRowExpandable?: (row: T) => boolean }>({ expandedKeySet: new Set(), toggleExpandRow: () => { }, isRowExpandable });
-
-    const expandColumn = useMemo<ColumnType<T> | null>(() => {
+    const readExpandColumn = bind<ColumnType<T> | null>(() => {
         if (!expandedRowRender) return null;
         const isFixed = expandColumnFixed !== false;
         return {
             name: EXPAND_COLUMN_NAME,
             title: '',
             fixed: isFixed ? 'left' : undefined,
-            width: Math.max(expandColumnWidth ?? 40, coarsePointer ? 48 : 32),
+            width: Math.max(expandColumnWidth ?? 40, readCoarsePointer() ? 48 : 32),
             selectable: false,
             sortable: false,
             resizable: false,
             filterable: false,
             align: 'center',
             render: ({ row }) => {
-                const { expandedKeySet, toggleExpandRow, isRowExpandable: canExpand } = expansionStateRef.current;
+                const canExpand = isRowExpandable;
                 const expandable = canExpand ? canExpand(row): true;
                 if (!expandable) return null;
                 const expanded = expandedKeySet.has(row.id);
@@ -331,21 +340,23 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                 );
             },
         };
-    }, [expandedRowRender, expandColumnFixed, expandColumnWidth, coarsePointer, locale, direction]);
+    }, () => [expandedRowRender, expandColumnFixed, expandColumnWidth, readCoarsePointer(), locale, direction]);
 
-    const effectiveColumns = useMemo(() => {
+    const readEffectiveColumns = bind(() => {
         const cols: ColumnType<T>[] = [];
         // 列顺序：序号 → 展开 → 选中 → 数据
         if (numberColumn) cols.push(numberColumn);
+        const expandColumn = readExpandColumn();
+        const selectionColumn = readSelectionColumn();
         if (expandColumn) cols.push(expandColumn);
         if (selectionColumn) cols.push(selectionColumn);
         cols.push(...columns);
         return cols;
-    }, [numberColumn, selectionColumn, expandColumn, columns]);
+    }, () => [numberColumn, readSelectionColumn(), readExpandColumn(), columns]);
 
     // ====== 列排序 ======
-    const { sortedRows, handleSort, getSortState, isSortable } = useColumnSort<T>({
-        rows, columns: effectiveColumns, sortColumns: sortColumnsProp, defaultSortColumns, onSortColumnsChange,
+    const { sortedRows, sortColumns, handleSort, getSortState, isSortable } = useColumnSort<T>({
+        rows, get columns() { return readEffectiveColumns(); }, sortColumns: sortColumnsProp, defaultSortColumns, onSortColumnsChange,
         sortMode: indexedRows ? 'server' : sortMode,
     });
 
@@ -367,8 +378,7 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
         expandedRowKeys, defaultExpandedRowKeys, onExpandedRowKeysChange,
         expandedRowHeight, getExpandedRowHeight
     });
-    expansionStateRef.current = { expandedKeySet, toggleExpandRow, isRowExpandable };
-    const motionRows = useAnimatedRows(targetRows, {
+    const readMotionRows = useAnimatedRows(() => targetRows, {
         keyFor: row => row.id,
         sizeFor: (row, index) => isGroupRow(row) ? row.height ?? groupRowHeight
             : isExpandedContentRow(row) ? row.height ?? defaultRowHeight : getRowHeight?.(row as T, index) ?? row.height ?? defaultRowHeight,
@@ -379,10 +389,10 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
         enabled: isExpansion,
     });
     // Exception: downstream layout/selection effects depend on stable row identity.
-    const displayRows = useMemo(() => motionRows.map(row => isExpandedContentRow(row.item) ? { ...row.item, height: row.size } : row.item), [motionRows]);
+    const readDisplayRows = bind(() => !isExpansion ? targetRows : readMotionRows().map(row => isExpandedContentRow(row.item) ? { ...row.item, height: row.size } : row.item), () => [isExpansion ? readMotionRows() : targetRows]);
 
     // displayRows 确定后同步序号映射（直接写 ref，不触发 re-render）
-    if (!indexedRows) syncRowNumbers(displayRows);
+    if (!indexedRows) syncRowNumbers(readDisplayRows());
 
     // ====== 列宽与布局（bottomColumnsRef 在 table 层创建并共享给多个 hook） ======
     const bottomColumnsRef = useRef<ColumnType<T>[]>([]);
@@ -399,12 +409,12 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
         stickyLeftOffsets, stickyRightOffsets, columnByName,
         gridTemplateRows, skipCellSet, mergeCellMap, mergeCellsByCoveredRow, mergeCellsByCoveredColumn, getCellKey
     } = useColumnLayout<T>({
-        columns: effectiveColumns, width, resizedWidths, isGrouped, isTree, isExpansion, groupBy, headerRowHeight,
-        displayRows, getRowHeight, groupRowHeight, defaultRowHeight, mergeCells, bottomColumnsRef
+        get columns() { return readEffectiveColumns(); }, width, resizedWidths, isGrouped, isTree, isExpansion, groupBy, headerRowHeight,
+        get displayRows() { return readDisplayRows(); }, getRowHeight, groupRowHeight, defaultRowHeight, mergeCells, bottomColumnsRef
     });
 
     // 供 handleResizeMouseDown 读取当前列宽
-    gridTemplateColumnsRef.current = gridTemplateColumns;
+    useLayoutEffect(() => { gridTemplateColumnsRef.current = gridTemplateColumns; }, () => [gridTemplateColumns]);
 
     // ====== 列拖拽排序 ======
     const {
@@ -413,24 +423,24 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
     } = useColumnDrag({ sColumns, onColumnOrderChange, onGroupColumnOrderChange });
 
     // ====== 树形列解析 ======
-    const resolvedTreeColumn = useMemo(() => {
+    const readResolvedTreeColumn = bind(() => {
         if (!isTree) return undefined;
         return treeColumnProp ?? bottomColumns.find(col => col.fixed !== 'right' && col.name !== SELECTION_COLUMN_NAME && col.name !== ROW_NUMBER_COLUMN_NAME)?.name;
-    }, [isTree, treeColumnProp, bottomColumns]);
+    }, () => [isTree, treeColumnProp, bottomColumns]);
 
-    const treeToggleHandlers = useMemo(() => new Map<Key, () => void>(), [toggleTreeRow]);
+    const readTreeToggleHandlers = bind(() => new Map<Key, () => void>(), () => [toggleTreeRow]);
 
     // 获取指定行/列应注入的树形 props。
     const getTreeCellProps = (row: T | InternalGroupRow<T> | InternalExpandedRow<T>, columnIndex: number) => {
-        if (!isTree || isExpandedContentRow(row) || isGroupRow(row) || !resolvedTreeColumn) return undefined;
+        if (!isTree || isExpandedContentRow(row) || isGroupRow(row) || !readResolvedTreeColumn()) return undefined;
         const column = bottomColumns[columnIndex];
-        if (!column || column.name !== resolvedTreeColumn) return undefined;
+        if (!column || column.name !== readResolvedTreeColumn()) return undefined;
         const meta = treeRowMetaMap.get((row as T).id);
         if (!meta) return undefined;
-        let onTreeToggle = treeToggleHandlers.get((row as T).id);
+        let onTreeToggle = readTreeToggleHandlers().get((row as T).id);
         if (!onTreeToggle) {
             onTreeToggle = () => toggleTreeRow((row as T).id);
-            treeToggleHandlers.set((row as T).id, onTreeToggle);
+            readTreeToggleHandlers().set((row as T).id, onTreeToggle);
         }
         return {
             treeNode: {
@@ -447,28 +457,28 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
         isInteractionActive, rootRef: interactionRootRef
     });
 
-    const rowEditFocusRef = useEditFocus(currentEditingRowId, interactionRootRef, isInteractionActive);
+    const rowEditFocusRef = useEditFocus(() => currentEditingRowId, interactionRootRef, isInteractionActive);
 
     // ====== 单元格编辑 ======
     const { undoDataVersion, editedCellKeys, handleCellCommit, handleUndo, handleRedo, pasteRecords } = useCellEdit<T>({
-        displayRows, cellEditRecords, onCellEditRecordsChange, onUndo, onRedo, onCellsChange
+        get displayRows() { return readDisplayRows(); }, cellEditRecords, onCellEditRecordsChange, onUndo, onRedo, onCellsChange
     });
 
     // ====== cell-edit 键盘导航 ======
     const { editingCellPos, startCellEdit, exitCellEdit, navigateCellEdit } = useCellEditNav<T>({
-        editType, displayRows, bottomColumnsRef, skipCellSet, getCellKey,
+        editType, get displayRows() { return readDisplayRows(); }, bottomColumnsRef, skipCellSet, getCellKey,
         selectionColumnName: SELECTION_COLUMN_NAME,
     });
-    const cellEditFocusRef = useEditFocus(editingCellPos === null ? null
+    const cellEditFocusRef = useEditFocus(() => editingCellPos === null ? null
         : makeCellIdentityKey(editingCellPos.rowId, editingCellPos.columnName), interactionRootRef, isInteractionActive);
 
     // ====== 单元格选区（同时处理 Ctrl+Z/C/Esc 键盘事件） ======
     const {
         handleCellMouseDown, handleCellMouseEnter, getCellSelectionState, selectSingleCell,
-        anchorCell, rowIdToIndex, pasteError
+        anchorCell, rowIdToIndex, pasteError, committedSelectCells, dragRect
     } = useCellSelection<T>({
-        displayRows, indexedRows: indexedData, indexedRowCount: indexedAxis?.count,
-        findBrowseStart: indexedAxis ? () => Math.floor(tableHandle.position.current.top / indexedHeight) : undefined,
+        get displayRows() { return readDisplayRows(); }, indexedRows: indexedData, get indexedRowCount() { return readIndexedAxis()?.count; },
+        findBrowseStart: readIndexedAxis() ? () => Math.floor(tableHandle.position.current.top / indexedHeight) : undefined,
         bottomColumnsRef, selectCells, onSelectCellsChange,
         editing: currentEditingRowId != null || editingCellPos != null,
         isCovered: (r, c) => skipCellSet.has(getCellKey(r, c)),
@@ -493,18 +503,18 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
         rootRef: interactionRootRef,
     });
 
-    const handleCellEditNavigate = useCallback((rowIndex: number, columnIndex: number, direction: CellNavDirection) => {
+    const handleCellEditNavigate = useEvent((rowIndex: number, columnIndex: number, direction: CellNavDirection) => {
         if (direction === 'escape') {
             exitCellEdit();
         } else {
             const next = navigateCellEdit(rowIndex, columnIndex, direction);
             if (next) selectSingleCell(next.rowIndex, next.columnIndex);
         }
-    }, [exitCellEdit, navigateCellEdit, selectSingleCell]);
+    });
 
     const getCellNavProps = (rowIndex: number, columnIndex: number) => {
         if (editType !== 'cell') return undefined;
-        const row = displayRows[rowIndex];
+        const row = readDisplayRows()[rowIndex];
         const column = bottomColumns[columnIndex];
         return {
             isActivatedByNav: editingCellPos !== null && row != null && column != null
@@ -523,57 +533,59 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
 
     // ====== 关键字高亮 / 跳转 ======
     const reservedTopPx = maxDepth * headerRowHeight + (isFilterEnabled ? filterRowHeight : 0);
-    const fixedLeftWidth = fixedLeftColumnsIdx.reduce((acc, idx) => acc + gridTemplateColumns[idx], 0);
-    const fixedRightWidth = fixedRightColumnsIdx.reduce((acc, idx) => acc + gridTemplateColumns[idx], 0);
+    const readFixedLeftWidth = bind(() => fixedLeftColumnsIdx.reduce((acc, idx) => acc + gridTemplateColumns[idx], 0), () => [fixedLeftColumnsIdx, gridTemplateColumns]);
+    const readFixedRightWidth = bind(() => fixedRightColumnsIdx.reduce((acc, idx) => acc + gridTemplateColumns[idx], 0), () => [fixedRightColumnsIdx, gridTemplateColumns]);
 
     const { virtualRef, activeMatchMeta } = useKeywordMatch<T>({
-        highlightKeyword: indexedRows ? undefined : highlightKeyword, activeMatchIndex, displayRows, bottomColumns,
-        skipCellSet, getCellKey, reservedTopPx, fixedLeftWidth, onMatchCountChange
+        highlightKeyword: indexedRows ? undefined : highlightKeyword, activeMatchIndex, get displayRows() { return readDisplayRows(); }, bottomColumns,
+        skipCellSet, getCellKey, reservedTopPx, get fixedLeftWidth() { return readFixedLeftWidth(); }, onMatchCountChange
     });
     const tableHandle = useTableHandle({
-        ref, rootRef: interactionRootRef, virtualRef, displayRows, targetRows, rowHeights: gridTemplateRows,
-        indexedAxis, indexedRows: indexedData,
+        ref, rootRef: interactionRootRef, virtualRef, get displayRows() { return readDisplayRows(); }, targetRows, rowHeights: gridTemplateRows,
+        get indexedAxis() { return readIndexedAxis(); }, indexedRows: indexedData,
         viewportHeight: height, reservedTopHeight: reservedTopPx, reservedBottomHeight: showSummary ? summaryRowHeight : 0,
     });
 
     const cellIdPrefix = useId();
     // Only a mounted virtual cell can be the grid's active descendant.
-    const activeCellRef = useCallback((cell: HTMLDivElement | null) => {
+    const activeCellRef = useEvent((cell: HTMLDivElement | null) => {
         const grid = cell?.closest('[role="grid"]');
         if (!grid || !cell) return;
         const id = cell.id;
         grid.setAttribute('aria-activedescendant', id);
         return () => { if (grid.getAttribute('aria-activedescendant') === id) grid.removeAttribute('aria-activedescendant'); };
-    }, []);
+    });
     function getDisplayRow(index: number) {
-        return indexedData ? indexedData.get(index) : displayRows[index];
+        return indexedData ? indexedData.get(index) : readDisplayRows()[index];
     }
 
     function revealCell(r: number, c: number) {
         const position = tableHandle.position.current;
-        const offsets = indexedAxis ? undefined : offsetsFor(gridTemplateRows);
-        const rowHeight = indexedAxis?.itemSize ?? gridTemplateRows[r];
+        const offsets = readIndexedAxis() ? undefined : offsetsFor(gridTemplateRows);
+        const rowHeight = readIndexedAxis()?.itemSize ?? gridTemplateRows[r];
         const rowStart = offsets ? offsets[r] : r * rowHeight;
         const viewport = height - reservedTopPx - (showSummary ? summaryRowHeight : 0);
-        const total = indexedAxis ? indexedAxis.count * rowHeight : offsets?.[gridTemplateRows.length] ?? 0;
+        const axis = readIndexedAxis();
+        const total = axis ? axis.count * rowHeight : offsets?.[gridTemplateRows.length] ?? 0;
         if (viewport <= 0) return;
         const top = getRowScrollTop(rowStart, rowHeight, position.top, viewport, total, 'nearest');
         let left = position.left;
         if (!bottomColumns[c].fixed) {
-            const start = offsetsFor(gridTemplateColumns)[c] - fixedLeftWidth;
-            left = getRowScrollTop(start, gridTemplateColumns[c], left, width - fixedLeftWidth - fixedRightWidth,
-                actualHeight - fixedLeftWidth - fixedRightWidth, 'nearest');
+            const start = offsetsFor(gridTemplateColumns)[c] - readFixedLeftWidth();
+            left = getRowScrollTop(start, gridTemplateColumns[c], left, width - readFixedLeftWidth() - readFixedRightWidth(),
+                actualHeight - readFixedLeftWidth() - readFixedRightWidth(), 'nearest');
         }
-        if (left !== position.left || top !== position.top) virtualRef.current?.scrollTo({ left, top });
+        // 键盘导航即使没有离开视口，也要终止未完成的滚轮缓动。
+        if (smoothWheel || left !== position.left || top !== position.top) virtualRef.current?.scrollTo({ left, top });
     }
 
     // RcVirtual 补充视口中的行列时会调用 renderWindow，沿用本次 Table 渲染的状态。
     // 该对象因此在一次 Table render 生命周期内稳定，供行和单元格的 memo 比较使用。
-    const virtualRenderVersion = {};
+    const virtualRenderVersion = bind(() => ({}), () => [revision]);
 
     // ====== 渲染：分组 banner 行 ======
     const renderGroupBannerRow = (rowIndex: number, groupRow: InternalGroupRow<T>, columnRange: [number, number],
-        { leftSpacer, rightSpacer }: ColumnSpacers): ReactNode => {
+        { leftSpacer, rightSpacer }: ColumnSpacers, rowVersion: object): Child => {
         const { meta } = groupRow.dataRef;
         const handleToggle = () => { toggleGroup(meta.groupId); };
         const valueText = meta.value == null || meta.value === "" ? messages.table.emptyValue : String(meta.value);
@@ -659,14 +671,14 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
             return isGroupColumn ? defaultBanner : null;
         };
 
-        const buildGroupCell = (columnIndex: number, opts?: { fixed?: "left" | "right" }): ReactNode => {
+        const buildGroupCell = (columnIndex: number, opts?: { fixed?: "left" | "right" }): Child => {
             const column = bottomColumns[columnIndex];
             if (!column) return null;
             const isMatchColumn = column.name === meta.columnName;
             const positionStyle: CSSProperties = {
-                width: gridTemplateColumns[columnIndex],
-                ...(opts?.fixed === "left" ? { left: stickyLeftOffsets[columnIndex] } : null),
-                ...(opts?.fixed === "right" ? { right: stickyRightOffsets[columnIndex] } : null)
+                width: px(gridTemplateColumns[columnIndex]),
+                ...(opts?.fixed === "left" ? { left: px(stickyLeftOffsets[columnIndex]) } : null),
+                ...(opts?.fixed === "right" ? { right: px(stickyRightOffsets[columnIndex]) } : null)
             };
             return (
                 <div
@@ -693,7 +705,7 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
             );
         };
 
-        const mainCells: ReactNode[] = [];
+        const mainCells: Child[] = [];
         for (let columnIndex = columnRange[0]; columnIndex <= columnRange[1]; columnIndex += 1) {
             const column = bottomColumns[columnIndex];
             if (!column || column.fixed === "left" || column.fixed === "right") continue;
@@ -703,9 +715,9 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
         return (
             <BodyRow
                 key={`table-group-row-${meta.groupId}`}
-                style={{ height: gridTemplateRows[rowIndex], width: actualHeight }}
+                style={{ height: px(gridTemplateRows[rowIndex]), width: px(actualHeight) }}
                 role="row"
-                renderVersion={virtualRenderVersion}
+                renderVersion={rowVersion}
                 virtualWindowKey={`${columnRange[0]}:${columnRange[1]}`}
             >
                 {fixedLeftColumnsIdx.map((columnIndex) => buildGroupCell(columnIndex, { fixed: "left" }))}
@@ -719,7 +731,8 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
 
     // ====== 渲染：body ======
     const generateBodyElement = (
-        rowRange: [number, number], columnRange: [number, number], padding: VirtualPadding, spacers: ColumnSpacers,
+        rowRange: [number, number], columnRange: [number, number], padding: VirtualPadding, spacers: ColumnSpacers, rowVersion: object,
+        rowElements: Map<number, Child>,
     ) => {
         const mergeIntersectsRenderedColumns = (mergeCell: MergeCell) => {
             const mergeEnd = mergeCell.columnIndex + mergeCell.colSpan;
@@ -766,14 +779,14 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
             leftPaddingCompensation += gridTemplateColumns[c] ?? 0;
         }
         const bodyLeftSpacer = horizontalSpacer("left", padding.left - leftPaddingCompensation);
-        const bodyRows: ReactNode[] = [verticalSpacer("top", padding.top - topPaddingCompensation)];
+        const bodyRows: Child[] = [verticalSpacer("top", padding.top - topPaddingCompensation)];
         const windowColumns = [];
         for (let columnIndex = columnRenderStart; columnIndex <= columnRange[1]; columnIndex += 1) {
             const column = bottomColumns[columnIndex];
             if (column.fixed === "left" || column.fixed === "right") continue;
             windowColumns.push({
-                columnIndex, column, key: makeColumnReactKey(column.name),
-                style: { width: gridTemplateColumns[columnIndex] },
+                columnIndex, column, key: makeColumnKey(column.name),
+                style: { width: px(gridTemplateColumns[columnIndex]) },
                 isLastColumn: columnIndex === bottomColumns.length - 1
                     || (fixedRightColumnsIdx.length > 0 && columnIndex === fixedRightColumnsIdx[0] - 1),
             });
@@ -782,7 +795,15 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
 
         const range = { startIndex: rowRange[0], endIndex: rowRange[1] + 1 };
         const rowIndexOffset = maxDepth + (isFilterEnabled ? 1 : 0) + 1;
+        for (const index of rowElements.keys()) {
+            if (index < renderStart || index > rowRange[1]) rowElements.delete(index);
+        }
         for (let rowIndex = renderStart; rowIndex <= rowRange[1]; rowIndex += 1) {
+            const retained = rowElements.get(rowIndex);
+            if (retained !== undefined) {
+                bodyRows.push(retained);
+                continue;
+            }
             const currentRow = getDisplayRow(rowIndex);
             if (!currentRow) {
                 if (indexedRows) {
@@ -793,10 +814,10 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                     bodyRows.push(
                         <div key={`placeholder-${rowIndex}`} data-table-row-placeholder={rowIndex}
                             role="row" aria-rowindex={rowIndexOffset + rowIndex}
-                            className={placeholderRowStyle} style={{ height: indexedHeight, width: actualHeight }}>
-                            {content != null && <div role="gridcell" aria-colindex={1}
+                            className={placeholderRowStyle} style={{ height: px(indexedHeight), width: px(actualHeight) }}>
+                            {content != null && <div key="placeholder-cell" role="gridcell" aria-colindex={1}
                                 aria-colspan={Math.max(1, bottomColumns.length)} dir={direction}
-                                className={placeholderContentStyle} style={{ width }}>
+                                className={placeholderContentStyle} style={{ width: px(width) }}>
                                 {content}
                             </div>}
                         </div>
@@ -805,7 +826,7 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                 continue;
             }
             if (isGroupRow(currentRow)) {
-                bodyRows.push(renderGroupBannerRow(rowIndex, currentRow, columnRange, spacers));
+                bodyRows.push(renderGroupBannerRow(rowIndex, currentRow, columnRange, spacers, rowVersion));
                 continue;
             }
             if (isExpandedContentRow(currentRow)) {
@@ -813,12 +834,12 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                 bodyRows.push(
                     <BodyRow
                         key={`table-expanded-row-${String(currentRow.id)}`}
-                        inert={motionRows[rowIndex]?.exiting}
-                        aria-hidden={motionRows[rowIndex]?.exiting || undefined}
+                        inert={readMotionRows()[rowIndex]?.exiting}
+                        aria-hidden={readMotionRows()[rowIndex]?.exiting || undefined}
                         className={css`overflow: clip;`}
-                        style={{ height: gridTemplateRows[rowIndex], width: actualHeight }}
+                        style={{ height: px(gridTemplateRows[rowIndex]), width: px(actualHeight) }}
                         role="row"
-                        renderVersion={virtualRenderVersion}
+                        renderVersion={rowVersion}
                         virtualWindowKey="expanded"
                     >
                         <ExpandedRowContent width={actualHeight} colSpan={bottomColumns.length} direction={direction}>
@@ -843,7 +864,7 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
 
             const activeCellProps = (c: number) => anchorCell?.rowId === currentRow.id && anchorCell.columnIndex === c
                 ? { id: cellIdPrefix + '-' + rowIndex + '-' + c, ref: activeCellRef } : undefined;
-            const tableCells: ReactNode[] = [];
+            const tableCells: Child[] = [];
             for (const { columnIndex, column, key, style, isLastColumn } of windowColumns) {
                 const currentCellKey = hasMergeCells ? getCellKey(rowIndex, columnIndex) : undefined;
                 const isSkipCell = currentCellKey !== undefined && skipCellSet.has(currentCellKey);
@@ -867,8 +888,8 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                         onCellCommit={handleCellCommit}
                         selection={isEditingThisRow ? undefined : getCellSelectionState(rowIndex, columnIndex, mergeCell)}
                         dataVersion={undoDataVersion}
-                        renderVersion={column.name === SELECTION_COLUMN_NAME ? selectionRenderVersion : undefined}
-                        tableRenderVersion={virtualRenderVersion}
+                        renderVersion={column.name === SELECTION_COLUMN_NAME ? readSelectionRenderVersion() : undefined}
+                        tableRenderVersion={rowVersion}
                         highlightKeyword={highlightKeyword}
                         activeOccurrenceInCell={activeMatchMeta?.rowIndex === rowIndex && activeMatchMeta?.columnIndex === columnIndex ? activeMatchMeta.occurrenceInCell : undefined}
                         onCellMouseDown={isEditingThisRow ? undefined : handleCellMouseDown}
@@ -890,7 +911,7 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                     <TableBodyCell
                         className={cx.call(undefined, !isSkipCell && (isEditingThisRow ? fixedCellRowEditBgStyle : fixedCellBgWithRowVar))}
                         dir={direction}
-                        key={makeColumnReactKey(column.name)}
+                        key={makeColumnKey(column.name)}
                         row={currentRow as T}
                         rowIndex={rowIndex}
                         columnIndex={columnIndex}
@@ -906,17 +927,17 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                         isEdited={editedCellKeys.size > 0 && editedCellKeys.has(makeCellIdentityKey(currentRow.id, column.name))}
                         onCellCommit={handleCellCommit}
                         selection={getCellSelectionState(rowIndex, columnIndex, mergeCell)}
-                        renderVersion={column.name === SELECTION_COLUMN_NAME ? selectionRenderVersion : undefined}
-                        tableRenderVersion={virtualRenderVersion}
+                        renderVersion={column.name === SELECTION_COLUMN_NAME ? readSelectionRenderVersion() : undefined}
+                        tableRenderVersion={rowVersion}
                         highlightKeyword={highlightKeyword}
                         activeOccurrenceInCell={activeMatchMeta?.rowIndex === rowIndex && activeMatchMeta?.columnIndex === columnIndex ? activeMatchMeta.occurrenceInCell : undefined}
                         onCellMouseDown={isEditingThisRow ? undefined : handleCellMouseDown}
                         onCellMouseEnter={isEditingThisRow ? undefined : handleCellMouseEnter}
                         style={{
-                            width: gridTemplateColumns[columnIndex],
-                            [fixed === "left" ? "left" : "right"]: fixed === "left"
+                            width: px(gridTemplateColumns[columnIndex]),
+                            [fixed === "left" ? "left" : "right"]: px(fixed === "left"
                                 ? stickyLeftOffsets[columnIndex]
-                                : stickyRightOffsets[columnIndex]
+                                : stickyRightOffsets[columnIndex])
                         }}
                         {...activeCellProps(columnIndex)}
                         {...getTreeCellProps(currentRow, columnIndex)}
@@ -926,10 +947,10 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                 );
             };
 
-            const rowHeight = indexedAxis?.itemSize ?? gridTemplateRows[rowIndex];
-            bodyRows.push(
+            const rowHeight = readIndexedAxis()?.itemSize ?? gridTemplateRows[rowIndex];
+            const rowElement = (
                 <BodyRow
-                    key={makeRowReactKey((currentRow as T).id)}
+                    key={makeRowKey((currentRow as T).id)}
                     // 数据行在 DOM 中的定位锚点（供测试与使用方的自动化脚本使用）
                     data-row-index={rowIndex}
                     aria-rowindex={rowIndexOffset + rowIndex}
@@ -943,16 +964,16 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                         isRowSelected ? selectedRowStyle : undefined,
                     )}
                     style={{
-                        height: rowHeight,
+                        height: px(rowHeight),
                         "--rc-table-row-line-height": `${rowHeight}px`,
-                        width: actualHeight,
+                        width: px(actualHeight),
                         ...(isRowSelected ? { [ROW_BG_VAR]: token['row-selection']['background-color-selected'] } : null)
                     } as CSSProperties & Record<`--${string}`, string | number>}
                     {...getRowEventProps(currentRow as T, rowIndex, isEditingThisRow)}
-                    renderVersion={virtualRenderVersion}
+                    renderVersion={rowVersion}
                     virtualWindowKey={`${columnRenderStart}:${columnRange[0]}:${columnRange[1]}`}
                 >
-                    {isEditingThisRow && <div className={rowEditBorderOverlayStyle} aria-hidden />}
+                    {isEditingThisRow && <div key="edit-border" className={rowEditBorderOverlayStyle} aria-hidden />}
                     {fixedLeftColumns.map((column, index) => makeFixedBodyCell(column, fixedLeftColumnsIdx[index], "left"))}
                     {bodyLeftSpacer}
                     {tableCells}
@@ -960,6 +981,7 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                     {fixedRightColumns.map((column, index) => makeFixedBodyCell(column, fixedRightColumnsIdx[index], "right"))}
                     {isEditingThisRow && (
                         <div
+                            key="edit-actions"
                             dir={direction}
                             className={rowEditActionsWrapperStyle}
                             // Keep controls after the editors in DOM/Tab order.
@@ -968,9 +990,10 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                             // width or block height). The zero-width RTL anchor
                             // starts at physical left without altering cell widths;
                             // its inline-end sticky constraint then tracks that edge.
-                            style={direction === 'rtl' ? { marginLeft: -actualHeight } : undefined}
+                            style={direction === 'rtl' ? { marginLeft: px(-actualHeight) } : undefined}
                         >
                             <div
+                                key="controls"
                                 className={rowEditActionsInnerStyle}
                                 data-table-row-edit-actions=""
                                 onMouseDown={e => e.stopPropagation()}
@@ -980,7 +1003,7 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                                     if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
                                 }}
                             >
-                                <Button
+                                <Button key="commit"
                                     type="button"
                                     appearance="primary"
                                     size={rowEditActionSizes[size]}
@@ -989,7 +1012,7 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                                 >
                                     {saving ? messages.common.loading : messages.common.confirm}
                                 </Button>
-                                <Button
+                                <Button key="cancel"
                                     type="button"
                                     appearance="outlined"
                                     size={rowEditActionSizes[size]}
@@ -1003,6 +1026,8 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                     )}
                 </BodyRow>
             );
+            rowElements.set(rowIndex, rowElement);
+            bodyRows.push(rowElement);
         }
 
         bodyRows.push(verticalSpacer("bottom", padding.bottom));
@@ -1015,7 +1040,7 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
         fixedLeftColumnsIdx, fixedRightColumnsIdx, gridTemplateColumns,
         stickyLeftOffsets, stickyRightOffsets, actualHeight,
         selectionColumnName: SELECTION_COLUMN_NAME,
-        renderVersion: virtualRenderVersion, direction
+        get renderVersion() { return virtualRenderVersion(); }, direction
     });
 
     // ====== 渲染：过滤栏单元格 ======
@@ -1041,9 +1066,9 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                 `, columnIndex === bottomColumns.length - 1 ? filterCellBottomOnlyShadow : filterCellBorderShadow,
                 filterCellClassName, column?.filterCellClassName)}
                 style={{
-                    width: gridTemplateColumns[columnIndex],
-                    left: fixed === "left" ? stickyLeftOffsets[columnIndex] : undefined,
-                    right: fixed === "right" ? stickyRightOffsets[columnIndex] : undefined
+                    width: px(gridTemplateColumns[columnIndex]),
+                    left: px(fixed === "left" ? stickyLeftOffsets[columnIndex] : undefined),
+                    right: px(fixed === "right" ? stickyRightOffsets[columnIndex] : undefined)
                 }}
                 role="gridcell"
                 aria-colindex={columnIndex + 1}
@@ -1066,7 +1091,7 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
     };
 
     // ====== 渲染：表头 ======
-    const generateHeaderElement = (columnRange: [number, number], leftPadding: number, { leftSpacer, rightSpacer }: ColumnSpacers) => {
+    const generateHeaderElement = (columnRange: [number, number], leftPadding: number, { leftSpacer, rightSpacer }: ColumnSpacers, rowVersion: object) => {
         const getMergeCell = (cell?: HeaderCellType<T> | null) => cell
             ? { rowIndex: cell.rowIndex, columnIndex: cell.columnIndex, rowSpan: cell.rowSpan, colSpan: cell.colSpan }
             : undefined;
@@ -1093,7 +1118,7 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
             return offset;
         };
 
-        const nodeRows: ReactNode[] = [];
+        const nodeRows: Child[] = [];
 
         for (let r = 0; r < maxDepth; r += 1) {
             const renderStart = getHeaderRowRenderStart(r, columnRange[0]);
@@ -1165,8 +1190,8 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                 const selectionHeaderContent = (() => {
                     if (indexedRows || !isSelectionCol || isSkipCell || rowSelection?.type !== 'checkbox') return undefined;
                     return (
-                        <div className={selectionCellStyle}>
-                            <Checkbox
+                        <div key="select-all" className={selectionCellStyle}>
+                            <Checkbox key="selection"
                                 checked={isAllSelected}
                                 indeterminate={isIndeterminate}
                                 aria-label={isAllSelected ? messages.table.deselectAll : messages.table.selectAll}
@@ -1194,7 +1219,7 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                         fixed={extraStyle?.left != null ? "left" : extraStyle?.right != null ? "right" : undefined}
                         onResizeMouseDown={showResizeHandle ? (e) => handleResizeMouseDown(columnIndex, e): undefined}
                         onResizeKeyboard={showResizeHandle ? (delta) => handleResizeKeyDown(columnIndex, delta): undefined}
-                        style={{ width: gridTemplateColumns[columnIndex], ...extraStyle }}
+                        style={{ width: px(gridTemplateColumns[columnIndex]), ...extraStyle }}
                         draggable={(isTopLevelDraggable || isChildDraggable) || undefined}
                         isDragging={isDragging}
                         dropIndicatorSide={dropIndicatorSide}
@@ -1204,15 +1229,16 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                         onDragEnd={(isTopLevelDraggable || isChildDraggable) ? handleDragEnd : undefined}
                         onDragLeave={isDropTarget ? handleDragLeave : undefined}
                         isSortable={!isSelectionCol && isLeafColumn && !isSkipCell && isSortable(columnName)}
+                        animateSort={animateSort}
                         sortState={!isSelectionCol && isLeafColumn && !isSkipCell ? getSortState(columnName): null}
                         onSortClick={!isSelectionCol && isLeafColumn && !isSkipCell && isSortable(columnName) ? (isMulti) => handleSort(columnName, isMulti): undefined}
                         customContent={selectionHeaderContent}
-                        renderVersion={virtualRenderVersion}
+                        renderVersion={rowVersion}
                     />
                 );
             };
 
-            const cells: ReactNode[] = [];
+            const cells: Child[] = [];
             for (let columnIndex = renderStart; columnIndex <= columnRange[1]; columnIndex += 1) {
                 if (bottomColumns[columnIndex].fixed === "left" || bottomColumns[columnIndex].fixed === "right") continue;
                 cells.push(makeHeaderCell(columnIndex));
@@ -1225,14 +1251,14 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                     className={cx.call(undefined, css`
                         position: sticky;
                     `, getBottomBorderStyle(r, maxDepth - 1))}
-                    style={{ height: headerRowHeight, width: actualHeight, top: r * headerRowHeight, zIndex: 10 + maxDepth - r }}
-                    renderVersion={virtualRenderVersion}
+                    style={{ height: px(headerRowHeight), width: px(actualHeight), top: px(r * headerRowHeight), zIndex: 10 + maxDepth - r }}
+                    renderVersion={rowVersion}
                     virtualWindowKey={`${renderStart}:${columnRange[0]}:${columnRange[1]}`}
                 >
                     {fixedLeftColumnsIdx.map((columnIndex) => makeHeaderCell(
                         columnIndex,
                         css`z-index: 11;`,
-                        { left: stickyLeftOffsets[columnIndex] }
+                        { left: px(stickyLeftOffsets[columnIndex]) }
                     ))}
                     {horizontalSpacer("left", leftPadding - leftPaddingCompensation)}
                     {cells}
@@ -1240,14 +1266,14 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                     {fixedRightColumnsIdx.map((columnIndex) => makeHeaderCell(
                         columnIndex,
                         css`z-index: 11;`,
-                        { right: stickyRightOffsets[columnIndex] }
+                        { right: px(stickyRightOffsets[columnIndex]) }
                     ))}
                 </BodyRow>
             );
         }
 
         if (isFilterEnabled) {
-            const filterCells: ReactNode[] = [];
+            const filterCells: Child[] = [];
             for (let columnIndex = columnRange[0]; columnIndex <= columnRange[1]; columnIndex += 1) {
                 if (bottomColumns[columnIndex].fixed === "left" || bottomColumns[columnIndex].fixed === "right") continue;
                 filterCells.push(renderFilterCell(columnIndex));
@@ -1258,8 +1284,8 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                     data-table-filter-row=""
                     role="row"
                     className={css`position: sticky; z-index: 10;`}
-                    style={{ height: filterRowHeight, width: actualHeight, top: maxDepth * headerRowHeight }}
-                    renderVersion={virtualRenderVersion}
+                    style={{ height: px(filterRowHeight), width: px(actualHeight), top: px(maxDepth * headerRowHeight) }}
+                    renderVersion={rowVersion}
                     virtualWindowKey={`${columnRange[0]}:${columnRange[1]}`}
                 >
                     {fixedLeftColumnsIdx.map((columnIndex) => renderFilterCell(columnIndex, "left"))}
@@ -1274,11 +1300,48 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
         return nodeRows;
     };
 
-    const viewRowCount = indexedAxis?.count ?? targetRows.length;
-    const emptyNode = (indexedAxis?.count ?? rows.length) === 0
+    const viewRowCount = readIndexedAxis()?.count ?? targetRows.length;
+    const readEmptyNode = bind(() => (readIndexedAxis()?.count ?? rows.length) === 0
         ? (empty === undefined ? <Empty /> : empty)
-        : null;
+        : null, () => [readIndexedAxis()?.count ?? rows.length, empty]);
 
+    const readWindowRenderer = bind<VirtualWindowProps["renderWindow"]>(() => {
+        const rowVersion = virtualRenderVersion();
+        const rowElements = new Map<number, Child>();
+        let previousColumns: readonly number[] | undefined;
+        return (rowRange, columnRange, windowPadding) => {
+            // Rows already span the full width. Only trailing controls need an explicit right gap.
+            const padding = { ...windowPadding, left: windowPadding.left - readFixedLeftWidth(), right: windowPadding.right - readFixedRightWidth() };
+            const window = [columnRange[0], columnRange[1], padding.left, padding.right];
+            if (mergeCellMap.size || window.some((value, index) => value !== previousColumns?.[index])) {
+                rowElements.clear();
+                previousColumns = window;
+            }
+            const spacers = {
+                leftSpacer: horizontalSpacer("left", padding.left),
+                rightSpacer: fixedRightColumnsIdx.length > 0 || editType === "row"
+                    ? horizontalSpacer("right", padding.right) : null,
+            };
+            return [
+                indexedRows?.onRangeChange && rowRange[1] >= rowRange[0] && height > reservedTopPx + (showSummary ? summaryRowHeight : 0)
+                    ? <ReportRowRange key="table-row-range" startIndex={rowRange[0]} endIndex={rowRange[1] + 1}
+                        onChange={indexedRows.onRangeChange} />
+                    : null,
+                ...generateHeaderElement(columnRange, padding.left, spacers, rowVersion),
+                ...generateBodyElement(rowRange, columnRange, padding, spacers, rowVersion, rowElements),
+                generateSummaryElement({ columnRange, ...spacers }),
+            ].filter(child => child != null && child !== false);
+        };
+    }, () => [
+        virtualRenderVersion(), readDisplayRows(), indexedData, indexedRows, gridTemplateColumns, gridTemplateRows, headerRowHeight,
+        filterRowHeight, isFilterEnabled, filterKeywordMap, sortColumns, bottomColumns, showSummary, summaryRowHeight,
+        direction, density, locale, selectedRowIds, rowSelection, isAllSelected, isIndeterminate, expandedKeySet,
+        currentEditingRowId, editorValues, saving, errors, editingCellPos, undoDataVersion, editedCellKeys,
+        anchorCell, committedSelectCells, dragRect, highlightKeyword, activeMatchMeta, treeRowMetaMap, editType,
+        mergeCellMap, width, height, reservedTopPx, readFixedLeftWidth(), readFixedRightWidth(),
+    ]);
+
+    const renderer = { get renderWindow() { return readWindowRenderer(); } };
     const tableElement = (
         <div
             {...restProps}
@@ -1316,17 +1379,19 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                 }
                 restProps.onFocusCapture?.(event);
             }}
-            className={cx.call(undefined, tableRootStyle, densityStyles[density], emptyNode !== null && emptyContainerStyle, restProps.className)}
+            className={cx.call(undefined, tableRootStyle, densityStyles[density], readEmptyNode() !== null && emptyContainerStyle, restProps.className)}
             data-fixed-left={actualHeight > width && fixedLeftColumnsIdx.length > 0 || undefined}
             data-fixed-right={actualHeight > width && fixedRightColumnsIdx.length > 0 || undefined}
             style={{
-                ...restProps.style,
-                "--rc-table-fixed-left-width": `${fixedLeftWidth}px`,
-                "--rc-table-fixed-right-width": `${fixedRightWidth}px`,
+                ...(typeof restProps.style === "object" ? restProps.style : {}),
+                "--rc-table-fixed-left-width": `${readFixedLeftWidth()}px`,
+                "--rc-table-fixed-right-width": `${readFixedRightWidth()}px`,
             } as CSSProperties & Record<`--${string}`, string | number>}
         >
             <RcVirtual
                 gridRef={virtualRef}
+                data-table-sort-viewport={animateSort || undefined}
+                smoothWheel={smoothWheel}
                 onScrollPositionChange={tableHandle.onScrollPositionChange}
                 // Table column indices, fixed left/right and scroll offsets are
                 // physical data coordinates. Restore content direction at cell
@@ -1340,32 +1405,16 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                     user-select: none;
                 `}
                 gridTemplateColumns={gridTemplateColumns}
-                gridTemplateRows={indexedAxis ?? gridTemplateRows}
+                gridTemplateRows={readIndexedAxis() ?? gridTemplateRows}
                 viewportWidth={width}
                 viewportHeight={height}
                 reservedTopHeight={reservedTopPx}
                 reservedBottomHeight={showSummary ? summaryRowHeight : 0}
                 overscanRowCount={4}
                 overscanColumnCount={1}
-                renderWindow={(rowRange, columnRange, windowPadding) => {
-                    // Rows already span the full width. Only trailing controls need an explicit right gap.
-                    const padding = { ...windowPadding, left: windowPadding.left - fixedLeftWidth, right: windowPadding.right - fixedRightWidth };
-                    const spacers = {
-                        leftSpacer: horizontalSpacer("left", padding.left),
-                        rightSpacer: fixedRightColumnsIdx.length > 0 || editType === "row"
-                            ? horizontalSpacer("right", padding.right) : null,
-                    };
-                    return [
-                        indexedRows?.onRangeChange && rowRange[1] >= rowRange[0] && height > reservedTopPx + (showSummary ? summaryRowHeight : 0)
-                            ? <ReportRowRange key="table-row-range" startIndex={rowRange[0]} endIndex={rowRange[1] + 1}
-                                onChange={indexedRows.onRangeChange} />
-                            : null,
-                        ...generateHeaderElement(columnRange, padding.left, spacers),
-                        ...generateBodyElement(rowRange, columnRange, padding, spacers),
-                        generateSummaryElement({ columnRange, ...spacers }),
-                    ];
-                }}
+                {...renderer}
             />
+            {animateSort && <SortMotion key="sort-motion" sortColumns={sortColumns} top={reservedTopPx} bottom={showSummary ? summaryRowHeight : 0} />}
             {pasteError && <div role="alert" className={feedbackStyle}>{pasteError}</div>}
             {errors && <div role="alert" className={feedbackStyle}>
                 {errors.message}
@@ -1373,14 +1422,14 @@ function Table<T extends Row>(props: TableProps<T>): ReactNode {
                     <div key={name}>{columnByName.get(name)?.title ?? name} · {message}</div>)}
             </div>}
             <span ref={filterSizeRef} className={filterSizeProbeStyle} data-table-filter-size="" aria-hidden="true" />
-            {emptyNode !== null && (
+            {() => readEmptyNode() !== null && (
                 <div
                     className={emptyBodyStyle}
-                    style={{ top: reservedTopPx, width }}
+                    style={{ top: px(reservedTopPx), width: px(width) }}
                     role="status"
                     aria-live="polite"
                 >
-                    {emptyNode}
+                    {readEmptyNode()}
                 </div>
             )}
             <span className={tableFocusRingStyle} data-table-focus-ring="" aria-hidden="true" />

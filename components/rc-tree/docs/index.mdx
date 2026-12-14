@@ -27,7 +27,7 @@ status = "experimental"
 - 默认行内编辑器通过节点的非交互标题建立可访问名称，富文本标题保留其可访问内容并排除隐藏的装饰。带链接、按钮等交互内容的标题应使用 `renderEditInput` 明确设置编辑器名称；自定义编辑器由调用方管理焦点、提交和取消。
 - 默认编辑器以 Enter 保存或 Escape 取消后，在调用方清除 `editState` 且原节点、树及焦点所有权仍有效时，返回树的键盘容器并保留活动节点。调用方保留编辑器时继续输入；失焦退出、主动移焦或卸载/替换节点时不抢回焦点。自定义编辑示例演示同样的键盘返回与校验失败留焦规则。
 - 默认编辑器在输入法组合期间不把 Enter / Escape 当成提交或取消，也不向树传播组合按键；组合结束后的独立按键才执行编辑操作。自定义 `renderEditInput` 应自行处理组合输入，保留其 `onCommit` / `onCancel` 协议。
-- 拖拽和右键菜单必须提供键盘可操作的等价入口，并在操作后说明结果。
+- 启用拖拽后，可拖动节点手柄，也可在手柄上按空格或 Enter 开始移动。用上下键选择目标，左右键切换同级和移入操作，再按空格或 Enter 确认。Escape 取消移动。禁用项不会成为拖拽源。拖拽不会自行改写树数据，接收方可通过回调更新数据并说明结果。右键菜单需要提供键盘可操作的等价入口。
 
 更多通用要求见[无障碍使用指南](/guides/accessibility)。
 
@@ -37,15 +37,15 @@ status = "experimental"
 
 **设计要求：** 长标题应提供全文获取入口；宽度适配不能替代标题可读性、层级键盘导航及拖拽替代操作的验收。
 
-## 三套风格
+## 使用注意事项
 
-树节点的选中形态与对应主题导航一致：macOS 为强调色圆角行与配对前景色，MD3 Expressive 为次要色胶囊行，shadcn 为中性圆角行。选中标题不附加下划线，展开图标、加载图标和使用 `currentColor` 的节点前置图标跟随选中前景色；取消选择后恢复普通图标色。`icon` 内显式指定的颜色、SVG `fill` 和 `stroke` 保留，由调用方核对其在选中背景上的可辨识性。多选复选框、禁用、焦点、拖拽指示和内联编辑保留各自语义。
+树使用 AOT DOM。更新已展开的树节点时保留相同标识节点的焦点、编辑与选择状态。
 
-M3 与 Material Web 没有独立 Tree；MD3 Expressive 的行选择扩展自 [Navigation drawer](https://m3.material.io/components/navigation-drawer/overview)，并保留 Web tree 的键盘模型。macOS 参考 [macOS Sidebars](https://developer.apple.com/design/human-interface-guidelines/sidebars)，shadcn/ui 参考 [Sidebar 文档](https://ui.shadcn.com/docs/components/radix/sidebar)及 [New York V4 Sidebar 实现](https://github.com/shadcn-ui/ui/blob/3d98900e9b73c45f035f8109e9d41ba6a51685e7/apps/v4/registry/new-york-v4/ui/sidebar.tsx)。这些是分层数据扩展，不能等同于三方原生 Tree。设计参考日期：2026-10-22；源码引用于 2026-10-24 固定到 New York V4 基线。
+选中、勾选和展开是不同状态。启用虚拟滚动时，节点测量高度应随实际行高同步更新。
 
 ## 代码演示
 
-<Demos glob="./demos/*.demo.tsx" columns={2} />
+<Demos glob="./demos/*.demo.tsx" columns={1} />
 
 ## 节点数据
 
@@ -78,21 +78,3 @@ M3 与 Material Web 没有独立 Tree；MD3 Expressive 的行选择扩展自 [Na
 `TreeNodeId` 为 `string | number`。拖拽回调使用本库导出的 `TreeDragStartEvent`、`TreeDragMoveEvent`、`TreeDragOverEvent`、`TreeDragEndEvent` 等类型，以及 `TreeDragContext`；事件保留激活来源、活动节点、目标节点、坐标变化和碰撞数据。消费方不需要导入内部拖拽库的类型；附加 `data` 字段以 `unknown` 表达，使用前应按业务数据检查。
 
 <API source="../src/tree.tsx" symbol="TreeProps" component="Tree" />
-
-
-## 桌面矩阵规格
-
-| 轴 | 项目规格 |
-| --- | --- |
-| 尺寸与密度 | small / medium / large 控制内部控件；compact / standard / comfortable 控制节点几何，显式节点高度优先 |
-| 三体系 | MD3 次要色胶囊选中行、macOS 强调色圆角选中行、shadcn 中性圆角选中行；焦点与选择分别表达 |
-| 命中与虚拟测量 | 粗指针默认行高提高至触控下限；CSS 与虚拟数值共用几何，不通过视觉缩放改变测量 |
-| 状态 | 默认、hover、键盘焦点、选择、级联勾选、折叠、编辑、滚动、空树及真实异步加载 |
-| 内容 | 固定中文 / English 长标题、层级线、禁用叶节点、选中行内编辑器 |
-
-「树的验收矩阵」通过公开 Tree 与 Node 数据模型展示这些状态。默认编辑由双击进入；加载由点击未加载文件夹实际调用 loadData，持续指示器记录视频和时间序列。静态矩阵保留真实过渡，等待有限过渡自然结束后截图。
-
-虚拟滚动验收要求首节点退出、固定数据中的末节点进入视口，实际节点保持非空且数量有界。禁用属于节点能力，普通数据场景显示禁用叶子；空树、加载、折叠和已滚动范围不据此声明禁用交互通过。
-
-Tree 没有三方一一对应的组件：既有导航参考只指导表面与选中语言，不能代替树行为规范。[WAI-ARIA Tree View](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/) 用于补充 Web 层级键盘与焦点语义；它不是视觉来源。shadcn 固定 New York V4 提交 3d98900e9b73c45f035f8109e9d41ba6a51685e7；macOS 保持依据原则自主实现的 Web 定位。参考记录日期：2026-10-29。
-

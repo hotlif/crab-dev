@@ -2,7 +2,7 @@ export const meta = {
     title: "行事件 · 客户订单跟进",
     description: "3,000 笔订单、25 列，单击查看订单摘要，双击或使用详情按钮打开完整跟进信息。",
 };
-import { useState, type Key } from "react";
+import { useState, type Key } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Table from "../../src/index.js";
 import type { ColumnType } from "../../src/types.js";

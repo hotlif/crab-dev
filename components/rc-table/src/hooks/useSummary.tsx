@@ -1,4 +1,5 @@
-import { memo, type ReactNode, useMemo } from "react";
+import { px } from "../geometry.js";
+import { bind, type Child } from "@crab-dev/aot-dom";
 import { css, cx } from "@crab-dev/css";
 
 import BodyRow from "../bodyRow.js";
@@ -60,10 +61,10 @@ interface SummaryCellProps {
     fixed?: "left" | "right"
     offset?: number
     borderStyle: string
-    content: ReactNode
+    content: Child
 }
 
-const SummaryCell = memo(function SummaryCell({
+function SummaryCell({
     columnIndex, width, justifyContent, direction, fixed, offset, borderStyle, content
 }: SummaryCellProps) {
     return (
@@ -71,10 +72,10 @@ const SummaryCell = memo(function SummaryCell({
             dir={direction}
             className={cx(summaryCellBaseStyle, borderStyle, fixed && summaryCellStickyStyle)}
             style={{
-                width,
+                width: px(width),
                 justifyContent,
-                left: fixed === "left" ? offset : undefined,
-                right: fixed === "right" ? offset : undefined
+                left: px(fixed === "left" ? offset : undefined),
+                right: px(fixed === "right" ? offset : undefined)
             }}
             role="gridcell"
             aria-colindex={columnIndex + 1}
@@ -82,9 +83,14 @@ const SummaryCell = memo(function SummaryCell({
             {content}
         </div>
     );
-});
+}
 
-export function useSummary<T extends Row>(params: {
+export function useSummary<T extends Row>({
+        showSummary, summaryRowHeight, rows, bottomColumns,
+        fixedLeftColumnsIdx, fixedRightColumnsIdx, gridTemplateColumns,
+        stickyLeftOffsets, stickyRightOffsets, actualHeight,
+        selectionColumnName, renderVersion, direction
+    }: {
     /** Content direction; virtual row geometry remains physical LTR. */
     direction: 'ltr' | 'rtl'
     /** 是否显示汇总行 */
@@ -112,25 +118,19 @@ export function useSummary<T extends Row>(params: {
 }): {
     generateSummaryElement: ({ columnRange }: {
         columnRange: [number, number];
-        leftSpacer: ReactNode;
-        rightSpacer: ReactNode;
-    }) => ReactNode;
+        leftSpacer: Child;
+        rightSpacer: Child;
+    }) => Child;
 } {
-    const {
-        showSummary, summaryRowHeight, rows, bottomColumns,
-        fixedLeftColumnsIdx, fixedRightColumnsIdx, gridTemplateColumns,
-        stickyLeftOffsets, stickyRightOffsets, actualHeight,
-        selectionColumnName, renderVersion, direction
-    } = params;
 
-    const summaryContents = useMemo(() => {
+    const readSummaryContents = bind(() => {
         if (!showSummary) return [];
         return bottomColumns.map((column, columnIndex) => column.name === selectionColumnName
             ? null
             : column.summaryRender?.({ column, columnIndex, rows }) ?? null);
-    }, [showSummary, bottomColumns, selectionColumnName, rows]);
+    }, () => [showSummary, bottomColumns, selectionColumnName, rows]);
 
-    const renderSummaryCell = (columnIndex: number, fixed?: "left" | "right"): ReactNode => {
+    const renderSummaryCell = (columnIndex: number, fixed?: "left" | "right"): Child => {
         const column = bottomColumns[columnIndex];
         if (!column) return null;
         const isLastColumn = columnIndex === bottomColumns.length - 1
@@ -148,18 +148,18 @@ export function useSummary<T extends Row>(params: {
                 fixed={fixed}
                 offset={fixed === "left" ? stickyLeftOffsets[columnIndex] : fixed === "right" ? stickyRightOffsets[columnIndex] : undefined}
                 borderStyle={borderStyle}
-                content={summaryContents[columnIndex]}
+                content={readSummaryContents()[columnIndex]}
             />
         );
     };
 
     const generateSummaryElement = ({ columnRange, leftSpacer, rightSpacer }: {
         columnRange: [number, number];
-        leftSpacer: ReactNode;
-        rightSpacer: ReactNode;
-    }): ReactNode => {
+        leftSpacer: Child;
+        rightSpacer: Child;
+    }): Child => {
         if (!showSummary) return null;
-        const mainCells: ReactNode[] = [];
+        const mainCells: Child[] = [];
         for (let columnIndex = columnRange[0]; columnIndex <= columnRange[1]; columnIndex += 1) {
             const column = bottomColumns[columnIndex];
             if (!column || column.fixed === "left" || column.fixed === "right") continue;
@@ -169,7 +169,7 @@ export function useSummary<T extends Row>(params: {
             <BodyRow
                 key="table-summary-row"
                 className={summaryRowStyle}
-                style={{ height: summaryRowHeight, width: actualHeight }}
+                style={{ height: px(summaryRowHeight), width: px(actualHeight) }}
                 role="row"
                 renderVersion={renderVersion}
                 virtualWindowKey={`${columnRange[0]}:${columnRange[1]}`}
@@ -183,5 +183,5 @@ export function useSummary<T extends Row>(params: {
         );
     };
 
-    return { generateSummaryElement };
+    return { get generateSummaryElement() { return generateSummaryElement; } };
 }

@@ -1,5 +1,5 @@
-import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { mount } from '@crab-dev/aot-dom';
+import { flushSync } from "@crab-dev/aot-dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Table from '../../../esm/index.mjs';
 import type { ColumnType, Row } from '../../types.js';
@@ -16,12 +16,12 @@ const columns: ColumnType<Entry>[] = [
     { name: '$.state', title: 'State', width: 160, fixed: 'right' },
 ];
 const params = new URLSearchParams(location.search);
-const designSystem = params.get('designSystem') as 'md3' | 'macos' | 'shadcn';
+const designSystem = params.get('designSystem') as 'crab';
 const colorMode = params.get('colorMode') as 'light' | 'dark';
-if (!['md3', 'macos', 'shadcn'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw Error('Invalid Table fixture configuration');
+if (!['crab'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw Error('Invalid Table fixture configuration');
 const host = document.getElementById('root');
 if (!host) throw Error('Missing Table fixture host');
-const root = createRoot(host);
+let dispose: (() => void) | undefined;
 const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
 function check(condition: unknown, message: string): asserts condition { if (!condition) throw Error(message); }
 function required(selector: string, scope: ParentNode = document): HTMLElement {
@@ -31,7 +31,7 @@ function required(selector: string, scope: ParentNode = document): HTMLElement {
 }
 function scene() {
     return <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-        <main style={{ padding: 48, display: 'grid', gap: 24 }}>
+        <main style={{ padding: '48px', display: 'grid', gap: '24px' }}>
             <span data-system-pair style={{ color: 'HighlightText', backgroundColor: 'Highlight', forcedColorAdjust: 'none' }} />
             {(['ltr', 'rtl'] as const).map(direction => <Table<Entry> key={direction} data-direction={direction} dir={direction}
                 aria-label={`Selected row ${direction}`} width={600} height={200} rows={rows} columns={columns}
@@ -86,7 +86,9 @@ function snapshot() {
 }
 async function prepare() {
     check(matchMedia('(forced-colors: active)').matches, 'Native forced-colors media is required');
-    flushSync(() => root.render(scene()));
+    dispose?.();
+    dispose = mount(host!, scene());
+    flushSync();
     await document.fonts.ready; await frame(); await frame();
     await Promise.all(host!.getAnimations({ subtree: true }).filter(animation => Number.isFinite(animation.effect?.getComputedTiming().endTime)).map(animation => animation.finished));
     await frame();

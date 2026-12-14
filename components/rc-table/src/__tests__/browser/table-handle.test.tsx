@@ -1,22 +1,24 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
-import { createRef } from 'react';
+import { fireEvent, render } from "@crab-dev/wake/test/dom";
+
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import type { ColumnType, Row, TableHandle, TableScrollToRowOptions } from '../../types.js';
 // 几何与焦点验收必须使用真实发布 CSS 和虚拟滚动实现。
 import Table from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
 const rows: Row[] = Array.from({ length: 100 }, (_, index) => ({ id: index, height: index % 2 ? 40 : 20, dataRef: { name: `Record ${index}` } }));
 const columns: ColumnType<Row>[] = [{ name: '$.name', title: 'Name', width: 800 }];
-const settle = () => act(async () => {
+const settle = () => (async () => {
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-});
+    flushSync();
+})();
 
 describe('Table handle published geometry', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         it(`${designSystem}: aligns variable-height rows around sticky content and preserves horizontal scrolling and focus`, async () => {
-            const ref = createRef<TableHandle>();
+            const ref = ({ current: null as TableHandle | null });
             const selection = mock.fn();
             const view = await render(<><style>{compiledCss}</style><button>Outside</button>
                 <ConfigProvider designSystem={designSystem}>
@@ -29,12 +31,12 @@ describe('Table handle published geometry', () => {
                 const root = view.container.querySelector<HTMLElement>('[role="grid"]')!;
                 const scroller = root.firstElementChild!.firstElementChild as HTMLElement;
                 const outside = view.container.querySelector('button')!;
-                await act(async () => { outside.focus(); scroller.scrollLeft = 100; await fireEvent(scroller, new Event('scroll', { bubbles: true })); });
+                await (async () => { outside.focus(); scroller.scrollLeft = 100; await fireEvent(scroller, new Event('scroll', { bubbles: true })); })(); flushSync();
                 await settle();
                 const horizontal = scroller.scrollLeft;
                 const scroll = async (id: number, align?: TableScrollToRowOptions['align']) => {
                     let promise!: Promise<boolean>;
-                    await act(() => { promise = ref.current!.scrollToRow(id, { align }); });
+                    await (() => { promise = ref.current!.scrollToRow(id, { align }); })(); flushSync();
                     const result = await promise;
                     await settle();
                     return result;
@@ -58,7 +60,7 @@ describe('Table handle published geometry', () => {
                 await scroll(99, 'end');
                 const last = root.querySelector<HTMLElement>('[data-row-index="99"]')!.getBoundingClientRect();
                 expect(Math.abs(last.bottom - (scroller.getBoundingClientRect().top + 212))).toBeLessThan(2);
-                await act(() => ref.current!.focus());
+                await (() => ref.current!.focus())(); flushSync();
                 expect(document.activeElement).toBe(root);
                 expect(scroller.scrollLeft).toBe(horizontal);
                 expect(selection).not.toHaveBeenCalled();

@@ -4,7 +4,7 @@ export const meta = {
     description: "设置 pagination 属性后，fetchData 会接收 page 与 pageSize 参数，由服务端完成数据切片并返回 { rows, total }，组件根据 total 渲染分页器。分页栏末尾始终显示刷新按钮；若设置 autoRefreshInterval，还会按指定间隔自动重拉当前页数据。",
 };
 
-import { useState, useEffect } from "react";
+import { useState, useEffect } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import TablePro from "../../src/table.js";
 import type { DataTypeLoader, ProtocolColumnType } from "../../src/types.js";
@@ -36,13 +36,13 @@ const COLUMNS: ProtocolColumnType[] = [
 
 const TextFilterEditor = ({ value, onValueChange }: { value: string; onValueChange: (v: string) => void }) => {
     const [local, setLocal] = useState(value);
-    useEffect(() => { setLocal(value); }, [value]);
+    useEffect(() => { setLocal(value); });
     return (
         <LineEdit size="small" aria-label="筛选列值"
 
             type="text"
             value={local}
-            onChange={(e) => setLocal(e.target.value)}
+            onValueChange={setLocal}
             onKeyDown={(e) => { if (e.key === "Enter") onValueChange(local); }}
             placeholder="搜索…"
         />
@@ -51,13 +51,13 @@ const TextFilterEditor = ({ value, onValueChange }: { value: string; onValueChan
 
 const NumberFilterEditor = ({ value, onValueChange }: { value: string; onValueChange: (v: string) => void }) => {
     const [local, setLocal] = useState(value);
-    useEffect(() => { setLocal(value); }, [value]);
+    useEffect(() => { setLocal(value); });
     return (
         <LineEdit size="small" aria-label="筛选列值"
 
             type="number"
             value={local}
-            onChange={(e) => setLocal(e.target.value)}
+            onValueChange={setLocal}
             onKeyDown={(e) => { if (e.key === "Enter") onValueChange(local); }}
             placeholder="筛选…"
         />

@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef } from 'react';
+import { useId, useLayoutEffect, useRef } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import Button, { TokenVars as buttonVars } from '@crab-dev/rc-button';
 import DropdownContainer, { useDropdownContext } from '@crab-dev/rc-dropdown-container';
@@ -51,7 +51,14 @@ function Actions({ id, triggerId, name, label, fixed, sortable, onPinChange, onS
     const { state, dispatch } = useDropdownContext();
     // 可变实例状态：命令面板的 DOM 引用仅用于打开后的焦点管理。
     const panelRef = useRef<HTMLDivElement>(null);
-    useLayoutEffect(() => { if (state.open) panelRef.current?.querySelector('button')?.focus(); }, [state.open]);
+    useLayoutEffect(() => {
+        if (!state.open) return;
+        const panel = panelRef.current;
+        // Portal positioning can commit after its children mounted. Focus the active panel only.
+        queueMicrotask(() => {
+            if (state.open && panel?.isConnected) panel.querySelector('button')?.focus();
+        });
+    }, () => [state.open]);
     function close() {
         dispatch({ type: 'setOpen', payload: false });
         const panel = panelRef.current;

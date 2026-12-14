@@ -1,4 +1,4 @@
-import { createContext, useContext, useRef, useState } from 'react';
+import { createContext, useContext, useRef, useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import token from '@crab-dev/rc-token-semantic';
 import Button from '@crab-dev/rc-button';
@@ -175,7 +175,7 @@ export default function VisualMatrixDemo() {
         <>
             <label>
                 验收状态{' '}
-                <select aria-label="验收状态" value={scenario} onChange={(event) => setScenario(event.target.value)}>
+                <select aria-label="验收状态" value={scenario} onChange={(event) => setScenario(event.currentTarget.value)}>
                     <option value="default">已有数据</option>
                     <option value="empty">空结果</option>
                     <option value="error">请求错误</option>
@@ -191,7 +191,7 @@ export default function VisualMatrixDemo() {
                 </div>
             )}
             <section aria-label="TablePro visual matrix" className={frame}>
-                <OrderNames value={{ names, commit: (id, value) => setNames((current) => ({ ...current, [id]: value })) }}>
+                <OrderNames.Provider value={{ names, commit: (id, value) => setNames((current) => ({ ...current, [id]: value })) }}>
                     <TablePro<Order>
                         key={scenario === 'refreshing' ? 'default' : scenario}
                         aria-label="专业订单表格"
@@ -205,7 +205,7 @@ export default function VisualMatrixDemo() {
                         showSearchBar
                         pagination={{ defaultPageSize: 20, showTotal: true }}
                     />
-                </OrderNames>
+                </OrderNames.Provider>
             </section>
         </>
     );

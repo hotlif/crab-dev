@@ -1,20 +1,10 @@
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { render, fireEvent, screen, act } from "@crab-dev/wake/test/react";
+import { render, fireEvent, screen } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
-// Mock @dnd-kit/sortable
-mock.module("@dnd-kit/sortable", () => ({
-    useSortable: ({ disabled }: { disabled: boolean }) => ({
-        attributes: { role: "button", 'aria-disabled': disabled },
-        listeners: {},
-        setNodeRef: mock.fn(),
-        transform: null,
-        transition: null,
-    }),
-}));
+
 import type { Node, OverState } from "../type.js";
+import { flushSync } from "@crab-dev/aot-dom";
+import { renderComponent } from "@crab-dev/wake/test/dom";
 let NodeType: (typeof import("../type.js"))["NodeType"];
 let OverStateEnum: (typeof import("../type.js"))["OverStateEnum"];
 let LoadStateType: (typeof import("../type.js"))["LoadStateType"];
@@ -69,17 +59,16 @@ describe("NodeItem", () => {
     it('names the default editor from its title and preserves the field across locale changes and cancellation', async () => {
         const node = createNode('edit-title', { title: '文档', editState: NodeEditStateType.UPDATE });
         const onEditEnd = mock.fn();
-        const view = await render(<ConfigProvider locale="zh-CN">
-            <NodeItem node={node} overState={null} expanded={false} loading={false} onEditEnd={onEditEnd} />
-        </ConfigProvider>);
+        const Field = ({ locale, item }: { locale: 'zh-CN' | 'en-US'; item: Node }) => <ConfigProvider locale={locale}>
+            <NodeItem node={item} overState={null} expanded={false} loading={false} onEditEnd={onEditEnd} />
+        </ConfigProvider>;
+        const view = await renderComponent(Field, { locale: 'zh-CN', item: node });
         const editor = screen.getByRole('textbox', { name: '文档' }) as HTMLInputElement;
         expect(editor.value).toBe('文档');
         expect(document.activeElement).toBe(editor);
         const labelId = editor.getAttribute('aria-labelledby')!;
 
-        await view.rerender(<ConfigProvider locale="en-US">
-            <NodeItem node={node} overState={null} expanded={false} loading={false} onEditEnd={onEditEnd} />
-        </ConfigProvider>);
+        await view.updateProps({ locale: 'en-US', item: node });
         expect(screen.getByRole('textbox', { name: '文档' })).toBe(editor);
         expect(editor.value).toBe('文档');
         expect(onEditEnd).not.toHaveBeenCalled();
@@ -87,9 +76,7 @@ describe("NodeItem", () => {
         await fireEvent.keyDown(editor, { key: 'Escape' });
         expect(onEditEnd).toHaveBeenCalledTimes(1);
         expect(onEditEnd).toHaveBeenCalledWith(node, '', true);
-        await view.rerender(<ConfigProvider locale="en-US">
-            <NodeItem node={{ ...node, editState: undefined }} overState={null} expanded={false} loading={false} onEditEnd={onEditEnd} />
-        </ConfigProvider>);
+        await view.updateProps({ locale: 'en-US', item: { ...node, editState: undefined } });
         expect(screen.queryByRole('textbox')).toBeNull();
         expect(document.getElementById(labelId)).toBeNull();
         expect(screen.getByText('文档')).toBeTruthy();
@@ -133,29 +120,27 @@ describe("NodeItem", () => {
     });
     it("keeps non-draggable nodes selectable and exposes tree state", async () => {
         const node = createNode('accessible');
-        const view = await render(<NodeItem node={node} overState={null} expanded loading={false} selectedKeys={[node.id]} />);
+        const view = await renderComponent(NodeItem, { node, overState: null, expanded: true, loading: false, selectedKeys: [node.id] });
         const item = view.container.querySelector('[role="treeitem"]')!;
         expect(item.getAttribute('aria-disabled')).toBe('false');
         expect(item.getAttribute('aria-selected')).toBe('true');
         expect(item.getAttribute('aria-expanded')).toBe('true');
         expect(item.getAttribute('aria-level')).toBe('1');
-        await view.rerender(<NodeItem node={{ ...node, disabled: true }} overState={null} expanded={false} loading={false} />);
+        await view.updateProps({ node: { ...node, disabled: true }, overState: null, expanded: false, loading: false });
         expect(item.getAttribute('aria-disabled')).toBe('true');
     });
     it("renders a folder node with title", async () => {
         const node = createNode("1");
-        await act(async () => {
-            await render(<NodeItem node={node} overState={null} expanded={false} loading={false}/>);
-        });
+        await render(<NodeItem node={node} overState={null} expanded={false} loading={false}/>);
         expect(screen.getByText("Node 1")).toBeTruthy();
     });
     it("renders loading spinner when loading=true", async () => {
         const node = createNode("1");
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={true}/>);
             container = result.container;
-        });
+        })(); flushSync();
         // 加载中渲染 rc-spin 的指示环（SVG）
         const svgs = container!.querySelectorAll("svg");
         expect(svgs.length).toBeGreaterThanOrEqual(1);
@@ -163,10 +148,10 @@ describe("NodeItem", () => {
     it("renders ChevronRight icon for collapsed folder", async () => {
         const node = createNode("1", { type: NodeType.FOLDER });
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={false}/>);
             container = result.container;
-        });
+        })(); flushSync();
         // collapsed folder should show caret right icon
         const svgs = container!.querySelectorAll("svg");
         expect(svgs.length).toBeGreaterThanOrEqual(1);
@@ -174,20 +159,20 @@ describe("NodeItem", () => {
     it("renders ChevronRight icon for expanded folder", async () => {
         const node = createNode("1", { type: NodeType.FOLDER });
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={true} loading={false}/>);
             container = result.container;
-        });
+        })(); flushSync();
         const svgs = container!.querySelectorAll("svg");
         expect(svgs.length).toBeGreaterThanOrEqual(1);
     });
     it("renders no icon for FILE type node", async () => {
         const node = createNode("1", { type: NodeType.FILE });
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={false}/>);
             container = result.container;
-        });
+        })(); flushSync();
         // FILE nodes should not render any expand/collapse icon SVG
         const svgs = container!.querySelectorAll("svg");
         expect(svgs.length).toBe(0);
@@ -196,17 +181,15 @@ describe("NodeItem", () => {
         const node = createNode("1", { type: NodeType.FOLDER });
         const onExpanded = mock.fn();
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={false} onExpanded={onExpanded}/>);
             container = result.container;
-        });
+        })(); flushSync();
         // PointerUp on the icon span (parent of svg)
         const svg = container!.querySelector("svg");
         const iconSpan = svg?.parentElement;
         if (iconSpan) {
-            await act(async () => {
-                await fireEvent(iconSpan, new PointerEvent("pointerup", { bubbles: true }));
-            });
+            await fireEvent(iconSpan, new PointerEvent("pointerup", { bubbles: true }));
         }
         expect(onExpanded).toHaveBeenCalledWith(expect.objectContaining({ node }));
     });
@@ -214,16 +197,14 @@ describe("NodeItem", () => {
         const node = createNode("1", { type: NodeType.FOLDER });
         const onExpanded = mock.fn();
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={true} loading={false} onExpanded={onExpanded}/>);
             container = result.container;
-        });
+        })(); flushSync();
         const svg = container!.querySelector("svg");
         const iconSpan = svg?.parentElement;
         if (iconSpan) {
-            await act(async () => {
-                await fireEvent(iconSpan, new PointerEvent("pointerup", { bubbles: true }));
-            });
+            await fireEvent(iconSpan, new PointerEvent("pointerup", { bubbles: true }));
         }
         expect(onExpanded).toHaveBeenCalledWith(expect.objectContaining({ node }));
     });
@@ -231,14 +212,12 @@ describe("NodeItem", () => {
         const node = createNode("1", { type: NodeType.FOLDER });
         const onExpanded = mock.fn();
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={false} expandOnTitleClick={true} onExpanded={onExpanded}/>);
             container = result.container;
-        });
+        })(); flushSync();
         const rootDiv = container!.firstElementChild as HTMLElement;
-        await act(async () => {
-            await fireEvent(rootDiv, new PointerEvent("pointerup", { bubbles: true, button: 0 }));
-        });
+        await fireEvent(rootDiv, new PointerEvent("pointerup", { bubbles: true, button: 0 }));
         expect(onExpanded).toHaveBeenCalledWith(expect.objectContaining({ node }));
     });
     it("does NOT call onExpanded on right-click (button=2)", async () => {
@@ -246,15 +225,15 @@ describe("NodeItem", () => {
         const onExpanded = mock.fn();
         const onTitleClick = mock.fn();
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={false} expandOnTitleClick={true} onExpanded={onExpanded} onTitleClick={onTitleClick}/>);
             container = result.container;
-        });
+        })(); flushSync();
         const rootDiv = container!.firstElementChild as HTMLElement;
-        await act(async () => {
+        await (async () => {
             const event = new PointerEvent("pointerup", { bubbles: true, button: 2 });
             await fireEvent(rootDiv, event);
-        });
+        })(); flushSync();
         expect(onExpanded).not.toHaveBeenCalled();
         expect(onTitleClick).not.toHaveBeenCalled();
     });
@@ -262,28 +241,24 @@ describe("NodeItem", () => {
         const node = createNode("1", { type: NodeType.FOLDER });
         const onExpanded = mock.fn();
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={false} expandOnTitleClick={false} onExpanded={onExpanded}/>);
             container = result.container;
-        });
+        })(); flushSync();
         const rootDiv = container!.firstElementChild as HTMLElement;
-        await act(async () => {
-            await fireEvent(rootDiv, new PointerEvent("pointerup", { bubbles: true }));
-        });
+        await fireEvent(rootDiv, new PointerEvent("pointerup", { bubbles: true }));
         expect(onExpanded).not.toHaveBeenCalled();
     });
     it("does NOT call onExpanded when row click on FILE node", async () => {
         const node = createNode("1", { type: NodeType.FILE });
         const onExpanded = mock.fn();
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={false} onExpanded={onExpanded}/>);
             container = result.container;
-        });
+        })(); flushSync();
         const rootDiv = container!.firstElementChild as HTMLElement;
-        await act(async () => {
-            await fireEvent(rootDiv, new PointerEvent("pointerup", { bubbles: true }));
-        });
+        await fireEvent(rootDiv, new PointerEvent("pointerup", { bubbles: true }));
         expect(onExpanded).not.toHaveBeenCalled();
     });
     it("disabled node: does NOT call onExpanded or onTitleClick on row click", async () => {
@@ -291,24 +266,22 @@ describe("NodeItem", () => {
         const onExpanded = mock.fn();
         const onTitleClick = mock.fn();
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={false} onExpanded={onExpanded} onTitleClick={onTitleClick}/>);
             container = result.container;
-        });
+        })(); flushSync();
         const rootDiv = container!.firstElementChild as HTMLElement;
-        await act(async () => {
-            await fireEvent(rootDiv, new PointerEvent("pointerup", { bubbles: true }));
-        });
+        await fireEvent(rootDiv, new PointerEvent("pointerup", { bubbles: true }));
         expect(onExpanded).not.toHaveBeenCalled();
         expect(onTitleClick).not.toHaveBeenCalled();
     });
     it("disabled node: has data-disabled=true attribute", async () => {
         const node = createNode("1", { disabled: true });
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={false}/>);
             container = result.container;
-        });
+        })(); flushSync();
         const rootDiv = container!.firstElementChild as HTMLElement;
         expect(rootDiv.getAttribute("data-disabled")).toBe("true");
     });
@@ -317,16 +290,14 @@ describe("NodeItem", () => {
         const overState: OverState = { id: "other", state: OverStateEnum.INSIDE };
         const onExpanded = mock.fn();
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={overState} expanded={false} loading={false} onExpanded={onExpanded}/>);
             container = result.container;
-        });
+        })(); flushSync();
         const svg = container!.querySelector("svg");
         const iconSpan = svg?.parentElement;
         if (iconSpan) {
-            await act(async () => {
-                await fireEvent(iconSpan, new MouseEvent("mouseover", { bubbles: true }));
-            });
+            await fireEvent(iconSpan, new MouseEvent("mouseenter"));
         }
         expect(onExpanded).toHaveBeenCalled();
     });
@@ -334,16 +305,14 @@ describe("NodeItem", () => {
         const node = createNode("1", { type: NodeType.FOLDER });
         const onExpanded = mock.fn();
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={false} onExpanded={onExpanded}/>);
             container = result.container;
-        });
+        })(); flushSync();
         const svg = container!.querySelector("svg");
         const iconSpan = svg?.parentElement;
         if (iconSpan) {
-            await act(async () => {
-                await fireEvent(iconSpan, new MouseEvent("mouseover", { bubbles: true }));
-            });
+            await fireEvent(iconSpan, new MouseEvent("mouseenter"));
         }
         // Only click should trigger, not mouseEnter without overState
         expect(onExpanded).not.toHaveBeenCalled();
@@ -352,91 +321,79 @@ describe("NodeItem", () => {
         const node = createNode("1");
         const onTitleClick = mock.fn();
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={false} onTitleClick={onTitleClick}/>);
             container = result.container;
-        });
+        })(); flushSync();
         // The root div receives onPointerUp
         const rootDiv = container!.firstElementChild as HTMLElement;
-        await act(async () => {
-            await fireEvent(rootDiv, new PointerEvent("pointerup", { bubbles: true, button: 0 }));
-        });
+        await fireEvent(rootDiv, new PointerEvent("pointerup", { bubbles: true, button: 0 }));
         expect(onTitleClick).toHaveBeenCalled();
     });
     it("calls onTitleContextMenu on context menu", async () => {
         const node = createNode("1");
         const onTitleContextMenu = mock.fn();
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={false} onTitleContextMenu={onTitleContextMenu}/>);
             container = result.container;
-        });
+        })(); flushSync();
         const rootDiv = container!.firstElementChild as HTMLElement;
-        await act(async () => {
-            await fireEvent(rootDiv, new MouseEvent("contextmenu", { bubbles: true }));
-        });
+        await fireEvent(rootDiv, new MouseEvent("contextmenu", { bubbles: true }));
         expect(onTitleContextMenu).toHaveBeenCalled();
     });
     it("sets data-selected attribute when node is in selectedKeys", async () => {
         const node = createNode("1");
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={false} selectedKeys={["1"]}/>);
             container = result.container;
-        });
+        })(); flushSync();
         const rootDiv = container!.firstElementChild as HTMLElement;
         expect(rootDiv.getAttribute("data-selected")).toBe("true");
     });
     it("sets data-selected to false when node not in selectedKeys", async () => {
         const node = createNode("1");
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={false} selectedKeys={["2"]}/>);
             container = result.container;
-        });
+        })(); flushSync();
         const rootDiv = container!.firstElementChild as HTMLElement;
         expect(rootDiv.getAttribute("data-selected")).toBe("false");
     });
     it("applies UPWARD over state style", async () => {
         const node = createNode("1");
         const overState: OverState = { id: "1", state: OverStateEnum.UPWARD };
-        await act(async () => {
-            await render(<NodeItem node={node} overState={overState} expanded={false} loading={false}/>);
-        });
+        await render(<NodeItem node={node} overState={overState} expanded={false} loading={false}/>);
         expect(screen.getByText("Node 1")).toBeTruthy();
     });
     it("applies DOWN over state style", async () => {
         const node = createNode("1");
         const overState: OverState = { id: "1", state: OverStateEnum.DOWN };
-        await act(async () => {
-            await render(<NodeItem node={node} overState={overState} expanded={false} loading={false}/>);
-        });
+        await render(<NodeItem node={node} overState={overState} expanded={false} loading={false}/>);
         expect(screen.getByText("Node 1")).toBeTruthy();
     });
     it("applies INSIDE over state style", async () => {
         const node = createNode("1");
         const overState: OverState = { id: "1", state: OverStateEnum.INSIDE };
-        await act(async () => {
-            await render(<NodeItem node={node} overState={overState} expanded={false} loading={false}/>);
-        });
+        await render(<NodeItem node={node} overState={overState} expanded={false} loading={false}/>);
         expect(screen.getByText("Node 1")).toBeTruthy();
     });
     it("does not apply over state style when overState id does not match node id", async () => {
         const node = createNode("1");
         const overState: OverState = { id: "other", state: OverStateEnum.UPWARD };
-        await act(async () => {
-            await render(<NodeItem node={node} overState={overState} expanded={false} loading={false}/>);
-        });
+        await render(<NodeItem node={node} overState={overState} expanded={false} loading={false}/>);
         expect(screen.getByText("Node 1")).toBeTruthy();
     });
     it("renders indent lines when showLine is true", async () => {
         const parent = createNode("p");
         const child = createNode("c", { parent });
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={child} overState={null} expanded={false} loading={false} showLine={true}/>);
             container = result.container;
-        });
+        })(); flushSync();
         // Should have indent line span(s)
         const spans = container!.querySelectorAll("span");
         // At least 1 indent + the title span
@@ -446,15 +403,15 @@ describe("NodeItem", () => {
         const parent = createNode("p");
         const child = createNode("c", { parent });
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={child} overState={null} expanded={false} loading={false} showLine={false}/>);
             container = result.container;
-        });
+        })(); flushSync();
         let rootContainer: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={parent} overState={null} expanded={false} loading={false} showLine={false}/>);
             rootContainer = result.container;
-        });
+        })(); flushSync();
         // A nested node has the same direct-span structure as a root node when
         // guide lines are disabled, so no depth-dependent indent span was added.
         const rootDiv = container!.firstElementChild as HTMLElement;
@@ -464,20 +421,20 @@ describe("NodeItem", () => {
     it("applies node.height to style", async () => {
         const node = createNode("1", { height: 40 });
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={false}/>);
             container = result.container;
-        });
+        })(); flushSync();
         const rootDiv = container!.firstElementChild as HTMLElement;
         expect(rootDiv.style.height).toBe("40px");
     });
     it("renders with custom className", async () => {
         const node = createNode("1");
         let container: HTMLElement;
-        await act(async () => {
+        await (async () => {
             const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={false} className="custom-class"/>);
             container = result.container;
-        });
+        })(); flushSync();
         const rootDiv = container!.firstElementChild as HTMLElement;
         expect(rootDiv.className).toContain("custom-class");
     });
@@ -485,9 +442,7 @@ describe("NodeItem", () => {
         const root = createNode("root");
         const mid = createNode("mid", { parent: root });
         const leaf = createNode("leaf", { parent: mid });
-        await act(async () => {
-            await render(<NodeItem node={leaf} overState={null} expanded={false} loading={false} showLine={true}/>);
-        });
+        await render(<NodeItem node={leaf} overState={null} expanded={false} loading={false} showLine={true}/>);
         // depth=2, so should have 2 indent spans + icon span + title span
         expect(screen.getByText("Node leaf")).toBeTruthy();
     });

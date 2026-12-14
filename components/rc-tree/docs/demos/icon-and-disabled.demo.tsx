@@ -5,7 +5,7 @@ export const meta = {
     description: "通过 `icon` 字段为节点设置前置图标；`disabled` 字段禁用节点，禁用节点不可点击、不可拖拽、样式置灰。",
 };
 
-import { type Key, useState } from "react";
+import { type Key, useState } from "@crab-dev/aot-dom";
 import RcTree, { LoadStateType, NodeType, type Node, useTreeData } from "../../src/index.js";
 
 const folderIcon = (
@@ -56,7 +56,7 @@ const IconAndDisabledDemo = () => {
     return (
         <AutoSizer disableHeight className={treeMeasureStyle}>
             {({ width }) => (
-                <RcTree
+                <RcTree key="tree"
                     height={320}
                     width={Math.min(width, 400)}
                     treeData={treeData}

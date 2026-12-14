@@ -3,7 +3,7 @@ export const meta = {
     description: "模拟 720 条真实库存组合。按仓库分组，查看可用库存、7 日需求及补货建议；展开行看供应商和采购提前期，筛选缺货风险后勾选并生成模拟采购建议。底部汇总随筛选结果变化。",
 };
 
-import { useState, type Key } from "react";
+import { useState, type Key } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import type { Row } from "@crab-dev/rc-table";
 import TablePro from "../../src/table.js";

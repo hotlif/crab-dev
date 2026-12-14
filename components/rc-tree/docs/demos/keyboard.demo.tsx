@@ -6,7 +6,7 @@ export const meta = {
     description: "点击树组件后可使用键盘操作：`↑↓` 移动焦点，LTR 时 `→` 展开文件夹、`←` 折叠或跳转到父节点；RTL 时左右键交换。`Enter` 选中/取消选中当前节点。",
 };
 
-import { type Key, useState } from "react";
+import { type Key, useState } from "@crab-dev/aot-dom";
 import RcTree, { LoadStateType, NodeType, type Node, useTreeData } from "../../src/index.js";
 
 const buildNodes = (): Node[] => {
@@ -19,7 +19,7 @@ const buildNodes = (): Node[] => {
 
     const r1c1f1: Node = { id: "r1c1f1", type: NodeType.FILE, title: "季度报告.docx", parent: r1c1, loadState: LoadStateType.LOADING_COMPLETED };
     const r1c1f2: Node = { id: "r1c1f2", type: NodeType.FILE, title: "项目计划.xlsx", parent: r1c1, loadState: LoadStateType.LOADING_COMPLETED };
-    const r1c2f1: Node = { id: "r1c2f1", type: NodeType.FILE, title: "React 笔记.md", parent: r1c2, loadState: LoadStateType.LOADING_COMPLETED };
+    const r1c2f1: Node = { id: "r1c2f1", type: NodeType.FILE, title: "AOT DOM 笔记.md", parent: r1c2, loadState: LoadStateType.LOADING_COMPLETED };
 
     const r2f1: Node = { id: "r2f1", type: NodeType.FILE, title: "头像.png", parent: root2, loadState: LoadStateType.LOADING_COMPLETED };
     const r2f2: Node = { id: "r2f2", type: NodeType.FILE, title: "封面.jpg", parent: root2, loadState: LoadStateType.LOADING_COMPLETED };
@@ -46,7 +46,7 @@ const KeyboardDemo = () => {
             </div>
             <AutoSizer disableHeight className={treeMeasureStyle}>
                 {({ width }) => (
-                    <RcTree
+                    <RcTree key="tree"
                         height={300}
                         width={Math.min(width, 400)}
                         treeData={treeData}

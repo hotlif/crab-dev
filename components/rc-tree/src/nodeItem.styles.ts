@@ -232,6 +232,8 @@ export const dragHandleStyle = css`
     width: 16px;
     height: 100%;
     cursor: grab;
+    touch-action: none;
+    &:focus-visible { opacity: 1; outline: 2px solid currentColor; outline-offset: -2px; }
     color: ${token.node.expand.icon.color};
     opacity: 0;
     transition: opacity ${token.root.transition};
@@ -257,7 +259,7 @@ export const editInputStyle = css`
        heights. The shared input supplies keyboard/value behavior; it must not
        reintroduce a standalone field minimum or a second native border. */
     ${lineEditVars['root.touch.min-height']}: 0px;
-    /* The row supplies the paired L3 foreground, including selected macOS
+    /* The row supplies the paired L3 foreground, including selected
        accent rows; an inset accent ring must not blend into the row. */
     ${lineEditVars['root.outline-color-focus']}: currentColor;
     ${lineEditVars['root.outline-width-focus']}: ${token.root['outline-width-focus']};

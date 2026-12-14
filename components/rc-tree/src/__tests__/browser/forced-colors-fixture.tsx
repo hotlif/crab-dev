@@ -1,5 +1,4 @@
-import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { mount } from "@crab-dev/aot-dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 // Paint regression: use the actual published ESM and dependency-ordered CSS
 // loaded by the shared launcher, without source CSS mocks or Docs overrides.
@@ -8,12 +7,13 @@ import type { Node } from '../../type.js';
 import { colorChannels, matchingPixels, screenshotPixels } from '../../../../../test/forced-color-pixels.mjs';
 
 const params = new URLSearchParams(location.search);
-const designSystem = params.get('designSystem') as 'md3' | 'macos' | 'shadcn';
+const designSystem = params.get('designSystem') as 'crab';
 const colorMode = params.get('colorMode') as 'light' | 'dark';
-if (!['md3', 'macos', 'shadcn'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw Error('Invalid Tree fixture configuration');
+if (!['crab'].includes(designSystem) || !['light', 'dark'].includes(colorMode)) throw Error('Invalid Tree fixture configuration');
 const host = document.getElementById('root');
 if (!host) throw Error('Missing Tree fixture host');
-const root = createRoot(host);
+const container = host;
+let dispose: (() => void) | undefined;
 const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
 function check(condition: unknown, message: string): asserts condition { if (!condition) throw Error(message); }
 function required(selector: string, scope: ParentNode = document): HTMLElement {
@@ -32,7 +32,7 @@ const selectedKeys = ['selected', 'disabled'];
 let treeChangeCount = 0;
 function scene() {
     return <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-        <main style={{ padding: 48 }}>
+        <main style={{ padding: '48px' }}>
             <span data-system-pair="highlight" aria-hidden="true"
                 style={{ color: 'HighlightText', backgroundColor: 'Highlight', forcedColorAdjust: 'none' }} />
             <Tree treeData={nodes} selectedKeys={selectedKeys} expandedKeys={['folder']}
@@ -107,7 +107,8 @@ function validate() {
 }
 async function prepare() {
     check(matchMedia('(forced-colors: active)').matches, 'Actual forced-colors media is required');
-    flushSync(() => root.render(scene()));
+    dispose?.();
+    dispose = mount(container, scene());
     await document.fonts.ready; await frame(); await frame();
     return validate();
 }

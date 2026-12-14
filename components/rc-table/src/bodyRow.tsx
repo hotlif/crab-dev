@@ -1,5 +1,14 @@
 import { css, cx } from "@crab-dev/css";
-import { memo, type FC, type HTMLAttributes } from "react";
+import { isMountable, memo, type Child, type Component, type HTMLAttributes } from "@crab-dev/aot-dom";
+
+// 固定列、占位元素与滚动列共同组成一层 keyed 列表。
+function collectCells(value: Child, output: Child[]) {
+    if (Array.isArray(value)) {
+        for (const cell of value) collectCells(cell, output);
+    } else if (typeof value === 'function' && !isMountable(value)) {
+        collectCells(value(), output);
+    } else if (value != null && typeof value !== 'boolean') output.push(value);
+}
 
 interface BodyRowProps extends HTMLAttributes<HTMLDivElement> {
     /** 同一轮 Table render 内保持稳定；提供后允许跳过虚拟滚动造成的重复 children 构造。 */
@@ -8,13 +17,18 @@ interface BodyRowProps extends HTMLAttributes<HTMLDivElement> {
     virtualWindowKey?: string
 }
 
-const BodyRow: FC<BodyRowProps> = ({
+const BodyRow: Component<BodyRowProps> = ({
     className,
     children,
     renderVersion: _renderVersion,
     virtualWindowKey: _virtualWindowKey,
     ...restProps
 }) => {
+    const cells = () => {
+        const output: Child[] = [];
+        collectCells(children, output);
+        return output;
+    };
     return (
         <div
             className={cx(css`
@@ -23,18 +37,11 @@ const BodyRow: FC<BodyRowProps> = ({
             `, className)}
             {...restProps}
         >
-            {children}
+            {cells}
         </div>
     )
 }
 
-const MemoBodyRow = memo(BodyRow, (prev, next) => {
-    // 未显式提供版本的普通用法保持标准 React 更新语义。
-    if (prev.renderVersion == null || next.renderVersion == null) return false;
-    // 同一 Table render + 同一横向窗口下，重新传入的 children/事件/style 均来自同一闭包，
-    // 只是 RcVirtual 的滚动 state 触发了 renderRows，DOM 无需再次协调。
-    return prev.renderVersion === next.renderVersion
-        && prev.virtualWindowKey === next.virtualWindowKey;
-});
-
-export default MemoBodyRow as FC<BodyRowProps>;
+export default memo(BodyRow, (previous, next) => previous.renderVersion !== undefined
+    && previous.renderVersion === next.renderVersion
+    && previous.virtualWindowKey === next.virtualWindowKey);

@@ -3,7 +3,7 @@ export const meta = {
     description: "模拟 960 笔多区域订单。尝试在右侧筛选「待发货」、按承诺日期排序、跨页选择订单并生成拣货单；搜索、金额汇总和全量导出覆盖全部匹配订单。request 真正处理分页、筛选、排序及 AbortSignal。",
 };
 
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import type { Row } from "@crab-dev/rc-table";
 import TablePro from "../../src/table.js";
@@ -47,14 +47,14 @@ const orders: OrderRow[] = Array.from({ length: 960 }, (_, index) => {
 });
 
 const columns: ProtocolColumnType[] = [
-    { name: "$.orderNo", title: "订单编号", dataType: "order-id", width: 178, fixed: "left", sortable: true },
+    { name: "$.orderNo", title: "订单编号", dataType: "order-id", width: 134, sortable: true },
     { name: "$.merchant", title: "商户", dataType: "text", width: 142 },
     { name: "$.region", title: "区域", dataType: "region", width: 92, filterable: true },
     { name: "$.channel", title: "渠道", dataType: "channel", width: 110, filterable: true },
     { name: "$.itemCount", title: "件数", dataType: "number", width: 75, align: "right", sortable: true },
     { name: "$.amount", title: "应收金额", dataType: "money", width: 132, align: "right", sortable: true },
     { name: "$.promiseDate", title: "承诺送达", dataType: "text", width: 130, sortable: true },
-    { name: "$.status", title: "履约状态", dataType: "status", width: 116, fixed: "right", filterable: true },
+    { name: "$.status", title: "履约状态", dataType: "status", width: 116, filterable: true },
 ];
 const fetchColumns = async (): Promise<ProtocolColumnType[]> => columns;
 
@@ -154,6 +154,7 @@ export default function OrderOperationsDemo() {
                 onRowDoubleClick={row => setFeedback(row.dataRef.orderNo + ' · ' + row.dataRef.merchant + ' · ' + row.dataRef.status)}
                 sideBar
                 filterBar
+                showRowNumber={false}
                 showSearchBar
                 showSummary
                 resizable

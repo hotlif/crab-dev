@@ -1,8 +1,12 @@
-import { type Key, useCallback, useMemo, useState } from "react";
+import { bind, type Key, useEvent, useState } from "@crab-dev/aot-dom";
 import type { Row, TreeRowMeta } from "../types.js";
 import { buildTreeDisplayRows } from "../util.js";
 
-export function useTreeData<T extends Row>(params: {
+export function useTreeData<T extends Row>({
+        rows, treeData = false, getChildRows,
+        expandedRowIds, defaultExpandedRowIds,
+        defaultTreeExpandAll = false, onExpandedRowIdsChange
+    }: {
     rows: T[]
     treeData?: boolean
     getChildRows?: (row: T) => T[] | undefined | null
@@ -16,11 +20,6 @@ export function useTreeData<T extends Row>(params: {
     isTree: boolean
     toggleTreeRow: (id: Key) => void
 } {
-    const {
-        rows, treeData = false, getChildRows,
-        expandedRowIds, defaultExpandedRowIds,
-        defaultTreeExpandAll = false, onExpandedRowIdsChange
-    } = params;
 
     const [innerExpandedIds, setInnerExpandedIds] = useState<Set<Key> | null>(() => {
         if (defaultExpandedRowIds != null) return new Set(defaultExpandedRowIds);
@@ -29,7 +28,7 @@ export function useTreeData<T extends Row>(params: {
 
     const currentExpandedSet: Set<Key> | null = expandedRowIds ?? innerExpandedIds;
 
-    const { flatRows, treeRowMetaMap, allExpandableIds } = useMemo(() => {
+    const readFlatRowsLayout = bind(() => {
         if (!treeData || !getChildRows) {
             return {
                 flatRows: rows,
@@ -48,14 +47,14 @@ export function useTreeData<T extends Row>(params: {
             treeRowMetaMap: result.treeRowMetaMap,
             allExpandableIds: result.allExpandableIds
         };
-    }, [rows, treeData, getChildRows, currentExpandedSet, defaultTreeExpandAll]);
+    }, () => [rows, treeData, getChildRows, currentExpandedSet, defaultTreeExpandAll]);
 
     const isTree = treeData && !!getChildRows;
 
-    const toggleTreeRow = useCallback((id: Key) => {
+    const toggleTreeRow = useEvent((id: Key) => {
         const base: Set<Key> = (() => {
             if (currentExpandedSet != null) return new Set(currentExpandedSet);
-            if (defaultTreeExpandAll) return new Set<Key>(allExpandableIds);
+            if (defaultTreeExpandAll) return new Set<Key>(readFlatRowsLayout().allExpandableIds);
             return new Set<Key>();
         })();
         if (base.has(id)) {
@@ -65,7 +64,7 @@ export function useTreeData<T extends Row>(params: {
         }
         if (expandedRowIds == null) setInnerExpandedIds(base);
         onExpandedRowIdsChange?.(base);
-    }, [currentExpandedSet, defaultTreeExpandAll, allExpandableIds, expandedRowIds, onExpandedRowIdsChange]);
+    });
 
-    return { flatRows, treeRowMetaMap, isTree, toggleTreeRow };
+    return { get flatRows() { return readFlatRowsLayout().flatRows; }, get treeRowMetaMap() { return readFlatRowsLayout().treeRowMetaMap; }, get isTree() { return isTree; }, get toggleTreeRow() { return toggleTreeRow; } };
 }

@@ -1,6 +1,7 @@
+import { flushSync } from "@crab-dev/aot-dom";
 import { afterEach, beforeEach, clock, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, renderHook } from "@crab-dev/wake/test/react";
-import { useLayoutEffect } from "react";
+import { renderHook } from "@crab-dev/wake/test/dom";
+import { useLayoutEffect } from "@crab-dev/aot-dom";
 import type { VirtualHandle } from "@crab-dev/rc-virtual";
 import { useKeywordMatch } from "../hooks/useKeywordMatch.js";
 import type { Row } from "../types.js";
@@ -21,7 +22,8 @@ const makeParams = (rowCount: number): MatchParams => ({
     fixedLeftWidth: 0,
 });
 
-const finishScan = () => act(async () => { await clock.advanceBy(10_000); });
+const finishScan = () => (async () => { await clock.advanceBy(10_000);     flushSync();
+})();
 
 async function mountMatch(params: MatchParams) {
     const scrollToCell = mock.fn<VirtualHandle["scrollToCell"]>();
@@ -35,7 +37,7 @@ async function mountMatch(params: MatchParams) {
         useLayoutEffect(() => {
             match.virtualRef.current = handle;
             return () => { match.virtualRef.current = null; };
-        }, [match.virtualRef]);
+        }, () => [match.virtualRef]);
         return match;
     }, { initialProps: params });
     await finishScan();

@@ -1,14 +1,12 @@
 # This layout-only regression requires test:browser to build published ESM/CSS.
 [test]
 environment = "browser"
-include = ["table.test.tsx", "row-edit-actions.test.tsx", "contained-focus.test.tsx", "composite-keyboard.test.tsx", "table-handle.test.tsx"]
+include = ["table.test.tsx", "sort-motion.test.tsx", "row-edit-actions.test.tsx", "contained-focus.test.tsx", "composite-keyboard.test.tsx", "table-handle.test.tsx"]
 timeout_ms = 15000
 leaks = "error"
 
-[test.react]
-strict_mode = false
+[test.dom]
 cleanup = true
-act_warnings = "error"
 
 [test.network]
 mode = "deny"

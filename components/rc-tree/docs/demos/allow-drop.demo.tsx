@@ -5,7 +5,7 @@ export const meta = {
     description: "通过 `allowDrop` 回调控制节点的放置规则。本示例只允许同级排序：禁止 INSIDE（移入子节点），也禁止跨层级的 DOWN/UPWARD（那样会改变父节点）。",
 };
 
-import { type Key, useState } from "react";
+import { type Key, useState } from "@crab-dev/aot-dom";
 import RcTree, { LoadStateType, NodeType, OverStateEnum, type Node, type TreeProps, useTreeData } from "../../src/index.js";
 
 const buildNodes = (): Node[] => {
@@ -46,7 +46,7 @@ const AllowDropDemo = () => {
             </p>
             <AutoSizer disableHeight className={treeMeasureStyle}>
                 {({ width }) => (
-                    <RcTree
+                    <RcTree key="tree"
                         height={360}
                         width={Math.min(width, 400)}
                         treeData={treeData}

@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type Key, type MouseEvent as ReactMouseEvent, type RefObject, useEffect, useRef } from "react";
+import { type HTMLAttributes, type Key, type DOMEvent, type Ref, useEffect, useRef } from "@crab-dev/aot-dom";
 import type { Row } from "../types.js";
 import type { InternalExpandedRow, InternalGroupRow } from "../util.js";
 import { isInternalRow } from "../util.js";
@@ -40,7 +40,7 @@ const DRAG_SLOP = 4;
 export type RowEventHandler<T> = (
     row: T,
     rowIndex: number,
-    event: ReactMouseEvent<HTMLDivElement> | KeyboardEvent,
+    event: DOMEvent<HTMLDivElement, MouseEvent> | KeyboardEvent,
 ) => void;
 
 export type RowEventProps = Pick<
@@ -66,13 +66,12 @@ interface UseRowEventsOptions<T extends Row> {
     anchorCell: { rowId: Key; columnIndex: number } | null;
     rowIdToIndex: Map<Key, number>;
     isInteractionActive: () => boolean;
-    rootRef?: RefObject<HTMLElement | null>;
+    rootRef?: Ref<HTMLElement | null>;
 }
 
-export function useRowEvents<T extends Row>(options: UseRowEventsOptions<T>): UseRowEventsResult<T> {
+export function useRowEvents<T extends Row>({ onRowClick, onRowDoubleClick, isRowEditMode, startRowEdit, rootRef, ...options }: UseRowEventsOptions<T>): UseRowEventsResult<T> {
     // 其余字段（currentEditingRowId / displayRows / anchorCell / rowIdToIndex）仅供键盘监听器
     // 在 effect 内经 latestRef 读取最新值，不在渲染期直接使用。
-    const { onRowClick, onRowDoubleClick, isRowEditMode, startRowEdit, rootRef } = options;
 
     const hasRowEvents = onRowClick != null || onRowDoubleClick != null;
 
@@ -82,15 +81,9 @@ export function useRowEvents<T extends Row>(options: UseRowEventsOptions<T>): Us
      */
     const pressPointRef = useRef<{ x: number; y: number } | null>(null);
 
-    /*
-     * 例外白名单 2 —— latest-ref：window keydown 监听只挂一次，但需要读到最新的行数据与回调。
-     * 把它们放进 effect 依赖会导致每次 rows 变化都重新绑定监听器。
-     */
-    const latestRef = useRef<UseRowEventsOptions<T>>(options);
-    latestRef.current = options;
 
     /** 点击是否落在行内的交互控件上（展开图标、复选框、单选框、按钮、链接、输入框…）。 */
-    const isFromInteractive = (event: ReactMouseEvent<HTMLDivElement>): boolean => {
+    const isFromInteractive = (event: DOMEvent<HTMLDivElement, MouseEvent>): boolean => {
         const target = event.target as HTMLElement | null;
         const control = target?.closest?.(INTERACTIVE_SELECTOR);
         // 限定在当前行内：closest 会一路向上，命中行外的祖先控件不算。
@@ -112,7 +105,7 @@ export function useRowEvents<T extends Row>(options: UseRowEventsOptions<T>): Us
             if (event.key !== "Enter") return;
             if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
 
-            const current = latestRef.current;
+            const current = { ...options, onRowClick };
             if (!current.isInteractionActive()) return;
             if (current.onRowClick == null) return;
             if (current.currentEditingRowId != null) return;
@@ -146,7 +139,7 @@ export function useRowEvents<T extends Row>(options: UseRowEventsOptions<T>): Us
 
         target.addEventListener("keydown", handleKeyDown as EventListener);
         return () => target.removeEventListener("keydown", handleKeyDown as EventListener);
-    }, [rootRef]);
+    });
 
     /**
      * 生成挂到 BodyRow 上的事件属性。没有任何行事件、且不处于行编辑模式时返回空对象，
@@ -205,5 +198,5 @@ export function useRowEvents<T extends Row>(options: UseRowEventsOptions<T>): Us
         };
     };
 
-    return { hasRowEvents, getRowEventProps };
+    return { get hasRowEvents() { return hasRowEvents; }, get getRowEventProps() { return getRowEventProps; } };
 }

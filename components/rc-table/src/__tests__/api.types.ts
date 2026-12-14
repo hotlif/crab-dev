@@ -1,5 +1,5 @@
 import type { Row, RowSelection, TableStateProps } from '../types.js';
-import type { Key } from 'react';
+import type { Key } from "@crab-dev/aot-dom";
 import type { SortColumn } from '../types.js';
 
 export function verifySelectionStateContract(): {

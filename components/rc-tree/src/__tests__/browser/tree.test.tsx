@@ -1,19 +1,20 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
+import { fireEvent, render, renderComponent } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
-import { useState } from 'react';
+import { useState } from "@crab-dev/aot-dom";
 import type { Node } from '../../type.js';
 // Layout exception: use the actual published ESM and compiled component/theme
 // CSS. Source CSS mocks cannot prove spacer, indentation or caret geometry.
 import Tree, { LoadStateType, NodeEditStateType, NodeType, TokenVars } from '../../../esm/index.mjs';
 import AutoSizer from '@crab-dev/rc-auto-sizer';
 import compiledCss from '../../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
 const HEIGHT = 240;
 const COUNT = 200;
-const settleLayout = () => act(async () => {
+const settleLayout = async () => {
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-});
+};
 
 function createNodes(explicit = false): Node[] {
     return Array.from({ length: COUNT }, (_, index) => ({
@@ -28,7 +29,7 @@ function createNodes(explicit = false): Node[] {
     }));
 }
 
-function fixture(treeData: Node[], selectedKeys: string[] = [], defaultNodeHeight?: number) {
+function Fixture({ treeData, selectedKeys, defaultNodeHeight }: { treeData: Node[]; selectedKeys: string[]; defaultNodeHeight?: number }) {
     return <ConfigProvider density="compact" size="small">
         <style>{compiledCss}</style>
         <Tree treeData={treeData} selectedKeys={selectedKeys} defaultNodeHeight={defaultNodeHeight}
@@ -44,7 +45,7 @@ function requiredElement<T extends Element>(root: ParentNode, selector: string):
 }
 
 describe('Tree published selected node icon foreground', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`pairs currentColor icons with ${designSystem}/${colorMode} selection and restores muted colors`, async () => {
                 const treeData: Node[] = [
@@ -66,25 +67,25 @@ describe('Tree published selected node icon foreground', () => {
                     },
                 ];
                 const onSelectedKeysChange = mock.fn();
-                const content = (selectedKeys: string[]) => <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
+                const Content = ({ selectedKeys }: { selectedKeys: string[] }) => <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
                     <style>{compiledCss}</style>
                     <Tree treeData={treeData} selectedKeys={selectedKeys} onSelectedKeysChange={onSelectedKeysChange}
                         width={320} height={120} aria-label="Icon foreground tree" onTreeNodeChange={mock.fn()} />
                 </ConfigProvider>;
-                const view = await render(content([]));
+                const view = await renderComponent(Content, { selectedKeys: [] });
                 try {
                     const tree = requiredElement<HTMLElement>(view.container, '[role="tree"]');
                     const settleColors = async () => {
                         await settleLayout();
                         // Let the actual published CSS transitions finish naturally.
                         // This verifies terminal paint roles, not every animation frame.
-                        await act(async () => {
+                        await (async () => {
                             const finite = tree.getAnimations({ subtree: true }).filter(animation => {
                                 const endTime = animation.effect?.getComputedTiming().endTime;
                                 return typeof endTime === 'number' && Number.isFinite(endTime);
                             });
                             await Promise.all(finite.map(animation => animation.finished));
-                        });
+                        })(); flushSync();
                         await settleLayout();
                     };
                     const row = (id: string) => requiredElement<HTMLElement>(tree, `[role="treeitem"][id$="-${id}"]`);
@@ -103,7 +104,7 @@ describe('Tree published selected node icon foreground', () => {
                     expect(getComputedStyle(requiredElement<SVGElement>(tree, '[data-testid="inherited-icon"]')).stroke).toBe(muted);
                     assertExplicitColors();
 
-                    await view.rerender(content(['mono', 'colored']));
+                    await view.updateProps({ selectedKeys: ['mono', 'colored'] });
                     await settleColors();
                     for (const id of ['mono', 'colored']) {
                         expect(row(id).getAttribute('aria-selected')).toBe('true');
@@ -118,7 +119,7 @@ describe('Tree published selected node icon foreground', () => {
                     expect(getComputedStyle(inherited).fill).toBe('none');
                     assertExplicitColors();
 
-                    await view.rerender(content([]));
+                    await view.updateProps({ selectedKeys: [] });
                     await settleColors();
                     for (const id of ['mono', 'colored']) {
                         expect(row(id).getAttribute('aria-selected')).toBe('false');
@@ -137,7 +138,7 @@ describe('Tree published selected node icon foreground', () => {
 });
 
 describe('Tree published focus inside AutoSizer clipping', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             for (const customWidth of [undefined, 4] as const) {
                 it(`keeps every outline edge inside the measured clip for ${designSystem}/${colorMode}/${customWidth ?? 'default'}px`, async () => {
@@ -147,7 +148,7 @@ describe('Tree published focus inside AutoSizer clipping', () => {
                     const view = await render(<ConfigProvider designSystem={designSystem} colorMode={colorMode} size="medium" density="standard">
                         <style>{compiledCss}</style>
                         {customWidth !== undefined && <style>{`[data-tree-outline-host] { ${TokenVars['root.outline-width-focus']}: ${customWidth}px; }`}</style>}
-                        <div data-tree-outline-host="" style={{ width: 320, height: HEIGHT }}>
+                        <div data-tree-outline-host="" style={{ width: '320px', height: HEIGHT + 'px' }}>
                             <AutoSizer data-testid="outline-measurer" defaultWidth={320} defaultHeight={HEIGHT}>
                                 {({ width, height }) => <Tree treeData={createNodes().slice(0, 3)} selectedKeys={['row-1']}
                                     width={width} height={height}
@@ -159,7 +160,7 @@ describe('Tree published focus inside AutoSizer clipping', () => {
                         await settleLayout();
                         const measurer = requiredElement<HTMLElement>(view.container, '[data-testid="outline-measurer"]');
                         const tree = requiredElement<HTMLElement>(measurer, '[role="tree"]');
-                        await act(() => tree.focus());
+                        flushSync(() => tree.focus());
                         const clip = measurer.getBoundingClientRect();
                         const box = tree.getBoundingClientRect();
                         const clipStyle = getComputedStyle(measurer);
@@ -223,7 +224,7 @@ describe('Tree published focus inside AutoSizer clipping', () => {
     }
 
     it('inherits an explicit public outline offset and removes the overlay after blur', async () => {
-        const view = await render(<ConfigProvider designSystem="md3">
+        const view = await render(<ConfigProvider designSystem="crab">
             <style>{compiledCss}</style>
             <style>{`[data-tree-custom-outline] { ${TokenVars['root.outline-width-focus']}: 4px; ${TokenVars['root.outline-offset-focus']}: -6px; }`}</style>
             <div data-tree-custom-outline="">
@@ -235,12 +236,12 @@ describe('Tree published focus inside AutoSizer clipping', () => {
         try {
             await settleLayout();
             const tree = requiredElement<HTMLElement>(view.container, '[role="tree"]');
-            await act(() => tree.focus());
+            flushSync(() => tree.focus());
             const overlay = getComputedStyle(tree, '::after');
             expect(overlay.outlineWidth).toBe('4px');
             expect(overlay.outlineOffset).toBe('-6px');
             expect(overlay.outlineColor).toBe(getComputedStyle(tree).outlineColor);
-            await act(() => requiredElement<HTMLButtonElement>(view.container, 'button').focus());
+            flushSync(() => requiredElement<HTMLButtonElement>(view.container, 'button').focus());
             expect(tree.matches(':focus-visible')).toBe(false);
             expect(getComputedStyle(tree, '::after').content).toBe('none');
         } finally {
@@ -252,7 +253,7 @@ describe('Tree published focus inside AutoSizer clipping', () => {
 describe('Tree published row geometry', () => {
     it('keeps zero-height spacers out of inline layout and aligns rows before and after scrolling', async () => {
         const treeData = createNodes();
-        const view = await render(fixture(treeData));
+        const view = await renderComponent(Fixture, { treeData, selectedKeys: [] });
         await settleLayout();
         const grid = requiredElement<HTMLElement>(view.container, '[data-testid="geometry-grid"]');
         const first = requiredElement<HTMLElement>(grid, '[role="treeitem"][id$="-row-0"]');
@@ -268,7 +269,7 @@ describe('Tree published row geometry', () => {
         expect(first.getBoundingClientRect().height).toBe(32);
         expect(grid.scrollHeight).toBe(COUNT * 32);
         expect(grid.querySelectorAll('[role="treeitem"]').length).toBeLessThan(20);
-        await view.rerender(fixture(treeData, ['row-199']));
+        await view.updateProps({ treeData, selectedKeys: ['row-199'] });
         await settleLayout();
         const last = requiredElement<HTMLElement>(grid, '[role="treeitem"][id$="-row-199"]');
         expect(last.getBoundingClientRect().bottom).toBeCloseTo(grid.getBoundingClientRect().bottom, 1);
@@ -294,7 +295,7 @@ describe('Tree published row geometry', () => {
             };
             try {
                 const treeData = createNodes(true);
-                const view = await render(fixture(treeData, [], explicitDefault));
+                const view = await renderComponent(Fixture, { treeData, selectedKeys: [], defaultNodeHeight: explicitDefault });
                 await settleLayout();
                 const grid = requiredElement<HTMLElement>(view.container, '[data-testid="geometry-grid"]');
                 const expectedDefault = explicitDefault ?? 48;
@@ -304,7 +305,7 @@ describe('Tree published row geometry', () => {
                 expect(requiredElement<HTMLElement>(grid, '[role="treeitem"][id$="-row-1"]').getBoundingClientRect().height).toBe(37);
                 expect(requiredElement<HTMLElement>(grid, '[role="treeitem"][id$="-row-2"]').getBoundingClientRect().height).toBe(60);
                 expect(grid.scrollHeight).toBe(COUNT * expectedDefault - 2 * expectedDefault + 37 + 60);
-                await view.rerender(fixture(treeData, ['row-199'], explicitDefault));
+                await view.updateProps({ treeData, selectedKeys: ['row-199'], defaultNodeHeight: explicitDefault });
                 await settleLayout();
                 const last = requiredElement<HTMLElement>(grid, '[role="treeitem"][id$="-row-199"]');
                 expect(last.getBoundingClientRect().bottom).toBeCloseTo(grid.getBoundingClientRect().bottom, 1);
@@ -317,7 +318,7 @@ describe('Tree published row geometry', () => {
 });
 
 describe('Tree published default editor geometry', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`contains the ${designSystem}/${colorMode} default editor within its actual medium row`, async () => {
                 // Enter through the public controlled node state. Keep all real
@@ -408,7 +409,7 @@ function expectCaret(row: HTMLElement, expanded: boolean, direction: 'ltr' | 'rt
 }
 
 describe('Tree published directional geometry and navigation', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const showLine of [false, true]) {
             it(`mirrors ${designSystem} hierarchy spacing and caret orientation with showLine=${showLine}`, async () => {
                 const measures: number[][] = [];
@@ -471,7 +472,7 @@ describe('Tree published directional geometry and navigation', () => {
             const expandKey = direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
             const collapseKey = direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
             expect(getComputedStyle(tree).direction).toBe(direction);
-            await act(() => tree.focus());
+            flushSync(() => tree.focus());
             await fireEvent.keyDown(tree, { key: expandKey });
             await settleLayout();
             expect(root.getAttribute('aria-expanded')).toBe('true');
@@ -501,7 +502,7 @@ describe('Tree published default edit completion', () => {
             function EditingTree() {
                 const [nodes, setNodes] = useState(() => createNodes().slice(0, 3).map(node => node.id === 'row-1'
                     ? { ...node, editState: NodeEditStateType.UPDATE } : node));
-                return <ConfigProvider designSystem="md3" colorMode="light" size="medium" density="standard">
+                return <ConfigProvider designSystem="crab" colorMode="light" size="medium" density="standard">
                     <style>{compiledCss}</style>
                     <Tree treeData={nodes} selectedKeys={['row-1']} width={320} height={HEIGHT}
                         aria-label="Published default editor" onTreeNodeChange={setNodes}
@@ -536,4 +537,46 @@ describe('Tree published default edit completion', () => {
             }
         });
     }
+});
+
+
+describe('Tree drag handles in a real layout', () => {
+    it('uses the pointer target, rejects forbidden drops and releases handlers on unmount', async () => {
+        const ended = mock.fn();
+        const cancelled = mock.fn();
+        const nodes = createNodes().slice(0, 3);
+        const view = await render(<>
+            <style>{compiledCss}</style>
+            <Tree treeData={nodes} width={320} height={160} draggable onTreeNodeChange={mock.fn()}
+                allowDrop={({ targetNode }) => targetNode.id !== 'row-2'}
+                onDragEnd={ended} onDragCancel={cancelled} />
+        </>);
+        await settleLayout();
+        const handles = Array.from(view.container.querySelectorAll<HTMLElement>('[data-grip]'));
+        const pointer = (target: HTMLElement, type: string) => {
+            const bounds = target.getBoundingClientRect();
+            return fireEvent(target, new PointerEvent(type, {
+                pointerId: 17, button: 0, bubbles: true, cancelable: true,
+                clientX: bounds.left + 4, clientY: bounds.top + bounds.height / 2,
+            }));
+        };
+        for (const target of [handles[1], handles[2]]) {
+            await pointer(handles[0], 'pointerdown');
+            await pointer(target, 'pointermove');
+            await pointer(target, 'pointerup');
+        }
+        expect(ended).toHaveBeenCalledTimes(2);
+        expect(ended.calls.calls[0][1].overState.id).toBe('row-1');
+        expect(ended.calls.calls[1][1].overState).toBeNull();
+        await pointer(handles[0], 'pointerdown');
+        await pointer(handles[1], 'pointermove');
+        await pointer(handles[1], 'pointercancel');
+        expect(cancelled).toHaveBeenCalledTimes(1);
+        await pointer(handles[0], 'pointerdown');
+        await pointer(handles[1], 'pointermove');
+        await view.unmount();
+        await pointer(document.body, 'pointerup');
+        expect(ended).toHaveBeenCalledTimes(2);
+        expect(document.querySelector('[data-tree-drag-overlay]')).toBeNull();
+    });
 });

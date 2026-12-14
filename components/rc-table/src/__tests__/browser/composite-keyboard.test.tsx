@@ -1,5 +1,5 @@
 import { expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
+import { fireEvent, render, screen } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Select from '@crab-dev/rc-select';
 import Button from '@crab-dev/rc-button';
@@ -7,16 +7,17 @@ import type { ColumnType, Row } from '../../types.js';
 // Interaction/layout exception: exercise published editor components and CSS.
 import Table from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
 // Native observer delivery can already be queued when a cell editor disappears.
 // Release the owned view, then drain that finite delivery before the callback
 // ends. Automatic cleanup and strict recurring-frame leak checks stay enabled.
 async function releaseView(view: { unmount(): Promise<void> }) {
-    await act(async () => {
+    await (async () => {
         await view.unmount();
         await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
         await new Promise<void>(resolve => setTimeout(resolve, 0));
-    });
+    })(); flushSync();
 }
 
 interface RecordRow extends Row { dataRef: { team: string }; }
@@ -27,7 +28,7 @@ const doubleClick = async (node: Element) => {
     await fireEvent(node, new MouseEvent('dblclick', { bubbles: true, button: 0 }));
 };
 
-for (const designSystem of ['md3', 'macos', 'shadcn'] as const)
+for (const designSystem of ['crab'] as const)
 for (const colorMode of ['light', 'dark'] as const)
 it(`${designSystem}/${colorMode}: lets the cell combobox open and commit its own Enter selection`, async () => {
     const committed = mock.fn();
@@ -35,7 +36,7 @@ it(`${designSystem}/${colorMode}: lets the cell combobox open and commit its own
     const columns: ColumnType<RecordRow>[] = [{ name: '$.team', title: 'Team', width: 240,
         editRender: ({ row, editorValue, onEditorValueChange, onCommit }) => <Select aria-label="Team editor"
             value={String(editorValue ?? row.dataRef.team)} options={[{ value: 'design', label: 'Design' }, { value: 'engineering', label: 'Engineering' }]}
-            onValueChange={value => { onEditorValueChange(value); onCommit?.(value); }} /> }];
+            onValueChange={(value: string | null | undefined) => { onEditorValueChange(value); onCommit?.(value); }} /> }];
     const view = await render(<><style>{compiledCss}</style><ConfigProvider designSystem={designSystem} colorMode={colorMode}>
         <Table width={320} height={160} columns={columns} rows={rows} editType="cell" onCellEditRecordsChange={committed} onRowClick={opened} />
     </ConfigProvider></>);
@@ -43,7 +44,7 @@ it(`${designSystem}/${colorMode}: lets the cell combobox open and commit its own
         const grid = view.container.querySelector<HTMLElement>('[role="grid"]')!;
         await doubleClick(grid.querySelector('[role="gridcell"]')!);
         const combo = view.container.querySelector<HTMLElement>('[role="combobox"]')!;
-        await act(() => combo.focus());
+        await (() => combo.focus())(); flushSync();
         await key(combo, 'Enter');
         expect(combo.getAttribute('aria-expanded')).toBe('true');
         expect(committed).not.toHaveBeenCalled();
@@ -69,7 +70,7 @@ it('keeps native Enter activation on a cell editor action', async () => {
         const grid = view.container.querySelector<HTMLElement>('[role="grid"]')!;
         await doubleClick(grid.querySelector('[role="gridcell"]')!);
         const action = screen.getByRole('button', { name: 'Apply editor' });
-        await act(() => action.focus());
+        await (() => action.focus())(); flushSync();
         // A synthetic keydown has no browser default click. Check non-cancellation
         // before delivering the corresponding keyboard/assistive click separately.
         const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });

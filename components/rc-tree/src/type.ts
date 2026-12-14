@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { Child } from "@crab-dev/aot-dom";
 
 /** 稳定的树节点标识，不依赖内部拖拽实现。 */
 export type TreeNodeId = string | number;
@@ -60,7 +60,7 @@ export interface Node {
     /**
      * 节点标题
      */
-    title: ReactNode,
+    title: Child,
 
     /**
      * 节点的唯一标识
@@ -75,7 +75,7 @@ export interface Node {
     /**
      * 节点前置图标，渲染在展开图标与标题之间
      */
-    icon?: ReactNode
+    icon?: Child
 
     /**
      * 显式节点高度，优先于 Tree 的 defaultNodeHeight 和自适应默认值；调用方负责触控目标。

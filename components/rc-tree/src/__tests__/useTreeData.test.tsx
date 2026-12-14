@@ -1,14 +1,14 @@
-import { describe, expect, it, render, act } from "@crab-dev/wake/test/react";
+import { describe, expect, it, render } from "@crab-dev/wake/test/dom";
 import useTreeData from "../hooks/useTreeData.js";
 import { LoadStateType, NodeType, type Node } from "../type.js";
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+import { flushSync, useLayoutEffect } from "@crab-dev/aot-dom";
+import { renderComponent } from "@crab-dev/wake/test/dom";
+
 const TestComponent = ({ onData }: {
     onData: (data: ReturnType<typeof useTreeData>) => void;
 }) => {
     const result = useTreeData();
-    onData(result);
+    useLayoutEffect(() => onData(result), () => [onData]);
     return null;
 };
 describe("useTreeData", () => {
@@ -22,8 +22,8 @@ describe("useTreeData", () => {
     });
     it("returns a stable TreeDataUtil instance across renders", async () => {
         const refs: Array<ReturnType<typeof useTreeData>[2]> = [];
-        const { rerender } = await render(<TestComponent onData={(data) => { refs.push(data[2]); }}/>);
-        await rerender(<TestComponent onData={(data) => { refs.push(data[2]); }}/>);
+        const { updateProps } = await renderComponent(TestComponent, { onData: (data) => { refs.push(data[2]); } });
+        await updateProps({ onData: (data) => { refs.push(data[2]); } });
         expect(refs[0]).toBe(refs[1]);
     });
     it("allows updating tree data via setter", async () => {
@@ -37,9 +37,7 @@ describe("useTreeData", () => {
             parent: null,
             loadState: LoadStateType.UNLOADED,
         };
-        await act(() => {
-            setTreeData([newNode]);
-        });
+        flushSync(() => { setTreeData([newNode]); });
         expect(hookResult![0]).toHaveLength(1);
         expect(hookResult![0][0].id).toBe("test");
     });

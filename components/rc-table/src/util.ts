@@ -1,4 +1,4 @@
-import type { Key } from "react";
+import type { Key } from "@crab-dev/aot-dom";
 import type { ColumnType, GroupRowMeta, MergeCell, Row, TreeRowMeta } from "./types.js";
 import { getDataValueAccessor } from "./valueAccess.js";
 
@@ -322,7 +322,7 @@ interface BuildContext<T extends Row> {
  *
  * 设计要点：
  * 1. 严格按 `rows` 原始顺序分组，不做隐式排序；相同分组键值若在 rows 中被拆开成两段，会被识别为两个独立分组，
- *    与 react-data-grid 行为一致，保留消费方对排序的掌控。
+ *    保留消费方对排序的掌控。
  * 2. 分组 id 形如 `__rc_table_group__::<level>::<encodedKey0>>>><encodedKey1>...`，包含路径，全局唯一。
  * 3. expandedSet 缺省视为"全部展开"（即首屏可见所有叶子），由消费方决定要不要做"默认全部收起"。
  * 4. 当 groupBy 为空或没有命中任何列时，直接返回原始 rows，避免无谓的包装。
@@ -611,8 +611,8 @@ export function buildExpansionDisplayRows<T extends Row>(params: {
     return { displayRows: result, allExpandableIds };
 }
 
-export const makeRowReactKey = (rowId: Key): string =>
+export const makeRowKey = (rowId: Key): string =>
     JSON.stringify(["data", typeof rowId, String(rowId)]);
 
-export const makeColumnReactKey = (columnName: string): string =>
+export const makeColumnKey = (columnName: string): string =>
     JSON.stringify(["column", columnName]);

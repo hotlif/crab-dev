@@ -2,7 +2,7 @@ export const meta = {
     title: "复制单元格 · 库存对账",
     description: "2,000 条库存、23 列，框选后复制 TSV 到电子表格，保留稀疏选区空位与多行备注。",
 };
-import { useState, type Key } from "react";
+import { useState, type Key } from "@crab-dev/aot-dom";
 import TextEdit from "@crab-dev/rc-text-edit";
 import Table from "../../src/index.js";
 import { makeInventory } from "./_mock.js";

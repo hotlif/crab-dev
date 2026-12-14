@@ -5,7 +5,7 @@ export const meta = {
     description: "最基本的树形组件用法，展示节点的展开、收起和选择功能。",
 };
 
-import { type Key, useState } from "react";
+import { type Key, useState } from "@crab-dev/aot-dom";
 import RcTree, { LoadStateType, NodeType, type Node, useTreeData } from "../../src/index.js";
 
 const BasicDemo = () => {
@@ -48,7 +48,7 @@ const BasicDemo = () => {
     return (
         <AutoSizer disableHeight className={treeMeasureStyle}>
             {({ width }) => (
-                <RcTree
+                <RcTree key="tree"
                     height={300}
                     width={Math.min(width, 400)}
                     treeData={treeData}

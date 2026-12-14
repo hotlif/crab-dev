@@ -1,15 +1,13 @@
-import { ConfigBoundary, useComponentSize, useConfig, componentDensityMetrics, densityStyles, type ConfigSize, type ConfigDensity } from '@crab-dev/rc-config-provider';
-import { useEffect, useState, useRef, useMemo, useId } from "react";
-import type { Key, FC, ReactNode, HTMLAttributes, MouseEvent, SetStateAction, Dispatch, SyntheticEvent } from "react";
-import { createPortal } from "react-dom";
+import { ConfigBoundary, useConfig, componentDensityMetrics, densityStyles, type ConfigSize, type ConfigDensity } from '@crab-dev/rc-config-provider';
+import { bind, createPortal, useEffect, useLayoutEffect, useState, useRef, useId } from "@crab-dev/aot-dom";
+import type { Key, Component, Child, HTMLAttributes, DOMEvent, SetStateAction, Dispatch } from "@crab-dev/aot-dom";
 import { css, cx } from "@crab-dev/css";
-import { DndContext, DragOverlay } from "@dnd-kit/core";
+import { useTreeDrag } from './tree-drag.js';
 import type { TreeDragAbortEvent, TreeDragCancelEvent, TreeDragContext, TreeDragEndEvent, TreeDragMoveEvent, TreeDragOverEvent, TreeDragPendingEvent, TreeDragStartEvent } from './drag-types.js';
-import { SortableContext } from "@dnd-kit/sortable";
 import RcVirtual, { type VirtualHandle } from "@crab-dev/rc-virtual";
 import { useAnimatedRows, useKeyDown, useMediaQuery, useControllableValue } from "@crab-dev/rc-hooks";
 import token from "./token.js";
-import { LoadStateType, NodeType, OverStateEnum, type Node, type OverState } from "./type.js";
+import { LoadStateType, NodeType, OverStateEnum, type Node } from "./type.js";
 import NodeItem, { type NodeItemProps } from "./nodeItem.js";
 import { belongsToNode, getDescendantIds, getHalfCheckedKeys, getLoadReadyTreeNodeData, loadDataFunc } from "./util.js";
 
@@ -100,7 +98,7 @@ interface TreeBaseProps extends Omit<
     rendererContextMenu?: (param: {
         node: Node | null,
         hide: () => void
-    }) => ReactNode
+    }) => Child
 
     /**
      * 展开节点的事件
@@ -150,7 +148,7 @@ interface TreeBaseProps extends Omit<
     /**
      * 右键点击的时候触发的事件
      */
-    onContextMenu?: (event: MouseEvent<HTMLDivElement, globalThis.MouseEvent>, node: Node | null) => void;
+    onContextMenu?: (event: DOMEvent<HTMLDivElement, MouseEvent>, node: Node | null) => void;
 
     /**
      * 是否开启复选框
@@ -176,7 +174,7 @@ interface TreeBaseProps extends Omit<
     /**
      * 双击节点标题行时触发。常用于进入 inline 编辑模式。
      */
-    onNodeDoubleClick?: (node: Node, event: MouseEvent<HTMLDivElement, globalThis.MouseEvent>) => void
+    onNodeDoubleClick?: (node: Node, event: DOMEvent<HTMLDivElement, MouseEvent>) => void
 
     /**
      * 节点 inline 编辑完成时触发。
@@ -199,23 +197,23 @@ interface TreeBaseProps extends Omit<
 }
 
 
-export interface TreeSelectedKeysChangeDetails { reason: 'select'; node: Node; event?: SyntheticEvent<HTMLElement>; selected: boolean; }
-export interface TreeCheckedKeysChangeDetails { reason: 'check'; node: Node; event?: SyntheticEvent<HTMLElement>; checked: boolean; halfCheckedKeys: Key[]; }
-export interface TreeExpandedKeysChangeDetails { reason: 'expand'; node: Node; event?: SyntheticEvent<HTMLElement>; expanded: boolean; }
+export interface TreeSelectedKeysChangeDetails { reason: 'select'; node: Node; event?: DOMEvent<HTMLElement>; selected: boolean; }
+export interface TreeCheckedKeysChangeDetails { reason: 'check'; node: Node; event?: DOMEvent<HTMLElement>; checked: boolean; halfCheckedKeys: Key[]; }
+export interface TreeExpandedKeysChangeDetails { reason: 'expand'; node: Node; event?: DOMEvent<HTMLElement>; expanded: boolean; }
 
 export type TreeProps = TreeBaseProps
     & ({ selectedKeys: Key[]; defaultSelectedKeys?: never } | { selectedKeys?: undefined; defaultSelectedKeys?: Key[] })
     & ({ checkedKeys: Key[]; defaultCheckedKeys?: never } | { checkedKeys?: undefined; defaultCheckedKeys?: Key[] })
     & ({ expandedKeys: Key[]; defaultExpandedKeys?: never } | { expandedKeys?: undefined; defaultExpandedKeys?: Key[] });
 
-const Tree: FC<TreeProps> = ({
+const Tree: Component<TreeProps> = ({
     treeData,
     width,
     height,
     expandedKeys: expandedKeysProp,
-    defaultExpandedKeys = [],
+    defaultExpandedKeys,
     selectedKeys: selectedKeysProp,
-    defaultSelectedKeys = [],
+    defaultSelectedKeys,
     draggable = false,
     showLine,
     size: sizeProp,
@@ -238,7 +236,7 @@ const Tree: FC<TreeProps> = ({
     filterTreeNode,
     checkable,
     checkedKeys: checkedKeysProp,
-    defaultCheckedKeys = [],
+    defaultCheckedKeys,
     onCheckedKeysChange,
     onEditEnd,
     renderEditInput,
@@ -249,35 +247,45 @@ const Tree: FC<TreeProps> = ({
     'aria-describedby': ariaDescribedby,
     role = 'tree',
     ...restProps
-}) => {
-    const size = useComponentSize(sizeProp);
+}: TreeProps) => {
     const config = useConfig();
-    const density = densityProp ?? config.density;
+    const size = () => sizeProp ?? config.size;
+    const density = () => densityProp ?? config.density;
     const coarsePointer = useMediaQuery('(pointer: coarse)');
-    const densityNodeHeight = componentDensityMetrics[density].navigation;
-    const defaultNodeHeight = nodeHeight ?? (coarsePointer ? Math.max(densityNodeHeight, 48) : densityNodeHeight);
-    const resolveNodeHeight = (node: Pick<Node, 'height'> | null) => node?.height ?? defaultNodeHeight;
-    const [selectedKeys, setSelectedKeys] = useControllableValue<Key[], [TreeSelectedKeysChangeDetails]>({ value: selectedKeysProp, defaultValue: defaultSelectedKeys, onValueChange: onSelectedKeysChange });
-    const [checkedKeys, setCheckedKeys] = useControllableValue<Key[], [TreeCheckedKeysChangeDetails]>({ value: checkedKeysProp, defaultValue: defaultCheckedKeys, onValueChange: onCheckedKeysChange });
-    const [expandedKeys, setExpandedKeys] = useControllableValue<Key[], [TreeExpandedKeysChangeDetails]>({ value: expandedKeysProp, defaultValue: defaultExpandedKeys, onValueChange: onExpandedKeysChange });
-    const onSelect = (details: { event?: SyntheticEvent<HTMLElement>; selectedKeys: Key[]; node: Node; isSelect: boolean }) => {
+    const densityNodeHeight = () => componentDensityMetrics[density()].navigation;
+    const defaultNodeHeight = () => nodeHeight ?? (coarsePointer() ? Math.max(densityNodeHeight(), 48) : densityNodeHeight());
+    const resolveNodeHeight = (node: Pick<Node, 'height'> | null) => node?.height ?? defaultNodeHeight();
+    const [selectedKeys, setSelectedKeys] = useControllableValue<Key[], [TreeSelectedKeysChangeDetails]>({
+        get value() { return selectedKeysProp; },
+        defaultValue: defaultSelectedKeys ?? [],
+        onValueChange: (keys, details) => onSelectedKeysChange?.(keys, details),
+    });
+    const [checkedKeys, setCheckedKeys] = useControllableValue<Key[], [TreeCheckedKeysChangeDetails]>({
+        get value() { return checkedKeysProp; },
+        defaultValue: defaultCheckedKeys ?? [],
+        onValueChange: (keys, details) => onCheckedKeysChange?.(keys, details),
+    });
+    const [expandedKeys, setExpandedKeys] = useControllableValue<Key[], [TreeExpandedKeysChangeDetails]>({
+        get value() { return expandedKeysProp; },
+        defaultValue: defaultExpandedKeys ?? [],
+        onValueChange: (keys, details) => onExpandedKeysChange?.(keys, details),
+    });
+    const onSelect = (details: { event?: DOMEvent<HTMLElement>; selectedKeys: Key[]; node: Node; isSelect: boolean }) => {
         setSelectedKeys(details.selectedKeys, { reason: 'select', node: details.node, event: details.event, selected: details.isSelect });
     };
     const nodeId = useId();
     // 可变实例状态：选择变化时定位虚拟列表，不参与节点渲染。
     const gridRef = useRef<VirtualHandle>(null);
-    const [activeId, setActiveId] = useState<Node['id'] | null>(null);
     const [keyboardEvent] = useKeyDown();
     const [mouseContextMenuNodeTitlePosition, setContextMenuNodeTitlePosition] = useState<number[]>([0, 0]);
     const [isOpenContextMenu, setIsOpenContextMenu] = useState<boolean>(false);
     const contextMenuNode = useRef<Node | null>(null);
     const divRef = useRef<HTMLDivElement>(null);
     const contextMenuDivRef = useRef<HTMLDivElement>(null);
-    const [overState, setOverState] = useState<OverState | null>(null);
-    // ref 同步追踪最新 overState，让 onDragEnd 在 React 尚未重新渲染时也能读到正确值
-    const overStateRef = useRef<OverState | null>(null);
-    // 动态 <style> 标签，用 !important 覆盖所有子节点的 cursor，body.style.cursor 会被子节点自身 cursor 覆盖
-    const dragCursorStyleRef = useRef<HTMLStyleElement | null>(null);
+    const drag = useTreeDrag(divRef, () => ({
+        treeData, draggable, allowDrop, onDragAbort, onDragPending,
+        onDragStart, onDragMove, onDragOver, onDragEnd, onDragCancel,
+    }));
 
     useEffect(() => {
         if (loadData) {
@@ -299,8 +307,6 @@ const Tree: FC<TreeProps> = ({
         document.addEventListener("click", onClick);
         return () => {
             document.removeEventListener("click", onClick);
-            dragCursorStyleRef.current?.remove();
-            dragCursorStyleRef.current = null;
         }
     }, [])
 
@@ -313,9 +319,8 @@ const Tree: FC<TreeProps> = ({
         return getLoadReadyTreeNodeData(null, nodes);;
     }
 
-    let activeNode: Node | null = null;
     // 昂贵计算：大型树的筛选会重复遍历祖先关系，保留缓存避免无关拖拽状态触发重算。
-    const displayedNodes = useMemo(() => {
+    const displayedNodes = bind(() => {
         const visibleData = filterTreeNode
             ? treeData.filter(node =>
                 filterTreeNode(node) ||
@@ -327,28 +332,26 @@ const Tree: FC<TreeProps> = ({
         visibleData.forEach((node) => {
             if (node.parent === null || expandedKeys?.includes(node.parent.id)) {
                 _displayedNodes.push(node);
-                if (activeId === node.id) {
-                    activeNode = node;
-                }
+
             }
         });
         return getDisplayedNodes(_displayedNodes);
-    }, [treeData, expandedKeys, filterTreeNode]);
+    }, () => [treeData, expandedKeys, filterTreeNode]);
 
     const motionRows = useAnimatedRows(displayedNodes, {
         keyFor: node => node.id,
         sizeFor: resolveNodeHeight,
-        trigger: JSON.stringify(expandedKeys),
+        get trigger() { return JSON.stringify(expandedKeys); },
         rootRef: divRef,
         motionProperty: '--tree-row-motion',
-        enabled: activeId === null && !filterTreeNode,
+        get enabled() { return drag.active() === null && !filterTreeNode; },
     });
-    const selectedId = selectedKeys[selectedKeys.length - 1];
-    const selectedIndex = displayedNodes.findIndex(node => node.id === selectedId);
-    useEffect(() => {
-        const rowIndex = motionRows.findIndex(row => row.key === selectedId && !row.exiting);
+    const selectedId = () => selectedKeys[selectedKeys.length - 1];
+    const selectedIndex = () => displayedNodes().findIndex(node => node.id === selectedId());
+    useLayoutEffect(() => {
+        const rowIndex = motionRows().findIndex(row => row.key === selectedId() && !row.exiting);
         if (height > 0 && rowIndex >= 0) gridRef.current?.scrollToCell({ rowIndex });
-    }, [height, selectedIndex]);
+    }, () => [height, selectedIndex(), selectedId()]);
 
     const onExpanded: NonNullable<NodeItemProps["onExpanded"]> = (e) => {
         if (e.node.loadState === LoadStateType.UNLOADED && !expandedKeys?.includes(e.node.id)) {
@@ -381,7 +384,7 @@ const Tree: FC<TreeProps> = ({
         setExpandedKeys(expanded ? [...expandedKeys, e.node.id] : expandedKeys.filter(key => key !== e.node.id), { reason: 'expand', node: e.node, event: e.event, expanded });
     }
 
-    const handleCheck = (node: Node, checked: boolean, event?: SyntheticEvent<HTMLElement>) => {
+    const handleCheck = (node: Node, checked: boolean, event?: DOMEvent<HTMLElement>) => {
         const descendants = getDescendantIds(node, treeData);
         let newCheckedKeys: Key[];
         if (checked) {
@@ -409,16 +412,6 @@ const Tree: FC<TreeProps> = ({
         }
     }
 
-    const [divLeft, divTop] = getLeftAndTop();
-
-    const dragStartPosition = useRef<{
-        x: number
-        y: number
-    }>({
-        x: 0,
-        y: 0
-    })
-
     const getContextMenuPosition = (x: number, y: number) => {
         let nY = y;
         let nX = x;
@@ -437,419 +430,323 @@ const Tree: FC<TreeProps> = ({
     }
 
 
-    // Keep the virtual offsets and rendered rows in agreement when input mode changes.
-    const gridTemplateRows = motionRows.map(row => row.size);
+    // Keep virtual offsets and rendered rows in agreement on density changes.
+    const gridTemplateRows = bind(() => motionRows().map(row => row.size), () => [motionRows()]);
+    const columns = bind(() => [width], () => [width]);
+    const renderRows = bind(() => (rowRange: [number, number]) => {
+        const nodes: Child[] = [
+            <div
+                key="__tree-top-padding__"
+                aria-hidden="true"
+                className={css`
+                        display: block;
+                        height: var(--crab-rc-virtual-top-padding-height, 0px);
+                        width: 100%;
+                    `}
+            />
+        ];
+        let rowIndex = rowRange[0];
 
-    return (
-        <DndContext
-            onDragAbort={(event) => {
-                onDragAbort?.(event, {
-                    overState
-                })
-            }}
-            onDragPending={(event) => {
-                onDragPending?.(event, {
-                    overState
-                })
-            }}
-            onDragStart={(event) => {
-                setActiveId(event.active.id);
-                const activatorEvent = event.activatorEvent as PointerEvent;
-                dragStartPosition.current.x = activatorEvent.clientX;
-                dragStartPosition.current.y = activatorEvent.clientY;
-                activatorEvent.preventDefault();
-                onDragStart?.(event, {
-                    overState,
-                })
-            }}
-            onDragMove={(event) => {
-                if (event.over && event.over.id !== event.active.id) {
-                    const rect = event.over.rect;
-                    const top = dragStartPosition.current.y + event.delta.y - rect.top
-                    const left = dragStartPosition.current.x + event.delta.x - rect.left
+        const halfCheckedKeys = checkable
+            ? getHalfCheckedKeys(checkedKeys as Node["id"][], treeData)
+            : [];
 
-                    let nextPosition: OverStateEnum;
-                    if (left >= rect.width / 3) {
-                        nextPosition = OverStateEnum.INSIDE;
-                    } else if (top <= rect.height / 3) {
-                        nextPosition = OverStateEnum.UPWARD;
-                    } else {
-                        nextPosition = OverStateEnum.DOWN;
-                    }
-
-                    const dragNode = treeData.find(n => n.id === event.active.id) ?? null;
-                    const targetNode = treeData.find(n => n.id === event.over!.id) ?? null;
-                    const allowed = dragNode && targetNode && allowDrop
-                        ? allowDrop({ dragNode, targetNode, position: nextPosition })
-                        : true;
-
-                    if (allowed) {
-                        const next = { id: event.over.id, state: nextPosition };
-                        overStateRef.current = next;
-                        setOverState(next);
-                        if (dragCursorStyleRef.current) {
-                            dragCursorStyleRef.current.textContent = '';
-                        }
-                    } else {
-                        overStateRef.current = null;
-                        setOverState(null);
-                        if (!dragCursorStyleRef.current) {
-                            dragCursorStyleRef.current = document.createElement('style');
-                            document.head.appendChild(dragCursorStyleRef.current);
-                        }
-                        dragCursorStyleRef.current.textContent = '* { cursor: not-allowed !important; }';
-                    }
-                } else {
-                    overStateRef.current = null;
-                    setOverState(null);
-                    if (dragCursorStyleRef.current) {
-                        dragCursorStyleRef.current.textContent = '';
-                    }
-                }
-                onDragMove?.(event, {
-                    overState
-                })
-            }}
-            onDragOver={(event) => {
-                onDragOver?.(event, {
-                    overState
-                })
-            }}
-            onDragEnd={(event) => {
-                const latestOverState = overStateRef.current;
-                overStateRef.current = null;
-                dragStartPosition.current.x = 0;
-                dragStartPosition.current.y = 0;
-                setOverState(null);
-                if (dragCursorStyleRef.current) {
-                    dragCursorStyleRef.current.textContent = '';
-                }
-                onDragEnd?.(event, {
-                    overState: latestOverState
-                })
-            }}
-            onDragCancel={(event) => {
-                overStateRef.current = null;
-                if (dragCursorStyleRef.current) {
-                    dragCursorStyleRef.current.textContent = '';
-                }
-                onDragCancel?.(event, {
-                    overState
-                })
-            }}
-        >
-            <SortableContext
-                disabled={!draggable}
-                items={activeId !== null ? displayedNodes : []}
-            >
-                <div
-                    ref={divRef}
-                    tabIndex={0}
-                    dir={restProps.dir}
-                    role={role}
-                    aria-label={ariaLabel}
-                    aria-labelledby={ariaLabelledby}
-                    aria-describedby={ariaDescribedby}
-                    aria-activedescendant={selectedId != null && selectedIndex >= 0 ? `${nodeId}-${encodeURIComponent(String(selectedId))}` : undefined}
-                    className={cx(densityStyles[density], css`
-                        display: inline-block;
-                        position: relative;
-                        --tree-row-motion: ${token.motion.rows.transition};
-                        color: ${token.root.color};
-                        font-family: ${token.root['font-family']};
-                        &:focus-visible { outline: ${token.root['outline-width-focus']} solid ${token.root['outline-color-focus']}; outline-offset: ${token.root['outline-offset-focus']}; }
-                        /* Paint above positioned selected rows without changing the measured box. */
-                        &:focus-visible::after {
-                            content: '';
-                            position: absolute;
-                            inset: 0;
-                            z-index: 2;
-                            pointer-events: none;
-                            outline: inherit;
-                            outline-offset: inherit;
-                        }
-                        @media (forced-colors: active) { &:focus-visible { outline-color: Highlight; } }
-                    `)}
-                    onKeyDown={(e) => {
-                        if (e.defaultPrevented) return;
-                        // Fields own their keys. Other node actions still allow
-                        // arrow navigation, while native Enter activates the action.
-                        const ElementConstructor = e.currentTarget.ownerDocument.defaultView?.Element;
-                        if (ElementConstructor && e.target instanceof ElementConstructor && e.target !== e.currentTarget) {
-                            if (e.target.closest('input, textarea, select, [contenteditable="true"], [role="checkbox"], [role="combobox"]')) return;
-                            if (e.key === 'Enter' && e.target.closest('button, [role="button"]')) return;
-                        }
-                        // Use the rendered direction, including native dir overrides
-                        // and the current Document, so keys follow the visible hierarchy.
-                        const isRtl = e.currentTarget.ownerDocument.defaultView?.getComputedStyle(e.currentTarget).direction === 'rtl';
-                        const focusedId = selectedKeys[selectedKeys.length - 1];
-                        const focusedIndex = focusedId != null
-                            ? displayedNodes.findIndex(n => n.id === focusedId)
-                            : -1;
-
-                        if (e.key === "ArrowDown") {
-                            e.preventDefault();
-                            for (let i = focusedIndex + 1; i < displayedNodes.length; i++) {
-                                const n = displayedNodes[i];
-                                if (!n.disabled) {
-                                    onSelect?.({ event: e, selectedKeys: [n.id], node: n, isSelect: true });
-                                    break;
-                                }
-                            }
-                        } else if (e.key === "ArrowUp") {
-                            e.preventDefault();
-                            for (let i = focusedIndex - 1; i >= 0; i--) {
-                                const n = displayedNodes[i];
-                                if (!n.disabled) {
-                                    onSelect?.({ event: e, selectedKeys: [n.id], node: n, isSelect: true });
-                                    break;
-                                }
-                            }
-                        } else if (e.key === (isRtl ? "ArrowLeft" : "ArrowRight")) {
-                            e.preventDefault();
-                            if (focusedIndex >= 0) {
-                                const n = displayedNodes[focusedIndex];
-                                if (n.type === NodeType.FOLDER && !expandedKeys?.includes(n.id)) {
-                                    onExpanded({ node: n, event: e });
-                                }
-                            }
-                        } else if (e.key === (isRtl ? "ArrowRight" : "ArrowLeft")) {
-                            e.preventDefault();
-                            if (focusedIndex >= 0) {
-                                const n = displayedNodes[focusedIndex];
-                                if (n.type === NodeType.FOLDER && expandedKeys?.includes(n.id)) {
-                                    onExpanded({ node: n, event: e });
-                                } else if (n.parent != null) {
-                                    const parentIndex = displayedNodes.findIndex(p => p.id === n.parent!.id);
-                                    if (parentIndex >= 0) {
-                                        const parent = displayedNodes[parentIndex];
-                                        onSelect?.({ event: e, selectedKeys: [parent.id], node: parent, isSelect: true });
-                                    }
-                                }
-                            }
-                        } else if (e.key === "Enter") {
-                            e.preventDefault();
-                            if (focusedIndex >= 0) {
-                                const n = displayedNodes[focusedIndex];
-                                if (!n.disabled) {
-                                    const isSelect = !selectedKeys.includes(n.id);
-                                    onSelect?.({ event: e, selectedKeys: isSelect ? [n.id] : [], node: n, isSelect });
-                                }
-                            }
-                        }
+        const getNodeItemElement = (node: Node) => {
+            return (
+                <NodeItem
+                    key={node.id}
+                    id={`${nodeId}-${encodeURIComponent(String(node.id))}`}
+                    node={node}
+                    overState={drag.over()}
+                    isDragging={drag.active()?.id === node.id}
+                    isSorting={drag.active() !== null}
+                    selectedKeys={selectedKeys}
+                    size={size()}
+                    loading={node.loadState === LoadStateType.LOADING}
+                    expanded={expandedKeys?.includes(node.id) === true}
+                    draggable={draggable}
+                    showLine={showLine}
+                    checkable={checkable}
+                    checked={checkedKeys.includes(node.id)}
+                    indeterminate={halfCheckedKeys.includes(node.id)}
+                    onCheck={(c, event) => handleCheck(node, c, event)}
+                    onEditEnd={onEditEnd}
+                    keyboardFocusRef={divRef}
+                    renderEditInput={renderEditInput}
+                    dragBadgeLabels={dragBadgeLabels}
+                    onDoubleClick={(e) => {
+                        e.stopPropagation();
+                        onNodeDoubleClick?.(node, e);
                     }}
-                    onContextMenu={e => {
+                    onTitleClick={(e) => {
+                        divRef.current?.focus();
+                        if (keyboardEvent.current?.ctrlKey === true) {
+                            if (selectedKeys.includes(node.id)) {
+                                const newSelectNodeKeys = selectedKeys.filter(element => element !== node.id);
+                                onSelect?.({
+                                    event: e,
+                                    selectedKeys: newSelectNodeKeys,
+                                    node: node,
+                                    isSelect: false
+                                })
+                            } else {
+                                const nextSelectedKeys = [...selectedKeys, node.id];
+                                onSelect?.({
+                                    event: e,
+                                    selectedKeys: nextSelectedKeys,
+                                    node: node,
+                                    isSelect: true
+                                })
+                            }
+                        } else {
+                            if (selectedKeys.includes(node.id)) {
+                                onSelect?.({
+                                    event: e,
+                                    selectedKeys: [],
+                                    node: node,
+                                    isSelect: false
+                                })
+                            } else {
+                                onSelect?.({
+                                    event: e,
+                                    selectedKeys: [node.id],
+                                    node: node,
+                                    isSelect: true
+                                })
+                            }
+                        }
+                        setIsOpenContextMenu(false);
+                    }}
+                    onExpanded={onExpanded}
+                    onTitleContextMenu={(e) => {
                         const x = e.clientX;
                         const y = e.clientY;
-
-                        setContextMenuNodeTitlePosition([x, y]);
                         setIsOpenContextMenu(true);
-                        contextMenuNode.current = null;
+                        const {
+                            x: nX,
+                            y: nY
+                        } = getContextMenuPosition(x, y);
+                        setContextMenuNodeTitlePosition([nX, nY]);
+                        contextMenuNode.current = node;
+                        onContextMenu?.(e, node)
+                        e.stopPropagation();
                         e.preventDefault();
-                        onContextMenu?.(e, null);
+                    }}
+                />
+            )
+        }
+
+        for (; rowIndex <= rowRange[1]; rowIndex += 1) {
+            const motionRow = motionRows()[rowIndex];
+            if (!motionRow) continue;
+            const node = motionRow.item;
+            nodes.push(
+                <div
+                    key={node.id}
+                    inert={motionRow.exiting}
+                    aria-hidden={motionRow.exiting || undefined}
+                    data-moving={motionRow.exiting || motionRow.size !== resolveNodeHeight(node) || undefined}
+                    className={css`
+                        white-space: nowrap;
+                        overflow: visible;
+                        &[data-moving] { overflow: clip; }
+                        position: relative;
+                    `}
+                    style={{
+                        height: gridTemplateRows()[rowIndex] + 'px',
                     }}
                 >
-                    <RcVirtual
-                        {...restProps}
-                        gridRef={gridRef}
-                        gridTemplateColumns={[width]}
-                        gridTemplateRows={gridTemplateRows}
-                        viewportWidth={width}
-                        viewportHeight={height}
-                        onWheel={() => {
-                            setIsOpenContextMenu(false);
-                        }}
-                        renderRows={(rowRange) => {
-                            const nodes: ReactNode[] = [
-                                <div
-                                    key="__tree-top-padding__"
-                                    aria-hidden="true"
-                                    className={css`
-                                            display: block;
-                                            height: var(--crab-rc-virtual-top-padding-height, 0px);
-                                            width: 100%;
-                                        `}
-                                />
-                            ];
-                            let rowIndex = rowRange[0];
-
-                            const halfCheckedKeys = checkable
-                                ? getHalfCheckedKeys(checkedKeys as Node["id"][], treeData)
-                                : [];
-
-                            const getNodeItemElement = (node: Node) => {
-                                return (
-                                    <NodeItem
-                                        key={node.id}
-                                        id={`${nodeId}-${encodeURIComponent(String(node.id))}`}
-                                        node={node}
-                                        overState={overState}
-                                        selectedKeys={selectedKeys}
-                                        size={size}
-                                        loading={node.loadState === LoadStateType.LOADING}
-                                        expanded={expandedKeys?.includes(node.id) === true}
-                                        draggable={draggable}
-                                        showLine={showLine}
-                                        checkable={checkable}
-                                        checked={checkedKeys.includes(node.id)}
-                                        indeterminate={halfCheckedKeys.includes(node.id)}
-                                        onCheck={(c, event) => handleCheck(node, c, event)}
-                                        onEditEnd={onEditEnd}
-                                        keyboardFocusRef={divRef}
-                                        renderEditInput={renderEditInput}
-                                        dragBadgeLabels={dragBadgeLabels}
-                                        onDoubleClick={(e) => {
-                                            e.stopPropagation();
-                                            onNodeDoubleClick?.(node, e);
-                                        }}
-                                        onTitleClick={(e) => {
-                                            divRef.current?.focus();
-                                            if (keyboardEvent.current?.ctrlKey === true) {
-                                                if (selectedKeys.includes(node.id)) {
-                                                    const newSelectNodeKeys = selectedKeys.filter(element => element !== node.id);
-                                                    onSelect?.({
-                                                        event: e,
-                                                        selectedKeys: newSelectNodeKeys,
-                                                        node: node,
-                                                        isSelect: false
-                                                    })
-                                                } else {
-                                                    const nextSelectedKeys = [...selectedKeys, node.id];
-                                                    onSelect?.({
-                                                        event: e,
-                                                        selectedKeys: nextSelectedKeys,
-                                                        node: node,
-                                                        isSelect: true
-                                                    })
-                                                }
-                                            } else {
-                                                if (selectedKeys.includes(node.id)) {
-                                                    onSelect?.({
-                                                        event: e,
-                                                        selectedKeys: [],
-                                                        node: node,
-                                                        isSelect: false
-                                                    })
-                                                } else {
-                                                    onSelect?.({
-                                                        event: e,
-                                                        selectedKeys: [node.id],
-                                                        node: node,
-                                                        isSelect: true
-                                                    })
-                                                }
-                                            }
-                                            setIsOpenContextMenu(false);
-                                        }}
-                                        onExpanded={onExpanded}
-                                        onTitleContextMenu={(e) => {
-                                            const x = e.clientX;
-                                            const y = e.clientY;
-                                            setIsOpenContextMenu(true);
-                                            const {
-                                                x: nX,
-                                                y: nY
-                                            } = getContextMenuPosition(x, y);
-                                            setContextMenuNodeTitlePosition([nX, nY]);
-                                            contextMenuNode.current = node;
-                                            onContextMenu?.(e, node)
-                                            e.stopPropagation();
-                                            e.preventDefault();
-                                        }}
-                                    />
-                                )
-                            }
-
-                            for (; rowIndex <= rowRange[1]; rowIndex += 1) {
-                                const motionRow = motionRows[rowIndex];
-                                if (!motionRow) continue;
-                                const node = motionRow.item;
-                                nodes.push(
-                                    <div
-                                        key={node.id}
-                                        inert={motionRow.exiting}
-                                        aria-hidden={motionRow.exiting || undefined}
-                                        data-moving={motionRow.exiting || motionRow.size !== resolveNodeHeight(node) || undefined}
-                                        className={css`
-                                            white-space: nowrap;
-                                            overflow: visible;
-                                            &[data-moving] { overflow: clip; }
-                                            position: relative;
-                                        `}
-                                        style={{
-                                            height: gridTemplateRows[rowIndex],
-                                        }}
-                                    >
-                                        {getNodeItemElement(node)}
-                                    </div>
-                                )
-                            }
-                            nodes.push(
-                                <div
-                                    key="__tree-bottom-padding__"
-                                    aria-hidden="true"
-                                    className={css`
-                                        display: block;
-                                        height: var(--crab-rc-virtual-bottom-padding-height, 0px);
-                                        width: 100%;
-                                    `}
-                                />
-                            )
-                            return nodes;
-                        }}
-                    />
-                    {activeNode ? (
-                        createPortal(
-                            <ConfigBoundary>
-                                <DragOverlay
-                                    className={css`
-                                        pointer-events: none;
-                                        border-radius: 4px;
-                                        box-shadow: ${token["drag-overlay"]["box-shadow"]};
-                                    `}
-                                >
-                                    <NodeItem
-                                        loading={false}
-                                        node={activeNode}
-                                        overState={null}
-                                        selectedKeys={[]}
-                                        style={{
-                                            height: resolveNodeHeight(activeNode),
-                                            width: width,
-                                            borderRadius: 4,
-                                            opacity: 1,
-                                        }}
-                                        expanded={expandedKeys?.includes((activeNode as Node )?.id) === true}
-                                    />
-                                </DragOverlay>
-                            </ConfigBoundary>,
-                            document.body
-                        )
-                    ): null}
-
-                    <div
-                        className={css`
-                            z-index: ${token['context-menu']['z-index']};
-                            position: absolute;
-                            box-shadow: ${token["context-menu"]["box-shadow"]};
-                        `}
-                        style={{
-                            visibility: isOpenContextMenu ? "visible" : "hidden",
-                            left: mouseContextMenuNodeTitlePosition[0] - divLeft,
-                            top: mouseContextMenuNodeTitlePosition[1] - divTop
-                        }}
-                        ref={contextMenuDivRef}
-                    >
-                        {rendererContextMenu?.({
-                            node: contextMenuNode.current,
-                            hide
-                        })}
-                    </div>
-
+                    {getNodeItemElement(node)}
                 </div>
-            </SortableContext>
-        </DndContext>
-    )
-}
+            )
+        }
+        nodes.push(
+            <div
+                key="__tree-bottom-padding__"
+                aria-hidden="true"
+                className={css`
+                    display: block;
+                    height: var(--crab-rc-virtual-bottom-padding-height, 0px);
+                    width: 100%;
+                `}
+            />
+        )
+        return nodes;
+    }, () => [motionRows(), selectedKeys, expandedKeys, checkedKeys, checkable, treeData,
+        size(), draggable, showLine, drag.active(), drag.over(), renderEditInput, onEditEnd, dragBadgeLabels]);
+    const renderer = { get renderRows() { return renderRows(); } };
+    const overlay = createPortal(
+        <ConfigBoundary>
+            <div
+                data-tree-drag-overlay=""
+                aria-hidden="true"
+                className={css`
+                    position: fixed;
+                    z-index: ${token['context-menu']['z-index']};
+                    pointer-events: none;
+                    border-radius: 4px;
+                    box-shadow: ${token["drag-overlay"]["box-shadow"]};
+                `}
+                style={() => ({
+                    top: (drag.bounds()?.top ?? 0) + 'px',
+                    left: (drag.bounds()?.left ?? 0) + 'px',
+                    width: width + 'px',
+                    height: resolveNodeHeight(drag.active()) + 'px',
+                })}
+            >
+                {() => drag.active()?.title}
+            </div>
+        </ConfigBoundary>,
+        document.body,
+    );
+
+    return (
+        <div
+            ref={divRef}
+            tabIndex={0}
+            dir={restProps.dir}
+            role={role}
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledby}
+            aria-describedby={ariaDescribedby}
+            aria-activedescendant={() => selectedId() != null && selectedIndex() >= 0 ? `${nodeId}-${encodeURIComponent(String(selectedId()))}` : undefined}
+            className={() => cx(densityStyles[density()], css`
+                display: inline-block;
+                position: relative;
+                --tree-row-motion: ${token.motion.rows.transition};
+                color: ${token.root.color};
+                font-family: ${token.root['font-family']};
+                &:focus-visible { outline: ${token.root['outline-width-focus']} solid ${token.root['outline-color-focus']}; outline-offset: ${token.root['outline-offset-focus']}; }
+                /* Paint above positioned selected rows without changing the measured box. */
+                &:focus-visible::after {
+                    content: '';
+                    position: absolute;
+                    inset: 0;
+                    z-index: 2;
+                    pointer-events: none;
+                    outline: inherit;
+                    outline-offset: inherit;
+                }
+                @media (forced-colors: active) { &:focus-visible { outline-color: Highlight; } }
+            `)}
+            onPointerDown={drag.pointerDown}
+            onKeyDown={(e) => {
+                if (e.defaultPrevented || drag.keyDown(e)) return;
+                const nodes = displayedNodes();
+                // Fields own their keys. Other node actions still allow
+                // arrow navigation, while native Enter activates the action.
+                const ElementConstructor = e.currentTarget.ownerDocument.defaultView?.Element;
+                if (ElementConstructor && e.target instanceof ElementConstructor && e.target !== e.currentTarget) {
+                    if (e.target.closest('input, textarea, select, [contenteditable="true"], [role="checkbox"], [role="combobox"]')) return;
+                    if (e.key === 'Enter' && e.target.closest('button, [role="button"]')) return;
+                }
+                // Use the rendered direction, including native dir overrides
+                // and the current Document, so keys follow the visible hierarchy.
+                const isRtl = e.currentTarget.ownerDocument.defaultView?.getComputedStyle(e.currentTarget).direction === 'rtl';
+                const focusedId = selectedKeys[selectedKeys.length - 1];
+                const focusedIndex = focusedId != null
+                    ? nodes.findIndex(n => n.id === focusedId)
+                    : -1;
+
+                if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    for (let i = focusedIndex + 1; i < nodes.length; i++) {
+                        const n = nodes[i];
+                        if (!n.disabled) {
+                            onSelect?.({ event: e, selectedKeys: [n.id], node: n, isSelect: true });
+                            break;
+                        }
+                    }
+                } else if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    for (let i = focusedIndex - 1; i >= 0; i--) {
+                        const n = nodes[i];
+                        if (!n.disabled) {
+                            onSelect?.({ event: e, selectedKeys: [n.id], node: n, isSelect: true });
+                            break;
+                        }
+                    }
+                } else if (e.key === (isRtl ? "ArrowLeft" : "ArrowRight")) {
+                    e.preventDefault();
+                    if (focusedIndex >= 0) {
+                        const n = nodes[focusedIndex];
+                        if (n.type === NodeType.FOLDER && !expandedKeys?.includes(n.id)) {
+                            onExpanded({ node: n, event: e });
+                        }
+                    }
+                } else if (e.key === (isRtl ? "ArrowRight" : "ArrowLeft")) {
+                    e.preventDefault();
+                    if (focusedIndex >= 0) {
+                        const n = nodes[focusedIndex];
+                        if (n.type === NodeType.FOLDER && expandedKeys?.includes(n.id)) {
+                            onExpanded({ node: n, event: e });
+                        } else if (n.parent != null) {
+                            const parentIndex = nodes.findIndex(p => p.id === n.parent!.id);
+                            if (parentIndex >= 0) {
+                                const parent = nodes[parentIndex];
+                                onSelect?.({ event: e, selectedKeys: [parent.id], node: parent, isSelect: true });
+                            }
+                        }
+                    }
+                } else if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (focusedIndex >= 0) {
+                        const n = nodes[focusedIndex];
+                        if (!n.disabled) {
+                            const isSelect = !selectedKeys.includes(n.id);
+                            onSelect?.({ event: e, selectedKeys: isSelect ? [n.id] : [], node: n, isSelect });
+                        }
+                    }
+                }
+            }}
+            onContextMenu={e => {
+                const x = e.clientX;
+                const y = e.clientY;
+
+                setContextMenuNodeTitlePosition([x, y]);
+                setIsOpenContextMenu(true);
+                contextMenuNode.current = null;
+                e.preventDefault();
+                onContextMenu?.(e, null);
+            }}
+        >
+            <RcVirtual
+                {...restProps}
+                gridRef={gridRef}
+                gridTemplateColumns={columns}
+                gridTemplateRows={gridTemplateRows}
+                viewportWidth={width}
+                viewportHeight={height}
+                onWheel={() => {
+                    setIsOpenContextMenu(false);
+                }}
+                {...renderer}
+            />
+            {() => drag.active() ? overlay : null}
+            <div
+                className={css`
+                    z-index: ${token['context-menu']['z-index']};
+                    position: absolute;
+                    box-shadow: ${token["context-menu"]["box-shadow"]};
+                `}
+                style={() => {
+                    const [left, top] = getLeftAndTop();
+                    return {
+                        visibility: isOpenContextMenu ? 'visible' : 'hidden',
+                        left: mouseContextMenuNodeTitlePosition[0] - left + 'px',
+                        top: mouseContextMenuNodeTitlePosition[1] - top + 'px',
+                    };
+                }}
+                ref={contextMenuDivRef}
+            >
+                {() => rendererContextMenu?.({
+                    node: contextMenuNode.current,
+                    hide
+                })}
+            </div>
+
+        </div>
+    );
+};
 
 export default Tree;

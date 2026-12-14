@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import token from '@crab-dev/rc-token-semantic';
 import AutoSizer from '@crab-dev/rc-auto-sizer';
@@ -51,7 +51,7 @@ export default function VisualMatrixDemo() {
                     aria-label="验收状态"
                     value={scenario}
                     onChange={(event) => {
-                        const value = event.target.value;
+                        const value = event.currentTarget.value;
                         setScenario(value);
                         setNodes(
                             value === 'empty'
@@ -70,7 +70,7 @@ export default function VisualMatrixDemo() {
             <section aria-label="Tree visual matrix" className={frame}>
                 <AutoSizer className={measured}>
                     {({ width, height }) => (
-                        <Tree
+                        <Tree key="tree"
                             aria-label="项目文档树"
                             width={width}
                             height={height}

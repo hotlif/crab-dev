@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useEvent, useEffect, useRef } from "@crab-dev/aot-dom";
 
 const activeTableOwners = new WeakMap<Document, symbol>();
 
@@ -7,7 +7,7 @@ const activeTableOwners = new WeakMap<Document, symbol>();
  * 单元格拖选会主动 blur 当前焦点，因此不能只依赖 document.activeElement。
  */
 export interface TableInteractionScope {
-    rootRef: import("react").RefObject<HTMLDivElement | null>;
+    rootRef: import("@crab-dev/aot-dom").Ref<HTMLDivElement | null>;
     activateInteraction: () => void;
     isInteractionActive: () => boolean;
 }
@@ -17,15 +17,15 @@ export function useTableInteractionScope(): TableInteractionScope {
     const ownerRef = useRef(Symbol("rc-table-interaction-owner"));
     const rootRef = useRef<HTMLDivElement>(null);
 
-    const activateInteraction = useCallback(() => {
+    const activateInteraction = useEvent(() => {
         const document = rootRef.current?.ownerDocument;
         if (document) activeTableOwners.set(document, ownerRef.current);
-    }, []);
+    });
 
-    const isInteractionActive = useCallback(() => {
+    const isInteractionActive = useEvent(() => {
         const document = rootRef.current?.ownerDocument;
         return document !== undefined && activeTableOwners.get(document) === ownerRef.current;
-    }, []);
+    });
 
     useEffect(() => {
         const root = rootRef.current;
@@ -52,5 +52,5 @@ export function useTableInteractionScope(): TableInteractionScope {
         };
     }, []);
 
-    return { rootRef, activateInteraction, isInteractionActive };
+    return { get rootRef() { return rootRef; }, get activateInteraction() { return activateInteraction; }, get isInteractionActive() { return isInteractionActive; } };
 }

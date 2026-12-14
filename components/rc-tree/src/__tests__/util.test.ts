@@ -1,11 +1,9 @@
 import { describe, expect, it, beforeEach, mock } from "@crab-dev/wake/test";
 import type { MockFunction } from "@crab-dev/wake/test";
-import type { SetStateAction } from "react";
+import type { SetStateAction } from "@crab-dev/aot-dom";
 import { TreeDataUtil, getLoadReadyTreeNodeData, getTreeNodeDepth, belongsToNode, loadDataFunc } from "../util.js";
 import { LoadStateType, NodeType, OverStateEnum, type Node } from "../type.js";
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+
 const createNode = (id: string | number, overrides: Partial<Node> = {}): Node => ({
     id,
     type: NodeType.FOLDER,

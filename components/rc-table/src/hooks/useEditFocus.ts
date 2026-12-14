@@ -1,11 +1,11 @@
-import { useLayoutEffect, useRef, type Key, type RefObject } from "react";
+import { useLayoutEffect, useRef, type Key, type Ref } from "@crab-dev/aot-dom";
 
 /** Recover only focus lost when an editor is actually removed from this table. */
-export function useEditFocus(editingKey: Key | null | undefined, rootRef: RefObject<HTMLElement | null>, isActive: () => boolean): RefObject<HTMLElement | null> {
+export function useEditFocus(editingKey: () => Key | null | undefined, rootRef: Ref<HTMLElement | null>, isActive: () => boolean): Ref<HTMLElement | null> {
     const focusRef = useRef<HTMLElement | null>(null);
     useLayoutEffect(() => {
         const previous = focusRef.current;
-        if (editingKey != null) {
+        if (editingKey() != null) {
             if (previous && !previous.isConnected) focusRef.current = null;
             return;
         }
@@ -17,6 +17,6 @@ export function useEditFocus(editingKey: Key | null | undefined, rootRef: RefObj
         if (document.activeElement === document.body || document.activeElement === document.documentElement) {
             root.focus({ preventScroll: true });
         }
-    }, [editingKey, rootRef, isActive]);
+    }, () => [editingKey(), rootRef, isActive]);
     return focusRef;
 }

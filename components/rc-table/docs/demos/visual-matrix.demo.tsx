@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import token from '@crab-dev/rc-token-semantic';
 import AutoSizer from '@crab-dev/rc-auto-sizer';
@@ -82,7 +82,7 @@ export default function VisualMatrixDemo() {
         <>
             <label>
                 验收状态{' '}
-                <select aria-label="验收状态" value={state} onChange={(event) => setState(event.target.value)}>
+                <select aria-label="验收状态" value={state} onChange={(event) => setState(event.currentTarget.value)}>
                     <option value="default">已有数据</option>
                     <option value="empty">空数据</option>
                 </select>

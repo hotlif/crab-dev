@@ -2,7 +2,7 @@ export const meta = {
     title: "行展开 · 订单履约详情",
     description: "3,000 笔订单、24 列。切换到 20 行小批次可观察详情展开过渡；完整台账直接更新布局。",
 };
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Table from "../../src/index.js";
 import { makeOrders } from "./_mock.js";

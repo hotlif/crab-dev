@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type Key, type RefObject } from "react";
+import { useEvent, useEffect, useState, type Key, type Ref } from "@crab-dev/aot-dom";
 import type { ColumnType, Row } from "../types.js";
 import type { InternalExpandedRow, InternalGroupRow } from "../util.js";
 import { isInternalRow } from "../util.js";
@@ -9,7 +9,7 @@ export type CellNavDirection = 'tab-forward' | 'tab-backward' | 'enter' | 'shift
 interface UseCellEditNavOptions<T extends Row> {
     editType?: "cell" | "row";
     displayRows: (T | InternalGroupRow<T> | InternalExpandedRow<T>)[];
-    bottomColumnsRef: RefObject<ColumnType<T>[]>;
+    bottomColumnsRef: Ref<ColumnType<T>[]>;
     skipCellSet: Set<string>;
     getCellKey: (rowIndex: number, columnIndex: number) => string;
     selectionColumnName: string;
@@ -50,25 +50,25 @@ export function useCellEditNav<T extends Row>({
 
     useEffect(() => {
         if (editType !== 'cell') setEditingCellPos(null);
-    }, [editType]);
+    });
 
     useEffect(() => {
         if (!editingCellPos) return;
         const rowExists = displayRows.some(row => !isInternalRow(row) && row.id === editingCellPos.rowId);
         const columnExists = (bottomColumnsRef.current ?? []).some(column => column.name === editingCellPos.columnName);
         if (!rowExists || !columnExists) setEditingCellPos(null);
-    }, [editingCellPos, displayRows, bottomColumnsRef]);
+    });
 
-    const isEditableCell = useCallback((rowIndex: number, columnIndex: number): boolean => {
+    const isEditableCell = useEvent((rowIndex: number, columnIndex: number): boolean => {
         const row = displayRows[rowIndex];
         if (!row || isInternalRow(row)) return false;
         if (skipCellSet.has(getCellKey(rowIndex, columnIndex))) return false;
         const col = (bottomColumnsRef.current ?? [])[columnIndex];
         if (!col || !col.editRender || col.name === selectionColumnName) return false;
         return true;
-    }, [displayRows, bottomColumnsRef, skipCellSet, getCellKey, selectionColumnName]);
+    });
 
-    const findNext = useCallback((
+    const findNext = useEvent((
         rowIndex: number,
         columnIndex: number,
         direction: Exclude<CellNavDirection, 'escape'>,
@@ -109,21 +109,21 @@ export function useCellEditNav<T extends Row>({
             }
         }
         return null;
-    }, [displayRows, bottomColumnsRef, isEditableCell]);
+    });
 
-    const startCellEdit = useCallback((rowIndex: number, columnIndex: number) => {
+    const startCellEdit = useEvent((rowIndex: number, columnIndex: number) => {
         if (editType !== 'cell') return;
         const row = displayRows[rowIndex];
         const column = (bottomColumnsRef.current ?? [])[columnIndex];
         if (!row || isInternalRow(row) || !column) return;
         setEditingCellPos({ rowId: row.id, columnName: column.name });
-    }, [editType, displayRows, bottomColumnsRef]);
+    });
 
-    const exitCellEdit = useCallback(() => {
+    const exitCellEdit = useEvent(() => {
         setEditingCellPos(null);
-    }, []);
+    });
 
-    const navigateCellEdit = useCallback((
+    const navigateCellEdit = useEvent((
         rowIndex: number,
         columnIndex: number,
         direction: Exclude<CellNavDirection, 'escape'>,
@@ -139,7 +139,7 @@ export function useCellEditNav<T extends Row>({
             ? { rowId: row.id, columnName: column.name }
             : null);
         return next;
-    }, [findNext, displayRows, bottomColumnsRef]);
+    });
 
-    return { editingCellPos, startCellEdit, exitCellEdit, navigateCellEdit };
+    return { get editingCellPos() { return editingCellPos; }, get startCellEdit() { return startCellEdit; }, get exitCellEdit() { return exitCellEdit; }, get navigateCellEdit() { return navigateCellEdit; } };
 }

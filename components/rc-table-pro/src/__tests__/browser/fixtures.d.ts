@@ -4,7 +4,7 @@ declare module '*/.cache/browser-css.json' {
 }
 
 declare module '*/.cache/sidebar-demo.mjs' {
-    const ActualSidebarDemo: () => import('react').ReactElement;
+    const ActualSidebarDemo: () => import('@crab-dev/aot-dom').Mountable;
     export default ActualSidebarDemo;
-    export const RefreshDemo: () => import('react').ReactElement;
+    export const RefreshDemo: () => import('@crab-dev/aot-dom').Mountable;
 }

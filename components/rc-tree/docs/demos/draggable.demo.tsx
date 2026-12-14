@@ -8,7 +8,7 @@ export const meta = {
     description: "通过 `draggable` 属性启用拖拽功能，支持节点的拖拽排序和层级调整。",
 };
 
-import { type Key, useState } from "react";
+import { type Key, useState } from "@crab-dev/aot-dom";
 import RcTree, { LoadStateType, NodeType, type Node, getTreeNodeDepth, useTreeData } from "../../src/index.js";
 
 const contextActionsStyle = css`
@@ -83,7 +83,7 @@ const DraggableDemo = () => {
     return (
         <AutoSizer disableHeight className={treeMeasureStyle}>
             {({ width }) => (
-                <RcTree
+                <RcTree key="tree"
                     height={400}
                     width={Math.min(width, 300)}
                     treeData={treeData}

@@ -1,5 +1,6 @@
+import { px } from "./geometry.js";
 import { css } from "@crab-dev/css";
-import type { CSSProperties } from "react";
+import type { CSSProperties } from "@crab-dev/aot-dom";
 
 const horizontalStyle = css`
     display: inline-block;
@@ -12,10 +13,10 @@ const verticalStyle: CSSProperties = { display: "block", boxSizing: "border-box"
 
 export function horizontalSpacer(side: "left" | "right", width: number) {
     return <div key={`table-virtual-${side}-padding`} data-rc-table-virtual-spacer={side}
-        aria-hidden="true" className={horizontalStyle} style={{ width: Math.max(0, width) }} />;
+        aria-hidden="true" className={horizontalStyle} style={{ width: px(Math.max(0, width)) }} />;
 }
 
 export function verticalSpacer(side: "top" | "bottom", height: number) {
     return <div key={`table-virtual-${side}-padding`} aria-hidden="true" data-rc-table-virtual-spacer={side}
-        style={{ ...verticalStyle, height: Math.max(0, height) }} />;
+        style={{ ...verticalStyle, height: px(Math.max(0, height)) }} />;
 }

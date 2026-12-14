@@ -2,7 +2,7 @@ export const meta = {
     title: "底部汇总 · 项目预算执行",
     description: "1,200 条预算、23 列，部门筛选后合计 12 个月预算、全年预算、实支与剩余额度，使用率按汇总金额计算。",
 };
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Select from "@crab-dev/rc-select";
 import Table from "../../src/index.js";
 import { departments, makeBudgets, money } from "./_mock.js";
@@ -32,7 +32,7 @@ export default function SummaryDemo() {
         hint="筛选部门后，底部汇总随当前结果更新。整体使用率＝实支合计÷全年预算合计。"
         toolbar={<Select aria-label="筛选预算部门" placeholder="全部部门" value={department || undefined} allowClear
             options={departments.map(item => ({ label: item.name, value: item.name }))}
-            onValueChange={value => setDepartment(value ?? "")} />}
+            onValueChange={(value: string | null | undefined) => setDepartment(value ?? "")} />}
         footer={<p className={noteStyle}>全年预算 {money(planned)} · 截至8月实支 {money(actual)}</p>}>
         {(width, height) => <Table aria-label="项目预算执行与合计" width={width} height={height} rows={rows} columns={columns} showSummary />}
     </DemoFrame>;

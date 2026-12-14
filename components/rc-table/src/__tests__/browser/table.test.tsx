@@ -1,7 +1,7 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
-import { createPortal } from 'react-dom';
-import type { ReactNode } from 'react';
+import { fireEvent, render, renderComponent } from "@crab-dev/wake/test/dom";
+import { createPortal } from "@crab-dev/aot-dom";
+import type { Child } from "@crab-dev/aot-dom";
 import ConfigProvider, { ConfigBoundary, useConfig } from '@crab-dev/rc-config-provider';
 import Button from '@crab-dev/rc-button';
 import type { TableProps } from '../../table.js';
@@ -10,6 +10,7 @@ import type { ColumnType, Row } from '../../types.js';
 // prepared by test:browser. Source CSS mocks cannot expose inline baselines.
 import Table from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
 interface GeometryRow extends Row { dataRef: Record<string, string>; }
 const ROW_COUNT = 200;
@@ -17,9 +18,19 @@ const ROW_HEIGHT = 28;
 const HEADER_HEIGHT = 32;
 const HEIGHT = 240;
 const TOTAL_HEIGHT = ROW_COUNT * ROW_HEIGHT + HEADER_HEIGHT;
-const settleLayout = () => act(async () => {
+const settleLayout = () => (async () => {
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-});
+    flushSync();
+})();
+
+async function settleWheel(viewport: HTMLElement, axis: 'scrollLeft' | 'scrollTop', target: number) {
+    // 逐帧在 act 内提交虚拟窗口的更新，滚动到位后再检查实际布局。
+    const deadline = performance.now() + 1000;
+    do {
+        await settleLayout();
+    } while (viewport[axis] !== target && performance.now() < deadline);
+    expect(viewport[axis]).toBe(target);
+}
 
 function requiredElement<T extends HTMLElement>(root: ParentNode, selector: string): T {
     const element = root.querySelector<T>(selector);
@@ -47,12 +58,11 @@ it('preserves manual scrolling on search data refresh and still locates keyword 
         height: 30,
         dataRef: { value: index === 1 || index === 80 ? 'alpha beta' : `Row ${index}` },
     }));
-    const table = (data: GeometryRow[], keyword = 'alpha', activeMatchIndex = 0) => <>
-        <style>{compiledCss}</style>
-        <Table width={320} height={200} rows={data} columns={searchColumns}
-            highlightKeyword={keyword} activeMatchIndex={activeMatchIndex} />
-    </>;
-    const view = await render(table(searchRows));
+    const table = (data: GeometryRow[], keyword = 'alpha', activeMatchIndex = 0) => ({
+        width: 320, height: 200, rows: data, columns: searchColumns, highlightKeyword: keyword, activeMatchIndex,
+    });
+    await render(<style>{compiledCss}</style>);
+    const view = await renderComponent(Table<GeometryRow>, table(searchRows));
     await settleLayout();
     const root = requiredElement<HTMLElement>(view.container, '[role="grid"]');
     const viewport = Array.from(root.querySelectorAll<HTMLElement>('div')).find(element =>
@@ -60,19 +70,18 @@ it('preserves manual scrolling on search data refresh and still locates keyword 
     if (!viewport) throw new Error('Missing search Table vertical viewport');
     const scrollAway = async () => {
         await fireEvent(viewport, new WheelEvent('wheel', { deltaY: 900 - viewport.scrollTop, bubbles: true, cancelable: true }));
-        await settleLayout();
-        expect(viewport.scrollTop).toBe(900);
+        await settleWheel(viewport, 'scrollTop', 900);
     };
     await scrollAway();
     const refreshedRows = searchRows.map(row => ({ ...row, dataRef: { ...row.dataRef } }));
-    await view.rerender(table(refreshedRows));
+    await view.updateProps(table(refreshedRows));
     await settleLayout();
     expect(viewport.scrollTop).toBe(900);
-    await view.rerender(table(refreshedRows, 'beta'));
+    await view.updateProps(table(refreshedRows, 'beta'));
     await settleLayout();
     expect(viewport.scrollTop).toBeLessThan(100);
     await scrollAway();
-    await view.rerender(table(refreshedRows, 'beta', 1));
+    await view.updateProps(table(refreshedRows, 'beta', 1));
     await settleLayout();
     expect(viewport.scrollTop).toBeGreaterThan(2_000);
     await view.unmount();
@@ -93,7 +102,7 @@ it('navigates a virtual grid, extends and shrinks a range, and pastes, undoes an
         clipboardData.setData('text/plain', text);
         await fireEvent(grid, new globalThis.ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
     };
-    await act(() => grid.focus());
+    await (() => grid.focus())(); flushSync();
     await key('ArrowDown');
     await key('ArrowRight', { shiftKey: true });
     await key('ArrowDown', { shiftKey: true });
@@ -117,7 +126,7 @@ it('navigates a virtual grid, extends and shrinks a range, and pastes, undoes an
     await view.unmount();
 });
 
-for (const designSystem of ['md3', 'macos', 'shadcn'] as const)
+for (const designSystem of ['crab'] as const)
 for (const colorMode of ['light', 'dark'] as const)
 for (const destination of ['grid', 'outside'] as const)
 it(`${designSystem}/${colorMode}: commits in its editor Document and preserves ${destination} focus`, async () => {
@@ -144,7 +153,7 @@ it(`${designSystem}/${colorMode}: commits in its editor Document and preserves $
         const cell = requiredElement<HTMLElement>(owner, '[role="gridcell"]');
         await fireEvent(cell, new MouseEvent('dblclick', { bubbles: true, button: 0 }));
         const editor = requiredElement<HTMLInputElement>(owner, 'input[aria-label="Frame editor"]');
-        await act(() => editor.focus());
+        await (() => editor.focus())(); flushSync();
         expect(owner.activeElement).toBe(editor);
         expect(document.activeElement === frame).toBe(true);
         await fireEvent(editor, new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter' }));
@@ -239,7 +248,7 @@ describe('Table published virtual row geometry', () => {
         const initialLeftGap = requiredElement<HTMLElement>(first, '[data-rc-table-virtual-spacer="left"]');
 
         await fireEvent(grid, new WheelEvent('wheel', { deltaX: 800, bubbles: true, cancelable: true }));
-        await settleLayout();
+        await settleWheel(grid, 'scrollLeft', 800);
         const horizontalFirst = requiredElement<HTMLElement>(grid, '[data-row-index="0"]');
         const spacers = Array.from(horizontalFirst.children).filter((element): element is HTMLElement => element instanceof HTMLElement && !element.hasAttribute('role'));
         expect(spacers).toHaveLength(2);
@@ -254,7 +263,7 @@ describe('Table published virtual row geometry', () => {
         expect(grid.scrollHeight).toBe(TOTAL_HEIGHT);
 
         await fireEvent(grid, new WheelEvent('wheel', { deltaY: 1_000_000, bubbles: true, cancelable: true }));
-        await settleLayout();
+        await settleWheel(grid, 'scrollTop', TOTAL_HEIGHT - HEIGHT);
         const last = requiredElement<HTMLElement>(grid, '[data-row-index="199"]');
         expect(grid.scrollHeight).toBe(TOTAL_HEIGHT);
         expect(last.getBoundingClientRect().height).toBe(ROW_HEIGHT);
@@ -274,8 +283,7 @@ describe('Table published virtual row geometry', () => {
         expect(grid.querySelector('[data-rc-table-virtual-spacer="right"]')).toBeNull();
         expect(grid.scrollWidth).toBe(2_400);
         await fireEvent(grid, new WheelEvent('wheel', { deltaX: 10_000, bubbles: true, cancelable: true }));
-        await settleLayout();
-        expect(grid.scrollLeft).toBe(2_400 - tableProps.width);
+        await settleWheel(grid, 'scrollLeft', 2_400 - tableProps.width);
         const last = requiredElement<HTMLElement>(grid, '[data-row-index="0"] > [aria-colindex="20"]');
         expect(last.getBoundingClientRect().right).toBeCloseTo(grid.getBoundingClientRect().right, 1);
         expect(grid.querySelector('[data-rc-table-virtual-spacer="right"]')).toBeNull();
@@ -312,8 +320,7 @@ describe('Table fixed columns with real CSS and browser layout', () => {
         if (!scrollContainer) throw new Error('Missing horizontal scroll viewport');
         for (const left of [200, 800, 1060, 0]) {
             await fireEvent(scrollContainer, new WheelEvent('wheel', { deltaX: left - scrollContainer.scrollLeft, bubbles: true, cancelable: true }));
-            await settleLayout();
-            expect(scrollContainer.scrollLeft).toBe(left);
+            await settleWheel(scrollContainer, 'scrollLeft', left);
             const currentCells = getFixedCells(container);
             expect(currentCells).toHaveLength(8);
             currentCells.forEach((cell, index) => {
@@ -324,17 +331,18 @@ describe('Table fixed columns with real CSS and browser layout', () => {
     });
 
     it('updates offsets after a width change and restores relative positioning when unfixed', async () => {
-        const field = (nextColumns: ColumnType<Row>[]) => <><style>{compiledCss}</style><Table width={600} height={200} rows={fixedRows} columns={nextColumns} /></>;
-        const { container, rerender } = await render(field(fixedColumns));
+        const field = (nextColumns: ColumnType<Row>[]) => ({ width: 600, height: 200, rows: fixedRows, columns: nextColumns });
+        await render(<style>{compiledCss}</style>);
+        const { container, updateProps } = await renderComponent(Table<Row>, field(fixedColumns));
         const resized = fixedColumns.map((column, index) => index === 0 ? { ...column, width: 120 } : column);
-        await rerender(field(resized));
+        await updateProps(field(resized));
         await settleLayout();
         const fixedCells = getFixedCells(container);
         expect(fixedCells).toHaveLength(8);
         expect(fixedCells[1].style.left).toBe('120px');
         expect(fixedCells[5].style.left).toBe('120px');
         const unfixed = resized.map(column => ({ ...column, fixed: undefined }));
-        await rerender(field(unfixed));
+        await updateProps(field(unfixed));
         await settleLayout();
         expect(getFixedCells(container)).toHaveLength(0);
         for (const cell of container.querySelectorAll('[role="columnheader"], [role="gridcell"]')) {
@@ -446,8 +454,7 @@ describe('Table physical data axis and RTL content boundaries', () => {
                 .map(cell => Number(cell.getAttribute('aria-colindex'))));
             const initialLast = largestMiddleColumn();
             await fireEvent(viewport, new WheelEvent('wheel', { deltaX: 320, bubbles: true, cancelable: true }));
-            await settleLayout();
-            expect(viewport.scrollLeft).toBe(320);
+            await settleWheel(viewport, 'scrollLeft', 320);
             expect(largestMiddleColumn()).toBeGreaterThan(initialLast);
             assertPhysicalPins(root, viewport);
             assertHorizontalThumb(viewport);
@@ -455,12 +462,12 @@ describe('Table physical data axis and RTL content boundaries', () => {
 
             const target = requiredElement<HTMLElement>(root, '[role="columnheader"][aria-colindex="7"]');
             let nativeLeft = 0;
-            await act(async () => {
+            await (async () => {
                 target.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
                 nativeLeft = viewport.scrollLeft;
                 // Native browser scroll events, without a manually dispatched scroll.
                 await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-            });
+            })(); flushSync();
             expect(nativeLeft).toBeGreaterThan(320);
             expect(viewport.scrollLeft).toBe(nativeLeft);
             assertPhysicalPins(root, viewport);
@@ -475,8 +482,7 @@ describe('Table physical data axis and RTL content boundaries', () => {
             // to the initial window; no width may appear twice or disappear.
             for (const left of [740, 1060, 0]) {
                 await fireEvent(viewport, new WheelEvent('wheel', { deltaX: left - viewport.scrollLeft, bubbles: true, cancelable: true }));
-                await settleLayout();
-                expect(viewport.scrollLeft).toBe(left);
+                await settleWheel(viewport, 'scrollLeft', left);
                 if (left === 740) {
                     // The trailing column is rendered by the fixed section.
                     const rightGap = requiredElement<HTMLElement>(viewport, '[data-row-index="0"] > [data-rc-table-virtual-spacer="right"]');
@@ -496,10 +502,10 @@ describe('Table physical data axis and RTL content boundaries', () => {
             { name: '$.middle', title: 'Middle', width: 200 },
             { name: '$.right', title: 'Right title', width: 200, fixed: 'right', align: 'right', summaryRender: () => <span data-summary="right">Right sum</span> },
         ];
-        const field = (table: ReactNode) => <><style>{compiledCss}</style><ConfigProvider direction="rtl">{table}</ConfigProvider></>;
+        const field = (table: Child) => <><style>{compiledCss}</style><ConfigProvider direction="rtl">{table}</ConfigProvider></>;
         const view = await render(field(<Table key="filter-summary" aria-label="RTL table content" width={480} height={240}
             rows={contentRows} columns={contentColumns} filterBar showSummary
-            renderDefaultFilterEditor={({ column, value, onValueChange }) => <input aria-label={`Filter ${column.name}`} value={value} onChange={event => onValueChange(event.target.value)} />} />));
+            renderDefaultFilterEditor={({ column, value, onValueChange }) => <input aria-label={`Filter ${column.name}`} value={value} onInput={event => onValueChange(event.currentTarget.value)} />} />));
         await settleLayout();
         const root = requiredElement<HTMLElement>(view.container, '[role="grid"]');
         for (const side of ['left', 'right'] as const) {

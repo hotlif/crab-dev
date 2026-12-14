@@ -1,9 +1,9 @@
-import { type Key, useCallback, useMemo, useRef, useState } from "react";
+import { bind, type Key, useEvent, useRef, useState } from "@crab-dev/aot-dom";
 import type { CellEditRecord, CellsChangeHandler, Row } from "../types.js";
 import { isInternalRow, makeCellIdentityKey, setValueByJsonPath } from "../util.js";
 import type { InternalExpandedRow, InternalGroupRow } from "../util.js";
 
-export function useCellEdit<T extends Row>(params: {
+export function useCellEdit<T extends Row>({ displayRows, cellEditRecords, onCellEditRecordsChange, onUndo, onRedo, onCellsChange }: {
     displayRows: Array<T | InternalGroupRow<T> | InternalExpandedRow<T>>
     cellEditRecords?: CellEditRecord[]
     onCellEditRecordsChange?: (records: CellEditRecord[]) => void
@@ -19,7 +19,6 @@ export function useCellEdit<T extends Row>(params: {
     handleRedo: () => boolean;
     pasteRecords: (records: CellEditRecord[]) => void;
 } {
-    const { displayRows, cellEditRecords, onCellEditRecordsChange, onUndo, onRedo, onCellsChange } = params;
 
     const [innerEditRecords, setInnerEditRecords] = useState<CellEditRecord[]>([]);
     const [undoDataVersion, setUndoDataVersion] = useState(0);
@@ -27,10 +26,10 @@ export function useCellEdit<T extends Row>(params: {
     const committedEditRecords = cellEditRecords ?? innerEditRecords;
 
     const redoHistory = useRef<{ before: CellEditRecord[]; records: CellEditRecord[] }[]>([]);
-    const publish = useCallback((records: CellEditRecord[]) => {
+    const publish = useEvent((records: CellEditRecord[]) => {
         if (cellEditRecords == null) setInnerEditRecords(records);
         onCellEditRecordsChange?.(records);
-    }, [cellEditRecords, onCellEditRecordsChange]);
+    });
 
     const pasteRecords = (records: CellEditRecord[]) => {
         if (!records.length || !onCellsChange) return;
@@ -39,19 +38,19 @@ export function useCellEdit<T extends Row>(params: {
         publish([...committedEditRecords, ...records]);
     };
 
-    const editedCellKeys = useMemo(() => {
+    const readEditedCellKeys = bind(() => {
         const set = new Set<string>();
         committedEditRecords.forEach((r) => set.add(makeCellIdentityKey(r.rowId, r.columnName)));
         return set;
-    }, [committedEditRecords]);
+    }, () => [committedEditRecords]);
 
-    const handleCellCommit = useCallback((rowId: Key, columnName: string, columnIndex: number, oldValue: unknown, newValue: unknown) => {
+    const handleCellCommit = useEvent((rowId: Key, columnName: string, columnIndex: number, oldValue: unknown, newValue: unknown) => {
         const scalarOld = Array.isArray(oldValue) && oldValue.length > 0 ? oldValue[0] : oldValue;
         if (scalarOld === newValue) return;
         const record: CellEditRecord = { rowId, columnName, columnIndex, oldValue, newValue, timestamp: Date.now() };
         redoHistory.current = [];
         publish([...committedEditRecords, record]);
-    }, [committedEditRecords, publish]);
+    });
 
     const replay = (records: CellEditRecord[], reason: 'undo' | 'redo') => {
         onCellsChange?.(records, { reason });
@@ -90,5 +89,5 @@ export function useCellEdit<T extends Row>(params: {
         return true;
     };
 
-    return { committedEditRecords, undoDataVersion, editedCellKeys, handleCellCommit, handleUndo, handleRedo, pasteRecords };
+    return { get committedEditRecords() { return committedEditRecords; }, get undoDataVersion() { return undoDataVersion; }, get editedCellKeys() { return readEditedCellKeys(); }, get handleCellCommit() { return handleCellCommit; }, get handleUndo() { return handleUndo; }, get handleRedo() { return handleRedo; }, get pasteRecords() { return pasteRecords; } };
 }

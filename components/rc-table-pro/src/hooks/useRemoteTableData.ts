@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { bind, useEvent, useLayoutEffect, useRef, useState, useCell } from '@crab-dev/aot-dom';
 import type { Row, SortColumn, TableIndexedRows } from '@crab-dev/rc-table';
 import { createBlockCache, type BlockCache } from '../blockCache.js';
 import type { ProtocolTableState, TableRemoteRows } from '../types.js';
@@ -23,72 +23,75 @@ export interface RemoteTableData<T extends Row> extends Omit<UseTableDataReturn<
 }
 
 export function useRemoteTableData<T extends Row>(options: RemoteTableDataOptions<T>): RemoteTableData<T> {
-    const { remoteRows, initialState, autoRefreshInterval, onError } = options;
+    const initialState = options.initialState;
+    const autoRefreshInterval = options.autoRefreshInterval;
     const [filters, setFilters] = useState(() => initialState?.filters ?? {});
     const [keyword, setKeyword] = useState(() => initialState?.keyword ?? '');
     const [innerSort, setInnerSort] = useState(() => initialState?.sortColumns ?? options.defaultSortColumns ?? []);
     const sortColumns = options.sortColumns ?? innerSort;
-    const blockSize = positiveInteger(remoteRows.blockSize, 100);
-    const maxCachedBlocks = positiveInteger(remoteRows.maxCachedBlocks, 8);
-    const maxConcurrentRequests = positiveInteger(remoteRows.maxConcurrentRequests, 2);
-    const filtersKey = JSON.stringify(filters, Object.keys(filters).sort());
-    const sortKey = JSON.stringify(sortColumns);
-    const { cacheKey, request } = remoteRows;
-
-    // Inline request functions are common. Read the committed callback without discarding the cache on re-render.
-    const latest = useRef({ request, onError });
-    useLayoutEffect(() => { latest.current = { request, onError }; });
-    // Value-based dependencies keep equivalent filters and controlled sorts in the same query generation.
-    const cache = useMemo(() => createBlockCache<T>({
-        blockSize, maxCachedBlocks, maxConcurrentRequests,
-        query: { filters: JSON.parse(filtersKey) as Record<string, string>, keyword, sort: JSON.parse(sortKey) as SortColumn[] },
-        request: query => latest.current.request(query),
-        onError: error => latest.current.onError?.(error, 'data'),
-    }), [blockSize, maxCachedBlocks, maxConcurrentRequests, filtersKey, keyword, sortKey, cacheKey]);
+    const readCache = bind(() => createBlockCache<T>({
+        blockSize: positiveInteger(options.remoteRows.blockSize, 100),
+        maxCachedBlocks: positiveInteger(options.remoteRows.maxCachedBlocks, 8),
+        maxConcurrentRequests: positiveInteger(options.remoteRows.maxConcurrentRequests, 2),
+        query: { filters: { ...filters }, keyword, sort: sortColumns.map(column => ({ ...column })) },
+        request: query => options.remoteRows.request(query),
+        onError: error => options.onError?.(error, 'data'),
+    }), () => [
+        options.remoteRows.blockSize, options.remoteRows.maxCachedBlocks, options.remoteRows.maxConcurrentRequests,
+        JSON.stringify(filters, Object.keys(filters).sort()), keyword, JSON.stringify(sortColumns), options.remoteRows.cacheKey,
+    ]);
     const activeCache = useRef<BlockCache<T> | null>(null);
+    const [snapshot, setSnapshot] = useCell(() => readCache().getSnapshot());
     useLayoutEffect(() => {
+        // Own the subscription and request lifetime together. Cleanup must use
+        // the cache captured at setup, even after the next query is available.
+        const cache = readCache();
         activeCache.current = cache;
+        const update = () => setSnapshot(cache.getSnapshot());
+        const unsubscribe = cache.subscribe(update);
+        update();
         cache.start();
         return () => {
             activeCache.current = null;
+            unsubscribe();
             cache.stop();
         };
-    }, [cache]);
-    const snapshot = useSyncExternalStore(cache.subscribe, cache.getSnapshot, cache.getSnapshot);
+    }, () => [readCache()]);
+    const readSnapshot = () => activeCache.current === readCache() ? snapshot() : readCache().getSnapshot();
     // A saved handle always refreshes the active query.
-    const refresh = useCallback(() => activeCache.current?.refresh()
-        ?? Promise.reject(new globalThis.DOMException('The table is unmounted', 'AbortError')), []);
+    const refresh = useEvent(() => activeCache.current?.refresh()
+        ?? Promise.reject(new globalThis.DOMException('The table is unmounted', 'AbortError')));
 
     useLayoutEffect(() => {
         if (!autoRefreshInterval || autoRefreshInterval <= 0) return;
         const timer = setInterval(() => {
-            const current = cache.getSnapshot();
+            const current = readCache().getSnapshot();
             if (current.refreshing || (current.total === undefined && !current.error)) return;
             void refresh().catch(() => {});
         }, autoRefreshInterval);
         return () => clearInterval(timer);
-    }, [autoRefreshInterval, cache, refresh]);
+    }, () => [autoRefreshInterval, readCache(), refresh]);
 
     return {
-        indexedRows: {
-            count: snapshot.total ?? 0,
-            rowHeight: remoteRows.rowHeight,
-            rows: snapshot.rows,
-            onRangeChange: cache.setRange,
-        },
-        blockSize,
-        blockErrors: snapshot.errors,
-        retryBlock: cache.retry,
-        total: snapshot.total ?? 0,
-        summary: snapshot.summary,
-        dataLoading: snapshot.refreshing || (snapshot.total === undefined && !snapshot.error),
-        dataError: snapshot.error,
-        keyword,
-        filters,
-        sortColumns,
-        refresh,
-        handleKeywordChange: setKeyword,
-        handleFilterChange: setFilters,
+        get indexedRows() { return {
+            count: readSnapshot().total ?? 0,
+            rowHeight: options.remoteRows.rowHeight,
+            rows: readSnapshot().rows,
+            onRangeChange: readCache().setRange,
+        }; },
+        get blockSize() { return positiveInteger(options.remoteRows.blockSize, 100); },
+        get blockErrors() { return readSnapshot().errors; },
+        get retryBlock() { return readCache().retry; },
+        get total() { return readSnapshot().total ?? 0; },
+        get summary() { return readSnapshot().summary; },
+        get dataLoading() { return readSnapshot().refreshing || (readSnapshot().total === undefined && !readSnapshot().error); },
+        get dataError() { return readSnapshot().error; },
+        get keyword() { return keyword; },
+        get filters() { return filters; },
+        get sortColumns() { return sortColumns; },
+        get refresh() { return refresh; },
+        get handleKeywordChange() { return setKeyword; },
+        get handleFilterChange() { return setFilters; },
         handleSortChange: columns => {
             if (options.sortColumns === undefined) setInnerSort(columns);
             options.onSortColumnsChange?.(columns);

@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useState, useEvent, useEffect, useLayoutEffect, useRef } from "@crab-dev/aot-dom";
 import type { Row, SortColumn } from "@crab-dev/rc-table";
 import type { TablePagedDataSource, TableDataResult, ProtocolTableState } from "../types.js";
 import type { PaginationChangeDetails } from '@crab-dev/rc-pagination';
@@ -33,7 +33,8 @@ export interface UseTableDataReturn<T extends Row> {
 }
 
 export function useTableData<T extends Row>(options: UseTableDataOptions<T>): UseTableDataReturn<T> {
-    const { pagination, autoRefreshInterval, sortMode = 'client' } = options;
+    const pagination = options.pagination;
+    const autoRefreshInterval = options.autoRefreshInterval;
     const [rows, setRows] = useState<T[]>([]);
     const [total, setTotal] = useState(0);
     const initial = options.initialState;
@@ -56,7 +57,7 @@ export function useTableData<T extends Row>(options: UseTableDataOptions<T>): Us
     const mounted = useRef(false);
 
     // 稳定引用供 effect 和调用者依赖；latest-ref 避免绑定某次渲染的请求函数。
-    const loadData = useCallback((nextPage: number, nextPageSize: number, nextFilters: Record<string, string>, nextKeyword = params.current.keyword): Promise<void> => {
+    const loadData = useEvent((nextPage: number, nextPageSize: number, nextFilters: Record<string, string>, nextKeyword = params.current.keyword): Promise<void> => {
         if (!mounted.current) return Promise.reject(new globalThis.DOMException('TablePro is unmounted', 'AbortError'));
         activeRequest.current?.abort();
         const controller = new AbortController();
@@ -120,7 +121,7 @@ export function useTableData<T extends Row>(options: UseTableDataOptions<T>): Us
             };
             requestPage(nextPage);
         });
-    }, []);
+    });
 
     useLayoutEffect(() => {
         mounted.current = true;
@@ -128,22 +129,21 @@ export function useTableData<T extends Row>(options: UseTableDataOptions<T>): Us
     }, []);
 
     // 稳定公开命令：读取同步查询快照，不捕获某次渲染的页码或筛选。
-    const refresh = useCallback(() => {
+    const refresh = useEvent(() => {
         const current = params.current;
         return loadData(current.page, current.pageSize, current.filters);
-    }, [loadData]);
+    });
 
     // 排序按值比较；父组件重建相同数组不会重复拉取。客户端排序无需请求。
-    const sortKey = sortMode === 'server' ? JSON.stringify(sortColumns) : '';
-    const queryMode = JSON.stringify([sortKey, sortMode, options.searchMode]);
-    const previousMode = useRef(queryMode);
-    useEffect(() => {
+    const queryMode = () => JSON.stringify([options.sortMode === 'server' ? sortColumns : null, options.sortMode ?? 'client', options.searchMode]);
+    const previousMode = useRef(queryMode());
+    useLayoutEffect(() => {
         const current = params.current;
-        const nextPage = previousMode.current === queryMode ? current.page : 1;
-        previousMode.current = queryMode;
+        const nextPage = previousMode.current === queryMode() ? current.page : 1;
+        previousMode.current = queryMode();
         setPage(nextPage);
         void loadData(nextPage, current.pageSize, current.filters).catch(() => {});
-    }, [loadData, queryMode]);
+    }, () => [loadData, queryMode()]);
 
     useEffect(() => {
         if (!autoRefreshInterval || autoRefreshInterval <= 0) return;
@@ -151,7 +151,7 @@ export function useTableData<T extends Row>(options: UseTableDataOptions<T>): Us
             void refresh().catch(() => {});
         }, autoRefreshInterval);
         return () => clearInterval(timer);
-    }, [autoRefreshInterval, refresh]);
+    });
 
     const handlePageChange = (nextPage: number, nextPageSize: number, reason: PaginationChangeDetails['reason'] = 'page', event?: PaginationChangeDetails['event']) => {
         setPage(nextPage);
@@ -169,8 +169,8 @@ export function useTableData<T extends Row>(options: UseTableDataOptions<T>): Us
         options.onSortColumnsChange?.(columns);
     };
     return {
-        rows, total, page, pageSize, filters, sortColumns, dataLoading, dataError, refresh,
-        handlePageChange, handleFilterChange, handleSortChange, keyword, summary,
+        get rows() { return rows; }, get total() { return total; }, get page() { return page; }, get pageSize() { return pageSize; }, get filters() { return filters; }, get sortColumns() { return sortColumns; }, get dataLoading() { return dataLoading; }, get dataError() { return dataError; }, get refresh() { return refresh; },
+        get handlePageChange() { return handlePageChange; }, get handleFilterChange() { return handleFilterChange; }, get handleSortChange() { return handleSortChange; }, get keyword() { return keyword; }, get summary() { return summary; },
         handleKeywordChange: next => {
             setKeyword(next);
             setPage(1);

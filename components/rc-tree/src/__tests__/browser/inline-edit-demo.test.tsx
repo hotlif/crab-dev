@@ -1,11 +1,12 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
+import { fireEvent, render, renderComponent } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
-import { useState } from 'react';
+import { useState } from "@crab-dev/aot-dom";
 import Tree, { LoadStateType, NodeEditStateType, NodeType, type Node } from '@crab-dev/rc-tree';
 import LineEdit from '@crab-dev/rc-line-edit';
 import InlineEditDemo, { CustomInput, useKeyboardEditFocus } from '../../../.cache/inline-edit-demo.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
 // This module is built from docs/demos/inline-edit.demo.tsx by the public Wake
 // bundle API. It consumes published component entries and the emitted demo CSS.
@@ -17,19 +18,19 @@ function required<T extends Element>(root: ParentNode, selector: string): T {
     return element;
 }
 
-const settle = () => act(async () => {
+const settle = async () => {
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-});
+};
 
 async function settlePaint(root: HTMLElement): Promise<void> {
     await settle();
-    await act(async () => {
+    await (async () => {
         const finite = root.getAnimations({ subtree: true }).filter(animation => {
             const end = animation.effect?.getComputedTiming().endTime;
             return typeof end === 'number' && Number.isFinite(end);
         });
         await Promise.all(finite.map(animation => animation.finished));
-    });
+    })(); flushSync();
     await settle();
 }
 
@@ -93,14 +94,14 @@ function assertFits(row: HTMLElement, input: HTMLInputElement, count: HTMLElemen
 }
 
 describe('actual custom inline editor count on published selected rows', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`keeps normal and invalid counts readable for ${designSystem}/${colorMode}`, async () => {
-                const content = (direction: 'ltr' | 'rtl', density: 'compact' | 'standard' | 'comfortable' = 'standard') => <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction} density={density}>
+                const Content = ({ direction, density = 'standard' }: { direction: 'ltr' | 'rtl'; density?: 'compact' | 'standard' | 'comfortable' }) => <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction} density={density}>
                     <style>{compiledCss}</style>
-                    <div style={{ width: 520 }}><InlineEditDemo /></div>
+                    <div style={{ width: '520px' }}><InlineEditDemo /></div>
                 </ConfigProvider>;
-                const view = await render(content('ltr'));
+                const view = await renderComponent(Content, { direction: 'ltr' });
                 try {
                     await settle();
                     const tree = required<HTMLElement>(view.container, '[role="tree"]');
@@ -130,7 +131,7 @@ describe('actual custom inline editor count on published selected rows', () => {
                     assertNormal();
                     expect(rowGeometry()).toEqual(ordinaryRows);
                     const setValue = async (value: string) => {
-                        await act(() => Object.getOwnPropertyDescriptor(globalThis.HTMLInputElement.prototype, 'value')!.set!.call(input, value));
+                        flushSync(() => Object.getOwnPropertyDescriptor(globalThis.HTMLInputElement.prototype, 'value')!.set!.call(input, value));
                         await fireEvent.input(input);
                         await settlePaint(tree);
                     };
@@ -140,7 +141,7 @@ describe('actual custom inline editor count on published selected rows', () => {
                     assertNormal();
 
                     for (const direction of ['rtl', 'ltr'] as const) {
-                        await view.rerender(content(direction));
+                        await view.updateProps({ direction });
                         await settlePaint(tree);
                         expect(required<HTMLInputElement>(row, 'input')).toBe(input);
                         expect(input.value).toBe('New');
@@ -149,7 +150,7 @@ describe('actual custom inline editor count on published selected rows', () => {
                     }
 
                     for (const [density, height] of [['compact', 32], ['comfortable', 40], ['standard', 36]] as const) {
-                        await view.rerender(content('ltr', density));
+                        await view.updateProps({ direction: 'ltr', density });
                         await settlePaint(tree);
                         expect(required<HTMLInputElement>(row, 'input')).toBe(input);
                         expect(input.value).toBe('New');
@@ -224,7 +225,7 @@ function LoadingEditorFixture() {
 }
 
 describe('published custom editor and loading row geometry', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`contains the actual custom editor while loading for ${designSystem}/${colorMode}`, async () => {
                 const view = await render(<ConfigProvider designSystem={designSystem} colorMode={colorMode} density="standard">
@@ -257,7 +258,7 @@ describe('published custom editor and loading row geometry', () => {
                     if (!ordinaryField) throw new Error('Missing ordinary published field.');
                     // The standalone small field follows the desktop contract;
                     // virtual rows keep their own 36/37px geometry above.
-                    expect(ordinaryField.getBoundingClientRect().height).toBe(designSystem === 'macos' ? 28 : 32);
+                    expect(ordinaryField.getBoundingClientRect().height).toBe(32);
                     await fireEvent.keyDown(input, { key: 'Escape' });
                     await settlePaint(tree);
                     expect(input.isConnected).toBe(false);

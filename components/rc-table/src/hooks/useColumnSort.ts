@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { bind, useEvent, useRef, useState } from "@crab-dev/aot-dom";
 import type { ColumnType, Row, SortColumn, SortDirection } from "../types.js";
 import { getDataValueAccessor } from "../valueAccess.js";
 import { useLocale } from '@crab-dev/rc-config-provider';
@@ -12,7 +12,7 @@ function defaultCompare(a: unknown, b: unknown, collator: Intl.Collator): number
     return collator.compare(String(a), String(b));
 }
 
-export function useColumnSort<T extends Row>(params: {
+export function useColumnSort<T extends Row>({ rows, columns, sortColumns: sortColumnsProp, defaultSortColumns, onSortColumnsChange, sortMode = 'client' }: {
     rows: T[]
     columns: ColumnType<T>[]
     sortColumns?: SortColumn[]
@@ -30,7 +30,6 @@ export function useColumnSort<T extends Row>(params: {
     isSortable: (columnName: string) => boolean;
 } {
     const { locale } = useLocale();
-    const { rows, columns, sortColumns: sortColumnsProp, defaultSortColumns, onSortColumnsChange, sortMode = 'client' } = params;
 
     const isControlled = sortColumnsProp !== undefined;
     const [innerSortColumns, setInnerSortColumns] = useState<SortColumn[]>(defaultSortColumns ?? []);
@@ -40,7 +39,7 @@ export function useColumnSort<T extends Row>(params: {
     onSortColumnsChangeRef.current = onSortColumnsChange;
 
     // 构建 columnName → { sortable, sorter } 查找表（递归含子列）
-    const columnInfoMap = useMemo(() => {
+    const readColumnInfoMap = bind(() => {
         const map = new Map<string, { sortable?: boolean; sorter?: (a: T, b: T) => number }>();
         const visit = (cols: ColumnType<T>[]) => {
             for (const col of cols) {
@@ -50,9 +49,9 @@ export function useColumnSort<T extends Row>(params: {
         };
         visit(columns);
         return map;
-    }, [columns]);
+    }, () => [columns]);
 
-    const handleSort = useCallback((columnName: string, isMulti: boolean = false) => {
+    const handleSort = useEvent((columnName: string, isMulti: boolean = false) => {
         const current = sortColumns.find(sc => sc.columnName === columnName);
         let next: SortColumn[];
 
@@ -78,16 +77,16 @@ export function useColumnSort<T extends Row>(params: {
 
         if (!isControlled) setInnerSortColumns(next);
         onSortColumnsChangeRef.current?.(next);
-    }, [sortColumns, isControlled]);
+    });
 
-    const sortedRows = useMemo(() => {
-        if (sortMode === 'server' || sortColumns.length === 0) return rows;
+    const readSortedRows = bind(() => {
+        if (sortColumns.length === 0) return rows;
         const collator = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' });
 
         // 排序计划只构造一次，避免在 O(n log n) 次 comparator 调用中重复查列和解析路径。
         const sortPlan = sortColumns.map(sc => ({
             direction: sc.direction,
-            sorter: columnInfoMap.get(sc.columnName)?.sorter,
+            sorter: readColumnInfoMap().get(sc.columnName)?.sorter,
             accessor: getDataValueAccessor(sc.columnName),
         }));
 
@@ -108,9 +107,9 @@ export function useColumnSort<T extends Row>(params: {
             }
             return 0;
         });
-    }, [rows, sortColumns, columnInfoMap, sortMode, locale]);
+    }, () => [rows, sortColumns, readColumnInfoMap(), locale]);
 
-    const getSortState = useCallback((columnName: string): { direction: SortDirection; priority: number } | null => {
+    const getSortState = useEvent((columnName: string): { direction: SortDirection; priority: number } | null => {
         const idx = sortColumns.findIndex(sc => sc.columnName === columnName);
         if (idx < 0) return null;
         return {
@@ -118,11 +117,11 @@ export function useColumnSort<T extends Row>(params: {
             // priority > 0 表示多列排序，显示序号；0 = 单列，不显示
             priority: sortColumns.length > 1 ? idx + 1 : 0,
         };
-    }, [sortColumns]);
+    });
 
-    const isSortable = useCallback((columnName: string): boolean => {
-        return !!columnInfoMap.get(columnName)?.sortable;
-    }, [columnInfoMap]);
+    const isSortable = useEvent((columnName: string): boolean => {
+        return !!readColumnInfoMap().get(columnName)?.sortable;
+    });
 
-    return { sortedRows, sortColumns, handleSort, getSortState, isSortable };
+    return { get sortedRows() { return sortMode === 'server' ? rows : readSortedRows(); }, get sortColumns() { return sortColumns; }, get handleSort() { return handleSort; }, get getSortState() { return getSortState; }, get isSortable() { return isSortable; } };
 }

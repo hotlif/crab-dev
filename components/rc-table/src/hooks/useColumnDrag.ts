@@ -1,4 +1,4 @@
-import { type DragEvent as ReactDragEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { bind, type DOMEvent, useEvent, useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import type { ColumnType, Row } from "../types.js";
 
 export type DropSide = 'left' | 'right';
@@ -14,7 +14,7 @@ interface DragState {
     groupName: string | null;
 }
 
-export function useColumnDrag<T extends Row>(params: {
+export function useColumnDrag<T extends Row>({ sColumns, onColumnOrderChange, onGroupColumnOrderChange }: {
     sColumns: ColumnType<T>[]
     onColumnOrderChange?: (orderedColumnNames: string[]) => void
     onGroupColumnOrderChange?: (groupName: string, orderedChildNames: string[]) => void
@@ -22,13 +22,12 @@ export function useColumnDrag<T extends Row>(params: {
     draggingColumnName: string | null;
     draggingGroupName: string | null;
     dropIndicator: DropIndicator | null;
-    handleDragStart: (columnName: string, groupName: string | null, e: ReactDragEvent) => void;
-    handleDragOver: (columnName: string, groupName: string | null, e: ReactDragEvent, isSubCell?: boolean) => void;
-    handleDrop: (columnName: string, groupName: string | null, e: ReactDragEvent) => void;
+    handleDragStart: (columnName: string, groupName: string | null, e: DOMEvent<HTMLDivElement, DragEvent>) => void;
+    handleDragOver: (columnName: string, groupName: string | null, e: DOMEvent<HTMLDivElement, DragEvent>, isSubCell?: boolean) => void;
+    handleDrop: (columnName: string, groupName: string | null, e: DOMEvent<HTMLDivElement, DragEvent>) => void;
     handleDragEnd: () => void;
-    handleDragLeave: (e: ReactDragEvent) => void;
+    handleDragLeave: (e: DOMEvent<HTMLDivElement, DragEvent>) => void;
 } {
-    const { sColumns, onColumnOrderChange, onGroupColumnOrderChange } = params;
 
     const [draggingState, setDraggingState] = useState<DragState | null>(null);
     const [dropIndicator, setDropIndicator] = useState<DropIndicator | null>(null);
@@ -43,13 +42,13 @@ export function useColumnDrag<T extends Row>(params: {
     }, []);
 
     // 顶层非固定列名（用于顶层重排）
-    const movableTopNames = useMemo(
+    const readMovableTopNames = bind(
         () => sColumns.filter(c => !c.fixed).map(c => c.name),
-        [sColumns]
+        () => [sColumns]
     );
 
     // 分组名 → 子列名数组（用于组内重排）
-    const groupChildrenMap = useMemo(() => {
+    const readGroupChildrenMap = bind(() => {
         const map = new Map<string, string[]>();
         sColumns.forEach(col => {
             if (col.children && col.children.length > 0) {
@@ -57,15 +56,15 @@ export function useColumnDrag<T extends Row>(params: {
             }
         });
         return map;
-    }, [sColumns]);
+    }, () => [sColumns]);
 
     // groupName: null = 顶层列，string = 子列所属父分组名
-    const handleDragStart = useCallback((columnName: string, groupName: string | null, e: ReactDragEvent) => {
+    const handleDragStart = useEvent((columnName: string, groupName: string | null, e: DOMEvent<HTMLDivElement, DragEvent>) => {
         setDraggingState({ columnName, groupName });
-        e.dataTransfer.effectAllowed = 'move';
-    }, []);
+        if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+    });
 
-    const resolveDropSide = (e: ReactDragEvent): DropSide => {
+    const resolveDropSide = (e: DOMEvent<HTMLDivElement, DragEvent>): DropSide => {
         const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
         return e.clientX < rect.left + rect.width / 2 ? 'left' : 'right';
     };
@@ -75,7 +74,7 @@ export function useColumnDrag<T extends Row>(params: {
      * groupName:  null = 顶层 scope，string = 子列所在父分组名
      * isSubCell:  true 表示顶层拖拽时 r>0 的传播单元格，已在同一列上则不重算 side
      */
-    const handleDragOver = useCallback((columnName: string, groupName: string | null, e: ReactDragEvent, isSubCell = false) => {
+    const handleDragOver = useEvent((columnName: string, groupName: string | null, e: DOMEvent<HTMLDivElement, DragEvent>, isSubCell = false) => {
         if (!draggingState) return;
 
         // 取消待执行的 dragLeave 清除
@@ -96,7 +95,7 @@ export function useColumnDrag<T extends Row>(params: {
         }
 
         e.preventDefault();
-        e.dataTransfer.dropEffect = 'move';
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
 
         // 子单元格传播（顶层拖拽 r>0）：已在该列上则保持 side，防止抖动
         if (isSubCell && dropIndicatorRef.current?.columnName === columnName) return;
@@ -107,9 +106,9 @@ export function useColumnDrag<T extends Row>(params: {
                 ? prev
                 : { columnName, side }
         );
-    }, [draggingState, sColumns]);
+    });
 
-    const handleDrop = useCallback((columnName: string, groupName: string | null, e: ReactDragEvent) => {
+    const handleDrop = useEvent((columnName: string, groupName: string | null, e: DOMEvent<HTMLDivElement, DragEvent>) => {
         e.preventDefault();
         const from = draggingState;
         const savedIndicator = dropIndicatorRef.current;
@@ -141,40 +140,40 @@ export function useColumnDrag<T extends Row>(params: {
         };
 
         if (groupName === null) {
-            const result = reorder([...movableTopNames], from.columnName, columnName);
+            const result = reorder([...readMovableTopNames()], from.columnName, columnName);
             if (result) onColumnOrderChange?.(result);
         } else {
-            const childNames = groupChildrenMap.get(groupName) ?? [];
+            const childNames = readGroupChildrenMap().get(groupName) ?? [];
             const result = reorder([...childNames], from.columnName, columnName);
             if (result) onGroupColumnOrderChange?.(groupName, result);
         }
-    }, [draggingState, movableTopNames, groupChildrenMap, onColumnOrderChange, onGroupColumnOrderChange]);
+    });
 
-    const handleDragEnd = useCallback(() => {
+    const handleDragEnd = useEvent(() => {
         setDraggingState(null);
         setDropIndicator(null);
         if (clearTimerRef.current !== null) {
             clearTimeout(clearTimerRef.current);
             clearTimerRef.current = null;
         }
-    }, []);
+    });
 
-    const handleDragLeave = useCallback((e: ReactDragEvent) => {
+    const handleDragLeave = useEvent((e: DOMEvent<HTMLDivElement, DragEvent>) => {
         if ((e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) return;
         clearTimerRef.current = setTimeout(() => {
             setDropIndicator(null);
             clearTimerRef.current = null;
         }, 0);
-    }, []);
+    });
 
     return {
-        draggingColumnName: draggingState?.columnName ?? null,
-        draggingGroupName: draggingState?.groupName ?? null,
-        dropIndicator,
-        handleDragStart,
-        handleDragOver,
-        handleDrop,
-        handleDragEnd,
-        handleDragLeave,
+        get draggingColumnName() { return draggingState?.columnName ?? null; },
+        get draggingGroupName() { return draggingState?.groupName ?? null; },
+        get dropIndicator() { return dropIndicator; },
+        get handleDragStart() { return handleDragStart; },
+        get handleDragOver() { return handleDragOver; },
+        get handleDrop() { return handleDrop; },
+        get handleDragEnd() { return handleDragEnd; },
+        get handleDragLeave() { return handleDragLeave; },
     };
 }

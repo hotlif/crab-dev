@@ -1,9 +1,10 @@
+import { px } from "./geometry.js";
 import { css, cx } from "@crab-dev/css";
 import { useLocale } from '@crab-dev/rc-config-provider';
 import token from "./token.js";
 import type { Align, ColumnType, MergeCell, Row, SortDirection } from "./types.js";
 import { getMergedCellSize } from "./util.js";
-import { memo, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { type HTMLAttributes, type DOMEvent, type Child } from "@crab-dev/aot-dom";
 import type { DropSide } from "./hooks/useColumnDrag.js";
 import { draggableStyle, sortableRootStyle, titleInnerBaseStyle, sortTitleInnerStyle, sortIconWrapStyle, sortIconIdleStyle, sortIconActiveStyle, sortBadgeStyle, fixedHeaderBgStyle, fixedRightSpanStyle, fixedRightSpanWithBottomStyle, fixedRightSkipStyle, draggingStyle, skipCellStyle, dropLineBaseStyle, dropLineLeftStyle, dropLineRightStyle } from "./headerCell.styles.js";
 interface TableHeaderCellProps<T extends Row> extends HTMLAttributes<HTMLDivElement> {
@@ -17,23 +18,36 @@ interface TableHeaderCellProps<T extends Row> extends HTMLAttributes<HTMLDivElem
     mergeCell?: MergeCell
     isSkipCell: boolean
     isLastColumn?: boolean
-    onResizeMouseDown?: (e: MouseEvent<HTMLDivElement>) => void
+    onResizeMouseDown?: (e: DOMEvent<HTMLDivElement, MouseEvent>) => void
     onResizeKeyboard?: (delta: number) => void
     isDragging?: boolean
     dropIndicatorSide?: DropSide | null
     isSortable?: boolean
+    animateSort?: boolean
     sortState?: { direction: SortDirection; priority: number } | null
     onSortClick?: (isMulti: boolean) => void
     /** 自定义单元格内容；非 skip cell 时替换默认的 title/排序渲染 */
-    customContent?: ReactNode
+    customContent?: Child
     /** 同一轮 Table render 内稳定，用于忽略虚拟横向滚动产生的新事件包装函数。 */
     renderVersion?: object
 }
 
 
-function SortIcon({ direction }: { direction: SortDirection | null }): ReactNode {
-    const isAsc = direction === "asc";
-    const isDesc = direction === "desc";
+const animatedSortIconStyle = css`
+    & > g {
+        transform-origin: center;
+        transition: opacity ${token.motion.rows.transition}, transform ${token.motion.rows.transition};
+    }
+    &[data-direction="desc"] > g:last-child { transform: rotate(180deg); }
+    & > g[opacity="0"] { transform: scale(0.65); }
+    @media (prefers-reduced-motion: reduce) {
+        & > g { transition: none; }
+    }
+`;
+
+function SortIcon({ direction, animateSort }: { direction: SortDirection | null; animateSort?: boolean }): Child {
+    const idle = <><path d="m8 9 4-4 4 4"/><path d="m8 15 4 4 4-4"/></>;
+    const ascending = <><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></>;
     return (
         <svg
             width="16" height="16"
@@ -45,11 +59,14 @@ function SortIcon({ direction }: { direction: SortDirection | null }): ReactNode
             strokeWidth="1.5"
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden
-            className={direction == null ? undefined : sortIconActiveStyle}
+            className={cx(direction != null && sortIconActiveStyle, animateSort && animatedSortIconStyle)}
+            data-direction={animateSort ? direction : undefined}
         >
-            {direction == null && (<><path d="m8 9 4-4 4 4"/><path d="m8 15 4 4 4-4"/></>)}
-            {isAsc && (<><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></>)}
-            {isDesc && (<><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></>)}
+            {animateSort ? <>
+                <g opacity={direction == null ? 1 : 0}>{idle}</g>
+                <g opacity={direction == null ? 0 : 1}>{ascending}</g>
+            </> : direction == null ? idle : direction === "asc" ? ascending
+                : <><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></>}
         </svg>
     );
 }
@@ -71,12 +88,13 @@ function TableHeaderCell<T extends Row>({
     isDragging,
     dropIndicatorSide,
     isSortable,
+    animateSort,
     sortState,
     onSortClick,
     customContent,
     renderVersion: _renderVersion,
     ...restProps
-}: TableHeaderCellProps<T>): ReactNode {
+}: TableHeaderCellProps<T>): Child {
     const { messages } = useLocale();
 
     const getMergedHeaderCellBorderStyle = () => {
@@ -161,7 +179,7 @@ function TableHeaderCell<T extends Row>({
             )
         }
 
-        const handleSortKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+        const handleSortKeyDown = (e: DOMEvent<HTMLDivElement, KeyboardEvent>) => {
             if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSortClick?.(e.shiftKey); }
         };
 
@@ -183,7 +201,7 @@ function TableHeaderCell<T extends Row>({
             <span
                 className={cx.call(undefined, sortIconWrapStyle, !sortState && sortIconIdleStyle)}
             >
-                <SortIcon direction={sortState?.direction ?? null} />
+                <SortIcon direction={sortState?.direction ?? null} animateSort={animateSort} />
                 {sortState && sortState.priority > 0 && (
                     <span className={sortBadgeStyle}>{sortState.priority}</span>
                 )}
@@ -225,7 +243,7 @@ function TableHeaderCell<T extends Row>({
                             align-items: center;
                             justify-content: center;
                         `}
-                        style={{ height: mergedHeight }}
+                        style={{ height: px(mergedHeight) }}
                     >
                         {titleElement}
                     </div>
@@ -254,7 +272,7 @@ function TableHeaderCell<T extends Row>({
                         justify-content: center;
                         background-color: ${token.header['background-color']};
                     `, getMergedHeaderCellBorderStyle())}
-                    style={{ width, height }}
+                    style={{ width: px(width), height: px(height) }}
                     draggable={isDraggable || undefined}
                     onDragStart={restProps.onDragStart ? (e) => { e.stopPropagation(); restProps.onDragStart!(e); } : undefined}
                     onDragOver={restProps.onDragOver ? (e) => { e.stopPropagation(); restProps.onDragOver!(e); } : undefined}
@@ -307,7 +325,7 @@ function TableHeaderCell<T extends Row>({
         >
             {renderChildrenElement()}
             {onResizeMouseDown && !isSkipCell && (
-                <div
+                <div key="resize"
                     className={css`
                         position: absolute;
                         right: 0;
@@ -353,40 +371,4 @@ function TableHeaderCell<T extends Row>({
     )
 }
 
-const shallowEqualObject = (a: unknown, b: unknown): boolean => {
-    if (Object.is(a, b)) return true;
-    if (a == null || b == null || typeof a !== "object" || typeof b !== "object") return false;
-    const aRecord = a as Record<string, unknown>;
-    const bRecord = b as Record<string, unknown>;
-    const aKeys = Object.keys(aRecord);
-    if (aKeys.length !== Object.keys(bRecord).length) return false;
-    return aKeys.every(key => Object.prototype.hasOwnProperty.call(bRecord, key)
-        && Object.is(aRecord[key], bRecord[key]));
-};
-
-const areHeaderCellPropsEqual = <T extends Row>(
-    prev: Readonly<TableHeaderCellProps<T>>,
-    next: Readonly<TableHeaderCellProps<T>>,
-): boolean => {
-    if (prev.renderVersion !== next.renderVersion) return false;
-    const ignored = new Set([
-        "style", "mergeCell", "sortState", "customContent",
-        "onResizeMouseDown", "onResizeKeyboard", "onSortClick",
-        "onDragStart", "onDragOver", "onDrop", "onDragEnd", "onDragLeave",
-    ]);
-    const prevRecord = prev as Record<string, unknown>;
-    const nextRecord = next as Record<string, unknown>;
-    const keys = new Set([...Object.keys(prevRecord), ...Object.keys(nextRecord)]);
-    for (const key of keys) {
-        if (ignored.has(key)) continue;
-        if (!Object.is(prevRecord[key], nextRecord[key])) return false;
-    }
-    return shallowEqualObject(prev.style, next.style)
-        && shallowEqualObject(prev.mergeCell, next.mergeCell)
-        && shallowEqualObject(prev.sortState, next.sortState);
-};
-
-// Consumer stability: preserve the existing header comparator for consumers without React Compiler.
-const MemoizedTableHeaderCell: typeof TableHeaderCell = memo(TableHeaderCell, areHeaderCellPropsEqual) as typeof TableHeaderCell;
-
-export default MemoizedTableHeaderCell;
+export default TableHeaderCell;

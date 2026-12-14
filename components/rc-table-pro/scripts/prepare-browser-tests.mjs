@@ -17,7 +17,7 @@ await writeFile(new URL('package.json', fixture), JSON.stringify({ ...manifest,
     name: '@crab-dev/table-pro-sidebar-demo-check', private: true,
     dependencies: { ...manifest.dependencies, '@crab-dev/rc-table-pro': 'workspace:^' },
 }));
-await writeFile(new URL('tsconfig.json', fixture), JSON.stringify({ extends: '@crab-dev/standards-typescript-preset/tsconfig.browser.react.json' }));
+await writeFile(new URL('tsconfig.json', fixture), JSON.stringify({ extends: '@crab-dev/standards-typescript-preset/tsconfig.browser.aot-dom.json' }));
 await writeFile(new URL('src/index.ts', fixture), "export { default } from './demos/sidebar.demo.js';\nexport { default as RefreshDemo } from './demos/refresh.demo.js';\n");
 await writeFile(new URL('src/table.ts', fixture), "export { default } from '@crab-dev/rc-table-pro';\n");
 await writeFile(new URL('src/types.ts', fixture), "export type * from '@crab-dev/rc-table-pro';\n");

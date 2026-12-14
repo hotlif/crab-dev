@@ -2,7 +2,7 @@ export const meta = {
     title: "行序号 · 库存盘点清单",
     description: "2,000 条库存、23 个业务列，排序与仓库分组后保持数据行连续编号。",
 };
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Table from "../../src/index.js";
 import { makeInventory } from "./_mock.js";

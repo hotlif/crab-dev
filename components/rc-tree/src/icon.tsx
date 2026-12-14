@@ -1,7 +1,6 @@
-/* global HTMLOrSVGElement */
-import { type FC, type HTMLAttributes } from "react"
+import { type Component, type HTMLAttributes } from "@crab-dev/aot-dom"
 
-export const GripVertical: FC<HTMLAttributes<HTMLOrSVGElement>> = ({
+export const GripVertical: Component<HTMLAttributes<SVGSVGElement>> = ({
     ...restProps
 }) => {
     return (
@@ -23,7 +22,7 @@ export const GripVertical: FC<HTMLAttributes<HTMLOrSVGElement>> = ({
     )
 }
 
-export const ChevronRight: FC<HTMLAttributes<HTMLOrSVGElement>> = ({
+export const ChevronRight: Component<HTMLAttributes<SVGSVGElement>> = ({
     ...restProps
 }) => {
     return (

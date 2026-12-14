@@ -1,11 +1,15 @@
-import { type Key, type ReactNode, useCallback, useMemo, useState } from "react";
+import { bind, type Key, type Child, useEvent, useState } from "@crab-dev/aot-dom";
 import type { Row } from "../types.js";
 import { buildExpansionDisplayRows } from "../util.js";
 import type { InternalExpandedRow, InternalGroupRow } from "../util.js";
 
-export function useRowExpansion<T extends Row>(params: {
+export function useRowExpansion<T extends Row>({
+        displayRows, expandedRowRender, isRowExpandable,
+        expandedRowKeys, defaultExpandedRowKeys, onExpandedRowKeysChange,
+        expandedRowHeight, getExpandedRowHeight
+    }: {
     displayRows: Array<T | InternalGroupRow<T>>
-    expandedRowRender?: (row: T) => ReactNode
+    expandedRowRender?: (row: T) => Child
     isRowExpandable?: (row: T) => boolean
     expandedRowKeys?: Set<Key>
     defaultExpandedRowKeys?: Set<Key>
@@ -18,11 +22,6 @@ export function useRowExpansion<T extends Row>(params: {
     isExpansion: boolean
     toggleExpandRow: (id: Key) => void
 } {
-    const {
-        displayRows, expandedRowRender, isRowExpandable,
-        expandedRowKeys, defaultExpandedRowKeys, onExpandedRowKeysChange,
-        expandedRowHeight, getExpandedRowHeight
-    } = params;
 
     const [innerExpandedKeys, setInnerExpandedKeys] = useState<Set<Key>>(() => {
         if (defaultExpandedRowKeys != null) return new Set(defaultExpandedRowKeys);
@@ -33,7 +32,7 @@ export function useRowExpansion<T extends Row>(params: {
 
     const isExpansion = !!expandedRowRender;
 
-    const expandedDisplayRows = useMemo(() => {
+    const readExpandedDisplayRows = bind(() => {
         if (!isExpansion) return displayRows;
         return buildExpansionDisplayRows<T>({
             displayRows,
@@ -42,9 +41,9 @@ export function useRowExpansion<T extends Row>(params: {
             expandedRowHeight,
             getExpandedRowHeight
         }).displayRows;
-    }, [displayRows, isExpansion, currentExpandedSet, isRowExpandable, expandedRowHeight, getExpandedRowHeight]);
+    }, () => [displayRows, isExpansion, currentExpandedSet, isRowExpandable, expandedRowHeight, getExpandedRowHeight]);
 
-    const toggleExpandRow = useCallback((id: Key) => {
+    const toggleExpandRow = useEvent((id: Key) => {
         const base = new Set<Key>(currentExpandedSet);
         if (base.has(id)) {
             base.delete(id);
@@ -53,12 +52,12 @@ export function useRowExpansion<T extends Row>(params: {
         }
         if (expandedRowKeys == null) setInnerExpandedKeys(base);
         onExpandedRowKeysChange?.(base);
-    }, [currentExpandedSet, expandedRowKeys, onExpandedRowKeysChange]);
+    });
 
     return {
-        displayRows: expandedDisplayRows,
-        expandedKeySet: currentExpandedSet,
-        isExpansion,
-        toggleExpandRow
+        get displayRows() { return readExpandedDisplayRows(); },
+        get expandedKeySet() { return currentExpandedSet; },
+        get isExpansion() { return isExpansion; },
+        get toggleExpandRow() { return toggleExpandRow; }
     };
 }

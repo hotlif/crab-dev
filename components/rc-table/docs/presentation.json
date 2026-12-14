@@ -7,13 +7,13 @@
             ]
         },
         {
-            "title": "三套风格对照",
+            "title": "基础用法",
             "demos": [
                 "theme-states.demo.tsx"
             ]
         },
         {
-            "title": "基础、汇总与性能",
+            "title": "订单台账与大规模数据",
             "demos": [
                 "basis.demo.tsx",
                 "empty.demo.tsx",

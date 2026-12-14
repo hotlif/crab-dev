@@ -3,7 +3,7 @@ export const meta = {
     description: '跳到第 900,015 行，再回到首行。查看请求次数，验证远距离定位只请求目标块，回滚可复用缓存。可输入订单编号搜索。',
 };
 
-import { useRef, useState } from 'react';
+import { useRef, useState } from '@crab-dev/aot-dom';
 import Button from '@crab-dev/rc-button';
 import TablePro, { type ProtocolColumnType, type TableBlockQuery, type TableProHandle } from '@crab-dev/rc-table-pro';
 
@@ -60,7 +60,7 @@ function RemoteBlocksDemo() {
         <Button onClick={() => jump(0)}>回到首行</Button>
         <Button onClick={() => jump(900_014)}>跳到第 900,015 行</Button>
         <span>已发出 {requests} 次请求</span>
-        <TablePro ref={table} fetchColumns={fetchColumns} style={{ width: '100%', height: 340 }}
+        <TablePro ref={table} fetchColumns={fetchColumns} style={{ width: '100%', height: '340px' }}
             showSearchBar rowSelection={{ type: 'checkbox' }}
             remoteRows={{ request, blockSize: 100, maxCachedBlocks: 6 }} />
     </>;

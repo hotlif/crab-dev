@@ -2,7 +2,7 @@ export const meta = {
     title: "单元格编辑 · 库存盘点修正",
     description: "2,000 条库存、23 列，编辑账面库存和盘点备注，可从 Excel 批量粘贴库存或备注，支持整批撤销和重做。",
 };
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import LineEdit from "@crab-dev/rc-line-edit";
 import NumberEdit from "@crab-dev/rc-number-edit";
 import Table from "../../src/index.js";
@@ -48,7 +48,7 @@ export default function EditDemo() {
                 className={fieldStyle} size="small" autoFocus maxLength={120}
                 aria-label={row.dataRef.recordNo + " 盘点备注，最多120字"}
                 value={typeof editorValue === "string" ? editorValue : row.dataRef.note}
-                onChange={event => onEditorValueChange(event.target.value)}
+                onChange={event => onEditorValueChange(event.currentTarget.value)}
                 onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); onCancel?.(); } }}
                 onBlur={event => {
                     const value = event.currentTarget.value.trim();

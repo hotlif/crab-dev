@@ -1,4 +1,4 @@
-import { type ChangeEvent, type Key, type MouseEvent, type ReactNode } from "react";
+import { type DOMEvent, type Key, type Child } from "@crab-dev/aot-dom";
 
 export type Align = "left" | "right" | "center";
 
@@ -76,7 +76,7 @@ export interface TableIndexedRows<T extends Row> {
     /** 在虚拟视口提交后通知，适用于外部按需补全行数据。 */
     onRangeChange?: (range: TableRowRange) => void;
     /** 缺少该坐标的数据时渲染占位内容。 */
-    renderPlaceholder?: (rowIndex: number, range: TableRowRange) => ReactNode;
+    renderPlaceholder?: (rowIndex: number, range: TableRowRange) => Child;
 }
 
 interface RenderParam<T extends Row> {
@@ -84,7 +84,7 @@ interface RenderParam<T extends Row> {
 	rowIndex: number,
 	columnIndex: number,
 	column: ColumnType<T>
-	originalElement: ReactNode
+	originalElement: Child
 	/** 当前高亮关键字，与 Table highlightKeyword 保持同步；originalElement 已自动处理高亮 */
 	keyword?: string
 	/** 当前单元格内第几个（0-based）匹配为活动匹配（橙色）；undefined 表示无活动匹配。自定义 render 若重新调用 highlightText，需将此值作为第三参数传入 */
@@ -100,7 +100,7 @@ interface EditorParam<T extends Row, V = unknown> extends RenderParam<T> {
      * 通知表格退出编辑态。
      * 注意：表格不会自动写回 row.dataRef —— 最终值的落盘必须由消费方在调用 onCommit 之前完成
      * （如 setState / 接口提交）。本回调仅用于"关闭编辑器"。
-     * 可传入显式终值（如 select onChange 场景，避免 React state 异步更新导致 editorValue 读取陈旧值）。
+     * 可传入显式终值（如 select onChange 场景，避免 状态 异步更新导致 editorValue 读取陈旧值）。
      */
     onCommit?: (value?: V) => void
     /** 行级提交返回的当前字段错误以及保存中的只读状态。 */
@@ -187,7 +187,7 @@ export interface ColumnType<T extends Row> {
 	/**
 	 * 自定义渲染单元格数据
 	 */
-	render?: (param: RenderParam<T>) => ReactNode
+	render?: (param: RenderParam<T>) => Child
 
     /** 将剪贴板文本转换为业务值；抛出 Error 会拒绝整批粘贴。 */
     parsePaste?: (text: string, row: T) => unknown
@@ -197,7 +197,7 @@ export interface ColumnType<T extends Row> {
     /**
      * 自定义单元格编辑器
      */
-    editRender?: (param: EditorParam<T>) => ReactNode
+    editRender?: (param: EditorParam<T>) => Child
 
 	/**
 	 * 是否开启当前列过滤输入（仅叶子列生效）
@@ -212,7 +212,7 @@ export interface ColumnType<T extends Row> {
 	/**
 	 * 自定义当前列过滤编辑器
 	 */
-	filterEditor?: (param: FilterEditorParam<T>) => ReactNode
+	filterEditor?: (param: FilterEditorParam<T>) => Child
 
 	/**
 	 * 是否允许该列的单元格被选中（默认 true）
@@ -247,7 +247,7 @@ export interface ColumnType<T extends Row> {
      * 自定义该列底部汇总 / 合计单元格内容（需 Table showSummary 开启）。
      * 未设置时该列汇总单元格为空。
      */
-    summaryRender?: (param: SummaryCellParam<T>) => ReactNode
+    summaryRender?: (param: SummaryCellParam<T>) => Child
 }
 
 /**
@@ -289,7 +289,7 @@ export interface GroupCellRenderParam<T extends Row> {
     /** 缩进像素（基于 level） */
     indent: number
 	/** 当前列的默认节点（分组列默认是 banner，其它列默认是 null） */
-    originalElement: ReactNode
+    originalElement: Child
 }
 
 /**
@@ -334,7 +334,7 @@ export interface RowSelectionChangeDetails<T extends Row> {
     rows: T[];
     reason: 'row' | 'all' | 'clear';
     /** 触发选择变化的真实事件；程序调用时省略。 */
-    event?: ChangeEvent<HTMLInputElement> | MouseEvent<HTMLDivElement>;
+    event?: DOMEvent<HTMLInputElement, Event> | DOMEvent<HTMLDivElement, MouseEvent>;
 }
 
 interface RowSelectionBase<T extends Row> {

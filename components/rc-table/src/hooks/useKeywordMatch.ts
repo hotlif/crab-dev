@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { bind, useEffect, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
 import type { VirtualHandle } from "@crab-dev/rc-virtual";
 import type { ColumnType, Row } from "../types.js";
 import { isInternalRow } from "../util.js";
@@ -40,7 +40,10 @@ const SYNC_SCAN_CELL_LIMIT = 5_000;
 const SCAN_CHUNK_CELL_LIMIT = 1_000;
 const SCAN_CHUNK_TIME_BUDGET_MS = 6;
 
-export function useKeywordMatch<T extends Row>(params: {
+export function useKeywordMatch<T extends Row>({
+        highlightKeyword, activeMatchIndex, displayRows, bottomColumns,
+        skipCellSet, getCellKey, reservedTopPx, fixedLeftWidth, onMatchCountChange
+    }: {
     highlightKeyword?: string
     activeMatchIndex?: number
     displayRows: Array<T | InternalGroupRow<T> | InternalExpandedRow<T>>
@@ -51,29 +54,29 @@ export function useKeywordMatch<T extends Row>(params: {
     fixedLeftWidth: number
     onMatchCountChange?: (count: number) => void
 }): {
-    virtualRef: import("react").RefObject<VirtualHandle | null>;
+    virtualRef: import("@crab-dev/aot-dom").Ref<VirtualHandle | null>;
     activeMatchMeta: MatchEntry | null;
 } {
-    const {
-        highlightKeyword, activeMatchIndex, displayRows, bottomColumns,
-        skipCellSet, getCellKey, reservedTopPx, fixedLeftWidth, onMatchCountChange
-    } = params;
 
     const virtualRef = useRef<VirtualHandle | null>(null);
     // 跨渲染实例：保留实际定位的语义目标，避免刷新后的新扫描对象重复触发滚动。
     const lastNavigationRef = useRef<MatchNavigation | null>(null);
 
-    const normalizedKeyword = highlightKeyword?.trim() ?? "";
-    const columnAccessors = useMemo(
+    const readKeyword = bind(() => highlightKeyword?.trim() ?? "", () => [highlightKeyword]);
+    const readColumnAccessors = bind(
         () => bottomColumns.map(column => getDataValueAccessor(column.name)),
-        [bottomColumns]
+        () => [bottomColumns]
     );
     const [scanResult, setScanResult] = useState<MatchScanResult<T> | null>(null);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
+        if (!readKeyword()) {
+            setScanResult(null);
+            return;
+        }
         let cancelled = false;
         let timerId: number | null = null;
-        const lower = normalizedKeyword.toLowerCase();
+        const lower = readKeyword().toLowerCase();
         const buckets: MatchBucket[] = [];
         let totalCount = 0;
         let rowIndex = 0;
@@ -82,7 +85,7 @@ export function useKeywordMatch<T extends Row>(params: {
         const commit = () => {
             if (cancelled) return;
             setScanResult({
-                keyword: normalizedKeyword,
+                keyword: readKeyword(),
                 displayRows,
                 bottomColumns,
                 skipCellSet,
@@ -91,11 +94,6 @@ export function useKeywordMatch<T extends Row>(params: {
                 matchCount: totalCount,
             });
         };
-
-        if (!normalizedKeyword) {
-            commit();
-            return () => { cancelled = true; };
-        }
 
         const scanNextCell = (): boolean => {
             while (rowIndex < displayRows.length) {
@@ -118,7 +116,7 @@ export function useKeywordMatch<T extends Row>(params: {
                 const searchText = column.getSearchText?.(row as T);
                 const values = searchText != null
                     ? [searchText]
-                    : columnAccessors[currentColumnIndex].getAll((row as T).dataRef);
+                    : readColumnAccessors()[currentColumnIndex].getAll((row as T).dataRef);
                 let countInCell = 0;
                 values.forEach(item => {
                     const text = typeof item === "string" ? item : typeof item === "number" ? String(item): null;
@@ -177,24 +175,25 @@ export function useKeywordMatch<T extends Row>(params: {
             cancelled = true;
             if (timerId != null) globalThis.clearTimeout(timerId);
         };
-    }, [normalizedKeyword, displayRows, bottomColumns, columnAccessors, skipCellSet, getCellKey]);
+    }, () => readKeyword() ? [readKeyword(), displayRows, bottomColumns, readColumnAccessors(), skipCellSet, getCellKey] : []);
 
     const isCurrentScan = scanResult != null
-        && scanResult.keyword === normalizedKeyword
+        && scanResult.keyword === readKeyword()
         && scanResult.displayRows === displayRows
         && scanResult.bottomColumns === bottomColumns
         && scanResult.skipCellSet === skipCellSet
         && scanResult.getCellKey === getCellKey;
-    const matchBuckets = isCurrentScan ? scanResult.matchBuckets : [];
+    const readMatchBuckets = () => isCurrentScan ? scanResult.matchBuckets : [];
     const matchCount = isCurrentScan ? scanResult.matchCount : 0;
 
-    useEffect(() => {
-        if (isCurrentScan) onMatchCountChange?.(matchCount);
-    }, [isCurrentScan, matchCount, onMatchCountChange]);
+    useLayoutEffect(() => {
+        if (!readKeyword() || isCurrentScan) onMatchCountChange?.(matchCount);
+    }, () => [!readKeyword() || isCurrentScan, matchCount, onMatchCountChange]);
 
-    const activeMatchMeta = useMemo((): MatchEntry | null => {
+    const readActiveMatchMeta = bind((): MatchEntry | null => {
         if (activeMatchIndex == null || activeMatchIndex < 0 || activeMatchIndex >= matchCount) return null;
         let low = 0;
+        const matchBuckets = readMatchBuckets();
         let high = matchBuckets.length - 1;
         while (low < high) {
             const mid = low + Math.floor((high - low) / 2);
@@ -208,14 +207,15 @@ export function useKeywordMatch<T extends Row>(params: {
             columnIndex: bucket.columnIndex,
             occurrenceInCell: activeMatchIndex - (bucket.endExclusive - bucket.count),
         };
-    }, [activeMatchIndex, matchBuckets, matchCount]);
+    }, () => [activeMatchIndex, scanResult, isCurrentScan, matchCount]);
 
     useEffect(() => {
+        const activeMatchMeta = readActiveMatchMeta();
         if (!activeMatchMeta) {
             const previous = lastNavigationRef.current;
             // 同一搜索刷新期间保留记录；导航意图变化或已完成且无匹配时重置。
-            if (isCurrentScan || !normalizedKeyword || activeMatchIndex == null || activeMatchIndex < 0
-                || (previous && (previous.keyword !== normalizedKeyword || previous.activeMatchIndex !== activeMatchIndex))) {
+            if (isCurrentScan || !readKeyword() || activeMatchIndex == null || activeMatchIndex < 0
+                || (previous && (previous.keyword !== readKeyword() || previous.activeMatchIndex !== activeMatchIndex))) {
                 lastNavigationRef.current = null;
             }
             return;
@@ -223,7 +223,7 @@ export function useKeywordMatch<T extends Row>(params: {
         const col = bottomColumns[activeMatchMeta.columnIndex];
         const navigation: MatchNavigation = {
             ...activeMatchMeta,
-            keyword: normalizedKeyword,
+            keyword: readKeyword(),
             activeMatchIndex,
             rowId: displayRows[activeMatchMeta.rowIndex].id,
             columnName: col?.name,
@@ -252,7 +252,7 @@ export function useKeywordMatch<T extends Row>(params: {
             leftOffset: navigation.leftOffset,
         });
         lastNavigationRef.current = navigation;
-    }, [activeMatchMeta, activeMatchIndex, normalizedKeyword, isCurrentScan, displayRows, bottomColumns, reservedTopPx, fixedLeftWidth]);
+    });
 
-    return { virtualRef, activeMatchMeta };
+    return { get virtualRef() { return virtualRef; }, get activeMatchMeta() { return readActiveMatchMeta(); } };
 }

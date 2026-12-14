@@ -1,4 +1,4 @@
-import { type Dispatch, type SetStateAction, useRef, useState } from "react";
+import { type Dispatch, type SetStateAction, useRef, useState } from "@crab-dev/aot-dom";
 import { TreeDataUtil } from "../util.js";
 import type { Node } from "../type.js";
 

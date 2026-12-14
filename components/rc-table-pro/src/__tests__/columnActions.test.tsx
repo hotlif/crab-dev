@@ -1,39 +1,6 @@
 import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
-import { createPortal } from 'react-dom';
-import { useRef, type ReactNode } from 'react';
-
-// DOM has no layout engine. Preserve the real dropdown state/portal while
-// replacing only Floating UI positioning and observer scheduling.
-mock.module('@floating-ui/react', () => ({
-    useFloating: () => {
-        const reference = useRef<HTMLElement | null>(null);
-        const floating = useRef<HTMLElement | null>(null);
-        return {
-            elements: {
-                get domReference() { return reference.current; },
-                get floating() { return floating.current; },
-            },
-            refs: {
-                reference, domReference: reference, floating,
-                setReference: (node: HTMLElement | null) => { reference.current = node; },
-                setFloating: (node: HTMLElement | null) => { floating.current = node; },
-            },
-            floatingStyles: {}, context: {},
-        };
-    },
-    autoUpdate: mock.fn(), offset: mock.fn(), flip: mock.fn(), shift: mock.fn(), size: mock.fn(),
-    useDismiss: () => ({}),
-    useInteractions: () => ({ getReferenceProps: (props: object) => props, getFloatingProps: (props: object) => props }),
-    useFloatingNodeId: () => undefined,
-    useFloatingParentNodeId: () => null,
-    // This isolated column-command fixture has no nested floating descendants.
-    // The real nested branch/Tab behavior is covered by Dropdown's browser suite.
-    useFloatingTree: () => null,
-    FloatingTree: ({ children }: { children: ReactNode }) => children,
-    FloatingNode: ({ children }: { children: ReactNode }) => children,
-    FloatingPortal: ({ children, root }: { children: ReactNode; root?: HTMLElement | ShadowRoot | null }) => root === null ? null : createPortal(children, root ?? document.body),
-}));
+import { fireEvent, render, screen } from "@crab-dev/wake/test/dom";
+import { flushSync } from "@crab-dev/aot-dom";
 
 let ColumnActions: (typeof import('../columnActions.js'))['default'];
 let treeModule: typeof import('@crab-dev/rc-tree');
@@ -98,16 +65,16 @@ describe('Column commands', () => {
         const pin = mock.fn(), sort = mock.fn();
         await render(<ColumnActions name="customer" label="客户" sortable={false} onPinChange={pin} onSortableChange={sort} />);
         const trigger = screen.getByRole('button', { name: '客户 列操作' });
-        await act(async () => { await fireEvent.click(trigger); });
+        await (async () => { await fireEvent.click(trigger); })(); flushSync();
         expect(document.activeElement).toBe(screen.getByRole('button', { name: '启用排序' }));
         expect(trigger.parentElement?.contains(screen.getByRole('group', { name: '客户 列操作' }))).toBe(false);
         await fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
         expect(document.activeElement).toBe(screen.getByRole('button', { name: '固定到左侧' }));
-        await act(async () => { await fireEvent.click(document.activeElement!); });
+        await (async () => { await fireEvent.click(document.activeElement!); })(); flushSync();
         expect(pin).toHaveBeenCalledWith('customer', 'left');
         expect(trigger.getAttribute('aria-expanded')).toBe('false');
         expect(document.activeElement).toBe(trigger);
-        await act(async () => { await fireEvent.click(trigger); });
+        await (async () => { await fireEvent.click(trigger); })(); flushSync();
         await fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
         expect(trigger.getAttribute('aria-expanded')).toBe('false');
         expect(document.activeElement).toBe(trigger);

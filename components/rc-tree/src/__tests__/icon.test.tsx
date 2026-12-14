@@ -1,8 +1,6 @@
-import { describe, expect, it, render } from "@crab-dev/wake/test/react";
+import { describe, expect, it, render } from "@crab-dev/wake/test/dom";
 import { ChevronRight } from "../icon.js";
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+
 describe("Icon components", () => {
     it("renders ChevronRight icon", async () => {
         const { container } = await render(<ChevronRight />);

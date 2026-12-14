@@ -1,10 +1,11 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type Child } from "@crab-dev/aot-dom";
 import { css, cx } from "@crab-dev/css";
 import LineEdit from "@crab-dev/rc-line-edit";
 import token from "@crab-dev/rc-token-semantic";
 
 const frameStyle = css`
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: ${token.space['stack-gap']};
     min-width: 0;
     color: ${token.color.text.primary};
@@ -41,8 +42,10 @@ const metricsStyle = css`
 const metricStyle = css`
     display: grid;
     gap: ${token.space['inline-gap']};
-    min-width: calc(${token.size[96]} + ${token.size[32]});
-    padding: ${token.space['component-gap']} ${token.space['stack-gap']};
+    flex: 1 1 0;
+    min-width: min-content;
+    max-width: calc(${token.size[96]} + ${token.size[32]});
+    padding: ${token.space['component-gap']} min(2%, ${token.space['stack-gap']});
     border-radius: ${token.shape.medium};
     background: ${token.color.surface.container};
     dt { color: ${token.color.text.secondary}; font-size: ${token.font.size.caption}; }
@@ -73,9 +76,9 @@ export function ScenarioFrame({ title, description, metrics, actions, feedback, 
     title: string;
     description: string;
     metrics: Array<{ label: string; value: string }>;
-    actions?: ReactNode;
+    actions?: Child;
     feedback: string;
-    children: ReactNode;
+    children: Child;
 }) {
     return (
         <section className={frameStyle} aria-label={title}>
@@ -110,7 +113,7 @@ const pillWarningStyle = css`color: ${token.color.feedback.warning.text}; backgr
 const pillErrorStyle = css`color: ${token.color.feedback.error.text}; background: ${token.color.feedback.error.background};`;
 const pillInfoStyle = css`color: ${token.color.feedback.info.text}; background: ${token.color.feedback.info.background};`;
 
-export function StatusPill({ children, tone }: { children: ReactNode; tone: "success" | "warning" | "error" | "info" }) {
+export function StatusPill({ children, tone }: { children: Child; tone: "success" | "warning" | "error" | "info" }) {
     const toneStyle = {
         success: pillSuccessStyle,
         warning: pillWarningStyle,
@@ -126,14 +129,14 @@ export function KeywordFilter({ label, value, onValueChange }: {
     onValueChange: (value: string) => void;
 }) {
     const [draft, setDraft] = useState(value);
-    useEffect(() => { setDraft(value); }, [value]);
+    useEffect(() => { setDraft(value); });
     return (
         <LineEdit
             aria-label={`筛选${label}`}
             size="small"
             value={draft}
             placeholder="输入后按回车"
-            onChange={event => setDraft(event.target.value)}
+            onChange={event => setDraft(event.currentTarget.value)}
             onKeyDown={event => { if (event.key === "Enter") onValueChange(draft.trim()); }}
         />
     );

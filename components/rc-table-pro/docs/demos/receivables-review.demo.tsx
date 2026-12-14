@@ -3,7 +3,7 @@ export const meta = {
     description: "模拟 840 张企业发票（固定快照日 2026-09-24）。筛选客户、负责人或风险等级；拖拽和固定列会写入 localStorage，刷新页面仍保留视图。底部汇总和 CSV 涵盖全部筛选结果，选择逾期发票生成模拟催收计划。",
 };
 
-import { useEffect, useState, type Key } from "react";
+import { useEffect, useState, type Key } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import type { Row } from "@crab-dev/rc-table";
 import TablePro from "../../src/table.js";

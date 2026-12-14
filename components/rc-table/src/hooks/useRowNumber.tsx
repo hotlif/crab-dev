@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { bind, useRef } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import token from "../token.js";
 import type { ColumnType, Row } from "../types.js";
@@ -52,7 +52,7 @@ export function useRowNumber<T extends Row>({
 } {
     const rowNumberMapRef = useRef<Map<number, number>>(new Map());
 
-    const numberColumn = useMemo<ColumnType<T> | null>(() => {
+    const readNumberColumn = bind<ColumnType<T> | null>(() => {
         if (!showRowNumber) return null;
         const isFixed = rowNumberColumnFixed !== false;
         return {
@@ -70,7 +70,7 @@ export function useRowNumber<T extends Row>({
                 </div>
             ),
         };
-    }, [showRowNumber, rowNumberColumnFixed, rowNumberColumnWidth, indexed]);
+    }, () => [showRowNumber, rowNumberColumnFixed, rowNumberColumnWidth, indexed]);
 
     const syncRowNumbers = (displayRows: (T | InternalGroupRow<T> | InternalExpandedRow<T>)[]) => {
         if (!showRowNumber) {
@@ -88,5 +88,5 @@ export function useRowNumber<T extends Row>({
         rowNumberMapRef.current = map;
     };
 
-    return { numberColumn, syncRowNumbers };
+    return { get numberColumn() { return readNumberColumn(); }, get syncRowNumbers() { return syncRowNumbers; } };
 }

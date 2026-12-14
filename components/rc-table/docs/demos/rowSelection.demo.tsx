@@ -2,7 +2,7 @@ export const meta = {
     title: "行选中 · 采购订单审核",
     description: "3,000 笔订单、24 列，选择待审核订单后批量通过；其他状态禁止选择，操作结果可撤销。",
 };
-import { useState, type Key } from "react";
+import { useState, type Key } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Select from "@crab-dev/rc-select";
 import Table from "../../src/index.js";
@@ -23,7 +23,7 @@ export default function RowSelectionDemo() {
         toolbar={<>
             <Select aria-label="选择模式" value={single ? "single" : "multiple"}
                 options={[{ label: "批量审核（多选）", value: "multiple" }, { label: "逐单审核（单选）", value: "single" }]}
-                onValueChange={value => { setSingle(value === "single"); setSelected(new Set()); }} />
+                onValueChange={(value: string | null | undefined) => { setSingle(value === "single"); setSelected(new Set()); }} />
             <Button appearance="primary" disabled={!selectedRows.length} onClick={() => {
                 setPrevious(rows); setRows(approveOrders(rows, selected)); setSelected(new Set());
                 setMessage("已通过 " + selectedRows.length + " 笔订单，进入待发货状态。");

@@ -1,12 +1,14 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, render, userEvent, waitFor } from '@crab-dev/wake/test/react';
+import { render, renderComponent, userEvent, waitFor } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import ActualSidebarDemo from '../../../.cache/sidebar-demo.mjs';
 import publishedCss from '../../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
-const settle = () => act(async () => {
+const settle = () => (async () => {
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-});
+    flushSync();
+})();
 
 function required<T extends HTMLElement = HTMLElement>(root: ParentNode, selector: string): T {
     const node = root.querySelector<T>(selector);
@@ -28,47 +30,47 @@ function containsHit(panel: HTMLElement, x: number, y: number) {
 
 describe('TablePro published sidebar paint and pointer containment', () => {
     it('keeps the rail, search draft and focus inside the nearest theme when switching themes', async () => {
-        const fixture = (designSystem: 'md3' | 'macos' | 'shadcn') => <><style>{publishedCss}</style>
-            <ConfigProvider designSystem="shadcn" colorMode="dark">
-                <ConfigProvider designSystem={designSystem} colorMode="light">
-                    <div style={{ width: 768 }}><ActualSidebarDemo /></div>
+        const Fixture = (props: { designSystem: 'crab' }) => <><style>{publishedCss}</style>
+            <ConfigProvider designSystem="crab" colorMode="dark">
+                <ConfigProvider designSystem={props.designSystem} colorMode="light">
+                    <div style={{ width: '768px' }}><ActualSidebarDemo /></div>
                 </ConfigProvider>
             </ConfigProvider>
         </>;
-        const view = await render(fixture('md3'));
+        const view = await renderComponent(Fixture, { designSystem: 'crab' });
         try {
             await waitFor(() => expect(view.container.querySelector('input[aria-label="搜索列"]')).not.toBeNull());
             const search = required<HTMLInputElement>(view.container, 'input[aria-label="搜索列"]');
             const toggle = required(view.container, 'button[aria-label="列设置"]');
             const user = userEvent.setup();
-            await act(() => user.click(search));
-            await act(() => user.keyboard('姓名'));
-            for (const designSystem of ['macos', 'shadcn', 'md3'] as const) {
-                await view.rerender(fixture(designSystem));
+            await (() => user.click(search))(); flushSync();
+            await (() => user.keyboard('姓名'))(); flushSync();
+            for (const designSystem of ['crab'] as const) {
+                await view.updateProps({ designSystem });
                 await settle();
                 expect(required(view.container, 'input[aria-label="搜索列"]')).toBe(search);
                 expect(required(view.container, 'button[aria-label="列设置"]')).toBe(toggle);
                 expect(search.value).toBe('姓名');
                 expect(document.activeElement).toBe(search);
                 expect(toggle.getAttribute('aria-expanded')).toBe('true');
-                expect(toggle.getBoundingClientRect().width).toBe({ md3: 28, macos: 24, shadcn: 28 }[designSystem]);
+                expect(toggle.getBoundingClientRect().width).toBe({ crab: 28, }[designSystem]);
             }
-            await act(() => user.keyboard('{Tab}'));
-            await act(() => toggle.focus());
+            await (() => user.keyboard('{Tab}'))(); flushSync();
+            await (() => toggle.focus())(); flushSync();
             expect(toggle.matches(':focus-visible')).toBe(true);
             expect(getComputedStyle(toggle).outlineStyle).toBe('solid');
             expect(getComputedStyle(toggle).outlineOffset).toBe('-3px');
             expect(Number.parseFloat(getComputedStyle(toggle).outlineWidth)).toBeGreaterThan(0);
-            await act(() => user.click(toggle));
+            await (() => user.click(toggle))(); flushSync();
             expect(toggle.getAttribute('aria-expanded')).toBe('false');
             expect(toggle.getAttribute('aria-pressed')).toBe('false');
             expect(document.activeElement).toBe(toggle);
-            await act(() => user.click(toggle));
+            await (() => user.click(toggle))(); flushSync();
             expect(toggle.getAttribute('aria-expanded')).toBe('true');
         } finally { await view.unmount(); }
     });
 
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             for (const direction of ['ltr', 'rtl'] as const) {
                 for (const width of [320, 768]) {
@@ -76,7 +78,7 @@ describe('TablePro published sidebar paint and pointer containment', () => {
                         const view = await render(<><style>{publishedCss}</style>
                             <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction}>
                                 <button data-testid="before-table">Before table</button>
-                                <div data-testid="stacking-fixture" style={{ width }}><ActualSidebarDemo /></div>
+                                <div data-testid="stacking-fixture" style={{ width: String(width) + "px" }}><ActualSidebarDemo /></div>
                             </ConfigProvider>
                         </>);
                         try {
@@ -92,7 +94,7 @@ describe('TablePro published sidebar paint and pointer containment', () => {
                             const grid = required(stage, '[role="grid"]');
                             const railButton = required(stage, 'button[aria-label="列设置"]');
                             const rail = railButton.parentElement!;
-                            const expectedControl = { md3: 28, macos: 24, shadcn: 28 }[designSystem];
+                            const expectedControl = { crab: 28, }[designSystem];
                             expect(railButton.getBoundingClientRect().width).toBe(expectedControl);
                             expect(railButton.getBoundingClientRect().height).toBe(expectedControl);
                             expect(rail.getBoundingClientRect().width).toBe(expectedControl + 9);
@@ -102,9 +104,6 @@ describe('TablePro published sidebar paint and pointer containment', () => {
                             const selectedForeground = getComputedStyle(railButton).color;
                             expect(selectedBackground).not.toBe('rgba(0, 0, 0, 0)');
                             expect(selectedBackground).not.toBe(selectedForeground);
-                            if (designSystem !== 'md3') {
-                                expect(Number.parseFloat(getComputedStyle(railButton).borderTopLeftRadius)).toBeLessThan(expectedControl / 2);
-                            }
                             const panel = getPanel(stage);
                             const header = panel.firstElementChild as HTMLElement;
                             const footer = panel.lastElementChild as HTMLElement;
@@ -113,8 +112,8 @@ describe('TablePro published sidebar paint and pointer containment', () => {
                             const bounds = panel.getBoundingClientRect();
                             const baseline = { panel: [bounds.width, bounds.height], grid: [grid.clientWidth, grid.clientHeight], row: required(grid, '[data-row-index="0"]').getBoundingClientRect().height };
                             const user = userEvent.setup();
-                            await act(() => required(view.container, '[data-testid="before-table"]').focus());
-                            await act(() => user.tab());
+                            await (() => required(view.container, '[data-testid="before-table"]').focus())(); flushSync();
+                            await (() => user.tab())(); flushSync();
                             expect(document.activeElement).toBe(grid);
                             expect(grid.matches(':focus-visible')).toBe(true);
                             const ring = required(grid, '[data-table-focus-ring]');
@@ -157,9 +156,9 @@ describe('TablePro published sidebar paint and pointer containment', () => {
                             } finally { ring.style.removeProperty('pointer-events'); probe.remove(); }
 
                             const search = required<HTMLInputElement>(panel, 'input[aria-label="搜索列"]');
-                            await act(() => user.click(search));
+                            await (() => user.click(search))(); flushSync();
                             expect(document.activeElement).toBe(search);
-                            await act(() => user.keyboard('姓名'));
+                            await (() => user.keyboard('姓名'))(); flushSync();
                             await waitFor(() => expect(search.value).toBe('姓名'));
                             await settle();
                             const tree = required(panel, '[role="tree"]');
@@ -169,17 +168,17 @@ describe('TablePro published sidebar paint and pointer containment', () => {
                             const label = input.closest('label');
                             if (!label) throw new Error('Actual column checkbox label missing');
                             expect(input.checked).toBe(true);
-                            await act(() => user.click(label));
+                            await (() => user.click(label))(); flushSync();
                             await waitFor(() => expect(input.checked).toBe(false));
                             expect(Array.from(grid.querySelectorAll('[role="columnheader"]')).some(node => node.textContent === '姓名')).toBe(false);
-                            await act(() => user.click(label));
+                            await (() => user.click(label))(); flushSync();
                             await waitFor(() => expect(input.checked).toBe(true));
                             expect(Array.from(grid.querySelectorAll('[role="columnheader"]')).some(node => node.textContent === '姓名')).toBe(true);
 
                             const toggle = required(stage, 'button[aria-label="列设置"]');
-                            await act(() => user.click(toggle));
+                            await (() => user.click(toggle))(); flushSync();
                             await waitFor(() => expect(stage.querySelector('input[aria-label="搜索列"]')).toBeNull());
-                            await act(() => user.click(toggle));
+                            await (() => user.click(toggle))(); flushSync();
                             await waitFor(() => expect(stage.querySelector('input[aria-label="搜索列"]')).not.toBeNull());
                             await settle();
                             const reopened = getPanel(stage).getBoundingClientRect();

@@ -1,36 +1,33 @@
-import { type MouseEvent as ReactMouseEvent, type MutableRefObject, type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { type DOMEvent, type Ref, useEvent, useEffect, useRef, useState } from "@crab-dev/aot-dom";
 
-export function useColumnResize(params: {
-    bottomColumnsRef: RefObject<{ name: string }[]>
-    rootRef?: RefObject<HTMLElement | null>
+export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
+    bottomColumnsRef: Ref<{ name: string }[]>
+    rootRef?: Ref<HTMLElement | null>
     onColumnResize?: (columnName: string, width: number) => void
 }): {
     resizedWidths: Record<string, number>;
-    handleResizeMouseDown: (columnIndex: number, e: ReactMouseEvent) => void;
+    handleResizeMouseDown: (columnIndex: number, e: DOMEvent<HTMLDivElement, MouseEvent>) => void;
     handleResizeKeyDown: (columnIndex: number, delta: number) => void;
-    gridTemplateColumnsRef: MutableRefObject<number[]>;
+    gridTemplateColumnsRef: Ref<number[]>;
 } {
-    const { bottomColumnsRef, onColumnResize, rootRef } = params;
 
     const [resizedWidths, setResizedWidths] = useState<Record<string, number>>({});
     const resizeDragRef = useRef<{ columnName: string; startX: number; startWidth: number } | null>(null);
-    const gridTemplateColumnsRef = useRef<number[]>([]) as MutableRefObject<number[]>;
+    const gridTemplateColumnsRef = useRef<number[]>([]) as Ref<number[]>;
     const resizeFrameRef = useRef<number | null>(null);
     const pendingResizeRef = useRef<{ columnName: string; width: number } | null>(null);
     const previousBodyStyleRef = useRef<{ body: HTMLElement; cursor: string; userSelect: string } | null>(null);
-    // latest-ref：全局 mouseup 监听只注册一次，但应调用最新的消费方回调。
-    const onColumnResizeRef = useRef(onColumnResize);
-    onColumnResizeRef.current = onColumnResize;
+    // 全局 mouseup 监听通过实时属性读取最新回调。
 
-    const restoreBodyStyles = useCallback(() => {
+    const restoreBodyStyles = useEvent(() => {
         const previous = previousBodyStyleRef.current;
         if (!previous) return;
         previous.body.style.cursor = previous.cursor;
         previous.body.style.userSelect = previous.userSelect;
         previousBodyStyleRef.current = null;
-    }, []);
+    });
 
-    const handleResizeMouseDown = useCallback((columnIndex: number, e: ReactMouseEvent) => {
+    const handleResizeMouseDown = useEvent((columnIndex: number, e: DOMEvent<HTMLDivElement, MouseEvent>) => {
         e.preventDefault();
         e.stopPropagation();
         const column = bottomColumnsRef.current[columnIndex];
@@ -50,17 +47,17 @@ export function useColumnResize(params: {
         };
         body.style.cursor = "col-resize";
         body.style.userSelect = "none";
-    }, [bottomColumnsRef, rootRef]);
+    });
 
-    const handleResizeKeyDown = useCallback((columnIndex: number, delta: number) => {
+    const handleResizeKeyDown = useEvent((columnIndex: number, delta: number) => {
         const MIN_COL_WIDTH = 30;
         const column = bottomColumnsRef.current[columnIndex];
         if (!column) return;
         const currentWidth = gridTemplateColumnsRef.current[columnIndex] ?? MIN_COL_WIDTH;
         const newWidth = Math.max(MIN_COL_WIDTH, currentWidth + delta);
         setResizedWidths(prev => ({ ...prev, [column.name]: newWidth }));
-        onColumnResizeRef.current?.(column.name, newWidth);
-    }, [bottomColumnsRef, gridTemplateColumnsRef]);
+        onColumnResize?.(column.name, newWidth);
+    });
 
     useEffect(() => {
         const document = rootRef?.current?.ownerDocument ?? globalThis.document;
@@ -87,7 +84,7 @@ export function useColumnResize(params: {
             resizeFrameRef.current = null;
             pendingResizeRef.current = null;
             setResizedWidths(prev => ({ ...prev, [columnName]: newWidth }));
-            onColumnResizeRef.current?.(columnName, newWidth);
+            onColumnResize?.(columnName, newWidth);
             resizeDragRef.current = null;
             restoreBodyStyles();
         };
@@ -102,7 +99,7 @@ export function useColumnResize(params: {
             resizeDragRef.current = null;
             restoreBodyStyles();
         };
-    }, [rootRef, restoreBodyStyles]);
+    });
 
-    return { resizedWidths, handleResizeMouseDown, handleResizeKeyDown, gridTemplateColumnsRef };
+    return { get resizedWidths() { return resizedWidths; }, get handleResizeMouseDown() { return handleResizeMouseDown; }, get handleResizeKeyDown() { return handleResizeKeyDown; }, get gridTemplateColumnsRef() { return gridTemplateColumnsRef; } };
 }

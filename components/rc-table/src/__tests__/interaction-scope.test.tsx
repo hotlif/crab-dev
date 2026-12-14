@@ -1,5 +1,5 @@
-import { expect, fireEvent, it, mock, render } from "@crab-dev/wake/test/react";
-import { createPortal } from "react-dom";
+import { expect, fireEvent, it, mock, render } from "@crab-dev/wake/test/dom";
+import { createPortal } from "@crab-dev/aot-dom";
 import { useTableInteractionScope } from "../hooks/useTableInteractionScope.js";
 
 it("isolates interaction ownership per Document and transfers it between sibling tables", async () => {

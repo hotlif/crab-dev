@@ -1,10 +1,13 @@
 import { describe, expect, it, mock } from "@crab-dev/wake/test";
-import { act, fireEvent, render, screen } from "@crab-dev/wake/test/react";
-import { useState, type Key, type ReactElement } from "react";
+import { fireEvent, render, screen } from "@crab-dev/wake/test/dom";
+import { useState, type Key } from "@crab-dev/aot-dom";
+import { type Mountable } from "@crab-dev/aot-dom";
 
 import Table from "../table.js";
 import ConfigProvider, { localeMessages } from '@crab-dev/rc-config-provider';
 import type { ColumnType, MergeCell, Row, RowSelection } from "../types.js";
+import { flushSync } from "@crab-dev/aot-dom";
+import { renderComponent } from "@crab-dev/wake/test/dom";
 
 const fireMouseEvent = (
     type: "mousedown" | "mouseup" | "mouseover" | "dblclick",
@@ -12,10 +15,20 @@ const fireMouseEvent = (
     init: ConstructorParameters<typeof MouseEvent>[1] = {},
 ) => fireEvent(target as Element, new MouseEvent(type, { bubbles: true, ...init }));
 
-const fireWheelEvent = (
-    target: EventTarget,
-    init: ConstructorParameters<typeof WheelEvent>[1] = {},
-) => fireEvent(target as Element, new WheelEvent("wheel", { bubbles: true, ...init }));
+async function scrollByWheel(grid: HTMLElement, init: WheelEventInit) {
+    const frames: FrameRequestCallback[] = [];
+    const animation = mock.spyOn(globalThis, "requestAnimationFrame").implement(callback => frames.push(callback));
+    try {
+        const event = new WheelEvent("wheel", { bubbles: true, cancelable: true, ...init });
+        // Wake DOM 的 WheelEvent 构造器未保留键盘修饰键。
+        if (init.shiftKey) Object.defineProperty(event, "shiftKey", { value: true });
+        await fireEvent(grid, event);
+        const end = performance.now() + 140;
+        await (async () => { frames.splice(0).forEach(callback => callback(end)); })(); flushSync();
+    } finally {
+        animation.restore();
+    }
+}
 
 const fireKeyboardEvent = (
     type: "keydown",
@@ -35,8 +48,8 @@ const renderDefaultFilterEditor = ({ columnIndex, value, onValueChange }: { colu
         <input
             value={value}
             aria-label={`table-filter-input-${columnIndex}`}
-            onChange={(event) => {
-                onValueChange(event.target.value);
+            onInput={(event) => {
+                onValueChange(event.currentTarget.value);
             }}
         />
     );
@@ -118,16 +131,16 @@ const fixedColumns: ColumnType<DemoRow>[] = [
     }
 ];
 
-const renderTable = async (element: ReactElement) => render(element);
+const renderTable = async (element: Mountable) => render(element);
 
-(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
 
 it('keeps the row draft across async field and network failures, locks duplicate saves and retries', async () => {
     const requests: Array<ReturnType<typeof Promise.withResolvers<void | { fieldErrors: Record<string, string> }>>> = [];
     const commits: Record<string, unknown>[] = [];
     const view = await render(<Table width={600} height={300} rows={buildRows()} editType="row" defaultEditingRowId="1"
         columns={[{ name: '$.city', title: 'City', editRender: ({ editorValue, row, onEditorValueChange }) =>
-            <input aria-label="City" value={String(editorValue ?? row.dataRef.city)} onChange={e => onEditorValueChange(e.target.value)} /> }]}
+            <input key="city" aria-label="City" value={String(editorValue ?? row.dataRef.city)} onInput={e => onEditorValueChange(e.currentTarget.value)} /> }]}
         onRowCommit={(_id, changes) => {
             commits.push(changes);
             const request = Promise.withResolvers<void | { fieldErrors: Record<string, string> }>();
@@ -141,16 +154,27 @@ it('keeps the row draft across async field and network failures, locks duplicate
     expect(save.disabled).toBe(true);
     await fireEvent.click(save);
     expect(commits).toHaveLength(1);
-    await act(() => requests[0].resolve({ fieldErrors: { '$.city': 'Choose another city' } }));
+    requests[0].resolve({ fieldErrors: { '$.city': 'Choose another city' } });
+    await requests[0].promise;
+    flushSync();
     expect(screen.getByRole('alert').textContent).toContain('Choose another city');
     expect(input.value).toBe('Suzhou');
     await changeInputValue(input, 'Shanghai');
     await fireEvent.click(save);
-    await act(() => requests[1].reject(new Error('Offline')));
+    requests[1].reject(new Error('Offline'));
+    // Let both the save operation and its native button activation settle.
+    await requests[1].promise.catch(() => {});
+    flushSync();
     expect(screen.getByRole('alert').textContent).toContain('Offline');
     expect(input.value).toBe('Shanghai');
+    expect(save.isConnected).toBe(true);
+    expect(save.disabled).toBe(false);
+    expect(screen.getByRole('button', { name: '确定' })).toBe(save);
     await fireEvent.click(save);
-    await act(() => requests[2].resolve());
+    expect(commits).toHaveLength(3);
+    requests[2].resolve();
+    await requests[2].promise;
+    flushSync();
     expect(commits.at(-1)).toEqual({ '$.city': 'Shanghai' });
     expect(view.container.querySelector('[data-table-row-editing]')).toBeNull();
 });
@@ -218,19 +242,19 @@ describe("Table", () => {
         };
         const props = { width: 700, height: 300, columns: groupedColumns.slice(0, 1), rows: [], headerRowHeight: 40,
             filterBar: true, renderDefaultFilterEditor };
-        const view = await renderTable(<Table {...props} />);
+        const view = await renderComponent(Table<DemoRow>, props);
         try {
             const probe = view.container.querySelector('[data-table-filter-size]')!;
             const filter = () => view.container.querySelector<HTMLElement>('[data-table-filter-row]')!;
             const empty = () => view.container.querySelector<HTMLElement>('[role="status"]')!;
-            await act(async () => { notifications.get(probe)!(60); });
+            await (async () => { notifications.get(probe)!(60); })(); flushSync();
             expect(filter().style.height).toBe('60px');
             expect(empty().style.top).toBe('100px');
-            await act(async () => { notifications.get(probe)!(72); });
+            await (async () => { notifications.get(probe)!(72); })(); flushSync();
             expect(filter().style.height).toBe('72px');
             expect(empty().style.top).toBe('112px');
-            await view.rerender(<Table {...props} filterRowHeight={36} />);
-            await act(async () => { notifications.get(probe)!(84); });
+            await view.updateProps({ ...props, filterRowHeight: 36 });
+            await (async () => { notifications.get(probe)!(84); })(); flushSync();
             expect(filter().style.height).toBe('36px');
             expect(empty().style.top).toBe('76px');
         } finally { await view.unmount(); globalThis.ResizeObserver = OriginalResizeObserver; }
@@ -262,11 +286,11 @@ describe("Table", () => {
     it('retains row selection semantics when the selection column is hidden and restores its controls', async () => {
         const props = { width: 700, height: 300, columns: groupedColumns, rows: buildRows() };
         const rowSelection = { type: 'radio' as const, selectedRowIds: new Set<Key>(['2']) };
-        const view = await render(<Table {...props} rowSelection={{ ...rowSelection, showColumn: false }} />);
+        const view = await renderComponent(Table<DemoRow>, { ...(props), rowSelection: { ...rowSelection, showColumn: false } });
         expect(view.container.querySelectorAll('input[type="radio"]')).toHaveLength(0);
         expect(view.container.querySelectorAll('[role="row"][aria-selected="true"]')).toHaveLength(1);
         const headers = view.container.querySelectorAll('[role="columnheader"]').length;
-        await view.rerender(<Table {...props} rowSelection={rowSelection} />);
+        await view.updateProps({ ...(props), rowSelection: rowSelection });
         expect(view.container.querySelectorAll('input[type="radio"]')).toHaveLength(3);
         expect(view.container.querySelectorAll('[role="columnheader"]').length).toBe(headers + 1);
         expect(view.container.querySelectorAll('[role="row"][aria-selected="true"]')).toHaveLength(1);
@@ -283,7 +307,7 @@ describe("Table", () => {
         expect(inputDetails).toEqual(expect.objectContaining({ reason: 'row', rows: [rows[0]] }));
         expect(inputDetails.event?.type).toBe('change');
         expect(inputDetails.event?.target).toBe(input);
-        expect(inputDetails.event?.nativeEvent.target).toBe(input);
+        expect(inputDetails.event).toBeInstanceOf(Event);
 
         const cell = view.container.querySelectorAll('[data-table-selection-cell]')[1];
         await fireEvent.click(cell);
@@ -291,7 +315,7 @@ describe("Table", () => {
         const cellDetails = changed.calls.calls[1][1];
         expect(cellDetails.event?.type).toBe('click');
         expect(cellDetails.event?.target).toBe(cell);
-        expect(cellDetails.event?.nativeEvent.target).toBe(cell);
+        expect(cellDetails.event).toBeInstanceOf(Event);
         expect(cellDetails.rows).toEqual(type === 'radio' ? [rows[1]] : [rows[0], rows[1]]);
     });
     it('preserves the checkbox event when selecting and clearing all rows', async () => {
@@ -307,7 +331,7 @@ describe("Table", () => {
         expect(selected).toEqual(expect.objectContaining({ reason: 'all', rows }));
         expect(selected.event?.type).toBe('change');
         expect(selected.event?.target).toBe(checkbox);
-        expect(selected.event?.nativeEvent.target).toBe(checkbox);
+        expect(selected.event).toBeInstanceOf(Event);
 
         await fireEvent.click(screen.getByRole('checkbox', { name: localeMessages['zh-CN'].table.deselectAll }));
         expect(changed).toHaveBeenCalledTimes(2);
@@ -316,7 +340,7 @@ describe("Table", () => {
         expect(cleared).toEqual(expect.objectContaining({ reason: 'clear', rows: [] }));
         expect(cleared.event?.type).toBe('change');
         expect(cleared.event?.target).toBe(checkbox);
-        expect(cleared.event?.nativeEvent.target).toBe(checkbox);
+        expect(cleared.event).toBeInstanceOf(Event);
     });
     it("renders grouped headers and basic cell content", async () => {
         const { container, unmount } = await renderTable(
@@ -520,7 +544,8 @@ describe("Table", () => {
 
         const virtualOuter = container.firstElementChild?.firstElementChild as HTMLElement;
         const grid = virtualOuter.firstElementChild as HTMLElement;
-        await fireWheelEvent(grid, { deltaY: 400, shiftKey: true });
+        await scrollByWheel(grid, { deltaY: 400, shiftKey: true });
+        expect(grid.scrollLeft).toBe(400);
 
         const mergedOrigin = getCell(container, 0, 0);
         expect(mergedOrigin.textContent).toContain("R-0001");
@@ -560,10 +585,6 @@ describe("Table", () => {
     });
 
     it("keeps merged-row compensation and the last row correct while scrolling", async () => {
-        const requestAnimationFrameSpy = mock.spyOn(globalThis, "requestAnimationFrame").implement((callback) => {
-            callback(performance.now());
-            return 1;
-        });
         const rows = buildManyRows(100);
         const scrollColumns = groupedColumns.map((column) => column.name === "$.amount" ? {
             ...column,
@@ -587,14 +608,14 @@ describe("Table", () => {
             const virtualOuter = container.firstElementChild?.firstElementChild as HTMLElement;
             const grid = virtualOuter.firstElementChild as HTMLElement;
 
-            await fireWheelEvent(grid, { deltaY: 700 });
+            await scrollByWheel(grid, { deltaY: 700 });
+            expect(grid.scrollTop).toBe(700);
 
             const compensatedTopSpacer = container.querySelector<HTMLElement>('[data-rc-table-virtual-spacer="top"]');
             expect(compensatedTopSpacer?.style.display).toBe("block");
-            expect(compensatedTopSpacer?.style.display).toBe("block");
             expect(container.querySelector('[data-row-index="0"]')).not.toBeNull();
 
-            await fireWheelEvent(grid, { deltaY: 100_000 });
+            await scrollByWheel(grid, { deltaY: 100_000 });
 
             const lastRow = container.querySelector<HTMLElement>('[data-row-index="99"]');
             expect(lastRow).not.toBeNull();
@@ -602,7 +623,6 @@ describe("Table", () => {
             expect(container.textContent).toContain("¥5050000");
         } finally {
             await unmount();
-            requestAnimationFrameSpy.restore();
         }
     });
 
@@ -1154,7 +1174,7 @@ describe("Table", () => {
                 name: "$.recordNo",
                 width: 120,
                 editRender: ({ editorValue, onEditorValueChange }) => (
-                    <input value={String(editorValue ?? "")} onChange={(e) => onEditorValueChange(e.target.value)} />
+                    <input value={String(editorValue ?? "")} onInput={(e) => onEditorValueChange(e.currentTarget.value)} />
                 )
             },
             { title: "城市", name: "$.city", width: 120 }
@@ -1192,28 +1212,22 @@ describe("Table", () => {
                 <input
                     aria-label={`editor-${String(row.id)}`}
                     value={String(editorValue ?? row.dataRef.recordNo)}
-                    onChange={(event) => onEditorValueChange(event.target.value)}
+                    onInput={(event) => onEditorValueChange(event.currentTarget.value)}
                 />
             )
         };
         const cityColumn: ColumnType<DemoRow> = { title: "城市", name: "$.city", width: 120 };
 
-        const { container, rerender, unmount } = await renderTable(
-            <Table width={700} height={260} columns={[recordColumn, cityColumn]} rows={rows} editType="cell" />
-        );
+        const { container, updateProps, unmount } = await renderComponent(Table<DemoRow>, {
+            width: 700, height: 260, columns: [recordColumn, cityColumn], rows, editType: "cell",
+        });
 
         await fireMouseEvent("dblclick", getCell(container, 0, 0));
         await changeInputValue(screen.getByLabelText("editor-1"), "draft-for-row-1");
 
-        await rerender(
-            <Table
-                width={700}
-                height={260}
-                columns={[cityColumn, recordColumn]}
-                rows={[...rows].reverse()}
-                editType="cell"
-            />
-        );
+        await updateProps({
+            width: 700, height: 260, columns: [cityColumn, recordColumn], rows: [...rows].reverse(), editType: "cell",
+        });
 
         const movedEditor = getCell(container, 2, 1).querySelector<HTMLInputElement>('input');
         expect(movedEditor?.value).toBe("draft-for-row-1");
@@ -1231,7 +1245,7 @@ describe("Table", () => {
                 name: "$.recordNo",
                 width: 120,
                 editRender: ({ editorValue, onEditorValueChange }) => (
-                    <input value={String(editorValue ?? "")} onChange={(e) => onEditorValueChange(e.target.value)} />
+                    <input value={String(editorValue ?? "")} onInput={(e) => onEditorValueChange(e.currentTarget.value)} />
                 )
             },
             { title: "城市", name: "$.city", width: 120 }
@@ -1269,7 +1283,7 @@ describe("Table", () => {
             editType="row" defaultEditingRowId="1" onRowCommit={commit} onRowCancel={cancel} onRowClick={rowClick} onKeyDown={keyDown} />);
         const grid = view.container.querySelector<HTMLElement>('[role="grid"]')!;
         const button = screen.getByRole('button', { name: action });
-        await act(() => button.focus());
+        await (() => button.focus())(); flushSync();
         await fireEvent.keyDown(button, { key: 'Enter' });
         expect(keyDown).not.toHaveBeenCalled();
         await fireEvent.click(button);
@@ -1289,7 +1303,7 @@ describe("Table", () => {
         const view = await renderTable(<Table width={700} height={260} columns={columns} rows={buildRows()}
             editType="row" editingRowId="1" onEditingRowIdChange={changed} onRowCommit={commit} />);
         const button = screen.getByRole('button', { name: '确定' });
-        await act(() => button.focus());
+        await (() => button.focus())(); flushSync();
         await fireEvent.click(button);
         expect(button.isConnected).toBe(true);
         expect(document.activeElement).toBe(button);
@@ -1308,21 +1322,21 @@ describe("Table", () => {
                 onRowCommit={() => outside?.focus()} />
         </>);
         const confirm = screen.getByRole('button', { name: '确定' });
-        await act(() => confirm.focus());
+        await (() => confirm.focus())(); flushSync();
         await fireEvent.click(confirm);
         expect(document.activeElement).toBe(outside);
         await view.unmount();
 
         function ReplacingHost() {
             const [finished, setFinished] = useState(false);
-            return finished ? <button autoFocus>完成后的入口</button>
+            return () => finished ? <button ref={node => { node?.focus(); }}>完成后的入口</button>
                 : <Table width={700} height={260} columns={columns} rows={buildRows()} editType="row" defaultEditingRowId="1"
                     onRowCommit={() => setFinished(true)} />;
         }
         const replaced = await renderTable(<ReplacingHost />);
         const oldGrid = replaced.container.querySelector<HTMLElement>('[role="grid"]')!;
         const button = screen.getByRole('button', { name: '确定' });
-        await act(() => button.focus());
+        await (() => button.focus())(); flushSync();
         await fireEvent.click(button);
         expect(oldGrid.isConnected).toBe(false);
         expect(document.activeElement).toBe(screen.getByRole('button', { name: '完成后的入口' }));
@@ -1338,7 +1352,7 @@ describe("Table", () => {
                 <input
                     aria-label={`row-editor-${String(row.id)}`}
                     value={String(editorValue ?? row.dataRef.recordNo)}
-                    onChange={(event) => onEditorValueChange(event.target.value)}
+                    onInput={(event) => onEditorValueChange(event.currentTarget.value)}
                 />
             )
         }];
@@ -1426,7 +1440,7 @@ describe("Table", () => {
     });
 
     it("adds the clickable affordance class only when a row event is provided", async () => {
-        const countRowClasses = async (element: ReactElement): Promise<number> => {
+        const countRowClasses = async (element: Mountable): Promise<number> => {
             const { container, unmount } = await renderTable(element);
             const classes = getRow(container, 0).className.split(/\s+/).filter(Boolean).length;
             await unmount();

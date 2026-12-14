@@ -8,7 +8,7 @@ export const meta = {
 
 import { css } from "@crab-dev/css";
 import semanticToken from "@crab-dev/rc-token-semantic";
-import { type Key, useEffect, useState } from "react";
+import { type Key, useEffect, useState } from "@crab-dev/aot-dom";
 import RcTree, { LoadStateType, NodeType, type Node, useTreeData } from "../../src/index.js";
 
 const demoStyle = css`
@@ -30,7 +30,7 @@ const buildNodes = (): Node[] => {
     const be: Node = { id: "be", type: NodeType.FOLDER, title: "后端", parent: null, loadState: LoadStateType.LOADING_COMPLETED };
     const mobile: Node = { id: "mobile", type: NodeType.FOLDER, title: "移动端", parent: null, loadState: LoadStateType.LOADING_COMPLETED };
 
-    const react: Node = { id: "react", type: NodeType.FOLDER, title: "React", parent: fe, loadState: LoadStateType.LOADING_COMPLETED };
+    const aot: Node = { id: "aot", type: NodeType.FOLDER, title: "AOT DOM", parent: fe, loadState: LoadStateType.LOADING_COMPLETED };
     const vue: Node = { id: "vue", type: NodeType.FOLDER, title: "Vue", parent: fe, loadState: LoadStateType.LOADING_COMPLETED };
     const angular: Node = { id: "angular", type: NodeType.FOLDER, title: "Angular", parent: fe, loadState: LoadStateType.LOADING_COMPLETED };
 
@@ -39,10 +39,10 @@ const buildNodes = (): Node[] => {
 
     const ios: Node = { id: "ios", type: NodeType.FOLDER, title: "iOS", parent: mobile, loadState: LoadStateType.LOADING_COMPLETED };
     const android: Node = { id: "android", type: NodeType.FOLDER, title: "Android", parent: mobile, loadState: LoadStateType.LOADING_COMPLETED };
-    const rn: Node = { id: "rn", type: NodeType.FOLDER, title: "React Native", parent: mobile, loadState: LoadStateType.LOADING_COMPLETED };
+    const rn: Node = { id: "rn", type: NodeType.FOLDER, title: "移动应用", parent: mobile, loadState: LoadStateType.LOADING_COMPLETED };
 
-    const reactHooks: Node = { id: "hooks", type: NodeType.FILE, title: "Hooks 指南.md", parent: react, loadState: LoadStateType.LOADING_COMPLETED };
-    const reactRouter: Node = { id: "router", type: NodeType.FILE, title: "React Router.md", parent: react, loadState: LoadStateType.LOADING_COMPLETED };
+    const aotHooks: Node = { id: "hooks", type: NodeType.FILE, title: "Hooks 指南.md", parent: aot, loadState: LoadStateType.LOADING_COMPLETED };
+    const aotRouter: Node = { id: "router", type: NodeType.FILE, title: "路由.md", parent: aot, loadState: LoadStateType.LOADING_COMPLETED };
     const vueComposable: Node = { id: "composable", type: NodeType.FILE, title: "Composable API.md", parent: vue, loadState: LoadStateType.LOADING_COMPLETED };
     const koa: Node = { id: "koa", type: NodeType.FILE, title: "Koa 中间件.md", parent: node, loadState: LoadStateType.LOADING_COMPLETED };
     const jpa: Node = { id: "jpa", type: NodeType.FILE, title: "Spring Data JPA.md", parent: spring, loadState: LoadStateType.LOADING_COMPLETED };
@@ -50,8 +50,8 @@ const buildNodes = (): Node[] => {
     const kotlin: Node = { id: "kotlin", type: NodeType.FILE, title: "Kotlin 入门.md", parent: android, loadState: LoadStateType.LOADING_COMPLETED };
     const rnNav: Node = { id: "rn-nav", type: NodeType.FILE, title: "Navigation.md", parent: rn, loadState: LoadStateType.LOADING_COMPLETED };
 
-    return [fe, be, mobile, react, vue, angular, node, spring, ios, android, rn,
-        reactHooks, reactRouter, vueComposable, koa, jpa, swift, kotlin, rnNav];
+    return [fe, be, mobile, aot, vue, angular, node, spring, ios, android, rn,
+        aotHooks, aotRouter, vueComposable, koa, jpa, swift, kotlin, rnNav];
 };
 
 const ALL_NODES = buildNodes();
@@ -62,7 +62,7 @@ const FilterDemo = () => {
     const [selectedKeys, setSelectedKeys] = useState<Key[]>([]);
     const [treeData, setTreeData] = useTreeData(ALL_NODES);
 
-    const filterFn = keyword.trim()
+    const filterFn = () => keyword.trim()
         ? (node: Node) => {
             const title = typeof node.title === "string" ? node.title : "";
             return title.toLowerCase().includes(keyword.trim().toLowerCase());
@@ -87,7 +87,7 @@ const FilterDemo = () => {
             }
         });
         setExpandedKeys([...ancestorIds]);
-    }, [keyword]);
+    });
 
     return (
         <div className={demoStyle}>
@@ -102,14 +102,14 @@ const FilterDemo = () => {
             </div>
             <AutoSizer disableHeight className={treeMeasureStyle}>
                 {({ width }) => (
-                    <RcTree
+                    <RcTree key="tree"
                         height={300}
                         width={Math.min(width, 400)}
                         treeData={treeData}
                         onTreeNodeChange={setTreeData}
                         expandedKeys={expandedKeys}
                         selectedKeys={selectedKeys}
-                        filterTreeNode={filterFn}
+                        filterTreeNode={filterFn()}
                         onSelectedKeysChange={(keys: Key[]) => setSelectedKeys(keys)}
                         onExpandedKeysChange={setExpandedKeys}
                     />

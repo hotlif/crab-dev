@@ -1,3 +1,4 @@
+import { px } from "./geometry.js";
 import { css, cx } from "@crab-dev/css";
 import token, { vars } from "./token.js";
 
@@ -10,7 +11,7 @@ const rowEditActiveCellStyle = css`
 `;
 import type { CellSelectionState, ColumnType, MergeCell, Row, TreeRowMeta } from "./types.js";
 import type { CellNavDirection } from "./hooks/useCellEditNav.js";
-import { Fragment, memo, type HTMLAttributes, type Key, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, bind, useLayoutEffect, type HTMLAttributes, type Key, type DOMEvent, type Child, useEvent, useRef, useState } from "@crab-dev/aot-dom";
 import { getMergedCellSize } from "./util.js";
 import { ROW_BG_VAR, ROW_BG_TRANSITION } from "./rowBg.js";
 import TableIconButton from "./iconButton.js";
@@ -73,12 +74,12 @@ const flexCellStyle = css`
 `;
 
 /**
- * 将文本中匹配 keyword 的部分用高亮 mark 包裹后返回 ReactNode。
+ * 将文本中匹配 keyword 的部分用高亮 mark 包裹后返回 Child。
  * 大小写不敏感；keyword 为空时原样返回。
  * activeOccurrenceIndex：此字符串中第几个（0-based）匹配为"活动"匹配，显示橙色；省略则全部为黄色。
  * 可在自定义 column.render 中直接调用，配合 highlightText 工具函数手动处理高亮。
  */
-export function highlightText(text: string, keyword: string, activeOccurrenceIndex?: number): ReactNode {
+export function highlightText(text: string, keyword: string, activeOccurrenceIndex?: number): Child {
     if (!keyword.trim()) return text;
     const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const parts = text.split(new RegExp(`(${escaped})`, "gi"));
@@ -96,7 +97,7 @@ export function highlightText(text: string, keyword: string, activeOccurrenceInd
 }
 
 export interface TableCellProps<T extends Row> extends HTMLAttributes<HTMLDivElement> {
-    ref?: import('react').Ref<HTMLDivElement>
+    ref?: import('@crab-dev/aot-dom').RefTarget<HTMLDivElement>
     row: T
     rowIndex: number,
     columnIndex: number,
@@ -124,8 +125,8 @@ export interface TableCellProps<T extends Row> extends HTMLAttributes<HTMLDivEle
     activeOccurrenceInCell?: number
     /** 提交编辑时回调，携带编辑前后的值 */
     onCellCommit?: (rowId: Key, columnName: string, columnIndex: number, oldValue: unknown, newValue: unknown) => void
-    onCellMouseDown?: (rowIndex: number, columnIndex: number, event: ReactMouseEvent<HTMLDivElement>) => void
-    onCellMouseEnter?: (rowIndex: number, columnIndex: number, event: ReactMouseEvent<HTMLDivElement>) => void
+    onCellMouseDown?: (rowIndex: number, columnIndex: number, event: DOMEvent<HTMLDivElement, MouseEvent>) => void
+    onCellMouseEnter?: (rowIndex: number, columnIndex: number, event: DOMEvent<HTMLDivElement, MouseEvent>) => void
     /** 树形行元数据与本地化按钮标签，仅在树形列传入。 */
     treeNode?: TreeRowMeta & { toggleLabel: string }
     /** 切换当前行展开/收起 */
@@ -174,7 +175,7 @@ function TableCell<T extends Row>({
     selection,
     isEdited,
     dataVersion,
-    renderVersion: _renderVersion,
+    renderVersion,
     tableRenderVersion: _tableRenderVersion,
     isLastColumn,
     highlightKeyword,
@@ -197,18 +198,18 @@ function TableCell<T extends Row>({
     onCellEditStart,
     onCellEditNavigate,
     ...restProps
-}: TableCellProps<T>): ReactNode {
+}: TableCellProps<T>): Child {
     const [editorValue, setEditorValue] = useState<unknown>(null);
     const [isEditing, setIsEditing] = useState(false);
     // 进入编辑时快照原值，提交时作为 oldValue 写入操作记录
     const originalValueRef = useRef<unknown>(null);
 
-    const exitEditing = useCallback(() => {
+    const exitEditing = useEvent(() => {
         // 退出编辑态必须把缓存的 editorValue 一并清掉，
         // 否则下次进入编辑器会读到上一次的陈旧值（外部数据已经更新过）
         setIsEditing(false);
         setEditorValue(null);
-    }, []);
+    });
 
     // 如果父级在编辑过程中关掉了 editType / 移除了 editRender，
     // isEditing 不会自动复位 —— 必须主动同步，否则该格永远卡在"既看不到编辑器、双击也进不去"的死态
@@ -216,11 +217,11 @@ function TableCell<T extends Row>({
     // 行编辑模式：该列有 editRender 且当前行处于行编辑态
     const isRowEditActive = isRowEditing === true && column.editRender != null;
     const plainCell = !isSkipCell && !treeNode && !mergeCell && !column.render && !canEdit && !isRowEditActive;
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (isEditing && !canEdit) {
             exitEditing();
         }
-    }, [isEditing, canEdit, exitEditing]);
+    }, () => [isEditing, canEdit, exitEditing]);
 
     // cell-edit 导航：table 层切换激活格时同步本地编辑状态。
     // 用 ref 持有最新值，避免把 isEditing/canEdit/dataValue 加入 deps 导致 effect 在非预期时机触发。
@@ -229,26 +230,26 @@ function TableCell<T extends Row>({
     const isEditingRef = useRef(isEditing);
     isEditingRef.current = isEditing;
     const dataValueForNavRef = useRef<unknown>(undefined);
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (isActivatedByNav === true && canEditRef.current && !isEditingRef.current) {
-            // dataValue 尚未计算完（useMemo 在后面），通过 ref 在 commit 时读取
+            // dataValue 尚未计算完（绑定在后面），通过 ref 在 commit 时读取
             originalValueRef.current = dataValueForNavRef.current;
             setEditorValue(null);
             setIsEditing(true);
         } else if (isActivatedByNav === false && isEditingRef.current) {
             exitEditing();
         }
-    }, [isActivatedByNav, exitEditing]);
+    }, () => [isActivatedByNav, exitEditing]);
 
-    const dataAccessor = useMemo(() => getDataValueAccessor(column.name), [column.name]);
-    const dataValue = useMemo(() => {
+    const readDataAccessor = bind(() => getDataValueAccessor(column.name), () => [column.name]);
+    const readDataValue = bind(() => {
         if (isSkipCell) {
             return null;
         }
-        return dataAccessor.getAll(row.dataRef);
-    }, [isSkipCell, dataAccessor, row.dataRef, dataVersion])
+        return readDataAccessor().getAll(row.dataRef);
+    }, () => [isSkipCell, readDataAccessor(), row.dataRef, dataVersion])
 
-    dataValueForNavRef.current = dataValue;
+    dataValueForNavRef.current = readDataValue();
 
     const getBorderStyle = () => {
         if (fixed === "right") {
@@ -295,7 +296,7 @@ function TableCell<T extends Row>({
 
     // A single primitive with a resolved alignment can use the cell's own line box and ellipsis.
     const textAlignment = plainCell ? getJustifyContent() : undefined;
-    const textValue = textAlignment !== undefined && !highlightKeyword && dataValue?.length === 1 ? dataValue[0] : undefined;
+    const textValue = textAlignment !== undefined && !highlightKeyword && readDataValue()?.length === 1 ? readDataValue()?.[0] : undefined;
     const directText = typeof textValue === "string" || typeof textValue === "number";
 
     const renderChildrenElement = () => {
@@ -304,8 +305,9 @@ function TableCell<T extends Row>({
         }
 
         const displayContent = (() => {
-            if (!highlightKeyword || !dataValue) return dataValue;
-            const arr = Array.isArray(dataValue) ? dataValue : [dataValue];
+            const value = readDataValue();
+            if (!highlightKeyword || !value) return value;
+            const arr = Array.isArray(value) ? value : [value];
             const lower = highlightKeyword.toLowerCase();
             let occurrenceOffset = 0;
             return arr.map((item, idx) => {
@@ -333,7 +335,7 @@ function TableCell<T extends Row>({
             });
         })();
 
-        const textContent = <div className={cellTextStyle}>{displayContent as ReactNode}</div>;
+        const textContent = <div className={cellTextStyle}>{displayContent as Child}</div>;
         if (plainCell) return textContent;
 
         let renderElement = (
@@ -433,8 +435,8 @@ function TableCell<T extends Row>({
                         }
                     `, getMergedContentBorderStyle())}
                     style={{
-                        width: mergedSize.width,
-                        height: mergedSize.height,
+                        width: px(mergedSize.width),
+                        height: px(mergedSize.height),
                         justifyContent: getJustifyContent()
                     }}
                 >
@@ -444,7 +446,7 @@ function TableCell<T extends Row>({
         }
 
         if (isRowEditActive || (isEditing && canEdit)) {
-            const editorElement: ReactNode = column.editRender!({
+            const editorElement: Child = column.editRender!({
                 row,
                 rowIndex,
                 columnIndex,
@@ -482,10 +484,10 @@ function TableCell<T extends Row>({
             // 而非直接 exitEditing()，避免 input unmount 导致 onBlur 不触发、
             // 消费者无法调用 patchRow 而显示陈旧值。
             const handleEditKeyDown = !isRowEditActive
-                ? (e: ReactKeyboardEvent<HTMLDivElement>) => {
+                ? (e: DOMEvent<HTMLDivElement, KeyboardEvent>) => {
                     // Candidate selection belongs to the input method, including
                     // engines that report the final composing key as keyCode 229.
-                    if (e.defaultPrevented || e.nativeEvent.isComposing || e.keyCode === 229) return;
+                    if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
                     if (e.key === 'Tab') {
                         e.preventDefault();
                         e.stopPropagation();
@@ -524,10 +526,10 @@ function TableCell<T extends Row>({
                             }
                         `, getBorderStyle())}
                         style={{
-                            width: mergedSize.width,
-                            height: mergedSize.height
+                            width: px(mergedSize.width),
+                            height: px(mergedSize.height)
                         }}
-                        onKeyDown={handleEditKeyDown}
+                        key="editor" onKeyDown={handleEditKeyDown}
                         data-table-cell-editing={!isRowEditActive || undefined}
                     >
                         {editorElement}
@@ -547,7 +549,7 @@ function TableCell<T extends Row>({
                             font-family: inherit;
                         }
                     `}
-                    onKeyDown={handleEditKeyDown}
+                    key="editor" onKeyDown={handleEditKeyDown}
                     data-table-cell-editing={!isRowEditActive || undefined}
                 >
                     {editorElement}
@@ -630,18 +632,26 @@ function TableCell<T extends Row>({
                 style={{
                     // 合并单元格用显式 width/height；普通单元格用 right/bottom 让浏览器自动撑满，
                     // 两种模式互斥，避免同时设置导致冲突
-                    right: overlaySize ? undefined : 0,
-                    bottom: overlaySize ? undefined : 0,
-                    width: overlaySize ? overlaySize.width : undefined,
-                    height: overlaySize ? overlaySize.height : undefined,
+                    right: px(overlaySize ? undefined : 0),
+                    bottom: px(overlaySize ? undefined : 0),
+                    width: px(overlaySize ? overlaySize.width : undefined),
+                    height: px(overlaySize ? overlaySize.height : undefined),
                     boxShadow: shadows.length > 0 ? shadows.join(", "): undefined
                 }}
             />
         );
     }
 
-    const cellStyle = directText ? { ...style, textAlign: textAlignment }
-        : plainCell ? { ...style, justifyContent: textAlignment } : style;
+    // 虚拟窗口前后重叠时复用调用方已渲染的内容。编辑器与选区分别更新。
+    const readContent = bind(() => directText ? textValue : renderChildrenElement(), () => [
+        row, column, rowIndex, columnIndex, dataVersion, renderVersion, isSkipCell, mergeCell, fixed,
+        highlightKeyword, activeOccurrenceInCell, treeNode?.level, treeNode?.isExpanded, treeNode?.toggleLabel,
+        canEdit, isEditing, editorValue, isRowEditActive, rowEditorValue, rowSaving, rowEditError,
+        gridTemplateColumns, gridTemplateRows, directText, textValue,
+    ]);
+    const cellStyle = bind(() => directText ? { ...(typeof style === "object" ? style : {}), textAlign: textAlignment }
+        : plainCell ? { ...(typeof style === "object" ? style : {}), justifyContent: textAlignment } : style,
+        () => [style, directText, plainCell, textAlignment]);
 
     return (
         <div
@@ -656,7 +666,7 @@ function TableCell<T extends Row>({
             style={cellStyle}
             onDoubleClick={(e) => {
                 if (canEdit) {
-                    originalValueRef.current = dataValue;
+                    originalValueRef.current = readDataValue();
                     setEditorValue(null);
                     setIsEditing(true);
                     onCellEditStart?.(rowIndex, columnIndex);
@@ -686,58 +696,11 @@ function TableCell<T extends Row>({
             aria-colindex={columnIndex + 1}
             aria-selected={isSkipCell ? undefined : selection?.selected ?? false}
         >
-            {directText ? textValue : renderChildrenElement()}
-            {renderEditedIndicator()}
-            {renderSelectionOverlay()}
+            {readContent}
+            {renderEditedIndicator}
+            {renderSelectionOverlay}
         </div>
     )
 }
 
-const shallowEqualObject = (a: unknown, b: unknown): boolean => {
-    if (Object.is(a, b)) return true;
-    if (a == null || b == null || typeof a !== "object" || typeof b !== "object") return false;
-    const aRecord = a as Record<string, unknown>;
-    const bRecord = b as Record<string, unknown>;
-    const aKeys = Object.keys(aRecord);
-    const bKeys = Object.keys(bRecord);
-    if (aKeys.length !== bKeys.length) return false;
-    return aKeys.every(key => Object.prototype.hasOwnProperty.call(bRecord, key)
-        && Object.is(aRecord[key], bRecord[key]));
-};
-
-const IGNORED_MEMO_PROPS = new Set<keyof TableCellProps<Row>>([
-    "style",
-    "selection",
-    "mergeCell",
-    "treeNode",
-    "tableRenderVersion",
-    // 该包装函数按编辑单元格生成，目标由 row/column/rowEditorValue props 决定。
-    "onRowEditorValueChange",
-]);
-
-const areTableCellPropsEqual = <T extends Row>(
-    prev: Readonly<TableCellProps<T>>,
-    next: Readonly<TableCellProps<T>>,
-): boolean => {
-    if (prev.tableRenderVersion !== undefined && prev.tableRenderVersion === next.tableRenderVersion) {
-        return prev.row === next.row && prev.rowIndex === next.rowIndex
-            && prev.column === next.column && prev.columnIndex === next.columnIndex
-            && prev.fixed === next.fixed && prev.renderVersion === next.renderVersion;
-    }
-    const prevRecord = prev as Record<string, unknown>;
-    const nextRecord = next as Record<string, unknown>;
-    const keys = new Set([...Object.keys(prevRecord), ...Object.keys(nextRecord)]);
-    for (const key of keys) {
-        if (IGNORED_MEMO_PROPS.has(key as keyof TableCellProps<Row>)) continue;
-        if (!Object.is(prevRecord[key], nextRecord[key])) return false;
-    }
-    return shallowEqualObject(prev.style, next.style)
-        && shallowEqualObject(prev.selection, next.selection)
-        && shallowEqualObject(prev.mergeCell, next.mergeCell)
-        && shallowEqualObject(prev.treeNode, next.treeNode);
-};
-
-// Consumer stability: preserve the existing cell comparator for consumers without React Compiler.
-const MemoizedTableCell: typeof TableCell = memo(TableCell, areTableCellPropsEqual) as typeof TableCell;
-
-export default MemoizedTableCell;
+export default TableCell;

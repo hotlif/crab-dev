@@ -1,12 +1,12 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type Ref } from "@crab-dev/aot-dom";
 
 interface FilterRowGeometry {
-    filterSizeRef: RefObject<HTMLSpanElement | null>;
+    filterSizeRef: Ref<HTMLSpanElement | null>;
     filterRowHeight: number;
 }
 
 /** CSS owns field sizing; virtual layout reads its measured minimum. */
-export function useFilterRowHeight(headerHeight: number, explicitHeight?: number): FilterRowGeometry {
+export function useFilterRowHeight(headerHeight: () => number, explicitHeight: () => number | undefined): FilterRowGeometry {
     const filterSizeRef = useRef<HTMLSpanElement>(null);
     const [minimumHeight, setMinimumHeight] = useState(0);
     useLayoutEffect(() => {
@@ -19,5 +19,5 @@ export function useFilterRowHeight(headerHeight: number, explicitHeight?: number
         observer.observe(element);
         return () => observer.disconnect();
     }, []);
-    return { filterSizeRef, filterRowHeight: explicitHeight ?? Math.max(headerHeight, minimumHeight) };
+    return { get filterSizeRef() { return filterSizeRef; }, get filterRowHeight() { return explicitHeight() ?? Math.max(headerHeight(), minimumHeight); } };
 }

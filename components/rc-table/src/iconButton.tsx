@@ -1,11 +1,11 @@
 import Button, { TokenVars as buttonVars, type ButtonNativeProps } from '@crab-dev/rc-button';
 import { css, cx } from '@crab-dev/css';
-import type { ReactNode } from 'react';
+import type { Child } from '@crab-dev/aot-dom';
 import token from './token.js';
 
 interface TableIconButtonProps extends Omit<ButtonNativeProps, 'children' | 'appearance' | 'shape' | 'size'> {
     'aria-label': string;
-    icon: ReactNode;
+    icon: Child;
 }
 
 const buttonStyle = css`

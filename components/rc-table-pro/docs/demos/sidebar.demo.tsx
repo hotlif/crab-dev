@@ -4,7 +4,7 @@ export const meta = {
     description: "sideBar 在右侧展示工具栏：点击「列」图标可切换列的显隐、拖拽改变顺序、固定到左/右侧、开关排序；点击「过滤器」图标进入过滤条件面板。",
 };
 
-import { useState, useEffect } from "react";
+import { useState, useEffect } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import TablePro from "../../src/table.js";
 import type { DataTypeLoader, ProtocolColumnType } from "../../src/types.js";
@@ -36,10 +36,10 @@ const COLUMNS: ProtocolColumnType[] = [
 
 const TextFilter = ({ value, onValueChange }: { value: string; onValueChange: (v: string) => void }) => {
     const [local, setLocal] = useState(value);
-    useEffect(() => { setLocal(value); }, [value]);
+    useEffect(() => { setLocal(value); });
     return (
         <LineEdit size="small" aria-label="筛选列值"  type="text" value={local}
-            onChange={(e) => setLocal(e.target.value)}
+            onValueChange={setLocal}
             onKeyDown={(e) => { if (e.key === "Enter") onValueChange(local); }}
             placeholder="回车确认…" />
     );
@@ -47,10 +47,10 @@ const TextFilter = ({ value, onValueChange }: { value: string; onValueChange: (v
 
 const NumberFilter = ({ value, onValueChange }: { value: string; onValueChange: (v: string) => void }) => {
     const [local, setLocal] = useState(value);
-    useEffect(() => { setLocal(value); }, [value]);
+    useEffect(() => { setLocal(value); });
     return (
         <LineEdit size="small" aria-label="筛选列值"  type="number" value={local}
-            onChange={(e) => setLocal(e.target.value)}
+            onValueChange={setLocal}
             onKeyDown={(e) => { if (e.key === "Enter") onValueChange(local); }}
             placeholder="回车确认…" />
     );

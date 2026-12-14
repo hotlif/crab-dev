@@ -1,4 +1,4 @@
-import { type Key, type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type Key, type Ref, useEvent, useEffect, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
 
 import type { Row, RowEditErrors } from '../types.js';
 import type { TableProps } from '../table-props.js';
@@ -13,10 +13,10 @@ interface UseRowEditParams {
     onRowCommit?: TableProps<Row>['onRowCommit']
     onRowCancel?: (rowId: Key) => void
     isInteractionActive: () => boolean
-    rootRef?: RefObject<HTMLElement | null>
+    rootRef?: Ref<HTMLElement | null>
 }
 
-export function useRowEdit(params: UseRowEditParams): {
+export function useRowEdit({ editType, editingRowId, defaultEditingRowId, onEditingRowIdChange, onRowCommit, onRowCancel, isInteractionActive, rootRef }: UseRowEditParams): {
     isRowEditMode: boolean;
     currentEditingRowId: Key | null;
     editorValues: Record<string, unknown>;
@@ -27,7 +27,6 @@ export function useRowEdit(params: UseRowEditParams): {
     commitRowEdit: () => void;
     cancelRowEdit: () => void;
 } {
-    const { editType, editingRowId, defaultEditingRowId, onEditingRowIdChange, onRowCommit, onRowCancel, isInteractionActive, rootRef } = params;
 
     const [innerEditingRowId, setInnerEditingRowId] = useState<Key | null>(defaultEditingRowId ?? null);
 
@@ -43,7 +42,7 @@ export function useRowEdit(params: UseRowEditParams): {
         setSaving(false);
         setErrors(undefined);
         return () => { pending.current = null; };
-    }, [currentEditingRowId]);
+    }, () => [currentEditingRowId]);
 
     const [editorDraft, setEditorDraft] = useState<{ rowId: Key | null; values: Record<string, unknown> }>(() => ({
         rowId: currentEditingRowId,
@@ -58,21 +57,21 @@ export function useRowEdit(params: UseRowEditParams): {
         setEditorDraft(previous => previous.rowId === currentEditingRowId
             ? previous
             : { rowId: currentEditingRowId, values: EMPTY_EDITOR_VALUES });
-    }, [currentEditingRowId]);
+    });
 
-    const setEditingId = useCallback((id: Key | null) => {
+    const setEditingId = useEvent((id: Key | null) => {
         if (editingRowId === undefined) setInnerEditingRowId(id);
         onEditingRowIdChange?.(id);
-    }, [editingRowId, onEditingRowIdChange]);
+    });
 
-    const startRowEdit = useCallback((rowId: Key) => {
+    const startRowEdit = useEvent((rowId: Key) => {
         if (pending.current) return;
         setErrors(undefined);
         setEditorDraft({ rowId, values: EMPTY_EDITOR_VALUES });
         setEditingId(rowId);
-    }, [setEditingId]);
+    });
 
-    const setColumnValue = useCallback((columnName: string, value: unknown) => {
+    const setColumnValue = useEvent((columnName: string, value: unknown) => {
         if (pending.current) return;
         setErrors(undefined);
         setEditorDraft(previous => ({
@@ -82,9 +81,9 @@ export function useRowEdit(params: UseRowEditParams): {
                 [columnName]: value,
             },
         }));
-    }, [currentEditingRowId]);
+    });
 
-    const commitRowEdit = useCallback(async () => {
+    const commitRowEdit = useEvent(async () => {
         if (currentEditingRowId == null || pending.current) return;
         const submission = Symbol();
         pending.current = submission;
@@ -113,15 +112,15 @@ export function useRowEdit(params: UseRowEditParams): {
                 setSaving(false);
             }
         }
-    }, [currentEditingRowId, editorValues, onRowCommit, setEditingId]);
+    });
 
-    const cancelRowEdit = useCallback(() => {
+    const cancelRowEdit = useEvent(() => {
         if (currentEditingRowId == null || pending.current) return;
         setErrors(undefined);
         onRowCancel?.(currentEditingRowId);
         setEditorDraft({ rowId: null, values: EMPTY_EDITOR_VALUES });
         setEditingId(null);
-    }, [currentEditingRowId, onRowCancel, setEditingId]);
+    });
 
     useEffect(() => {
         if (currentEditingRowId == null) return;
@@ -131,7 +130,7 @@ export function useRowEdit(params: UseRowEditParams): {
         };
         document.addEventListener("keydown", handler);
         return () => document.removeEventListener("keydown", handler);
-    }, [rootRef, currentEditingRowId, cancelRowEdit, isInteractionActive]);
+    });
 
-    return { isRowEditMode, currentEditingRowId, editorValues, saving, errors, startRowEdit, setColumnValue, commitRowEdit, cancelRowEdit };
+    return { get isRowEditMode() { return isRowEditMode; }, get currentEditingRowId() { return currentEditingRowId; }, get editorValues() { return editorValues; }, get saving() { return saving; }, get errors() { return errors; }, get startRowEdit() { return startRowEdit; }, get setColumnValue() { return setColumnValue; }, get commitRowEdit() { return commitRowEdit; }, get cancelRowEdit() { return cancelRowEdit; } };
 }

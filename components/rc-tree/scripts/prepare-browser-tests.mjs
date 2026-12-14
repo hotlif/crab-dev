@@ -9,8 +9,8 @@ if (styles.length === 0) throw new Error('Build the component libraries before b
 await mkdir(new URL('../.cache/', import.meta.url), { recursive: true });
 // Compile byte-identical example inputs through the public library compiler.
 // Generic bundle() intentionally does not run Crab CSS extraction. The isolated
-// library also leaves React and actual component packages external, so the test
-// keeps the same published component graph and React instance as its renderer.
+// library also leaves AOT DOM and actual component packages external, so the test
+// keeps the same published component graph and AOT DOM instance as its renderer.
 const require = createRequire(import.meta.url);
 const wake = require('@crab-dev/wake');
 const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
@@ -22,7 +22,7 @@ await writeFile(new URL('package.json', fixture), JSON.stringify({ ...manifest,
     name: '@crab-dev/tree-inline-demo-check', private: true,
     dependencies: { ...manifest.dependencies, '@crab-dev/rc-tree': 'workspace:^' },
 }));
-await writeFile(new URL('tsconfig.json', fixture), JSON.stringify({ extends: '@crab-dev/standards-typescript-preset/tsconfig.browser.react.json' }));
+await writeFile(new URL('tsconfig.json', fixture), JSON.stringify({ extends: '@crab-dev/standards-typescript-preset/tsconfig.browser.aot-dom.json' }));
 await writeFile(new URL('src/index.ts', fixture), "export { default, CustomInput, useKeyboardEditFocus } from './demos/inline-edit.demo.js';\n");
 for (const file of ['demos/inline-edit.demo.tsx', 'demo-layout.ts']) {
     await writeFile(new URL(`src/${file}`, fixture), await readFile(new URL(`../docs/${file}`, import.meta.url)));

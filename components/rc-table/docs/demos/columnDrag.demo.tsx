@@ -2,7 +2,7 @@ export const meta = {
     title: "列顺序调整 · 人员信息工作台",
     description: "2,000 名员工、22 列；岗位、区域、合同与薪酬分组可整体拖动，组内字段也可重排。",
 };
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Table from "../../src/index.js";
 import type { ColumnType } from "../../src/types.js";

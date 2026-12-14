@@ -11,7 +11,11 @@ status = "experimental"
 
 [打开组件工作台](/components/rc-table-pro/workbench/)
 
-`showSearchBar` 可与顶部、底部或双侧分页同时使用；搜索栏保持独立可操作，切换设计体系、明暗与语言时保留搜索词和输入节点。
+`showSearchBar` 可与顶部、底部或双侧分页同时使用；搜索栏保持独立可操作，切换明暗与语言时保留搜索词和输入节点。
+
+## 交互与数据请求
+
+切换筛选、排序或分页时，用最新查询发起请求。较早请求即使晚返回，也不会覆盖当前结果。编辑或搜索期间保留仍在同一位置的输入控件和焦点。卸载后取消请求、定时刷新和缓存订阅。
 
 ## 主要功能
 
@@ -45,7 +49,7 @@ status = "experimental"
 
 加载与请求错误优先于空态：请求未成功返回空结果时，不显示默认或自定义 `empty` 内容。已有行在刷新和刷新失败时保留，加载或错误反馈覆盖其上；成功返回零行后才显示 `empty`。重试期间同样遵守此顺序，不同时报告“加载中”和“暂无数据”。
 
-<Demos glob="./demos/*.demo.tsx" columns={2} />
+<Demos glob="./demos/*.demo.tsx" columns={1} />
 
 ## API
 
@@ -82,7 +86,7 @@ status = "experimental"
 
 - `request` 接收从 0 开始的 `startIndex` 和开区间 `endIndex`，以及 `filters`、`keyword`、`sort` 和 `signal`。服务端先执行查询，再返回该范围内连续的 `rows` 和完整匹配总数 `total`。末块可以少于 `blockSize` 行。同一次查询中的总数和排序应保持一致，排序可用唯一行 ID 打破并列。
 - 同一块合并重复请求。默认最多并发 2 块，优先取当前视口。远离视口的在途请求和旧查询会收到取消信号，将 `signal` 转发给 `fetch` 可中止网络请求。筛选、搜索、排序或 `cacheKey` 改变会开启新查询并从首行加载。
-- 缓存按最近使用顺序淘汰。容量至少覆盖当前虚拟视口所需的块。加载中用等高占位行保持滚动位置，单块失败可在原位置重试。
+- 缓存按最近使用顺序淘汰。容量至少覆盖当前虚拟视口所需的块。加载中用等高占位行保持滚动位置，单块失败可在原位置重试。重试按钮优先放在当前视口内，避免聚焦按钮时滚动到预加载区域。
 - 连续跨越多个数据块时合并中间位置的请求，停稳后加载当前视口。首次跳转和相邻数据块按需立即加载。
 - 分块模式使用等高平面行，行高默认随 `density`，也可配置 `remoteRows.rowHeight`。列固定、行选择、行点击和显示范围内的单元格选区仍可使用，选区只包含缓存中已有的行。分页、树形、分组、详情展开、合并及行内编辑使用原有数据接口。
 - `showSummary` 使用查询返回的服务端 `summary`。可通过 `resultSelection` 选择全部匹配项，并用 `onExportAll` 导出完整查询结果。视图快照恢复列配置、筛选、搜索和排序。
@@ -95,12 +99,12 @@ status = "experimental"
 
 <API source="../src/types.ts" symbol="TableProHandle" component="TableProHandle" />
 
-通过 React 19 的普通 `ref` 属性获取 `TableProHandle`，调用 `refresh(): Promise<void>` 重新加载当前页、每页条数、筛选与排序下的数据。请求仍由 TablePro 管理；刷新不重新获取列定义，也不通过重挂载重置列配置、搜索或选择状态。分页越界时自动回退到最后一个有效页，空结果回到第 1 页；这属于内部数据校正，不触发用户分页操作回调。
+通过 AOT DOM 的 `ref` 属性获取 `TableProHandle`，调用 `refresh(): Promise<void>` 重新加载当前页、每页条数、筛选与排序下的数据。请求仍由 TablePro 管理；刷新不重新获取列定义，也不通过重挂载重置列配置、搜索或选择状态。分页越界时自动回退到最后一个有效页，空结果回到第 1 页；这属于内部数据校正，不触发用户分页操作回调。
 
 使用 `remoteRows` 时，`refresh()` 按当前查询重新获取视口所需的块，加载期间保留已有行。成功时替换旧缓存，失败时保留原数据并显示重试入口。若结果总数缩小，视口会收回到有效末尾。
 
 ```tsx
-import { useRef } from 'react';
+import { useRef } from '@crab-dev/aot-dom';
 import TablePro, { type TableProHandle, type TableProProps } from '@crab-dev/rc-table-pro';
 import type { Row } from '@crab-dev/rc-table';
 import Button from '@crab-dev/rc-button';
@@ -127,10 +131,10 @@ function RefreshableTable(props: TableProProps<Row>) {
 }
 ```
 
-- 成功：Promise 在请求成功、已安排数据状态更新后兑现，包含必要的页码回退请求。它不保证 React 已提交 DOM 或浏览器已绘制；DOM 测量应放在提交后的 effect 中。
+- 成功：Promise 在请求成功、已安排数据状态更新后兑现，包含必要的页码回退请求。它不保证 AOT DOM 已提交 DOM 或浏览器已绘制；DOM 测量应放在提交后的 effect 中。
 - 失败：Promise 以请求错误拒绝，同时保留旧数据、显示错误并调用 `onError(error, 'data')`。同步抛出的请求错误也遵循此规则。
 - 取消：新请求（刷新、分页、筛选、服务端排序或自动刷新）替代旧请求，或组件卸载时，未完成的刷新立即以 `AbortError` 拒绝，不触发 `onError`。即使请求函数忽略 `signal`，旧结果也不会覆盖新状态。需要等待结果时应 `await` 并捕获错误。
-- 生命周期：卸载后 React 清空 ref；已保存的旧 handle 调用 `refresh()` 也会以 `AbortError` 拒绝。必须刷新成功才继续的流程应先检查 ref，避免可选链跳过刷新后继续执行。
+- 生命周期：卸载后 AOT DOM 清空 ref；已保存的旧 handle 调用 `refresh()` 也会以 `AbortError` 拒绝。必须刷新成功才继续的流程应先检查 ref，避免可选链跳过刷新后继续执行。
 
 内置刷新按钮、数据重试和 `autoRefreshInterval` 使用同一条请求链路。仅更新 `request` 函数引用不会自动加载；下一次刷新使用最新函数。此前使用业务侧 `refreshKey` 补丁的调用方，可以改为保存、删除成功后 `await tableRef.current.refresh()`；组件不提供 `refreshKey` 属性。
 
@@ -160,32 +164,10 @@ try {
 
 `focus()` 恢复表格内最后一个仍有效的焦点元素（例如筛选输入或编辑器），否则聚焦表格入口，沿用已有的键盘操作锚点。它不更改选择、查询或滚动；它也不会把刚定位的行设为选中或编辑目标。表格尚未就绪时，TablePro 的定位返回 `false`，聚焦不执行操作。
 
-## 设计风格与主题
+## 使用注意事项
 
-TablePro 在 Table 上组合查询、列配置和分页等能力。内部表格及列面板 Tree、工具栏字段、Checkbox、Button、DropdownContainer、Pagination 和 Spin 分别复用对应组件的视觉与交互契约；外围工作区使用工具栏、表面、表格边界、选中和错误等 L2 角色，不另造一套表格主题。
+TablePro 默认开启排序动效。客户端排序时，表头图标和可见行会平滑过渡。服务端排序时，异步返回的结果直接显示。设置 `animateSort={false}` 可关闭排序动效。系统开启减少动态效果时自动停用。
 
-Material Design 3 Expressive、macOS 和 shadcn/ui 的来源与固定 New York V4 基线见[三套设计体系](/guides/design-styles)。表格增强、列协议和请求编排按本库的专业扩展规则维护；基础控件的来源不能替代排序、列操作、虚拟行、编辑、加载与错误状态的逐项验收。
+TablePro 和 Table 默认对大步滚轮输入启用平滑滚动。设置 `smoothWheel={false}` 可关闭缓动。拖动滚动条和按行定位仍即时响应。系统开启减少动态效果时自动停用缓动。
 
-`size` 设置内置控件尺寸，`density` 控制默认数据行和列面板节点几何，显式行高等配置优先。列定义、`request` 查询、持久化状态、业务编辑器和数据格式属于领域接口，切换设计体系不会重新解释它们。列加载错误、数据加载错误、空态和加载反馈应分别可识别。
-
-三体系、浅深色及适用数据状态的覆盖等级以[覆盖矩阵](/guides/design-coverage)和对应候选记录为准。
-
-
-## 专业工作区矩阵规格
-
-TablePro 保留 Table 的数据表语言，以公开 Table、Tree、字段、Button 和 Pagination 组合专业工作区。它不复制数据表样式或测量模型。MD3 Expressive 的强调动作、macOS 的轻量工具栏、shadcn 的紧凑描边通过各基础组件及 L2 角色传递；列协议、请求取消、查询及视图状态与外观分开维护。
-
-| 轴 | 项目规格 |
-| --- | --- |
-| 尺寸 / 密度 | small / medium / large × compact / standard / comfortable；尺寸用于控件，密度用于数据及列树 |
-| 表面 | 内容区、搜索工具栏、列面板、分页与错误覆盖分别取配对语义角色 |
-| 静态状态 | 已有数据、键盘焦点、行选择、列面板、编辑草稿及提交/取消、虚拟滚动、成功空结果、列/数据请求错误 |
-| 自然动态状态 | 初次加载无 Empty；已有数据刷新保留行；真实响应完成更新、失败保留内容、重试恢复 |
-| 错误 | 列错误和数据错误分别提供 alert、错误详情及可达的重试动作 |
-
-「专业表格验收矩阵」提供固定可取消传输。初次加载和刷新由真实 Promise 进入，Playwright 单独保存视频、两帧及动画时间序列；不停止动画或将动态帧设成静态基准。其余状态使用原生截图比较与控件断言。尺寸、密度与适用状态来自 docs/visual.json；Firefox / WebKit 子集同样在此声明。
-
-响应控制只完成或拒绝实际待处理请求，不修改组件状态样式。刷新验收保留同一个表格实例及选择，检查成功后更新文字、失败时保留已有行，以及内置重试恢复。编辑通过公开 `DataTypeLoader.editRender` 与字段的真实双击、输入、失焦提交或 Escape 取消；演示业务值由独立状态管理。滚动必须同时确认首行退出、末行进入视口以及非空且有界的虚拟行。尚未执行或复审的新候选仍保持未验证，不以场景声明代替结果。
-
-三体系基础来源沿用 [Table](/components/rc-table) 和 [Tree](/components/rc-tree)；专业工具栏、列协议、分页请求与重试编排属于本库桌面扩展。shadcn 保持 New York V4 提交 3d98900e9b73c45f035f8109e9d41ba6a51685e7 的 [Data Table 参考](https://ui.shadcn.com/docs/components/radix/data-table)，不引入其表格引擎。macOS 使用自主 Web 实现。参考记录日期：2026-10-29。
-
+`size` 设置内置控件尺寸，`density` 调整默认数据行和列面板节点高度。显式行高优先。切换外观时保留列配置、查询条件和编辑中的内容。

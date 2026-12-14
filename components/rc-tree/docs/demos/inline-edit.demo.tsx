@@ -9,13 +9,13 @@ export const meta = {
     description: "双击节点标题进入 inline 编辑模式。本例通过 renderEditInput 复用 LineEdit，演示字数限制与实时校验。onCommit(value) 提交，onCancel() 取消。",
 };
 
-import { type Key, useState, useRef, useEffect, useLayoutEffect } from "react";
+import { bind, type Key, useState, useRef, useEffect, useLayoutEffect } from "@crab-dev/aot-dom";
 import RcTree, { LoadStateType, NodeType, NodeEditStateType, TokenVars as treeVars, type Node, useTreeData } from "@crab-dev/rc-tree";
 
 /** Private example helper: a custom editor owns focus after keyboard completion. */
 export function useKeyboardEditFocus() {
     const [attempt, setAttempt] = useState<symbol | null>(null);
-    // Mutable ownership lasts only until this attempt's first React commit.
+    // Mutable ownership lasts only until this attempt's first DOM commit.
     const pendingFocus = useRef<{
         attempt: symbol;
         input: HTMLInputElement;
@@ -101,7 +101,7 @@ const editorStyle = css`
 `;
 const inputStyle = css`
     /* Same embedded contract as Tree's default editor. The real row supplies
-       its resolved height; standalone MD3 fields retain their 56px minimum. */
+       its resolved height; standalone crab fields retain their 56px minimum. */
     ${lineEditVars['root.touch.min-height']}: 0px;
     ${lineEditVars['root.outline-color-focus']}: currentColor;
     ${lineEditVars['root.outline-width-focus']}: ${editorFocusWidth};
@@ -164,7 +164,7 @@ export const CustomInput = ({ defaultValue, onCommit, onCancel, onKeyboardEnd }:
         onCancel();
     };
 
-    const isError = value.trim() === "" || value.length > MAX_LEN;
+    const isError = () => value.trim() === "" || value.length > MAX_LEN;
 
     return (
         <div
@@ -175,15 +175,15 @@ export const CustomInput = ({ defaultValue, onCommit, onCancel, onKeyboardEnd }:
                 ref={inputRef}
                 bordered={false}
                 aria-label="节点名称"
-                aria-invalid={isError}
-                status={isError ? "error" : undefined}
+                aria-invalid={bind(isError)}
+                status={bind(() => isError() ? "error" : undefined)}
                 className={inputStyle}
                 value={value}
                 onValueChange={(next) => setValue(next)}
                 onKeyDown={(e) => {
                     e.stopPropagation();
-                    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-                    if (e.key === "Enter" && !isError) {
+                    if (e.isComposing || e.keyCode === 229) return;
+                    if (e.key === "Enter" && !isError()) {
                         e.preventDefault();
                         onKeyboardEnd(e.currentTarget, () => commit(value.trim()));
                     } else if (e.key === "Escape") {
@@ -194,14 +194,14 @@ export const CustomInput = ({ defaultValue, onCommit, onCancel, onKeyboardEnd }:
                     }
                 }}
                 onBlur={() => {
-                    if (!isError) {
+                    if (!isError()) {
                         commit(value.trim());
                     } else {
                         cancel();
                     }
                 }}
             />
-            <span data-node-editor-count="" className={cx(countStyle, isError && errorCountStyle)}>
+            <span data-node-editor-count="" className={() => cx(countStyle, isError() && errorCountStyle)}>
                 {value.length}/{MAX_LEN}
             </span>
         </div>
@@ -250,7 +250,7 @@ const InlineEditDemo = () => {
             </Button>
             <AutoSizer disableHeight className={treeMeasureStyle}>
                 {({ width }) => (
-                    <RcTree
+                    <RcTree key="tree"
                         height={320}
                         width={Math.min(width, 460)}
                         treeData={treeData}

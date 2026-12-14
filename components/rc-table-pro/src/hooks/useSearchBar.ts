@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type SetStateAction } from "react";
+import { useState, type Dispatch, type SetStateAction } from "@crab-dev/aot-dom";
 
 export interface UseSearchBarReturn {
     searchKeyword: string;
@@ -15,11 +15,11 @@ export function useSearchBar(initialKeyword = ''): UseSearchBarReturn {
     const [searchActiveIndex, setSearchActiveIndex] = useState(0);
 
     return {
-        searchKeyword,
-        setSearchKeyword,
-        searchMatchCount,
-        setSearchMatchCount,
-        searchActiveIndex,
-        setSearchActiveIndex,
+        get searchKeyword() { return searchKeyword; },
+        get setSearchKeyword() { return setSearchKeyword; },
+        get searchMatchCount() { return searchMatchCount; },
+        get setSearchMatchCount() { return setSearchMatchCount; },
+        get searchActiveIndex() { return searchActiveIndex; },
+        get setSearchActiveIndex() { return setSearchActiveIndex; },
     };
 }

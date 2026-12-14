@@ -1,8 +1,9 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, renderHook } from '@crab-dev/wake/test/react';
+import { renderHook } from "@crab-dev/wake/test/dom";
 import type { Row, SortColumn } from '@crab-dev/rc-table';
 import { useTableData } from '../hooks/useTableData.js';
 import type { TableDataResult, TableQuery } from '../types.js';
+import { flushSync } from "@crab-dev/aot-dom";
 
 describe('TablePro request lifecycle', () => {
     it('consumes initial sorting once and keeps later default changes from replacing user state', async () => {
@@ -11,7 +12,7 @@ describe('TablePro request lifecycle', () => {
             request: () => Promise.resolve({ rows: [], total: 0 }),
         }), { initialProps: { initial: [{ columnName: 'name', direction: 'asc' }] as SortColumn[] } });
         expect(view.result.current.sortColumns).toEqual([{ columnName: 'name', direction: 'asc' }]);
-        await act(() => view.result.current.handleSortChange([{ columnName: 'age', direction: 'desc' }]));
+        await (() => view.result.current.handleSortChange([{ columnName: 'age', direction: 'desc' }]))(); flushSync();
         await view.rerender({ initial: [{ columnName: 'name', direction: 'desc' }] });
         expect(view.result.current.sortColumns).toEqual([{ columnName: 'age', direction: 'desc' }]);
     });
@@ -24,7 +25,7 @@ describe('TablePro request lifecycle', () => {
             request: query => { queries.push(query); return Promise.resolve({ rows: [], total: 80 }); },
         }));
         expect(changed).not.toHaveBeenCalled();
-        await act(() => view.result.current.handlePageChange(2, 20, 'page-size'));
+        await (() => view.result.current.handlePageChange(2, 20, 'page-size'))(); flushSync();
         expect(changed).toHaveBeenCalledWith(2, { pageSize: 20, reason: 'page-size' });
         expect(changed).toHaveBeenCalledTimes(1);
         expect(queries.at(-1)).toEqual(expect.objectContaining({ page: 2, pageSize: 20 }));
@@ -40,22 +41,22 @@ describe('TablePro request lifecycle', () => {
                 return pending.promise;
             },
         }));
-        await act(() => view.result.current.handleFilterChange({ name: 'latest' }));
+        await (() => view.result.current.handleFilterChange({ name: 'latest' }))(); flushSync();
         expect(requests[0].query.signal.aborted).toBe(true);
         expect(requests[1].query.filters).toEqual({ name: 'latest' });
-        await act(async () => { requests[1].resolve({ rows: [{ id: 'new', dataRef: null }], total: 1 }); });
-        await act(async () => { requests[0].resolve({ rows: [{ id: 'old', dataRef: null }], total: 90 }); });
+        await (async () => { requests[1].resolve({ rows: [{ id: 'new', dataRef: null }], total: 1 }); })(); flushSync();
+        await (async () => { requests[0].resolve({ rows: [{ id: 'old', dataRef: null }], total: 90 }); })(); flushSync();
         expect(view.result.current.rows).toEqual([{ id: 'new', dataRef: null }]);
         expect(view.result.current.total).toBe(1);
-        await act(() => view.result.current.handlePageChange(2, 20));
-        await act(() => view.result.current.handlePageChange(3, 20));
-        await act(async () => { requests[2].reject(new Error('obsolete')); });
+        await (() => view.result.current.handlePageChange(2, 20))(); flushSync();
+        await (() => view.result.current.handlePageChange(3, 20))(); flushSync();
+        await (async () => { requests[2].reject(new Error('obsolete')); })(); flushSync();
         expect(view.result.current.dataLoading).toBe(true);
         expect(view.result.current.dataError).toBeNull();
         expect(onError).not.toHaveBeenCalled();
         await view.unmount();
         expect(requests[3].query.signal.aborted).toBe(true);
-        await act(async () => { requests[3].reject(new Error('unmounted')); });
+        await (async () => { requests[3].reject(new Error('unmounted')); })(); flushSync();
         expect(onError).not.toHaveBeenCalled();
     });
 
@@ -71,18 +72,18 @@ describe('TablePro request lifecycle', () => {
         expect(view.result.current.dataError).toBe(error);
         expect(view.result.current.dataLoading).toBe(false);
         expect(onError).toHaveBeenCalledWith(error);
-        await act(() => view.result.current.handleFilterChange({ retry: 'yes' }));
+        await (() => view.result.current.handleFilterChange({ retry: 'yes' }))(); flushSync();
         expect(view.result.current.dataError).toBeNull();
         expect(view.result.current.rows).toEqual([{ id: 'recovered', dataRef: null }]);
     });
 
     it('sends server sort, resets pagination and compares controlled sort by value', async () => {
         const queries: TableQuery[] = [];
-        const view = await renderHook(({ sort }: { sort: SortColumn[] }) => useTableData<Row>({
-            pagination: {}, sortMode: 'server', sortColumns: sort,
+        const view = await renderHook((props: { sort: SortColumn[] }) => useTableData<Row>({
+            pagination: {}, sortMode: 'server', get sortColumns() { return props.sort; },
             request: query => { queries.push(query); return new Promise<TableDataResult<Row>>(() => {}); },
         }), { initialProps: { sort: [] as SortColumn[] } });
-        await act(() => view.result.current.handlePageChange(3, 10));
+        await (() => view.result.current.handlePageChange(3, 10))(); flushSync();
         await view.rerender({ sort: [{ columnName: 'name', direction: 'asc' }] });
         expect(queries.at(-1)?.sort).toEqual([{ columnName: 'name', direction: 'asc' }]);
         expect(queries.at(-1)?.page).toBe(1);
@@ -96,9 +97,9 @@ describe('TablePro request lifecycle', () => {
         const pending = Promise.withResolvers<Row[]>();
         const fetchData = mock.fn((_filters: Record<string, string>) => pending.promise);
         const view = await renderHook(() => useTableData({ fetchData }));
-        await act(async () => { pending.resolve([{ id: 'legacy', dataRef: null }]); });
+        await (async () => { pending.resolve([{ id: 'legacy', dataRef: null }]); })(); flushSync();
         expect(fetchData).toHaveBeenCalledWith({});
-        await act(() => view.result.current.handleSortChange([{ columnName: 'name', direction: 'desc' }]));
+        await (() => view.result.current.handleSortChange([{ columnName: 'name', direction: 'desc' }]))(); flushSync();
         expect(fetchData).toHaveBeenCalledTimes(1);
         expect(view.result.current.rows).toEqual([{ id: 'legacy', dataRef: null }]);
     });

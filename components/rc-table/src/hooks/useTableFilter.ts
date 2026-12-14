@@ -1,7 +1,7 @@
-import { useCallback, useState } from "react";
+import { useEvent, useState } from "@crab-dev/aot-dom";
 import type { ColumnType, Row } from "../types.js";
 
-export function useTableFilter<T extends Row>(params: {
+export function useTableFilter<T extends Row>({ filterBar, filters, bottomColumns, onFilterChange }: {
     filterBar?: boolean
     filters?: Record<string, string>
     bottomColumns: ColumnType<T>[]
@@ -11,14 +11,13 @@ export function useTableFilter<T extends Row>(params: {
     isFilterEnabled: boolean;
     handleFilterValueChange: (columnIndex: number, keyword: string) => void;
 } {
-    const { filterBar, filters, bottomColumns, onFilterChange } = params;
 
     const [innerFilterKeywordMap, setInnerFilterKeywordMap] = useState<Record<string, string>>({});
 
     const filterKeywordMap = filters ?? innerFilterKeywordMap;
     const isFilterEnabled = filterBar === true;
 
-    const handleFilterValueChange = useCallback((columnIndex: number, keyword: string) => {
+    const handleFilterValueChange = useEvent((columnIndex: number, keyword: string) => {
         const column = bottomColumns[columnIndex];
         if (!column) return;
         const next = { ...filterKeywordMap };
@@ -33,7 +32,7 @@ export function useTableFilter<T extends Row>(params: {
         }, {});
         if (filters == null) setInnerFilterKeywordMap(normalizedNext);
         onFilterChange?.(normalizedNext);
-    }, [bottomColumns, filterKeywordMap, filters, onFilterChange]);
+    });
 
-    return { filterKeywordMap, isFilterEnabled, handleFilterValueChange };
+    return { get filterKeywordMap() { return filterKeywordMap; }, get isFilterEnabled() { return isFilterEnabled; }, get handleFilterValueChange() { return handleFilterValueChange; } };
 }

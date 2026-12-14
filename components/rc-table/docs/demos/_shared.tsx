@@ -2,7 +2,7 @@ import { css } from "@crab-dev/css";
 import AutoSizer from "@crab-dev/rc-auto-sizer";
 import Tag from "@crab-dev/rc-tag";
 import token from "@crab-dev/rc-token-semantic";
-import { useId, type ReactNode } from "react";
+import { useId, type Child } from "@crab-dev/aot-dom";
 import type { ColumnType, Row } from "../../src/types.js";
 import { money, type EmployeeRow, type OrderRow, type BudgetRow, type InventoryRow } from "./_mock.js";
 
@@ -48,8 +48,8 @@ const viewportStyle = css`width: 100%; min-width: 0; height: 520px;`;
 const titleStyle = css`margin: 0; font-size: ${token.font.size.subhead}; font-weight: ${token.font.weight.heading};`;
 
 export function DemoFrame({ title, rows, columns, hint, toolbar, footer, children }: {
-    title: string; rows: number; columns: number; hint: string; toolbar?: ReactNode;
-    footer?: ReactNode; children: (width: number, height: number) => ReactNode;
+    title: string; rows: number; columns: number; hint: string; toolbar?: Child;
+    footer?: Child; children: (width: number, height: number) => Child;
 }) {
     const titleId = useId();
     return <section className={frameStyle} aria-labelledby={titleId}><div className={stackStyle}>

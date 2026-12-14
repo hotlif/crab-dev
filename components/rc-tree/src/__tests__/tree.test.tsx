@@ -1,33 +1,14 @@
 import { beforeAll, afterEach, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { render, fireEvent, screen, act } from "@crab-dev/wake/test/react";
-import type { HTMLAttributes, ReactNode } from "react";
-import { useRef, useState } from 'react';
+import { render, fireEvent, screen } from "@crab-dev/wake/test/dom";
+import type { HTMLAttributes, Child } from "@crab-dev/aot-dom";
+import { useRef, useState } from "@crab-dev/aot-dom";
 import type { VirtualHandle } from '@crab-dev/rc-virtual';
-import type { Ref } from 'react';
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
-// Mock @dnd-kit/core
-mock.module("@dnd-kit/core", () => ({
-    DndContext: ({ children }: { children?: ReactNode }) => <div data-testid="dnd-context">{children}</div>,
-    DragOverlay: ({ children }: { children?: ReactNode }) => <div data-testid="drag-overlay">{children}</div>,
-    useDndContext: () => ({}),
-}));
-// Mock @dnd-kit/sortable
-mock.module("@dnd-kit/sortable", () => ({
-    SortableContext: ({ children }: { children?: ReactNode }) => <div data-testid="sortable-context">{children}</div>,
-    useSortable: () => ({
-        attributes: {},
-        listeners: {},
-        setNodeRef: mock.fn(),
-        transform: null,
-        transition: null,
-    }),
-}));
+import type { Ref } from '@crab-dev/aot-dom';
+
 // Mock @crab-dev/rc-virtual
 interface MockVirtualProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
-    gridRef?: Ref<VirtualHandle>;
-    renderRows?: (range: [number, number]) => ReactNode;
+    gridRef?: Ref<VirtualHandle | null>;
+    renderRows?: (range: [number, number]) => Child;
     viewportHeight?: number;
     viewportWidth?: number;
     gridTemplateRows?: number[];
@@ -39,21 +20,28 @@ afterEach(() => { coarsePointer = false; virtualRows = []; });
 
 mock.module("@crab-dev/rc-virtual", () => ({
     __esModule: true,
-    default: ({ renderRows, viewportHeight, viewportWidth, gridTemplateRows, gridTemplateColumns: _gridTemplateColumns, onWheel: _onWheel, gridRef: _gridRef, ...rest }: MockVirtualProps) => {
-        virtualRows = gridTemplateRows ?? [];
-        const rows = renderRows?.([0, (gridTemplateRows?.length ?? 1) - 1]) ?? [];
-        return <div data-testid="rc-virtual" style={{ height: viewportHeight, width: viewportWidth }} {...rest}>{rows}</div>;
+    default: (props: MockVirtualProps) => {
+        const { renderRows: _rows, viewportHeight, viewportWidth, gridTemplateRows: _heights,
+            gridTemplateColumns: _columns, onWheel: _wheel, gridRef: _ref, ...rest } = props;
+        return <div data-testid="rc-virtual" style={{ height: viewportHeight + 'px', width: viewportWidth + 'px' }} {...rest}>
+            {() => {
+                virtualRows = props.gridTemplateRows ?? [];
+                return props.renderRows?.([0, virtualRows.length - 1]) ?? [];
+            }}
+        </div>;
     },
 }));
 // Mock @crab-dev/rc-hooks
 mock.module("@crab-dev/rc-hooks", async () => ({
     ...await mock.actual<typeof import('@crab-dev/rc-hooks')>('@crab-dev/rc-hooks'),
     useKeyDown: () => [{ current: {} }],
-    useMediaQuery: () => coarsePointer,
+    useMediaQuery: () => () => coarsePointer,
 }));
 import type { Node } from "../type.js";
 import type { TreeProps } from "../tree.js";
 import ConfigProvider from '@crab-dev/rc-config-provider';
+import { flushSync } from "@crab-dev/aot-dom";
+import { renderComponent } from "@crab-dev/wake/test/dom";
 let LoadStateType: (typeof import("../type.js"))["LoadStateType"];
 let NodeType: (typeof import("../type.js"))["NodeType"];
 let NodeEditStateType: (typeof import("../type.js"))["NodeEditStateType"];
@@ -131,7 +119,7 @@ describe("Tree component", () => {
             return <Tree aria-label="Retained editor" treeData={[{ ...original, editState: open ? NodeEditStateType.UPDATE : undefined }]}
                 width={400} height={300} defaultSelectedKeys={['editing']} onTreeNodeChange={mock.fn()} onEditEnd={edited} />;
         }
-        const view = await render(<RetainedEditor open />);
+        const view = await renderComponent(RetainedEditor, { open: true });
         const input = screen.getByRole('textbox', { name: '文档' });
         const tree = screen.getByRole('tree', { name: 'Retained editor' });
         await fireEvent.keyDown(input, { key: 'Enter' });
@@ -139,7 +127,7 @@ describe("Tree component", () => {
         expect(edited).toHaveBeenCalledTimes(1);
         // onEditEnd deliberately performed no parent state update. This later
         // render is not acceptance of the already-rejected keyboard request.
-        await view.rerender(<RetainedEditor open={false} />);
+        await view.updateProps({ open: false });
         expect(screen.queryByRole('textbox')).toBeNull();
         expect(document.activeElement).not.toBe(tree);
         expect(edited).toHaveBeenCalledTimes(1);
@@ -180,7 +168,7 @@ describe("Tree component", () => {
         const Harness = editHarness('finish', edited);
         await render(<Harness />);
         const outside = screen.getByRole('button', { name: 'Outside' });
-        await act(async () => { outside.focus(); });
+        await (async () => { outside.focus(); })(); flushSync();
         expect(document.activeElement).toBe(outside);
         expect(screen.queryByRole('textbox')).toBeNull();
         expect(edited).toHaveBeenCalledTimes(1);
@@ -191,7 +179,7 @@ describe("Tree component", () => {
         await render(<Harness />);
         const input = screen.getByRole('textbox', { name: '文档' });
         const outside = screen.getByRole('button', { name: 'Outside' });
-        await act(async () => { outside.focus(); });
+        await (async () => { outside.focus(); })(); flushSync();
         await fireEvent.keyDown(input, { key: 'Enter' });
         expect(document.activeElement).toBe(outside);
         expect(edited).toHaveBeenCalledTimes(2);
@@ -199,11 +187,11 @@ describe("Tree component", () => {
     it('owns default selection once and reports the next keys with typed details', async () => {
         const nodes = [createNode('one', { type: NodeType.FILE, priority: 1 }), createNode('two', { type: NodeType.FILE, priority: 2 })];
         const changed = mock.fn();
-        const view = await render(<Tree treeData={nodes} width={400} height={300} defaultSelectedKeys={['one']} onSelectedKeysChange={changed} onTreeNodeChange={mock.fn()} />);
+        const view = await renderComponent(Tree, { treeData: nodes, width: 400, height: 300, defaultSelectedKeys: ['one'], onSelectedKeysChange: changed, onTreeNodeChange: mock.fn() });
         await fireEvent(view.container.querySelectorAll('[role="treeitem"]')[1], new MouseEvent('pointerup', { button: 0, bubbles: true }));
         expect(changed).toHaveBeenCalledWith(['two'], expect.objectContaining({ reason: 'select', node: nodes[1], selected: true }));
         expect(view.container.querySelectorAll('[role="treeitem"]')[1].getAttribute('aria-selected')).toBe('true');
-        await view.rerender(<Tree treeData={nodes} width={400} height={300} defaultSelectedKeys={[]} onSelectedKeysChange={changed} onTreeNodeChange={mock.fn()} />);
+        await view.updateProps({ treeData: nodes, width: 400, height: 300, defaultSelectedKeys: [], onSelectedKeysChange: changed, onTreeNodeChange: mock.fn() });
         expect(view.container.querySelectorAll('[role="treeitem"]')[1].getAttribute('aria-selected')).toBe('true');
     });
 
@@ -242,7 +230,7 @@ describe("Tree component", () => {
             onSelectedKeysChange={selected} onCheckedKeysChange={checked} onTreeNodeChange={mock.fn()} />);
         const tree = screen.getByRole('tree');
         const checkbox = view.container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')[1];
-        await act(() => checkbox.focus());
+        flushSync(() => checkbox.focus());
         const activeNode = tree.getAttribute('aria-activedescendant');
         for (const key of ['ArrowDown', 'Enter']) {
             await fireEvent.keyDown(checkbox, { key });
@@ -253,7 +241,7 @@ describe("Tree component", () => {
         await fireEvent.click(checkbox);
         expect(checked).toHaveBeenCalledWith(['two'], expect.objectContaining({ reason: 'check', node: nodes[1], checked: true }));
         expect(selected).not.toHaveBeenCalled();
-        await act(() => tree.focus());
+        flushSync(() => tree.focus());
         await fireEvent.keyDown(tree, { key: 'ArrowDown' });
         expect(selected).toHaveBeenCalledWith(['two'], expect.objectContaining({ reason: 'select', node: nodes[1] }));
     });
@@ -266,21 +254,25 @@ describe("Tree component", () => {
     it('updates adaptive default heights on controlled density, size, and pointer rerenders', async () => {
         const treeData = [createNode('one', { priority: 1 }), createNode('two', { priority: 2, height: 24 })];
         const change = mock.fn();
-        const view = await render(<ConfigProvider density="compact" size="small"><Tree treeData={treeData} width={400} height={300} onTreeNodeChange={change} /></ConfigProvider>);
+        type Layout = { density: 'compact' | 'standard' | 'comfortable'; size: 'large' | 'small'; treeSize?: 'small'; treeDensity?: 'compact' };
+        const Fixture = (props: Layout) => <ConfigProvider density={props.density} size={props.size}>
+            <Tree density={props.treeDensity} size={props.treeSize} treeData={treeData} width={400} height={300} onTreeNodeChange={change} />
+        </ConfigProvider>;
+        const view = await renderComponent(Fixture, { density: 'compact', size: 'small' });
         expect(virtualRows).toEqual([32, 24]);
-        await view.rerender(<ConfigProvider density="standard" size="small"><Tree treeData={treeData} width={400} height={300} onTreeNodeChange={change} /></ConfigProvider>);
+        await view.updateProps({ density: 'standard', size: 'small' });
         expect(virtualRows).toEqual([36, 24]);
-        await view.rerender(<ConfigProvider density="comfortable" size="large"><Tree treeData={treeData} width={400} height={300} onTreeNodeChange={change} /></ConfigProvider>);
+        await view.updateProps({ density: 'comfortable', size: 'large' });
         expect(virtualRows).toEqual([40, 24]);
-        await view.rerender(<ConfigProvider density="comfortable" size="large"><Tree size="small" treeData={treeData} width={400} height={300} onTreeNodeChange={change} /></ConfigProvider>);
+        await view.updateProps({ density: 'comfortable', size: 'large', treeSize: 'small' });
         expect(virtualRows).toEqual([40, 24]);
         coarsePointer = true;
-        await view.rerender(<ConfigProvider density="compact" size="small"><Tree treeData={treeData} width={400} height={300} onTreeNodeChange={change} /></ConfigProvider>);
+        await view.updateProps({ density: 'compact', size: 'small' });
         expect(virtualRows).toEqual([48, 24]);
-        await view.rerender(<ConfigProvider density="comfortable" size="large"><Tree density="compact" size="small" treeData={treeData} width={400} height={300} onTreeNodeChange={change} /></ConfigProvider>);
+        await view.updateProps({ density: 'comfortable', size: 'large', treeDensity: 'compact', treeSize: 'small' });
         expect(virtualRows).toEqual([48, 24]);
         coarsePointer = false;
-        await view.rerender(<ConfigProvider density="comfortable" size="large"><Tree density="compact" treeData={treeData} width={400} height={300} onTreeNodeChange={change} /></ConfigProvider>);
+        await view.updateProps({ density: 'comfortable', size: 'large', treeDensity: 'compact' });
         expect(virtualRows).toEqual([32, 24]);
         expect(Array.from(view.container.querySelectorAll('[role="treeitem"]'), node => node.parentElement?.style.height)).toEqual(['32px', '24px']);
         expect(view.container.querySelectorAll('[data-moving]')).toHaveLength(0);
@@ -297,86 +289,100 @@ describe("Tree component", () => {
     it("preserves node and default explicit heights before adaptive density or coarse defaults", async () => {
         const treeData = [createNode('one', { priority: 1 }), createNode('two', { priority: 2, height: 24 }), createNode('three', { priority: 3, height: 60 })];
         const onTreeNodeChange = mock.fn();
-        const view = await render(<Tree treeData={treeData} width={400} height={300} onTreeNodeChange={onTreeNodeChange}/>);
+        const view = await renderComponent(Tree, { treeData, width: 400, height: 300, onTreeNodeChange });
         expect(virtualRows).toEqual([36, 24, 60]);
-        await view.rerender(<Tree treeData={treeData} width={400} height={300} defaultNodeHeight={36} onTreeNodeChange={onTreeNodeChange}/>);
+        await view.updateProps({ treeData, width: 400, height: 300, defaultNodeHeight: 36, onTreeNodeChange });
         expect(virtualRows).toEqual([36, 24, 60]);
         coarsePointer = true;
-        await view.rerender(<Tree density="comfortable" size="large" treeData={treeData} width={400} height={300} defaultNodeHeight={36} onTreeNodeChange={onTreeNodeChange}/>);
+        await view.updateProps({ density: "comfortable", size: "large", treeData, width: 400, height: 300, defaultNodeHeight: 36, onTreeNodeChange });
         expect(virtualRows).toEqual([36, 24, 60]);
-        await view.rerender(<Tree density="compact" size="small" treeData={treeData} width={400} height={300} defaultNodeHeight={44} checkable onTreeNodeChange={onTreeNodeChange}/>);
+        await view.updateProps({ density: "compact", size: "small", treeData, width: 400, height: 300, defaultNodeHeight: 44, checkable: true, onTreeNodeChange });
         expect(virtualRows).toEqual([44, 24, 60]);
         expect(Array.from(view.container.querySelectorAll('[role="treeitem"]'), node => node.parentElement?.style.height)).toEqual(['44px', '24px', '60px']);
         expect(view.container.querySelectorAll('[data-moving]')).toHaveLength(0);
-        await view.rerender(<Tree density="compact" treeData={treeData} width={400} height={300} onTreeNodeChange={onTreeNodeChange}/>);
+        await view.updateProps({ density: "compact", treeData, width: 400, height: 300, onTreeNodeChange });
         expect(virtualRows).toEqual([48, 24, 60]);
         coarsePointer = false;
-        await view.rerender(<Tree density="comfortable" treeData={treeData} width={400} height={300} onTreeNodeChange={onTreeNodeChange}/>);
+        await view.updateProps({ density: "comfortable", treeData, width: 400, height: 300, onTreeNodeChange });
         expect(virtualRows).toEqual([40, 24, 60]);
     });
     it("renders with no data", async () => {
         const onTreeNodeChange = mock.fn();
         const loadData = mock.fn(() => Promise.resolve([]));
-        await act(async () => {
-            await render(<Tree treeData={[]} height={300} width={400} onTreeNodeChange={onTreeNodeChange} loadData={loadData}/>);
-        });
-        expect(screen.getByTestId("dnd-context")).toBeTruthy();
+        await render(<Tree treeData={[]} height={300} width={400} onTreeNodeChange={onTreeNodeChange} loadData={loadData}/>);
+        expect(screen.getByRole("tree")).toBeTruthy();
     });
     it("renders tree nodes", async () => {
         const node1 = createNode("1", { loadState: LoadStateType.LOADING_COMPLETED, priority: 1 });
         const node2 = createNode("2", { loadState: LoadStateType.LOADING_COMPLETED, priority: 2 });
         const onTreeNodeChange = mock.fn();
-        await act(async () => {
-            await render(<Tree treeData={[node1, node2]} height={300} width={400} onTreeNodeChange={onTreeNodeChange} expandedKeys={[]} selectedKeys={[]}/>);
-        });
+        await render(<Tree treeData={[node1, node2]} height={300} width={400} onTreeNodeChange={onTreeNodeChange} expandedKeys={[]} selectedKeys={[]}/>);
         expect(screen.getByTestId("rc-virtual")).toBeTruthy();
     });
     it("renders with draggable enabled", async () => {
         const node1 = createNode("1", { priority: 1 });
         const onTreeNodeChange = mock.fn();
-        await act(async () => {
-            await render(<Tree treeData={[node1]} height={300} width={400} draggable onTreeNodeChange={onTreeNodeChange}/>);
-        });
-        expect(screen.getByTestId("sortable-context")).toBeTruthy();
+        await render(<Tree treeData={[node1]} height={300} width={400} draggable onTreeNodeChange={onTreeNodeChange}/>);
+        expect(screen.getByRole("treeitem").querySelector("[data-grip]")).toBeTruthy();
+    });
+    it('moves from a keyboard drag handle, supports cancellation and ignores disabled sources', async () => {
+        const ended = mock.fn();
+        const cancelled = mock.fn();
+        const nodes = [createNode('a'), createNode('b'), createNode('c', { disabled: true })];
+        const view = await render(<Tree treeData={nodes} height={300} width={400} draggable
+            onTreeNodeChange={mock.fn()} onDragEnd={ended} onDragCancel={cancelled} />);
+        const handles = view.container.querySelectorAll<HTMLElement>('[data-grip]');
+        const expectFirstHandleFocused = () => {
+            expect(view.container.querySelector('[data-grip]')).toBe(handles[0]);
+            expect(document.activeElement).toBe(handles[0]);
+        };
+        handles[0].focus();
+        expectFirstHandleFocused();
+        await fireEvent.keyDown(handles[0], { key: ' ' });
+        expectFirstHandleFocused();
+        await fireEvent.keyDown(handles[0], { key: 'ArrowDown' });
+        expectFirstHandleFocused();
+        await fireEvent.keyDown(handles[0], { key: 'Enter' });
+        expectFirstHandleFocused();
+        expect(ended).toHaveBeenCalledTimes(1);
+        expect(ended.calls.calls[0][0].active.id).toBe('a');
+        expect(ended.calls.calls[0][0].over.id).toBe('b');
+        expect(ended.calls.calls[0][1].overState.id).toBe('b');
+        await fireEvent.keyDown(handles[0], { key: 'Enter' });
+        expectFirstHandleFocused();
+        await fireEvent.keyDown(handles[0], { key: 'Escape' });
+        expectFirstHandleFocused();
+        expect(cancelled).toHaveBeenCalledTimes(1);
+        expect(ended).toHaveBeenCalledTimes(1);
+        expect(handles[2].getAttribute('aria-disabled')).toBe('true');
     });
     it("renders with showLine", async () => {
         const node1 = createNode("1", { priority: 1 });
         const onTreeNodeChange = mock.fn();
-        await act(async () => {
-            await render(<Tree treeData={[node1]} height={300} width={400} showLine onTreeNodeChange={onTreeNodeChange}/>);
-        });
+        await render(<Tree treeData={[node1]} height={300} width={400} showLine onTreeNodeChange={onTreeNodeChange}/>);
         expect(screen.getByTestId("rc-virtual")).toBeTruthy();
     });
     it("renders context menu when rendererContextMenu is provided", async () => {
         const node1 = createNode("1", { priority: 1 });
         const onTreeNodeChange = mock.fn();
         const rendererContextMenu = mock.fn(() => <div data-testid="ctx-menu">Menu</div>);
-        await act(async () => {
-            await render(<Tree treeData={[node1]} height={300} width={400} onTreeNodeChange={onTreeNodeChange} rendererContextMenu={rendererContextMenu as TreeProps["rendererContextMenu"]}/>);
-        });
+        await render(<Tree treeData={[node1]} height={300} width={400} onTreeNodeChange={onTreeNodeChange} rendererContextMenu={rendererContextMenu as TreeProps["rendererContextMenu"]}/>);
         expect(rendererContextMenu).toHaveBeenCalled();
     });
     it("handles onContextMenu on the tree container", async () => {
         const node1 = createNode("1", { priority: 1 });
         const onTreeNodeChange = mock.fn();
         const onContextMenu = mock.fn();
-        await act(async () => {
-            await render(<Tree treeData={[node1]} height={300} width={400} onTreeNodeChange={onTreeNodeChange} onContextMenu={onContextMenu} rendererContextMenu={() => <div>menu</div>}/>);
-        });
-        const sortable = screen.getByTestId("sortable-context");
-        const innerDiv = sortable.querySelector("div");
+        await render(<Tree treeData={[node1]} height={300} width={400} onTreeNodeChange={onTreeNodeChange} onContextMenu={onContextMenu} rendererContextMenu={() => <div>menu</div>}/>);
+        const innerDiv = screen.getByRole("tree");
         if (innerDiv) {
-            await act(async () => {
-                await fireEvent(innerDiv, new MouseEvent("contextmenu", { bubbles: true }));
-            });
+            await fireEvent(innerDiv, new MouseEvent("contextmenu", { bubbles: true }));
             expect(onContextMenu).toHaveBeenCalled();
         }
     });
     it("passes extra props through", async () => {
         const onTreeNodeChange = mock.fn();
-        await act(async () => {
-            await render(<Tree treeData={[]} height={300} width={400} onTreeNodeChange={onTreeNodeChange} data-custom="test"/>);
-        });
+        await render(<Tree treeData={[]} height={300} width={400} onTreeNodeChange={onTreeNodeChange} data-custom="test"/>);
         const virtual = screen.getByTestId("rc-virtual");
         expect(virtual.getAttribute("data-custom")).toBe("test");
     });
@@ -386,9 +392,7 @@ describe("Tree component", () => {
         const childNode = createNode("child", { parent: node1, priority: 1 });
         const onTreeNodeChange = mock.fn();
         const loadData = mock.fn(() => Promise.resolve([childNode]));
-        await act(async () => {
-            await render(<Tree treeData={[node1]} height={300} width={400} onTreeNodeChange={onTreeNodeChange} loadData={loadData} expandedKeys={[]}/>);
-        });
+        await render(<Tree treeData={[node1]} height={300} width={400} onTreeNodeChange={onTreeNodeChange} loadData={loadData} expandedKeys={[]}/>);
         // loadData should be called on mount (by useEffect)
         expect(loadData).toHaveBeenCalled();
     });
@@ -396,9 +400,7 @@ describe("Tree component", () => {
         const node1 = createNode("1", { priority: 1 });
         const onTreeNodeChange = mock.fn();
         const onSelect = mock.fn();
-        await act(async () => {
-            await render(<Tree treeData={[node1]} height={300} width={400} onTreeNodeChange={onTreeNodeChange} selectedKeys={["1"]} onSelectedKeysChange={onSelect}/>);
-        });
+        await render(<Tree treeData={[node1]} height={300} width={400} onTreeNodeChange={onTreeNodeChange} selectedKeys={["1"]} onSelectedKeysChange={onSelect}/>);
         // Component should render without error
         expect(screen.getByTestId("rc-virtual")).toBeTruthy();
     });
@@ -406,17 +408,13 @@ describe("Tree component", () => {
         const parent = createNode("p", { priority: 1, loadState: LoadStateType.LOADING_COMPLETED });
         const child = createNode("c", { parent, priority: 1, loadState: LoadStateType.LOADING_COMPLETED });
         const onTreeNodeChange = mock.fn();
-        await act(async () => {
-            await render(<Tree treeData={[parent, child]} height={300} width={400} onTreeNodeChange={onTreeNodeChange} expandedKeys={["p"]}/>);
-        });
+        await render(<Tree treeData={[parent, child]} height={300} width={400} onTreeNodeChange={onTreeNodeChange} expandedKeys={["p"]}/>);
         expect(screen.getByTestId("rc-virtual")).toBeTruthy();
     });
     it("renders with default node height", async () => {
         const node = createNode("1", { priority: 1 });
         const onTreeNodeChange = mock.fn();
-        await act(async () => {
-            await render(<Tree treeData={[node]} height={300} width={400} defaultNodeHeight={40} onTreeNodeChange={onTreeNodeChange}/>);
-        });
+        await render(<Tree treeData={[node]} height={300} width={400} defaultNodeHeight={40} onTreeNodeChange={onTreeNodeChange}/>);
         expect(screen.getByTestId("rc-virtual")).toBeTruthy();
     });
 });

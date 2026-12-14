@@ -1,18 +1,21 @@
-import { act, afterEach, clock, describe, expect, fireEvent, it, mock, render } from "@crab-dev/wake/test/react";
-import type { ReactElement } from "react";
+import { afterEach, clock, describe, expect, fireEvent, it, mock, render } from "@crab-dev/wake/test/dom";
+import type { Mountable } from "@crab-dev/aot-dom";
 
 import Table from "../table.js";
 import type { ColumnType, Row } from "../types.js";
 import { makeSelectKey } from "../util.js";
 import { getDataValueAccessor } from "../valueAccess.js";
 import { buildHeaderCellOrigins } from "../hooks/useColumnLayout.js";
+import { useKeywordMatch } from "../hooks/useKeywordMatch.js";
+import { flushSync, useBeforeUpdate } from "@crab-dev/aot-dom";
+import { renderComponent } from "@crab-dev/wake/test/dom";
 
 interface ValueRow extends Row {
     dataRef: { value: number };
 }
 
 const fireMouseEvent = (
-    type: "mousedown" | "mouseup" | "mouseover",
+    type: "mousedown" | "mouseup" | "mouseenter",
     target: EventTarget,
     init: ConstructorParameters<typeof MouseEvent>[1] = {},
 ) => fireEvent(target as Element, new MouseEvent(type, { bubbles: true, ...init }));
@@ -27,7 +30,7 @@ const fireKeyboardEvent = (
     init: ConstructorParameters<typeof KeyboardEvent>[1] = {},
 ) => fireEvent(target as Element, new KeyboardEvent("keydown", { bubbles: true, ...init }));
 
-(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
 
 afterEach(() => {
     mock.restoreAll();
@@ -38,14 +41,91 @@ const getGrid = (container: HTMLElement): HTMLElement => {
     return virtualOuter.firstElementChild as HTMLElement;
 };
 
+async function wheelStep(options: { smoothWheel?: boolean } = {}) {
+    const frames: FrameRequestCallback[] = [];
+    mock.spyOn(globalThis, "requestAnimationFrame").implement(callback => frames.push(callback));
+    const rows = Array.from({ length: 100 }, (_, id) => ({ id, height: 40, dataRef: { value: id } }));
+    const columns = [{ name: "$.value", title: "值", width: 120 }];
+    const { container } = await render(
+        <Table width={160} height={180} rows={rows} columns={columns} {...options} />
+    );
+    const grid = getGrid(container);
+    mock.spyOn(performance, "now").implement(() => 0);
+    await fireWheelEvent(grid, { deltaY: 120, cancelable: true });
+    const frame = (time: number) => flushSync(() => { frames.splice(0).forEach(callback => callback(time)); });
+    return { grid, frame };
+}
+
 describe("Table performance regressions", () => {
+    it("samples derived column and row props once per update", async () => {
+        const reads = { columns: 0, rows: 0 };
+        const list = (value: number): ValueRow[] => {
+            if (++reads.rows > 10) throw new Error("Row reads scale with cell count");
+            return [{ id: "first", dataRef: { value } }];
+        };
+        const layout = (width: number): ColumnType<ValueRow>[] => {
+            if (++reads.columns > 10) throw new Error("Column reads scale with cell count");
+            return [{ name: "value", title: "Width " + width, width }];
+        };
+        const Fixture = (props: { width: number }) =>
+            <Table width={360} height={160} columns={layout(props.width)} rows={list(props.width)} />;
+        const view = await renderComponent(Fixture, { width: 100 });
+        expect(view.container.textContent).toContain("Width 100");
+        expect(view.container.querySelector('[data-row-index="0"]')?.textContent).toContain("100");
+        const initial = { ...reads };
+        await view.updateProps({ width: 130 });
+        expect(view.container.textContent).toContain("Width 130");
+        expect(view.container.querySelector('[data-row-index="0"]')?.textContent).toContain("130");
+        expect(reads).toEqual({ columns: initial.columns + 1, rows: initial.rows + 1 });
+        await view.unmount();
+    });
+
+    it("does not schedule a search update for an empty keyword", async () => {
+        const rows = [{ id: "first", dataRef: { value: 42 } }];
+        const columns = [{ name: "value", title: "Value", width: 100 }];
+        const onMatchCountChange = mock.fn();
+        const skipCellSet = new Set<string>();
+        const getCellKey = () => "0:0";
+        let reads = 0;
+        const Fixture = (props: { keyword?: string }) => {
+            useBeforeUpdate(() => { reads++; });
+            useKeywordMatch({
+                highlightKeyword: props.keyword, displayRows: rows, bottomColumns: columns, skipCellSet, getCellKey,
+                reservedTopPx: 0, fixedLeftWidth: 0, onMatchCountChange,
+            });
+            return null;
+        };
+        const view = await renderComponent(Fixture, { keyword: " " });
+        expect(onMatchCountChange).toHaveBeenLastCalledWith(0);
+        expect(reads).toBe(0);
+        await view.updateProps({ keyword: "42" });
+        expect(onMatchCountChange).toHaveBeenLastCalledWith(1);
+        await view.updateProps({ keyword: "" });
+        expect(onMatchCountChange).toHaveBeenLastCalledWith(0);
+        await view.unmount();
+    });
+
+    it("eases wheel steps by default", async () => {
+        const { grid, frame } = await wheelStep();
+        await frame(70);
+        expect(grid.scrollTop).toBe(105);
+        await frame(140);
+        expect(grid.scrollTop).toBe(120);
+    });
+
+    it("applies wheel steps in one frame when smoothWheel is false", async () => {
+        const { grid, frame } = await wheelStep({ smoothWheel: false });
+        await frame(16);
+        expect(grid.scrollTop).toBe(120);
+    });
+
     it("does not rerender retained cells, headers, or summary values during vertical scroll", async () => {
         const frames: FrameRequestCallback[] = [];
         mock.spyOn(globalThis, "requestAnimationFrame").implement((callback) => {
             frames.push(callback);
             return frames.length;
         });
-        const flushFrames = () => act(async () => {
+        const flushFrames = () => flushSync(() => {
             frames.splice(0).forEach(callback => callback(performance.now()));
         });
 
@@ -56,8 +136,9 @@ describe("Table performance regressions", () => {
         };
         const renderCell = mock.fn(({ row }: { row: ValueRow }) => String(row.dataRef.value));
         const renderSummary = mock.fn(({ rows }: { rows: Row[] }) => rows.length);
+        const rowReads: number[] = [];
         const rows: ValueRow[] = Array.from({ length: 100 }, (_, index) => ({
-            id: index,
+            get id() { rowReads.push(index); return index; },
             height: 40,
             dataRef: { value: index },
         }));
@@ -86,9 +167,25 @@ describe("Table performance regressions", () => {
         expect(renderSummary).toHaveBeenCalledTimes(1);
 
         // 跨过一行边界时只允许新进入 overscan 窗口的行执行 render，保留行不能集体重渲染。
+        const retained = new Map([...container.querySelectorAll("[data-row-index]")]
+            .map(row => [Number(row.getAttribute("data-row-index")), row]));
+        const observed: MutationRecord[] = [];
+        const mutations = new MutationObserver(records => observed.push(...records));
+        for (const row of retained.values()) {
+            mutations.observe(row, { attributes: true, characterData: true, childList: true, subtree: true });
+        }
+        rowReads.length = 0;
         await fireWheelEvent(getGrid(container), { deltaY: 35 });
         await flushFrames();
         expect(renderCell.calls.calls.length - initialCellRenders).toBeLessThanOrEqual(2);
+        expect(rowReads.some(index => retained.has(index))).toBe(false);
+        const records = [...observed, ...mutations.takeRecords()];
+        mutations.disconnect();
+        expect(records.some(record => container.contains(record.target))).toBe(false);
+        for (const row of container.querySelectorAll("[data-row-index]")) {
+            const previous = retained.get(Number(row.getAttribute("data-row-index")));
+            if (previous) expect(row).toBe(previous);
+        }
         expect(headerRenderCount).toBe(initialHeaderRenders);
         expect(renderSummary).toHaveBeenCalledTimes(1);
         await unmount();
@@ -106,28 +203,14 @@ describe("Table performance regressions", () => {
             summaryRender: renderSummary,
         }];
 
-        const { rerender, unmount } = await render(
-            <Table
-                width={180}
-                height={180}
-                rows={rows}
-                columns={columns}
-                showSummary
-                rowSelection={{ type: "checkbox", selectedRowIds: new Set(), getDisabled: () => false }}
-            />
+        const { updateProps, unmount } = await renderComponent(
+            Table<ValueRow>, { width: 180, height: 180, rows: rows, columns: columns, showSummary: true, rowSelection: { type: "checkbox", selectedRowIds: new Set<number>(), getDisabled: () => false } }
         );
         const initialCellRenders = renderCell.calls.calls.length;
         expect(renderSummary).toHaveBeenCalledTimes(1);
 
-        await rerender(
-            <Table
-                width={180}
-                height={180}
-                rows={rows}
-                columns={columns}
-                showSummary
-                rowSelection={{ type: "checkbox", selectedRowIds: new Set([0]), getDisabled: () => false }}
-            />
+        await updateProps(
+            { width: 180, height: 180, rows: rows, columns: columns, showSummary: true, rowSelection: { type: "checkbox", selectedRowIds: new Set([0]), getDisabled: () => false } }
         );
 
         expect(renderCell).toHaveBeenCalledTimes(initialCellRenders);
@@ -160,7 +243,7 @@ describe("Table performance regressions", () => {
         const lastCell = container.querySelector<HTMLElement>('[data-row-index="19"] [data-col-index="19"]')!;
 
         await fireMouseEvent("mousedown", firstCell, { button: 0, buttons: 1 });
-        await fireMouseEvent("mouseover", lastCell, { buttons: 1 });
+        await fireMouseEvent("mouseenter", lastCell, { buttons: 1 });
         expect(onSelectCellsChange).not.toHaveBeenCalled();
 
         await fireMouseEvent("mouseup", window);
@@ -220,22 +303,22 @@ describe("Table performance regressions", () => {
                 ])),
             }));
             const onMatchCountChange = mock.fn();
-            const renderTable = (keyword: string): ReactElement => (
+            const KeywordTable = (props: { keyword: string }): Mountable => (
                 <Table
                     width={180}
                     height={160}
                     rows={rows}
                     columns={columns}
-                    highlightKeyword={keyword}
+                    highlightKeyword={props.keyword}
                     onMatchCountChange={onMatchCountChange}
                 />
             );
-            const { rerender, unmount } = await render(renderTable("stale"));
-            await rerender(renderTable("latest"));
+            const { updateProps, unmount } = await renderComponent(KeywordTable, { keyword: "stale" });
+            await updateProps({ keyword: "latest" });
 
-            await act(async () => {
+            await (async () => {
                 await clock.advanceBy(10_000);
-            });
+            })(); flushSync();
 
             expect(onMatchCountChange).not.toHaveBeenCalledWith(5_900);
             expect(onMatchCountChange).toHaveBeenLastCalledWith(100);

@@ -3,7 +3,7 @@ export const meta = {
     description: "调整列宽、多列排序、页码或每页条数，刷新后恢复上次浏览的视图。旧快照可继续使用。",
 };
 
-import { useRef, useState } from "react";
+import { useRef, useState } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import TablePro from "../../src/table.js";
 import token from "@crab-dev/rc-token-semantic";

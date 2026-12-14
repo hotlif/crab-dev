@@ -2,7 +2,7 @@ export const meta = {
     title: "整行编辑 · 库存复核",
     description: "2,000 条库存、24 列，一次复核库存与备注，保存后更新关联数值，取消保持原始记录。",
 };
-import { useState, type Key } from "react";
+import { useState, type Key } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import LineEdit from "@crab-dev/rc-line-edit";
 import NumberEdit from "@crab-dev/rc-number-edit";
@@ -27,7 +27,7 @@ export default function RowEditDemo() {
             editRender: ({ row, editorValue, onEditorValueChange }) => <LineEdit className={fieldStyle} size="small"
                 aria-label={row.dataRef.recordNo + " 复核备注，最多120字"} maxLength={120}
                 value={typeof editorValue === "string" ? editorValue : row.dataRef.note}
-                onChange={event => onEditorValueChange(event.target.value)} />,
+                onChange={event => onEditorValueChange(event.currentTarget.value)} />,
         };
         return column;
     });

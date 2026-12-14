@@ -165,6 +165,12 @@ export const searchBarStyle = css`
     border-bottom: 1px solid ${token.root['border-color']};
 `;
 
+// Wrap batch actions as a group before button labels lose their scope.
+export const resultActionsStyle = css`
+    flex-wrap: wrap;
+    & > button { max-width: 100%; }
+`;
+
 export const searchBarInputWrapStyle = css`
     flex: 1;
     min-width: 0;

@@ -4,7 +4,7 @@ declare module '*/.cache/browser-css.json' {
 }
 
 declare module '*/.cache/inline-edit-demo.mjs' {
-    const InlineEditDemo: () => import('react').ReactElement;
+    const InlineEditDemo: () => import('@crab-dev/aot-dom').Child;
     export const CustomInput: typeof import('../../../docs/demos/inline-edit.demo.js')['CustomInput'];
     export const useKeyboardEditFocus: typeof import('../../../docs/demos/inline-edit.demo.js')['useKeyboardEditFocus'];
     export default InlineEditDemo;

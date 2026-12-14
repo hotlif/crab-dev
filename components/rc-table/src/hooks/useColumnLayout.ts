@@ -1,4 +1,4 @@
-import { type MutableRefObject, useEffect, useMemo } from "react";
+import { bind, type Ref, useEffect } from "@crab-dev/aot-dom";
 import type { ColumnType, MergeCell, Row } from "../types.js";
 import { buildMergeCellLookup, getBottomColumns, getHeaderCellsTwoDimensionalArray, getMaxDepth, isExpandedContentRow, isGroupRow, sortColumns } from "../util.js";
 import type { HeaderCellType } from "../util.js";
@@ -18,7 +18,10 @@ export const buildHeaderCellOrigins = <T extends Row>(
         return origins;
     });
 
-export function useColumnLayout<T extends Row>(params: {
+export function useColumnLayout<T extends Row>({
+        columns, width, resizedWidths, isGrouped, isTree, isExpansion, groupBy, headerRowHeight,
+        displayRows, getRowHeight, groupRowHeight, defaultRowHeight, mergeCells, bottomColumnsRef
+    }: {
     columns: ColumnType<T>[]
     width: number
     resizedWidths: Record<string, number>
@@ -32,7 +35,7 @@ export function useColumnLayout<T extends Row>(params: {
     groupRowHeight: number
     defaultRowHeight: number
     mergeCells: MergeCell[]
-    bottomColumnsRef: MutableRefObject<ColumnType<T>[]>
+    bottomColumnsRef: Ref<ColumnType<T>[]>
 }): {
     sColumns: ColumnType<T>[];
     bottomColumns: ColumnType<T>[];
@@ -57,14 +60,10 @@ export function useColumnLayout<T extends Row>(params: {
     mergeCellsByCoveredColumn: Map<number, MergeCell[]>;
     getCellKey: (rowIndex: number, columnIndex: number) => string;
 } {
-    const {
-        columns, width, resizedWidths, isGrouped, isTree, isExpansion, groupBy, headerRowHeight,
-        displayRows, getRowHeight, groupRowHeight, defaultRowHeight, mergeCells, bottomColumnsRef
-    } = params;
 
-    const groupBySet = useMemo(() => new Set(groupBy), [groupBy]);
+    const readGroupBySet = bind(() => new Set(groupBy), () => [groupBy]);
 
-    const sColumns = useMemo(() => {
+    const readSColumns = bind(() => {
         const normalizeColumns = (source: ColumnType<T>[]): ColumnType<T>[] => source.flatMap((column) => {
             if (column.hidden === true) return [];
 
@@ -76,39 +75,39 @@ export function useColumnLayout<T extends Row>(params: {
             let normalized: ColumnType<T> = visibleChildren && visibleChildren !== originalChildren
                 ? { ...column, children: visibleChildren }
                 : column;
-            if (isGrouped && normalized.name && groupBySet.has(normalized.name)) {
+            if (isGrouped && normalized.name && readGroupBySet().has(normalized.name)) {
                 normalized = { ...normalized, render: () => null, editRender: undefined };
             }
             return [normalized];
         });
 
         return sortColumns(normalizeColumns(columns));
-    }, [columns, isGrouped, groupBySet]);
+    }, () => [columns, isGrouped, readGroupBySet()]);
 
-    const bottomColumns = useMemo(() => getBottomColumns(sColumns), [sColumns]);
+    const readBottomColumns = bind(() => getBottomColumns(readSColumns()), () => [readSColumns()]);
 
     useEffect(() => {
-        bottomColumnsRef.current = bottomColumns;
-    }, [bottomColumns, bottomColumnsRef]);
+        bottomColumnsRef.current = readBottomColumns();
+    });
 
-    const maxDepth = useMemo(() => getMaxDepth(sColumns), [sColumns]);
+    const readMaxDepth = bind(() => getMaxDepth(readSColumns()), () => [readSColumns()]);
 
-    const headerCells = useMemo(() => getHeaderCellsTwoDimensionalArray(sColumns), [sColumns]);
+    const readHeaderCells = bind(() => getHeaderCellsTwoDimensionalArray(readSColumns()), () => [readSColumns()]);
 
-    const headerCellOriginByRow = useMemo(
-        () => buildHeaderCellOrigins(headerCells, bottomColumns.length),
-        [headerCells, bottomColumns.length]
+    const readHeaderCellOriginByRow = bind(
+        () => buildHeaderCellOrigins(readHeaderCells(), readBottomColumns().length),
+        () => [readHeaderCells(), readBottomColumns().length]
     );
 
-    const topLevelHeaderCellOriginByColumn = headerCellOriginByRow[0] ?? [];
+    const topLevelHeaderCellOriginByColumn = readHeaderCellOriginByRow()[0] ?? [];
 
-    const headerGridTemplateRows = useMemo(
-        () => Array.from({ length: maxDepth }, () => headerRowHeight),
-        [maxDepth, headerRowHeight]
+    const readHeaderGridTemplateRows = bind(
+        () => Array.from({ length: readMaxDepth() }, () => headerRowHeight),
+        () => [readMaxDepth(), headerRowHeight]
     );
 
-    const gridTemplateColumns = useMemo(() => {
-        const cols = bottomColumns;
+    const readGridTemplateColumns = bind(() => {
+        const cols = readBottomColumns();
         const getEffectiveWidth = (col: ColumnType<T>) => resizedWidths[col.name] ?? col.width;
         const fixedWidthTotal = cols.reduce((acc, col) => {
             const w = getEffectiveWidth(col);
@@ -117,14 +116,14 @@ export function useColumnLayout<T extends Row>(params: {
         const autoColCount = cols.filter(col => getEffectiveWidth(col) == null).length;
         const autoColWidth = autoColCount > 0 ? Math.max(0, (width - fixedWidthTotal) / autoColCount): 0;
         return cols.map((column) => getEffectiveWidth(column) ?? autoColWidth);
-    }, [bottomColumns, width, resizedWidths]);
+    }, () => [readBottomColumns(), width, resizedWidths]);
 
-    const { fixedLeftColumns, fixedRightColumns, fixedLeftColumnsIdx, fixedRightColumnsIdx } = useMemo(() => {
+    const readFixedLeftColumnsLayout = bind(() => {
         const leftColumns: ColumnType<T>[] = [];
         const rightColumns: ColumnType<T>[] = [];
         const leftColumnsIdx: number[] = [];
         const rightColumnsIdx: number[] = [];
-        bottomColumns.forEach((column, index) => {
+        readBottomColumns().forEach((column, index) => {
             if (column.fixed === "left") { leftColumns.push(column); leftColumnsIdx.push(index); }
             else if (column.fixed === "right") { rightColumns.push(column); rightColumnsIdx.push(index); }
         });
@@ -134,34 +133,34 @@ export function useColumnLayout<T extends Row>(params: {
             fixedLeftColumnsIdx: leftColumnsIdx,
             fixedRightColumnsIdx: rightColumnsIdx
         };
-    }, [bottomColumns]);
+    }, () => [readBottomColumns()]);
 
-    const actualHeight = useMemo(
-        () => gridTemplateColumns.reduce((acc, cur) => acc + cur, 0),
-        [gridTemplateColumns]
+    const readActualHeight = bind(
+        () => readGridTemplateColumns().reduce((acc, cur) => acc + cur, 0),
+        () => [readGridTemplateColumns()]
     );
 
-    const stickyLeftOffsets = useMemo(() => {
+    const readStickyLeftOffsets = bind(() => {
         const offsets: number[] = [];
         let offset = 0;
-        for (let i = 0; i < gridTemplateColumns.length; i += 1) {
+        for (let i = 0; i < readGridTemplateColumns().length; i += 1) {
             offsets[i] = offset;
-            offset += gridTemplateColumns[i];
+            offset += readGridTemplateColumns()[i];
         }
         return offsets;
-    }, [gridTemplateColumns]);
+    }, () => [readGridTemplateColumns()]);
 
-    const stickyRightOffsets = useMemo(() => {
-        const offsets: number[] = Array.from({ length: gridTemplateColumns.length }, () => 0);
+    const readStickyRightOffsets = bind(() => {
+        const offsets: number[] = Array.from({ length: readGridTemplateColumns().length }, () => 0);
         let offset = 0;
-        for (let i = gridTemplateColumns.length - 1; i >= 0; i -= 1) {
+        for (let i = readGridTemplateColumns().length - 1; i >= 0; i -= 1) {
             offsets[i] = offset;
-            offset += gridTemplateColumns[i];
+            offset += readGridTemplateColumns()[i];
         }
         return offsets;
-    }, [gridTemplateColumns]);
+    }, () => [readGridTemplateColumns()]);
 
-    const columnByName = useMemo(() => {
+    const readColumnByName = bind(() => {
         const map = new Map<string, ColumnType<T>>();
         const walk = (cols: ColumnType<T>[]) => {
             cols.forEach((col) => {
@@ -171,9 +170,9 @@ export function useColumnLayout<T extends Row>(params: {
         };
         walk(columns);
         return map;
-    }, [columns]);
+    }, () => [columns]);
 
-    const gridTemplateRows = useMemo(() => {
+    const readGridTemplateRows = bind(() => {
         return displayRows.map((row, rowIndex) => {
             if (isGroupRow(row)) return row.height ?? groupRowHeight;
             // 展开内容行的高度在构造时已写入 row.height（expandedRowHeight 或逐行覆盖值）
@@ -182,36 +181,36 @@ export function useColumnLayout<T extends Row>(params: {
             const dataRow = row as T;
             return getRowHeight?.(dataRow, rowIndex) ?? dataRow.height ?? defaultRowHeight;
         });
-    }, [displayRows, getRowHeight, groupRowHeight, defaultRowHeight]);
+    }, () => [displayRows, getRowHeight, groupRowHeight, defaultRowHeight]);
 
-    const { skipCellSet, mergeCellMap, mergeCellsByCoveredRow, mergeCellsByCoveredColumn, getCellKey } = useMemo(() => {
+    const readSkipCellSetLayout = bind(() => {
         // 分组 / 树 / 行展开均会插入或移除视图行，使 mergeCells 的 rowIndex 失准，故一并禁用合并
         if (isGrouped || isTree || isExpansion) return buildMergeCellLookup([]);
         return buildMergeCellLookup(mergeCells);
-    }, [mergeCells, isGrouped, isTree, isExpansion]);
+    }, () => [mergeCells, isGrouped, isTree, isExpansion]);
 
     return {
-        sColumns,
-        bottomColumns,
-        maxDepth,
-        headerCells,
-        headerCellOriginByRow,
-        topLevelHeaderCellOriginByColumn,
-        headerGridTemplateRows,
-        gridTemplateColumns,
-        fixedLeftColumns,
-        fixedRightColumns,
-        fixedLeftColumnsIdx,
-        fixedRightColumnsIdx,
-        actualHeight,
-        stickyLeftOffsets,
-        stickyRightOffsets,
-        columnByName,
-        gridTemplateRows,
-        skipCellSet,
-        mergeCellMap,
-        mergeCellsByCoveredRow,
-        mergeCellsByCoveredColumn,
-        getCellKey,
+        get sColumns() { return readSColumns(); },
+        get bottomColumns() { return readBottomColumns(); },
+        get maxDepth() { return readMaxDepth(); },
+        get headerCells() { return readHeaderCells(); },
+        get headerCellOriginByRow() { return readHeaderCellOriginByRow(); },
+        get topLevelHeaderCellOriginByColumn() { return topLevelHeaderCellOriginByColumn; },
+        get headerGridTemplateRows() { return readHeaderGridTemplateRows(); },
+        get gridTemplateColumns() { return readGridTemplateColumns(); },
+        get fixedLeftColumns() { return readFixedLeftColumnsLayout().fixedLeftColumns; },
+        get fixedRightColumns() { return readFixedLeftColumnsLayout().fixedRightColumns; },
+        get fixedLeftColumnsIdx() { return readFixedLeftColumnsLayout().fixedLeftColumnsIdx; },
+        get fixedRightColumnsIdx() { return readFixedLeftColumnsLayout().fixedRightColumnsIdx; },
+        get actualHeight() { return readActualHeight(); },
+        get stickyLeftOffsets() { return readStickyLeftOffsets(); },
+        get stickyRightOffsets() { return readStickyRightOffsets(); },
+        get columnByName() { return readColumnByName(); },
+        get gridTemplateRows() { return readGridTemplateRows(); },
+        get skipCellSet() { return readSkipCellSetLayout().skipCellSet; },
+        get mergeCellMap() { return readSkipCellSetLayout().mergeCellMap; },
+        get mergeCellsByCoveredRow() { return readSkipCellSetLayout().mergeCellsByCoveredRow; },
+        get mergeCellsByCoveredColumn() { return readSkipCellSetLayout().mergeCellsByCoveredColumn; },
+        get getCellKey() { return readSkipCellSetLayout().getCellKey; },
     };
 }

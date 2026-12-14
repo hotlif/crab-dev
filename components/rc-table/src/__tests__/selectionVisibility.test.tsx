@@ -1,9 +1,10 @@
 import { describe, expect, it, mock } from "@crab-dev/wake/test";
-import { fireEvent, render, screen } from "@crab-dev/wake/test/react";
+import { fireEvent, render, screen } from "@crab-dev/wake/test/dom";
 import TableCell from "../bodyCell.js";
 import Table from "../table.js";
 import { makeSelectKey } from "../util.js";
 import type { CellSelectionState, ColumnType, Row } from "../types.js";
+import { renderComponent } from "@crab-dev/wake/test/dom";
 
 // 必须同时用 yarn test:selection 跑浏览器验证：DOM 仿真可能丢弃含 CSS 变量的背景值，
 // 使旧的不透明遮罩看起来像没有背景；浏览器会保留并绘制该值。
@@ -84,18 +85,14 @@ describe("Table selection keeps cell content readable", () => {
     });
 
     it("preserves the active cell while showing the rest of a selected range", async () => {
-        const { container, rerender } = await render(
-            <TableCell row={rows[0]} rowIndex={0} columnIndex={0} column={columns[1]}
-                gridTemplateRows={[35]} gridTemplateColumns={[280]} isSkipCell={false}
-                selection={{ ...selection, isAnchor: true }} />
+        const { container, updateProps } = await renderComponent(
+            TableCell<OrderRow>, { row: rows[0], rowIndex: 0, columnIndex: 0, column: columns[1], gridTemplateRows: [35], gridTemplateColumns: [280], isSkipCell: false, selection: { ...selection, isAnchor: true } }
         );
         const anchorClass = screen.getByRole("gridcell").className;
         assertTransparentOutlines(container, 1);
 
-        await rerender(
-            <TableCell row={rows[0]} rowIndex={0} columnIndex={0} column={columns[1]}
-                gridTemplateRows={[35]} gridTemplateColumns={[280]} isSkipCell={false}
-                selection={selection} />
+        await updateProps(
+            { row: rows[0], rowIndex: 0, columnIndex: 0, column: columns[1], gridTemplateRows: [35], gridTemplateColumns: [280], isSkipCell: false, selection: selection }
         );
 
         expect(screen.getByRole("gridcell").className).not.toBe(anchorClass);
@@ -150,8 +147,8 @@ describe("Table selection keeps cell content readable", () => {
 
     it("keeps every cell readable across fixed and scrolling columns and removes the outline when cleared", async () => {
         const selected = rows.flatMap(row => columns.map((_, index) => makeSelectKey(row.id, index)));
-        const { container, rerender } = await render(
-            <Table width={500} height={160} rows={rows} columns={columns} selectCells={selected} />
+        const { container, updateProps: updateProps2 } = await renderComponent(
+            Table<OrderRow>, { width: 500, height: 160, rows: rows, columns: columns, selectCells: selected }
         );
 
         expect(container.querySelectorAll('[role="gridcell"][aria-selected="true"]')).toHaveLength(6);
@@ -161,7 +158,7 @@ describe("Table selection keeps cell content readable", () => {
         }
         assertTransparentOutlines(container, 6);
 
-        await rerender(<Table width={500} height={160} rows={rows} columns={columns} selectCells={[]} />);
+        await updateProps2({ width: 500, height: 160, rows: rows, columns: columns, selectCells: [] });
         expect(container.querySelector("[data-table-selection-outline]")).toBeNull();
         expect(container.querySelector('[role="gridcell"][aria-selected="true"]')).toBeNull();
         expect(screen.getByText(rows[0].dataRef.customer)).toBeInTheDocument();

@@ -1,4 +1,4 @@
-import { useCallback, useImperativeHandle, useLayoutEffect, useRef, useState, type Key, type Ref, type RefObject } from 'react';
+import { useEvent, useImperativeHandle, useLayoutEffect, useRef, useState, type Key, type RefTarget, type Ref } from '@crab-dev/aot-dom';
 import type { UniformVirtualAxis, VirtualHandle } from '@crab-dev/rc-virtual';
 import type { Row, TableHandle, TableScrollToRowOptions } from '../types.js';
 import { isInternalRow, type InternalExpandedRow, type InternalGroupRow } from '../util.js';
@@ -37,10 +37,11 @@ interface PendingScroll {
     layout?: object;
 }
 
-export function useTableHandle<T extends Row>(options: {
-    ref?: Ref<TableHandle>;
-    rootRef: RefObject<HTMLDivElement | null>;
-    virtualRef: RefObject<VirtualHandle | null>;
+export function useTableHandle<T extends Row>({ ref, rootRef, virtualRef, displayRows, targetRows, rowHeights, indexedAxis, indexedRows,
+        viewportHeight, reservedTopHeight, reservedBottomHeight }: {
+    ref?: RefTarget<TableHandle>;
+    rootRef: Ref<HTMLDivElement | null>;
+    virtualRef: Ref<VirtualHandle | null>;
     displayRows: Array<T | InternalGroupRow<T> | InternalExpandedRow<T>>;
     targetRows: Array<T | InternalGroupRow<T> | InternalExpandedRow<T>>;
     rowHeights: number[];
@@ -50,14 +51,12 @@ export function useTableHandle<T extends Row>(options: {
     reservedTopHeight: number;
     reservedBottomHeight: number;
 }) {
-    const { ref, rootRef, virtualRef, displayRows, targetRows, rowHeights, indexedAxis, indexedRows,
-        viewportHeight, reservedTopHeight, reservedBottomHeight } = options;
     // 可变实例：保存待提交命令、逻辑滚动位置及真实焦点；不在渲染期写入。
     const pending = useRef<PendingScroll | null>(null);
     const mounted = useRef(false);
     const position = useRef({ left: 0, top: 0 });
     const lastFocus = useRef<HTMLElement | null>(null);
-    const [, requestCommit] = useState(0);
+    const [commit, requestCommit] = useState(0);
     // latest-ref 例外：公开方法保持稳定，读取最近提交的 DOM 容器。
     const latestRoot = useRef(rootRef);
     useLayoutEffect(() => { latestRoot.current = rootRef; });
@@ -73,18 +72,18 @@ export function useTableHandle<T extends Row>(options: {
     }, []);
 
     // 稳定命令例外：调用方可保存 handle，查询和布局更新不改变命令身份。
-    const scrollTo = useCallback((destination: ScrollTarget, scrollOptions?: TableScrollToRowOptions): Promise<boolean> => {
+    const scrollTo = useEvent((destination: ScrollTarget, scrollOptions?: TableScrollToRowOptions): Promise<boolean> => {
         if (!mounted.current) return Promise.reject(new globalThis.DOMException('Table is unmounted', 'AbortError'));
         pending.current?.reject(new globalThis.DOMException('Scroll was superseded', 'AbortError'));
         return new Promise<boolean>((resolve, reject) => {
             pending.current = { destination, align: scrollOptions?.align, resolve, reject };
-            // 先进入一次 React 提交，再读取行布局，支持 await refresh() 后立即定位新数据。
+            // 先完成一次 DOM 提交，再读取行布局，支持 await refresh() 后立即定位新数据。
             requestCommit(version => version + 1);
         });
-    }, []);
-    const scrollToRow = useCallback<TableHandle['scrollToRow']>((rowId, options) => scrollTo({ rowId }, options), [scrollTo]);
-    const scrollToRowIndex = useCallback<TableHandle['scrollToRowIndex']>((rowIndex, options) => scrollTo({ rowIndex }, options), [scrollTo]);
-    const focus = useCallback(() => {
+    });
+    const scrollToRow = useEvent<TableHandle['scrollToRow']>((rowId, options) => scrollTo({ rowId }, options));
+    const scrollToRowIndex = useEvent<TableHandle['scrollToRowIndex']>((rowIndex, options) => scrollTo({ rowIndex }, options));
+    const focus = useEvent(() => {
         const root = latestRoot.current.current;
         if (!mounted.current || !root?.isConnected) return;
         const previous = lastFocus.current;
@@ -94,8 +93,8 @@ export function useTableHandle<T extends Row>(options: {
             if (root.ownerDocument.activeElement === previous) return;
         }
         root.focus({ preventScroll: true });
-    }, []);
-    useImperativeHandle(ref, () => ({ scrollToRow, scrollToRowIndex, focus }), [scrollToRow, scrollToRowIndex, focus]);
+    });
+    useImperativeHandle(ref, () => ({ scrollToRow, scrollToRowIndex, focus }), () => [scrollToRow, scrollToRowIndex, focus]);
 
     useLayoutEffect(() => {
         const command = pending.current;
@@ -143,10 +142,10 @@ export function useTableHandle<T extends Row>(options: {
         virtualRef.current.scrollTo({ top: target });
         // 再提交一次：即使位置未变，也等子级虚拟列表的布局 effect 完成后兑现 Promise。
         requestCommit(version => version + 1);
-    });
+    }, () => [commit, displayRows, targetRows, rowHeights, indexedAxis, indexedRows, viewportHeight, reservedTopHeight, reservedBottomHeight]);
 
     return {
-        position,
+        get position() { return position; },
         onScrollPositionChange: (next: { left: number; top: number }) => { position.current = next; },
         rememberFocus: (element: HTMLElement) => {
             if (element.closest('[role="grid"]') === rootRef.current) lastFocus.current = element;

@@ -2,7 +2,7 @@ export const meta = {
     title: "列宽调整 · 仓库库存台账",
     description: "2,000 条库存、23 列，拖宽商品名称、批次和备注列，核对长名称与仓位信息。",
 };
-import { useState } from "react";
+import { useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Table from "../../src/index.js";
 import { makeInventory } from "./_mock.js";

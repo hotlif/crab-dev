@@ -1,29 +1,31 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, userEvent } from '@crab-dev/wake/test/react';
+import { fireEvent, render, userEvent } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import type { ColumnType, Row } from '../../types.js';
 // Use published Table and actual extracted Theme/Button CSS. Recreated paint
 // rules or DOM css() mocks cannot catch the former text-button state collision.
 import Table from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
 interface EditingRow extends Row { dataRef: { name: string }; }
 const rows: EditingRow[] = Array.from({ length: 20 }, (_, index) => ({ id: index + 1, dataRef: { name: `Record ${index + 1}` } }));
 const columns: ColumnType<EditingRow>[] = [
     { name: '$.name', title: 'Name', fixed: 'left', width: 160, editRender: ({ row, editorValue, onEditorValueChange }) => (
-        <input aria-label="Edit record name" value={String(editorValue ?? row.dataRef.name)} onChange={event => onEditorValueChange(event.target.value)} />
+        <input aria-label="Edit record name" value={String(editorValue ?? row.dataRef.name)} onInput={event => onEditorValueChange(event.currentTarget.value)} />
     ) },
     ...Array.from({ length: 7 }, (_, index) => ({ name: `extra-${index}`, title: `Column ${index}`, width: 160 })),
     { name: 'status', title: 'Status', fixed: 'right', width: 100 },
 ];
 
-const settleVisual = () => act(async () => {
+const settleVisual = () => (async () => {
     await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
     for (const animation of document.getAnimations()) {
         if (animation.effect?.getComputedTiming().iterations !== Infinity) animation.finish();
     }
     await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-});
+    flushSync();
+})();
 
 function required<T extends HTMLElement>(root: ParentNode, selector: string): T {
     const element = root.querySelector<T>(selector);
@@ -97,19 +99,19 @@ function assertFocusVisible(button: HTMLButtonElement, grid: HTMLElement) {
 }
 
 async function activateAndReadFeedback(button: HTMLButtonElement) {
-    // Exercise the real React key handler's propagation boundary, then the
+    // Exercise the real key handler's propagation boundary, then the
     // native DOM click(detail=0) path used for semantic activation feedback.
     // This is not a physical held press or proof of a keyboard default action.
     await fireEvent(button, new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-    await act(() => button.click());
+    await (() => button.click())(); flushSync();
     expect(button.hasAttribute('data-press-feedback')).toBe(true);
     // Read during the production 225ms feedback window. Finishing current CSS
     // transitions does not extend that timer or manufacture the state attribute.
-    await act(() => {
+    await (() => {
         for (const animation of button.getAnimations({ subtree: true })) {
             if (animation.effect?.getComputedTiming().iterations !== Infinity) animation.finish();
         }
-    });
+    })(); flushSync();
     expect(button.hasAttribute('data-press-feedback')).toBe(true);
     assertReadable(button);
     await fireEvent(button, new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }));
@@ -155,7 +157,7 @@ async function assertObservedHover(button: HTMLButtonElement, actions: HTMLEleme
     const before = read();
     let afterInput: ReturnType<typeof read> | undefined;
     try {
-        await act(() => user.hover(button));
+        await (() => user.hover(button))(); flushSync();
         afterInput = read();
         await settleVisual();
         const afterSettle = read();
@@ -254,7 +256,7 @@ function assertEditingRowColumnGeometry(grid: HTMLElement) {
 }
 
 describe('Table row-edit action states with actual CSS', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             for (const direction of ['ltr', 'rtl'] as const) {
                 it(`keeps action paint, observed focus and semantic activation feedback readable (${designSystem}/${colorMode}/${direction})`, async () => {
@@ -265,7 +267,7 @@ describe('Table row-edit action states with actual CSS', () => {
                     const view = await render(<>
                         <style>{compiledCss}</style>
                         <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction}>
-                            <div style={{ padding: 16 }}>
+                            <div style={{ padding: '16px' }}>
                                 <Table aria-label="Editable data" width={600} height={240} rows={rows} columns={columns}
                                     size="small" editType="row" editingRowId={1} onRowCommit={commit} onRowCancel={cancel}
                                     onKeyDown={gridKeyDown} onRowClick={rowClick} />
@@ -281,7 +283,7 @@ describe('Table row-edit action states with actual CSS', () => {
                     expect(confirm.textContent).toBe('确定');
                     expect(discard.textContent).toBe('取消');
                     const user = userEvent.setup();
-                    await act(() => user.unhover(view.container));
+                    await (() => user.unhover(view.container))(); flushSync();
                     await settleVisual();
                     for (const button of [confirm, discard]) {
                         expect(button.matches(':hover')).toBe(false);
@@ -303,7 +305,7 @@ describe('Table row-edit action states with actual CSS', () => {
                         await assertObservedHover(button, actions, grid, user);
                         assertActionAboveAdjacentFixedCells(button, grid, initialFixedGeometry);
                         assertEditingRowColumnGeometry(grid);
-                        await act(() => user.unhover(view.container));
+                        await (() => user.unhover(view.container))(); flushSync();
                         await settleVisual();
                     }
 
@@ -311,10 +313,10 @@ describe('Table row-edit action states with actual CSS', () => {
                     // :focus-visible below. It is not an OS keyboard/IME claim.
                     // The separate CDP rowEdit plan must also retain actual hover
                     // and held :active; helper completion alone proves neither.
-                    await act(() => grid.focus());
-                    await act(() => user.tab());
+                    await (() => grid.focus())(); flushSync();
+                    await (() => user.tab())(); flushSync();
                     expect(document.activeElement).toBe(required(grid, 'input[aria-label="Edit record name"]'));
-                    await act(() => user.tab());
+                    await (() => user.tab())(); flushSync();
                     await settleVisual();
                     assertFocusVisible(confirm, grid);
                     // A controlled owner deliberately keeps the edit open so the
@@ -324,7 +326,7 @@ describe('Table row-edit action states with actual CSS', () => {
                     expect(commit).toHaveBeenCalledTimes(1);
                     expect(document.activeElement).toBe(confirm);
                     expect(gridKeyDown).not.toHaveBeenCalled();
-                    await act(() => user.tab());
+                    await (() => user.tab())(); flushSync();
                     await settleVisual();
                     assertFocusVisible(discard, grid);
                     gridKeyDown.clear();

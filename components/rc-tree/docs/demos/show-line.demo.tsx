@@ -5,7 +5,7 @@ export const meta = {
     description: "通过 `showLine` 属性展示树节点之间的连接线。",
 };
 
-import { type Key, useState } from "react";
+import { type Key, useState } from "@crab-dev/aot-dom";
 import RcTree, { LoadStateType, NodeType, type Node, useTreeData } from "../../src/index.js";
 
 const ShowLineDemo = () => {
@@ -48,7 +48,7 @@ const ShowLineDemo = () => {
     return (
         <AutoSizer disableHeight className={treeMeasureStyle}>
             {({ width }) => (
-                <RcTree
+                <RcTree key="tree"
                     height={300}
                     width={Math.min(width, 400)}
                     showLine

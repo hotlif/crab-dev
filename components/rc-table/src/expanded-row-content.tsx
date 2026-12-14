@@ -1,8 +1,9 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { px } from "./geometry.js";
+import { type Child, useEffect, useRef } from "@crab-dev/aot-dom";
 
 import { expandContentStyle } from "./table.styles.js";
 
-export default function ExpandedRowContent({ width, colSpan, direction, children }: { width: number; colSpan: number; direction: 'ltr' | 'rtl'; children: ReactNode }) {
+export default function ExpandedRowContent({ width, colSpan, direction, children }: { width: number; colSpan: number; direction: 'ltr' | 'rtl'; children: Child }) {
     const ref = useRef<HTMLDivElement>(null);
     useEffect(() => {
         const el = ref.current;
@@ -22,7 +23,7 @@ export default function ExpandedRowContent({ width, colSpan, direction, children
         return () => el.removeEventListener("wheel", onWheel);
     }, []);
     return (
-        <div ref={ref} dir={direction} className={expandContentStyle} style={{ width }} role="gridcell" aria-colspan={colSpan}>
+        <div ref={ref} dir={direction} className={expandContentStyle} style={{ width: px(width) }} role="gridcell" aria-colspan={colSpan}>
             {children}
         </div>
     );

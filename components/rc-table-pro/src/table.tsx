@@ -1,5 +1,5 @@
 import { useComponentSize, useConfig, useLocale, type ConfigSize, type ConfigDensity } from '@crab-dev/rc-config-provider';
-import { type HTMLAttributes, type ReactNode, type Key, type Ref, useEffect, useEffectEvent, useMemo, useState, useRef, useImperativeHandle } from "react";
+import { bind, mergeProps, useLayoutEffect, type HTMLAttributes, type Child, type Key, type RefTarget, useEffect, useEvent, useState, useRef, useImperativeHandle } from "@crab-dev/aot-dom";
 import Table, { type Row, type TableProps, type FilterEditorParam, type MergeCell, type GroupCellRenderParam, type SortColumn, type RowSelection, type CellEditRecord, type TableStateProps, type TableHandle, type TableRowRange } from "@crab-dev/rc-table";
 import Tree, { NodeType, OverStateEnum } from "@crab-dev/rc-tree";
 import Checkbox from "@crab-dev/rc-checkbox";
@@ -12,29 +12,31 @@ import { cx } from "@crab-dev/css";
 import type { ProtocolColumnType, DataTypeLoader, ProtocolTableState, TablePagedDataSource, TableRemoteDataSource, TableProHandle } from "./types.js";
 import { collectAllLeafColumnNames, collectLeafColumns, exportToCSV, buildCurrentState } from "./columnUtils.js";
 import { useColumnManagement } from "./hooks/useColumnManagement.js";
-import { useTableData, type UseTableDataReturn } from "./hooks/useTableData.js";
+import { useTableData, type UseTableDataOptions, type UseTableDataReturn } from "./hooks/useTableData.js";
 import { useRemoteTableData, type RemoteTableData } from "./hooks/useRemoteTableData.js";
 import { useSearchBar } from "./hooks/useSearchBar.js";
 import { columnsWithSummary } from './util.js';
 import { pageSelection, sameScope } from './resultSelection.js';
 import type { ResultSelectionConfig, TableQuery } from './types.js';
 import { ColumnsIcon, FiltersIcon, ExpandAllIcon, CollapseAllIcon, ResetWidthIcon, RefreshIcon, ExportIcon, SearchPrevIcon, SearchNextIcon, ErrorIcon } from "./icons.js";
-import { flexColumnStyle, tableFlexStyle, tableFillStyle, loadingOverlayStyle, paginationBarStyle, iconButtonStyle, sideToolbarButtonStyle, tableAndPanelRowStyle, tableAreaStyle, sideToolbarStyle, sideBarStyle, sideBarToolbarStyle, sideBarSearchStyle, sideBarBodyStyle, searchBarStyle, searchBarInputWrapStyle, searchBarCountStyle, sideBarFooterStyle, resetWidthBtnStyle, clearAllBtnStyle, filterPanelScrollStyle, filterPanelRowStyle, filterPanelLabelStyle, filterPanelEditorWrapStyle, filterPanelEmptyStyle, errorOverlayStyle, errorMessageStyle, retryBtnStyle } from "./table.styles.js";
+import { flexColumnStyle, tableFlexStyle, tableFillStyle, loadingOverlayStyle, paginationBarStyle, iconButtonStyle, sideToolbarButtonStyle, tableAndPanelRowStyle, tableAreaStyle, sideToolbarStyle, sideBarStyle, sideBarToolbarStyle, sideBarSearchStyle, sideBarBodyStyle, searchBarStyle, resultActionsStyle, searchBarInputWrapStyle, searchBarCountStyle, sideBarFooterStyle, resetWidthBtnStyle, clearAllBtnStyle, filterPanelScrollStyle, filterPanelRowStyle, filterPanelLabelStyle, filterPanelEditorWrapStyle, filterPanelEmptyStyle, errorOverlayStyle, errorMessageStyle, retryBtnStyle } from "./table.styles.js";
 /* ───────────────────────────── Props ───────────────────────────── */
 
 interface BaseProps<T extends Row> extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "onCopy" | "onError"> {
     /** 刷新当前查询、定位可展示行或恢复表格焦点。 */
-    ref?: Ref<TableProHandle>;
+    ref?: RefTarget<TableProHandle>;
     size?: ConfigSize;
     /** 数据与导航密度，独立于控件尺寸。 */
     density?: ConfigDensity;
+    /** 表格的大步滚轮输入默认平滑滚动，设为 false 可关闭。 */
+    smoothWheel?: boolean;
     filterBar?: boolean;
     typeLoaders?: DataTypeLoader<T>[];
     fetchColumns: () => Promise<ProtocolColumnType[]>;
     expandedGroupIds?: Set<Key>;
     onExpandedGroupIdsChange?: (ids: Set<Key>) => void;
-    renderDefaultFilterEditor?: (param: FilterEditorParam<T>) => ReactNode;
-    empty?: ReactNode;
+    renderDefaultFilterEditor?: (param: FilterEditorParam<T>) => Child;
+    empty?: Child;
     mergeCells?: MergeCell[];
     onCopy?: (cells: Array<{ rowId: Key; rowIndex: number; columnIndex: number; columnName: string; value: unknown }>) => void;
     getRowHeight?: (row: T, rowIndex: number) => number | undefined;
@@ -50,7 +52,9 @@ interface BaseProps<T extends Row> extends Omit<HTMLAttributes<HTMLDivElement>, 
     groupRowHeight?: number;
     defaultExpandedGroupIds?: Set<Key>;
     defaultExpandAll?: boolean;
-    renderGroupCell?: (param: GroupCellRenderParam<T>) => ReactNode;
+    renderGroupCell?: (param: GroupCellRenderParam<T>) => Child;
+    /** 排序图标和可见行默认启用排序动效，设为 false 可关闭。 */
+    animateSort?: boolean;
     sortColumns?: SortColumn[];
     /** server 仅维护排序状态，排序结果由 request 返回。默认 client。 */
     sortMode?: 'client' | 'server';
@@ -72,7 +76,7 @@ interface BaseProps<T extends Row> extends Omit<HTMLAttributes<HTMLDivElement>, 
     defaultExpandedRowIds?: Set<Key>;
     defaultTreeExpandAll?: boolean;
     onExpandedRowIdsChange?: (ids: Set<Key>) => void;
-    expandedRowRender?: (row: T) => ReactNode;
+    expandedRowRender?: (row: T) => Child;
     isRowExpandable?: (row: T) => boolean;
     expandedRowKeys?: Set<Key>;
     defaultExpandedRowKeys?: Set<Key>;
@@ -128,38 +132,30 @@ export type TableProProps<T extends Row> = BaseProps<T> & (TablePagedDataSource<
     }
 );
 
-/* ───────────────────────────── 组件 ───────────────────────────── */
-
-function TablePro<T extends Row>(props: TableProProps<T>): ReactNode {
+/** 根据列协议展示分页或远程分块数据，支持排序、筛选和刷新。 */
+function TablePro<T extends Row>(props: TableProProps<T>): Child {
     if (props.remoteRows !== undefined) return <RemoteTablePro props={props} />;
     return <PagedTablePro props={props} />;
 }
 
-function RemoteTablePro<T extends Row>({ props }: { props: TableProProps<T> & RemoteTableProps<T> }): ReactNode {
+function RemoteTablePro<T extends Row>({ props }: { props: TableProProps<T> & RemoteTableProps<T> }): Child {
     const data = useRemoteTableData<T>(props);
-    return <TableProView props={props} tableData={data} />;
+    return <TableProView<T> {...props} tableData={data} />;
 }
 
-function PagedTablePro<T extends Row>({ props }: { props: TableProProps<T> & TablePagedDataSource<T> }): ReactNode {
-    const data = useTableData<T>({
-        ...props,
-        onError: props.onError ? error => props.onError?.(error, 'data') : undefined,
-    });
-    return <TableProView props={props} tableData={data} />;
+function PagedTablePro<T extends Row>({ props }: { props: TableProProps<T> & TablePagedDataSource<T> }): Child {
+    const data = useTableData<T>(mergeProps(props, {
+        onError: (error: Error) => props.onError?.(error, 'data'),
+    }) as UseTableDataOptions<T>);
+    return <TableProView<T> {...props} tableData={data} />;
 }
 
-function TableProView<T extends Row>({ props, tableData }: {
-    props: TableProProps<T>;
-    tableData: UseTableDataReturn<T> | RemoteTableData<T>;
-}): ReactNode {
-    const tableSize = useComponentSize(props.size);
-    const config = useConfig();
-    const density = props.density ?? config.density;
-    const { messages } = useLocale();
-    const {
+function TableProView<T extends Row>({
+        tableData,
         ref,
         size: _size,
         density: _density,
+        smoothWheel,
         fetchColumns,
         typeLoaders,
         expandedGroupIds,
@@ -185,6 +181,7 @@ function TableProView<T extends Row>({ props, tableData }: {
         defaultExpandedGroupIds,
         defaultExpandAll,
         renderGroupCell,
+        animateSort,
         sortColumns: _sortColumns,
         sortMode = 'client',
         defaultSortColumns: _defaultSortColumns,
@@ -238,10 +235,15 @@ function TableProView<T extends Row>({ props, tableData }: {
         showSearchBar,
         onError,
         showRowNumber = true,
-        ...rest
-    } = props;
-
-    const { fetchData: _fetchData, request: _request, remoteRows: _remoteRows, ...cleanRest } = rest;
+        fetchData: _fetchData,
+        request: _request,
+        remoteRows: _remoteRows,
+        ...cleanRest
+    }: TableProProps<T> & { tableData: UseTableDataReturn<T> | RemoteTableData<T> }): Child {
+    const tableSize = useComponentSize(_size);
+    const config = useConfig();
+    const density = _density ?? config.density;
+    const { messages } = useLocale();
     const remoteData = 'indexedRows' in tableData ? tableData : undefined;
     const pageData = 'rows' in tableData ? tableData : undefined;
 
@@ -262,12 +264,12 @@ function TableProView<T extends Row>({ props, tableData }: {
         scrollToRow: (rowId, options) => tableRef.current?.scrollToRow(rowId, options) ?? Promise.resolve(false),
         scrollToRowIndex: (index, options) => tableRef.current?.scrollToRowIndex(index, options) ?? Promise.resolve(false),
         focus: () => { tableRef.current?.focus(); },
-    }), [refresh]);
+    }), () => [refresh]);
 
     const searchBar = useSearchBar(initialState?.keyword);
     const serverSearch = remoteData !== undefined || searchMode === 'server';
     const searchValue = serverSearch ? tableData.keyword : searchBar.searchKeyword;
-    const scope = { filters: tableData.filters, ...(serverSearch ? { keyword: tableData.keyword } : {}) };
+    const readScope = () => ({ filters: tableData.filters, ...(serverSearch ? { keyword: tableData.keyword } : {}) });
     const clearMatching = () => resultSelection?.onValueChange({ mode: 'ids', ids: new Set() });
     const changeSearch = (value: string) => {
         if (serverSearch) {
@@ -279,29 +281,29 @@ function TableProView<T extends Row>({ props, tableData }: {
             searchBar.setSearchActiveIndex(0);
         }
     };
-    const queryState = {
+    const queryState = () => ({
         ...(pageData ? { page: pageData.page, pageSize: pageData.pageSize } : {}),
         sortColumns: tableData.sortColumns,
         keyword: searchValue,
-    };
-    const viewKey = JSON.stringify([colMgmt.revision, queryState, tableData.filters]);
-    const previousView = useRef(viewKey);
-    const notifyView = useEffectEvent(() => onStateChange?.({
-        ...buildCurrentState(colMgmt.rawColumnsRef.current, tableData.filters), ...queryState,
+    });
+    const viewKey = () => JSON.stringify([colMgmt.revision, queryState(), tableData.filters]);
+    const previousView = useRef(viewKey());
+    const notifyView = useEvent(() => onStateChange?.({
+        ...buildCurrentState(colMgmt.rawColumnsRef.current, tableData.filters), ...queryState(),
     }));
-    useEffect(() => {
-        if (!colMgmt.columnsLoading && !colMgmt.columnsError && previousView.current !== viewKey) {
-            previousView.current = viewKey;
+    useLayoutEffect(() => {
+        if (!colMgmt.columnsLoading && !colMgmt.columnsError && previousView.current !== viewKey()) {
+            previousView.current = viewKey();
             notifyView();
         }
-    }, [viewKey, colMgmt.columnsLoading, colMgmt.columnsError]);
+    }, () => [viewKey(), colMgmt.columnsLoading, colMgmt.columnsError]);
 
     /* ─── 过滤器面板搜索框（仅 UI 状态，无跨 hook 依赖） ─── */
     const [filterPanelSearch, setFilterPanelSearch] = useState("");
 
     /* ─── 跨 hook 协调：filter 变更同时触发数据加载 + onStateChange 通知 ─── */
     const handleFilterChange = (nextFilters: Record<string, string>) => {
-        if (resultSelection?.value.mode === 'all' && !sameScope(scope, { ...scope, filters: nextFilters })) clearMatching();
+        if (resultSelection?.value.mode === 'all' && !sameScope(readScope(), { ...readScope(), filters: nextFilters })) clearMatching();
         tableData.handleFilterChange(nextFilters);
     };
 
@@ -330,22 +332,35 @@ function TableProView<T extends Row>({ props, tableData }: {
         : { editingRowId };
 
     // Table's layout and virtual-cell caches depend on stable column identities.
-    const tableColumns = useMemo(() => columnsWithSummary(colMgmt.columns, tableData.summary), [colMgmt.columns, tableData.summary]);
-    const projectedSelection = resultSelection
-        ? pageSelection(resultSelection, scope,
+    const readTableColumns = bind(() => columnsWithSummary(colMgmt.columns, tableData.summary), () => [colMgmt.columns, tableData.summary]);
+    const projectedSelection = () => resultSelection
+        ? pageSelection(resultSelection, readScope(),
             pageData?.rows ?? Array.from(remoteData?.indexedRows.rows.values() ?? []), requestHasFeedback)
         : rowSelection;
-    const rowProps = 'indexedRows' in tableData ? {
+    const readRetryRows = bind(() => new Map<number, number>(), () => [remoteData?.blockErrors]);
+    const rowProps = () => 'indexedRows' in tableData ? {
         sortMode: 'server' as const,
         indexedRows: {
             ...tableData.indexedRows,
             renderPlaceholder: (index: number, range: TableRowRange) => {
-                if (index !== range.startIndex && index % tableData.blockSize !== 0) return null;
-                const block = Math.floor(index / tableData.blockSize);
+                // The rendered range includes overscan. A button on its first
+                // row can scroll out of the window before the click arrives.
+                const size = tableData.blockSize;
+                const block = Math.floor(index / size);
+                const center = Math.floor((range.startIndex + range.endIndex) / 2);
+                const anchor = Math.max(block * size, Math.min(center, (block + 1) * size - 1));
                 const error = tableData.blockErrors.get(block);
-                if (!error) return <span role="status">{messages.common.loading}</span>;
-                return <span role="alert">
-                    <Button type="button" size="xs" appearance="outlined" title={error.message} onClick={event => {
+                if (!error) return index === anchor ? <span role="status">{messages.common.loading}</span> : null;
+                // A small scroll while the browser focuses the button must
+                // preserve both the target row and its interactive subtree.
+                const anchors = readRetryRows();
+                const previous = anchors.get(block);
+                const target = previous !== undefined && previous >= range.startIndex && previous < range.endIndex
+                    && Math.abs(previous - anchor) <= 1 ? previous : anchor;
+                if (target !== index) return null;
+                anchors.set(block, target);
+                return <span key="block-error" role="alert">
+                    <Button key="retry" type="button" size="xs" appearance="outlined" title={error.message} onClick={event => {
                         event.currentTarget.closest<HTMLElement>('[role="grid"]')?.focus({ preventScroll: true });
                         tableData.retryBlock(block);
                     }}>
@@ -362,17 +377,19 @@ function TableProView<T extends Row>({ props, tableData }: {
             <AutoSizer>
                 {({ width, height }) => (
                     <Table
+                        key="data-grid"
                         ref={tableRef}
                         {...groupState}
                         {...treeState}
                         {...expansionState}
                         {...editingState}
-                        {...rowProps}
+                        {...rowProps()}
                         size={tableSize}
+                        smoothWheel={smoothWheel}
                         density={density}
                         width={width}
                         height={height}
-                        columns={tableColumns}
+                        columns={readTableColumns}
                         onExpandedGroupIdsChange={onExpandedGroupIdsChange}
                         filterBar={filterBar}
                         filters={tableData.filters}
@@ -390,9 +407,10 @@ function TableProView<T extends Row>({ props, tableData }: {
                         onGroupColumnOrderChange={(group, names) => { colMgmt.changeOrder(names, group); onGroupColumnOrderChange?.(group, names); }}
                         groupRowHeight={groupRowHeight}
                         renderGroupCell={typedRenderGroupCell}
+                        animateSort={animateSort}
                         sortColumns={tableData.sortColumns}
                         onSortColumnsChange={tableData.handleSortChange}
-                        rowSelection={projectedSelection}
+                        rowSelection={projectedSelection()}
                         highlightKeyword={showSearchBar && !serverSearch ? searchBar.searchKeyword : highlightKeyword}
                         activeMatchIndex={showSearchBar && !serverSearch ? searchBar.searchActiveIndex : activeMatchIndex}
                         onMatchCountChange={showSearchBar && !serverSearch ? searchBar.setSearchMatchCount : onMatchCountChange}
@@ -457,20 +475,20 @@ function TableProView<T extends Row>({ props, tableData }: {
         }
     };
 
-    const columnsPanelContent = (() => {
-        const rawCols = colMgmt.rawColumnsRef.current;
-        const allLeafNames = collectAllLeafColumnNames(rawCols);
-        const allChecked = allLeafNames.length > 0 && allLeafNames.every(n => colMgmt.panelCheckedKeys.includes(n));
-        const indeterminate = !allChecked && allLeafNames.some(n => colMgmt.panelCheckedKeys.includes(n));
-        const hasFolders = colMgmt.panelTreeData.some(n => n.type === NodeType.FOLDER);
-        const leafTitleMap = colMgmt.getLeafTitleMap(rawCols);
+    const columnLabels = bind(() => ({
+        names: collectAllLeafColumnNames(colMgmt.rawColumnsRef.current),
+        byId: colMgmt.getLeafTitleMap(colMgmt.rawColumnsRef.current),
+    }), () => [colMgmt.columns]);
+    const columnsPanelContent = bind(() => {
+        const allChecked = () => columnLabels().names.length > 0 && columnLabels().names.every(n => colMgmt.panelCheckedKeys.includes(n));
+        const indeterminate = () => !allChecked() && columnLabels().names.some(n => colMgmt.panelCheckedKeys.includes(n));
 
         return (
             <div className={sideBarStyle}>
                 <div className={sideBarToolbarStyle}>
                     <Checkbox
-                        checked={allChecked}
-                        indeterminate={indeterminate}
+                        checked={allChecked()}
+                        indeterminate={indeterminate()}
                         onCheckedChange={() => colMgmt.handleSelectAll()}
                         aria-label={messages.tablePro.selectAllColumns}
                     />
@@ -485,7 +503,7 @@ function TableProView<T extends Row>({ props, tableData }: {
                             onClear={() => colMgmt.setPanelSearchText("")}
                         />
                     </div>
-                    {hasFolders && (
+                    {colMgmt.panelTreeData.some(n => n.type === NodeType.FOLDER) && (
                         <>
                             <Button
                                 type="button"
@@ -507,7 +525,7 @@ function TableProView<T extends Row>({ props, tableData }: {
                 <div className={sideBarBodyStyle}>
                     <AutoSizer>
                         {({ width, height }) => (
-                            <Tree
+                            <Tree key="column-tree"
                                 treeData={colMgmt.panelTreeData}
                                 onTreeNodeChange={colMgmt.setPanelTreeData}
                                 width={width}
@@ -541,7 +559,7 @@ function TableProView<T extends Row>({ props, tableData }: {
                                         const keyword = colMgmt.panelSearchText.trim().toLowerCase();
                                         const label = typeof node.title === "string"
                                             ? node.title
-                                            : (leafTitleMap.get(node.id as string | number) ?? String(node.id));
+                                            : (columnLabels().byId.get(node.id as string | number) ?? String(node.id));
                                         return label.toLowerCase().includes(keyword);
                                     }
                                     : undefined
@@ -563,21 +581,21 @@ function TableProView<T extends Row>({ props, tableData }: {
                 </div>
             </div>
         );
-    })();
+    }, []);
 
-    type FilterEditorFn = (param: { value: string; onValueChange: (v: string) => void }) => ReactNode;
+    type FilterEditorFn = (param: { value: string; onValueChange: (v: string) => void }) => Child;
 
-    const filtersPanelContent = (() => {
+    const filtersPanelContent = bind(() => {
         const leafCols = collectLeafColumns(colMgmt.rawColumnsRef.current);
         const allFilterable = leafCols.filter(col => {
             const loader = typeLoaders?.find(l => l.name === col.dataType);
             return loader?.filterEditor != null || renderDefaultFilterEditor != null;
         });
-        const keyword = filterPanelSearch.trim().toLowerCase();
-        const filterableCols = keyword
-            ? allFilterable.filter(col => String(col.title ?? col.name).toLowerCase().includes(keyword))
+        const keyword = () => filterPanelSearch.trim().toLowerCase();
+        const filterableCols = () => keyword()
+            ? allFilterable.filter(col => String(col.title ?? col.name).toLowerCase().includes(keyword()))
             : allFilterable;
-        const hasActiveFilter = Object.values(tableData.filters).some(v => v !== "");
+        const hasActiveFilter = () => Object.values(tableData.filters).some(v => v !== "");
 
         return (
             <div className={sideBarStyle}>
@@ -593,7 +611,7 @@ function TableProView<T extends Row>({ props, tableData }: {
                             onClear={() => setFilterPanelSearch("")}
                         />
                     </div>
-                    {hasActiveFilter && (
+                    {hasActiveFilter() && (
                         <Button
                             type="button"
                             appearance="text" size="xs"
@@ -605,11 +623,11 @@ function TableProView<T extends Row>({ props, tableData }: {
                     )}
                 </div>
                 <div className={cx.call(undefined, sideBarBodyStyle, filterPanelScrollStyle)}>
-                    {filterableCols.length === 0 ? (
+                    {filterableCols().length === 0 ? (
                         <div className={filterPanelEmptyStyle}>
                             {allFilterable.length === 0 ? messages.tablePro.noFilterableColumns : messages.tablePro.noMatchingColumns}
                         </div>
-                    ) : filterableCols.map(col => {
+                    ) : filterableCols().map(col => {
                         const loader = typeLoaders?.find(l => l.name === col.dataType);
                         const editorFn = (loader?.filterEditor ?? typedRenderDefaultFilterEditor) as FilterEditorFn | undefined;
                         if (!editorFn) return null;
@@ -635,9 +653,9 @@ function TableProView<T extends Row>({ props, tableData }: {
                 </div>
             </div>
         );
-    })();
+    }, () => [colMgmt.columns, typeLoaders, renderDefaultFilterEditor]);
 
-    const searchBarEl = showSearchBar ? (
+    const searchBarEl = bind(() => showSearchBar ? (
         <div className={searchBarStyle}>
             <div className={searchBarInputWrapStyle}>
                 <LineEdit
@@ -676,7 +694,7 @@ function TableProView<T extends Row>({ props, tableData }: {
                 </>
             )}
         </div>
-    ) : null;
+    ) : null, () => [showSearchBar]);
 
     const exportController = useRef<AbortController | null>(null);
     const [exporting, setExporting] = useState(false);
@@ -689,7 +707,7 @@ function TableProView<T extends Row>({ props, tableData }: {
         setExporting(true);
         setExportError('');
         try {
-            await onExportAll({ ...scope, sort: tableData.sortColumns.map(item => ({ ...item })), signal: controller.signal });
+            await onExportAll({ ...readScope(), sort: tableData.sortColumns.map(item => ({ ...item })), signal: controller.signal });
         } catch (error) {
             if (!controller.signal.aborted) setExportError(error instanceof Error ? error.message : String(error));
         } finally {
@@ -697,11 +715,11 @@ function TableProView<T extends Row>({ props, tableData }: {
             if (!controller.signal.aborted) setExporting(false);
         }
     };
-    const allSelected = resultSelection?.value.mode === 'all' && sameScope(resultSelection.value.scope, scope);
-    const resultActions = (resultSelection || onExportAll) && <div className={searchBarStyle}>
+    const allSelected = () => resultSelection?.value.mode === 'all' && sameScope(resultSelection.value.scope, readScope());
+    const resultActions = (resultSelection || onExportAll) && <div className={cx.call(undefined, searchBarStyle, resultActionsStyle)}>
         {resultSelection && <Button type="button" size="xs" disabled={!allSelected && (requestHasFeedback || !tableData.total)}
-            onClick={() => allSelected ? clearMatching() : resultSelection.onValueChange({ mode: 'all', scope, excludedIds: new Set() })}>
-            {allSelected ? messages.tablePro.clearMatching : messages.tablePro.selectMatching}
+            onClick={() => allSelected() ? clearMatching() : resultSelection.onValueChange({ mode: 'all', scope: readScope(), excludedIds: new Set() })}>
+            {allSelected() ? messages.tablePro.clearMatching : messages.tablePro.selectMatching}
         </Button>}
         {onExportAll && <Button type="button" size="xs" disabled={exporting || requestHasFeedback} onClick={exportAll}>
             {exporting ? messages.common.loading : messages.tablePro.exportMatching}
@@ -710,12 +728,12 @@ function TableProView<T extends Row>({ props, tableData }: {
     </div>;
     const needsFlexCol = showSearchBar || !!pagination || !!resultActions;
 
-    const tableAreaContent = sideBar ? (
+    const tableAreaContent = bind(() => sideBar ? (
         <div className={tableAndPanelRowStyle}>
             <div className={tableAreaStyle}>
                 {tableContent}
             </div>
-            {colMgmt.panelOpen && (colMgmt.sideBarTab === "columns" ? columnsPanelContent : filtersPanelContent)}
+            {colMgmt.panelOpen && (colMgmt.sideBarTab === "columns" ? columnsPanelContent() : filtersPanelContent())}
             <div className={sideToolbarStyle}>
                 <Button
                     className={sideToolbarButtonStyle}
@@ -752,14 +770,14 @@ function TableProView<T extends Row>({ props, tableData }: {
         <div className={needsFlexCol ? tableAreaStyle : tableFillStyle}>
             {tableContent}
         </div>
-    );
+    ), () => [sideBar]);
 
     if (!pagination || !pageData) {
         return (
             <div {...cleanRest} className={cx.call(undefined, needsFlexCol && flexColumnStyle, className)}>
                 {searchBarEl}
                 {resultActions}
-                {needsFlexCol ? <div className={tableFlexStyle}>{tableAreaContent}</div> : tableAreaContent}
+                {needsFlexCol ? <div key="table-layout" className={tableFlexStyle}>{tableAreaContent}</div> : tableAreaContent}
             </div>
         );
     }

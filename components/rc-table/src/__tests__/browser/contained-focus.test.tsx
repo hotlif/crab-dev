@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, fireEvent, render, userEvent } from '@crab-dev/wake/test/react';
+import { fireEvent, render, userEvent } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import type { ColumnType, Row } from '../../types.js';
 // Real published CSS is required: DOM mocks cannot reveal clipped outlines or
@@ -7,6 +7,7 @@ import type { ColumnType, Row } from '../../types.js';
 import Table from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
 import { vars as tableVars } from '../../token.js';
+import { flushSync } from "@crab-dev/aot-dom";
 
 const rows: Row[] = Array.from({ length: 40 }, (_, id) => ({ id, dataRef: { name: `Row ${id}` } }));
 const columns: ColumnType<Row>[] = [
@@ -14,9 +15,10 @@ const columns: ColumnType<Row>[] = [
     { name: 'middle', title: 'Middle', width: 600 },
     { name: 'last', title: 'Last', width: 80, fixed: 'right' },
 ];
-const settle = () => act(async () => {
+const settle = () => (async () => {
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-});
+    flushSync();
+})();
 
 function required(root: ParentNode, selector: string): HTMLElement {
     const element = root.querySelector<HTMLElement>(selector);
@@ -25,13 +27,13 @@ function required(root: ParentNode, selector: string): HTMLElement {
 }
 
 describe('Table contained focus with published CSS', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`${designSystem}/${colorMode}: contains all four edges above selected/sticky cells after scrolling`, async () => {
                 const view = await render(<><style>{compiledCss}</style>
                     <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
                         <button data-testid="before-grid">Before grid</button>
-                        <div data-testid="tight-clip" style={{ width: 320, height: 240, overflow: 'auto' }}>
+                        <div data-testid="tight-clip" style={{ width: '320px', height: '240px', overflow: 'auto' }}>
                             <Table rows={rows} columns={columns} width={320} height={240}
                                 rowSelection={{ type: 'checkbox', selectedRowIds: new Set(rows.map(row => row.id)) }} />
                         </div>
@@ -39,6 +41,8 @@ describe('Table contained focus with published CSS', () => {
                 </>);
                 await settle();
                 const clip = required(view.container, '[data-testid="tight-clip"]');
+                expect(clip.getBoundingClientRect().width).toBe(320);
+                expect(clip.getBoundingClientRect().height).toBe(240);
                 const grid = required(clip, '[role="grid"]');
                 const viewport = Array.from(grid.querySelectorAll<HTMLElement>('div')).find(element =>
                     getComputedStyle(element).overflowX === 'hidden' && element.clientWidth === 320
@@ -46,8 +50,8 @@ describe('Table contained focus with published CSS', () => {
                 if (!viewport) throw new Error('Missing real Table virtual viewport');
                 const baseline = { width: viewport.scrollWidth, height: viewport.scrollHeight,
                     rowHeight: required(grid, '[data-row-index="0"]').getBoundingClientRect().height };
-                await act(() => required(view.container, '[data-testid="before-grid"]').focus());
-                await act(() => userEvent.setup().tab());
+                await (() => required(view.container, '[data-testid="before-grid"]').focus())(); flushSync();
+                await (() => userEvent.setup().tab())(); flushSync();
                 expect(document.activeElement).toBe(grid);
                 expect(grid.matches(':focus-visible')).toBe(true);
                 for (const [deltaX, deltaY] of [[0, 0], [240, 160], [-240, -160]]) {
@@ -86,7 +90,7 @@ describe('Table contained focus with published CSS', () => {
                     expect(clip.scrollLeft).toBe(0);
                     expect(clip.scrollTop).toBe(0);
                 }
-                await act(() => required(view.container, '[data-testid="before-grid"]').focus());
+                await (() => required(view.container, '[data-testid="before-grid"]').focus())(); flushSync();
                 expect(getComputedStyle(required(grid, '[data-table-focus-ring]')).display).toBe('none');
             });
         }

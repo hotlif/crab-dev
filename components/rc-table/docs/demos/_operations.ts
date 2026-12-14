@@ -1,4 +1,4 @@
-import type { Key } from "react";
+import type { Key } from "@crab-dev/aot-dom";
 import type { OrderRow } from "./_mock.js";
 
 export function matchesNumber(value: number, query: string): boolean {
@@ -18,15 +18,20 @@ export function matchesNumber(value: number, query: string): boolean {
     }
 }
 export function filterOrders(rows: OrderRow[], filters: Record<string, string>): OrderRow[] {
-    return rows.filter(row => Object.entries(filters).every(([path, value]) => {
-        const query = value.trim().toLocaleLowerCase("zh-CN");
-        if (!query) return true;
-        const key = path.replace(/^\$\./, "");
-        const entry = Object.entries(row.dataRef).find(([name]) => name === key)?.[1];
-        if (typeof entry === "number") return matchesNumber(entry, query);
-        if (["status", "region", "paymentStatus"].includes(key)) return entry === value.trim();
-        return String(entry ?? "").toLocaleLowerCase("zh-CN").includes(query);
-    }));
+    const criteria = Object.entries(filters).flatMap(([path, value]) => {
+        const trimmed = value.trim();
+        if (!trimmed) return [];
+        const key = path.replace(/^\$\./, "") as keyof OrderRow["dataRef"];
+        const query = trimmed.toLocaleLowerCase("zh-CN");
+        const exact = key === "status" || key === "region" || key === "paymentStatus";
+        return [(row: OrderRow) => {
+            const entry = Object.hasOwn(row.dataRef, key) ? row.dataRef[key] : undefined;
+            if (typeof entry === "number") return matchesNumber(entry, query);
+            if (exact) return entry === trimmed;
+            return String(entry ?? "").toLocaleLowerCase("zh-CN").includes(query);
+        }];
+    });
+    return criteria.length ? rows.filter(row => criteria.every(match => match(row))) : rows;
 }
 export function approveOrders(rows: OrderRow[], ids: Set<Key>): OrderRow[] {
     return rows.map(row => ids.has(row.id) && row.dataRef.status === "待审核"

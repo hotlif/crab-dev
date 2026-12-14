@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import type { Ref } from '@crab-dev/aot-dom';
 import type { OverState, TreeNodeId } from './type.js';
 
 /** 拖拽回调的公开结构；内部拖拽库不属于 Tree 的声明依赖。 */
@@ -15,15 +15,15 @@ export interface TreeDragRect {
 
 export interface TreeDragActive {
     id: TreeNodeId;
-    data: RefObject<Record<string, unknown> | undefined>;
-    rect: RefObject<{ initial: TreeDragRect | null; translated: TreeDragRect | null }>;
+    data: Ref<Record<string, unknown> | undefined>;
+    rect: Ref<{ initial: TreeDragRect | null; translated: TreeDragRect | null }>;
 }
 
 export interface TreeDragOver {
     id: TreeNodeId;
     rect: TreeDragRect;
     disabled: boolean;
-    data: RefObject<Record<string, unknown> | undefined>;
+    data: Ref<Record<string, unknown> | undefined>;
 }
 
 export interface TreeDragContext { overState: OverState | null; }
