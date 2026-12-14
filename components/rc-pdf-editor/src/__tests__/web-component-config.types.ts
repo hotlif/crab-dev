@@ -19,7 +19,7 @@ export function verifyPdfWebComponentConfig(element: PdfEditorElement, config: C
     element.theme = 'dark';
     // @ts-expect-error Legacy design IDs are not part of the public contract.
     element.designSystem = 'material';
-    // @ts-expect-error macOS is not exposed under the old apple ID.
+    // @ts-expect-error crab is not exposed under the old apple ID.
     element.designSystem = 'apple';
     // @ts-expect-error colorMode accepts an already resolved light/dark value.
     element.colorMode = 'system';

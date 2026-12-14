@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, render } from '@crab-dev/wake/test/react';
+import { render } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import semantic from '@crab-dev/rc-token-semantic';
 // Published output and actual generated CSS are essential for this regression.
@@ -7,6 +7,7 @@ import semantic from '@crab-dev/rc-token-semantic';
 import Prose, { ProseScrollRegion, TokenVars } from '../../../esm/index.mjs';
 import token from '../../token.js';
 import compiledCss from '../../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
 const hostReset = `
     a { color: rgb(200, 0, 100); }
@@ -33,15 +34,15 @@ function readRole(root: ParentNode, role: string) {
 }
 
 describe('ProseScrollRegion published styles', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`scopes broad tables and code to their named regions (${designSystem}/${colorMode})`, async () => {
                 const view = await render(<ConfigProvider designSystem={designSystem} colorMode={colorMode} direction="rtl">
                     <style>{compiledCss}</style>
-                    <div data-role="narrow" style={{ width: 264, display: 'grid', gridTemplateColumns: '1fr', justifyItems: 'safe center' }}>
+                    <div data-role="narrow" style={{ width: '264px', display: 'grid', gridTemplateColumns: '1fr', justifyItems: 'safe center' }}>
                         <Prose as="article">
                             <ProseScrollRegion aria-label="Measurements" data-role="table-region">
-                                <table style={{ minInlineSize: 550 }}>
+                                <table style={{ minInlineSize: '550px' }}>
                                     <caption>Inspection results</caption>
                                     <thead><tr><th scope="col">Reading</th></tr></thead>
                                     <tbody><tr><td>0.62 MPa</td></tr></tbody>
@@ -181,12 +182,12 @@ const properties = {
 } as const;
 
 describe('Prose published scoped styles', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`keeps syntax glyphs in LTR order when the native article direction changes: ${designSystem}/${colorMode}`, async () => {
                 const view = await render(<ConfigProvider designSystem={designSystem} colorMode={colorMode} direction="rtl">
                     <style>{compiledCss}</style>
-                    <section data-role="direction-frame" dir="rtl" style={{ width: 640 }}>
+                    <section data-role="direction-frame" dir="rtl" style={{ width: '640px' }}>
                         <Prose as="article" data-role="article">
                             <p data-role="paragraph"><span data-role="before-code">قبل</span>{' '}<code data-role="syntax-inline">{'fn({ value: 1 });'}</code>{' '}<span data-role="after-code">بعد</span></p>
                             <pre data-role="syntax-block"><code data-role="syntax-nested">{'import Prose from "crab";\nfunction App() { return <Prose />; }\nconst result = fn({ value: 1 });'}</code></pre>
@@ -205,7 +206,7 @@ describe('Prose published scoped styles', () => {
                     const semanticContent = article.innerHTML;
                     for (const direction of ['rtl', 'ltr', 'rtl'] as const) {
                         // Native dir mutation leaves the same component/text nodes mounted.
-                        await act(() => frame.setAttribute('dir', direction));
+                        await (() => frame.setAttribute('dir', direction))(); flushSync();
                         for (const role of ['article', 'paragraph', 'direction-list', 'direction-quote', 'direction-escape']) {
                             expect(getComputedStyle(readRole(view.container, role)).direction).toBe(direction);
                         }
@@ -245,14 +246,14 @@ describe('Prose published scoped styles', () => {
         }
     }
 
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             for (const invert of [false, true]) {
                 for (const size of ['sm', 'base', 'lg', 'xl'] as const) {
                     it(`preserves roles, escape and multiline focus under host resets: ${designSystem}/${colorMode}/${invert ? 'inverse' : 'normal'}/${size}`, async () => {
                         const view = await render(<ConfigProvider designSystem={designSystem} colorMode={colorMode}>
                             <style>{compiledCss}</style>
-                            <section data-role="frame" style={{ width: 284, padding: 12, boxSizing: 'border-box', background: invert ? semantic.color.background.inverse : semantic.color.surface.content }}>
+                            <section data-role="frame" style={{ width: '284px', padding: '12px', boxSizing: 'border-box', background: invert ? semantic.color.background.inverse : semantic.color.surface.content }}>
                                 <Prose as="article" size={size} invert={invert}>
                                     <h2 data-role="heading">中文标题与 English</h2>
                                     <p><a data-role="link" href="#prose-end">中文长链接 https://example.com/documentation/long-continuous-reference-for-typography-and-overflow</a></p>
@@ -284,7 +285,7 @@ describe('Prose published scoped styles', () => {
                             const before = Object.fromEntries(Object.entries(properties).map(([role, names]) => [role, snapshot(readRole(view.container, role), names)]));
                             reset.textContent = hostReset;
                             // A later author reset must not silently take over this component.
-                            await act(() => view.container.append(reset));
+                            await (() => view.container.append(reset))(); flushSync();
                             for (const [role, names] of Object.entries(properties)) {
                                 expect(snapshot(readRole(view.container, role), names)).toEqual(before[role]);
                             }
@@ -328,7 +329,7 @@ describe('Prose published scoped styles', () => {
                             expect(getComputedStyle(readRole(view.container, 'escape-table')).width).toBe('50px');
 
                             const link = readRole(view.container, 'link');
-                            await act(() => link.focus());
+                            await (() => link.focus())(); flushSync();
                             expect(document.activeElement).toBe(link);
                             expect(link.matches(':focus-visible')).toBe(true);
                             const focused = getComputedStyle(link);
@@ -350,7 +351,7 @@ describe('Prose published scoped styles', () => {
                             // Geometry/roles are assertions; actual painting is independently
                             // reviewed from the candidate's original viewport screenshots.
                         } finally {
-                            await act(() => reset.remove());
+                            await (() => reset.remove())(); flushSync();
                             await view.unmount();
                         }
                     });
@@ -376,11 +377,11 @@ describe('Prose published scoped styles', () => {
         </ConfigProvider>);
         try {
             const consumer = readRole(view.container, 'consumer');
-            await act(() => consumer.focus());
+            await (() => consumer.focus())(); flushSync();
             expect(getComputedStyle(consumer).color).toBe('rgb(20, 60, 100)');
             expect(getComputedStyle(consumer).outlineColor).toBe('rgb(20, 60, 100)');
             const variables = readRole(view.container, 'variables');
-            await act(() => variables.focus());
+            await (() => variables.focus())(); flushSync();
             const focused = getComputedStyle(variables);
             expect(focused.outlineWidth).toBe('4px');
             expect(focused.outlineOffset).toBe('3px');

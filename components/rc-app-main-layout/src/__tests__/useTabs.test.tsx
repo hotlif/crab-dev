@@ -1,10 +1,9 @@
-import { describe, expect, it, render, act } from "@crab-dev/wake/test/react";
+import { describe, expect, it, render } from "@crab-dev/wake/test/dom";
 import type { TabItem } from "../types.js";
 import useAppMainLayoutTabs from "../useTabs.js";
 import AppMainLayoutProvider from "../context.js";
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+import { flushSync } from "@crab-dev/aot-dom";
+
 interface HarnessProps {
     initialTabs: TabItem[];
     initialActiveTabKey?: string;
@@ -28,7 +27,7 @@ describe("useAppMainLayoutTabs", () => {
         ];
         let hookResult: ReturnType<typeof useAppMainLayoutTabs> | null = null;
         await render(<Harness initialTabs={initialTabs} initialActiveTabKey="dashboard" onReady={(result) => { hookResult = result; }}/>);
-        await act(() => {
+        flushSync(() => {
             hookResult!.openTab({ key: "report", title: "报表中心" });
         });
         expect(hookResult!.tabs.map((item) => item.key)).toEqual(["dashboard", "users", "report"]);
@@ -42,12 +41,12 @@ describe("useAppMainLayoutTabs", () => {
         ];
         let hookResult: ReturnType<typeof useAppMainLayoutTabs> | null = null;
         await render(<Harness initialTabs={initialTabs} initialActiveTabKey="users" onReady={(result) => { hookResult = result; }}/>);
-        await act(() => {
+        flushSync(() => {
             hookResult!.closeTab("users");
         });
         expect(hookResult!.tabs.map((item) => item.key)).toEqual(["dashboard", "settings"]);
         expect(hookResult!.activeTabKey).toBe("settings");
-        await act(() => {
+        flushSync(() => {
             hookResult!.closeTab("settings");
         });
         expect(hookResult!.tabs.map((item) => item.key)).toEqual(["dashboard"]);
@@ -60,10 +59,10 @@ describe("useAppMainLayoutTabs", () => {
         ];
         let hookResult: ReturnType<typeof useAppMainLayoutTabs> | null = null;
         await render(<Harness initialTabs={initialTabs} initialActiveTabKey="dashboard" onReady={(result) => { hookResult = result; }}/>);
-        await act(() => {
+        flushSync(() => {
             hookResult!.reloadTab();
         });
-        await act(() => {
+        flushSync(() => {
             hookResult!.reloadTab("dashboard");
         });
         expect(hookResult!.getReloadVersion("dashboard")).toBe(2);
@@ -75,11 +74,11 @@ describe("useAppMainLayoutTabs", () => {
         ];
         let hookResult: ReturnType<typeof useAppMainLayoutTabs> | null = null;
         await render(<Harness initialTabs={initialTabs} initialActiveTabKey="users" onReady={(result) => { hookResult = result; }}/>);
-        await act(() => {
+        flushSync(() => {
             hookResult!.reloadTab("users");
         });
         expect(hookResult!.getReloadVersion("users")).toBe(1);
-        await act(() => {
+        flushSync(() => {
             hookResult!.closeTab("users");
         });
         expect(hookResult!.getReloadVersion("users")).toBe(0);
@@ -93,11 +92,11 @@ describe("useAppMainLayoutTabs", () => {
         ];
         let hookResult: ReturnType<typeof useAppMainLayoutTabs> | null = null;
         await render(<Harness initialTabs={initialTabs} initialActiveTabKey="users" onReady={(result) => { hookResult = result; }}/>);
-        await act(() => {
+        flushSync(() => {
             hookResult!.reloadTab("settings");
         });
         expect(hookResult!.getReloadVersion("settings")).toBe(1);
-        await act(() => {
+        flushSync(() => {
             hookResult!.closeOtherTabs("settings");
         });
         // 不可关闭的 dashboard 被保留；目标 settings 被激活；其他可关闭项被移除
@@ -115,7 +114,7 @@ describe("useAppMainLayoutTabs", () => {
         let hookResult: ReturnType<typeof useAppMainLayoutTabs> | null = null;
         await render(<Harness initialTabs={initialTabs} initialActiveTabKey="users" onReady={(result) => { hookResult = result; }}/>);
         const before = hookResult!.tabs;
-        await act(() => {
+        flushSync(() => {
             hookResult!.closeOtherTabs("users");
         });
         // 没有可关闭的"其他"标签 → state 应保持引用不变
@@ -129,11 +128,11 @@ describe("useAppMainLayoutTabs", () => {
         ];
         let hookResult: ReturnType<typeof useAppMainLayoutTabs> | null = null;
         await render(<Harness initialTabs={initialTabs} initialActiveTabKey="settings" onReady={(result) => { hookResult = result; }}/>);
-        await act(() => {
+        flushSync(() => {
             hookResult!.reloadTab("users");
         });
         expect(hookResult!.getReloadVersion("users")).toBe(1);
-        await act(() => {
+        flushSync(() => {
             hookResult!.closeAllTabs();
         });
         expect(hookResult!.tabs.map((item) => item.key)).toEqual(["dashboard"]);
@@ -149,7 +148,7 @@ describe("useAppMainLayoutTabs", () => {
         ];
         let hookResult: ReturnType<typeof useAppMainLayoutTabs> | null = null;
         await render(<Harness initialTabs={initialTabs} initialActiveTabKey="users" onReady={(result) => { hookResult = result; }}/>);
-        await act(() => {
+        flushSync(() => {
             hookResult!.closeAllTabs();
         });
         expect(hookResult!.tabs).toEqual([]);

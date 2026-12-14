@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type DOMEvent, type Child } from '@crab-dev/aot-dom';
 import type { ViewportState } from '@crab-dev/rc-canvas';
 import type { Drawing, PageInfo, Point, ShapeStyle } from './protocol.js';
 import { constrainedPoint, drawable, isShapeTool, type EditorTool } from './drawing.js';
@@ -9,7 +9,7 @@ interface Gesture { pointer: number; target: HTMLDivElement; drawing: Drawing; v
 interface DrawingSurfaceProps {
     tool: EditorTool; style: ShapeStyle; disabled: boolean; page: PageInfo; revision: number;
     viewport: ViewportState; width: number; height: number;
-    children: (drawing?: Drawing) => ReactNode; onDraw: (drawing: Drawing) => void;
+    children: (drawing?: Drawing) => Child; onDraw: (drawing: Drawing) => void;
     'aria-label'?: string;
 }
 
@@ -22,17 +22,17 @@ export default function DrawingSurface({ tool, style, disabled, page, revision, 
         const active = gesture.current; gesture.current = undefined;
         if (active?.target.hasPointerCapture(active.pointer)) active.target.releasePointerCapture(active.pointer);
     }
-    useEffect(() => {
+    useLayoutEffect(() => {
         setDrawing(undefined);
         return release;
-    }, [tool, disabled, page.index, revision]);
+    }, () => [tool, disabled, page.index, revision]);
 
-    function point(event: PointerEvent<HTMLDivElement>, view = viewport): Point {
+    function point(event: DOMEvent<HTMLDivElement, PointerEvent>, view = viewport): Point {
         const box = event.currentTarget.getBoundingClientRect();
         return { x: ((event.clientX - box.left) * width / Math.max(1, box.width) - view.panX) / view.zoom,
             y: ((event.clientY - box.top) * height / Math.max(1, box.height) - view.panY) / view.zoom };
     }
-    function update(event: PointerEvent<HTMLDivElement>) {
+    function update(event: DOMEvent<HTMLDivElement, PointerEvent>) {
         const active = gesture.current;
         if (!active || active.pointer !== event.pointerId) return;
         const value = active.drawing;

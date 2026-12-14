@@ -84,12 +84,12 @@ const DictIcon = () => (
 );
 
 const Dashboard = () => {
-    const { activeTabKey, getReloadVersion } = useAppMainLayoutTabs();
+    const layout = useAppMainLayoutTabs();
     return (
         <div className={pageStyle}>
             <h2>控制台</h2>
-            <p>当前激活 key：{String(activeTabKey)}</p>
-            <p>当前标签重载次数：{activeTabKey ? getReloadVersion(activeTabKey) : 0}</p>
+            <p>当前激活 key：{() => String(layout.activeTabKey)}</p>
+            <p>当前标签重载次数：{() => layout.activeTabKey === undefined ? 0 : layout.getReloadVersion(layout.activeTabKey)}</p>
             <p>点击左侧菜单可打开对应页面，顶部将展示路径。</p>
         </div>
     );

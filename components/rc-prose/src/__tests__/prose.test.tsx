@@ -1,9 +1,23 @@
-import { act, describe, expect, it, render } from "@crab-dev/wake/test/react";
+import { describe, expect, it } from '@crab-dev/wake/test';
+import { render, renderComponent } from '@crab-dev/wake/test/dom';
 import Prose from '../prose.js';
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+import ProseScrollRegion from '../proseScrollRegion.js';
+
 describe('Prose', () => {
+    it('updates sizing and contrast without replacing the named, focused scroll region', async () => {
+        const content = <ProseScrollRegion aria-label="Build log"><pre>warning</pre></ProseScrollRegion>;
+        const view = await renderComponent(Prose, { as: 'article', children: content, dir: 'ltr' });
+        const article = view.container.querySelector('article')!;
+        const initial = article.className;
+        const region = article.querySelector<HTMLElement>('[role="region"]')!;
+        region.focus();
+        await view.updateProps({ as: 'article', children: content, dir: 'rtl', invert: true, size: 'xl' });
+        expect(view.container.querySelector('article')).toBe(article);
+        expect(article.className).not.toBe(initial);
+        expect(article.dir).toBe('rtl');
+        expect(document.activeElement).toBe(region);
+        expect(region.getAttribute('aria-label')).toBe('Build log');
+    });
     it('renders as div by default', async () => {
         const { container, unmount } = await render(<Prose>Hello</Prose>);
         const el = container.firstElementChild as HTMLElement;
@@ -96,9 +110,7 @@ describe('Prose', () => {
             };
             return <Prose ref={refCallback}>Content</Prose>;
         };
-        await act(async () => {
-            await render(<Wrapper />);
-        });
+        await render(<Wrapper />);
         expect(capturedEl).not.toBeNull();
         const el = capturedEl as unknown as HTMLElement;
         expect(el.tagName.toLowerCase()).toBe('div');

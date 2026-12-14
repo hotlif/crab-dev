@@ -2,16 +2,16 @@
 
 日期：2026-09-22。状态：已实施破坏性接口调整；不保留旧 Props 别名。下文保留第一阶段审查记录；后续图标配置见 [TOOLBAR.md](./TOOLBAR.md)，插件与跨页 OCR 服务见 [PLUGINS.md](./PLUGINS.md)。
 
-本次以当前工作区的 `src/types.ts`、`pdf-editor.tsx`、`client.ts`、`engine.ts`、Worker 协议与真实浏览器测试为依据。审查的是 React 组件公开契约，不是 PDF 文件格式或编辑精度。
+本次以当前工作区的 `src/types.ts`、`pdf-editor.tsx`、`client.ts`、`engine.ts`、Worker 协议与真实浏览器测试为依据。审查的是 AOT DOM 组件公开契约，不是 PDF 文件格式或编辑精度。
 
 ## 原接口的主要缺陷
 
 | 优先级 | 原契约与实现证据 | 接入后果 | 本次处理 |
 | --- | --- | --- | --- |
-| P1 | `source?: PdfSource` 在 effect 中随引用变化加载；工具栏和 `ref.open(source)` 同时可以替换文档 | 父级状态可能还指向 A，内部已打开 B；新建二进制对象或更换 runtime 也会重新加载并清理历史 | `initialDocument` 和 `runtime` 明确为挂载配置；后续替换只有文档命令入口；runtime 更换通过 React key |
+| P1 | `source?: PdfSource` 在 effect 中随引用变化加载；工具栏和 `ref.open(source)` 同时可以替换文档 | 父级状态可能还指向 A，内部已打开 B；新建二进制对象或更换 runtime 也会重新加载并清理历史 | `initialDocument` 和 `runtime` 明确为挂载配置；后续替换只有文档命令入口；runtime 更换通过 组件 key |
 | P1 | `PdfEditorRef` 只有 `exportPdf(): Promise<Blob>`，实际 `save()` 是组件私有函数 | 宿主外部保存按钮无法复用保存与 dirty 确认，导出的 Blob 也无法自证所属文档和版本 | `save()`、`exportPdf()` 均返回带身份和版本的快照；内部与外部按钮共用保存方法 |
 | P1 | `onSave({ blob, fileName })` 没有业务 ID、会话 ID 或 revision | 保存期间切换文件时，宿主容易按“当前业务记录”写错目标。原实现已有保存后的 session/revision 检查，本次保留其保护原则，不把它误报为已有跨文档清除 dirty 的确定缺陷 | 输入要求非空 `id`；每次打开生成 `sessionId`；结果提供 `documentId/sessionId/revision`，按快照归属持久化 |
-| P1 | `pending` 只包围内置 UI 的 `perform()`；ref 直接调用 open、history、export | 宿主命令与 UI 操作存在两套协调规则，React 闭包中的 info 不能代表排队命令真正执行时的版本 | 新增内部 `PdfSession`，串行处理文档事务；导出在队列中同时确定字节与版本；并发保存明确返回 busy |
+| P1 | `pending` 只包围内置 UI 的 `perform()`；ref 直接调用 open、history、export | 宿主命令与 UI 操作存在两套协调规则，AOT DOM 闭包中的 info 不能代表排队命令真正执行时的版本 | 新增内部 `PdfSession`，串行处理文档事务；导出在队列中同时确定字节与版本；并发保存明确返回 busy |
 | P1 | 打开入口直接替换文档，没有宿主可取消的切换钩子 | 应用无法统一接入未保存确认或“先保存再离开” | 所有 open/close 入口使用 `beforeDocumentChange`；守卫可以先保存；等待期间若文档已变化则拒绝过期替换 |
 | P2 | `PdfEditorState` 仅有页数、页索引、dirty 和历史布尔值；`onChange` 仅在存在 info 时触发 | 无法区分未初始化、空文档、失败、已关闭；也无法观察命令忙碌状态与实际文档修改权限 | 新状态公开运行时状态、可空文档、pendingOperations、readOnly、canEdit；提供同步 getState |
 | P2 | 没有 close，`source` 变成 undefined 只停止 effect，不释放已打开文档 | 宿主清空当前记录时仍显示上一个 PDF，只能卸载整个组件 | close 释放文档、历史和像素缓存，保留 Worker 与字体 |
@@ -19,7 +19,7 @@
 | P2 | sourceBytes 固定 `fetch(source, { signal })`；公开命令没有 signal | 认证资源必须由宿主自行预取，路由切换时不能取消等待 | URL 描述符支持 headers/credentials，异步命令接受 signal；网络错误保留 source 分类与 cause |
 | P2 | ref.open 密码失败同时设置内部密码对话框；提取页面直接下载 pages.pdf | 无界面宿主调用引发额外 UI；无法将提取结果上传或交给其他流程 | 命令式打开只拒绝 Promise；初始文档和文件选择器保留密码 UI；新增无下载副作用的 extractPages |
 
-原设计中合理的部分继续保留：PDFium 指针与 Worker 协议不作为公共 API；失败打开保留当前文档；编辑使用候选文档提交；`readOnly` 仍允许浏览、提取和输出；React 19 普通 ref；runtime 的 WASM 地址/二进制互斥联合类型。
+原设计中合理的部分继续保留：PDFium 指针与 Worker 协议不作为公共 API；失败打开保留当前文档；编辑使用候选文档提交；`readOnly` 仍允许浏览、提取和输出；AOT DOM 普通 ref；runtime 的 WASM 地址/二进制互斥联合类型。
 
 ## 新 API 分工
 
@@ -42,7 +42,7 @@ interface PdfExportResult {
 
 - Props 负责挂载资源、初始文档、字体、只读策略、切换守卫、持久化处理器和通知。
 - ref 负责明确的命令：ready / open / close / exportPdf / extractPages / save / undo / redo / goToPage / fitToPage，并提供 getState。
-- `onStateChange` 是状态快照通知，不是逐个命令的审计日志。React 可以合并同一轮状态更新；需要确认某次命令完成应等待其 Promise。
+- `onStateChange` 是状态快照通知，不是逐个命令的审计日志。AOT DOM 可以合并同一轮状态更新；需要确认某次命令完成应等待其 Promise。
 - `onDocumentLoad` 是文档提交成功通知，`onSaved` 是输出交付成功通知。两者不与“画面已经显示”混为一谈。
 - `onSave` 是异步持久化处理器。它必须按 result.documentId 路由保存请求，并由业务服务决定写入是否成功。
 - `onError` 处理内置 UI 和初始化失败；命令式调用只通过拒绝返回错误。宿主无需同时在两个入口显示同一次命令错误。
@@ -74,7 +74,7 @@ interface PdfExportResult {
 | `const blob = await ref.exportPdf()` | `const { blob, documentId, revision } = await ref.exportPdf()` |
 | 宿主导出后自行上传，但无法清除 dirty | 提供 onSave 持久化处理器，再调用 `await ref.save()` |
 | 通过 DOM 点击提取按钮 | `await ref.extractPages([0, 2])`，宿主处理返回的 blob |
-| 修改 runtime prop 重新创建 Worker | 更换 React key；重建前处理当前未保存状态 |
+| 修改 runtime prop 重新创建 Worker | 更换 组件 key；重建前处理当前未保存状态 |
 
 包版本仍为 0.0.1；此处没有执行版本提交或发布。发布本轮改动时必须按项目约定单独安排版本变更，不应把“允许破坏性变更”解释成自动发布授权。
 
@@ -88,7 +88,7 @@ interface PdfExportResult {
 
 ## 参考与验证
 
-会话通过 React 的外部存储订阅接入渲染，遵循缓存不可变快照及稳定订阅要求：[React useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore)。
+会话通过 AOT DOM 的外部存储订阅接入渲染，通过 useSyncExternalStore 读取缓存的不可变快照，并在卸载时取消订阅。
 
 现有密码对话框的行为参考已查阅的 [Material Web Dialogs 文档与示例](https://material-web.dev/components/dialog/) 和 [dialog.ts 实现](https://github.com/material-components/material-web/blob/main/dialog/internal/dialog.ts)。本轮访问 M3 [使用指南](https://m3.material.io/components/dialogs/guidelines)、[视觉规格](https://m3.material.io/components/dialogs/specs)、[无障碍](https://m3.material.io/components/dialogs/accessibility) 时，文本抓取仅返回 JavaScript 提示，因此不把这些页面计为完成了新的视觉核验；现有视觉来源和既有验收见 README 与 QA。
 

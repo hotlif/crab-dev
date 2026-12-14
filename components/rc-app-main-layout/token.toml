@@ -7,19 +7,6 @@ imports = [
 
 [token]
 
-# Independent Tahoe controls; Web adaptation of AppKit.
-macos.sidebar.margin = "$ref(space.component-gap)"
-macos.sidebar.border-radius = "$ref(shape.overlay)"
-macos.sidebar.border-color = "$ref(material.border)"
-macos.sidebar.box-shadow = "$ref(material.control-shadow)"
-macos.toolbar.background-color = "$ref(material.background)"
-macos.toolbar.box-shadow = "$ref(material.control-shadow)"
-macos.menu.background-color = "$ref(material.background)"
-macos.menu.border-color = "$ref(material.border)"
-macos.menu.border-radius = "$ref(shape.overlay)"
-macos.menu.box-shadow = "$ref(material.shadow)"
-
-
 root.background-color = "$ref(color.workspace.content)"
 sidebar.transition = "width $ref(motion.layout), padding $ref(motion.layout)"
 

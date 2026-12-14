@@ -1,14 +1,13 @@
 import { cx } from "@crab-dev/css";
-import { useLocale, useConfig } from '@crab-dev/rc-config-provider';
-import { useEffect, useRef, useState } from "react";
-import type { FC, Key, HTMLAttributes } from "react";
-import { autoUpdate, flip, offset, shift, useFloating } from "@floating-ui/react";
+import { useLocale } from '@crab-dev/rc-config-provider';
+import { bind, useEffect, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
+import type { Component, Key, HTMLAttributes } from "@crab-dev/aot-dom";
+import { autoUpdate, computePosition, flip, offset, shift } from "@floating-ui/dom";
 import { usePresence } from "@crab-dev/rc-hooks";
 import Breadcrumbs, { type BreadcrumbsItem } from "@crab-dev/rc-breadcrumbs";
 import Skeleton from "@crab-dev/rc-skeleton";
 import Avatar from "@crab-dev/rc-avatar";
 import Button from "@crab-dev/rc-button";
-import { macosToolbarStyle, macosMenuStyle } from './layout.designs.js';
 import token from "./token.js";
 import TabBar from "./tabBar.js";
 import type { HeaderUserEntity, TabItem } from "./types.js";
@@ -59,7 +58,7 @@ interface HeaderProps extends Omit<HTMLAttributes<HTMLElement>, ""> {
     onFullscreenToggle?: () => void
 }
 
-const Header: FC<HeaderProps> = ({
+const Header: Component<HeaderProps> = ({
     className,
     loadUser,
     onMenuToggle,
@@ -84,32 +83,39 @@ const Header: FC<HeaderProps> = ({
     onFullscreenToggle,
     ...restProps
 }) => {
-    const { messages } = useLocale();
-    const { designSystem } = useConfig();
-    const mobileTitle = breadcrumbs?.[breadcrumbs.length - 1]?.title;
+    const locale = useLocale();
+    const mobileTitle = () => breadcrumbs?.[breadcrumbs.length - 1]?.title;
     const [userLoading, setUserLoading] = useState(false);
     const [resolvedUser, setResolvedUser] = useState<HeaderUserEntity>({});
     const [userMenuOpen, setUserMenuOpen] = useState(false);
     const userMenuWrapRef = useRef<HTMLDivElement>(null);
     const menuButtonRef = useRef<HTMLButtonElement>(null);
     const userMenuCloseTimerRef = useRef<number | null>(null);
-    const canShowUserMenu = !userLoading && userMenuOpen;
+    const canShowUserMenu = () => !userLoading && userMenuOpen;
     const presence = usePresence<HTMLDivElement>(canShowUserMenu);
-    const { refs, floatingStyles } = useFloating({
-        placement: "bottom-end",
-        strategy: "absolute",
-        transform: false,
-        open: canShowUserMenu,
-        onOpenChange: setUserMenuOpen,
-        middleware: [
-            offset(8),
-            flip(),
-            shift({ padding: 8 }),
-        ],
-        whileElementsMounted: autoUpdate,
-    });
+    const trigger = useRef<HTMLButtonElement>(null);
+    const floating = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        const element = trigger.current;
+        const panel = floating.current;
+        if (!canShowUserMenu() || !element || !panel) return;
+        let revision = 0;
+        const stop = autoUpdate(element, panel, () => {
+            const request = ++revision;
+            void computePosition(element, panel, {
+                placement: "bottom-end",
+                strategy: "absolute",
+                middleware: [offset(8), flip(), shift({ padding: 8 })],
+            }).then(({ x, y }) => {
+                if (revision !== request) return;
+                panel.style.left = x + "px";
+                panel.style.top = y + "px";
+            });
+        });
+        return () => { revision += 1; stop(); };
+    }, () => [canShowUserMenu()]);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!loadUser) {
             setUserLoading(false);
             setResolvedUser({});
@@ -133,13 +139,13 @@ const Header: FC<HeaderProps> = ({
         return () => {
             cancelled = true;
         };
-    }, [loadUser]);
+    }, () => [loadUser]);
 
     useEffect(() => {
         if (userLoading) {
             setUserMenuOpen(false);
         }
-    }, [userLoading]);
+    });
 
     useEffect(() => {
         return () => {
@@ -172,58 +178,101 @@ const Header: FC<HeaderProps> = ({
         }
     };
 
+    const strip = (
+        <div className={tabStripStyle} hidden={!tabs?.length}>
+            <TabBar
+                idPrefix={tabIdPrefix}
+                onEmpty={() => menuButtonRef.current?.focus()}
+                items={tabs ?? []}
+                value={activeTabKey}
+                onValueChange={onTabChange}
+                onClose={onTabClose}
+                onCloseOthers={onTabCloseOthers}
+                onCloseRight={onTabCloseRight}
+                onCloseAll={onTabCloseAll}
+                onReload={onTabReload}
+                onReorder={onTabReorder}
+            />
+        </div>
+    );
+
+    const accountMenu = (
+        <div
+            ref={(node) => { floating.current = node; presence.ref(node); }}
+            data-state={() => presence.state}
+            inert={() => !canShowUserMenu()}
+            className={() => userMenuStyle}
+            style={{ position: "absolute" }}
+            role="menu"
+            aria-label={bind(() => locale.messages.appLayout.userActions)}
+        >
+            <Button
+                type="button"
+                appearance="text"
+                role="menuitem"
+                className={userMenuItemStyle}
+                icon={<span className={userMenuItemIconStyle} aria-hidden><SwitchRoleIcon /></span>}
+                onClick={() => {
+                    setUserMenuOpen(false);
+                    onSwitchRole?.();
+                }}
+            >
+                {() => locale.messages.appLayout.switchRole}
+            </Button>
+            <Button
+                type="button"
+                appearance="text"
+                role="menuitem"
+                className={userMenuItemStyle}
+                icon={<span className={userMenuItemIconStyle} aria-hidden><LogoutIcon /></span>}
+                onClick={() => {
+                    setUserMenuOpen(false);
+                    onLogout?.();
+                }}
+            >
+                {() => locale.messages.appLayout.logout}
+            </Button>
+        </div>
+    );
+
+    const fullscreen = (
+        <Button
+            type="button"
+            appearance="text"
+            shape="circle"
+            icon={fullscreenActive ? <ExitFullscreenIcon /> : <EnterFullscreenIcon />}
+            title={fullscreenActive ? locale.messages.appLayout.exitFullscreen : locale.messages.appLayout.enterFullscreen}
+            className={navBtnStyle}
+            onClick={onFullscreenToggle}
+            aria-label={fullscreenActive ? locale.messages.appLayout.exitFullscreen : locale.messages.appLayout.enterFullscreen}
+            aria-pressed={fullscreenActive}
+        />
+    );
+
     return (
         <header className={cx(headerStyle, className)} {...restProps}>
-            {tabs ? (
-                <div className={tabStripStyle} hidden={tabs.length === 0}>
-                    <TabBar
-                        idPrefix={tabIdPrefix}
-                        onEmpty={() => menuButtonRef.current?.focus()}
-                        items={tabs}
-                        value={activeTabKey}
-                        onValueChange={onTabChange}
-                        onClose={onTabClose}
-                        onCloseOthers={onTabCloseOthers}
-                        onCloseRight={onTabCloseRight}
-                        onCloseAll={onTabCloseAll}
-                        onReload={onTabReload}
-                        onReorder={onTabReorder}
-                    />
-                </div>
-            ) : null}
-            <div className={cx(toolbarStyle, designSystem === 'macos' && macosToolbarStyle)}>
+            {() => tabs ? strip : null}
+            <div className={() => toolbarStyle}>
                 <Button
                     ref={menuButtonRef}
                     type="button"
                     appearance="text"
                     shape="circle"
                     icon={<MenuIcon />}
-                    title={messages.appLayout.toggleSidebar}
+                    title={bind(() => locale.messages.appLayout.toggleSidebar)}
                     className={navBtnStyle}
                     onClick={onMenuToggle}
-                    aria-label={messages.appLayout.toggleSidebar}
+                    aria-label={bind(() => locale.messages.appLayout.toggleSidebar)}
                     aria-expanded={!menuToggled}
                     aria-pressed={menuToggled}
                 />
-                {mobileTitle ? <span className={mobileTitleStyle}>{mobileTitle}</span> : null}
+                {() => mobileTitle() ? <span className={mobileTitleStyle}>{mobileTitle()}</span> : null}
                 {breadcrumbs?.length ? (
                     <Breadcrumbs className={breadcrumbsStyle} items={breadcrumbs} />
                 ) : null}
                 <div className={toolbarSpacerStyle} />
-                {onFullscreenToggle ? (
-                    <Button
-                        type="button"
-                        appearance="text"
-                        shape="circle"
-                        icon={fullscreenActive ? <ExitFullscreenIcon /> : <EnterFullscreenIcon />}
-                        title={fullscreenActive ? messages.appLayout.exitFullscreen : messages.appLayout.enterFullscreen}
-                        className={navBtnStyle}
-                        onClick={onFullscreenToggle}
-                        aria-label={fullscreenActive ? messages.appLayout.exitFullscreen : messages.appLayout.enterFullscreen}
-                        aria-pressed={fullscreenActive}
-                    />
-                ) : null}
-                <Button type="button" appearance="text" shape="circle" icon={<BellIcon />} className={navBtnStyle} onClick={onBell} aria-label={messages.appLayout.notifications} title={messages.appLayout.notifications}>
+                {() => onFullscreenToggle ? fullscreen : null}
+                <Button type="button" appearance="text" shape="circle" icon={<BellIcon />} className={navBtnStyle} onClick={onBell} aria-label={bind(() => locale.messages.appLayout.notifications)} title={bind(() => locale.messages.appLayout.notifications)}>
                     {hasNotification ? <span className={notificationDotStyle} aria-hidden /> : null}
                 </Button>
                 <div
@@ -231,8 +280,8 @@ const Header: FC<HeaderProps> = ({
                     className={userMenuWrapStyle}
                     onMouseEnter={openUserMenu}
                     onMouseLeave={scheduleUserMenuClose}
-                    onFocusCapture={openUserMenu}
-                    onBlurCapture={(e) => {
+                    onFocusIn={openUserMenu}
+                    onFocusOut={(e) => {
                         const next = e.relatedTarget;
                         if (next instanceof Node && userMenuWrapRef.current?.contains(next)) {
                             return;
@@ -241,12 +290,12 @@ const Header: FC<HeaderProps> = ({
                     }}
                 >
                     <Button
-                        ref={refs.setReference}
+                        ref={trigger}
                         type="button"
                         appearance="text"
                         className={userPillStyle}
                         onClick={onUserClick}
-                        aria-label={userLoading ? messages.appLayout.loadingUser : (typeof resolvedUser.name === "string" ? resolvedUser.name : messages.appLayout.userMenu)}
+                        aria-label={userLoading ? locale.messages.appLayout.loadingUser : (typeof resolvedUser.name === "string" ? resolvedUser.name : locale.messages.appLayout.userMenu)}
                         aria-haspopup="menu"
                         aria-expanded={userMenuOpen}
                         onKeyDown={(e) => {
@@ -270,50 +319,13 @@ const Header: FC<HeaderProps> = ({
                             {userLoading ? (
                                 <Skeleton variant="avatar" width={token.header.user.avatar.width} height={token.header.user.avatar.width} aria-hidden />
                             ) : (
-                                <Avatar size="small" className={avatarStyle} aria-label={messages.appLayout.userAvatar} aria-hidden>
+                                <Avatar size="small" className={avatarStyle} aria-label={bind(() => locale.messages.appLayout.userAvatar)} aria-hidden>
                                     {resolvedUser.avatar ?? (typeof resolvedUser.name === 'string' ? resolvedUser.name.trim().slice(0, 1) || undefined : undefined)}
                                 </Avatar>
                             )}
                         </span>
                     </Button>
-                    {presence.present ? (
-                        <div
-                            ref={(node) => { refs.setFloating(node); presence.ref(node); }}
-                            data-state={presence.state}
-                            inert={!canShowUserMenu}
-                            className={cx(userMenuStyle, designSystem === 'macos' && macosMenuStyle)}
-                            style={floatingStyles}
-                            role="menu"
-                            aria-label={messages.appLayout.userActions}
-                        >
-                            <Button
-                                type="button"
-                                appearance="text"
-                                role="menuitem"
-                                className={userMenuItemStyle}
-                                icon={<span className={userMenuItemIconStyle} aria-hidden><SwitchRoleIcon /></span>}
-                                onClick={() => {
-                                    setUserMenuOpen(false);
-                                    onSwitchRole?.();
-                                }}
-                            >
-                                {messages.appLayout.switchRole}
-                            </Button>
-                            <Button
-                                type="button"
-                                appearance="text"
-                                role="menuitem"
-                                className={userMenuItemStyle}
-                                icon={<span className={userMenuItemIconStyle} aria-hidden><LogoutIcon /></span>}
-                                onClick={() => {
-                                    setUserMenuOpen(false);
-                                    onLogout?.();
-                                }}
-                            >
-                                {messages.appLayout.logout}
-                            </Button>
-                        </div>
-                    ) : null}
+                    {() => presence.present ? accountMenu : null}
                 </div>
             </div>
         </header>

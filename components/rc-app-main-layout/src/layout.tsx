@@ -1,5 +1,5 @@
-import type { FC, HTMLAttributes, Key, ReactNode } from "react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import type { Component, HTMLAttributes, Key, Child } from "@crab-dev/aot-dom";
+import { bind, useEffect, useId, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
 import { cx, css } from "@crab-dev/css";
 import Drawer from "@crab-dev/rc-drawer";
 import token from "./token.js";
@@ -13,9 +13,9 @@ interface LayoutProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
     /** 内容区地标。默认 main；嵌入文档时用 region 并提供 aria-label。 */
     contentLandmark?: ContentLandmark;
     /** 侧边栏顶部 Logo */
-    sidebarLogo?: ReactNode;
+    sidebarLogo?: Child;
     /** 侧边栏顶部标题 */
-    sidebarTitle?: ReactNode;
+    sidebarTitle?: Child;
     /** 点击 Logo */
     onLogoClick?: () => void;
     /** 侧边栏菜单加载函数 */
@@ -76,7 +76,7 @@ const mobileNavDrawerStyle = css`
  *
  * 必须在 `<AppMainLayoutProvider>` 中使用；tabs 状态由 Provider 提供的 reducer 管理。
  */
-const Layout: FC<LayoutProps> = ({
+const Layout: Component<LayoutProps> = ({
     className,
     contentLandmark,
     sidebarLogo,
@@ -94,15 +94,16 @@ const Layout: FC<LayoutProps> = ({
     fullscreenable = true,
     onFullscreenChange,
     ...restProps
-}) => {
+}: LayoutProps) => {
     const { state, dispatch } = useAppMainLayoutContext();
     const tabIdPrefix = useId();
-    const { tabs, activeKey, reloadVersions } = state;
-    const resolvedActiveKey = activeKey ?? tabs[0]?.key;
-    const activeTab = tabs.find((t) => t.key === resolvedActiveKey);
-    // Navigation follows the page that actually became active. Distinct business
-    // route/menu keys require an explicit mapping, not a breadcrumb/parent guess.
-    const resolvedSidebarSelectedKeys = sidebarSelectedKeys ?? (resolvedActiveKey === undefined ? [] : [resolvedActiveKey]);
+    const resolvedActiveKey = () => state.activeKey ?? state.tabs[0]?.key;
+    const activeTab = () => state.tabs.find(tab => tab.key === resolvedActiveKey());
+    // Menu keys may differ from route keys. An explicit empty mapping wins.
+    const selection = bind(() => {
+        const key = resolvedActiveKey();
+        return sidebarSelectedKeys ?? (key === undefined ? [] : [key]);
+    }, () => [sidebarSelectedKeys, resolvedActiveKey()]);
     const [sidebarCollapsed, setSidebarCollapsed] = useState(
         () => typeof window !== "undefined"
             && typeof window.matchMedia === "function"
@@ -115,14 +116,13 @@ const Layout: FC<LayoutProps> = ({
     );
     const [isFullscreen, setIsFullscreen] = useState(false);
     const layoutRef = useRef<HTMLDivElement>(null);
-    const headerUserPromiseRef = useRef<Promise<HeaderUserEntity> | null>(null);
 
     const fullscreenSupported = typeof document !== "undefined"
         && typeof document.exitFullscreen === "function"
         && typeof Element !== "undefined"
         && typeof Element.prototype.requestFullscreen === "function";
 
-    const syncFullscreenState = useCallback(() => {
+    const syncFullscreenState = () => {
         if (!fullscreenable || !fullscreenSupported) {
             setIsFullscreen(false);
             return;
@@ -134,9 +134,9 @@ const Layout: FC<LayoutProps> = ({
             }
             return next;
         });
-    }, [fullscreenSupported, fullscreenable, onFullscreenChange]);
+    };
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!fullscreenable || !fullscreenSupported) {
             return;
         }
@@ -145,9 +145,9 @@ const Layout: FC<LayoutProps> = ({
         return () => {
             document.removeEventListener("fullscreenchange", syncFullscreenState);
         };
-    }, [fullscreenSupported, fullscreenable, syncFullscreenState]);
+    }, () => [fullscreenSupported, fullscreenable, syncFullscreenState]);
 
-    const handleFullscreenToggle = useCallback(() => {
+    const handleFullscreenToggle = () => {
         if (!fullscreenable || !fullscreenSupported) {
             return;
         }
@@ -160,40 +160,26 @@ const Layout: FC<LayoutProps> = ({
             return;
         }
         void element.requestFullscreen();
-    }, [fullscreenSupported, fullscreenable]);
+    };
 
-    const handleSidebarMenuItemClick = useCallback<NonNullable<SidebarProps["onMenuItemClick"]>>(
-        (param) => {
-            onSidebarMenuItemClick?.(param);
-            if (isMobile && !param.item.children?.length) {
-                setSidebarCollapsed(true);
-            }
-        },
-        [onSidebarMenuItemClick, isMobile],
-    );
+    const handleSidebarMenuItemClick: NonNullable<SidebarProps["onMenuItemClick"]> = (param) => {
+        onSidebarMenuItemClick?.(param);
+        if (isMobile && !param.item.children?.length) setSidebarCollapsed(true);
+    };
 
-    useEffect(() => {
-        headerUserPromiseRef.current = null;
-    }, [headerLoadUser]);
-
-    const loadResolvedHeaderUser = useCallback<NonNullable<LayoutProps["headerLoadUser"]>>(async () => {
-        if (!headerLoadUser) {
-            return {};
-        }
-        if (!headerUserPromiseRef.current) {
-            headerUserPromiseRef.current = headerLoadUser()
-                .then((user) => user ?? {});
-        }
-        return headerUserPromiseRef.current;
-    }, [headerLoadUser]);
-
-    const loadSidebarMenus = useCallback<NonNullable<SidebarProps["loadMenus"]>>(async () => {
-        if (!sidebarLoadMenus) {
-            return [];
-        }
-        const headerUser = await loadResolvedHeaderUser();
-        return sidebarLoadMenus(headerUser);
-    }, [loadResolvedHeaderUser, sidebarLoadMenus]);
+    // The header and both navigation surfaces share exactly one request per loader.
+    const userLoader = bind(() => {
+        const load = headerLoadUser;
+        let pending: Promise<HeaderUserEntity> | undefined;
+        return load ? () => pending ??= load().then(user => user ?? {}) : undefined;
+    }, () => [headerLoadUser]);
+    const menuLoader = bind(() => {
+        const load = sidebarLoadMenus;
+        const user = userLoader();
+        return load ? async () => load((await user?.()) ?? {}) : undefined;
+    }, () => [sidebarLoadMenus, userLoader()]);
+    const userProps = { get loadUser() { return userLoader(); } };
+    const menuProps = { get loadMenus() { return menuLoader(); } };
 
     useEffect(() => {
         if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
@@ -206,41 +192,44 @@ const Layout: FC<LayoutProps> = ({
         return () => mq.removeEventListener("change", handler);
     }, []);
 
+    const mobile = (
+        <Drawer
+            className={mobileNavDrawerStyle}
+            placement="left"
+            size="small"
+            open={!sidebarCollapsed}
+            onOpenChange={(open) => setSidebarCollapsed(!open)}
+            closable={false}
+            shouldResetContent={false}
+        >
+            <SidebarBody
+                logo={sidebarLogo}
+                title={sidebarTitle}
+                onLogoClick={onLogoClick}
+                {...menuProps}
+                onMenuItemClick={handleSidebarMenuItemClick}
+                selectedKeys={selection}
+            />
+        </Drawer>
+    );
+    const desktop = (
+        <Sidebar
+            logo={sidebarLogo}
+            title={sidebarTitle}
+            onLogoClick={onLogoClick}
+            {...menuProps}
+            onMenuItemClick={handleSidebarMenuItemClick}
+            selectedKeys={selection}
+            collapsed={sidebarCollapsed}
+        />
+    );
+
     return (
         <div ref={layoutRef} className={cx.call(undefined, layoutStyle, className)} {...restProps}>
-            {isMobile ? (
-                <Drawer
-                    className={mobileNavDrawerStyle}
-                    placement="left"
-                    size="small"
-                    open={!sidebarCollapsed}
-                    onOpenChange={(open) => setSidebarCollapsed(!open)}
-                    closable={false}
-                    shouldResetContent={false}
-                >
-                    <SidebarBody
-                        logo={sidebarLogo}
-                        title={sidebarTitle}
-                        onLogoClick={onLogoClick}
-                        loadMenus={sidebarLoadMenus ? loadSidebarMenus : undefined}
-                        onMenuItemClick={handleSidebarMenuItemClick}
-                        selectedKeys={resolvedSidebarSelectedKeys}
-                    />
-                </Drawer>
-            ) : (
-                <Sidebar
-                    logo={sidebarLogo}
-                    title={sidebarTitle}
-                    onLogoClick={onLogoClick}
-                    loadMenus={sidebarLoadMenus ? loadSidebarMenus : undefined}
-                    onMenuItemClick={handleSidebarMenuItemClick}
-                    selectedKeys={resolvedSidebarSelectedKeys}
-                    collapsed={sidebarCollapsed}
-                />
-            )}
+            {() => isMobile ? mobile : desktop}
             <div className={mainColStyle}>
                 <Header
-                    loadUser={headerLoadUser ? loadResolvedHeaderUser : undefined}
+                    {...userProps}
                     onMenuToggle={() => setSidebarCollapsed((v) => !v)}
                     menuToggled={sidebarCollapsed}
                     onBell={onBell}
@@ -248,9 +237,9 @@ const Layout: FC<LayoutProps> = ({
                     onUserClick={onUserClick}
                     onSwitchRole={onSwitchRole}
                     onLogout={onLogout}
-                    tabs={tabs}
+                    tabs={bind(() => state.tabs)}
                     tabIdPrefix={tabIdPrefix}
-                    activeTabKey={resolvedActiveKey}
+                    activeTabKey={bind(resolvedActiveKey)}
                     onTabChange={(key: Key) => dispatch({ type: "activate", key })}
                     onTabClose={(key: Key) => dispatch({ type: "close", key })}
                     onTabCloseOthers={(key: Key) => dispatch({ type: "closeOthers", key })}
@@ -258,17 +247,17 @@ const Layout: FC<LayoutProps> = ({
                     onTabCloseAll={() => dispatch({ type: "closeAll" })}
                     onTabReload={(key: Key) => dispatch({ type: "reload", key })}
                     onTabReorder={(keys: Key[]) => dispatch({ type: "reorder", keys })}
-                    breadcrumbs={activeTab?.breadcrumbs}
+                    breadcrumbs={bind(() => activeTab()?.breadcrumbs)}
                     fullscreenActive={isFullscreen}
                     onFullscreenToggle={fullscreenable ? handleFullscreenToggle : undefined}
                 />
                 <Content landmark={contentLandmark}>
-                    {tabs.map((tab, index) => {
-                        const isActive = tab.key === resolvedActiveKey;
-                        const version = reloadVersions.get(tab.key) ?? 0;
+                    {() => state.tabs.map((tab, index) => {
+                        const isActive = tab.key === resolvedActiveKey();
+                        const version = state.reloadVersions.get(tab.key) ?? 0;
                         return (
                             <div
-                                key={`${String(tab.key)}::${version}`}
+                                key={`${typeof tab.key}:${String(tab.key)}::${version}`}
                                 className={paneStyle}
                                 role="tabpanel"
                                 id={`${tabIdPrefix}-panel-${index}`}

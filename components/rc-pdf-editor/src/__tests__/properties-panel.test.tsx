@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
+import { fireEvent, render } from "@crab-dev/wake/test/dom";
 import PropertiesPanel, { draftFor } from '../properties-panel.js';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import { engineMessages } from '../engine-messages.js';
 import type { PdfObject } from '../protocol.js';
+import { flushSync } from "@crab-dev/aot-dom";
+import { renderComponent } from "@crab-dev/wake/test/dom";
 
 const NativeResizeObserver = globalThis.ResizeObserver;
 beforeAll(() => {
@@ -27,12 +29,13 @@ describe('属性面板提交状态', () => {
                 reasonId, reason: engineMessages[reasonId]['zh-CN'] };
             const props = { object, draft: draftFor(object), fonts: [], disabled: false, busy: false,
                 onDraft: mock.fn(), onApply: mock.fn(), onRemove: mock.fn(), onReplace: mock.fn(), onClose: mock.fn() };
-            const view = await render(<ConfigProvider locale="zh-CN"><PropertiesPanel {...props} /></ConfigProvider>);
+            const children = <PropertiesPanel {...props} />;
+        const view = await renderComponent(ConfigProvider, { locale: "zh-CN", children });
             try {
                 const paragraph = view.container.querySelector('p');
                 const close = view.container.querySelector('button')!;
                 expect(paragraph?.textContent).toBe(object.reason);
-                await view.rerender(<ConfigProvider locale="en-US"><PropertiesPanel {...props} /></ConfigProvider>);
+                await view.updateProps({ locale: "en-US", children });
                 expect(view.container.querySelector('p')).toBe(paragraph);
                 expect(paragraph?.textContent).toBe(engineMessages[reasonId]['en-US']);
                 expect(view.container.querySelector('button')).toBe(close);
@@ -50,21 +53,21 @@ describe('属性面板提交状态', () => {
     for (const object of objects) it(`${object.shape ?? object.kind}等待时保持控件、焦点和滚动，拦截输入并在结束后恢复`, async () => {
         const props = { object, draft: draftFor(object), fonts: [{ id: 'test', label: '测试字体', family: 'sans-serif' }], disabled: false,
             onDraft: mock.fn(), onApply: mock.fn(), onRemove: mock.fn(), onReplace: mock.fn(), onClose: mock.fn() };
-        const view = await render(<PropertiesPanel {...props} busy={false} />);
+        const view = await renderComponent(PropertiesPanel, { ...(props), busy: false });
         const fields = view.container.querySelector<HTMLElement>('[aria-label="属性字段"]')!;
         const label = [...fields.querySelectorAll('label')].find(node => node.textContent === '宽（pt）')!;
         const width = view.container.querySelector<HTMLInputElement>(`[id="${label.htmlFor}"]`)!;
         const controls = [...fields.querySelectorAll('input, textarea, button, [role="combobox"]')];
         const appearance = controls.map(node => [node.className, node.getAttribute('disabled'), node.getAttribute('aria-disabled')]);
         const actions = [...view.container.querySelectorAll<HTMLButtonElement>('[aria-label="对象操作"] button')];
-        await act(async () => {
+        await (async () => {
             width.focus();
             // 给独立面板真实的滚动边界，验证忙碌切换不会重置滚动位置。
             fields.style.height = '100px'; fields.style.flex = 'none'; fields.style.overflowY = 'auto'; fields.scrollTop = 36;
-        });
+        })(); flushSync();
         expect(fields.scrollTop).toBe(36);
         for (let turn = 0; turn < 2; turn++) {
-            await view.rerender(<PropertiesPanel {...props} busy />);
+            await view.updateProps({ ...(props), busy: true });
             expect(document.activeElement).toBe(width);
             expect(fields.scrollTop).toBe(36);
             expect([...fields.querySelectorAll('input, textarea, button, [role="combobox"]')]).toEqual(controls);
@@ -85,13 +88,13 @@ describe('属性面板提交状态', () => {
                 const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...options });
                 await fireEvent(width, event); expect(event.defaultPrevented).toBe(false);
             }
-            await view.rerender(<PropertiesPanel {...props} busy={false} />);
+            await view.updateProps({ ...(props), busy: false });
             expect(document.activeElement).toBe(width); expect(fields.scrollTop).toBe(36);
         }
         await fireEvent.click(actions[0]); expect(props.onApply).toHaveBeenCalledTimes(1);
         await fireEvent.keyDown(width, { key: 'ArrowUp' });
         expect(props.onDraft).toHaveBeenCalledWith({ ...props.draft, transform: { ...props.draft.transform, width: 101 } });
-        await view.rerender(<PropertiesPanel {...props} disabled busy={false} />);
+        await view.updateProps({ ...(props), disabled: true, busy: false });
         expect(width.disabled).toBe(true); actions.forEach(node => expect(node.disabled).toBe(true));
         await view.unmount();
     });

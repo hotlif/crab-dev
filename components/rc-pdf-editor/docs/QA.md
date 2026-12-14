@@ -20,7 +20,7 @@ Demo 不含 OCR 模型或识别后端，仅交付真实图像、元数据和可�
 
 2026-09-22 API 重设计追加验收：包内 lint（0 errors / 0 warnings）、typecheck、7 套件 64 项测试、build:library、generate:docgen 均通过；最后导航调整另复测 24 项编辑器交互。文档站 generate:docs、check:docs、typecheck 通过。完整缺陷证据、破坏性变更与能力边界见 [API-REDESIGN.md](./API-REDESIGN.md)。以下记录保留为此前功能验收历史。
 
-- 编辑器：`generate:token`、`generate:docgen`、`lint`、`typecheck`、`test`、`build:library` 通过。共 36 项测试：15 项真实 PDFium 引擎测试、13 项 Worker / React / WebGL 测试、3 项鼠标绘制测试、5 项页面选择与拖拽测试，无 act 告警及资源泄漏报告。
+- 编辑器：`generate:token`、`generate:docgen`、`lint`、`typecheck`、`test`、`build:library` 通过。共 36 项测试：15 项真实 PDFium 引擎测试、13 项 Worker / AOT DOM / WebGL 测试、3 项鼠标绘制测试、5 项页面选择与拖拽测试，无 act 告警及资源泄漏报告。
 - Virtual：102 项测试通过，新增逻辑像素定位、滚动通知及边界调整验证；lint、类型检查、令牌/API 生成和库构建通过。
 - Canvas：119 项测试通过，覆盖图片和字形纹理释放、实际绘制完成通知及上传失败保留旧图。令牌生成、API 生成、lint、类型检查和库构建通过。
 - 文档站：28 项生成器测试、62 项组件测试、构建绑定检查器测试、文档一致性检查、lint、类型检查及生产构建通过。

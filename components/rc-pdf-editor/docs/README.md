@@ -1,6 +1,6 @@
 # @crab-dev/rc-pdf-editor
 
-React 19 PDF 编辑器。PDF 操作仅使用 `@embedpdf/pdfium@2.15.1`；文字、图片、图形绘制预览、选择和变换使用 `@crab-dev/rc-canvas`，交互控件均来自 crab-dev 工作区。
+AOT DOM PDF 编辑器。PDF 操作仅使用 `@embedpdf/pdfium@2.15.1`；文字、图片、图形绘制预览、选择和变换使用 `@crab-dev/rc-canvas`，交互控件均来自 crab-dev 工作区。
 
 ## 接入
 
@@ -40,7 +40,7 @@ for (const name of ['LICENSE.embedpdf', 'LICENSE.pdfium']) {
 }
 ```
 
-Worker 必须同源部署，允许 CSP 的 `worker-src` 和 WASM 执行；服务器应正确返回 JavaScript 与 `application/wasm`。`runtime` 的 WASM 配置互斥：`{ workerUrl, wasmUrl }` 或 `{ workerUrl, wasmBinary: ArrayBuffer }`。没有默认公共 CDN。`runtime` 与 `initialDocument` 仅在挂载时读取，父级重渲染不会重建 Worker 或重载文档；更换运行时使用 React `key` 显式重建实例。组件卸载时终止 Worker；文档成功切换后清理旧句柄和历史，失败时保留原文档。
+Worker 必须同源部署，允许 CSP 的 `worker-src` 和 WASM 执行；服务器应正确返回 JavaScript 与 `application/wasm`。`runtime` 的 WASM 配置互斥：`{ workerUrl, wasmUrl }` 或 `{ workerUrl, wasmBinary: ArrayBuffer }`。没有默认公共 CDN。`runtime` 与 `initialDocument` 仅在挂载时读取，父级重渲染不会重建 Worker 或重载文档；更换运行时使用 AOT DOM `key` 显式重建实例。组件卸载时终止 Worker；文档成功切换后清理旧句柄和历史，失败时保留原文档。
 
 本仓库执行 `yarn workspace @crab-dev/rc-pdf-editor build:runtime` 生成 Worker、WASM 以及工作台静态资源。发布包包含 `dist`，不包含测试资源。文档站构建会预先执行该命令。
 
@@ -75,12 +75,12 @@ Worker 必须同源部署，允许 CSP 的 `worker-src` 和 WASM 执行；服务
 
 所有文档异步命令接受 `{ signal }`。取消在进入 Worker 前生效；已提交的文档变更不会伪装为回滚。等待中的守卫、资源加载与保存回调会在取消或卸载后结束等待，但外部已写入的内容无法自动撤销。守卫之外的文档命令按进入事务队列的顺序执行；异步守卫或文件读取期间如果当前文档身份或版本发生变化，该次替换以 `cancelled` 拒绝，避免旧确认丢弃新编辑。并发替换不承诺“最后调用必定覆盖”，业务切换应 `await open()` 或主动取消旧请求。
 
-命令式 `open()` 遇到加密文档只返回 `password` 错误，宿主可收集密码后用同一个输入重试；初始文档及内置文件选择器保留密码对话框。所有打开/关闭入口共用 `beforeDocumentChange`，未提供守卫时直接允许切换。React 卸载和显式 `key` 重建无法等待异步守卫，宿主需在路由离开或重建前自行处理未保存状态。
+命令式 `open()` 遇到加密文档只返回 `password` 错误，宿主可收集密码后用同一个输入重试；初始文档及内置文件选择器保留密码对话框。所有打开/关闭入口共用 `beforeDocumentChange`，未提供守卫时直接允许切换。AOT DOM 卸载和显式 `key` 重建无法等待异步守卫，宿主需在路由离开或重建前自行处理未保存状态。
 
 外部保存示例（`uploadDocument` 为业务服务，不是组件导出）：
 
 ```tsx
-import { useRef } from 'react';
+import { useRef } from '@crab-dev/aot-dom';
 import Button from '@crab-dev/rc-button';
 import PdfEditor, { type PdfEditorRef, type PdfExportResult } from '@crab-dev/rc-pdf-editor';
 

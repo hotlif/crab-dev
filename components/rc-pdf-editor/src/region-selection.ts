@@ -2,7 +2,7 @@ import { PdfEditorError, type PdfDocumentState, type PdfOperationOptions, type P
 import { pdfError } from './pdf-messages.js';
 import type { PdfSession } from './session.js';
 
-/** 一次性选区请求与 React 渲染分离，保证同一轮连续调用及取消都立即生效。 */
+/** 一次性选区请求与 AOT DOM 渲染分离，保证同一轮连续调用及取消都立即生效。 */
 export class RegionSelection {
     private document: PdfDocumentState | null = null;
     private readonly listeners = new Set<() => void>();

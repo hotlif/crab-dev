@@ -1,5 +1,5 @@
-import { createContext, use, useMemo, useReducer } from "react";
-import type { Dispatch, Key, ReactNode } from "react";
+import { createContext, useContext, useCell } from "@crab-dev/aot-dom";
+import type { Dispatch, Key, Child } from "@crab-dev/aot-dom";
 import type { TabItem } from "./types.js";
 import { initialTabsState, tabsReducer } from "./reducer.js";
 import type { TabsAction, TabsState } from "./reducer.js";
@@ -12,7 +12,7 @@ export interface AppMainLayoutContextValue {
 const AppMainLayoutContext = createContext<AppMainLayoutContextValue | null>(null);
 
 export function useAppMainLayoutContext(): AppMainLayoutContextValue {
-    const ctx = use(AppMainLayoutContext);
+    const ctx = useContext(AppMainLayoutContext);
     if (!ctx) {
         throw new Error("useAppMainLayoutContext must be used within <AppMainLayoutProvider>");
     }
@@ -32,7 +32,7 @@ export interface AppMainLayoutProviderProps {
     initialTabs?: TabItem[]
     /** 初始激活标签 key；未传时取 initialTabs[0]?.key */
     initialActiveTabKey?: Key
-    children?: ReactNode
+    children?: Child
 }
 
 function initState(args: { initialTabs: TabItem[], initialActiveTabKey?: Key }): TabsState {
@@ -44,20 +44,24 @@ function initState(args: { initialTabs: TabItem[], initialActiveTabKey?: Key }):
 }
 
 export default function AppMainLayoutProvider({
-    initialTabs = [],
+    initialTabs,
     initialActiveTabKey,
     children,
 }: AppMainLayoutProviderProps) {
-    const [state, dispatch] = useReducer(
-        tabsReducer,
-        { initialTabs, initialActiveTabKey },
-        initState,
-    );
-    const value = useMemo(() => ({ state, dispatch }), [state]);
+    const [read, set] = useCell(() => initState({ initialTabs: initialTabs ?? [], initialActiveTabKey }));
+    const state: TabsState = {
+        get tabs() { return read().tabs; },
+        get activeKey() { return read().activeKey; },
+        get reloadVersions() { return read().reloadVersions; },
+    };
+    const value: AppMainLayoutContextValue = {
+        state,
+        dispatch: action => set(previous => tabsReducer(previous, action)),
+    };
 
     return (
-        <AppMainLayoutContext value={value}>
+        <AppMainLayoutContext.Provider value={value}>
             {children}
-        </AppMainLayoutContext>
+        </AppMainLayoutContext.Provider>
     );
 }

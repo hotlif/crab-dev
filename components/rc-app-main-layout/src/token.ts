@@ -5,16 +5,6 @@
 import { defineTokens } from '@crab-dev/css';
 
 export const vars = defineTokens({
-    'macos.sidebar.margin': '--app-main-layout-macos-sidebar-margin',
-    'macos.sidebar.border-radius': '--app-main-layout-macos-sidebar-border-radius',
-    'macos.sidebar.border-color': '--app-main-layout-macos-sidebar-border-color',
-    'macos.sidebar.box-shadow': '--app-main-layout-macos-sidebar-box-shadow',
-    'macos.toolbar.background-color': '--app-main-layout-macos-toolbar-background-color',
-    'macos.toolbar.box-shadow': '--app-main-layout-macos-toolbar-box-shadow',
-    'macos.menu.background-color': '--app-main-layout-macos-menu-background-color',
-    'macos.menu.border-color': '--app-main-layout-macos-menu-border-color',
-    'macos.menu.border-radius': '--app-main-layout-macos-menu-border-radius',
-    'macos.menu.box-shadow': '--app-main-layout-macos-menu-box-shadow',
     'root.background-color': '--app-main-layout-root-background-color',
     'sidebar.transition': '--app-main-layout-sidebar-transition',
     'sidebar.width': '--app-main-layout-sidebar-width',
@@ -145,24 +135,6 @@ export const vars = defineTokens({
 });
 
 const token = defineTokens({
-    'macos': {
-        'sidebar': {
-            'margin': `var(${vars['macos.sidebar.margin']}, var(--token-semantic-space-component-gap, var(--token-global-space-2, 8px)))`,
-            'border-radius': `var(${vars['macos.sidebar.border-radius']}, var(--token-semantic-shape-overlay, var(--token-global-radius-14, 28px)))`,
-            'border-color': `var(${vars['macos.sidebar.border-color']}, var(--token-semantic-material-border, var(--token-semantic-color-border-subtle, var(--token-global-zinc-200, oklch(0.900 0.004 286)))))`,
-            'box-shadow': `var(${vars['macos.sidebar.box-shadow']}, var(--token-semantic-material-control-shadow, var(--token-global-shadow-xs, 0 1px 2px oklch(0 0 0 / 0.03))))`
-        },
-        'toolbar': {
-            'background-color': `var(${vars['macos.toolbar.background-color']}, var(--token-semantic-material-background, var(--token-semantic-color-surface-overlay, var(--token-global-material-neutral-94, oklch(0.95362610 0.01470533 312.243326)))))`,
-            'box-shadow': `var(${vars['macos.toolbar.box-shadow']}, var(--token-semantic-material-control-shadow, var(--token-global-shadow-xs, 0 1px 2px oklch(0 0 0 / 0.03))))`
-        },
-        'menu': {
-            'background-color': `var(${vars['macos.menu.background-color']}, var(--token-semantic-material-background, var(--token-semantic-color-surface-overlay, var(--token-global-material-neutral-94, oklch(0.95362610 0.01470533 312.243326)))))`,
-            'border-color': `var(${vars['macos.menu.border-color']}, var(--token-semantic-material-border, var(--token-semantic-color-border-subtle, var(--token-global-zinc-200, oklch(0.900 0.004 286)))))`,
-            'border-radius': `var(${vars['macos.menu.border-radius']}, var(--token-semantic-shape-overlay, var(--token-global-radius-14, 28px)))`,
-            'box-shadow': `var(${vars['macos.menu.box-shadow']}, var(--token-semantic-material-shadow, var(--token-global-shadow-md, 0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1))))`
-        }
-    },
     'root': {
         'background-color': `var(${vars['root.background-color']}, var(--token-semantic-color-workspace-content, var(--token-global-white, oklch(1.000 0 0))))`
     },
@@ -175,7 +147,7 @@ const token = defineTokens({
         },
         'padding': `var(${vars['sidebar.padding']}, 12px 8px)`,
         'gap': `var(${vars['sidebar.gap']}, 4px)`,
-        'background-color': `var(${vars['sidebar.background-color']}, var(--token-semantic-material-navigation-background, var(--token-semantic-color-workspace-sidebar, var(--token-global-zinc-100, oklch(0.950 0.003 286)))))`,
+        'background-color': `var(${vars['sidebar.background-color']}, var(--token-semantic-material-navigation-background, var(--token-semantic-color-workspace-sidebar, color-mix(in oklab, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 4%, var(--token-global-zinc-100, oklch(0.950 0.003 286))))))`,
         'border-color': `var(${vars['sidebar.border-color']}, var(--token-semantic-navigation-sidebar-border, transparent))`,
         'logo': {
             'width': `var(${vars['sidebar.logo.width']}, 40px)`,
@@ -185,11 +157,11 @@ const token = defineTokens({
             'gap': `var(${vars['sidebar.logo.gap']}, 12px)`,
             'padding': `var(${vars['sidebar.logo.padding']}, 4px 8px 16px)`,
             'border-radius': `var(${vars['sidebar.logo.border-radius']}, var(--token-semantic-shape-card, var(--token-global-radius-6, 12px)))`,
-            'background-color': `var(${vars['sidebar.logo.background-color']}, var(--token-semantic-color-brand-primary, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))))`,
+            'background-color': `var(${vars['sidebar.logo.background-color']}, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
             'color': `var(${vars['sidebar.logo.color']}, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))))`,
             'title': {
                 'font-size': `var(${vars['sidebar.logo.title.font-size']}, var(--token-semantic-font-size-heading, var(--token-global-font-size-22, 22px)))`,
-                'color': `var(${vars['sidebar.logo.title.color']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`
+                'color': `var(${vars['sidebar.logo.title.color']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`
             }
         }
     },
@@ -198,7 +170,7 @@ const token = defineTokens({
         'background-color': `var(${vars['header.background-color']}, var(--token-semantic-color-workspace-toolbar, var(--token-global-white, oklch(1.000 0 0))))`,
         'z-index': `var(${vars['header.z-index']}, var(--token-semantic-z-index-base, var(--token-global-z-index-1, 1)))`,
         'divider': {
-            'background-color': `var(${vars['header.divider.background-color']}, var(--token-semantic-color-border-subtle, var(--token-global-material-neutral-variant-80, oklch(0.82874810 0.01775809 308.222736))))`
+            'background-color': `var(${vars['header.divider.background-color']}, var(--token-semantic-color-border-subtle, var(--token-global-ink-90, oklch(0.92 0.009 208))))`
         },
         'toolbar': {
             'height': `var(${vars['header.toolbar.height']}, var(--token-semantic-navigation-toolbar-height, var(--token-global-size-48, 48px)))`,
@@ -211,10 +183,10 @@ const token = defineTokens({
             'touch': {
                 'width': `var(${vars['header.nav-btn.touch.width']}, var(--token-semantic-size-touch-target, var(--token-global-size-48, 48px)))`
             },
-            'color': `var(${vars['header.nav-btn.color']}, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))))`,
-            'color-hover': `var(${vars['header.nav-btn.color-hover']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
-            'background-color-hover': `var(${vars['header.nav-btn.background-color-hover']}, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), transparent))`,
-            'background-color-active': `var(${vars['header.nav-btn.background-color-active']}, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))) calc(var(--token-semantic-state-opacity-pressed, var(--token-global-opacity-12, 0.12)) * 100%), transparent))`,
+            'color': `var(${vars['header.nav-btn.color']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`,
+            'color-hover': `var(${vars['header.nav-btn.color-hover']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
+            'background-color-hover': `var(${vars['header.nav-btn.background-color-hover']}, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), transparent))`,
+            'background-color-active': `var(${vars['header.nav-btn.background-color-active']}, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))) calc(var(--token-semantic-state-opacity-pressed, var(--token-global-opacity-12, 0.12)) * 100%), transparent))`,
             'border-radius': `var(${vars['header.nav-btn.border-radius']}, var(--token-semantic-navigation-item-radius, var(--token-global-radius-full, 9999px)))`,
             'icon': {
                 'width': `var(${vars['header.nav-btn.icon.width']}, 20px)`
@@ -230,11 +202,11 @@ const token = defineTokens({
                 'height': `var(${vars['header.user.pill.height']}, var(--token-semantic-size-control, var(--token-global-size-36, 36px)))`,
                 'max-width': `var(${vars['header.user.pill.max-width']}, min(40vw, 320px))`,
                 'border-radius': `var(${vars['header.user.pill.border-radius']}, var(--token-semantic-navigation-item-radius, var(--token-global-radius-full, 9999px)))`,
-                'background-color-hover': `var(${vars['header.user.pill.background-color-hover']}, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), transparent))`
+                'background-color-hover': `var(${vars['header.user.pill.background-color-hover']}, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), transparent))`
             },
             'name': {
                 'font-size': `var(${vars['header.user.name.font-size']}, var(--token-semantic-typography-body-font-size, var(--token-global-font-size-sm, 14px)))`,
-                'color': `var(${vars['header.user.name.color']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
+                'color': `var(${vars['header.user.name.color']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
                 'font-weight': `var(${vars['header.user.name.font-weight']}, 500)`
             },
             'avatar': {
@@ -243,8 +215,8 @@ const token = defineTokens({
                 'icon': {
                     'width': `var(${vars['header.user.avatar.icon.width']}, 20px)`
                 },
-                'background-color': `var(${vars['header.user.avatar.background-color']}, var(--token-semantic-color-workspace-sidebar, var(--token-global-zinc-100, oklch(0.950 0.003 286))))`,
-                'color': `var(${vars['header.user.avatar.color']}, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))))`
+                'background-color': `var(${vars['header.user.avatar.background-color']}, var(--token-semantic-color-workspace-sidebar, color-mix(in oklab, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 4%, var(--token-global-zinc-100, oklch(0.950 0.003 286)))))`,
+                'color': `var(${vars['header.user.avatar.color']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`
             },
             'menu': {
                 'min-width': `var(${vars['header.user.menu.min-width']}, 192px)`,
@@ -252,7 +224,7 @@ const token = defineTokens({
                 'gap': `var(${vars['header.user.menu.gap']}, var(--token-semantic-space-component-gap, var(--token-global-space-2, 8px)))`,
                 'background-color': `var(${vars['header.user.menu.background-color']}, var(--token-semantic-color-workspace-toolbar, var(--token-global-white, oklch(1.000 0 0))))`,
                 'border-radius': `var(${vars['header.user.menu.border-radius']}, var(--token-semantic-shape-medium, var(--token-global-radius-6, 12px)))`,
-                'box-shadow': `var(${vars['header.user.menu.box-shadow']}, var(--token-semantic-shadow-float, var(--token-global-shadow-material-2, 0 1px 2px 0 oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15))))`,
+                'box-shadow': `var(${vars['header.user.menu.box-shadow']}, var(--token-semantic-shadow-float, var(--token-global-shadow-md, 0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1))))`,
                 'item': {
                     'height': `var(${vars['header.user.menu.item.height']}, var(--token-semantic-density-item, var(--token-semantic-density-standard-item, var(--token-global-size-32, 32px))))`,
                     'padding': `var(${vars['header.user.menu.item.padding']}, 0 var(--token-semantic-space-stack-gap, var(--token-global-space-3, 12px)))`,
@@ -274,7 +246,7 @@ const token = defineTokens({
     'breadcrumbs': {
         'padding': `var(${vars['breadcrumbs.padding']}, 10px 16px)`,
         'background-color': `var(${vars['breadcrumbs.background-color']}, var(--token-semantic-color-workspace-toolbar, var(--token-global-white, oklch(1.000 0 0))))`,
-        'border-color': `var(${vars['breadcrumbs.border-color']}, var(--token-semantic-color-border-default, var(--token-global-material-neutral-variant-50, oklch(0.56674707 0.01627446 308.142182))))`
+        'border-color': `var(${vars['breadcrumbs.border-color']}, var(--token-semantic-color-border-default, var(--token-global-ink-50, oklch(0.57 0.016 208))))`
     },
     'tab': {
         'strip': {
@@ -295,8 +267,8 @@ const token = defineTokens({
             'min-width': `var(${vars['tab.item.min-width']}, var(--token-semantic-size-96, var(--token-global-size-96, 96px)))`,
             'max-width': `var(${vars['tab.item.max-width']}, 240px)`,
             'padding': `var(${vars['tab.item.padding']}, 0 10px)`,
-            'color': `var(${vars['tab.item.color']}, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))))`,
-            'color-active': `var(${vars['tab.item.color-active']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
+            'color': `var(${vars['tab.item.color']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`,
+            'color-active': `var(${vars['tab.item.color-active']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
             'background-color': `var(${vars['tab.item.background-color']}, var(--token-semantic-color-workspace-toolbar, var(--token-global-white, oklch(1.000 0 0))))`,
             'background-color-hover': `var(${vars['tab.item.background-color-hover']}, color-mix(in oklch, var(--token-semantic-color-workspace-toolbar, var(--token-global-white, oklch(1.000 0 0))) 50%, var(--token-semantic-color-workspace-frame, var(--token-global-zinc-200, oklch(0.900 0.004 286)))))`,
             'border-radius': `var(${vars['tab.item.border-radius']}, 10px)`,
@@ -306,9 +278,9 @@ const token = defineTokens({
             'gap': `var(${vars['tab.item.gap']}, 8px)`,
             'separator': {
                 'width': `var(${vars['tab.item.separator.width']}, 1px)`,
-                'background-color': `var(${vars['tab.item.separator.background-color']}, var(--token-semantic-color-border-subtle, var(--token-global-material-neutral-variant-80, oklch(0.82874810 0.01775809 308.222736))))`
+                'background-color': `var(${vars['tab.item.separator.background-color']}, var(--token-semantic-color-border-subtle, var(--token-global-ink-90, oklch(0.92 0.009 208))))`
             },
-            'outline-color-focus': `var(${vars['tab.item.outline-color-focus']}, var(--token-semantic-color-focus-ring, var(--token-semantic-color-border-focus, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078)))))`,
+            'outline-color-focus': `var(${vars['tab.item.outline-color-focus']}, var(--token-semantic-color-focus-ring, var(--token-semantic-color-border-focus, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`,
             'outline-width-focus': `var(${vars['tab.item.outline-width-focus']}, 2px)`,
             'outline-offset-focus': `var(${vars['tab.item.outline-offset-focus']}, -2px)`,
             'icon': {
@@ -323,15 +295,15 @@ const token = defineTokens({
                     'width': `var(${vars['tab.item.close.icon.width']}, 10px)`
                 },
                 'border-radius': `var(${vars['tab.item.close.border-radius']}, var(--token-semantic-shape-full, var(--token-global-radius-full, 9999px)))`,
-                'color': `var(${vars['tab.item.close.color']}, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))))`,
-                'color-hover': `var(${vars['tab.item.close.color-hover']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
-                'background-color-hover': `var(${vars['tab.item.close.background-color-hover']}, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))) calc(var(--token-semantic-state-opacity-pressed, var(--token-global-opacity-12, 0.12)) * 100%), transparent))`
+                'color': `var(${vars['tab.item.close.color']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`,
+                'color-hover': `var(${vars['tab.item.close.color-hover']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
+                'background-color-hover': `var(${vars['tab.item.close.background-color-hover']}, color-mix(in oklch, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))) calc(var(--token-semantic-state-opacity-pressed, var(--token-global-opacity-12, 0.12)) * 100%), transparent))`
             },
-            'box-shadow-dragging': `var(${vars['tab.item.box-shadow-dragging']}, var(--token-semantic-shadow-overlay, var(--token-global-shadow-material-3, 0 1px 3px 0 oklch(0 0 0 / 0.3), 0 4px 8px 3px oklch(0 0 0 / 0.15))))`,
+            'box-shadow-dragging': `var(${vars['tab.item.box-shadow-dragging']}, var(--token-semantic-shadow-overlay, var(--token-global-shadow-lg, 0 0 0 1px oklch(0 0 0 / 0.03), 0 4px 8px -2px oklch(0 0 0 / 0.06), 0 12px 20px -4px oklch(0 0 0 / 0.08))))`,
             'box-shadow-snapping': `var(${vars['tab.item.box-shadow-snapping']}, none)`,
             'motion': {
                 'reorder': {
-                    'transition': `var(${vars['tab.item.motion.reorder.transition']}, var(--token-semantic-motion-spatial-fast, var(--token-global-duration-350, 350ms) var(--token-global-easing-expressive-spatial-fast, cubic-bezier(0.42, 1.67, 0.21, 0.90))))`
+                    'transition': `var(${vars['tab.item.motion.reorder.transition']}, var(--token-semantic-motion-spatial-fast, var(--token-global-duration-150, 150ms) var(--token-global-easing-out, cubic-bezier(0, 0, 0.2, 1))))`
                 }
             }
         },
@@ -339,39 +311,39 @@ const token = defineTokens({
             'min-width': `var(${vars['tab.context-menu.min-width']}, 176px)`,
             'padding': `var(${vars['tab.context-menu.padding']}, 4px)`,
             'background-color': `var(${vars['tab.context-menu.background-color']}, var(--token-semantic-color-workspace-toolbar, var(--token-global-white, oklch(1.000 0 0))))`,
-            'border-color': `var(${vars['tab.context-menu.border-color']}, var(--token-semantic-color-border-default, var(--token-global-material-neutral-variant-50, oklch(0.56674707 0.01627446 308.142182))))`,
+            'border-color': `var(${vars['tab.context-menu.border-color']}, var(--token-semantic-color-border-default, var(--token-global-ink-50, oklch(0.57 0.016 208))))`,
             'border-radius': `var(${vars['tab.context-menu.border-radius']}, var(--token-semantic-shape-extra-small, var(--token-global-radius-2, 4px)))`,
-            'box-shadow': `var(${vars['tab.context-menu.box-shadow']}, var(--token-semantic-shadow-overlay, var(--token-global-shadow-material-3, 0 1px 3px 0 oklch(0 0 0 / 0.3), 0 4px 8px 3px oklch(0 0 0 / 0.15))))`,
+            'box-shadow': `var(${vars['tab.context-menu.box-shadow']}, var(--token-semantic-shadow-overlay, var(--token-global-shadow-lg, 0 0 0 1px oklch(0 0 0 / 0.03), 0 4px 8px -2px oklch(0 0 0 / 0.06), 0 12px 20px -4px oklch(0 0 0 / 0.08))))`,
             'z-index': `var(${vars['tab.context-menu.z-index']}, var(--token-semantic-z-index-float, var(--token-global-z-index-20, 1100)))`,
             'item': {
                 'height': `var(${vars['tab.context-menu.item.height']}, var(--token-semantic-density-item, var(--token-semantic-density-standard-item, var(--token-global-size-32, 32px))))`,
                 'padding': `var(${vars['tab.context-menu.item.padding']}, 0 12px)`,
                 'gap': `var(${vars['tab.context-menu.item.gap']}, 10px)`,
                 'font-size': `var(${vars['tab.context-menu.item.font-size']}, var(--token-semantic-typography-body-medium-font-size, var(--token-global-font-size-sm, 14px)))`,
-                'color': `var(${vars['tab.context-menu.item.color']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
-                'color-disabled': `var(${vars['tab.context-menu.item.color-disabled']}, var(--token-semantic-color-text-tertiary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))))`,
-                'background-color-hover': `var(${vars['tab.context-menu.item.background-color-hover']}, var(--token-semantic-color-state-hover, var(--token-semantic-color-background-hover-subtle, color-mix(in oklch, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695)) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), var(--token-global-material-neutral-98, oklch(0.98379491 0.01284496 321.893957))))))`,
+                'color': `var(${vars['tab.context-menu.item.color']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
+                'color-disabled': `var(${vars['tab.context-menu.item.color-disabled']}, var(--token-semantic-color-text-tertiary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`,
+                'background-color-hover': `var(${vars['tab.context-menu.item.background-color-hover']}, var(--token-semantic-color-state-hover, var(--token-semantic-color-background-hover-subtle, color-mix(in oklch, var(--token-global-ink-10, oklch(0.232 0.016 208)) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), var(--token-global-ink-98, oklch(0.994 0.001 208))))))`,
                 'border-radius': `var(${vars['tab.context-menu.item.border-radius']}, 6px)`,
                 'icon': {
                     'width': `var(${vars['tab.context-menu.item.icon.width']}, 16px)`,
-                    'color': `var(${vars['tab.context-menu.item.icon.color']}, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))))`
+                    'color': `var(${vars['tab.context-menu.item.icon.color']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`
                 }
             },
             'separator': {
-                'background-color': `var(${vars['tab.context-menu.separator.background-color']}, var(--token-semantic-color-border-default, var(--token-global-material-neutral-variant-50, oklch(0.56674707 0.01627446 308.142182))))`,
+                'background-color': `var(${vars['tab.context-menu.separator.background-color']}, var(--token-semantic-color-border-default, var(--token-global-ink-50, oklch(0.57 0.016 208))))`,
                 'margin': `var(${vars['tab.context-menu.separator.margin']}, 4px 0)`
             }
         }
     },
     'motion': {
         'interaction': {
-            'transition': `var(${vars['motion.interaction.transition']}, var(--token-semantic-motion-interaction, var(--token-global-duration-150, 150ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`
+            'transition': `var(${vars['motion.interaction.transition']}, var(--token-semantic-motion-interaction, var(--token-global-duration-fast, 100ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`
         },
         'offset': {
             'translate': `var(${vars['motion.offset.translate']}, calc(var(--token-semantic-space-component-gap, var(--token-global-space-2, 8px)) * -1))`
         },
         'spatial': {
-            'transition': `var(${vars['motion.spatial.transition']}, var(--token-semantic-motion-spatial-fast, var(--token-global-duration-350, 350ms) var(--token-global-easing-expressive-spatial-fast, cubic-bezier(0.42, 1.67, 0.21, 0.90))))`
+            'transition': `var(${vars['motion.spatial.transition']}, var(--token-semantic-motion-spatial-fast, var(--token-global-duration-150, 150ms) var(--token-global-easing-out, cubic-bezier(0, 0, 0.2, 1))))`
         }
     },
     'material': {

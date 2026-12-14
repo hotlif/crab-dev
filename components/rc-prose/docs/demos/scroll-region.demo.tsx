@@ -1,5 +1,5 @@
 import { css } from '@crab-dev/css';
-import { useId } from 'react';
+import { useId } from '@crab-dev/aot-dom';
 import Prose, { ProseScrollRegion } from '../../src/index.js';
 
 export const meta = {

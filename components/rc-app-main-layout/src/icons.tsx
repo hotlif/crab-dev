@@ -1,4 +1,4 @@
-import type { FC, ReactNode, SVGProps } from "react";
+import type { Component, Child, SVGProps } from "@crab-dev/aot-dom";
 
 const baseSvgProps: SVGProps<SVGSVGElement> = {
     xmlns: "http://www.w3.org/2000/svg",
@@ -14,12 +14,12 @@ const baseSvgProps: SVGProps<SVGSVGElement> = {
     focusable: false,
 };
 
-const Svg: FC<{ children: ReactNode }> = ({ children }) => (
+const Svg: Component<{ children: Child }> = ({ children }) => (
     <svg {...baseSvgProps}>{children}</svg>
 );
 
 /** 菜单：三条等距横线 */
-export const MenuIcon: FC = () => (
+export const MenuIcon: Component = () => (
     <Svg>
         <path d="M4 7h16" />
         <path d="M4 12h16" />
@@ -28,7 +28,7 @@ export const MenuIcon: FC = () => (
 );
 
 /** 通知：钟身 + 钟舌 */
-export const BellIcon: FC = () => (
+export const BellIcon: Component = () => (
     <Svg>
         <path d="M6 8a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6" />
         <path d="M10.5 18a1.8 1.8 0 0 0 3 0" />
@@ -36,7 +36,7 @@ export const BellIcon: FC = () => (
 );
 
 /** 进入全屏:四角向外 */
-export const EnterFullscreenIcon: FC = () => (
+export const EnterFullscreenIcon: Component = () => (
     <Svg>
         <path d="M4 9V4h5" />
         <path d="M15 4h5v5" />
@@ -46,7 +46,7 @@ export const EnterFullscreenIcon: FC = () => (
 );
 
 /** 退出全屏:四角向内 */
-export const ExitFullscreenIcon: FC = () => (
+export const ExitFullscreenIcon: Component = () => (
     <Svg>
         <path d="M9 4v5H4" />
         <path d="M15 4v5h5" />
@@ -56,7 +56,7 @@ export const ExitFullscreenIcon: FC = () => (
 );
 
 /** 切换角色：双人 + 中间双向箭头，强调"切换" */
-export const SwitchRoleIcon: FC = () => (
+export const SwitchRoleIcon: Component = () => (
     <Svg>
         <circle cx="7" cy="7" r="2.4" />
         <path d="M3 18a4 4 0 0 1 8 0" />
@@ -69,7 +69,7 @@ export const SwitchRoleIcon: FC = () => (
 );
 
 /** 退出登录：门框 + 向外箭头 */
-export const LogoutIcon: FC = () => (
+export const LogoutIcon: Component = () => (
     <Svg>
         <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" />
         <path d="M15 8l4 4-4 4" />
@@ -78,7 +78,7 @@ export const LogoutIcon: FC = () => (
 );
 
 /** 关闭：标准 × */
-export const CloseIcon: FC = () => (
+export const CloseIcon: Component = () => (
     <Svg>
         <path d="M6 6l12 12" />
         <path d="M18 6L6 18" />
@@ -86,7 +86,7 @@ export const CloseIcon: FC = () => (
 );
 
 /** 关闭其他：中间标签保留，左右两侧各一个 × */
-export const CloseOthersIcon: FC = () => (
+export const CloseOthersIcon: Component = () => (
     <Svg>
         <path d="M3 9l3 3" />
         <path d="M6 9l-3 3" />
@@ -97,7 +97,7 @@ export const CloseOthersIcon: FC = () => (
 );
 
 /** 关闭右侧：左侧标签保留，右侧大 × 关掉余下标签 */
-export const CloseRightIcon: FC = () => (
+export const CloseRightIcon: Component = () => (
     <Svg>
         <rect x="3" y="7" width="7" height="10" rx="1" />
         <path d="M13 8l8 8" />
@@ -106,7 +106,7 @@ export const CloseRightIcon: FC = () => (
 );
 
 /** 关闭全部：堆叠的两个 tab + 右上角 × —— "把整摞标签一起关掉" */
-export const CloseAllIcon: FC = () => (
+export const CloseAllIcon: Component = () => (
     <Svg>
         <rect x="3" y="7" width="11" height="11" rx="1.5" />
         <path d="M7 4h9a2 2 0 0 1 2 2v8" />
@@ -116,7 +116,7 @@ export const CloseAllIcon: FC = () => (
 );
 
 /** 重新加载：顺时针环形箭头 */
-export const ReloadIcon: FC = () => (
+export const ReloadIcon: Component = () => (
     <Svg>
         <path d="M21 12a9 9 0 1 1-3.51-7.13" />
         <path d="M21 4v5h-5" />

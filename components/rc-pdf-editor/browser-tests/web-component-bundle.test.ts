@@ -16,7 +16,7 @@ function install() {
     page.head.append(script); scripts.push(script);
 }
 beforeAll(async () => {
-    // 产物运行在真正的无框架页面中，不共享 Wake 测试宿主的 React 或 act 全局状态。
+    // 产物运行在真正的无框架页面中，不共享 Wake 测试宿主的 AOT DOM 或 act 全局状态。
     frame = document.createElement('iframe'); frame.width = '1280'; frame.height = '900';
     const loaded = new Promise<void>(resolve => { frame.addEventListener('load', () => resolve(), { once: true }); });
     document.body.append(frame); await loaded;
@@ -186,7 +186,7 @@ describe('无需框架、网络或额外资源的独立 JS', () => {
         expect(page.querySelector('[role="tooltip"]')).toBe(null);
     });
 
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         it(`将 ${designSystem} 的明暗、语言和方向配置传到真实 Shadow 样式并保留会话`, async () => {
             const element = await editor();
             await element.open({ id: 'config', source: fixture(1) });
@@ -207,11 +207,7 @@ describe('无需框架、网络或额外资源的独立 JS', () => {
                     // Real collected theme CSS must resolve the independent field contract.
                     const boundaryStyle = page.defaultView!.getComputedStyle(boundary);
                     expect(boundaryStyle.getPropertyValue('--token-semantic-field-control-min-height').trim()).toBe('0px');
-                    const fieldSizes = designSystem === 'md3'
-                        ? { small: '32px', medium: '40px', large: '48px' }
-                        : designSystem === 'macos'
-                            ? { small: '28px', medium: '32px', large: '36px' }
-                            : { small: '32px', medium: '36px', large: '40px' };
+                    const fieldSizes = { small: '32px', medium: '40px', large: '48px' };
                     for (const [size, height] of Object.entries(fieldSizes))
                         expect(boundaryStyle.getPropertyValue(`--token-semantic-sizing-${size}-field`).trim()).toBe(height);
                     expect(boundaryStyle.getPropertyValue('--token-semantic-field-layout-label-row').trim()).toBe('1');
@@ -269,7 +265,7 @@ describe('无需框架、网络或额外资源的独立 JS', () => {
         };
         const script = target.createElement('script'); script.textContent = bundleCode; target.head.append(script);
         const element = target.createElement('crab-pdf-editor');
-        element.nonce = 'pdf-styles'; element.designSystem = 'macos'; element.brandColor = '#16F';
+        element.nonce = 'pdf-styles'; element.designSystem = 'crab'; element.brandColor = '#16F';
         target.body.append(element);
         try {
             await element.ready();
@@ -300,7 +296,7 @@ describe('无需框架、网络或额外资源的独立 JS', () => {
                 const tooltip = element.shadowRoot!.querySelector<HTMLElement>('[role="tooltip"]');
                 expect(tooltip).not.toBe(null);
                 const tooltipBoundary = tooltip!.closest<HTMLElement>('[data-crab-design]')!;
-                expect(tooltipBoundary.dataset.crabDesign).toBe('macos');
+                expect(tooltipBoundary.dataset.crabDesign).toBe('crab');
                 expect(tooltipBoundary.nonce).toBe('next-styles');
             });
             expect(target.querySelector('[role="tooltip"]')).toBe(null);

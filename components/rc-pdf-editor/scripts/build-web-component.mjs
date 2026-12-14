@@ -72,11 +72,11 @@ const entry = selectStandaloneEntry(result.files);
 if (!result.outputDir) throw new Error('Wake did not report the standalone build output directory');
 if (!path.isAbsolute(result.outputDir)) throw new Error('Wake did not report an absolute standalone build output directory');
 const code = await readFile(path.resolve(result.outputDir, entry), 'utf8');
-if (code.includes('Download the React DevTools') || code.includes('react.dev/link/wrap-tests-with-act')) {
-    throw new Error('The standalone bundle must contain the production React runtime');
+if (code.includes('@crab-dev/aot-dom/jsx-dev-runtime')) {
+    throw new Error('The standalone bundle must use the production AOT DOM runtime');
 }
 await writeFile(new URL('dist/pdf-editor.js', root), code);
-// The workbench uses the exact standalone artifact, never a second React/WASM loader.
+// The workbench uses the exact standalone artifact, never a second UI or WASM loader.
 await mkdir(new URL('public/runtime/', root), { recursive: true });
 await writeFile(new URL('public/runtime/pdf-editor.js', root), code);
 await mkdir(new URL('.fixtures/', root), { recursive: true });
@@ -99,4 +99,4 @@ await writeFile(new URL('.fixtures/test-web-component-demo.json', root), JSON.st
 }));
 await mkdir(new URL('dist/samples/', root), { recursive: true });
 await writeFile(new URL('dist/samples/server-demo.pdf', root), serverSamplePdf());
-console.log(`Web Component: ${Buffer.byteLength(code)} bytes (${gzipSync(code).byteLength} bytes gzip), ${styles.length} stylesheets; React, CSS, Worker and WASM included.`);
+console.log(`Web Component: ${Buffer.byteLength(code)} bytes (${gzipSync(code).byteLength} bytes gzip), ${styles.length} stylesheets; AOT DOM, CSS, Worker and WASM included.`);

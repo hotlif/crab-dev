@@ -1,6 +1,6 @@
 import { css, cx } from '@crab-dev/css';
-import type { Ref } from 'react';
-import type { ProseProps, ProseSize } from './types.js';
+import { bind, mergeProps } from '@crab-dev/aot-dom';
+import type { ProseProps, ProseSize, ProseTag } from './types.js';
 import token from './token.js';
 import { invertStyle, baseStyle } from "./prose.styles.js";
 // ── 尺寸变体 ────────────────────────────────────────────────────────────────
@@ -921,31 +921,24 @@ const sizeStyles: Record<ProseSize, string> = {
 
 // ── 组件 ──────────────────────────────────────────────────────────────────────
 
-function Prose({
-    size = 'base',
-    invert = false,
-    as: Tag = 'div',
-    className,
-    children,
-    ref,
-    ...rest
-}: ProseProps) {
-    return (
-        <Tag
-            ref={ref as Ref<HTMLDivElement>}
-            className={cx(
-                baseStyle,
-                sizeStyles[size],
-                invert && invertStyle,
-                className,
-            )}
-            {...rest}
-        >
-            {children}
-        </Tag>
-    );
+function isSemantic(props: ProseProps): props is Extract<ProseProps, { as: Exclude<ProseTag, 'div'> }> {
+    return props.as !== undefined && props.as !== 'div';
+}
+
+function Prose(props: ProseProps) {
+    const native = mergeProps(() => {
+        const { size: _size, invert: _invert, as: _tag, ref: _ref, className: _class, ...attributes } = props;
+        return attributes;
+    });
+    const classes = bind(() => cx(baseStyle, sizeStyles[props.size ?? 'base'], props.invert && invertStyle, props.className));
+    // Keep editable content and scroll position until the native tag actually changes.
+    return <>{bind(() => {
+        if (!isSemantic(props)) {
+            return <div {...native} ref={props.ref} className={classes} />;
+        }
+        const Tag = props.as;
+        return <Tag {...native} ref={props.ref} className={classes} />;
+    }, () => [props.as ?? 'div'])}</>;
 }
 
 export default Prose;
-
-

@@ -1,7 +1,9 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
+import { fireEvent, render, screen } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import TabContextMenu from '../tabContextMenu.js';
+import { flushSync } from "@crab-dev/aot-dom";
+import { renderComponent } from "@crab-dev/wake/test/dom";
 
 describe('tab context menu presence', () => {
     it('keeps command icons outside button labels and reserves missing icon slots', async () => {
@@ -43,7 +45,7 @@ describe('tab context menu presence', () => {
             { id: 'reload', label: 'Reload', onSelect: mock.fn() },
             { id: 'close', label: 'Close', onSelect: mock.fn() },
         ] };
-        const view = await render(<TabContextMenu {...props} />);
+        const view = await renderComponent(TabContextMenu, { ...(props) });
         try {
             const menu = root.querySelector<HTMLElement>('[role="menu"]')!;
             const commands = menu.querySelectorAll<HTMLButtonElement>('button');
@@ -52,7 +54,7 @@ describe('tab context menu presence', () => {
             expect(root.activeElement).toBe(commands[1]);
             await fireEvent.keyDown(commands[1], { key: 'Escape', composed: true });
             expect(close).toHaveBeenCalledTimes(1);
-            await view.rerender(<TabContextMenu {...props} open={false} />);
+            await view.updateProps({ ...(props), open: false });
             expect(root.activeElement).toBe(anchor);
         } finally {
             await view.unmount();
@@ -73,7 +75,7 @@ describe('tab context menu presence', () => {
             { id: 'disabled', label: 'Disabled', disabled: true, onSelect: mock.fn() },
             { id: 'close', label: 'Close', onSelect: mock.fn() },
         ] };
-        const view = await render(<TabContextMenu {...props} />);
+        const view = await renderComponent(TabContextMenu, { ...(props) });
         try {
             const menu = screen.getByRole('menu');
             expect(dialog.contains(menu)).toBe(true);
@@ -84,7 +86,7 @@ describe('tab context menu presence', () => {
             expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Reload' }));
             await fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
             expect(close).toHaveBeenCalledTimes(1);
-            await view.rerender(<TabContextMenu {...props} open={false} />);
+            await view.updateProps({ ...(props), open: false });
             expect(document.activeElement).toBe(anchor);
         } finally {
             await view.unmount();
@@ -94,20 +96,21 @@ describe('tab context menu presence', () => {
 
     it('keeps its configured design after portaling to body', async () => {
         const props = { x: 10, y: 10, onClose: mock.fn(), items: [{ id: 'close', label: 'Close tab', onSelect: mock.fn() }] };
-        const view = await render(<ConfigProvider designSystem="shadcn"><TabContextMenu {...props} /></ConfigProvider>);
+        const Themed = ({ design }: { design: 'crab' }) => <ConfigProvider designSystem={design}><TabContextMenu {...props} /></ConfigProvider>;
+        const view = await renderComponent(Themed, { design: "crab" });
         const menu = screen.getByRole('menu');
         const boundary = menu.closest('[data-crab-design]');
         expect(boundary?.parentElement).toBe(document.body);
-        expect(boundary?.getAttribute('data-crab-design')).toBe('shadcn');
-        await view.rerender(<ConfigProvider designSystem="md3"><TabContextMenu {...props} /></ConfigProvider>);
-        expect(boundary?.getAttribute('data-crab-design')).toBe('md3');
+        expect(boundary?.getAttribute('data-crab-design')).toBe('crab');
+        await view.updateProps({ design: "crab" });
+        expect(boundary?.getAttribute('data-crab-design')).toBe('crab');
     });
     it('deactivates while closing and ignores an interrupted exit', async () => {
         const close = mock.fn();
         const complete = mock.fn();
         const select = mock.fn();
         const props = { x: 10, y: 10, onClose: close, onExitComplete: complete, items: [{ id: 'close', label: 'Close tab', onSelect: select }] };
-        const view = await render(<TabContextMenu {...props} open />);
+        const view = await renderComponent(TabContextMenu, { ...(props), open: true });
         const menu = screen.getByRole('menu');
         expect(menu.parentElement?.hasAttribute('data-theme')).toBe(false);
         expect(menu.parentElement?.hasAttribute('data-crab-design')).toBe(false);
@@ -117,14 +120,14 @@ describe('tab context menu presence', () => {
         await fireEvent.click(screen.getByRole('menuitem'));
         expect(close).toHaveBeenCalledTimes(1);
         expect(select).toHaveBeenCalledTimes(1);
-        await view.rerender(<TabContextMenu {...props} open={false} />);
+        await view.updateProps({ ...(props), open: false });
         expect(menu.hasAttribute('inert')).toBe(true);
         expect(menu.getAttribute('aria-hidden')).toBe('true');
-        await view.rerender(<TabContextMenu {...props} open />);
-        await act(async () => { settled = true; exit.resolve(); });
+        await view.updateProps({ ...(props), open: true });
+        await (async () => { settled = true; exit.resolve(); })(); flushSync();
         expect(complete).not.toHaveBeenCalled();
         expect(screen.getByRole('menu')).toBe(menu);
-        await view.rerender(<TabContextMenu {...props} open={false} />);
+        await view.updateProps({ ...(props), open: false });
         expect(complete).toHaveBeenCalledTimes(1);
         expect(screen.queryByRole('menu', { hidden: true })).toBeNull();
     });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { fireEvent, render, screen } from '@crab-dev/wake/test/react';
-import { useId, useState } from 'react';
+import { fireEvent, render, renderComponent, screen } from "@crab-dev/wake/test/dom";
+import { useId, useState } from "@crab-dev/aot-dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import { usePdfLocale } from '../locale.js';
 import DrawingSurface from '../drawing-surface.js';
@@ -22,12 +22,13 @@ function EditorCopyProbe() {
 
 describe('PDF editor locale', () => {
     it('inherits the current locale while preserving the document editing draft', async () => {
-        const view = await render(<ConfigProvider locale="zh-CN"><EditorCopyProbe /></ConfigProvider>);
+        const children = <EditorCopyProbe />;
+        const view = await renderComponent(ConfigProvider, { locale: "zh-CN", children });
         expect(screen.getByRole('button', { name: '打开 PDF' })).toBeTruthy();
         expect(screen.getByText('第 2 / 8 页')).toBeTruthy();
         await fireEvent.input(screen.getByRole('textbox', { name: '文字内容' }), { target: { value: 'Edited document content' } });
 
-        await view.rerender(<ConfigProvider locale="en-US"><EditorCopyProbe /></ConfigProvider>);
+        await view.updateProps({ locale: "en-US", children });
         expect(screen.getByRole('button', { name: 'Open PDF' })).toBeTruthy();
         expect(screen.getByText('Page 2 of 8')).toBeTruthy();
         expect(screen.getByText('Retry rendering page')).toBeTruthy();

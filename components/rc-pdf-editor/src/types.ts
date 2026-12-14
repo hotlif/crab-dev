@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactElement, Ref } from 'react';
+import type { HTMLAttributes, Mountable, RefTarget } from '@crab-dev/aot-dom';
 import type { PdfEditorActionId } from './actions.js';
 
 /** URL 请求可显式携带认证信息；支持同源 Window 的二进制输入并始终复制，不转移调用方的所有权。 */
@@ -130,7 +130,7 @@ export interface PdfEditorToolbarAction {
     /** 必填无障碍名称，同时用于 Tooltip。 */
     readonly label: string;
     /** 非交互图标；外层统一隐藏其无障碍语义。 */
-    readonly icon: ReactElement;
+    readonly icon: Mountable;
     readonly placement: 'main' | 'tools' | 'status';
     readonly visible?: boolean;
     /** 纯函数，在渲染及执行前以最新会话状态评估；忙碌时始终禁用。 */
@@ -228,10 +228,10 @@ export interface PdfRegionOcrPluginOptions<Result> {
 
 export interface PdfEditorProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onChange' | 'onError' | 'onLoad'> {
     /** 文档命令接口；不是根 div 的 DOM ref。 */
-    ref?: Ref<PdfEditorRef>;
+    ref?: RefTarget<PdfEditorRef>;
     /** 仅在挂载时读取；之后通过 ref.open / ref.close 切换文档。 */
     initialDocument?: PdfDocumentInput;
-    /** 挂载时的运行时配置；更换运行时请使用 React key 重建编辑器。 */
+    /** 挂载时的运行时配置；更换运行时请使用 组件 key 重建编辑器。 */
     runtime: PdfEditorRuntime;
     /** 完整 TTF 字体资源；保持数组引用稳定，更换数组会重新注册字体。 */
     fonts?: readonly PdfFont[];

@@ -1,8 +1,9 @@
 import { beforeEach, afterEach, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { fireEvent, render } from '@crab-dev/wake/test/react';
+import { fireEvent, render } from "@crab-dev/wake/test/dom";
 import DrawingSurface from '../drawing-surface.js';
 import { constrainedPoint, DEFAULT_SHAPE_STYLE } from '../drawing.js';
 import type { Drawing } from '../protocol.js';
+import { renderComponent } from "@crab-dev/wake/test/dom";
 
 beforeEach(() => {
     mock.spyOn(Element.prototype, 'setPointerCapture').implement(() => {});
@@ -35,7 +36,7 @@ describe('鼠标绘制', () => {
     it('手绘采样合为一笔，Esc、取消指针、切换工具与禁用都不提交半成品', async () => {
         const onDraw = mock.fn();
         const child = () => null;
-        const view = await render(<DrawingSurface {...props} tool="freehand" onDraw={onDraw}>{child}</DrawingSurface>);
+        const view = await renderComponent(DrawingSurface, { ...(props), tool: "freehand", onDraw: onDraw, children: child });
         const surface = view.container.firstElementChild as HTMLElement;
         await pointer(surface, 'pointerdown', 160, 100);
         await pointer(surface, 'pointermove', 170, 130);
@@ -45,13 +46,13 @@ describe('鼠标绘制', () => {
         expect(onDraw).not.toHaveBeenCalled();
         await pointer(surface, 'pointerdown', 160, 100); await pointer(surface, 'pointercancel', 180, 120);
         await pointer(surface, 'pointerdown', 160, 100);
-        await view.rerender(<DrawingSurface {...props} tool="line" onDraw={onDraw}>{child}</DrawingSurface>);
+        await view.updateProps({ ...(props), tool: "line", onDraw: onDraw, children: child });
         await pointer(surface, 'pointerup', 200, 160);
         expect(onDraw).not.toHaveBeenCalled();
-        await view.rerender(<DrawingSurface {...props} tool="line" disabled onDraw={onDraw}>{child}</DrawingSurface>);
+        await view.updateProps({ ...(props), tool: "line", disabled: true, onDraw: onDraw, children: child });
         await pointer(surface, 'pointerdown', 160, 100); await pointer(surface, 'pointerup', 200, 160);
         expect(onDraw).not.toHaveBeenCalled();
-        await view.rerender(<DrawingSurface {...props} tool="freehand" onDraw={onDraw}>{child}</DrawingSurface>);
+        await view.updateProps({ ...(props), tool: "freehand", onDraw: onDraw, children: child });
         await pointer(surface, 'pointerdown', 160, 100);
         await pointer(surface, 'pointermove', 170, 130); await pointer(surface, 'pointermove', 200, 160);
         await pointer(surface, 'pointerup', 220, 180);

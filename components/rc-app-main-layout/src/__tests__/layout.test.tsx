@@ -1,24 +1,19 @@
+import { renderComponent } from '@crab-dev/wake/test/dom';
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { fireEvent, render, screen, act, waitFor } from "@crab-dev/wake/test/react";
-import type { Key } from 'react';
+import { fireEvent, render, screen, waitFor } from "@crab-dev/wake/test/dom";
+import type { Key } from "@crab-dev/aot-dom";
 import AppMainLayoutProvider from "../context.js";
 import useAppMainLayoutTabs, { type UseAppMainLayoutTabsResult } from "../useTabs.js";
 import type { HeaderUserEntity, TabItem } from "../types.js";
 import type { MenuItem } from "@crab-dev/rc-menu";
 import ConfigProvider, { localeMessages } from '@crab-dev/rc-config-provider';
+import { flushSync } from "@crab-dev/aot-dom";
 
-mock.module('@floating-ui/react', async () => {
-    const floating = await mock.actual<typeof import('@floating-ui/react')>('@floating-ui/react');
-    return {
-        ...floating,
-        // The DOM runner has no layout engine. Preserve the real menu events and
-        // replace only positioning; alignment and viewport edges are checked in-browser.
-        useFloating: () => ({
-            refs: { setReference: mock.fn(), setFloating: mock.fn() },
-            floatingStyles: {},
-        }),
-    };
-});
+// The fast DOM has no layout engine. Real geometry is covered in Chromium.
+mock.module('@floating-ui/dom', async () => ({
+    ...await mock.actual<typeof import('@floating-ui/dom')>('@floating-ui/dom'),
+    autoUpdate: () => () => {},
+}));
 
 let Layout: (typeof import("../layout.js"))["default"];
 let MenuItemType: (typeof import("@crab-dev/rc-menu"))["MenuItemType"];
@@ -28,9 +23,7 @@ beforeAll(async () => {
     MenuItemType = menuModule.MenuItemType;
     Layout = layoutModule.default;
 });
-(globalThis as typeof globalThis & {
-    IS_REACT_ACT_ENVIRONMENT?: boolean;
-}).IS_REACT_ACT_ENVIRONMENT = true;
+
 const Probe = ({ onReady }: {
     onReady: (r: UseAppMainLayoutTabsResult) => void;
 }) => {
@@ -51,13 +44,11 @@ function createNavigationLoader() {
     return {
         loadMenus: mock.fn(() => pending.promise),
         complete: async () => {
-            // Resolve the actual SidebarBody request inside React's test boundary.
-            // A resolved Promise returned during render can otherwise settle after
-            // render's act scope has closed, before findBy starts observing it.
-            await act(async () => {
+            // Await the pending menu request before observing the native DOM.
+            await (async () => {
                 pending.resolve(navigationItems());
                 await pending.promise;
-            });
+            })(); flushSync();
         },
     };
 }
@@ -89,9 +80,9 @@ describe('Layout sidebar selection ownership', () => {
         expect(onMenuClick).toHaveBeenCalledTimes(2);
         await fireEvent.click(screen.getByRole('tab', { name: 'users' }));
         expect(current()).toEqual(['Users navigation']);
-        await act(() => { api!.closeTab('users'); });
+        flushSync(() => { api!.closeTab('users'); });
         expect(current()).toEqual(['Reports navigation']);
-        await act(() => { api!.closeAllTabs(); });
+        flushSync(() => { api!.closeAllTabs(); });
         expect(current()).toEqual([]);
         expect(screen.getByRole('tab', { name: 'Dashboard' }).getAttribute('aria-selected')).toBe('true');
         expect(onMenuClick).toHaveBeenCalledTimes(2);
@@ -114,7 +105,7 @@ describe('Layout sidebar selection ownership', () => {
         expect(reports.closest('[data-menu-item]')?.hasAttribute('aria-current')).toBe(false);
         // A denied navigation may remain here indefinitely. A later successful
         // business action updates the tab state, without another synthetic click.
-        await act(() => { api!.openTab({ key: 'reports', title: 'Reports' }); });
+        flushSync(() => { api!.openTab({ key: 'reports', title: 'Reports' }); });
         expect(reports.closest('[data-menu-item]')?.getAttribute('aria-current')).toBe('page');
         expect(users.closest('[data-menu-item]')?.hasAttribute('aria-current')).toBe(false);
         expect(onMenuClick).toHaveBeenCalledTimes(1);
@@ -125,22 +116,22 @@ describe('Layout sidebar selection ownership', () => {
         const onMenuClick = mock.fn();
         let api: UseAppMainLayoutTabsResult | undefined;
         const initialTabs: TabItem[] = [{ key: 'route:/users/42', title: 'User details', breadcrumbs: [{ key: 'users', title: 'Users' }] }];
-        const content = (keys: Key[] | undefined) => <AppMainLayoutProvider initialTabs={initialTabs}>
+        const Content = ({ keys }: { keys: Key[] | undefined }) => <AppMainLayoutProvider initialTabs={initialTabs}>
             <Layout sidebarLoadMenus={loadMenus} sidebarSelectedKeys={keys} onSidebarMenuItemClick={onMenuClick} />
             <Probe onReady={(value) => { api = value; }} />
         </AppMainLayoutProvider>;
-        const view = await render(content(undefined));
+        const view = await renderComponent(Content, { keys: undefined });
         await complete();
         await screen.findByText('Users navigation');
         const current = () => [...document.querySelectorAll('aside [data-menu-item][aria-current]')].map((item) => item.textContent);
         expect(current()).toEqual([]);
-        await view.rerender(content(['users']));
+        await view.updateProps({ keys: ['users'] });
         expect(current()).toEqual(['Users navigation']);
-        await view.rerender(content([]));
+        await view.updateProps({ keys: [] });
         expect(current()).toEqual([]);
-        await view.rerender(content(undefined));
+        await view.updateProps({ keys: undefined });
         expect(current()).toEqual([]);
-        await act(() => { api!.openTab({ key: 0, title: 'Zero' }); });
+        flushSync(() => { api!.openTab({ key: 0, title: 'Zero' }); });
         expect(current()).toEqual(['Zero navigation']);
         expect(onMenuClick).toHaveBeenCalledTimes(0);
     });
@@ -157,11 +148,11 @@ describe('Layout sidebar selection ownership', () => {
         const { loadMenus, complete } = createNavigationLoader();
         const onMenuClick = mock.fn();
         let api: UseAppMainLayoutTabsResult | undefined;
-        const content = (keys?: Key[]) => <AppMainLayoutProvider initialTabs={[{ key: 'users', title: 'Users' }, { key: 'reports', title: 'Reports' }]}>
+        const Mobile = ({ keys }: { keys?: Key[] }) => <AppMainLayoutProvider initialTabs={[{ key: 'users', title: 'Users' }, { key: 'reports', title: 'Reports' }]}>
             <Layout sidebarLoadMenus={loadMenus} sidebarSelectedKeys={keys} onSidebarMenuItemClick={onMenuClick} />
             <Probe onReady={(value) => { api = value; }} />
         </AppMainLayoutProvider>;
-        const view = await render(content());
+        const view = await renderComponent(Mobile, {});
         try {
             expect(document.querySelector('aside')).toBeNull();
             await fireEvent.click(screen.getByRole('button', { name: '切换侧边栏' }));
@@ -169,12 +160,12 @@ describe('Layout sidebar selection ownership', () => {
             const users = await screen.findByText('Users navigation');
             const reports = screen.getByText('Reports navigation');
             expect(users.closest('[data-menu-item]')?.getAttribute('aria-current')).toBe('page');
-            await act(() => { api!.activateTab('reports'); });
+            flushSync(() => { api!.activateTab('reports'); });
             await waitFor(() => expect(reports.closest('[data-menu-item]')?.getAttribute('aria-current')).toBe('page'));
             expect(users.closest('[data-menu-item]')?.hasAttribute('aria-current')).toBe(false);
-            await view.rerender(content([]));
+            await view.updateProps({ keys: [] });
             expect(document.querySelector('[data-menu-item][aria-current]')).toBeNull();
-            await view.rerender(content(['users']));
+            await view.updateProps({ keys: ['users'] });
             expect(users.closest('[data-menu-item]')?.getAttribute('aria-current')).toBe('page');
             expect(onMenuClick).toHaveBeenCalledTimes(0);
         } finally {
@@ -193,10 +184,11 @@ function restoreDescriptor(target: object, key: string, descriptor?: PropertyDes
 describe("Layout", () => {
     it('updates built-in toolbar names when locale changes without altering business tabs', async () => {
         const tabs: TabItem[] = [{ key: 'orders', title: 'Orders', children: <p>Business content</p> }];
-        const view = await render(<ConfigProvider locale="en-US"><AppMainLayoutProvider initialTabs={tabs}><Layout /></AppMainLayoutProvider></ConfigProvider>);
+        const Localized = ({ locale }: { locale: "en-US" | "zh-CN" }) => <ConfigProvider locale={locale}><AppMainLayoutProvider initialTabs={tabs}><Layout /></AppMainLayoutProvider></ConfigProvider>;
+        const view = await renderComponent(Localized, { locale: "en-US" });
         expect(screen.getByRole('button', { name: localeMessages['en-US'].appLayout.toggleSidebar })).toBeTruthy();
         expect(screen.getByRole('button', { name: localeMessages['en-US'].appLayout.notifications })).toBeTruthy();
-        await view.rerender(<ConfigProvider locale="zh-CN"><AppMainLayoutProvider initialTabs={tabs}><Layout /></AppMainLayoutProvider></ConfigProvider>);
+        await view.updateProps({ locale: "zh-CN" });
         expect(screen.getByRole('button', { name: localeMessages['zh-CN'].appLayout.toggleSidebar })).toBeTruthy();
         expect(screen.getByRole('tab', { name: 'Orders' })).toBeTruthy();
     });
@@ -225,11 +217,12 @@ describe("Layout", () => {
     });
     it("keeps the default main and uses a named region when embedded", async () => {
         const tabs: TabItem[] = [{ key: "dashboard", title: "控制台", children: <p>示例内容</p> }];
-        const view = await render(<AppMainLayoutProvider initialTabs={tabs}><Layout /></AppMainLayoutProvider>);
+        const Example = ({ embedded }: { embedded: boolean }) => <AppMainLayoutProvider initialTabs={tabs}>
+            <Layout contentLandmark={embedded ? { role: "region", "aria-label": "后台工作区示例" } : undefined} />
+        </AppMainLayoutProvider>;
+        const view = await renderComponent(Example, { embedded: false });
         expect(screen.getByRole("main").tagName).toBe("MAIN");
-        await view.rerender(<AppMainLayoutProvider initialTabs={tabs}>
-            <Layout contentLandmark={{ role: "region", "aria-label": "后台工作区示例" }} />
-        </AppMainLayoutProvider>);
+        await view.updateProps({ embedded: true });
         expect(screen.queryByRole("main")).toBeNull();
         expect(screen.getByRole("region", { name: "后台工作区示例" }).tagName).toBe("SECTION");
         expect(screen.getByText("示例内容")).toBeTruthy();
@@ -260,7 +253,7 @@ describe("Layout", () => {
             <Probe onReady={(r) => { api = r; }}/>
         </AppMainLayoutProvider>);
         expect(screen.queryByText("users-content")).toBeTruthy();
-        await act(() => { api!.closeTab("users"); });
+        flushSync(() => { api!.closeTab("users"); });
         expect(screen.queryByText("users-content")).toBeNull();
         expect(screen.queryByText("dashboard-content")).toBeTruthy();
     });
@@ -349,23 +342,21 @@ describe("Layout", () => {
         const tabs: TabItem[] = [
             { key: "dashboard", title: "控制台", closable: false, children: <div>dashboard-content</div> },
         ];
-        let resolveUser: ((value: HeaderUserEntity) => void) | null = null;
-        const loadHeaderUser = mock.fn(() => new Promise<HeaderUserEntity>((resolve) => {
-            resolveUser = resolve;
-        }));
+        const user = Promise.withResolvers<HeaderUserEntity>();
+        const loadHeaderUser = mock.fn(() => user.promise);
         await render(<AppMainLayoutProvider initialTabs={tabs} initialActiveTabKey="dashboard">
             <Layout headerLoadUser={loadHeaderUser}/>
         </AppMainLayoutProvider>);
         expect(loadHeaderUser).toHaveBeenCalledTimes(1);
         expect(await screen.findByRole("button", { name: "加载用户" })).toBeTruthy();
-        await act(async () => {
-            resolveUser?.({
+        await (async () => {
+            user.resolve({
                 name: "Admin",
                 roleName: "系统管理员",
                 avatar: "A",
             });
             await Promise.resolve();
-        });
+        })(); flushSync();
         expect(await screen.findByText("Admin")).toBeTruthy();
         expect(screen.getByText("系统管理员")).toBeTruthy();
     });
@@ -382,15 +373,15 @@ describe("Layout", () => {
         await render(<AppMainLayoutProvider initialTabs={tabs} initialActiveTabKey="dashboard">
             <Layout headerLoadUser={loadHeaderUser} onSwitchRole={onSwitchRole} onLogout={onLogout}/>
         </AppMainLayoutProvider>);
-        await act(async () => {
+        await (async () => {
             resolveHeaderUser?.({ name: "Admin", avatar: "A", roleName: "系统管理员" });
             await Promise.resolve();
-        });
+        })(); flushSync();
         const userButton = await screen.findByRole("button", { name: "Admin" });
-        await fireEvent(userButton, new MouseEvent("mouseover", { bubbles: true }));
+        await fireEvent(userButton.parentElement!, new MouseEvent("mouseenter"));
         await fireEvent.click(await screen.findByRole("menuitem", { name: "切换角色" }));
         expect(onSwitchRole).toHaveBeenCalledTimes(1);
-        await fireEvent(userButton, new MouseEvent("mouseover", { bubbles: true }));
+        await fireEvent(userButton.parentElement!, new MouseEvent("mouseenter"));
         await fireEvent.click(await screen.findByRole("menuitem", { name: "退出登录" }));
         expect(onLogout).toHaveBeenCalledTimes(1);
     });
@@ -425,13 +416,13 @@ describe("Layout", () => {
         await render(<AppMainLayoutProvider initialTabs={tabs} initialActiveTabKey="dashboard">
             <Layout headerLoadUser={loadHeaderUser} sidebarLoadMenus={loadSidebarMenus}/>
         </AppMainLayoutProvider>);
-        await act(async () => {
+        await (async () => {
             resolveHeaderUser?.(resolvedUser);
             await Promise.resolve();
             await Promise.resolve();
             resolveSidebarMenus?.(menuItems);
             await Promise.resolve();
-        });
+        })(); flushSync();
         expect(await screen.findByText("Admin")).toBeTruthy();
         expect(loadHeaderUser).toHaveBeenCalledTimes(1);
         expect(loadSidebarMenus).toHaveBeenCalledTimes(1);
@@ -452,13 +443,39 @@ describe("Layout", () => {
         await render(<AppMainLayoutProvider initialTabs={tabs} initialActiveTabKey="dashboard">
             <Layout headerLoadUser={loadHeaderUser} sidebarLoadMenus={loadSidebarMenus}/>
         </AppMainLayoutProvider>);
-        await act(async () => {
+        await (async () => {
             rejectHeaderUser?.(new Error("failed"));
             await Promise.resolve();
             await Promise.resolve();
-        });
+        })(); flushSync();
         expect(await screen.findByRole("button", { name: "用户菜单" })).toBeTruthy();
         expect(loadHeaderUser).toHaveBeenCalledTimes(1);
         expect(loadSidebarMenus).toHaveBeenCalledTimes(0);
     });
+});
+
+
+it('keeps a typed draft when switching tabs and resets only the target panel on reload', async () => {
+    let api!: UseAppMainLayoutTabsResult;
+    const tabs = [
+        { key: 'a', title: 'A', children: <input aria-label="draft A" defaultValue="a" /> },
+        { key: 'b', title: 'B', children: <input aria-label="draft B" defaultValue="b" /> },
+    ];
+    const view = await render(<AppMainLayoutProvider initialTabs={tabs}>
+        <Layout />
+        <Probe onReady={value => { api = value; }} />
+    </AppMainLayoutProvider>);
+    const draft = (name: string) => view.container.querySelector<HTMLInputElement>('input[aria-label="draft ' + name + '"]')!;
+    const a = draft('A');
+    const b = draft('B');
+    a.value = 'unsaved';
+    flushSync(() => api.activateTab('b'));
+    expect(a.closest('[role="tabpanel"]')?.hasAttribute('hidden')).toBe(true);
+    flushSync(() => api.activateTab('a'));
+    expect(draft('A')).toBe(a);
+    expect(a.value).toBe('unsaved');
+    flushSync(() => api.reloadTab('a'));
+    expect(draft('A')).not.toBe(a);
+    expect(draft('A').value).toBe('a');
+    expect(draft('B')).toBe(b);
 });

@@ -86,129 +86,129 @@ const token = defineTokens({
         'max-width': `var(${vars['root.max-width']}, 100%)`
     },
     'body': {
-        'color': `var(${vars['body.color']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
+        'color': `var(${vars['body.color']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
         'font-family': `var(${vars['body.font-family']}, var(--token-semantic-typography-body-font-family, var(--token-global-font-family-material, 'Roboto', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', sans-serif)))`,
         'font-size': `var(${vars['body.font-size']}, var(--token-semantic-typography-body-large-font-size, var(--token-global-font-size-md, 16px)))`,
         'line-height': `var(${vars['body.line-height']}, var(--token-semantic-typography-body-large-line-height, var(--token-global-line-height-16-24, 1.5)))`
     },
     'heading': {
-        'color': `var(${vars['heading.color']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`
+        'color': `var(${vars['heading.color']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`
     },
     'lead': {
-        'color': `var(${vars['lead.color']}, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))))`
+        'color': `var(${vars['lead.color']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`
     },
     'link': {
-        'color': `var(${vars['link.color']}, var(--token-semantic-color-text-link, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078))))`,
-        'color-hover': `var(${vars['link.color-hover']}, var(--token-semantic-color-text-link-hover, var(--token-global-purple-30, oklch(0.41029262 0.13369038 292.705951))))`,
-        'transition': `var(${vars['link.transition']}, color var(--token-semantic-motion-effects-fast, var(--token-global-duration-150, 150ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`,
-        'outline-color-focus': `var(${vars['link.outline-color-focus']}, var(--token-semantic-color-focus-ring, var(--token-semantic-color-border-focus, var(--token-global-purple-40, oklch(0.49552086 0.13045663 293.709078)))))`,
+        'color': `var(${vars['link.color']}, var(--token-semantic-color-text-link, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
+        'color-hover': `var(${vars['link.color-hover']}, var(--token-semantic-color-text-link-hover, var(--token-global-tide-30, oklch(0.400 0.064 177))))`,
+        'transition': `var(${vars['link.transition']}, color var(--token-semantic-motion-effects-fast, var(--token-global-duration-fast, 100ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`,
+        'outline-color-focus': `var(${vars['link.outline-color-focus']}, var(--token-semantic-color-focus-ring, var(--token-semantic-color-border-focus, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`,
         'outline-width-focus': `var(${vars['link.outline-width-focus']}, 2px)`,
         'outline-offset-focus': `var(${vars['link.outline-offset-focus']}, 2px)`
     },
     'strong': {
-        'color': `var(${vars['strong.color']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
+        'color': `var(${vars['strong.color']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
         'font-weight': `var(${vars['strong.font-weight']}, var(--token-semantic-font-weight-strong, var(--token-global-font-weight-bold, 700)))`
     },
     'list': {
         'counter': {
-            'color': `var(${vars['list.counter.color']}, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))))`
+            'color': `var(${vars['list.counter.color']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`
         },
         'bullet': {
-            'color': `var(${vars['list.bullet.color']}, var(--token-semantic-color-border-hover, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`
+            'color': `var(${vars['list.bullet.color']}, var(--token-semantic-color-border-hover, var(--token-global-ink-10, oklch(0.232 0.016 208))))`
         }
     },
     'hr': {
-        'border-color': `var(${vars['hr.border-color']}, var(--token-semantic-color-border-default, var(--token-global-material-neutral-variant-50, oklch(0.56674707 0.01627446 308.142182))))`
+        'border-color': `var(${vars['hr.border-color']}, var(--token-semantic-color-border-default, var(--token-global-ink-50, oklch(0.57 0.016 208))))`
     },
     'blockquote': {
-        'color': `var(${vars['blockquote.color']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
-        'border-color': `var(${vars['blockquote.border-color']}, var(--token-semantic-color-border-default, var(--token-global-material-neutral-variant-50, oklch(0.56674707 0.01627446 308.142182))))`,
+        'color': `var(${vars['blockquote.color']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
+        'border-color': `var(${vars['blockquote.border-color']}, var(--token-semantic-color-border-default, var(--token-global-ink-50, oklch(0.57 0.016 208))))`,
         'font-weight': `var(${vars['blockquote.font-weight']}, var(--token-semantic-font-weight-body, var(--token-global-font-weight-regular, 400)))`
     },
     'caption': {
-        'color': `var(${vars['caption.color']}, var(--token-semantic-color-text-secondary, var(--token-global-material-neutral-variant-30, oklch(0.39805288 0.01735545 303.720936))))`
+        'color': `var(${vars['caption.color']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`
     },
     'code': {
-        'color': `var(${vars['code.color']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
+        'color': `var(${vars['code.color']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
         'background-color': `var(${vars['code.background-color']}, var(--token-semantic-color-fill-subtle, var(--token-semantic-color-fill-inactive, var(--token-global-zinc-100, oklch(0.950 0.003 286)))))`,
         'border-radius': `var(${vars['code.border-radius']}, var(--token-semantic-radius-sm, var(--token-global-radius-2, 4px)))`,
         'font-weight': `var(${vars['code.font-weight']}, var(--token-semantic-font-weight-body, var(--token-global-font-weight-regular, 400)))`
     },
     'pre': {
-        'color': `var(${vars['pre.color']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
+        'color': `var(${vars['pre.color']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
         'background-color': `var(${vars['pre.background-color']}, var(--token-semantic-color-fill-subtle, var(--token-semantic-color-fill-inactive, var(--token-global-zinc-100, oklch(0.950 0.003 286)))))`,
         'font-weight': `var(${vars['pre.font-weight']}, var(--token-semantic-font-weight-body, var(--token-global-font-weight-regular, 400)))`
     },
     'kbd': {
-        'color': `var(${vars['kbd.color']}, var(--token-semantic-color-text-primary, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
-        'box-shadow': `var(${vars['kbd.box-shadow']}, 0 0 0 1px var(--token-semantic-color-border-strong, var(--token-global-material-neutral-10, oklch(0.22652446 0.00999107 303.713695))))`,
+        'color': `var(${vars['kbd.color']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
+        'box-shadow': `var(${vars['kbd.box-shadow']}, 0 0 0 1px var(--token-semantic-color-border-strong, var(--token-global-ink-10, oklch(0.232 0.016 208))))`,
         'font-weight': `var(${vars['kbd.font-weight']}, var(--token-semantic-typography-label-font-weight, var(--token-global-font-weight-medium, 500)))`
     },
     'table': {
         'heading': {
-            'border-color': `var(${vars['table.heading.border-color']}, var(--token-semantic-data-table-border-color, var(--token-semantic-color-border-subtle, var(--token-global-material-neutral-variant-80, oklch(0.82874810 0.01775809 308.222736)))))`,
-            'background-color': `var(${vars['table.heading.background-color']}, var(--token-semantic-data-table-header-background, var(--token-semantic-color-surface-container, var(--token-global-material-neutral-94, oklch(0.95362610 0.01470533 312.243326)))))`
+            'border-color': `var(${vars['table.heading.border-color']}, var(--token-semantic-data-table-border-color, var(--token-semantic-color-border-subtle, var(--token-global-ink-80, oklch(0.81 0.009 208)))))`,
+            'background-color': `var(${vars['table.heading.background-color']}, var(--token-semantic-data-table-header-background, var(--token-semantic-color-surface-container, var(--token-global-ink-94, oklch(0.96 0.004 208)))))`
         },
         'cell': {
-            'border-color': `var(${vars['table.cell.border-color']}, var(--token-semantic-data-table-border-color, var(--token-semantic-color-border-subtle, var(--token-global-material-neutral-variant-80, oklch(0.82874810 0.01775809 308.222736)))))`
+            'border-color': `var(${vars['table.cell.border-color']}, var(--token-semantic-data-table-border-color, var(--token-semantic-color-border-subtle, var(--token-global-ink-80, oklch(0.81 0.009 208)))))`
         },
         'border-radius': `var(${vars['table.border-radius']}, var(--token-semantic-data-table-radius, var(--token-global-radius-6, 12px)))`
     },
     'inverse': {
         'body': {
-            'color': `var(${vars['inverse.body.color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))) 82%, transparent))`
+            'color': `var(${vars['inverse.body.color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))) 82%, transparent))`
         },
         'heading': {
-            'color': `var(${vars['inverse.heading.color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))) 92%, transparent))`
+            'color': `var(${vars['inverse.heading.color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))) 92%, transparent))`
         },
         'lead': {
-            'color': `var(${vars['inverse.lead.color']}, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))))`
+            'color': `var(${vars['inverse.lead.color']}, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))))`
         },
         'link': {
-            'color': `var(${vars['inverse.link.color']}, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))))`,
-            'outline-color-focus': `var(${vars['inverse.link.outline-color-focus']}, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))))`,
-            'color-hover': `var(${vars['inverse.link.color-hover']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))) 80%, transparent))`
+            'color': `var(${vars['inverse.link.color']}, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))))`,
+            'outline-color-focus': `var(${vars['inverse.link.outline-color-focus']}, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))))`,
+            'color-hover': `var(${vars['inverse.link.color-hover']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))) 80%, transparent))`
         },
         'strong': {
-            'color': `var(${vars['inverse.strong.color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))) 92%, transparent))`
+            'color': `var(${vars['inverse.strong.color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))) 92%, transparent))`
         },
         'list': {
             'counter': {
-                'color': `var(${vars['inverse.list.counter.color']}, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))))`
+                'color': `var(${vars['inverse.list.counter.color']}, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))))`
             },
             'bullet': {
-                'color': `var(${vars['inverse.list.bullet.color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))) 60%, transparent))`
+                'color': `var(${vars['inverse.list.bullet.color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))) 60%, transparent))`
             }
         },
         'hr': {
-            'border-color': `var(${vars['inverse.hr.border-color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))) 24%, transparent))`
+            'border-color': `var(${vars['inverse.hr.border-color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))) 24%, transparent))`
         },
         'blockquote': {
-            'color': `var(${vars['inverse.blockquote.color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))) 85%, transparent))`,
-            'border-color': `var(${vars['inverse.blockquote.border-color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))) 24%, transparent))`
+            'color': `var(${vars['inverse.blockquote.color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))) 85%, transparent))`,
+            'border-color': `var(${vars['inverse.blockquote.border-color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))) 24%, transparent))`
         },
         'caption': {
-            'color': `var(${vars['inverse.caption.color']}, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))))`
+            'color': `var(${vars['inverse.caption.color']}, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))))`
         },
         'code': {
-            'color': `var(${vars['inverse.code.color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))) 90%, transparent))`,
-            'background-color': `var(${vars['inverse.code.background-color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))) 8%, transparent))`
+            'color': `var(${vars['inverse.code.color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))) 90%, transparent))`,
+            'background-color': `var(${vars['inverse.code.background-color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))) 8%, transparent))`
         },
         'pre': {
-            'color': `var(${vars['inverse.pre.color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))) 75%, transparent))`,
-            'background-color': `var(${vars['inverse.pre.background-color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))) 8%, transparent))`
+            'color': `var(${vars['inverse.pre.color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))) 75%, transparent))`,
+            'background-color': `var(${vars['inverse.pre.background-color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))) 8%, transparent))`
         },
         'kbd': {
-            'color': `var(${vars['inverse.kbd.color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))) 90%, transparent))`,
-            'box-shadow': `var(${vars['inverse.kbd.box-shadow']}, 0 0 0 1px color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))) 45%, transparent))`
+            'color': `var(${vars['inverse.kbd.color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))) 90%, transparent))`,
+            'box-shadow': `var(${vars['inverse.kbd.box-shadow']}, 0 0 0 1px color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))) 45%, transparent))`
         },
         'table': {
             'heading': {
-                'border-color': `var(${vars['inverse.table.heading.border-color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))) 15%, transparent))`,
-                'background-color': `var(${vars['inverse.table.heading.background-color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))) 5%, transparent))`
+                'border-color': `var(${vars['inverse.table.heading.border-color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))) 15%, transparent))`,
+                'background-color': `var(${vars['inverse.table.heading.background-color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))) 5%, transparent))`
             },
             'cell': {
-                'border-color': `var(${vars['inverse.table.cell.border-color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-material-neutral-95, oklch(0.95905613 0.01234763 317.742090))) 8%, transparent))`
+                'border-color': `var(${vars['inverse.table.cell.border-color']}, color-mix(in oklch, var(--token-semantic-color-text-inverse, var(--token-global-ink-95, oklch(0.968 0.004 208))) 8%, transparent))`
             }
         }
     },

@@ -163,7 +163,7 @@ describe('公开文档会话契约', () => {
         } finally { session.dispose(); }
     });
 
-    it('同一轮调用连续历史和导出不会读取 React 旧快照；提取不下载、不清除修改', async () => {
+    it('同一轮调用连续历史和导出不会读取 AOT DOM 旧快照；提取不下载、不清除修改', async () => {
         const session = await opened();
         try {
             await session.edit({ kind: 'insert', at: 1 }, session.getState().document!.revision);

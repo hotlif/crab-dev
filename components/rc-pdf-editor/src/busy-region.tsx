@@ -1,10 +1,10 @@
-import { useEffect, useEffectEvent, useRef, type KeyboardEvent, type ReactNode, type SyntheticEvent } from 'react';
+import { useEffect, useEvent, useRef, type Child } from '@crab-dev/aot-dom';
 
 /** 短暂提交只拦截修改，不改变字段外观、焦点或滚动位置。 */
-export default function BusyRegion({ busy, className, children }: { busy: boolean; className?: string; children: ReactNode }) {
+export default function BusyRegion({ busy, className, children }: { busy: boolean; className?: string; children: Child }) {
     // 可变实例状态：在浏览器写入输入内容前拦截输入法、粘贴等原生编辑事件。
     const root = useRef<HTMLDivElement>(null);
-    const beforeInput = useEffectEvent((event: Event) => {
+    const beforeInput = useEvent((event: Event) => {
         if (busy) { event.preventDefault(); event.stopPropagation(); }
     });
     useEffect(() => {
@@ -16,10 +16,10 @@ export default function BusyRegion({ busy, className, children }: { busy: boolea
             node.removeEventListener('beforeinput', onBeforeInput, true);
         };
     }, []);
-    function guard(event: SyntheticEvent) {
+    function guard(event: Event) {
         if (busy) { event.preventDefault(); event.stopPropagation(); }
     }
-    function pointer(event: SyntheticEvent) {
+    function pointer(event: Event) {
         // 滚动槽不是编辑控件；等待期间仍允许拖动面板滚动条。
         if (event.target instanceof Element && event.target.closest('input, textarea, button, [role="combobox"], [role="treeitem"], [role="option"], [role="slider"], [role="checkbox"]')) guard(event);
     }

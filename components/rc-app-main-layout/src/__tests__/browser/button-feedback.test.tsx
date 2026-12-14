@@ -1,24 +1,25 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
+import { fireEvent, render, screen } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import Layout, { AppMainLayoutProvider } from '../../../esm/index.mjs';
 import token from '../../token.js';
 import compiledCss from '../../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
 describe('Layout tab menu compiled CSS contract', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`keeps ${designSystem}/${colorMode} neutral menu feedback across focus and press`, async () => {
                 await render(<ConfigProvider designSystem={designSystem} colorMode={colorMode}>
                     <style>{compiledCss}</style>
-                    <div style={{ width: 900, height: 480 }}>
+                    <div style={{ width: '900px', height: '480px' }}>
                         <AppMainLayoutProvider initialTabs={[{ key: 'dashboard', title: 'Dashboard', closable: false, children: 'Body' }]}>
                             <Layout fullscreenable={false} />
                         </AppMainLayoutProvider>
                     </div>
                 </ConfigProvider>);
                 const tab = screen.getByRole('tab', { name: 'Dashboard' });
-                await act(async () => { tab.focus(); });
+                await (async () => { tab.focus(); })(); flushSync();
                 await fireEvent.keyDown(tab, { key: 'F10', shiftKey: true });
                 const button = screen.getByRole('menuitem', { name: '重新加载页面' }) as HTMLButtonElement;
                 const disabled = screen.getByRole('menuitem', { name: '关闭' }) as HTMLButtonElement;
@@ -28,12 +29,12 @@ describe('Layout tab menu compiled CSS contract', () => {
                 witness.style.backgroundColor = token.tab['context-menu'].item['background-color-hover'];
                 button.parentElement!.append(witness);
                 try {
-                    await act(async () => { button.blur(); });
+                    await (async () => { button.blur(); })(); flushSync();
                     const expected = getComputedStyle(witness);
                     expect(getComputedStyle(button).color).toBe(expected.color);
                     expect(getComputedStyle(button).backgroundColor).toBe('rgba(0, 0, 0, 0)');
                     const initial = button.getBoundingClientRect();
-                    await act(async () => { button.focus(); });
+                    await (async () => { button.focus(); })(); flushSync();
                     expect(document.activeElement).toBe(button);
                     expect(button.matches(':focus-visible')).toBe(true);
                     expect(getComputedStyle(button).backgroundColor).toBe(expected.backgroundColor);

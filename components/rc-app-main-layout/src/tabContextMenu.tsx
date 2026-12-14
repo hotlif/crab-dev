@@ -1,20 +1,19 @@
-import type { FC, ReactNode } from "react";
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import type { Component, Child } from "@crab-dev/aot-dom";
+import { Fragment, bind, useEffect, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
+import { createPortal } from "@crab-dev/aot-dom";
 import { cx } from "@crab-dev/css";
 import { usePresence, useEventCallback } from "@crab-dev/rc-hooks";
 import { registerOverlayLayer, resolveOverlayRoot } from '@crab-dev/rc-hooks/internal';
-import { ConfigBoundary, useConfig } from "@crab-dev/rc-config-provider";
-import { macosMenuStyle } from './layout.designs.js';
+import { ConfigBoundary } from "@crab-dev/rc-config-provider";
 import Button from '@crab-dev/rc-button';
 import { menuStyle, itemBaseStyle, itemDisabledStyle, separatorStyle, itemIconStyle, itemIconDisabledStyle } from "./tabContextMenu.styles.js";
 export interface TabContextMenuItem {
-    /** 稳定标识，用于 React key 与点击分发 */
+    /** 稳定标识，用于 DOM key 与点击分发 */
     id: string
     /** 前置图标；统一占用 16px 方格，不传则保留空位以对齐其他有图标的项 */
-    icon?: ReactNode
+    icon?: Child
     /** 显示文本 */
-    label: ReactNode
+    label: Child
     /** 点击回调；菜单会在调用前关闭 */
     onSelect: () => void
     /** 是否禁用 */
@@ -58,12 +57,11 @@ function clampToViewport(x: number, y: number, w: number, h: number, view: Windo
     return { left, top };
 }
 
-const TabContextMenu: FC<TabContextMenuProps> = ({ x, y, items, onClose, anchor, open = true, onExitComplete }) => {
-    const { designSystem } = useConfig();
+const TabContextMenu: Component<TabContextMenuProps> = ({ x, y, items, onClose, anchor, open = true, onExitComplete }) => {
     const ref = useRef<HTMLUListElement>(null);
-    const presence = usePresence<HTMLUListElement>(open, onExitComplete);
+    const presence = usePresence<HTMLUListElement>(() => open, () => onExitComplete?.());
     const [pos, setPos] = useState<{ left: number, top: number }>({ left: x, top: y });
-    const close = useEventCallback(onClose);
+    const close = useEventCallback(() => onClose());
     const ownerDocument = anchor?.ownerDocument ?? (typeof document === 'undefined' ? null : document);
     const ownerWindow = ownerDocument?.defaultView ?? null;
 
@@ -72,7 +70,7 @@ const TabContextMenu: FC<TabContextMenuProps> = ({ x, y, items, onClose, anchor,
         if (!el) return;
         const rect = el.getBoundingClientRect();
         setPos(clampToViewport(x, y, rect.width, rect.height, ownerWindow));
-    }, [x, y, ownerWindow]);
+    }, () => [x, y, ownerWindow, open]);
 
     useLayoutEffect(() => {
         const element = ref.current;
@@ -80,7 +78,7 @@ const TabContextMenu: FC<TabContextMenuProps> = ({ x, y, items, onClose, anchor,
         const layer = registerOverlayLayer(element, close, anchor ?? ownerDocument?.activeElement ?? null);
         element.querySelector<HTMLButtonElement>('button:not(:disabled):not([aria-disabled="true"])')?.focus();
         return () => layer.release();
-    }, [anchor, close, open, ownerDocument]);
+    }, () => [anchor, close, open, ownerDocument]);
 
     useEffect(() => {
         if (!open || !ownerWindow) return;
@@ -102,11 +100,45 @@ const TabContextMenu: FC<TabContextMenuProps> = ({ x, y, items, onClose, anchor,
             ownerWindow.removeEventListener("blur", handleDismiss);
             ownerWindow.removeEventListener("scroll", handleDismiss, true);
         };
-    }, [close, open, ownerWindow]);
+    });
 
-    if (!ownerDocument || !presence.present) return null;
+    if (!ownerDocument) return null;
 
-    const hasAnyIcon = items.some((item) => item.icon !== undefined);
+    const hasAnyIcon = () => items.some((item) => item.icon !== undefined);
+
+    const commands = bind(() => items.map((item) => (
+        <Fragment key={item.id}>
+            <li role="none">
+                <Button
+                    type="button"
+                    appearance="text"
+                    size="xs"
+                    role="menuitem"
+                    disabled={item.disabled}
+                    aria-disabled={item.disabled || undefined}
+                    className={cx.call(undefined, itemBaseStyle, item.disabled && itemDisabledStyle)}
+                    icon={hasAnyIcon() ? (
+                        <span
+                            aria-hidden
+                            className={cx.call(undefined, itemIconStyle, item.disabled && itemIconDisabledStyle)}
+                        >
+                            {item.icon}
+                        </span>
+                    ) : undefined}
+                    onClick={() => {
+                        if (item.disabled) return;
+                        onClose();
+                        item.onSelect();
+                    }}
+                >
+                    {item.label}
+                </Button>
+            </li>
+            {item.separatorAfter ? (
+                <li className={separatorStyle} role="separator" aria-hidden />
+            ) : null}
+        </Fragment>
+    )), () => [items]);
 
     const node = (
         <ul
@@ -114,11 +146,11 @@ const TabContextMenu: FC<TabContextMenuProps> = ({ x, y, items, onClose, anchor,
                 ref.current = element;
                 presence.ref(element);
             }}
-            data-state={presence.state}
+            data-state={() => presence.state}
             inert={!open}
             aria-hidden={!open || undefined}
-            className={cx(menuStyle, designSystem === 'macos' && macosMenuStyle)}
-            style={{ left: pos.left, top: pos.top }}
+            className={() => menuStyle}
+            style={() => ({ left: pos.left + 'px', top: pos.top + 'px' })}
             role="menu"
             onKeyDown={event => {
                 const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled):not([aria-disabled="true"])')];
@@ -133,43 +165,14 @@ const TabContextMenu: FC<TabContextMenuProps> = ({ x, y, items, onClose, anchor,
             }}
             onContextMenu={(e) => e.preventDefault()}
         >
-            {items.map((item) => (
-                <Fragment key={item.id}>
-                    <li role="none">
-                        <Button
-                            type="button"
-                            appearance="text"
-                            size="xs"
-                            role="menuitem"
-                            disabled={item.disabled}
-                            aria-disabled={item.disabled || undefined}
-                            className={cx.call(undefined, itemBaseStyle, item.disabled && itemDisabledStyle)}
-                            icon={hasAnyIcon ? (
-                                <span
-                                    aria-hidden
-                                    className={cx.call(undefined, itemIconStyle, item.disabled && itemIconDisabledStyle)}
-                                >
-                                    {item.icon}
-                                </span>
-                            ) : undefined}
-                            onClick={() => {
-                                if (item.disabled) return;
-                                onClose();
-                                item.onSelect();
-                            }}
-                        >
-                            {item.label}
-                        </Button>
-                    </li>
-                    {item.separatorAfter ? (
-                        <li className={separatorStyle} role="separator" aria-hidden />
-                    ) : null}
-                </Fragment>
-            ))}
+            {commands}
         </ul>
     );
 
-    return createPortal(<ConfigBoundary>{node}</ConfigBoundary>, anchor ? resolveOverlayRoot(anchor) : ownerDocument.body);
+    const portal = bind(() => createPortal(
+        <ConfigBoundary>{node}</ConfigBoundary>, anchor ? resolveOverlayRoot(anchor) : ownerDocument.body,
+    ), () => [anchor]);
+    return () => presence.present ? portal() : null;
 };
 
 export default TabContextMenu;

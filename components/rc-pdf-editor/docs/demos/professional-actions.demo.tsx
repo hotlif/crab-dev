@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import PdfEditor, { PDF_EDITOR_ACTIONS, createRegionOcrPlugin, type PdfEditorRef, type PdfEditorState, type PdfEditorPlugin, type PdfRegionImage, type PdfExportResult, type PdfFont } from '@crab-dev/rc-pdf-editor';
 import Button from '@crab-dev/rc-button';
@@ -43,8 +43,8 @@ export default function ProfessionalActionsDemo() {
             },
         }] };
     });
-    useEffect(() => { if (!region) return; const url = URL.createObjectURL(region.blob); setRegionUrl(url); return () => URL.revokeObjectURL(url); }, [region]);
-    useEffect(() => { if (!exported) return; const url = URL.createObjectURL(exported.blob); setExportUrl(url); return () => URL.revokeObjectURL(url); }, [exported]);
+    useEffect(() => { if (!region) return; const url = URL.createObjectURL(region.blob); setRegionUrl(url); return () => URL.revokeObjectURL(url); });
+    useEffect(() => { if (!exported) return; const url = URL.createObjectURL(exported.blob); setExportUrl(url); return () => URL.revokeObjectURL(url); });
     async function run(command: (instance: PdfEditorRef) => Promise<void>) {
         if (!editor.current) return;
         try { setFailure(''); await command(editor.current); } catch (error) { setFailure(error instanceof Error ? error.message : String(error)); }

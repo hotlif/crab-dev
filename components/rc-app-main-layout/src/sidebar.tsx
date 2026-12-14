@@ -1,7 +1,6 @@
-import { type HTMLAttributes, type FC, useState, useEffect, type Key, type ReactNode } from "react";
+import { type HTMLAttributes, type Component, useState, useLayoutEffect, type Key, type Child } from "@crab-dev/aot-dom";
 import { cx } from "@crab-dev/css";
-import { useLocale, useConfig } from '@crab-dev/rc-config-provider';
-import { macosSidebarStyle } from './layout.designs.js';
+import { useLocale } from '@crab-dev/rc-config-provider';
 import RcMenu from "@crab-dev/rc-menu";
 import Button from "@crab-dev/rc-button";
 import type { MenuItem } from "@crab-dev/rc-menu";
@@ -9,8 +8,8 @@ import Skeleton from "@crab-dev/rc-skeleton";
 import type { HeaderUserEntity } from "./types.js";
 import { sidebarStyle, logoRowStyle, logoActionStyle, logoRowCollapsedStyle, logoStyle, logoTitleStyle, menuWrapStyle, menuSkeletonWrapStyle, menuSkeletonItemStyle } from "./sidebar.styles.js";
 export interface SidebarBodyProps {
-    logo?: ReactNode
-    title?: ReactNode
+    logo?: Child
+    title?: Child
     onLogoClick?: () => void
     loadMenus?: (headerUser?: HeaderUserEntity) => Promise<MenuItem[]>
     onMenuItemClick?: (param: { item: MenuItem; path: MenuItem[] }) => void
@@ -25,7 +24,7 @@ export interface SidebarProps extends Omit<HTMLAttributes<HTMLElement>, "title">
  * 侧边栏内容体（logo 区 + 菜单），不含容器样式。
  * 可在桌面端 Sidebar 和移动端 Drawer 中共用。
  */
-export const SidebarBody: FC<SidebarBodyProps> = ({
+export const SidebarBody: Component<SidebarBodyProps> = ({
     logo,
     title,
     onLogoClick,
@@ -34,12 +33,12 @@ export const SidebarBody: FC<SidebarBodyProps> = ({
     selectedKeys,
     collapsed = false,
 }) => {
-    const { messages } = useLocale();
+    const locale = useLocale();
     const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
     const [menuLoading, setMenuLoading] = useState(false);
     const [openKeys, setOpenKeys] = useState<Key[]>([]);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!loadMenus) {
             setMenuLoading(false);
             return;
@@ -63,17 +62,17 @@ export const SidebarBody: FC<SidebarBodyProps> = ({
         return () => {
             cancelled = true;
         };
-    }, [loadMenus]);
+    }, () => [loadMenus]);
 
     return (
         <>
             {logo || title ? (
-                onLogoClick ? <Button
+                onLogoClick ? <Button key="logo"
                     type="button"
                     appearance="text"
                     className={logoActionStyle}
                     onClick={onLogoClick}
-                    aria-label={typeof title === 'string' ? title : messages.appLayout.logo}
+                    aria-label={typeof title === 'string' ? title : locale.messages.appLayout.logo}
                 >
                     <span className={cx(logoRowStyle, collapsed && logoRowCollapsedStyle)}>
                         {logo ? <span className={logoStyle}>{logo}</span> : null}
@@ -96,7 +95,7 @@ export const SidebarBody: FC<SidebarBodyProps> = ({
                         <span className={menuSkeletonItemStyle}><Skeleton variant="text" width="80%" size="medium" /></span>
                     </div>
                 ) : (
-                    <RcMenu
+                    <RcMenu key="menu"
                         inlineCollapsed={collapsed}
                         selectedKeys={selectedKeys}
                         openKeys={openKeys}
@@ -114,7 +113,7 @@ export const SidebarBody: FC<SidebarBodyProps> = ({
     );
 };
 
-const Sidebar: FC<SidebarProps> = ({
+const Sidebar: Component<SidebarProps> = ({
     className,
     loadMenus,
     logo,
@@ -125,10 +124,9 @@ const Sidebar: FC<SidebarProps> = ({
     collapsed,
     ...restProps
 }) => {
-    const { designSystem } = useConfig();
     return (
         <aside
-            className={cx.call(undefined, sidebarStyle, designSystem === 'macos' && macosSidebarStyle, className)}
+            className={() => cx.call(undefined, sidebarStyle, className)}
             data-collapsed={collapsed ? "true" : "false"}
             {...restProps}
         >

@@ -1,10 +1,10 @@
-import { createRoot, type Root } from 'react-dom/client';
+import { ErrorBoundary, flushSync, mount as mountEditor, useCell } from '@crab-dev/aot-dom';
 import ConfigProvider, { type ConfigDesignSystem, type ConfigColorMode, type ConfigSize, type ConfigDensity, type ConfigLocale, type ConfigDirection } from '@crab-dev/rc-config-provider';
 import { designSystemRegistry, normalizeBrandColor } from '@crab-dev/rc-token-semantic';
 import PdfEditor from './pdf-editor.js';
 import { PdfEditorError } from './types.js';
 import type {
-    PdfDocumentInput, PdfEditorRef, PdfEditorRuntime, PdfEditorState,
+    PdfDocumentInput, PdfEditorProps, PdfEditorRef, PdfEditorRuntime, PdfEditorState,
     PdfFont, PdfDocumentChangeGuard, PdfSaveHandler, PdfOperationOptions,
     PdfPageRegion, PdfRegionSelection, PdfRegionCaptureOptions,
 } from './types.js';
@@ -35,7 +35,7 @@ function deferredEditor() {
     return { promise, resolve, reject };
 }
 
-/** 注册是显式行为；导入 React 包不会访问 HTMLElement 或自动注册标签。 */
+/** 仅在显式注册时访问 HTMLElement，导入组件包不会自动注册标签。 */
 export function definePdfEditor(options: PdfEditorElementOptions): PdfEditorElementConstructor {
     const tagName = options.tagName ?? 'crab-pdf-editor';
     const existing = globalThis.customElements.get(tagName);
@@ -45,7 +45,8 @@ export function definePdfEditor(options: PdfEditorElementOptions): PdfEditorElem
 
     class CrabPdfEditor extends HTMLElement implements PdfEditorRef {
         static observedAttributes = ['readonly', 'design-system', 'color-mode', 'brand-color', 'size', 'density', 'lang', 'dir', 'nonce'];
-        private root?: Root;
+        private root?: () => void;
+        private refreshHost?: () => void;
         private staticStyle?: HTMLStyleElement;
         private adoptedSheet?: CSSStyleSheet;
         private api?: PdfEditorRef;
@@ -129,7 +130,7 @@ export function definePdfEditor(options: PdfEditorElementOptions): PdfEditorElem
         }
 
         disconnectedCallback() {
-            // 同一任务内的 DOM 移动保留会话；真正移除才清理 Worker 和 React root。
+            // 同一任务内的 DOM 移动保留会话；真正移除才清理 Worker 和 AOT DOM 实例。
             queueMicrotask(() => { if (!this.isConnected) this.dispose(); });
         }
 
@@ -204,41 +205,60 @@ export function definePdfEditor(options: PdfEditorElementOptions): PdfEditorElem
                 const mount = this.ownerDocument.createElement('div');
                 mount.setAttribute('part', 'container');
                 shadow.replaceChildren(mount);
-                this.root = createRoot(mount, { onUncaughtError: cause => {
+                const EditorHost = () => {
+                    const [settings, setSettings] = useCell(() => this.hostProps());
+                    this.refreshHost = () => setSettings(this.hostProps());
+                    return <ConfigProvider {...settings().config}>
+                        <PdfEditor {...settings().editor} />
+                    </ConfigProvider>;
+                };
+                this.syncStyles(shadow);
+                this.root = mountEditor(mount, <ErrorBoundary fallback={cause => {
                     const error = new PdfEditorError('runtime', 'PDF 编辑器渲染失败', { cause });
                     this.mounted.reject(error); this.pendingRender?.reject(error); this.pendingRender = undefined;
                     this.emit('crab-error', error);
-                } });
+                    return null;
+                }}><EditorHost /></ErrorBoundary>);
                 const generation = ++this.generation;
                 void this.mounted.promise.then(api => api.ready()).then(() => {
                     if (generation === this.generation && this.isConnected) this.emit('crab-ready', undefined);
                 }, () => { /* PdfEditor 的 onError 统一报告运行时初始化错误。 */ });
+                return;
             }
             this.syncStyles(this.shadowRoot!);
-            this.root.render(<ConfigProvider designSystem={this.designSystem} colorMode={this.colorMode} brandColor={this.brandColor}
-                size={this.size} density={this.density} locale={this.locale} direction={this.direction} nonce={this.nonce || undefined}>
-                <PdfEditor ref={this.receiveRef} runtime={this.activeRuntime!} initialDocument={this.activeDocument}
-                    fonts={this.configuredFonts} readOnly={this.readOnly} toolbar={this.configuredToolbar && {
-                        ...this.configuredToolbar,
-                        extraActions: this.configuredToolbar.extraActions?.map(action => ({
-                            ...action,
-                            icon: <svg viewBox={action.icon.viewBox ?? '0 0 24 24'} fill="currentColor" focusable="false" aria-hidden="true"><path d={action.icon.path} /></svg>,
-                        })),
-                    }}
-                    beforeDocumentChange={this.changeGuard} onSave={this.saveHandler}
-                    onDocumentLoad={document => this.emit('crab-document-load', document)}
-                    onStateChange={state => {
-                        this.snapshot = state; this.listeners.forEach(listener => listener()); this.emit('crab-state-change', state);
-                    }}
-                    onSaved={result => this.emit('crab-saved', result)} onError={error => this.emit('crab-error', error)} />
-            </ConfigProvider>);
+            flushSync(() => this.refreshHost?.());
+            if (this.api) { this.pendingRender?.resolve(this.api); this.pendingRender = undefined; }
+        }
+
+        private hostProps() {
+            const config = {
+                designSystem: this.designSystem, colorMode: this.colorMode, brandColor: this.brandColor,
+                size: this.size, density: this.density, locale: this.locale, direction: this.direction, nonce: this.nonce || undefined,
+            };
+            const editor: PdfEditorProps = {
+                ref: this.receiveRef, runtime: this.activeRuntime!, initialDocument: this.activeDocument,
+                fonts: this.configuredFonts, readOnly: this.readOnly, toolbar: this.configuredToolbar && {
+                    ...this.configuredToolbar,
+                    extraActions: this.configuredToolbar.extraActions?.map(action => ({
+                        ...action,
+                        icon: <svg viewBox={action.icon.viewBox ?? '0 0 24 24'} fill="currentColor" focusable="false" aria-hidden="true"><path d={action.icon.path} /></svg>,
+                    })),
+                },
+                beforeDocumentChange: this.changeGuard, onSave: this.saveHandler,
+                onDocumentLoad: document => this.emit('crab-document-load', document),
+                onStateChange: state => {
+                    this.snapshot = state; this.listeners.forEach(listener => listener()); this.emit('crab-state-change', state);
+                },
+                onSaved: result => this.emit('crab-saved', result), onError: error => this.emit('crab-error', error),
+            };
+            return { config, editor };
         }
 
         private dispose() {
             this.generation++;
             this.mounted.reject(new PdfEditorError('cancelled', '编辑器已卸载'));
             this.pendingRender?.reject(new PdfEditorError('cancelled', '编辑器已卸载')); this.pendingRender = undefined;
-            this.root?.unmount(); this.root = undefined; this.api = undefined;
+            this.root?.(); this.root = undefined; this.refreshHost = undefined; this.api = undefined;
             this.staticStyle?.remove(); this.staticStyle = undefined;
             if (this.shadowRoot && this.adoptedSheet) {
                 this.shadowRoot.adoptedStyleSheets = this.shadowRoot.adoptedStyleSheets.filter(value => value !== this.adoptedSheet);

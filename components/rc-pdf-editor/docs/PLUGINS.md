@@ -23,7 +23,7 @@
 下面的 `/api/ocr/region` 是宿主提供的示例服务：接收 PNG 文件并返回纯文本。组件不会自动创建该服务。
 
 ```tsx
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import PdfEditor, { createRegionOcrPlugin } from '@crab-dev/rc-pdf-editor';
 
 const runtime = {
@@ -88,8 +88,8 @@ const auditPlugin: PdfEditorPlugin = {
 
 - 插件 `id` 在编辑器内唯一，动作 `id` 在各自插件内唯一；不同插件可使用相同动作 ID。`label` 必填，提供按钮可访问名称与 Tooltip；图标不可嵌套交互控件。
 - 插件对象应保持引用稳定，例如模块常量或 `useState` 初始化。重新创建同 ID 对象表示替换插件，会取消旧任务并重新安装；仅调整数组顺序不会重新安装。`setup` 应同步返回清理函数，不能返回 Promise；异步资源初始化需自行监听 `signal`。
-- 移除插件、替换对象或卸载编辑器会先取消插件寿命信号，再调用清理函数。一个定义可传给多个编辑器，资源应在 `setup` 内创建，不能写入共享定义。React 开发模式可能安装、清理、再安装，清理应完整对称。
-- `getEditor()` 获取最近一次 React 提交对应的命令接口。长期回调应再次调用它，避免保存带旧宿主回调的 API 对象。取消后调用它以 `cancelled` 拒绝。
+- 移除插件、替换对象或卸载编辑器会先取消插件寿命信号，再调用清理函数。一个定义可传给多个编辑器，资源应在 `setup` 内创建，不能写入共享定义。同一插件可以重复挂载，每次清理都应释放本次安装的资源。
+- `getEditor()` 获取最近一次 AOT DOM 提交对应的命令接口。长期回调应再次调用它，避免保存带旧宿主回调的 API 对象。取消后调用它以 `cancelled` 拒绝。
 - `setup` 的信号代表插件寿命；`onSelect` 的信号代表当前任务，会在任务结束、手动取消、插件卸载时取消。默认 `scope: 'document'` 要求已打开 PDF，文档会话或版本变化时取消；翻页、只读状态变化不改变文档版本。需要打开文档等跨文档操作时显式使用 `scope: 'editor'`。
 - 每个编辑器同时执行一个插件动作；未就绪或有文档事务时禁止启动，任务期间显示取消入口。外部 ref 仍可发起命令，文档变化会使默认作用域任务失效。`scope` 是取消策略，不是权限隔离；所有修改命令仍受 `readOnly` 和文档权限约束。
 - `visible`、`disabled`、`placement` 与扩展按钮一致。按插件和动作数组顺序追加，支持 `main`、`tools`、`status`；内置 `toolbar.visibility` 不包含插件 ID，插件自己的入口使用 `action.visible`。

@@ -1,4 +1,4 @@
-/** Engine-owned UI copy. Kept free of React so Worker errors carry semantic IDs. */
+/** Engine-owned UI copy. Kept independent of the UI runtime so Worker errors carry semantic IDs. */
 export const engineMessages = {
     'engine.memoryExhausted': { 'zh-CN': 'PDF 引擎内存不足', 'en-US': 'The PDF engine is out of memory' },
     'engine.invalidMemoryView': { 'zh-CN': 'PDFium 未提供有效的内存视图', 'en-US': 'PDFium did not provide a valid memory view' },

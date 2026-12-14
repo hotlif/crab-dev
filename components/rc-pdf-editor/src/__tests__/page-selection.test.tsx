@@ -1,9 +1,11 @@
-import { useRef } from 'react';
+import { useRef } from "@crab-dev/aot-dom";
 import { beforeEach, afterEach, clock, describe, it, expect, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
+import { fireEvent, render } from "@crab-dev/wake/test/dom";
 import type { VirtualHandle } from '@crab-dev/rc-virtual';
 import usePageDrag from '../use-page-drag.js';
 import { pageDropDestination, pageMoveOrder, togglePageSelection } from '../page-selection.js';
+import { flushSync } from "@crab-dev/aot-dom";
+import { renderComponent } from "@crab-dev/wake/test/dom";
 
 beforeEach(() => {
     mock.spyOn(Element.prototype, 'setPointerCapture').implement(() => {});
@@ -20,10 +22,11 @@ function Harness({ onSelect, onMove, disabled = false, readOnly = false, revisio
     disabled?: boolean; readOnly?: boolean; revision?: number; gridHandle?: VirtualHandle;
 }) {
     const root = useRef<HTMLDivElement>(null), grid = useRef<VirtualHandle>(gridHandle ?? null);
-    const { handlers, drop, cancel } = usePageDrag({ root, grid, selected: [0, 2], count: 5, revision, disabled, readOnly, onSelect, onMove });
-    return <div ref={root} {...handlers} onKeyDown={event => { if (event.key === 'Escape') cancel(); }}>
+    const drag = usePageDrag({ root, grid, selected: [0, 2], count: 5,
+        get revision() { return revision; }, get disabled() { return disabled; }, get readOnly() { return readOnly; }, onSelect, onMove });
+    return <div ref={root} {...drag.handlers} onKeyDown={event => { if (event.key === 'Escape') drag.cancel(); }}>
         {[0, 1, 2, 3, 4].map(index => <div key={index} data-page-row={index}><button data-page-index={index} onClick={event => onSelect(index, event.ctrlKey || event.metaKey)}>{index}</button></div>)}
-        <output>{drop ? `${drop.pages.join(',')} → ${drop.boundary}` : '空闲'}</output>
+        <output>{() => drag.drop ? `${drag.drop.pages.join(',')} → ${drag.drop.boundary}` : '空闲'}</output>
     </div>;
 }
 function pointer(target: Element, type: string, y: number, ctrlKey = false) {
@@ -54,6 +57,7 @@ describe('页面多选与拖拽', () => {
         expect(onSelect).toHaveBeenCalledTimes(1); expect(onSelect).toHaveBeenCalledWith(1, true);
         const third = view.container.querySelector('[data-page-index="2"]')!;
         await pointer(third, 'pointerdown', 450); await pointer(root, 'pointermove', 550);
+        flushSync();
         expect(view.container.querySelector('output')?.textContent).toBe('0,2 → 3'); expect(onMove).not.toHaveBeenCalled();
         await pointer(root, 'pointerup', 550);
         expect(onMove).toHaveBeenCalledTimes(1); expect(onMove).toHaveBeenCalledWith([0, 2], 1);
@@ -61,14 +65,14 @@ describe('页面多选与拖拽', () => {
     });
     it('Esc、取消指针、版本切换和只读时不提交拖拽', async () => {
         const onSelect = mock.fn(), onMove = mock.fn();
-        const view = await render(<Harness onSelect={onSelect} onMove={onMove} />);
+        const view = await renderComponent(Harness, { onSelect: onSelect, onMove: onMove });
         const root = view.container.firstElementChild!, second = view.container.querySelector('[data-page-index="1"]')!;
         await pointer(second, 'pointerdown', 250); await pointer(root, 'pointermove', 550);
         await fireEvent.keyDown(root, { key: 'Escape' }); await pointer(root, 'pointerup', 550);
         await pointer(second, 'pointerdown', 250); await pointer(root, 'pointermove', 550); await pointer(root, 'pointercancel', 550);
         await pointer(second, 'pointerdown', 250); await pointer(root, 'pointermove', 550);
-        await view.rerender(<Harness onSelect={onSelect} onMove={onMove} revision={2} />); await pointer(root, 'pointerup', 550);
-        await view.rerender(<Harness onSelect={onSelect} onMove={onMove} readOnly />);
+        await view.updateProps({ onSelect: onSelect, onMove: onMove, revision: 2 }); await pointer(root, 'pointerup', 550);
+        await view.updateProps({ onSelect: onSelect, onMove: onMove, readOnly: true });
         await pointer(second, 'pointerdown', 250); await pointer(root, 'pointermove', 550); await pointer(root, 'pointerup', 550);
         expect(onMove).not.toHaveBeenCalled(); expect(onSelect).not.toHaveBeenCalled();
         await fireEvent.click(second, { detail: 1 });
@@ -76,7 +80,7 @@ describe('页面多选与拖拽', () => {
         await view.unmount();
     });
     it('拖动至边缘自动滚动，移出列表不提交排序并停止滚动', async () => {
-        // React 19 调度保留原生 Performance API，仅推进拖动使用的计时器。
+        // 保留原生 Performance API，仅推进拖动使用的计时器。
         await clock.fake({ exclude: ['performance'] });
         try {
             const onSelect = mock.fn(), onMove = mock.fn(), scrollToCell = mock.fn();
@@ -84,14 +88,14 @@ describe('页面多选与拖拽', () => {
                 gridHandle={{ scrollTo: mock.fn(), scrollToCell, getScrollCellPosition: () => ({ rowIndex: 0, columnIndex: 0 }) }} />);
             const root = view.container.firstElementChild!, second = view.container.querySelector('[data-page-index="1"]')!;
             await pointer(second, 'pointerdown', 250); await pointer(root, 'pointermove', 590);
-            await act(async () => { await clock.advanceBy(80); });
+            await (async () => { await clock.advanceBy(80); })(); flushSync();
             expect(scrollToCell).toHaveBeenCalledWith({ rowIndex: 3 });
             expect(onMove).not.toHaveBeenCalled();
             await pointer(root, 'pointermove', 650);
-            await act(async () => { await clock.advanceBy(80); });
+            await (async () => { await clock.advanceBy(80); })(); flushSync();
             expect(scrollToCell).toHaveBeenCalledTimes(1);
             await pointer(root, 'pointerup', 650);
-            await act(async () => { await clock.advanceBy(160); });
+            await (async () => { await clock.advanceBy(160); })(); flushSync();
             expect(scrollToCell).toHaveBeenCalledTimes(1); expect(onMove).not.toHaveBeenCalled();
             await view.unmount();
         } finally { await clock.restore(); }

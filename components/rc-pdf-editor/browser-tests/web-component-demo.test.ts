@@ -153,7 +153,7 @@ describe('Web Component 控制演示', () => {
         await until(() => expect(editor().shadowRoot!.querySelector('[data-region-selector]')).not.toBe(null));
         const selector = editor().shadowRoot!.querySelector<HTMLElement>('[data-region-selector]')!;
         selector.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true, bubbles: true }));
-        // 等待 React 提交每一步，后续按键必须使用已更新的选区端点。
+        // 等待 AOT DOM 提交每一步，后续按键必须使用已更新的选区端点。
         await new Promise(resolve => setTimeout(resolve, 30));
         selector.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', shiftKey: true, bubbles: true }));
         await until(() => expect(selector.querySelector('rect')).not.toBe(null));

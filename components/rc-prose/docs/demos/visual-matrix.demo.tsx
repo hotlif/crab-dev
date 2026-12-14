@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from '@crab-dev/aot-dom';
 import { css, cx } from '@crab-dev/css';
 import token from '@crab-dev/rc-token-semantic';
 import Prose, { type ProseSize } from '@crab-dev/rc-prose';
@@ -34,7 +34,7 @@ export default function VisualMatrixDemo() {
                 <select
                     aria-label="文章尺寸"
                     value={size}
-                    onChange={(event) => setSize(event.target.value as ProseSize)}
+                    onChange={(event) => setSize(event.currentTarget.value as ProseSize)}
                 >
                     {(['sm', 'base', 'lg', 'xl'] as const).map((value) => (
                         <option key={value}>{value}</option>
@@ -43,7 +43,7 @@ export default function VisualMatrixDemo() {
             </label>
             <label>
                 验收状态{' '}
-                <select aria-label="验收状态" value={mode} onChange={(event) => setMode(event.target.value)}>
+                <select aria-label="验收状态" value={mode} onChange={(event) => setMode(event.currentTarget.value)}>
                     <option value="default">普通</option>
                     <option value="inverse">逆色</option>
                 </select>

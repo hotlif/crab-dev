@@ -1,5 +1,4 @@
-import { createElement, startTransition, useActionState, useEffect, useId, useOptimistic, useRef, useState } from 'react';
-import { createRoot } from 'react-dom/client';
+import { mount, useEffect, useId, useLayoutEffect, useRef, useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import Button from '@crab-dev/rc-button';
 import Checkbox from '@crab-dev/rc-checkbox';
@@ -50,7 +49,7 @@ function CapturePreview({ image }: { image: PdfRegionImage }) {
     useEffect(() => {
         const next = URL.createObjectURL(image.blob); setUrl(next);
         return () => URL.revokeObjectURL(next);
-    }, [image]);
+    });
     return <div className={stackStyle}>
         <p className={hintStyle}>真实截图 · 第 {image.parts.map(part => part.pageIndex + 1).join('、')} 页 · {image.width} × {image.height} px</p>
         {url && <img className={imageStyle} src={url} alt="传给模拟 OCR 的真实 PDF 区域截图" />}
@@ -68,7 +67,7 @@ function Demo() {
     const [dark, setDark] = useState(false);
     const [url, setUrl] = useState('./samples/server-demo.pdf');
     const [runtimeError, setRuntimeError] = useState('');
-    const [ocrStep, setOcrStep] = useOptimistic('');
+    const [ocrStep, setOcrStep] = useState('');
     const [ocrResult, setOcrResult] = useState<{ image: PdfRegionImage; text: string }>();
     const layoutId = useId(), sourceId = useId(), ocrId = useId(), editorId = useId(), resultId = useId();
 
@@ -97,11 +96,13 @@ function Demo() {
         };
     });
 
-    useEffect(() => { if (editor.current) editor.current.readOnly = readOnly; }, [readOnly]);
-    // 独立 React root 需要显式桥接，外层 ConfigProvider 不会自动穿透自定义元素。
-    useEffect(() => { if (editor.current) editor.current.colorMode = dark ? 'dark' : 'light'; }, [dark]);
+    useEffect(() => { if (editor.current) editor.current.readOnly = readOnly; });
+    // 独立的 AOT DOM 实例 需要显式桥接，外层 ConfigProvider 不会自动穿透自定义元素。
+    useEffect(() => { if (editor.current) editor.current.colorMode = dark ? 'dark' : 'light'; });
 
-    const [loadResult, load, loading] = useActionState(async (): Promise<LoadResult> => {
+    const [loadResult, setLoadResult] = useState<LoadResult>({ message: '填写地址后加载，默认地址指向预览服务器上的两页示例 PDF。' });
+    const [loading, setLoading] = useState(false);
+    const fetchDocument = async (): Promise<LoadResult> => {
         const target = editor.current;
         if (!target) return { message: '编辑器尚未挂载' };
         const controller = new AbortController(); openRequest.current = controller;
@@ -115,9 +116,16 @@ function Demo() {
             return controller.signal.aborted ? { message: '已取消加载' }
                 : { message: '请检查 PDF 地址和服务器响应后重试。', error: `加载失败：${errorMessage(error)}` };
         } finally { if (openRequest.current === controller) openRequest.current = null; }
-    }, { message: '填写地址后加载，默认地址指向预览服务器上的两页示例 PDF。' });
+    };
+    const load = async () => {
+        if (loading) return;
+        setLoading(true);
+        try { setLoadResult(await fetchDocument()); } finally { setLoading(false); }
+    };
 
-    const [ocrMessage, recognize, recognizing] = useActionState(async (_previous: string, mode: 'page' | 'select') => {
+    const [ocrMessage, setOcrMessage] = useState('加载 PDF 后，识别当前页，或自行框选区域。');
+    const [recognizing, setRecognizing] = useState(false);
+    const capture = async (mode: 'page' | 'select') => {
         const target = editor.current;
         if (!target?.getState().document) return '请先加载 PDF';
         const controller = new AbortController(); ocrRequest.current = controller;
@@ -130,7 +138,7 @@ function Demo() {
                 { pageIndex, x: 0, y: 0, width: page.width, height: page.height },
             ]);
             const image = await target.captureRegion(selection, { signal, scale: 1 });
-            signal.throwIfAborted(); startTransition(() => setOcrStep('截图完成，正在模拟 OCR 响应…'));
+            signal.throwIfAborted(); setOcrStep('截图完成，正在模拟 OCR 响应…');
             const text = await simulateOcr(image, signal);
             signal.throwIfAborted(); setOcrResult({ image, text });
             return '模拟 OCR 完成';
@@ -138,18 +146,23 @@ function Demo() {
             return signal.aborted || (error instanceof Error && (error.name === 'AbortError' || ('code' in error && error.code === 'cancelled')))
                 ? 'OCR 已取消；文档切换或修改也会取消任务。' : `OCR 未完成：${errorMessage(error)}`;
         } finally { if (ocrRequest.current === controller) ocrRequest.current = null; }
-    }, '加载 PDF 后，识别当前页，或自行框选区域。');
+    };
+    const recognize = async (mode: 'page' | 'select') => {
+        if (recognizing) return;
+        setRecognizing(true);
+        try { setOcrMessage(await capture(mode)); } finally { setRecognizing(false); }
+    };
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (editor.current) editor.current.toolbar = {
             visibility: { ...(fixed ? fixedVisibility : {}), ...serverOnlyVisibility },
             extraActions: [{
                 id: 'demo.region-ocr', label: '框选并模拟 OCR', placement: 'tools', icon: regionIcon,
                 disabled: snapshot => !snapshot.document || loading || recognizing,
-                onSelect: () => startTransition(() => recognize('select')),
+                onSelect: () => recognize('select'),
             }],
         };
-    }, [fixed, loading, recognizing, recognize]);
+    }, () => [fixed, loading, recognizing, recognize]);
 
     const busy = loading || state.pendingOperations.length > 0;
     const ready = state.status === 'ready';
@@ -172,8 +185,8 @@ function Demo() {
                 </section>
                 <section className={cardStyle} aria-labelledby={sourceId}>
                     <h2 id={sourceId} className={headingStyle}>2. 加载服务器 PDF</h2>
-                    <form action={load} className={stackStyle}>
-                        <LineEdit label="PDF 地址" value={url} onChange={event => setUrl(event.target.value)} required
+                    <form onSubmit={event => { event.preventDefault(); void load(); }} className={stackStyle}>
+                        <LineEdit label="PDF 地址" value={url} onValueChange={setUrl} required
                             errorText={loading ? undefined : loadResult.error}
                             supportingText="支持相对路径与 HTTP(S) 地址；跨域服务器需允许 CORS。" />
                         <div className={rowStyle}>
@@ -187,7 +200,7 @@ function Demo() {
                     <h2 id={ocrId} className={headingStyle}>3. 模拟 OCR</h2>
                     <p className={hintStyle}>点击编辑器绘图工具栏中的“框选并模拟 OCR”选择区域。真实截图后在本地返回固定示例文本，不执行文字识别。</p>
                     <div className={rowStyle}>
-                        <Button appearance="tonal" disabled={!state.document || busy || recognizing} onClick={() => startTransition(() => recognize('page'))}>模拟识别当前页</Button>
+                        <Button appearance="tonal" disabled={!state.document || busy || recognizing} onClick={() => recognize('page')}>模拟识别当前页</Button>
                         {recognizing && <Button onClick={() => ocrRequest.current?.abort()}>取消 OCR</Button>}
                     </div>
                     <p className={hintStyle} role="status">{recognizing ? ocrStep : ocrMessage}</p>
@@ -202,7 +215,7 @@ function Demo() {
                         ? `${state.document.fileName} · ${state.document.pageCount} 页 · 当前第 ${state.document.currentPageIndex + 1} 页${state.document.dirty ? ' · 未保存' : ''}`
                         : ready ? '运行时已就绪 · 等待加载 PDF' : '正在初始化运行时…'}</p>
                 </div>
-                {createElement('crab-pdf-editor', { ref: attachEditor, className: editorStyle, 'aria-label': 'PDF 编辑器' })}
+                <crab-pdf-editor ref={node => attachEditor(node as PdfEditorElement | null)} className={editorStyle} aria-label="PDF 编辑器" />
             </section>
             {ocrResult && !recognizing && <section id={resultId} className={cardStyle} aria-label="模拟 OCR 结果">
                 <h2 className={headingStyle}>模拟 OCR 结果（固定示例文本）</h2>
@@ -241,5 +254,5 @@ function Demo() {
 
 void globalThis.customElements.whenDefined('crab-pdf-editor').then(() => {
     const container = document.getElementById('demo');
-    if (container) createRoot(container).render(<Demo />);
+    if (container) mount(container, <Demo />);
 });

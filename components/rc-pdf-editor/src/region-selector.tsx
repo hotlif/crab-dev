@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type DOMEvent } from '@crab-dev/aot-dom';
 import type { DocumentLayout } from './document-layout.js';
 import type { PdfPageRegion } from './types.js';
 import { regionsInRectangle } from './regions.js';
@@ -31,9 +31,9 @@ export default function RegionSelector({ layout, scroll, width, height, onComple
     };
     useEffect(() => { root.current?.focus(); return release; }, []);
     // 视口缩放/布局变化后重画选区，滚动保持同一文档坐标系。
-    useEffect(() => { release(); setSelection(undefined); }, [layout.zoom, layout.width, layout.height]);
+    useLayoutEffect(() => { release(); setSelection(undefined); }, () => [layout.zoom, layout.width, layout.height]);
     const clamp = (point: Point): Point => ({ x: Math.max(0, Math.min(layout.width, point.x)), y: Math.max(0, Math.min(layout.height, point.y)) });
-    const point = (event: PointerEvent<HTMLDivElement>): Point => {
+    const point = (event: DOMEvent<HTMLDivElement, PointerEvent>): Point => {
         const box = event.currentTarget.getBoundingClientRect();
         return clamp({ x: (event.clientX - box.left) * width / Math.max(1, box.width) + scroll.left,
             y: (event.clientY - box.top) * height / Math.max(1, box.height) + scroll.top });
@@ -64,7 +64,7 @@ export default function RegionSelector({ layout, scroll, width, height, onComple
         onPointerCancel={() => { release(); setSelection(undefined); }}
         onLostPointerCapture={() => { if (gesture.current) { release(); setSelection(undefined); } }}
         onKeyDown={event => {
-            if (event.nativeEvent.isComposing) return;
+            if (event.isComposing) return;
             if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onCancel(); return; }
             if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); if (selection) complete(selection); return; }
             const moves: Record<string, Point> = { ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 }, ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 } };

@@ -1,5 +1,5 @@
-import type { FC, Key, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
-import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
+import type { Component, Key, DOMEvent } from "@crab-dev/aot-dom";
+import { bind, useEvent, useId, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
 import { cx } from "@crab-dev/css";
 import { useMediaQuery } from "@crab-dev/rc-hooks";
 import { useLocale } from '@crab-dev/rc-config-provider';
@@ -35,7 +35,7 @@ export interface TabBarProps {
     onReorder?: (keys: Key[]) => void
 }
 
-const TabBar: FC<TabBarProps> = ({
+const TabBar: Component<TabBarProps> = ({
     idPrefix,
     onEmpty,
     items,
@@ -48,20 +48,21 @@ const TabBar: FC<TabBarProps> = ({
     onReload,
     onReorder,
 }) => {
-    const { messages } = useLocale();
+    const locale = useLocale();
     const fallbackId = useId();
-    const prefix = idPrefix ?? fallbackId;
-    const selectedKey = value ?? items[0]?.key;
-    const draggable = !!onReorder;
+    const prefix = () => idPrefix ?? fallbackId;
+    const selectedKey = () => value ?? items[0]?.key;
+    const draggable = () => !!onReorder;
     const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
     // Mutable DOM measurements, pointer sessions and animation handles never drive rendering directly.
     const tabRefMap = useRef(new Map<Key, HTMLDivElement>());
     const barRef = useRef<HTMLDivElement>(null);
     // A close request can complete in a later controlled render; retain its focus intent.
     const closing = useRef<{ key: Key; index: number } | null>(null);
-    const revealSelected = useEffectEvent(() => {
+    const revealSelected = useEvent(() => {
         const bar = barRef.current;
-        const element = selectedKey === undefined ? undefined : tabRefMap.current.get(selectedKey);
+        const selected = selectedKey();
+        const element = selected === undefined ? undefined : tabRefMap.current.get(selected);
         if (!bar || !element || typeof bar.scrollBy !== 'function') return;
         const bounds = bar.getBoundingClientRect();
         const tab = element.getBoundingClientRect();
@@ -73,10 +74,10 @@ const TabBar: FC<TabBarProps> = ({
         const pending = closing.current;
         if (!pending || items.some(item => item.key === pending.key)) return;
         closing.current = null;
-        const next = items.find(item => item.key === selectedKey) ?? items[Math.min(pending.index, items.length - 1)];
+        const next = items.find(item => item.key === selectedKey()) ?? items[Math.min(pending.index, items.length - 1)];
         if (next) tabRefMap.current.get(next.key)?.querySelector<HTMLButtonElement>('[role="tab"]')?.focus({ preventScroll: true });
         else onEmpty?.();
-    }, [items, selectedKey, onEmpty]);
+    }, () => [items, selectedKey(), onEmpty]);
     useLayoutEffect(() => {
         if (!barRef.current || typeof ResizeObserver === 'undefined') return;
         const observer = new ResizeObserver(() => revealSelected());
@@ -89,7 +90,7 @@ const TabBar: FC<TabBarProps> = ({
         closing.current = { key, index };
         onClose(key);
     };
-    const handleKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    const handleKeyDown = (event: DOMEvent<HTMLButtonElement, KeyboardEvent>, index: number) => {
         const item = items[index];
         if (event.key === 'Delete') {
             event.preventDefault();
@@ -97,7 +98,7 @@ const TabBar: FC<TabBarProps> = ({
             return;
         }
         if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
-            if (!contextMenuEnabled) return;
+            if (!contextMenuEnabled()) return;
             event.preventDefault();
             const rect = event.currentTarget.getBoundingClientRect();
             setMenuState({ key: item.key, x: rect.left, y: rect.bottom, open: true, anchor: event.currentTarget });
@@ -134,7 +135,7 @@ const TabBar: FC<TabBarProps> = ({
     const justDraggedRef = useRef(false);
     const motions = useRef(new Map<Key, { offset: number; duration: number; animation: Animation }>());
 
-    const completeReorder = useEffectEvent(() => {
+    const completeReorder = useEvent(() => {
         if (!dragView?.snapping) return;
         const { key, originIndex, currentIndex } = dragView;
         setDragView(null);
@@ -167,7 +168,7 @@ const TabBar: FC<TabBarProps> = ({
         for (const [key, element] of tabRefMap.current) {
             const offset = Number(element.dataset.dragOffset ?? 0);
             const previous = motions.current.get(key);
-            if (previous?.offset === offset && (!reducedMotion || previous.duration === 0)) continue;
+            if (previous?.offset === offset && (!reducedMotion() || previous.duration === 0)) continue;
             if (!previous && offset === 0) continue;
             if (typeof element.animate !== 'function') continue;
             const style = getComputedStyle(element);
@@ -175,7 +176,7 @@ const TabBar: FC<TabBarProps> = ({
             const time = style.transitionDuration.split(',')[0].trim();
             const resolvedDuration = Number.parseFloat(time) * (time.endsWith('ms') ? 1 : 1000);
             // The dragged tab follows the pointer directly; only reflow and release use spatial motion.
-            const duration = reducedMotion || (key === dragView.key && !dragView.snapping)
+            const duration = reducedMotion() || (key === dragView.key && !dragView.snapping)
                 ? 0 : (Number.isFinite(resolvedDuration) ? resolvedDuration : 0);
             const easing = style.transitionTimingFunction.match(/^[^(,]+(?:\([^)]*\))?/)?.[0] ?? 'linear';
             previous?.animation.cancel();
@@ -192,7 +193,7 @@ const TabBar: FC<TabBarProps> = ({
             });
         }
         return () => { cancelled = true; };
-    }, [dragView, items, reducedMotion]);
+    }, () => [dragView, items, reducedMotion()]);
 
     useLayoutEffect(() => () => {
         motions.current.forEach(motion => motion.animation.cancel());
@@ -205,8 +206,8 @@ const TabBar: FC<TabBarProps> = ({
         return () => { tabRefMap.current.delete(key); };
     };
 
-    const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>, key: Key, index: number) => {
-        if (!draggable || dragView?.snapping) return;
+    const handlePointerDown = (e: DOMEvent<HTMLDivElement, PointerEvent>, key: Key, index: number) => {
+        if (!draggable() || dragView?.snapping) return;
         if (e.button !== 0 || e.pointerType === 'touch') return;
         // 不拦截关闭按钮上的点击
         if ((e.target as HTMLElement).closest('.tab-close-btn')) return;
@@ -226,7 +227,7 @@ const TabBar: FC<TabBarProps> = ({
         try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* noop */ }
     };
 
-    const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const handlePointerMove = (e: DOMEvent<HTMLDivElement, PointerEvent>) => {
         const drag = dragRef.current;
         if (!drag) return;
         const physicalDelta = e.clientX - drag.startX;
@@ -289,13 +290,13 @@ const TabBar: FC<TabBarProps> = ({
         setDragView({ key, offsetX: snapOffset * drag.direction, originIndex, currentIndex, width: widths[originIndex], direction: drag.direction, snapping: true });
     };
 
-    const handlePointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const handlePointerUp = (e: DOMEvent<HTMLDivElement, PointerEvent>) => {
         if (dragRef.current?.pointerId !== e.pointerId) return;
         try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* noop */ }
         finishDrag();
     };
 
-    const handlePointerCancel = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const handlePointerCancel = (e: DOMEvent<HTMLDivElement, PointerEvent>) => {
         if (dragRef.current?.pointerId !== e.pointerId) return;
         try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* noop */ }
         dragRef.current = null;
@@ -319,13 +320,13 @@ const TabBar: FC<TabBarProps> = ({
     };
 
     /** 右键菜单状态：仅当任一回调被传入时才启用 */
-    const contextMenuEnabled = !!(onReload || onClose || onCloseOthers || onCloseRight || onCloseAll);
+    const contextMenuEnabled = () => !!(onReload || onClose || onCloseOthers || onCloseRight || onCloseAll);
     const [menuState, setMenuState] = useState<{ x: number, y: number, key: Key, open: boolean, anchor: HTMLElement } | null>(null);
     const closeMenu = () => setMenuState(current => current ? { ...current, open: false } : null);
     const finishMenuExit = () => setMenuState(current => current?.open ? current : null);
 
-    const handleContextMenu = (e: ReactMouseEvent<HTMLDivElement>, key: Key) => {
-        if (!contextMenuEnabled) return;
+    const handleContextMenu = (e: DOMEvent<HTMLDivElement, MouseEvent>, key: Key) => {
+        if (!contextMenuEnabled()) return;
         e.preventDefault();
         // 拖动结束的瞬间忽略右键菜单
         if (justDraggedRef.current) return;
@@ -351,7 +352,7 @@ const TabBar: FC<TabBarProps> = ({
         if (onReload) {
             result.push({
                 id: "reload",
-                label: messages.appLayout.reloadPage,
+                label: locale.messages.appLayout.reloadPage,
                 icon: <ReloadIcon />,
                 onSelect: () => onReload(key),
             });
@@ -359,7 +360,7 @@ const TabBar: FC<TabBarProps> = ({
         if (onClose) {
             result.push({
                 id: "close",
-                label: messages.appLayout.close,
+                label: locale.messages.appLayout.close,
                 icon: <CloseIcon />,
                 disabled: !targetClosable,
                 onSelect: () => requestClose(key),
@@ -368,7 +369,7 @@ const TabBar: FC<TabBarProps> = ({
         if (onCloseOthers) {
             result.push({
                 id: "close-others",
-                label: messages.appLayout.closeOthers,
+                label: locale.messages.appLayout.closeOthers,
                 icon: <CloseOthersIcon />,
                 disabled: otherClosableCount === 0,
                 onSelect: () => onCloseOthers(key),
@@ -377,7 +378,7 @@ const TabBar: FC<TabBarProps> = ({
         if (onCloseRight) {
             result.push({
                 id: "close-right",
-                label: messages.appLayout.closeRight,
+                label: locale.messages.appLayout.closeRight,
                 icon: <CloseRightIcon />,
                 disabled: rightClosableCount === 0,
                 onSelect: () => onCloseRight(key),
@@ -386,7 +387,7 @@ const TabBar: FC<TabBarProps> = ({
         if (onCloseAll) {
             result.push({
                 id: "close-all",
-                label: messages.appLayout.closeAll,
+                label: locale.messages.appLayout.closeAll,
                 icon: <CloseAllIcon />,
                 disabled: !anyClosable,
                 onSelect: () => {
@@ -398,89 +399,116 @@ const TabBar: FC<TabBarProps> = ({
         return result;
     };
 
+    const tabs = bind(() => items.map((item, index) => {
+        const isActive = item.key === selectedKey();
+        const closable = item.closable !== false && !!onClose;
+        const isDragging = dragView?.key === item.key;
+        const isSnapping = isDragging && dragView!.snapping;
+        const isLifted = isDragging && !dragView!.snapping;
+        const shiftX = getShiftX(index);
+        const offset = isDragging ? dragView!.offsetX : shiftX;
+        return (
+            <div
+                key={item.key}
+                ref={setTabRef(item.key)}
+                role="presentation"
+                data-active={isActive ? '' : undefined}
+                className={cx.call(undefined, tabItemStyle,
+                    isActive && tabItemActiveStyle,
+                    draggable() && !isLifted && !isSnapping && tabItemShiftableStyle,
+                    isLifted && tabItemDraggingStyle,
+                    isSnapping && tabItemSnappingStyle
+                )}
+                data-drag-offset={offset}
+                onClick={() => {
+                    if (justDraggedRef.current) { justDraggedRef.current = false; return; }
+                    onValueChange?.(item.key);
+                }}
+                onPointerDown={(e) => handlePointerDown(e, item.key, index)}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerCancel}
+                onContextMenu={(e) => handleContextMenu(e, item.key)}
+            >
+                <TabControls key="controls" item={item} index={index} prefix={prefix()} linked={idPrefix !== undefined}
+                    isActive={isActive} closable={closable} navigate={handleKeyDown} close={requestClose} />
+            </div>
+        );
+    }), () => [items, selectedKey(), prefix(), idPrefix, dragView, onClose, draggable()]);
+
+    const menuItems = bind(() => menuState ? buildMenuItems(menuState.key) : [],
+        () => [menuState?.key, items, onReload, onClose, onCloseOthers, onCloseRight, onCloseAll, locale.messages]);
+    const menu = (
+        <TabContextMenu
+            anchor={menuState?.anchor}
+            open={menuState?.open ?? false}
+            onExitComplete={finishMenuExit}
+            x={menuState?.x ?? 0}
+            y={menuState?.y ?? 0}
+            items={bind(menuItems)}
+            onClose={closeMenu}
+        />
+    );
+
     return (
-        <div ref={barRef} className={barStyle} role="tablist" aria-label={messages.appLayout.openedPages} aria-orientation="horizontal">
-            {items.map((item, index) => {
-                const isActive = item.key === selectedKey;
-                const closable = item.closable !== false && !!onClose;
-                const isDragging = dragView?.key === item.key;
-                const isSnapping = isDragging && dragView!.snapping;
-                const isLifted = isDragging && !dragView!.snapping;
-                const shiftX = getShiftX(index);
-                const offset = isDragging ? dragView!.offsetX : shiftX;
-                return (
-                    <div
-                        key={item.key}
-                        ref={setTabRef(item.key)}
-                        role="presentation"
-                        data-active={isActive ? '' : undefined}
-                        className={cx.call(undefined, tabItemStyle,
-                            isActive && tabItemActiveStyle,
-                            draggable && !isLifted && !isSnapping && tabItemShiftableStyle,
-                            isLifted && tabItemDraggingStyle,
-                            isSnapping && tabItemSnappingStyle
-                        )}
-                        data-drag-offset={offset}
-                        onClick={() => {
-                            if (justDraggedRef.current) { justDraggedRef.current = false; return; }
-                            onValueChange?.(item.key);
-                        }}
-                        onPointerDown={(e) => handlePointerDown(e, item.key, index)}
-                        onPointerMove={handlePointerMove}
-                        onPointerUp={handlePointerUp}
-                        onPointerCancel={handlePointerCancel}
-                        onContextMenu={(e) => handleContextMenu(e, item.key)}
-                    >
-                        <Button
-                            type="button"
-                            appearance="text"
-                            className={tabButtonStyle}
-                            id={`${prefix}-tab-${index}`}
-                            role="tab"
-                            aria-selected={isActive}
-                            aria-controls={idPrefix ? `${prefix}-panel-${index}` : undefined}
-                            tabIndex={isActive ? 0 : -1}
-                            onKeyDown={(event) => handleKeyDown(event, index)}
-                        >
-                            <span className={tabLabelStyle}>
-                                {item.icon ? <span className={iconStyle} aria-hidden="true">{item.icon}</span> : null}
-                                <span id={`${prefix}-label-${index}`} className={titleStyle}>{item.title}</span>
-                            </span>
-                        </Button>
-                        {closable ? (
-                            <Button
-                                type="button"
-                                appearance="text"
-                                shape="circle"
-                                icon={<CloseIcon />}
-                                className={cx.call(undefined, closeBtnStyle, 'tab-close-btn')}
-                                tabIndex={isActive ? 0 : -1}
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    requestClose(item.key);
-                                }}
-                                onPointerDown={(e) => e.stopPropagation()}
-                                aria-label={messages.appLayout.closeTab}
-                                aria-describedby={`${prefix}-label-${index}`}
-                            />
-                        ) : null}
-                        {isActive ? <span className="tab-active-right-curve" aria-hidden="true" /> : null}
-                    </div>
-                );
-            })}
-            {menuState ? (
-                <TabContextMenu
-                    anchor={menuState.anchor}
-                    open={menuState.open}
-                    onExitComplete={finishMenuExit}
-                    x={menuState.x}
-                    y={menuState.y}
-                    items={buildMenuItems(menuState.key)}
-                    onClose={closeMenu}
-                />
-            ) : null}
+        <div ref={barRef} className={barStyle} role="tablist" aria-label={() => locale.messages.appLayout.openedPages} aria-orientation="horizontal">
+            {tabs}
+            {() => menuState ? menu : null}
         </div>
     );
 };
+
+
+interface TabControlsProps {
+    item: TabItem
+    index: number
+    prefix: string
+    linked: boolean
+    isActive: boolean
+    closable: boolean
+    navigate: (event: DOMEvent<HTMLButtonElement, KeyboardEvent>, index: number) => void
+    close: (key: Key) => void
+}
+
+// Keep native buttons mounted while reordering, activating or restoring focus.
+function TabControls({ item, index, prefix, linked, isActive, closable, navigate, close }: TabControlsProps) {
+    const locale = useLocale();
+    return <>
+        <Button
+            type="button"
+            appearance="text"
+            className={tabButtonStyle}
+            id={`${prefix}-tab-${index}`}
+            role="tab"
+            aria-selected={isActive}
+            aria-controls={linked ? `${prefix}-panel-${index}` : undefined}
+            tabIndex={isActive ? 0 : -1}
+            onKeyDown={event => navigate(event, index)}
+        >
+            <span className={tabLabelStyle}>
+                {item.icon ? <span className={iconStyle} aria-hidden="true">{item.icon}</span> : null}
+                <span id={`${prefix}-label-${index}`} className={titleStyle}>{item.title}</span>
+            </span>
+        </Button>
+        {closable ? (
+            <Button key="close"
+                type="button"
+                appearance="text"
+                shape="circle"
+                icon={<CloseIcon />}
+                className={cx.call(undefined, closeBtnStyle, 'tab-close-btn')}
+                tabIndex={isActive ? 0 : -1}
+                onClick={(e) => {
+                    e.stopPropagation();
+                    close(item.key);
+                }}
+                onPointerDown={(e) => e.stopPropagation()}
+                aria-label={bind(() => locale.messages.appLayout.closeTab)}
+                aria-describedby={`${prefix}-label-${index}`}
+            />
+        ) : null}
+        {isActive ? <span className="tab-active-right-curve" aria-hidden="true" /> : null}
+    </>;
+}
 
 export default TabBar;

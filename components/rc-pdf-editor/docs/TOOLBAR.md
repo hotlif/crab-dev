@@ -1,6 +1,6 @@
 # 图标配置与动作扩展
 
-`toolbar` 是可以随 React 状态更新的界面配置，不参与运行时初始化，不会重建 Worker 或重新打开 PDF。默认保留全部内置动作。
+`toolbar` 是可以随 AOT DOM 状态更新的界面配置，不参与运行时初始化，不会重建 Worker 或重新打开 PDF。默认保留全部内置动作。
 
 ```tsx
 import PdfEditor, { type PdfEditorToolbar } from '@crab-dev/rc-pdf-editor';
@@ -65,7 +65,7 @@ const extraActions: readonly PdfEditorToolbarAction[] = [{
     toolbar={{ visibility: { save: false }, extraActions }} />;
 ```
 
-`id` 在扩展数组内必须唯一且稳定，建议使用业务前缀。`label` 是必填的按钮可访问名称和 Tooltip；`icon` 必须是非交互 React 图标元素，以 `currentColor` 继承状态颜色，外层提供 24px 图标空间。不要在图标中嵌套按钮或链接。
+`id` 在扩展数组内必须唯一且稳定，建议使用业务前缀。`label` 是必填的按钮可访问名称和 Tooltip；`icon` 必须是非交互 AOT DOM 图标元素，以 `currentColor` 继承状态颜色，外层提供 24px 图标空间。不要在图标中嵌套按钮或链接。
 
 `placement` 支持 `main`、`tools`、`status`，数组顺序就是对应区域的追加顺序。`visible: false` 隐藏扩展；`disabled` 接受布尔值或读取 `PdfEditorState` 的纯函数，渲染及点击前均评估。未就绪或正在处理操作时额外禁用扩展。
 

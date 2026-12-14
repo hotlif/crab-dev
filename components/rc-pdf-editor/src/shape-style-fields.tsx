@@ -1,5 +1,5 @@
 import { usePdfLocale } from './locale.js';
-import { useId } from 'react';
+import { useId } from '@crab-dev/aot-dom';
 import ColorPicker from '@crab-dev/rc-color-picker';
 import NumberEdit from '@crab-dev/rc-number-edit';
 import Select from '@crab-dev/rc-select';
@@ -19,7 +19,7 @@ export default function ShapeStyleFields({ shape, value, disabled, onChange }: {
             onValueChange={width => { if (width !== null) onChange({ ...value, strokeWidth: width }); }} />
         <Select label={text('线型')} value={value.dashed ? 'dashed' : 'solid'} disabled={disabled}
             options={[{ value: 'solid', label: text('实线') }, { value: 'dashed', label: text('虚线') }]}
-            onValueChange={line => onChange({ ...value, dashed: line === 'dashed' })} />
+            onValueChange={(line: string | null | undefined) => onChange({ ...value, dashed: line === 'dashed' })} />
         <div className={rowStyle}><span id={strokeId} className={hintStyle}>{text('描边颜色')}</span>
             <ColorPicker aria-labelledby={strokeId} value={toOklch(value.stroke)} showEyeDropper={false} disabled={disabled}
                 onValueChange={color => onChange({ ...value, stroke: fromOklch(color) })} />

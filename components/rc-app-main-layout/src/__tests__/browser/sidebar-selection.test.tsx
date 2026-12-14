@@ -1,10 +1,12 @@
+import { renderComponent } from '@crab-dev/wake/test/dom';
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen, userEvent, waitFor } from '@crab-dev/wake/test/react';
-import type { Key } from 'react';
+import { fireEvent, render, screen, userEvent, waitFor } from "@crab-dev/wake/test/dom";
+import type { Key } from "@crab-dev/aot-dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import { MenuItemType, type MenuItem } from '@crab-dev/rc-menu';
 import Layout, { AppMainLayoutProvider, useAppMainLayoutTabs } from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
+import { flushSync } from "@crab-dev/aot-dom";
 
 function createNavigationLoader() {
     const pending = Promise.withResolvers<MenuItem[]>();
@@ -13,13 +15,13 @@ function createNavigationLoader() {
         complete: async () => {
             // Control only completion timing, keeping the published async loading
             // implementation and its resulting real Menu DOM/styles intact.
-            await act(async () => {
+            await (async () => {
                 pending.resolve([
                     { key: 'users', type: MenuItemType.Item, title: 'Users navigation' },
                     { key: 'reports', type: MenuItemType.Item, title: 'Reports navigation' },
                 ]);
                 await pending.promise;
-            });
+            })(); flushSync();
         },
     };
 }
@@ -29,7 +31,7 @@ function currentItems(): string[] {
 }
 
 describe('Published Layout sidebar selection and painted state', () => {
-    for (const designSystem of ['md3', 'macos', 'shadcn'] as const) {
+    for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`synchronizes ${designSystem}/${colorMode} page switches, close and close-all`, async () => {
                 const user = userEvent.setup();
@@ -44,7 +46,7 @@ describe('Published Layout sidebar selection and painted state', () => {
                 }
                 await render(<ConfigProvider designSystem={designSystem} colorMode={colorMode}>
                     <style>{compiledCss}</style>
-                    <div style={{ width: 900, height: 480 }}>
+                    <div style={{ width: '900px', height: '480px' }}>
                         <AppMainLayoutProvider initialTabs={[{ key: 'dashboard', title: 'Dashboard', closable: false, children: 'Dashboard content' }]}>
                             <Bridge />
                         </AppMainLayoutProvider>
@@ -89,28 +91,28 @@ describe('Published Layout sidebar selection and painted state', () => {
                 const user = userEvent.setup();
                 const { loadMenus, complete } = createNavigationLoader();
                 const onMenuClick = mock.fn();
-                const content = (keys: Key[] | undefined) => <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
+                const Content = ({ keys }: { keys: Key[] | undefined }) => <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
                     <style>{compiledCss}</style>
-                    <div style={{ width: 900, height: 480 }}>
+                    <div style={{ width: '900px', height: '480px' }}>
                         <AppMainLayoutProvider initialTabs={[{ key: 'route:/users/42', title: 'User details', breadcrumbs: [{ key: 'users', title: 'Users' }] }]}>
                             <Layout sidebarLoadMenus={loadMenus} sidebarSelectedKeys={keys} onSidebarMenuItemClick={onMenuClick} fullscreenable={false} />
                         </AppMainLayoutProvider>
                     </div>
                 </ConfigProvider>;
-                const view = await render(content(undefined));
+                const view = await renderComponent(Content, { keys: undefined });
                 await complete();
                 await screen.findByText('Users navigation');
                 expect(currentItems()).toEqual([]);
-                await view.rerender(content(['users']));
+                await view.updateProps({ keys: ['users'] });
                 expect(currentItems()).toEqual(['Users navigation']);
                 await user.click(screen.getByText('Reports navigation'));
                 expect(currentItems()).toEqual(['Users navigation']);
                 expect(onMenuClick).toHaveBeenCalledTimes(1);
-                await view.rerender(content(['reports']));
+                await view.updateProps({ keys: ['reports'] });
                 expect(currentItems()).toEqual(['Reports navigation']);
-                await view.rerender(content([]));
+                await view.updateProps({ keys: [] });
                 expect(currentItems()).toEqual([]);
-                await view.rerender(content(undefined));
+                await view.updateProps({ keys: undefined });
                 expect(currentItems()).toEqual([]);
                 expect(onMenuClick).toHaveBeenCalledTimes(1);
             });

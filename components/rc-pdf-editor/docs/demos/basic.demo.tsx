@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState } from '@crab-dev/aot-dom';
 import Button from '@crab-dev/rc-button';
 import PdfEditor, { type PdfFont } from '@crab-dev/rc-pdf-editor';
 
@@ -12,7 +12,7 @@ export default function BasicDemo() {
     return <>
         <Button onClick={() => input.current?.click()}>配置 TTF 字体{fonts.length ? `：${fonts[0].family}` : ''}</Button>
         <input ref={input} type="file" accept=".ttf,font/ttf" hidden onChange={event => {
-            const file = event.target.files?.[0]; event.target.value = '';
+            const file = event.currentTarget.files?.[0]; event.currentTarget.value = '';
             if (file) void file.arrayBuffer().then(source => setFonts([{ id: 'project-font', family: file.name, source }]));
         }} />
         <PdfEditor runtime={runtime} fonts={fonts} />

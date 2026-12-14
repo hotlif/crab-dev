@@ -1,8 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render, screen } from '@crab-dev/wake/test/react';
-import { useState } from 'react';
-import type { Key } from 'react';
+import { fireEvent, render, screen } from "@crab-dev/wake/test/dom";
+import { useState } from "@crab-dev/aot-dom";
+import type { Key } from "@crab-dev/aot-dom";
 import TabBar from '../tabBar.js';
+import { flushSync } from "@crab-dev/aot-dom";
+import { renderComponent } from "@crab-dev/wake/test/dom";
 
 let reduced = false;
 const listeners = new Set<(event: { matches: boolean }) => void>();
@@ -88,9 +90,12 @@ describe('TabBar reorder motion', () => {
         expect(pending.length).toBe(3);
         expect(pending.every(animation => animation.duration === 470)).toBe(true);
         expect(onReorder).not.toHaveBeenCalled();
-        await act(() => { pending[0].finish(); });
+        pending[0].finish();
+        await pending[0].finished;
         expect(onReorder).not.toHaveBeenCalled();
-        await act(() => { pending.slice(1).forEach(animation => animation.finish()); });
+        pending.slice(1).forEach(animation => animation.finish());
+        await Promise.all(pending.map(animation => animation.finished));
+        flushSync();
         expect(onReorder).toHaveBeenCalledTimes(1);
         expect(onReorder).toHaveBeenCalledWith(['Two', 'Three', 'One']);
     });
@@ -118,7 +123,7 @@ describe('TabBar reorder motion', () => {
         const { tabs } = prepareTabs();
         await drag(tabs[0]);
         expect(onReorder).not.toHaveBeenCalled();
-        await act(() => {
+        flushSync(() => {
             reduced = true;
             listeners.forEach(listener => listener({ matches: true }));
         });
@@ -136,12 +141,14 @@ describe('TabBar reorder motion', () => {
         expect(animations.every(animation => animation.playState === 'idle')).toBe(true);
         await drag(tabs[0]);
         await view.unmount();
-        await act(() => { animations.forEach(animation => animation.finish()); });
+        animations.forEach(animation => animation.finish());
+        await Promise.allSettled(animations.map(animation => animation.finished));
+        flushSync();
         expect(onReorder).not.toHaveBeenCalled();
     });
 });
 
-function InteractiveTabs({ onEmpty, dir }: { onEmpty?: () => void; dir?: string }) {
+function InteractiveTabs({ onEmpty, dir }: { onEmpty?: () => void; dir?: "ltr" | "rtl" }) {
     const [open, setOpen] = useState(items.map(item => ({ ...item, closable: item.key !== 'One' })));
     const [active, setActive] = useState<Key>('One');
     return <div dir={dir}><TabBar items={open} value={active} onValueChange={setActive} onEmpty={onEmpty}
@@ -169,7 +176,7 @@ describe('TabBar accessibility', () => {
         const [one, two, three] = screen.getAllByRole('tab');
         expect(one.tabIndex).toBe(0);
         expect(two.tabIndex).toBe(-1);
-        await act(() => one.focus());
+        flushSync(() => one.focus());
         await fireEvent.keyDown(one, { key: 'ArrowRight' });
         expect(document.activeElement).toBe(two);
         expect(two.getAttribute('aria-selected')).toBe('true');
@@ -199,10 +206,10 @@ describe('TabBar accessibility', () => {
 
     it('returns focus after the final tab is removed', async () => {
         const onEmpty = mock.fn();
-        const view = await render(<TabBar items={[{ key: 1, title: 'Only', children: null }]} onClose={() => {}} onEmpty={onEmpty} />);
+        const view = await renderComponent(TabBar, { items: [{ key: 1, title: 'Only', children: null }], onClose: () => {}, onEmpty: onEmpty });
         await fireEvent.click(screen.getByRole('button', { name: '关闭标签页' }));
         expect(onEmpty).not.toHaveBeenCalled();
-        await view.rerender(<TabBar items={[]} onClose={() => {}} onEmpty={onEmpty} />);
+        await view.updateProps({ items: [], onClose: () => {}, onEmpty: onEmpty });
         expect(onEmpty).toHaveBeenCalledTimes(1);
     });
 

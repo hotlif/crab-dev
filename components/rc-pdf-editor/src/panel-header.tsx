@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react';
+import type { Child } from '@crab-dev/aot-dom';
 import ActionButton from './action-button.js';
 import { headingStyle, panelHeaderStyle } from './styles.js';
 
 interface PanelHeaderProps {
-    title: ReactNode;
+    title: Child;
     panel: 'pages' | 'properties';
     onClose: () => void;
 }

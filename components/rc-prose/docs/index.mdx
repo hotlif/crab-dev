@@ -30,9 +30,11 @@ status = "experimental"
 
 “正色与逆色内容”在四档文章字阶下并列展示普通和 `invert` 排版，包含中文、长链接、代码、表格与键盘提示。逆色文字应放在当前主题的 inverse 背景上，不能将 `invert` 一概理解为固定暗色。导语、列表编号和图注使用与该背景配对的 inverse 前景，不再额外叠加固定透明度；阅读层级通过文章字阶、字重和间距表达。四档导语均按普通文字的至少 4.5:1 核对，代码文字则先合成自身半透明背景。自定义前景、背景或祖先透明度后，需要重新核对实际合成对比度。
 
-<Demos glob="./demos/*.demo.tsx" columns={2} />
+<Demos glob="./demos/*.demo.tsx" columns={1} />
 
 ## 内容边界与键盘焦点
+
+AOT DOM 将 `ref` 直接交给所选原生标签。同一标签上的尺寸、逆色和方向切换会保留正文节点、滚动区域和键盘焦点。
 
 在宽表或长代码外使用 `ProseScrollRegion`。用 `aria-labelledby` 关联附近标题，也可以用 `aria-label` 命名区域。Tab 聚焦后用方向键横向查看。表格继续使用原生 `table`、`caption` 和表头，代码继续使用 `pre` 与 `code`。
 
@@ -50,26 +52,6 @@ Prose 为后代排版规则保留一个组件根类的优先级，普通宿主 `
 
 <API source="../src/types.ts" symbol="ProseScrollRegionProps" component="ProseScrollRegion" />
 
+## 使用注意事项
 
-## 设计风格与主题
-
-正文与标题使用设计边界的排版角色；内嵌表格使用与 Table 一致的表头、边框和圆角，行内代码使用公共小圆角。长文本行距及语义标签保持稳定，风格切换不会改变文档结构。
-这是本库的富文本展示扩展。MD3、macOS、shadcn/ui 分别提供排版、链接、代码、引用与表格的语义角色；HTML 内容结构及长文本溢出由 Prose 负责。文章字阶独立于通用控件尺寸，具体排版组合属于本库 Web 适配。
-
-设计来源与固定参考版本见[三套设计体系](/guides/design-styles)，当前已核对范围见[设计覆盖矩阵](/guides/design-coverage)。这段说明记录适配边界，不代表完整视觉验收已通过。
-
-
-## 排版矩阵规格
-
-| 轴 | 项目规格 |
-| --- | --- |
-| 字阶 | 公开 sm / base / lg / xl；独立于通用控件尺寸和数据密度 |
-| 三体系 | 标题、正文、链接、引用、代码和表格取最近设计边界的语义角色；HTML 结构保持 |
-| 状态 | 普通与 inverse 配对表面、真实链接 hover、键盘焦点 |
-| 长内容 | 连续链接换行；代码单独 LTR 并横向滚动；表格不挤出文章边界 |
-| 作用域 | not-prose 排除后代的直接排版，保留正常继承；嵌入区域自行提供配对表面 |
-
-「排版验收矩阵」在同一文章结构中切换四档字阶和逆色，不重建内容。静态比较显式保留动画和原生链接焦点；另检查代码方向、独立滚动与作用域内容。页面缩放使用真实浏览器缩放验收，不用 DPR 或窄视口替代。
-
-本文是基于语义 HTML 的 Web 排版扩展。MD3 参考 [Typography](https://m3.material.io/styles/typography/overview) 的层级，macOS 参考[布局原则](https://developer.apple.com/design/human-interface-guidelines/layout)，shadcn 参考 [Typography](https://ui.shadcn.com/docs/components/radix/typography) 的内容表达；不将整篇文章冒充原生平台组件。shadcn 项目参考仍固定 New York V4 提交 3d98900e9b73c45f035f8109e9d41ba6a51685e7。参考记录日期：2026-10-29。
-
+正文内的链接和嵌入控件要保留键盘焦点。长表格、代码等宽内容可在局部滚动，避免撑宽整页。

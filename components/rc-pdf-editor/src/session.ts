@@ -35,7 +35,7 @@ function cancellable<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
     });
 }
 
-/** React 与命令式调用共用的文档事务边界；构造函数不创建 Worker。 */
+/** AOT DOM 与命令式调用共用的文档事务边界；构造函数不创建 Worker。 */
 export class PdfSession {
     private snapshot: SessionSnapshot;
     private readonly listeners = new Set<() => void>();

@@ -1,10 +1,15 @@
-import type { HTMLAttributes, Ref } from 'react';
+import type { ComponentProps, HTMLAttributes, RefTarget } from '@crab-dev/aot-dom';
 
 export type ProseSize = 'sm' | 'base' | 'lg' | 'xl';
 
 export type ProseTag = 'div' | 'article' | 'section' | 'main';
 
-export interface ProseProps extends HTMLAttributes<HTMLDivElement> {
+type ProseRoot =
+    | { as?: 'div'; ref?: RefTarget<HTMLDivElement> | null }
+    | { as: Exclude<ProseTag, 'div'>; ref?: RefTarget<HTMLElement> | null }
+    | { as: ProseTag; ref?: never };
+
+interface ProseOptions extends HTMLAttributes<HTMLElement> {
     /**
      * 排版尺寸变体
      * @default 'base'
@@ -23,13 +28,14 @@ export interface ProseProps extends HTMLAttributes<HTMLDivElement> {
      */
     as?: ProseTag;
 
-    ref?: Ref<HTMLDivElement>;
+    /** 根节点引用。默认元素为 HTMLDivElement，语义标签对应 HTMLElement。 */
+    ref?: ProseRoot['ref'];
 }
 
+export type ProseProps = ProseOptions & ProseRoot;
+
 /** Named native scroll region for a wide table or code block inside Prose. */
-export type ProseScrollRegionProps = Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'tabIndex' | 'aria-label' | 'aria-labelledby'> & {
-    ref?: Ref<HTMLDivElement>;
-} & (
+export type ProseScrollRegionProps = Omit<ComponentProps<'div'>, 'role' | 'tabIndex' | 'aria-label' | 'aria-labelledby'> & (
     | { 'aria-label': string; 'aria-labelledby'?: string }
     | { 'aria-label'?: string; 'aria-labelledby': string }
 );

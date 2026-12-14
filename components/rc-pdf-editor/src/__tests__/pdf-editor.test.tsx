@@ -1,6 +1,6 @@
 import { beforeAll, afterAll, beforeEach, afterEach, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act, fireEvent, render } from '@crab-dev/wake/test/react';
-import { createRef, useState, type ComponentProps } from 'react';
+import { fireEvent, render, renderComponent } from "@crab-dev/wake/test/dom";
+import { useState, type ComponentProps } from "@crab-dev/aot-dom";
 import PdfEditor from '../pdf-editor.js';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 import { PdfEditorError } from '../types.js';
@@ -17,6 +17,7 @@ import PageStage from '../page-stage.js';
 import DocumentStage from '../document-stage.js';
 import { DEFAULT_SHAPE_STYLE, SHAPE_LABELS } from '../drawing.js';
 import type { DocumentInfo, Drawing, PdfObject, Request, Transform } from '../protocol.js';
+import { flushSync } from "@crab-dev/aot-dom";
 
 let workerUrl: string;
 let frameId = 0;
@@ -41,7 +42,7 @@ beforeAll(() => {
 });
 afterAll(() => { URL.revokeObjectURL(workerUrl); globalThis.ResizeObserver = NativeResizeObserver; });
 beforeEach(() => {
-    // 明确推进真实 Canvas 绘制帧，既验证画面交接，也避免无限 rAF 阻止 act 收敛。
+    // 明确推进真实 Canvas 绘制帧，避免常驻的 rAF 循环影响用例定序。
     frameCallbacks.clear();
     mock.spyOn(globalThis, 'requestAnimationFrame').implement(callback => { frameCallbacks.set(++frameId, callback); return frameId; });
     mock.spyOn(globalThis, 'cancelAnimationFrame').implement(id => { frameCallbacks.delete(id); });
@@ -64,8 +65,8 @@ async function settled(assertion: () => void, paint = true) {
     const deadline = Date.now() + 15000;
     let failure: unknown;
     do {
-        // 真实 Worker 的回包需要浏览器任务队列；每次让出队列都留在异步 act 内。
-        await act(async () => {
+        // 真实 Worker 的回包需要浏览器任务队列，每次绘制后同步提交状态。
+        await (async () => {
             await new Promise<void>(resolve => {
                 const channel = new MessageChannel();
                 channel.port1.onmessage = () => { channel.port1.close(); channel.port2.close(); resolve(); };
@@ -75,7 +76,7 @@ async function settled(assertion: () => void, paint = true) {
                 const callbacks = [...frameCallbacks.values()]; frameCallbacks.clear();
                 callbacks.forEach(callback => callback(performance.now()));
             }
-        });
+        })(); flushSync();
         try { assertion(); return; } catch (error) { failure = error; }
     } while (Date.now() < deadline);
     throw failure;
@@ -132,11 +133,11 @@ describe('独立 Worker 与编辑器交互', () => {
             { id: 'library-error', label: 'Library failure', placement: 'main' as const, icon, onSelect() { throw ownError; } },
             { id: 'caller-error', label: 'Caller failure', placement: 'main' as const, icon, onSelect() { throw customError; } },
         ] };
-        const ref = createRef<PdfEditorRef>(), onError = mock.fn();
+        const ref = ({ current: null as PdfEditorRef | null }), onError = mock.fn();
         const runtime = { workerUrl, wasmBinary };
         const initialDocument = { id: 'locale', source: fixture(1), fileName: 'locale.pdf' };
         const editor = <PdfEditor ref={ref} runtime={runtime} initialDocument={initialDocument} plugins={plugins} toolbar={toolbar} onError={onError} />;
-        const view = await render(<ConfigProvider locale="zh-CN">{editor}</ConfigProvider>);
+        const view = await renderComponent(ConfigProvider, { locale: "zh-CN", children: editor });
         try {
             await settled(() => { expect(ref.current?.getState().document?.id).toBe('locale'); expect(button(view.container, 'Library failure').disabled).toBe(false); });
             const documentState = ref.current!.getState().document;
@@ -146,7 +147,7 @@ describe('独立 Worker 与编辑器交互', () => {
             const message = () => view.container.querySelector('[data-pdf-layout] > [role="alert"]')?.textContent;
             await settled(() => expect(message()).toBe('无法加载文件'));
 
-            await view.rerender(<ConfigProvider locale="en-US">{editor}</ConfigProvider>);
+            await view.updateProps({ locale: "en-US", children: editor });
             expect(message()).toBe('Unable to load the file.');
             expect(button(view.container, 'Region OCR')).toBe(originalLabels[0]);
             expect(button(view.container, '区域 OCR')).toBe(originalLabels[1]);
@@ -156,7 +157,7 @@ describe('独立 Worker 与编辑器交互', () => {
 
             await fireEvent.click(button(view.container, 'Caller failure'));
             await settled(() => expect(message()).toBe('无法加载文件'));
-            await view.rerender(<ConfigProvider locale="zh-CN">{editor}</ConfigProvider>);
+            await view.updateProps({ locale: "zh-CN", children: editor });
             expect(message()).toBe('无法加载文件');
             expect(ref.current!.getState().document).toEqual(documentState);
             expect([...view.container.querySelectorAll('button[aria-label="区域 OCR"]')]).toEqual(originalLabels);
@@ -166,13 +167,13 @@ describe('独立 Worker 与编辑器交互', () => {
     });
 
     it('只读编辑器安装区域插件，选择模式可从 UI 取消，卸载插件会清理并取消未完成任务', async () => {
-        const ref = createRef<PdfEditorRef>(), setup = mock.fn(), cleanup = mock.fn(), onError = mock.fn();
+        const ref = ({ current: null as PdfEditorRef | null }), setup = mock.fn(), cleanup = mock.fn(), onError = mock.fn();
         const plugin: PdfEditorPlugin = { id: 'region', setup: context => { setup(context); return cleanup; }, actions: [{
             id: 'choose', label: '插件区域选择', placement: 'tools', icon: <svg viewBox="0 0 24 24" />,
             async onSelect({ getEditor, signal }) { await getEditor().selectRegion({ signal }); },
         }] };
         const props = { ref, runtime: { workerUrl, wasmBinary }, initialDocument: { id: 'plugins', source: fixture() }, readOnly: true, onError };
-        const view = await render(<PdfEditor {...props} plugins={[plugin]} />);
+        const view = await renderComponent(PdfEditor, { ...(props), plugins: [plugin] });
         try {
             await settled(() => expect(button(view.container, '插件区域选择').disabled).toBe(false));
             await fireEvent.click(button(view.container, '插件区域选择'));
@@ -180,7 +181,7 @@ describe('独立 Worker 与编辑器交互', () => {
             await fireEvent.click(button(view.container, '取消区域选择'));
             await settled(() => expect(button(view.container, '插件区域选择').disabled).toBe(false));
             await fireEvent.click(button(view.container, '插件区域选择'));
-            await view.rerender(<PdfEditor {...props} plugins={[]} />);
+            await view.updateProps({ ...(props), plugins: [] });
             await settled(() => expect(view.container.textContent).not.toContain('取消区域选择'));
             expect(setup).toHaveBeenCalledTimes(1); expect(cleanup).toHaveBeenCalledTimes(1);
             expect(ref.current?.getState().document?.dirty).toBe(false); expect(onError).not.toHaveBeenCalled();
@@ -188,25 +189,25 @@ describe('独立 Worker 与编辑器交互', () => {
     });
 
     it('全部图标可动态移除和恢复，不重开文档，隐藏打开入口后 ref 仍可打开文件', async () => {
-        const ref = createRef<PdfEditorRef>(), runtime = { workerUrl, wasmBinary };
+        const ref = ({ current: null as PdfEditorRef | null }), runtime = { workerUrl, wasmBinary };
         const props = { ref, runtime, initialDocument: { id: 'visibility', source: fixture() } };
-        const view = await render(<PdfEditor {...props} />);
+        const view = await renderComponent(PdfEditor, { ...(props) });
         try {
             await settled(() => expect(ref.current?.getState().document?.id).toBe('visibility'));
             const sessionId = ref.current!.getState().document!.sessionId;
             const visibility: PdfEditorActionVisibility = Object.fromEntries(PDF_EDITOR_ACTIONS.map(action => [action.id, false]));
-            await view.rerender(<PdfEditor {...props} toolbar={{ visibility }} />);
+            await view.updateProps({ ...(props), toolbar: { visibility } });
             for (const action of PDF_EDITOR_ACTIONS) expect(view.container.querySelector(`button[aria-label="${action.label}"]`)).toBe(null);
             expect(view.container.querySelector('[data-action-divider]')).toBe(null);
             expect(view.container.querySelector('input[type="file"][accept*="pdf"]')).toBe(null);
             expect(view.container.querySelector('[aria-label="绘图工具栏"]')).toBe(null);
             expect(ref.current!.getState().document!.sessionId).toBe(sessionId);
-            await act(async () => { expect((await ref.current!.exportPdf()).blob.size).toBeGreaterThan(0); await ref.current!.close(); });
+            await (async () => { expect((await ref.current!.exportPdf()).blob.size).toBeGreaterThan(0); await ref.current!.close(); })(); flushSync();
             expect(view.container.querySelector('main button')).toBe(null);
             expect(view.container.textContent).toContain('等待加载 PDF');
             expect(view.container.textContent).not.toContain('请选择 PDF 文件');
-            await act(async () => { await ref.current!.open({ id: 'external', source: fixture(1) }); });
-            await view.rerender(<PdfEditor {...props} toolbar={{ visibility: {} }} />);
+            await (async () => { await ref.current!.open({ id: 'external', source: fixture(1) }); })(); flushSync();
+            await view.updateProps({ ...(props), toolbar: { visibility: {} } });
             for (const action of PDF_EDITOR_ACTIONS) expect(button(view.container, action.label)).toBeDefined();
             expect(view.container.querySelectorAll('input[type="file"][accept*="pdf"]')).toHaveLength(2);
             expect(ref.current!.getState().document?.id).toBe('external');
@@ -214,33 +215,33 @@ describe('独立 Worker 与编辑器交互', () => {
     });
 
     it('隐藏当前工具会退出且恢复后不重新激活，隐藏撤销按钮保留键盘撤销', async () => {
-        const ref = createRef<PdfEditorRef>(), props = { ref, runtime: { workerUrl, wasmBinary }, initialDocument: { id: 'tools', source: fixture(1) } };
-        const view = await render(<PdfEditor {...props} />);
+        const ref = ({ current: null as PdfEditorRef | null }), props = { ref, runtime: { workerUrl, wasmBinary }, initialDocument: { id: 'tools', source: fixture(1) } };
+        const view = await renderComponent(PdfEditor, { ...(props) });
         try {
             await settled(() => expect(ref.current?.getState().document?.pageCount).toBe(1));
             await fireEvent.click(button(view.container, '插入空白页'));
             await settled(() => expect(ref.current?.getState().document?.pageCount).toBe(2));
             await fireEvent.click(button(view.container, '矩形边框'));
             expect(button(view.container, '矩形边框').getAttribute('aria-pressed')).toBe('true');
-            await view.rerender(<PdfEditor {...props} toolbar={{ visibility: { rectangle: false, undo: false } }} />);
+            await view.updateProps({ ...(props), toolbar: { visibility: { rectangle: false, undo: false } } });
             expect(button(view.container, '选择对象').getAttribute('aria-pressed')).toBe('true');
             await fireEvent.keyDown(view.container.querySelector('main')!, { key: 'z', ctrlKey: true });
             await settled(() => expect(ref.current?.getState().document?.pageCount).toBe(1));
-            await view.rerender(<PdfEditor {...props} toolbar={{ visibility: { undo: false } }} />);
+            await view.updateProps({ ...(props), toolbar: { visibility: { undo: false } } });
             expect(button(view.container, '矩形边框').getAttribute('aria-pressed')).toBe('false');
-            await view.rerender(<PdfEditor {...props} readOnly toolbar={{ visibility: { insertPage: true } }} />);
+            await view.updateProps({ ...(props), readOnly: true, toolbar: { visibility: { insertPage: true } } });
             expect(button(view.container, '插入空白页').disabled).toBe(true);
         } finally { await view.unmount(); }
     });
 
     it('侧栏开关隐藏后收起面板把焦点还给画布', async () => {
-        const ref = createRef<PdfEditorRef>();
+        const ref = ({ current: null as PdfEditorRef | null });
         const props = { ref, runtime: { workerUrl, wasmBinary }, initialDocument: { id: 'focus', source: fixture() } };
-        const view = await render(<PdfEditor {...props} />);
+        const view = await renderComponent(PdfEditor, { ...(props) });
         try {
             await settled(() => expect(ref.current?.getState().document?.id).toBe('focus'));
             if (button(view.container, '页面面板').getAttribute('aria-expanded') === 'false') await fireEvent.click(button(view.container, '页面面板'));
-            await view.rerender(<PdfEditor {...props} toolbar={{ visibility: { togglePages: false } }} />);
+            await view.updateProps({ ...(props), toolbar: { visibility: { togglePages: false } } });
             await fireEvent.click(button(view.container, '收起页面面板'));
             expect(document.activeElement).toBe(view.container.querySelector('main'));
             expect(view.container.querySelector('aside[aria-label="页面管理"]')?.hasAttribute('hidden')).toBe(true);
@@ -248,7 +249,7 @@ describe('独立 Worker 与编辑器交互', () => {
     });
 
     it('扩展动作分区渲染、动态禁用、异步忙碌及错误共用宿主契约，不能绕过只读权限', async () => {
-        const ref = createRef<PdfEditorRef>(), onError = mock.fn();
+        const ref = ({ current: null as PdfEditorRef | null }), onError = mock.fn();
         let fail: (error: Error) => void = () => {};
         const request = new Promise<void>((_resolve, reject) => { fail = reject; });
         const onSelect = mock.fn(() => request);
@@ -261,9 +262,9 @@ describe('独立 Worker 与编辑器交互', () => {
         ];
         const view = await render(<PdfEditor ref={ref} runtime={{ workerUrl, wasmBinary }} readOnly toolbar={{ extraActions: actions }} onError={onError} />);
         try {
-            await act(async () => { await ref.current!.ready(); });
+            await (async () => { await ref.current!.ready(); })(); flushSync();
             expect(button(view.container, '扩展请求').disabled).toBe(true);
-            await act(async () => { await ref.current!.open({ id: 'custom', source: fixture() }); });
+            await (async () => { await ref.current!.open({ id: 'custom', source: fixture() }); })(); flushSync();
             expect(button(view.container, '扩展请求').closest('[role="toolbar"]')?.getAttribute('aria-label')).toBe('PDF 编辑工具栏');
             expect(button(view.container, '扩展历史').closest('[role="toolbar"]')?.getAttribute('aria-label')).toBe('绘图工具栏');
             expect(button(view.container, '扩展定位').closest('[role="toolbar"]')).toBe(null);
@@ -274,8 +275,8 @@ describe('独立 Worker 与编辑器交互', () => {
             expect(button(view.container, '扩展请求').disabled).toBe(true);
             await fireEvent.click(button(view.container, '扩展请求'));
             expect(onSelect).toHaveBeenCalledTimes(1);
-            await act(async () => { fail(new Error('业务扩展失败')); });
-            expect(onError).toHaveBeenCalledTimes(1);
+            fail(new Error('业务扩展失败'));
+            await settled(() => expect(onError).toHaveBeenCalledTimes(1));
             expect(view.container.querySelector('[role="alert"]')?.textContent).toBe('业务扩展失败');
             expect(button(view.container, '扩展请求').disabled).toBe(false);
             await fireEvent.click(button(view.container, '扩展历史'));
@@ -286,28 +287,26 @@ describe('独立 Worker 与编辑器交互', () => {
     });
 
     it('公开 ref 与状态事件共用会话：初始输入只读一次、外部保存、提取、关闭和重开', async () => {
-        const ref = createRef<PdfEditorRef>(), onStateChange = mock.fn(), onSaved = mock.fn(), onError = mock.fn();
+        const ref = ({ current: null as PdfEditorRef | null }), onStateChange = mock.fn(), onSaved = mock.fn(), onError = mock.fn();
         const onSave = mock.fn(async () => {}), runtime = { workerUrl, wasmBinary };
-        const view = await render(<PdfEditor ref={ref} runtime={runtime} initialDocument={{ id: 'first', source: fixture(), fileName: 'first.pdf' }}
-            onStateChange={onStateChange} onSave={onSave} onSaved={onSaved} onError={onError} />);
+        const view = await renderComponent(PdfEditor, { ref: ref, runtime: runtime, initialDocument: { id: 'first', source: fixture(), fileName: 'first.pdf' }, onStateChange: onStateChange, onSave: onSave, onSaved: onSaved, onError: onError });
         try {
             await settled(() => expect(ref.current?.getState().document?.id).toBe('first'));
-            await act(async () => { await ref.current!.ready(); });
+            await (async () => { await ref.current!.ready(); })(); flushSync();
             const sessionId = ref.current!.getState().document!.sessionId;
             // 新建输入对象及不同 initialDocument 不得隐式重载当前编辑会话。
-            await view.rerender(<PdfEditor ref={ref} runtime={{ ...runtime }} initialDocument={{ id: 'ignored', source: fixture(1) }}
-                onStateChange={onStateChange} onSave={onSave} onSaved={onSaved} onError={onError} />);
+            await view.updateProps({ ref: ref, runtime: { ...runtime }, initialDocument: { id: 'ignored', source: fixture(1) }, onStateChange: onStateChange, onSave: onSave, onSaved: onSaved, onError: onError });
             expect(ref.current!.getState().document?.sessionId).toBe(sessionId);
-            await act(async () => {
+            await (async () => {
                 const saved = await ref.current!.save();
                 expect(saved.documentId).toBe('first'); expect(saved.fileName).toBe('first.pdf');
                 expect((await ref.current!.extractPages([0])).blob.type).toBe('application/pdf');
-            });
+            })(); flushSync();
             expect(onSave).toHaveBeenCalledTimes(1); expect(onSaved).toHaveBeenCalledTimes(1);
-            await act(async () => { await ref.current!.close(); });
+            await (async () => { await ref.current!.close(); })(); flushSync();
             expect(ref.current!.getState().document).toBe(null);
             expect(view.container.textContent).toContain('请选择 PDF 文件');
-            await act(async () => { await ref.current!.open({ id: 'second', source: fixture(1), fileName: 'second.pdf' }); });
+            await (async () => { await ref.current!.open({ id: 'second', source: fixture(1), fileName: 'second.pdf' }); })(); flushSync();
             expect(ref.current!.getState().document?.pageCount).toBe(1);
             expect(view.container.textContent).toContain('second.pdf');
             expect(onStateChange).toHaveBeenCalled(); expect(onError).not.toHaveBeenCalled();
@@ -315,23 +314,23 @@ describe('独立 Worker 与编辑器交互', () => {
     });
 
     it('命令式打开失败只拒绝 Promise，不弹出密码 UI 或重复触发 onError，关闭走统一守卫', async () => {
-        const ref = createRef<PdfEditorRef>(), onError = mock.fn(), guard = mock.fn(() => false);
+        const ref = ({ current: null as PdfEditorRef | null }), onError = mock.fn(), guard = mock.fn(() => false);
         const protectedPdf = await passwordFixture(wasmBinary);
         const view = await render(<PdfEditor ref={ref} runtime={{ workerUrl, wasmBinary }}
             initialDocument={{ id: 'first', source: fixture() }} beforeDocumentChange={guard} onError={onError} />);
         try {
             await settled(() => expect(ref.current?.getState().document?.id).toBe('first'));
-            await act(async () => {
+            await (async () => {
                 await expect(ref.current!.close()).rejects.toThrow('取消');
                 await expect(ref.current!.open({ id: 'bad', source: new Uint8Array([1, 2]) })).rejects.toThrow('取消');
-            });
+            })(); flushSync();
             expect(guard).toHaveBeenCalledTimes(2); expect(onError).not.toHaveBeenCalled();
             expect(ref.current!.getState().document?.id).toBe('first');
             guard.implement(() => true);
-            await act(async () => { await expect(ref.current!.open({ id: 'protected', source: protectedPdf })).rejects.toThrow('密码'); });
+            await (async () => { await expect(ref.current!.open({ id: 'protected', source: protectedPdf })).rejects.toThrow('密码'); })(); flushSync();
             expect(view.container.querySelector('input[type="password"]')).toBe(null);
             expect(onError).not.toHaveBeenCalled();
-            await act(async () => { await ref.current!.open({ id: 'protected', source: protectedPdf, password: 'reader' }); });
+            await (async () => { await ref.current!.open({ id: 'protected', source: protectedPdf, password: 'reader' }); })(); flushSync();
             expect(ref.current!.getState().document?.editable).toBe(false); expect(ref.current!.getState().canEdit).toBe(false);
         } finally { await view.unmount(); }
     });
@@ -339,21 +338,22 @@ describe('独立 Worker 与编辑器交互', () => {
     it('真实 WebGL 上下文恢复后无需重新打开 PDF 即可重绘页面', async () => {
         const client = new PdfClient({ workerUrl, wasmBinary });
         const opened = await client.request('open', { bytes: fixture(), password: '' }), props = stageProps(client, opened);
-        const view = await render(<PageStage {...props} />);
+        const view = await renderComponent(PageStage, { ...props });
         try {
             await settled(() => expect(visibleCanvas(view.container)).not.toBe(null));
             const canvas = visibleCanvas(view.container)!, gl = canvas.getContext('webgl2')!;
             const extension = gl.getExtension('WEBGL_lose_context')!;
-            await act(async () => {
+            await (async () => {
                 const lost = new Promise<Event>(resolve => canvas.addEventListener('webglcontextlost', resolve, { once: true }));
                 extension.loseContext();
                 expect((await lost).defaultPrevented).toBe(true);
-            });
-            expect(gl.isContextLost()).toBe(true);
-            await act(async () => {
+            })(); flushSync();
+            // 浏览器在派发完丢失事件后才允许恢复。让出一个任务，避免在该事件的微任务中提前请求。
+            await settled(() => expect(gl.isContextLost()).toBe(true), false);
+            await (async () => {
                 const restored = new Promise<void>(resolve => canvas.addEventListener('webglcontextrestored', () => resolve(), { once: true }));
                 extension.restoreContext(); await restored;
-            });
+            })(); flushSync();
             await settled(() => expect(bluePixels(canvas)).toBeGreaterThan(20));
             expect(gl.isContextLost()).toBe(false);
             expect(visibleCanvas(view.container)).toBe(canvas);
@@ -361,22 +361,22 @@ describe('独立 Worker 与编辑器交互', () => {
         } finally { await view.unmount(); client.close(); }
     });
     it('反复跨页挂载缩略图后，主画布仍持有有效 WebGL 上下文与页面像素', async () => {
-        const editor = createRef<PdfEditorRef>();
+        const editor = ({ current: null as PdfEditorRef | null });
         const view = await render(<PdfEditor ref={editor} runtime={{ workerUrl, wasmBinary }} initialDocument={{ id: 'test', source: fixture(30) }} />);
         // 保留移出的 DOM 引用，覆盖浏览器尚未 GC 已卸载缩略图的连续滚动场景。
         const retired = new Set<HTMLCanvasElement>();
         try {
             await settled(() => expect(objectItem(view.container, '文字：Page 1')).toBeDefined());
-            await act(async () => {
+            await (async () => {
                 for (const [target, resize] of resizeTargets) {
                     if (target.closest('[aria-label="PDF 页面列表"]')) resize(208, 420);
                     if (target.parentElement?.getAttribute('aria-label') === 'PDF 页面画布') resize(640, 480);
                 }
-            });
+            })(); flushSync();
             const main = [...view.container.querySelectorAll<HTMLCanvasElement>('[aria-label="PDF 页面画布"] canvas')];
             for (const index of [5, 10, 15, 20, 25, 29, 20, 10, 0, 15, 0]) {
                 view.container.querySelectorAll('canvas').forEach(canvas => retired.add(canvas));
-                await act(async () => editor.current!.goToPage(index));
+                await (async () => editor.current!.goToPage(index))(); flushSync();
                 await settled(() => expect(objectItem(view.container, `文字：Page ${index + 1}`)).toBeDefined());
             }
             expect(retired.size).toBeGreaterThan(32);
@@ -392,13 +392,13 @@ describe('独立 Worker 与编辑器交互', () => {
         const opened = await client.request('open', { bytes: fixture(), password: '' });
         const sent = mock.spyOn(globalThis.Worker.prototype, 'postMessage');
         const props = stageProps(client, opened), onCurrentPage = mock.fn();
-        const view = await render(<DocumentStage {...props} pages={opened.pages} navigation={{ index: 0, sequence: 0 }} onCurrentPage={onCurrentPage} />);
+        const view = await renderComponent(DocumentStage, { ...props, pages: opened.pages, navigation: { index: 0, sequence: 0 }, onCurrentPage: onCurrentPage });
         try {
             await settled(() => expect(props.onPresented).toHaveBeenCalledWith(opened.pages[0], expect.any(Array)));
-            await view.rerender(<DocumentStage {...props} page={opened.pages[1]} pages={opened.pages} navigation={{ index: 1, sequence: 1 }} onCurrentPage={onCurrentPage} />);
+            await view.updateProps({ ...props, page: opened.pages[1], pages: opened.pages, navigation: { index: 1, sequence: 1 }, onCurrentPage: onCurrentPage });
             await settled(() => expect(props.onPresented).toHaveBeenCalledWith(opened.pages[1], expect.any(Array)));
             expect(sent.calls.calls.length).toBe(2);
-            await view.rerender(<DocumentStage {...props} pages={opened.pages} navigation={{ index: 0, sequence: 2 }} onCurrentPage={onCurrentPage} />);
+            await view.updateProps({ ...props, pages: opened.pages, navigation: { index: 0, sequence: 2 }, onCurrentPage: onCurrentPage });
             await settled(() => expect(props.onPresented).toHaveBeenCalledTimes(3));
             expect(sent.calls.calls.length).toBe(2);
             expect(bluePixels(visibleCanvas(view.container)!)).toBeGreaterThan(20);
@@ -406,7 +406,7 @@ describe('独立 Worker 与编辑器交互', () => {
         } finally { await view.unmount(); client.close(); }
     });
     it('跨页等待新画面时工具栏与旧对象树保持显示，拦截旧对象并在就绪后整体接替', async () => {
-        const editor = createRef<PdfEditorRef>();
+        const editor = ({ current: null as PdfEditorRef | null });
         const view = await render(<PdfEditor ref={editor} runtime={{ workerUrl, wasmBinary }} initialDocument={{ id: 'test', source: fixture(3) }} />);
         let release!: () => void;
         const gate = new Promise<void>(resolve => { release = resolve; });
@@ -423,7 +423,7 @@ describe('独立 Worker 与编辑器交互', () => {
             const tree = view.container.querySelector('[role="tree"]')!;
             const original = objectItem(view.container, '文字：Page 1');
             for (const index of [1, 2, 0, 2, 1]) {
-                await act(async () => editor.current!.goToPage(index));
+                await (async () => editor.current!.goToPage(index))(); flushSync();
                 names.forEach((name, offset) => {
                     expect(button(view.container, name)).toBe(controls[offset]);
                     expect(controls[offset].disabled).toBe(false);
@@ -444,20 +444,22 @@ describe('独立 Worker 与编辑器交互', () => {
                 expect(tree.closest('[aria-busy]')?.getAttribute('aria-busy')).toBe('false');
             });
             await fireEvent(objectItem(view.container, '文字：Page 2'), new PointerEvent('pointerup', { bubbles: true, button: 0 }));
-            expect(view.container.querySelector('[aria-label="属性字段"] textarea')?.textContent).toBe('Page 2');
+            expect(view.container.querySelector<HTMLTextAreaElement>('[aria-label="属性字段"] textarea')?.value).toBe('Page 2');
             expect(button(view.container, '撤销').disabled).toBe(true);
         } finally { release(); await view.unmount(); }
     });
     it('手动缩放不被对象选择、面板尺寸、翻页或加载失败覆盖，显式适应和新文档仍可重置', async () => {
-        const editor = createRef<PdfEditorRef>(), source = fixture(3), runtime = { workerUrl, wasmBinary };
+        const editor = ({ current: null as PdfEditorRef | null }), source = fixture(3), runtime = { workerUrl, wasmBinary };
         const view = await render(<PdfEditor ref={editor} runtime={runtime} initialDocument={{ id: 'test', source }} />);
         await settled(() => expect(objectItem(view.container, '文字：Page 1')).toBeDefined());
         const measured = view.container.querySelector('[aria-label="PDF 页面画布"] > div')!;
-        const resize = async (width: number, height: number) => { await act(async () => { resizeTargets.get(measured)!(width, height); }); };
+        const resize = async (width: number, height: number) => { await (async () => { resizeTargets.get(measured)!(width, height); })(); flushSync(); };
         const zoom = view.container.querySelector<HTMLInputElement>('input[aria-label="缩放百分比"]')!;
         const setZoom = async () => {
-            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(zoom, '250');
-            await fireEvent.input(zoom); await fireEvent(zoom, new FocusEvent('focusout', { bubbles: true }));
+            zoom.focus(); flushSync();
+            zoom.value = '250';
+            await fireEvent.input(zoom);
+            zoom.blur(); flushSync();
         };
         await resize(640, 480);
         await settled(() => expect(zoom.value).toBe('202'));
@@ -467,13 +469,13 @@ describe('独立 Worker 与编辑器交互', () => {
         await resize(625, 480); expect(zoom.value).toBe('250');
         await fireEvent.click(button(view.container, '属性面板'));
         await resize(905, 460); expect(zoom.value).toBe('250');
-        await act(async () => editor.current?.goToPage(1)); expect(zoom.value).toBe('250');
-        await act(async () => { await expect(editor.current!.open({ id: 'invalid', source: new Uint8Array([1, 2, 3]) })).rejects.toThrow(); });
+        await (async () => editor.current?.goToPage(1))(); flushSync(); expect(zoom.value).toBe('250');
+        await (async () => { await expect(editor.current!.open({ id: 'invalid', source: new Uint8Array([1, 2, 3]) })).rejects.toThrow(); })(); flushSync();
         expect(zoom.value).toBe('250');
-        await act(async () => editor.current?.fitToPage());
+        await (async () => editor.current?.fitToPage())(); flushSync();
         expect(zoom.value).toBe('193');
         await setZoom();
-        await act(async () => editor.current?.open({ id: 'second', source: fixture(2) }));
+        await (async () => editor.current?.open({ id: 'second', source: fixture(2) }))(); flushSync();
         await settled(() => expect(zoom.value).toBe('193'));
         await view.unmount();
     });
@@ -512,16 +514,17 @@ describe('独立 Worker 与编辑器交互', () => {
         const opened = await client.request('open', { bytes: fixture(20), password: '' });
         const props = stageProps(client, opened), onCurrentPage = mock.fn();
         const navigation = { index: 0, sequence: 0 };
-        const view = await render(<DocumentStage {...props} pages={opened.pages} navigation={navigation} onCurrentPage={onCurrentPage} />);
+        const view = await renderComponent(DocumentStage, { ...props, pages: opened.pages, navigation: navigation, onCurrentPage: onCurrentPage });
         const grid = view.container.querySelector<HTMLElement>('[aria-label="PDF 连续页面预览"]')!;
         await settled(() => expect(visibleCanvas(view.container)).not.toBe(null));
         expect(view.container.querySelectorAll('canvas').length).toBe(3);
-        const background = view.container.querySelector('canvas')!;
+        const surfaces = [...view.container.querySelectorAll('canvas')];
+        const background = surfaces[0];
         await settled(() => expect(bluePixels(background)).toBeGreaterThan(20));
         await fireEvent(background, new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 200 }));
         await settled(() => expect(onCurrentPage).toHaveBeenCalledWith(1));
         expect(props.onViewport).not.toHaveBeenCalled();
-        await view.rerender(<DocumentStage {...props} page={opened.pages[9]} pages={opened.pages} navigation={{ index: 9, sequence: 1 }} onCurrentPage={onCurrentPage} />);
+        await view.updateProps({ ...props, page: opened.pages[9], pages: opened.pages, navigation: { index: 9, sequence: 1 }, onCurrentPage: onCurrentPage });
         await settled(() => {
             expect(props.onPresented).toHaveBeenCalledWith(opened.pages[9], expect.any(Array));
             expect(bluePixels(visibleCanvas(view.container)!)).toBeGreaterThan(20);
@@ -531,12 +534,13 @@ describe('独立 Worker 与编辑器交互', () => {
         await fireEvent.keyDown(grid, { key: 'Home' });
         await settled(() => expect(onCurrentPage).toHaveBeenCalledWith(0));
         expect(view.container.querySelectorAll('canvas').length).toBe(3);
+        surfaces.forEach((node, slot) => expect(view.container.querySelectorAll('canvas')[slot]).toBe(node));
         await view.unmount(); client.close(); expect(props.onError).not.toHaveBeenCalled();
     });
     it('等待渲染及纹理准备时保留上一帧，真正绘制后整体替换并释放旧位图', async () => {
         const client = new PdfClient({ workerUrl, wasmBinary });
         const opened = await client.request('open', { bytes: fixture(), password: '' }), props = stageProps(client, opened);
-        const view = await render(<PageStage {...props} />);
+        const view = await renderComponent(PageStage, { ...props });
         await settled(() => expect(visibleCanvas(view.container)).not.toBe(null));
         const originalCanvas = visibleCanvas(view.container)!;
         const canvases = [...view.container.querySelectorAll('canvas')];
@@ -547,7 +551,7 @@ describe('独立 Worker 与编辑器交互', () => {
         const load = client.frame.bind(client);
         mock.spyOn(PdfClient.prototype, 'frame').implement(async (...args) => { await gate; return load(...args); });
         const edited = await client.request('edit', { revision: opened.revision, command: { kind: 'update', page: 0, object: 0, patch: { fontSize: 28 } } });
-        await view.rerender(<PageStage {...props} page={edited.pages[0]} revision={edited.revision} />);
+        await view.updateProps({ ...props, page: edited.pages[0], revision: edited.revision });
         for (let i = 0; i < 3; i++) await settled(() => { expect(visibleCanvas(view.container)).toBe(originalCanvas); expect(bluePixels(originalCanvas)).toBeGreaterThan(20); });
         expect(close).not.toHaveBeenCalled();
         release();
@@ -570,7 +574,7 @@ describe('独立 Worker 与编辑器交互', () => {
         const object = (await client.request('page', { page: 0, revision: info.revision })).objects[2];
         let transformed: Transform | undefined;
         let props = { ...stageProps(client, info, object), onTransform: (value: Transform) => { transformed = value; } };
-        const view = await render(<PageStage {...props} />);
+        const view = await renderComponent(PageStage, { ...props });
         let release!: () => void;
         const gate = new Promise<void>(resolve => { release = resolve; });
         try {
@@ -584,7 +588,7 @@ describe('独立 Worker 与编辑器交互', () => {
                 await pointer('pointermove', x + delta, y + delta / 2);
                 expect(transformed?.width).toBeCloseTo(object.bounds.width + delta, 2);
                 props = { ...props, transform: transformed };
-                await view.rerender(<PageStage {...props} />);
+                await view.updateProps({ ...props });
                 await settled(() => expect(bluePixels(original)).toBeGreaterThan(20));
             }
             await pointer('pointerup', x + 30, y + 15);
@@ -594,20 +598,20 @@ describe('独立 Worker 与编辑器交互', () => {
             // 提交期间滚动条/侧栏测量可能改变画布尺寸；下一次 rAF 前仍须保留最终预览。
             const resizedWidth = redWidth(original);
             const bitmapWidth = original.width;
-            await view.rerender(<PageStage {...props} width={401} disabled />);
+            await view.updateProps({ ...props, width: 401, disabled: true });
             expect(redWidth(original)).toBeGreaterThan(resizedWidth - 2);
             await settled(() => {
                 expect(original.width).toBeGreaterThan(bitmapWidth);
                 expect(redWidth(original)).toBeGreaterThan(resizedWidth - 2);
             });
-            await view.rerender(<PageStage {...props} disabled />);
+            await view.updateProps({ ...props, disabled: true });
             expect(redWidth(original)).toBeGreaterThan(resizedWidth - 2);
             await settled(() => expect(framePixels(original).every((value, index) => value === preview[index])).toBe(true));
             // 模拟提交中的交互锁；画面必须逐像素保持，而不是卸载控制柄。
-            await view.rerender(<PageStage {...props} disabled />);
+            await view.updateProps({ ...props, disabled: true });
             await settled(() => expect(framePixels(original).every((value, index) => value === preview[index])).toBe(true));
             // 自动提交尚未完成时，上层仍可能回传旧文档尺寸；已松手的最终预览不能被覆盖。
-            await view.rerender(<PageStage {...props} transform={{ ...object.bounds, rotation: 0 }} disabled />);
+            await view.updateProps({ ...props, transform: { ...object.bounds, rotation: 0 }, disabled: true });
             await settled(() => expect(framePixels(original).every((value, index) => value === preview[index])).toBe(true));
             await pointer('pointerdown', x + 30, y + 15);
             await pointer('pointermove', x + 40, y + 20);
@@ -615,7 +619,7 @@ describe('独立 Worker 与编辑器交互', () => {
             expect(transformed).toBe(target);
             expect(props.onCommit).toHaveBeenCalledTimes(1);
             // 即使父级提前解除忙碌状态，仍保留同一份最终预览直到新画面接替。
-            await view.rerender(<PageStage {...props} />);
+            await view.updateProps({ ...props });
             await settled(() => expect(framePixels(original).every((value, index) => value === preview[index])).toBe(true));
             const load = client.frame.bind(client);
             mock.spyOn(PdfClient.prototype, 'frame').implement(async (...args) => { await gate; return load(...args); });
@@ -627,27 +631,27 @@ describe('独立 Worker 与编辑器交互', () => {
             expect(next.bounds.width).toBeCloseTo(target.width, 2);
             expect(next.bounds.height).toBeCloseTo(target.height, 2);
             props = { ...props, page: edited.pages[0], revision: edited.revision, selected: next, transform: { ...next.bounds, rotation: 0 } };
-            await view.rerender(<PageStage {...props} disabled />);
+            await view.updateProps({ ...props, disabled: true });
             await settled(() => expect(framePixels(original).every((value, index) => value === preview[index])).toBe(true));
             release();
             await settled(() => expect(visibleCanvas(view.container)).not.toBe(original));
             const committed = visibleCanvas(view.container)!, firstPaint = framePixels(committed);
-            await view.rerender(<PageStage {...props} />);
+            await view.updateProps({ ...props });
             // 解锁交互不应再多绘制一帧控制柄，避免接替画面闪一下。
             await settled(() => expect(framePixels(committed).every((value, index) => value === firstPaint[index])).toBe(true));
             // 下一次提交失败后解除快照锁，仍能修改或重置草稿。
             const failCommit = mock.fn(async () => false);
             props = { ...props, onCommit: failCommit };
-            await view.rerender(<PageStage {...props} />);
+            await view.updateProps({ ...props });
             await settled(() => expect(committed.closest('[inert]')).toBe(null));
             const nextPointer = (type: string, dx: number) => fireEvent(committed, new PointerEvent(type, { bubbles: true, pointerId: 2, button: 0,
                 clientX: 10 + next.bounds.x + next.bounds.width + dx, clientY: 10 + next.bounds.y + next.bounds.height }));
             await nextPointer('pointerdown', 0); await nextPointer('pointermove', -8);
             props = { ...props, transform: transformed };
-            await view.rerender(<PageStage {...props} />);
+            await view.updateProps({ ...props });
             await nextPointer('pointerup', -8);
             await settled(() => { expect(failCommit).toHaveBeenCalledTimes(1); expect(committed.closest('[inert]')).toBe(null); });
-            await view.rerender(<PageStage {...props} transform={{ ...next.bounds, rotation: 0 }} />);
+            await view.updateProps({ ...props, transform: { ...next.bounds, rotation: 0 } });
             await settled(() => expect(framePixels(committed).every((value, index) => value === firstPaint[index])).toBe(true));
             expect(props.onError).not.toHaveBeenCalled();
         } finally { release(); await view.unmount(); client.close(); }
@@ -662,7 +666,7 @@ describe('独立 Worker 与编辑器交互', () => {
             drawing: { shape, points: [{ x: 80, y: 70 }, { x: 140, y: 120 }], style: { ...DEFAULT_SHAPE_STYLE, stroke: [255, 0, 0, 255], strokeWidth: 4 } } } });
         const object = (await sourceClient.request('page', { page: 0, revision: info.revision })).objects[2];
         const source = await sourceClient.request('export', undefined); sourceClient.close();
-        const editor = createRef<PdfEditorRef>(), onError = mock.fn();
+        const editor = ({ current: null as PdfEditorRef | null }), onError = mock.fn();
         const view = await render(<PdfEditor ref={editor} runtime={{ workerUrl, wasmBinary }} initialDocument={{ id: 'test', source }} onError={onError} />);
         const samples: number[] = [];
         let sampling = false;
@@ -685,14 +689,18 @@ describe('独立 Worker 与编辑器交互', () => {
         const editGate = new Promise<void>(resolve => { finishEdit = resolve; });
         try {
             await settled(() => expect(objectItem(view.container, `${SHAPE_LABELS[shape]} 3`)).toBeDefined());
-            await act(async () => {
+            await (async () => {
                 const measured = view.container.querySelector('[aria-label="PDF 页面画布"] > div')!;
                 resizeTargets.get(measured)!(400, 300);
-            });
+            })(); flushSync();
             const zoom = view.container.querySelector<HTMLInputElement>('input[aria-label="缩放百分比"]')!;
-            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(zoom, '75');
-            await fireEvent.input(zoom); await fireEvent(zoom, new FocusEvent('focusout', { bubbles: true }));
+            // 75% 对应一个画布像素一个文档单位，拖拽命中坐标依赖这里的实际提交。
+            zoom.focus(); flushSync();
+            zoom.value = '75';
+            await fireEvent.input(zoom);
+            zoom.blur(); flushSync();
             await settled(() => expect(button(view.container, '添加图片').disabled).toBe(false));
+            expect(zoom.value).toBe('75');
             const pageCanvas = visibleCanvas(view.container)!;
             await fireEvent(objectItem(view.container, `${SHAPE_LABELS[shape]} 3`), new PointerEvent('pointerup', { bubbles: true, button: 0 }));
             await settled(() => expect(visibleCanvas(view.container)).not.toBe(pageCanvas));
@@ -732,7 +740,9 @@ describe('独立 Worker 与编辑器交互', () => {
                 expect(treeItem.getAttribute('aria-disabled')).toBe('false');
                 expect(treeItem.querySelector('svg')).toBe(treeIcon);
                 expect(status.textContent).toBe(statusText);
-                expect([...view.container.querySelectorAll('[data-page-index="0"] canvas')]).toEqual(thumbnails);
+                const current = [...view.container.querySelectorAll('[data-page-index="0"] canvas')];
+                expect(current).toHaveLength(thumbnails.length);
+                thumbnails.forEach((node, slot) => expect(current[slot]).toBe(node));
             };
             assertPanelsStable();
             await pointer('pointerdown', x, y);
@@ -740,6 +750,7 @@ describe('独立 Worker 与编辑器交互', () => {
             await settled(() => expect(redWidth(canvas)).toBeGreaterThan(before + 25));
             assertToolbarStable();
             const targetWidth = redWidth(canvas);
+            assertPanelsStable();
             sampling = true;
             const send = globalThis.Worker.prototype.postMessage, sent: Request[] = [];
             mock.spyOn(globalThis.Worker.prototype, 'postMessage').implement(function (this: Worker, message: Request) {
@@ -767,7 +778,7 @@ describe('独立 Worker 与编辑器交互', () => {
             await fireEvent.click(button(view.container, '保存 PDF'));
             await fireEvent.click(button(view.container, '矩形边框'));
             await fireEvent.keyDown(view.container.querySelector('[aria-label="PDF 页面画布"]')!, { key: 'z', ctrlKey: true });
-            expect(requests).toHaveBeenCalledTimes(1);
+            expect(requests.calls.calls.map(args => args[0])).toEqual(['edit']);
             expect(sent.filter(message => ['edit', 'export', 'undo'].includes(message.type))).toHaveLength(1);
             expect(button(view.container, '选择对象').getAttribute('aria-pressed')).toBe('true');
             // 保留真实业务禁用条件：没有字体、没有历史、不能删除最后一页。
@@ -788,9 +799,9 @@ describe('独立 Worker 与编辑器交互', () => {
             expect(Math.min(...samples)).toBeGreaterThan(targetWidth - 2);
             sampling = false;
             // 撤销清除选区；椭圆两端不再被控制柄遮住，容许两侧各 1px 的边缘差异。
-            await act(async () => editor.current!.undo());
+            await (async () => editor.current!.undo())(); flushSync();
             await settled(() => expect(Math.abs(redWidth(visibleCanvas(view.container)!) - before)).toBeLessThanOrEqual(2));
-            await act(async () => editor.current!.redo());
+            await (async () => editor.current!.redo())(); flushSync();
             await settled(() => expect(Math.abs(redWidth(visibleCanvas(view.container)!) - targetWidth)).toBeLessThanOrEqual(2));
             expect(onError).not.toHaveBeenCalled();
         } finally { sampling = false; observer.disconnect(); finishEdit(); release(); await view.unmount(); }
@@ -798,7 +809,7 @@ describe('独立 Worker 与编辑器交互', () => {
     it('渲染失败保留可见内容并允许重试，慢版本不会覆盖已绘制的新版本', async () => {
         const client = new PdfClient({ workerUrl, wasmBinary });
         const opened = await client.request('open', { bytes: fixture(), password: '' }), props = stageProps(client, opened);
-        const view = await render(<PageStage {...props} />);
+        const view = await renderComponent(PageStage, { ...props });
         await settled(() => expect(visibleCanvas(view.container)).not.toBe(null));
         const originalCanvas = visibleCanvas(view.container)!;
         const load = client.frame.bind(client);
@@ -811,17 +822,17 @@ describe('独立 Worker 与编辑器交互', () => {
             return result;
         });
         let edited = await client.request('edit', { revision: opened.revision, command: { kind: 'rotatePages', pages: [0], turns: 1 } });
-        await view.rerender(<PageStage {...props} page={edited.pages[0]} revision={edited.revision} />);
+        await view.updateProps({ ...props, page: edited.pages[0], revision: edited.revision });
         await settled(() => expect(button(view.container, '重试页面渲染')).toBeDefined());
         expect(visibleCanvas(view.container)).toBe(originalCanvas); expect(bluePixels(originalCanvas)).toBeGreaterThan(20);
         await fireEvent.click(button(view.container, '重试页面渲染'));
         await settled(() => expect(visibleCanvas(view.container)).not.toBe(originalCanvas));
         edited = await client.request('edit', { revision: edited.revision, command: { kind: 'rotatePages', pages: [0], turns: 1 } });
         slowVersion = edited.pages[0].contentRevision;
-        await view.rerender(<PageStage {...props} page={edited.pages[0]} revision={edited.revision} />);
+        await view.updateProps({ ...props, page: edited.pages[0], revision: edited.revision });
         await settled(() => expect(entered).toBe(true));
         edited = await client.request('edit', { revision: edited.revision, command: { kind: 'rotatePages', pages: [0], turns: 1 } });
-        await view.rerender(<PageStage {...props} page={edited.pages[0]} revision={edited.revision} />);
+        await view.updateProps({ ...props, page: edited.pages[0], revision: edited.revision });
         await settled(() => expect(view.container.querySelector('[data-visible="true"]')?.getAttribute('data-page-frame')).toBe(String(edited.pages[0].contentRevision)));
         const newest = visibleCanvas(view.container);
         release();
@@ -839,7 +850,7 @@ describe('独立 Worker 与编辑器交互', () => {
         let finish!: (success: boolean) => void, submitted: Drawing | undefined;
         const onDraw = mock.fn((drawing: Drawing) => { submitted = drawing; return new Promise<boolean>(resolve => { finish = resolve; }); });
         const drawingStyle = { ...DEFAULT_SHAPE_STYLE, stroke: [0, 0, 255, 255] as [number, number, number, number], strokeWidth: 5 };
-        const view = await render(<PageStage {...props} tool="rectangle" drawingStyle={drawingStyle} onDraw={onDraw} />);
+        const view = await renderComponent(PageStage, { ...props, tool: "rectangle", drawingStyle: drawingStyle, onDraw: onDraw });
         await settled(() => expect(visibleCanvas(view.container)).not.toBe(null));
         const original = visibleCanvas(view.container)!, before = bluePixels(original);
         const surface = view.container.firstElementChild!;
@@ -848,15 +859,15 @@ describe('独立 Worker 与编辑器交互', () => {
         await settled(() => expect(bluePixels(original)).toBeGreaterThan(before + 100));
         expect(onDraw).toHaveBeenCalledTimes(1);
         const edited = await client.request('edit', { revision: opened.revision, command: { kind: 'shape', page: 0, drawing: submitted! } });
-        await act(async () => { finish(true); });
-        await view.rerender(<PageStage {...props} page={edited.pages[0]} revision={edited.revision} tool="rectangle" drawingStyle={drawingStyle} onDraw={onDraw} />);
+        await (async () => { finish(true); })(); flushSync();
+        await view.updateProps({ ...props, page: edited.pages[0], revision: edited.revision, tool: "rectangle", drawingStyle: drawingStyle, onDraw: onDraw });
         expect(visibleCanvas(view.container)).toBe(original); expect(bluePixels(original)).toBeGreaterThan(before + 100);
         await settled(() => expect(visibleCanvas(view.container)).not.toBe(original));
         const committed = visibleCanvas(view.container)!, saved = bluePixels(committed);
         expect(saved).toBeGreaterThan(before + 100);
         await pointer('pointerdown', 160, 80); await pointer('pointermove', 200, 130); await pointer('pointerup', 200, 130);
         await settled(() => expect(bluePixels(committed)).toBeGreaterThan(saved + 100));
-        await act(async () => { finish(false); });
+        await (async () => { finish(false); })(); flushSync();
         await settled(() => expect(bluePixels(committed)).toBe(saved));
         expect(visibleCanvas(view.container)).toBe(committed); expect(onDraw).toHaveBeenCalledTimes(2);
         await view.unmount(); client.close(); expect(props.onError).not.toHaveBeenCalled();
@@ -873,19 +884,19 @@ describe('独立 Worker 与编辑器交互', () => {
     });
     it('页面缩略图无复选框，Ctrl 多选、全选、键盘和只读选择保持批量操作状态', async () => {
         const source = fixture(3), runtime = { workerUrl, wasmBinary }, onError = mock.fn();
-        const editor = createRef<PdfEditorRef>();
-        const view = await render(<PdfEditor ref={editor} runtime={runtime} initialDocument={{ id: 'test', source }} onError={onError} />);
+        const editor = ({ current: null as PdfEditorRef | null });
+        const view = await renderComponent(PdfEditor, { ref: editor, runtime: runtime, initialDocument: { id: 'test', source }, onError: onError });
         const list = () => view.container.querySelector('[role="listbox"][aria-label="PDF 页面列表"]')!;
         const option = (index: number) => view.container.querySelector(`[role="option"][data-page-index="${index}"]`)!;
         await settled(() => expect(option(1)).not.toBe(null));
         await settled(() => expect(button(view.container, '保存 PDF').disabled).toBe(false));
         expect(view.container.querySelector('nav[aria-label="PDF 页面分页"]')).toBe(null);
         expect(view.container.querySelector('[aria-label="PDF 连续页面预览"]')).not.toBe(null);
-        await act(async () => editor.current?.goToPage(2));
+        await (async () => editor.current?.goToPage(2))(); flushSync();
         expect(view.container.textContent).toContain('第 3 / 3 页');
-        await act(async () => editor.current?.goToPage(1));
+        await (async () => editor.current?.goToPage(1))(); flushSync();
         expect(option(1).getAttribute('aria-selected')).toBe('true');
-        await act(async () => editor.current?.goToPage(0));
+        await (async () => editor.current?.goToPage(0))(); flushSync();
         await settled(() => expect(button(view.container, '添加图片').disabled).toBe(false));
         expect(list().getAttribute('aria-multiselectable')).toBe('true');
         expect(list().querySelector('input[type="checkbox"]')).toBe(null);
@@ -905,11 +916,11 @@ describe('独立 Worker 与编辑器交互', () => {
         await fireEvent.keyDown(list(), { key: ' ' });
         expect(view.container.textContent).toContain('未选择页面');
         expect(button(view.container, '提取页面').disabled).toBe(true);
-        await view.rerender(<PdfEditor ref={editor} runtime={runtime} initialDocument={{ id: 'test', source }} onError={onError} readOnly />);
+        await view.updateProps({ ref: editor, runtime: runtime, initialDocument: { id: 'test', source }, onError: onError, readOnly: true });
         await fireEvent.click(option(1));
         expect(option(1).getAttribute('data-draggable')).toBe('false');
         expect(button(view.container, '提取页面').disabled).toBe(false);
-        await act(async () => editor.current?.goToPage(2));
+        await (async () => editor.current?.goToPage(2))(); flushSync();
         expect(view.container.textContent).toContain('第 3 / 3 页');
         expect(onError.calls.calls).toEqual([]);
         await view.unmount();
@@ -951,6 +962,7 @@ describe('独立 Worker 与编辑器交互', () => {
         await fireEvent.keyDown(canvas, { key: 'z', ctrlKey: true, isComposing: true });
         expect(button(container, '撤销').disabled).toBe(false);
         const save = button(container, '保存 PDF'), icon = save.querySelector('svg');
+        await settled(() => expect(save.closest('[role="toolbar"]')?.getAttribute('aria-busy')).toBe('false'));
         try {
             await fireEvent.click(save);
             await settled(() => expect(onSave).toHaveBeenCalledTimes(1));
@@ -994,7 +1006,7 @@ describe('独立 Worker 与编辑器交互', () => {
         const view = await render(<PdfEditor runtime={{ workerUrl, wasmBinary }} initialDocument={{ id: 'test', source: fixture() }} />);
         try {
             const root = view.container.querySelector<HTMLElement>('[data-pdf-layout]')!;
-            const resize = async (width: number) => { await act(async () => { resizeTargets.get(root)!(width, 640); }); };
+            const resize = async (width: number) => { await (async () => { resizeTargets.get(root)!(width, 640); })(); flushSync(); };
             await resize(1200);
             await settled(() => expect(objectItem(view.container, '文字：Page 1')).toBeDefined());
             const pages = view.container.querySelector<HTMLElement>('aside[aria-label="页面管理"]')!;
@@ -1040,12 +1052,12 @@ describe('独立 Worker 与编辑器交互', () => {
         } finally { await view.unmount(); }
     });
     it('对象树导航不移动对象，图标操作、画布键盘、只读与失败保留原文档', async () => {
-        const ref = createRef<PdfEditorRef>();
+        const ref = ({ current: null as PdfEditorRef | null });
         const onLoad = mock.fn();
         const onError = mock.fn();
         const source = fixture();
         const runtime = { workerUrl, wasmBinary };
-        const { container, rerender, unmount } = await render(<PdfEditor ref={ref} runtime={runtime} initialDocument={{ id: 'test', source }} onDocumentLoad={onLoad} onError={onError} />);
+        const { container, updateProps, unmount } = await renderComponent(PdfEditor, { ref: ref, runtime: runtime, initialDocument: { id: 'test', source }, onDocumentLoad: onLoad, onError: onError });
         await settled(() => expect(onLoad).toHaveBeenCalled());
         await settled(() => expect(objectItem(container, '文字：Page 1')).toBeDefined());
         await settled(() => expect(button(container, '保存 PDF').disabled).toBe(false));
@@ -1074,7 +1086,7 @@ describe('独立 Worker 与编辑器交互', () => {
         await fireEvent.keyDown(tree, { key: 'ArrowUp' });
         expect(objectItem(container, '文字：Page 1').getAttribute('aria-selected')).toBe('true');
         for (const control of [button(container, '收起页面面板'), button(container, '选择对象')]) {
-            await act(async () => { control.focus(); });
+            await (async () => { control.focus(); })(); flushSync();
             for (const key of ['ArrowDown', 'Delete', 'Backspace']) await fireEvent.keyDown(control, { key });
             expect(button(container, '撤销').disabled).toBe(true);
             expect(objectItem(container, '文字：Page 1').getAttribute('aria-selected')).toBe('true');
@@ -1086,16 +1098,17 @@ describe('独立 Worker 与编辑器交互', () => {
         await fireEvent.keyDown(canvas, { key: 'ArrowRight' });
         await settled(() => expect(button(container, '撤销').disabled).toBe(false));
         const propertiesClose = button(container, '收起属性面板');
-        await act(async () => { propertiesClose.focus(); });
+        await (async () => { propertiesClose.focus(); })(); flushSync();
+        await settled(() => expect(button(container, '撤销').closest('[role="toolbar"]')?.getAttribute('aria-busy')).toBe('false'));
         await fireEvent.keyDown(propertiesClose, { key: 'z', ctrlKey: true });
         await settled(() => expect(button(container, '重做').disabled).toBe(false));
         expect(button(container, '收起属性面板')).toBe(propertiesClose);
         expect(document.activeElement).toBe(propertiesClose);
         let before = 0;
-        await act(async () => { before = (await ref.current!.exportPdf()).blob.size; });
-        await act(async () => { await expect(ref.current!.open({ id: 'invalid', source: new Uint8Array([0, 1]) })).rejects.toThrow(); });
-        await act(async () => { expect((await ref.current!.exportPdf()).blob.size).toBe(before); });
-        await rerender(<PdfEditor ref={ref} runtime={runtime} initialDocument={{ id: 'test', source }} readOnly onError={onError} />);
+        await (async () => { before = (await ref.current!.exportPdf()).blob.size; })(); flushSync();
+        await (async () => { await expect(ref.current!.open({ id: 'invalid', source: new Uint8Array([0, 1]) })).rejects.toThrow(); })(); flushSync();
+        await (async () => { expect((await ref.current!.exportPdf()).blob.size).toBe(before); })(); flushSync();
+        await updateProps({ ref: ref, runtime: runtime, initialDocument: { id: 'test', source }, readOnly: true, onError: onError });
         expect(button(container, '添加图片').disabled).toBe(true);
         for (const label of ['插入空白页', '合并 PDF', '旋转页面', '删除页面', '页面前移', '页面后移']) expect(button(container, label).disabled).toBe(true);
         expect(button(container, '提取页面').disabled).toBe(false);
@@ -1107,7 +1120,7 @@ describe('独立 Worker 与编辑器交互', () => {
         await settled(() => expect(objectItem(container, '其他对象 2').closest('[aria-busy]')?.getAttribute('aria-busy')).toBe('false'));
         await fireEvent(objectItem(container, '其他对象 2'), new PointerEvent('pointerup', { bubbles: true, button: 0 }));
         expect(objectItem(container, '其他对象 2').getAttribute('aria-selected')).toBe('true');
-        await act(async () => { await expect(ref.current!.redo()).rejects.toThrow('只读'); });
+        await (async () => { await expect(ref.current!.redo()).rejects.toThrow('只读'); })(); flushSync();
         expect(onError).not.toHaveBeenCalled();
         await unmount();
         expect(ref.current).toBe(null);

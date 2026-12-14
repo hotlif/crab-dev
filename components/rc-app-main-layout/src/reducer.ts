@@ -1,4 +1,4 @@
-import type { Key } from "react";
+import type { Key } from "@crab-dev/aot-dom";
 import type { TabItem } from "./types.js";
 
 export interface TabsState {

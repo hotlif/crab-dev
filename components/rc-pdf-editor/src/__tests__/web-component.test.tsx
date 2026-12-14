@@ -1,5 +1,4 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { act } from '@crab-dev/wake/test/react';
 import type { ConfigValue } from '@crab-dev/rc-config-provider';
 import { definePdfEditor } from '../web-component.js';
 import type { PdfEditorElement } from '../web-component-types.js';
@@ -7,6 +6,7 @@ import type { PdfEditorRef } from '../types.js';
 import wasmBase64 from '../../.fixtures/test-wasm.json';
 import workerCode from '../../.fixtures/test-worker.json';
 import { fixture } from './fixture.js';
+import { flushSync } from "@crab-dev/aot-dom";
 
 const wasmBinary = Uint8Array.from(atob(wasmBase64), character => character.charCodeAt(0)).buffer;
 const elements = new Set<PdfEditorElement>();
@@ -19,11 +19,12 @@ const nextTask = () => new Promise<void>(resolve => setTimeout(resolve, 0));
 
 async function settleEditorUi(element: PdfEditorElement) {
     // ready() waits for the engine, not PdfEditor's async font transition or
-    // the real Floating UI ref/position work. Yield tasks inside act and wait
+    // the real Floating UI ref/position work. Yield tasks and wait
     // for the actual rendered busy contract; do not assume a fixed delay.
     const deadline = Date.now() + 15000;
     do {
-        await act(nextTask);
+        await nextTask();
+        flushSync();
         const root = element.shadowRoot?.querySelector('[data-pdf-layout][aria-busy]');
         if (root?.getAttribute('aria-busy') === 'false') return;
     } while (Date.now() < deadline);
@@ -32,13 +33,12 @@ async function settleEditorUi(element: PdfEditorElement) {
 
 async function releaseElements(targets: Iterable<PdfEditorElement>) {
     const mounted = Array.from(targets);
-    await act(async () => {
+    await (async () => {
         for (const element of mounted) element.remove();
         // disconnectedCallback disposes in a microtask. One full task also
-        // drains rejected Worker/transition and computePosition callbacks while
-        // React's act scope is still active, as in the Dropdown regressions.
+        // drains rejected Worker/transition and computePosition callbacks before cleanup completes.
         await nextTask();
-    });
+    })(); flushSync();
     for (const element of mounted) elements.delete(element);
 }
 
@@ -61,14 +61,14 @@ async function mount(configure?: (element: PdfEditorElement) => void) {
     const element = document.createElement('crab-pdf-editor');
     elements.add(element);
     configure?.(element);
-    await act(async () => { document.body.append(element); });
-    await act(async () => { await element.ready(); });
+    await (async () => { document.body.append(element); })(); flushSync();
+    await (async () => { await element.ready(); })(); flushSync();
     await settleEditorUi(element);
     return element;
 }
 
 const defaultConfig: ConfigValue = {
-    designSystem: 'md3', colorMode: 'light', brandColor: null, size: 'medium', density: 'standard',
+    designSystem: 'crab', colorMode: 'light', brandColor: null, size: 'medium', density: 'standard',
     locale: 'zh-CN', direction: 'ltr', nonce: undefined,
 };
 
@@ -113,28 +113,28 @@ describe('PDF 编辑器 Web Component', () => {
         expect('theme' in element).toBe(false);
 
         const attributes = {
-            'design-system': 'macos', 'color-mode': 'dark', 'brand-color': '#AbC', size: 'large',
+            'design-system': 'crab', 'color-mode': 'dark', 'brand-color': '#AbC', size: 'large',
             density: 'comfortable', lang: 'en-US', dir: 'rtl', nonce: 'attribute-nonce',
         };
         const configured = await mount(candidate => {
             for (const [name, value] of Object.entries(attributes)) candidate.setAttribute(name, value);
         });
         expectConfig(configured, {
-            designSystem: 'macos', colorMode: 'dark', brandColor: '#aabbcc', size: 'large', density: 'comfortable',
+            designSystem: 'crab', colorMode: 'dark', brandColor: '#aabbcc', size: 'large', density: 'comfortable',
             locale: 'en-US', direction: 'rtl', nonce: 'attribute-nonce',
         });
         expect(configured.brandColor).toBe('#aabbcc');
-        await act(async () => {
+        await (async () => {
             for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
-        });
+        })(); flushSync();
         expect(provider(element)).toBe(boundary);
         expectConfig(element, {
-            designSystem: 'macos', colorMode: 'dark', brandColor: '#aabbcc', size: 'large', density: 'comfortable',
+            designSystem: 'crab', colorMode: 'dark', brandColor: '#aabbcc', size: 'large', density: 'comfortable',
             locale: 'en-US', direction: 'rtl', nonce: 'attribute-nonce',
         });
-        await act(async () => {
+        await (async () => {
             for (const name of Object.keys(attributes)) element.removeAttribute(name);
-        });
+        })(); flushSync();
         expectConfig(element);
         expect(provider(element)).toBe(boundary);
         expect(element.brandColor).toBe(null);
@@ -142,40 +142,40 @@ describe('PDF 编辑器 Web Component', () => {
 
     it('公共枚举 property 反射合法值，undefined 移除属性并恢复默认配置', async () => {
         const element = await mount();
-        for (const value of ['macos', 'shadcn', 'md3'] as const) {
-            await act(async () => { element.designSystem = value; });
+        for (const value of ['crab'] as const) {
+            await (async () => { element.designSystem = value; })(); flushSync();
             expect(element.designSystem).toBe(value); expect(element.getAttribute('design-system')).toBe(value);
             expectConfig(element, { designSystem: value });
         }
         for (const value of ['dark', 'light'] as const) {
-            await act(async () => { element.colorMode = value; });
+            await (async () => { element.colorMode = value; })(); flushSync();
             expect(element.colorMode).toBe(value); expect(element.getAttribute('color-mode')).toBe(value);
             expectConfig(element, { colorMode: value });
         }
         for (const value of ['small', 'large', 'medium'] as const) {
-            await act(async () => { element.size = value; });
+            await (async () => { element.size = value; })(); flushSync();
             expect(element.size).toBe(value); expect(element.getAttribute('size')).toBe(value);
             expectConfig(element, { size: value });
         }
         for (const value of ['compact', 'comfortable', 'standard'] as const) {
-            await act(async () => { element.density = value; });
+            await (async () => { element.density = value; })(); flushSync();
             expect(element.density).toBe(value); expect(element.getAttribute('density')).toBe(value);
             expectConfig(element, { density: value });
         }
         for (const value of ['en-US', 'zh-CN'] as const) {
-            await act(async () => { element.locale = value; });
+            await (async () => { element.locale = value; })(); flushSync();
             expect(element.locale).toBe(value); expect(element.getAttribute('lang')).toBe(value);
             expectConfig(element, { locale: value });
         }
         for (const value of ['rtl', 'ltr'] as const) {
-            await act(async () => { element.direction = value; });
+            await (async () => { element.direction = value; })(); flushSync();
             expect(element.direction).toBe(value); expect(element.getAttribute('dir')).toBe(value);
             expectConfig(element, { direction: value });
         }
-        await act(async () => {
+        await (async () => {
             element.designSystem = undefined; element.colorMode = undefined; element.size = undefined;
             element.density = undefined; element.locale = undefined; element.direction = undefined;
-        });
+        })(); flushSync();
         for (const name of ['design-system', 'color-mode', 'size', 'density', 'lang', 'dir']) expect(element.hasAttribute(name)).toBe(false);
         for (const name of ['designSystem', 'colorMode', 'size', 'density', 'locale', 'direction'] as const) expect(element[name]).toBeUndefined();
         expectConfig(element);
@@ -183,7 +183,7 @@ describe('PDF 编辑器 Web Component', () => {
 
     it('非法 property 同步拒绝且不改变原值，旧设计 ID 不作为合法公共配置', async () => {
         const element = await mount(candidate => {
-            candidate.designSystem = 'macos'; candidate.colorMode = 'dark'; candidate.brandColor = '#123456';
+            candidate.designSystem = 'crab'; candidate.colorMode = 'dark'; candidate.brandColor = '#123456';
             candidate.size = 'large'; candidate.density = 'comfortable'; candidate.locale = 'en-US'; candidate.direction = 'rtl';
         });
         const invalid = [
@@ -202,27 +202,27 @@ describe('PDF 编辑器 Web Component', () => {
         }
         expect(provider(element)).toBe(boundary);
         expectConfig(element, {
-            designSystem: 'macos', colorMode: 'dark', brandColor: '#123456', size: 'large',
+            designSystem: 'crab', colorMode: 'dark', brandColor: '#123456', size: 'large',
             density: 'comfortable', locale: 'en-US', direction: 'rtl',
         });
     });
 
     it('无效原始属性按未提供处理，恢复 Provider 默认且不派发初始化错误', async () => {
         const element = await mount(candidate => {
-            candidate.designSystem = 'shadcn'; candidate.colorMode = 'dark'; candidate.brandColor = '#123456';
+            candidate.designSystem = 'crab'; candidate.colorMode = 'dark'; candidate.brandColor = '#123456';
             candidate.size = 'large'; candidate.density = 'compact'; candidate.locale = 'en-US'; candidate.direction = 'rtl';
         });
         const errors = mock.fn();
         element.addEventListener('crab-error', errors);
-        await act(async () => {
+        await (async () => {
             element.setAttribute('design-system', 'apple'); element.setAttribute('color-mode', 'system');
             element.setAttribute('brand-color', 'red'); element.setAttribute('size', 'xs');
             element.setAttribute('density', 'regular'); element.setAttribute('lang', 'fr-FR'); element.setAttribute('dir', 'auto');
-        });
+        })(); flushSync();
         for (const name of ['designSystem', 'colorMode', 'size', 'density', 'locale', 'direction'] as const) expect(element[name]).toBeUndefined();
         expect(element.brandColor).toBe(null);
         expectConfig(element);
-        await act(async () => { element.setAttribute('design-system', 'material'); });
+        await (async () => { element.setAttribute('design-system', 'material'); })(); flushSync();
         expect(element.designSystem).toBeUndefined();
         expectConfig(element);
         expect(errors).not.toHaveBeenCalled();
@@ -230,17 +230,17 @@ describe('PDF 编辑器 Web Component', () => {
 
     it('八项配置实时变更保留同一文档与运行时，并更新真实语言和 nonce 样式', async () => {
         const element = await mount(candidate => {
-            candidate.designSystem = 'macos'; candidate.colorMode = 'dark'; candidate.brandColor = '#AbC';
+            candidate.designSystem = 'crab'; candidate.colorMode = 'dark'; candidate.brandColor = '#AbC';
             candidate.size = 'large'; candidate.density = 'comfortable'; candidate.locale = 'en-US';
             candidate.direction = 'rtl'; candidate.nonce = 'config-before-mount';
         });
         const loaded = mock.fn();
         element.addEventListener('crab-document-load', loaded);
-        await act(async () => { await element.open({ id: 'config-session', source: fixture(2) }); element.goToPage(1); });
+        await (async () => { await element.open({ id: 'config-session', source: fixture(2) }); element.goToPage(1); })(); flushSync();
         const session = element.getState().document!.sessionId;
         const count = releaseCount;
         const boundary = expectConfig(element, {
-            designSystem: 'macos', colorMode: 'dark', brandColor: '#aabbcc', size: 'large', density: 'comfortable',
+            designSystem: 'crab', colorMode: 'dark', brandColor: '#aabbcc', size: 'large', density: 'comfortable',
             locale: 'en-US', direction: 'rtl', nonce: 'config-before-mount',
         });
         const mountNode = boundary.parentElement;
@@ -248,13 +248,13 @@ describe('PDF 编辑器 Web Component', () => {
         expect(element.shadowRoot!.querySelector('input[aria-label="Zoom percentage"]')).not.toBe(null);
         expect(element.shadowRoot!.querySelector('[role="toolbar"][aria-label="Drawing toolbar"]')).not.toBe(null);
         expect(element.shadowRoot!.querySelector<HTMLStyleElement>('style[data-crab-pdf-style]')?.nonce).toBe('config-before-mount');
-        await act(async () => {
-            element.designSystem = 'shadcn'; element.colorMode = 'light'; element.brandColor = '#1677ff';
+        await (async () => {
+            element.designSystem = 'crab'; element.colorMode = 'light'; element.brandColor = '#1677ff';
             element.size = 'small'; element.density = 'compact'; element.locale = 'zh-CN';
             element.direction = 'ltr'; element.nonce = 'config-after-mount';
-        });
+        })(); flushSync();
         expectConfig(element, {
-            designSystem: 'shadcn', brandColor: '#1677ff', size: 'small', density: 'compact', nonce: 'config-after-mount',
+            designSystem: 'crab', brandColor: '#1677ff', size: 'small', density: 'compact', nonce: 'config-after-mount',
         });
         expect(provider(element)).toBe(boundary);
         expect(boundary.parentElement).toBe(mountNode);
@@ -270,8 +270,8 @@ describe('PDF 编辑器 Web Component', () => {
         expect(element.getState().document?.currentPageIndex).toBe(1);
         expect(loaded).toHaveBeenCalledTimes(1);
         expect(releaseCount).toBe(count);
-        await act(async () => { element.brandColor = null; element.nonce = ''; });
-        expectConfig(element, { designSystem: 'shadcn', size: 'small', density: 'compact' });
+        await (async () => { element.brandColor = null; element.nonce = ''; })(); flushSync();
+        expectConfig(element, { designSystem: 'crab', size: 'small', density: 'compact' });
         expect(element.hasAttribute('brand-color')).toBe(false);
         for (const style of element.shadowRoot!.querySelectorAll<HTMLStyleElement>('style')) expect(style.nonce).toBe('');
         expect(provider(element)).toBe(boundary);
@@ -315,7 +315,7 @@ describe('PDF 编辑器 Web Component', () => {
             });
             const second = await mount(candidate => {
                 mounted.push(candidate);
-                candidate.designSystem = 'macos'; candidate.colorMode = 'dark'; candidate.brandColor = '#1677ff';
+                candidate.designSystem = 'crab'; candidate.colorMode = 'dark'; candidate.brandColor = '#1677ff';
                 candidate.locale = 'en-US'; candidate.direction = 'rtl'; candidate.nonce = 'second-nonce';
             });
             const firstBoundary = provider(first), secondBoundary = provider(second);
@@ -329,19 +329,19 @@ describe('PDF 编辑器 Web Component', () => {
                     expect(current[index]).toBe(original.sheet);
                     expect(current[index].textContent).toBe(original.css);
                 }
-                expectConfig(second, { designSystem: 'macos', colorMode: 'dark', brandColor: '#1677ff', locale: 'en-US', direction: 'rtl', nonce: 'second-nonce' });
+                expectConfig(second, { designSystem: 'crab', colorMode: 'dark', brandColor: '#1677ff', locale: 'en-US', direction: 'rtl', nonce: 'second-nonce' });
             };
             expect(first.brandColor).toBe('#aabbcc');
-            await act(async () => { first.brandColor = '#e76f00'; first.locale = 'en-US'; first.direction = 'rtl'; });
+            await (async () => { first.brandColor = '#e76f00'; first.locale = 'en-US'; first.direction = 'rtl'; })(); flushSync();
             expectConfig(first, { brandColor: '#e76f00', locale: 'en-US', direction: 'rtl', nonce: 'first-nonce' });
             expect(rootSheet(first, 'first-nonce')).toBe(firstSheet);
             expect(firstSheet.textContent).not.toBe(firstCss);
             expectSecondUnchanged();
             for (const reset of [null, undefined]) {
-                await act(async () => { first.brandColor = '#123456'; });
+                await (async () => { first.brandColor = '#123456'; })(); flushSync();
                 expect(rootSheet(first, 'first-nonce')).not.toBeUndefined();
                 expectSecondUnchanged();
-                await act(async () => { first.brandColor = reset; });
+                await (async () => { first.brandColor = reset; })(); flushSync();
                 expect(first.brandColor).toBe(null);
                 expect(first.hasAttribute('brand-color')).toBe(false);
                 expectConfig(first, { locale: 'en-US', direction: 'rtl', nonce: 'first-nonce' });
@@ -365,67 +365,67 @@ describe('PDF 编辑器 Web Component', () => {
         element.addEventListener('crab-document-load', load);
         element.addEventListener('crab-state-change', state);
         element.addEventListener('crab-saved', saved);
-        await act(async () => { element.onSave = persist; });
-        await act(async () => {
+        await (async () => { element.onSave = persist; })(); flushSync();
+        await (async () => {
             const opened = await element.open({ id: 'web', source: fixture(2), fileName: 'web.pdf' });
             expect(opened.pageCount).toBe(2);
-        });
+        })(); flushSync();
         expect(load).toHaveBeenCalledTimes(1);
         const event = events[0];
         expect(event.detail.id).toBe('web'); expect(event.bubbles).toBe(true); expect(event.composed).toBe(true);
         expect(state).toHaveBeenCalled();
-        await act(async () => {
+        await (async () => {
             expect((await element.exportPdf()).blob.size).toBeGreaterThan(0);
             expect((await element.extractPages([0])).fileName).toBeDefined();
             await element.save();
-        });
+        })(); flushSync();
         expect(persist).toHaveBeenCalledTimes(1); expect(saved).toHaveBeenCalledTimes(1);
         expect(element.getPages()).toHaveLength(2);
-        await act(async () => { element.goToPage(1); });
+        await (async () => { element.goToPage(1); })(); flushSync();
         expect(element.getState().document?.currentPageIndex).toBe(1);
         const latestSave = mock.fn(async () => {});
-        await act(async () => { element.onSave = latestSave; });
-        await act(async () => { await element.save(); });
+        await (async () => { element.onSave = latestSave; })(); flushSync();
+        await (async () => { await element.save(); })(); flushSync();
         expect(latestSave).toHaveBeenCalledTimes(1);
     });
 
     it('实时更新只读、主题、工具栏和守卫时保留文档，命令使用最新的回调', async () => {
         const element = await mount();
-        await act(async () => { await element.open({ id: 'original', source: fixture(1) }); });
+        await (async () => { await element.open({ id: 'original', source: fixture(1) }); })(); flushSync();
         const session = element.getState().document?.sessionId;
         const guard = mock.fn(async () => false);
-        await act(async () => {
+        await (async () => {
             element.readOnly = true; element.colorMode = 'dark';
             element.toolbar = { visibility: { open: false } };
             element.beforeDocumentChange = guard;
-        });
+        })(); flushSync();
         expect(element.hasAttribute('readonly')).toBe(true);
         expect(element.shadowRoot?.querySelector('[data-theme="dark"]')).not.toBe(null);
         expect(element.getState().readOnly).toBe(true);
         expect(element.getState().document?.sessionId).toBe(session);
-        await act(async () => { await expect(element.close()).rejects.toThrow(); });
+        await (async () => { await expect(element.close()).rejects.toThrow(); })(); flushSync();
         expect(guard).toHaveBeenCalledTimes(1);
         expect(element.getState().document?.id).toBe('original');
-        await act(async () => { element.beforeDocumentChange = undefined; element.removeAttribute('readonly'); });
-        await act(async () => { await element.close(); });
+        await (async () => { element.beforeDocumentChange = undefined; element.removeAttribute('readonly'); })(); flushSync();
+        await (async () => { await element.close(); })(); flushSync();
         expect(element.getState().document).toBe(null);
         expect(element.getState().readOnly).toBe(false);
     });
 
     it('同步 DOM 移动保留会话，实际移除释放运行时，重新插入创建新会话', async () => {
         const element = await mount();
-        await act(async () => { await element.open({ id: 'move', source: fixture(1) }); });
+        await (async () => { await element.open({ id: 'move', source: fixture(1) }); })(); flushSync();
         const session = element.getState().document?.sessionId;
         const count = releaseCount;
-        await act(async () => { element.remove(); document.body.append(element); });
+        await (async () => { element.remove(); document.body.append(element); })(); flushSync();
         expect(element.getState().document?.sessionId).toBe(session);
         expect(releaseCount).toBe(count);
-        await act(async () => { element.remove(); });
+        await (async () => { element.remove(); })(); flushSync();
         expect(releaseCount).toBe(count + 1);
         expect(element.getState().status).toBe('disposed');
         await expect(element.ready()).rejects.toThrow('插入');
-        await act(async () => { document.body.append(element); });
-        await act(async () => { await element.ready(); await element.open({ id: 'new', source: fixture(1) }); });
+        await (async () => { document.body.append(element); })(); flushSync();
+        await (async () => { await element.ready(); await element.open({ id: 'new', source: fixture(1) }); })(); flushSync();
         await settleEditorUi(element);
         expect(element.getState().document?.sessionId).not.toBe(session);
     });
@@ -434,24 +434,24 @@ describe('PDF 编辑器 Web Component', () => {
         const element = await mount();
         const onSelect = mock.fn((api: PdfEditorRef) => { expect(api.getState().document?.id).toBe('toolbar'); });
         const action = { id: 'web-region', label: '框选区域', placement: 'tools' as const, icon: { path: 'M3 3h6v2H5v4H3z' }, onSelect };
-        await act(async () => {
+        await (async () => {
             element.toolbar = { visibility: { open: false, merge: false }, extraActions: [{ ...action, disabled: state => !state.document }] };
-        });
+        })(); flushSync();
         const button = () => element.shadowRoot!.querySelector<HTMLButtonElement>('[role="toolbar"] button[aria-label="框选区域"]')!;
         expect(button().disabled).toBe(true);
         expect(button().querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 24 24');
         expect(button().querySelector('path')?.getAttribute('d')).toBe(action.icon.path);
         expect(element.shadowRoot!.querySelector('input[type="file"][accept*="pdf"]')).toBe(null);
-        await act(async () => { await element.open({ id: 'toolbar', source: fixture(1) }); });
+        await (async () => { await element.open({ id: 'toolbar', source: fixture(1) }); })(); flushSync();
         const session = element.getState().document!.sessionId;
         expect(button().disabled).toBe(false);
-        await act(async () => { button().click(); });
+        await (async () => { button().click(); })(); flushSync();
         expect(onSelect).toHaveBeenCalledTimes(1);
-        await act(async () => { element.toolbar = { extraActions: [{ ...action, disabled: true }] }; });
+        await (async () => { element.toolbar = { extraActions: [{ ...action, disabled: true }] }; })(); flushSync();
         expect(button().disabled).toBe(true);
-        await act(async () => { button().click(); });
+        await (async () => { button().click(); })(); flushSync();
         expect(onSelect).toHaveBeenCalledTimes(1);
-        await act(async () => { element.toolbar = undefined; });
+        await (async () => { element.toolbar = undefined; })(); flushSync();
         expect(button()).toBe(null);
         expect(element.getState().document!.sessionId).toBe(session);
     });
@@ -459,11 +459,11 @@ describe('PDF 编辑器 Web Component', () => {
     it('不同实例隔离文档，命令错误只拒绝 Promise，不重复派发 UI 错误', async () => {
         const first = await mount(), second = await mount(), error = mock.fn();
         first.addEventListener('crab-error', error);
-        await act(async () => {
+        await (async () => {
             await first.open({ id: 'first', source: fixture(1) });
             await second.open({ id: 'second', source: fixture(2) });
-        });
-        await act(async () => { await expect(first.open({ id: 'bad', source: new Uint8Array([1, 2, 3]) })).rejects.toThrow(); });
+        })(); flushSync();
+        await (async () => { await expect(first.open({ id: 'bad', source: new Uint8Array([1, 2, 3]) })).rejects.toThrow(); })(); flushSync();
         expect(first.getState().document?.id).toBe('first');
         expect(second.getState().document?.pageCount).toBe(2);
         expect(error).not.toHaveBeenCalled();
@@ -475,7 +475,7 @@ describe('PDF 编辑器 Web Component', () => {
         Object.defineProperty(element, 'initialDocument', { value: { id: 'before-define', source: fixture(1) }, configurable: true });
         Object.defineProperty(element, 'readOnly', { value: true, configurable: true });
         const upgradedConfig = {
-            designSystem: 'macos', colorMode: 'dark', brandColor: '#AbC', size: 'large', density: 'comfortable',
+            designSystem: 'crab', colorMode: 'dark', brandColor: '#AbC', size: 'large', density: 'comfortable',
             locale: 'en-US', direction: 'rtl', nonce: 'preupgrade-nonce',
         };
         for (const [name, value] of Object.entries(upgradedConfig)) {
@@ -486,14 +486,14 @@ describe('PDF 编辑器 Web Component', () => {
             element.addEventListener('crab-document-load', () => resolve(), { once: true });
         });
         elements.add(element); document.body.append(element);
-        await act(async () => {
+        await (async () => {
             definePdfEditor({ tagName: 'crab-pdf-preupgrade', styleText: '', createRuntime: () => ({ runtime: { workerUrl, wasmBinary } }) });
-        });
-        await act(async () => { await element.ready(); await loaded; });
+        })(); flushSync();
+        await (async () => { await element.ready(); await loaded; })(); flushSync();
         await settleEditorUi(element);
         expect(element.readOnly).toBe(true); expect(element.colorMode).toBe('dark');
         expectConfig(element, {
-            designSystem: 'macos', colorMode: 'dark', brandColor: '#aabbcc', size: 'large', density: 'comfortable',
+            designSystem: 'crab', colorMode: 'dark', brandColor: '#aabbcc', size: 'large', density: 'comfortable',
             locale: 'en-US', direction: 'rtl', nonce: 'preupgrade-nonce',
         });
         for (const name of Object.keys(upgradedConfig)) expect(Object.hasOwn(element, name)).toBe(false);
@@ -501,14 +501,14 @@ describe('PDF 编辑器 Web Component', () => {
         expect(element.shadowRoot!.querySelector<HTMLStyleElement>('style[data-crab-pdf-style]')?.nonce).toBe('preupgrade-nonce');
         expect(Object.hasOwn(element, 'initialDocument')).toBe(false);
         expect(element.getState().document?.id).toBe('before-define');
-        await act(async () => { await element.close(); });
+        await (async () => { await element.close(); })(); flushSync();
 
         const pending = document.createElement('crab-pdf-editor'); elements.add(pending);
         let ready: Promise<void>;
-        await act(async () => {
+        await (async () => {
             document.body.append(pending); ready = pending.ready();
             void ready.catch(() => {}); pending.remove();
-        });
+        })(); flushSync();
         await expect(ready!).rejects.toThrow('卸载');
     });
 });

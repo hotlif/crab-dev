@@ -1,5 +1,4 @@
-import { useCallback, useMemo } from "react";
-import type { Key } from "react";
+import type { Key } from "@crab-dev/aot-dom";
 import type { TabItem } from "./types.js";
 import { useAppMainLayoutContext } from "./context.js";
 
@@ -31,54 +30,50 @@ export interface UseAppMainLayoutTabsResult {
 /** 语义化的 tabs 操作 hook。必须在 `<AppMainLayoutProvider>` 中使用。 */
 export default function useAppMainLayoutTabs(): UseAppMainLayoutTabsResult {
     const { state, dispatch } = useAppMainLayoutContext();
-    const { tabs, activeKey, reloadVersions } = state;
 
-    const openTab = useCallback((tab: TabItem, options?: OpenTabOptions) => {
+    const openTab = (tab: TabItem, options?: OpenTabOptions) => {
         dispatch({
             type: "open",
             tab,
             activate: options?.activate,
             reloadIfExists: options?.reloadIfExists,
         });
-    }, [dispatch]);
+    };
 
-    const closeTab = useCallback((key: Key) => {
+    const closeTab = (key: Key) => {
         dispatch({ type: "close", key });
-    }, [dispatch]);
+    };
 
-    const closeOtherTabs = useCallback((key: Key) => {
+    const closeOtherTabs = (key: Key) => {
         dispatch({ type: "closeOthers", key });
-    }, [dispatch]);
+    };
 
-    const closeRightTabs = useCallback((key: Key) => {
+    const closeRightTabs = (key: Key) => {
         dispatch({ type: "closeRight", key });
-    }, [dispatch]);
+    };
 
-    const closeAllTabs = useCallback(() => {
+    const closeAllTabs = () => {
         dispatch({ type: "closeAll" });
-    }, [dispatch]);
+    };
 
-    const activateTab = useCallback((key: Key) => {
+    const activateTab = (key: Key) => {
         dispatch({ type: "activate", key });
-    }, [dispatch]);
+    };
 
-    const reorderTabs = useCallback((keys: Key[]) => {
+    const reorderTabs = (keys: Key[]) => {
         dispatch({ type: "reorder", keys });
-    }, [dispatch]);
+    };
 
-    const reloadTab = useCallback((key?: Key) => {
+    const reloadTab = (key?: Key) => {
         dispatch({ type: "reload", key });
-    }, [dispatch]);
+    };
 
-    const getReloadVersion = useCallback(
-        (key: Key) => reloadVersions.get(key) ?? 0,
-        [reloadVersions],
-    );
+    const getReloadVersion = (key: Key) => state.reloadVersions.get(key) ?? 0;
 
-    return useMemo(() => ({
-        tabs,
-        activeTabKey: activeKey,
-        reloadVersions,
+    return {
+        get tabs() { return state.tabs; },
+        get activeTabKey() { return state.activeKey; },
+        get reloadVersions() { return state.reloadVersions; },
         openTab,
         closeTab,
         closeOtherTabs,
@@ -88,5 +83,5 @@ export default function useAppMainLayoutTabs(): UseAppMainLayoutTabsResult {
         reorderTabs,
         reloadTab,
         getReloadVersion,
-    }), [tabs, activeKey, reloadVersions, openTab, closeTab, closeOtherTabs, closeRightTabs, closeAllTabs, activateTab, reorderTabs, reloadTab, getReloadVersion]);
+    };
 }

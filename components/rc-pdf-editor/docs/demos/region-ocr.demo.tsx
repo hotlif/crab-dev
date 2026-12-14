@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import Checkbox from '@crab-dev/rc-checkbox';
 import PdfEditor, { createRegionOcrPlugin, type PdfEditorPlugin, type PdfRegionImage } from '@crab-dev/rc-pdf-editor';
@@ -47,7 +47,7 @@ export default function RegionOcrDemo() {
         if (!image) return;
         const url = URL.createObjectURL(image.blob); setImageUrl(url);
         return () => URL.revokeObjectURL(url);
-    }, [image]);
+    });
     return <div className={sectionStyle}>
         <div className={rowStyle}><Checkbox checked={installed} onCheckedChange={setInstalled}>安装区域 OCR 插件</Checkbox></div>
         <p className={hintStyle}>先点击绘图栏末尾“采集两页交界样例”查看拼接结果。手动选择时，可先调低缩放并滚到页间交界，再点击“框选跨页区域”；选区支持滚轮翻页、键盘操作和取消。当前编辑器为只读，区域采集仍可使用。</p>

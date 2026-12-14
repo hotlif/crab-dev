@@ -1,9 +1,9 @@
 {
     "previewDensity": "spacious",
-    "heroDemo": "visual-matrix.demo.tsx",
+    "heroDemo": "toolbar.demo.tsx",
     "groups": [
         {
-            "title": "三体系视觉与交互矩阵",
+            "title": "文档与资源",
             "demos": [
                 "visual-matrix.demo.tsx",
                 "professional-actions.demo.tsx",
