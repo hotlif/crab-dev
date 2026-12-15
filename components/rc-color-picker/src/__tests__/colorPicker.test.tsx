@@ -81,7 +81,7 @@ afterEach(() => {
 });
 const defaultValue: OKLCHValue = { lightness: 0.5, chroma: 0.15, hue: 180 };
 const renderColorPicker = async (props: Partial<Omit<ColorPickerProps, 'value' | 'defaultValue' | 'open' | 'defaultOpen'>> & { value?: OKLCHValue } = {}) => {
-    const onValueChange = mock.fn<(v: OKLCHValue) => void>();
+    const onValueChange = mock.fn<(v: OKLCHValue, details: import("../types.js").ColorValueChangeDetails) => void>();
     const renderResult = await render(<ColorPicker value={defaultValue} onValueChange={onValueChange} {...props}/>);
     const trigger = screen.getByRole('button', { name: '选择颜色' });
     return { ...renderResult, trigger, onValueChange };
@@ -148,7 +148,8 @@ describe('ColorPicker', () => {
             screen.getByText('确定').focus();
             await fireEvent.click(screen.getByText('确定'));
         });
-        expect(onValueChange).toHaveBeenCalledWith(defaultValue, { reason: 'confirm' });
+        expect(onValueChange).toHaveBeenCalledWith(defaultValue, expect.objectContaining({ reason: 'confirm' }));
+        expect(onValueChange.calls.calls[0][1].event?.type).toBe('click');
         expect(screen.queryByText('确定')).toBeNull();
         expect(document.activeElement).toBe(trigger);
     });

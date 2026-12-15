@@ -217,12 +217,6 @@ const uiRawColorAllowlist = new Map([
         ]),
     ],
     [
-        "components/rc-color-picker/src/colorPicker/colorPickerInput.tsx",
-        allowExactLines("rendering the user-selected color value", [
-            "backgroundColor: `oklch(${value.lightness} ${value.chroma} ${value.hue} / ${value.alpha ?? 1})`,",
-        ]),
-    ],
-    [
         "components/rc-color-picker/src/utils/color.ts",
         allowExactLines(
             "serializing user color data to requested output formats",

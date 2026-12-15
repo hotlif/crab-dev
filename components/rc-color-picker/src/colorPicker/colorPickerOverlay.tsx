@@ -1,28 +1,44 @@
 import { useLocale } from '@crab-dev/rc-config-provider';
-import { useRef, useState } from "@crab-dev/aot-dom";
-import { useDropdownContext } from "@crab-dev/rc-dropdown-container";
-import RcButton from "@crab-dev/rc-button";
-import { css } from "@crab-dev/css";
-import { ColorPickerPanelContent, type ColorPickerPanelProps } from "../panels/colorPickerPanel.js";
-import type { ColorInputEditor } from "../panels/colorInput.js";
-import type { Locale, OKLCHValue } from "../types.js";
-import token from "../token.js";
+import { useLayoutEffect, useRef, useState } from '@crab-dev/aot-dom';
+import { useDropdownContext } from '@crab-dev/rc-dropdown-container';
+import RcButton from '@crab-dev/rc-button';
+import { css } from '@crab-dev/css';
+import { ColorPickerPanelContent } from '../panels/colorPickerPanel.js';
+import type { ColorInputEditor } from '../panels/colorInput.js';
+import type { Locale, OKLCHValue, ColorEditorOptions, ColorValueChangeDetails } from '../types.js';
+import token from '../token.js';
 
-interface ColorPickerOverlayProps extends Omit<ColorPickerPanelProps, "value" | "defaultValue" | "onValueChange" | "locale"> {
+interface ColorPickerOverlayProps extends ColorEditorOptions {
     value: OKLCHValue;
     locale?: Locale;
-    onConfirm?: (value: OKLCHValue) => void;
+    onConfirm: (value: OKLCHValue, details: ColorValueChangeDetails) => void;
     onClose: () => void;
-    allowClear?: boolean;
+    allowReset?: boolean;
+    clearValue?: OKLCHValue;
+    recent: OKLCHValue[];
+    onPreviewChange?: (color: OKLCHValue) => void;
 }
 
-
+const dialogStyle = css`
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+`;
+const scrollStyle = css`
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: ${token.panel['padding-block']} ${token.panel['padding-inline']};
+    margin: calc(-1 * ${token.panel['padding-block']}) calc(-1 * ${token.panel['padding-inline']}) 0;
+`;
 const footerStyle = css`
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
     align-items: center;
-    margin-top: ${token.footer['margin-top']};
+    flex-shrink: 0;
+    background-color: ${token.panel.surface['background-color']};
+    padding-top: ${token.footer['margin-top']};
+    border-block-start: 1px solid ${token.panel.divider['border-color']};
     gap: ${token.footer.gap};
 `;
 
@@ -35,71 +51,125 @@ const ColorPickerOverlay = ({
     value,
     onConfirm,
     onClose,
-    allowClear = false,
-    showAlpha,
-    showEyeDropper,
-    format,
-    ...restProps
+    allowReset,
+    clearValue,
+    onPreviewChange,
+    ...editor
 }: ColorPickerOverlayProps) => {
-    const { messages } = useLocale();
+    const { messages, locale: language } = useLocale();
     const copy = messages.colorPicker;
-    const { dispatch } = useDropdownContext<HTMLDivElement>();
-    // 字段级合并:允许只传 overlay 或只传 panel(甚至只传其中部分字段),缺省项回退默认文案
-    const overlayLocale = { confirmText: copy.confirm, cancelText: copy.cancel, clearText: copy.reset, ...locale?.overlay };
-    const panelLocale = { labelLightness: copy.lightness, labelChroma: copy.chroma, labelHue: copy.hue, labelAlpha: copy.alpha, ...locale?.panel };
-    // 每次打开弹层重新挂载,selectValue 以打开时的 value 为初值(E3:与外部 value 同步)。
-    const [selectValue, setSelectValue] = useState<OKLCHValue>(value);
+    const { dispatch, state } = useDropdownContext<HTMLDivElement>();
+    const [draft, setDraft] = useState<OKLCHValue>(value);
     const textEditor = useRef<ColorInputEditor>(null);
-
-    const close = () => {
-        onClose();
-        dispatch({ type: "setOpen", payload: false });
+    const dialog = useRef<HTMLDivElement>(null);
+    let previewing = false;
+    const rollback = () => {
+        if (previewing) onPreviewChange?.(value);
+        previewing = false;
     };
+    // Exit transitions may keep this instance alive across several editing sessions.
+    useLayoutEffect(
+        () => {
+            rollback();
+            textEditor.current?.reset();
+            setDraft(value);
+        },
+        () => [state.open, value.lightness, value.chroma, value.hue, value.alpha ?? 1],
+    );
 
+    useLayoutEffect(
+        () => {
+            const node = dialog.current;
+            const view = node?.ownerDocument.defaultView;
+            if (!state.open || !node || !view) return;
+            const frame = view.requestAnimationFrame(() => {
+                if (!node.contains(node.ownerDocument.activeElement))
+                    node.focus({ preventScroll: true });
+            });
+            return () => {
+                view.cancelAnimationFrame(frame);
+                rollback();
+            };
+        },
+        () => [state.open],
+    );
+
+    const preview = (next: OKLCHValue) => {
+        if (!state.open) return;
+        setDraft(next);
+        previewing = true;
+        onPreviewChange?.(next);
+    };
+    const close = (event: Event) => {
+        onClose();
+        dispatch({ type: 'setOpen', payload: false, details: { reason: 'trigger', event } });
+    };
+    const commit = (next: OKLCHValue, reason: 'confirm' | 'clear', event: Event) => {
+        previewing = false;
+        onConfirm(next, { reason, event });
+        close(event);
+    };
     return (
-        <div role="dialog" aria-label={copy.colorDialog}>
-            <ColorPickerPanelContent
-                editorRef={textEditor}
-                locale={panelLocale}
-                value={selectValue}
-                onValueChange={setSelectValue}
-                showAlpha={showAlpha}
-                showEyeDropper={showEyeDropper}
-                format={format}
-                {...restProps}
-            />
+        <div
+            ref={dialog}
+            className={dialogStyle}
+            tabIndex={-1}
+            role="dialog"
+            aria-label={copy.colorDialog}
+        >
+            <div className={scrollStyle} data-color-scroll="">
+                <ColorPickerPanelContent
+                    {...editor}
+                    editorRef={textEditor}
+                    locale={locale?.panel}
+                    original={value}
+                    value={draft}
+                    onValueChange={preview}
+                />
+            </div>
             <div className={footerStyle}>
-                {allowClear && (
+                {allowReset && (
                     <RcButton
+                        type="button"
                         className={clearStyle}
                         appearance="text"
                         size="xs"
                         onClick={() => {
                             textEditor.current?.reset();
-                            setSelectValue(value);
+                            preview(value);
                         }}
                     >
-                        {overlayLocale.clearText}
+                        {locale?.overlay?.clearText ?? copy.reset}
                     </RcButton>
                 )}
-                <RcButton appearance="text" size="xs" onClick={close}>
-                    {overlayLocale.cancelText}
+                {clearValue && (
+                    <RcButton
+                        type="button"
+                        appearance="text"
+                        size="xs"
+                        onClick={(e) => {
+                            if (clearValue) commit(clearValue, 'clear', e);
+                        }}
+                    >
+                        {language === 'en-US' ? 'Clear' : '清空'}
+                    </RcButton>
+                )}
+                <RcButton type="button" appearance="text" size="xs" onClick={close}>
+                    {locale?.overlay?.cancelText ?? copy.cancel}
                 </RcButton>
                 <RcButton
+                    type="button"
                     size="xs"
                     appearance="primary"
-                    onClick={() => {
-                        const confirmed = textEditor.current?.confirm();
-                        if (confirmed === null) return;
-                        onConfirm?.(confirmed ?? selectValue);
-                        close();
+                    onClick={(event) => {
+                        const confirmed = textEditor.current?.confirm(event);
+                        if (confirmed !== null) commit(confirmed ?? draft, 'confirm', event);
                     }}
                 >
-                    {overlayLocale.confirmText}
+                    {locale?.overlay?.confirmText ?? copy.confirm}
                 </RcButton>
             </div>
         </div>
     );
 };
-
 export default ColorPickerOverlay;

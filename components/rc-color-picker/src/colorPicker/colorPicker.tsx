@@ -1,41 +1,63 @@
 import { useComponentSize } from '@crab-dev/rc-config-provider';
-import RcDropdownContainer from "@crab-dev/rc-dropdown-container";
-import { css } from "@crab-dev/css";
-import { useRef, type HTMLAttributes, type RefTarget } from "@crab-dev/aot-dom";
-import { useControllableValue, useControllableOpen, type ControlledValueProps, type ControlledOpenProps } from "@crab-dev/rc-hooks";
-import type { DropdownOpenChangeDetails } from '@crab-dev/rc-dropdown-container';
-import ColorPickerInput from "./colorPickerInput.js";
-import ColorPickerOverlay from "./colorPickerOverlay.js";
-import type { ColorFormat, ColorPreset, Locale, OKLCHValue, ColorValueChangeDetails } from "../types.js";
-import token from "../token.js";
+import RcDropdownContainer, {
+    type DropdownOpenChangeDetails,
+} from '@crab-dev/rc-dropdown-container';
+import { css } from '@crab-dev/css';
+import {
+    useLayoutEffect,
+    useRef,
+    useState,
+    type Child,
+    type HTMLAttributes,
+    type RefTarget,
+} from '@crab-dev/aot-dom';
+import {
+    useControllableValue,
+    useControllableOpen,
+    type ControlledValueProps,
+    type ControlledOpenProps,
+} from '@crab-dev/rc-hooks';
+import ColorPickerInput from './colorPickerInput.js';
+import ColorPickerOverlay from './colorPickerOverlay.js';
+import type { Locale, OKLCHValue, ColorEditorOptions, ColorValueChangeDetails } from '../types.js';
+import { DEFAULT_COLOR, sameColor } from '../utils/color.js';
+import token from '../token.js';
 
 interface ColorPickerBaseProps
-    extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
+    extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'>, ColorEditorOptions {
     locale?: Locale;
-    /** 受控值。与 defaultValue 二选一。 */
-    /** 非受控初始值。 */
     disabled?: boolean;
     size?: 'small' | 'medium' | 'large';
-    /** 文本输入框初始展示格式,默认 "hex"。仅影响显示,输出恒为 OKLCHValue。 */
-    format?: ColorFormat;
-    /** 预设色板:扁平色或带标题的分组色。 */
-    presets?: ColorPreset[];
-    /** 是否显示透明度滑块,默认 true。 */
-    showAlpha?: boolean;
-    /** 是否显示吸管取色按钮(仍需浏览器支持 EyeDropper),默认 true。 */
-    showEyeDropper?: boolean;
-    /** 是否显示「重置」按钮,默认 false。 */
+    /** 显示重置按钮。 */
+    allowReset?: boolean;
+    /** @deprecated 请使用 allowReset。 */
     allowClear?: boolean;
+    /** 显示清空操作，立即提交指定的空状态颜色。 */
+    clearValue?: OKLCHValue;
+    /** 编辑期间预览，取消时回到已提交颜色。 */
+    onPreviewChange?: (color: OKLCHValue) => void;
+    /** 当前实例展示的最近确认颜色数量，0 关闭。 */
+    recentLimit?: number;
+    /** 触发器可显示色块、色块与色值，或额外显示展开箭头。 */
+    triggerMode?: 'swatch' | 'text' | 'dropdown';
+    /** 只定制触发器内容，焦点和交互仍由组件管理。 */
+    renderTrigger?: (value: OKLCHValue, open: boolean) => Child;
     ref?: RefTarget<HTMLDivElement>;
 }
 
-export type ColorPickerProps = ColorPickerBaseProps
-    & ControlledValueProps<OKLCHValue, ColorValueChangeDetails>
-    & ControlledOpenProps<DropdownOpenChangeDetails>;
+export type ColorPickerProps = ColorPickerBaseProps &
+    ControlledValueProps<OKLCHValue, ColorValueChangeDetails> &
+    ControlledOpenProps<DropdownOpenChangeDetails>;
 
-const DEFAULT_VALUE: OKLCHValue = { lightness: 0.6, chroma: 0, hue: 0 };
+const floatingStyle = css`
+    display: flex;
+    flex-direction: column;
+`;
 
 const overlayPaddingStyle = css`
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
     padding: ${token.panel['padding-block']} ${token.panel['padding-inline']};
 `;
 
@@ -49,43 +71,85 @@ const ColorPicker = ({
     onOpenChange,
     disabled = false,
     size: sizeProp,
-    format = "hex",
+    format,
+    defaultFormat,
+    onFormatChange,
     presets,
-    showAlpha = true,
-    showEyeDropper = true,
-    allowClear = false,
+    contrastBackground,
+    showAlpha,
+    allowAlpha = true,
+    showEyeDropper,
+    allowClear,
+    allowReset,
+    clearValue,
+    onPreviewChange,
+    recentLimit = 8,
+    triggerMode,
+    renderTrigger,
     ref,
     ...restProps
 }: ColorPickerProps) => {
-    // Mutable trigger instance: return focus when an explicit panel action closes it.
     const triggerRef = useRef<HTMLDivElement | null>(null);
-    const configuredSize = useComponentSize(sizeProp);
-    const [isOpen, setOpen] = useControllableOpen<DropdownOpenChangeDetails>({ open, defaultOpen, onOpenChange });
-    const size = configuredSize;
-    const [current, setCurrent] = useControllableValue<OKLCHValue, [ColorValueChangeDetails]>({
+    const size = useComponentSize(sizeProp);
+    const [isOpen, setOpen] = useControllableOpen<DropdownOpenChangeDetails>({
+        open,
+        defaultOpen: !disabled && defaultOpen,
+        onOpenChange,
+    });
+    const [selected, setCurrent] = useControllableValue<OKLCHValue, [ColorValueChangeDetails]>({
         value,
-        defaultValue: defaultValue ?? DEFAULT_VALUE,
+        defaultValue: defaultValue ?? DEFAULT_COLOR,
         onValueChange,
     });
+    const current = allowAlpha ? selected : { ...selected, alpha: 1 };
+    const [recent, setRecent] = useState<OKLCHValue[]>([]);
+    useLayoutEffect(
+        () => {
+            if (disabled && isOpen) setOpen(false, { reason: 'trigger' });
+        },
+        () => [disabled, isOpen],
+    );
+    const commit = (next: OKLCHValue, details: ColorValueChangeDetails) => {
+        if (disabled) return;
+        const color = allowAlpha ? next : { ...next, alpha: 1 };
+        if (recentLimit > 0 && details.reason === 'confirm') {
+            setRecent((previous) =>
+                [color, ...previous.filter((item) => !sameColor(item, color))].slice(
+                    0,
+                    recentLimit,
+                ),
+            );
+        }
+        setCurrent(color, details);
+    };
 
     return (
         <RcDropdownContainer
-            open={isOpen}
+            open={isOpen && !disabled}
             onOpenChange={setOpen}
             size={size}
+            closeOnFocusOut
             overlay={
                 <ColorPickerOverlay
                     locale={locale}
                     value={current}
-                    onConfirm={next => setCurrent(next, { reason: 'confirm' })}
+                    onConfirm={commit}
                     onClose={() => triggerRef.current?.focus()}
-                    allowClear={allowClear}
+                    allowReset={allowReset ?? allowClear}
+                    clearValue={clearValue}
+                    onPreviewChange={onPreviewChange}
+                    recent={recent.slice(0, Math.max(0, recentLimit))}
                     showAlpha={showAlpha}
+                    allowAlpha={allowAlpha}
                     showEyeDropper={showEyeDropper}
                     format={format}
+                    defaultFormat={defaultFormat}
+                    onFormatChange={onFormatChange}
                     presets={presets}
+                    contrastBackground={contrastBackground}
                 />
             }
+            floatingContainerProps={{ className: floatingStyle }}
             overlayClassName={overlayPaddingStyle}
         >
             <ColorPickerInput
@@ -94,6 +158,8 @@ const ColorPicker = ({
                 disabled={disabled}
                 ref={ref}
                 triggerRef={triggerRef}
+                triggerMode={triggerMode}
+                renderTrigger={renderTrigger}
                 {...restProps}
             />
         </RcDropdownContainer>

@@ -284,6 +284,35 @@ describe('ColorPicker localized channel label geometry', () => {
     }
 });
 
+describe('ColorPicker editing lifecycle', () => {
+    it('keeps custom panel classes, focuses the dialog and abandons cancelled edits on immediate reopen', async () => {
+        const view = await render(<ConfigProvider>
+            <style>{compiledCss}</style>
+            <ColorPicker defaultValue={colors[1]} presets={[colors[2]]} showEyeDropper={false} />
+            <button type="button">Next field</button>
+            <ColorPickerPanel data-testid="color-panel" className="custom-panel" />
+        </ConfigProvider>);
+        const panel = getPanel(view.container);
+        expect(panel.classList.contains('custom-panel')).toBe(true);
+        expect(getComputedStyle(panel).display).toBe('flex');
+        const trigger = view.container.querySelector<HTMLElement>('[aria-haspopup="dialog"]')!;
+        trigger.focus();
+        await fireEvent.keyDown(trigger, { key: 'Enter' });
+        await settleLayout();
+        const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+        expect(dialog.contains(document.activeElement)).toBe(true);
+        const field = () => document.querySelector<HTMLInputElement>('[role="dialog"] input')!;
+        const initial = field().value;
+        await fireEvent.click(dialog.querySelector('button[aria-pressed]')!);
+        expect(field().value).not.toBe(initial);
+        const cancel = Array.from(dialog.querySelectorAll('button')).find(btn => btn.textContent === '取消')!;
+        await fireEvent.click(cancel);
+        await fireEvent.click(trigger);
+        await settleLayout();
+        expect(field().value).toBe(initial);
+    });
+});
+
 it('marks selection inside the swatch and reserves the outline for keyboard focus', async () => {
     const view = await render(<ConfigProvider>
         <style>{compiledCss}</style>
