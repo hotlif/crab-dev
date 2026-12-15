@@ -30,22 +30,19 @@ globalStyle`
 @media (max-width: 479px) { .crab-home-examples span { flex-basis: 100%; } }
 .crab-home-hero-preview {
     position: relative; isolation: isolate; display: grid; justify-items: center; min-width: 0;
-    padding: clamp(2rem, 4vw, 4rem) ${globalToken.space[8]};
+    padding: 1rem clamp(1rem, 3vw, 2rem) 1.5rem; gap: 1.25rem; grid-template-columns: minmax(0,1fr);
     border-radius: ${token.shape.overlay};
     background: linear-gradient(120deg, color-mix(in srgb, ${token.color.brand.primary} 4%, ${token.color.surface.content}), color-mix(in srgb, ${token.color.brand.primary} 12%, ${token.color.surface.content}));
 }
 .crab-home-ornaments { pointer-events: none; position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; color: ${token.color.brand.primary}; z-index: -1; }
-.crab-home-specimen { position: relative; width: min(100%, 24rem); min-width: 0; display: grid; grid-template-columns: minmax(0,1fr); gap: ${globalToken.space[3]}; }
-.crab-home-specimen .crab-home-sample-card, .crab-home-preview-note {
+.crab-home-preview-note {
     background: var(--docs-paper, ${token.color.surface.content}); border: 1px solid color-mix(in srgb, ${token.color.brand.primary} 18%, transparent);
     border-radius: ${token.shape.card}; box-shadow: 0 12px 36px -12px color-mix(in srgb, ${token.color.brand.primary} 17%, transparent);
 }
-.crab-home-preview-form { display: grid; min-width: 0; gap: ${globalToken.space[4]}; padding-top: ${globalToken.space[2]}; }
 .crab-home-preview-option, .crab-home-preview-note { display: flex; align-items: center; justify-content: space-between; gap: ${globalToken.space[3]}; }
 .crab-home-preview-note { padding: ${globalToken.space[3]} ${globalToken.space[4]}; flex-wrap: wrap; font-size: ${token.font.size.caption}; color: ${token.color.text.secondary}; }
 .crab-home-preview-note > span { overflow-wrap: anywhere; }
 .crab-home-preview-option strong { font-size: ${token.font.size.body}; font-weight: ${token.font.weight.strong}; }
-.crab-home-preview-form .crab-home-preview-option { width: 100%; text-align: start; }
 .crab-home-preview-option > span > span { display: block; margin-top: ${globalToken.space[1]}; font-size: ${token.font.size.caption}; color: ${token.color.text.secondary}; }
 .crab-home-preview-status { min-height: 1.5em; text-align: center; font-size: ${token.font.size.caption}; line-height: 1.5; color: ${token.color.text.secondary}; overflow-wrap: anywhere; }
 .crab-home-section, .crab-home-demo { padding-inline: 0; padding-block: ${globalToken.space[10]}; }
@@ -63,6 +60,6 @@ globalStyle`
 }
 @media (forced-colors: active) {
     .crab-home-ornaments { display: none; }
-    .crab-home-specimen .crab-home-sample-card, .crab-home-preview-note { border-color: CanvasText; }
+    .crab-home-preview-note { border-color: CanvasText; }
 }
 `;
