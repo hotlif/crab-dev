@@ -64,7 +64,8 @@
         "@crab-dev/rc-text-edit": "workspace:^",
         "@crab-dev/rc-tooltip": "workspace:^",
         "@crab-dev/rc-tree": "workspace:^",
-        "@yarnpkg/core": "4.9.1"
+        "@yarnpkg/core": "patch:@yarnpkg/core@npm%3A4.9.1#~/.yarn/patches/yarn-core-tar8.patch",
+        "@yarnpkg/core/tar": "8.1.8"
     },
     "dependenciesMeta": {
         "@playwright/test": {

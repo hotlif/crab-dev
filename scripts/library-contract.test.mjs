@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { mkdtemp, mkdir, rm, writeFile, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { createRequire } from "node:module";
 import { join, posix } from "node:path";
 import { extractPackageImports, findDependencyCycle, inspectPackage, libraryBuildGraph, packageName } from "./library-graph.mjs";
 import { createTurboConfig } from "./generate-library-tasks.mjs";
@@ -21,6 +22,27 @@ import { waitForOwnDevTools } from "./published-browser-readiness.mjs";
 import { projectCheckGroup, repositoryCheckPlan, repositoryProjectCheckPlan, workspaceCheckPlan } from "./check-plan.mjs";
 import { libraryMetadataOutputs } from "./generate-library-metadata.mjs";
 import { loadLibraryManifest, readLibraryMetadata, repositoryRoot } from "./library-manifest.mjs";
+
+// Remove the Yarn core patch when the SDK supports tar 8's async entry iterator upstream.
+test("the editor SDK's Yarn core extracts compressed packages with the resolved tar version", async () => {
+    const sdk = createRequire(createRequire(import.meta.url).resolve("@yarnpkg/sdks"));
+    const core = createRequire(sdk.resolve("@yarnpkg/core"));
+    const { tgzUtils } = sdk("@yarnpkg/core");
+    const { JailFS, npath } = core("@yarnpkg/fslib");
+    // A portable .tgz containing package/index.js, independent of the installed tar writer.
+    const archive = Buffer.from(
+        "H4sIAAAAAAAA/ytITM5OTE/Vz8xLSa3QyypmoAEwMDAwMzFRwCYOBkZGCmji5mam5goMBrRwDDooLS5JLGIwoNguiFcU4PQQAakVBflFJQopqWmJpTklCiZG1gPtolEwCkbBKBgF9AAAqoK5zAAIAAA=",
+        "base64",
+    );
+    const directory = await mkdtemp(join(tmpdir(), "crab-sdk-"));
+    try {
+        const target = new JailFS(npath.toPortablePath(directory));
+        await tgzUtils.extractArchiveTo(archive, target, { stripComponents: 1 });
+        assert.equal(await readFile(join(directory, "index.js"), "utf8"), "export default 42;");
+    } finally {
+        await rm(directory, { recursive: true, force: true });
+    }
+});
 
 test('offline consumer isolation preserves parent PR hardening and rejects workspace loader inheritance', () => {
     const parent = { YARN_ENABLE_HARDENED_MODE: 'true', YARN_ENABLE_NETWORK: 'true',
