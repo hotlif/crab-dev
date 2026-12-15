@@ -38,6 +38,12 @@ export const vars = defineTokens({
     'trigger.background-color-hover': '--color-picker-trigger-background-color-hover',
     'trigger.background-color-active': '--color-picker-trigger-background-color-active',
     'trigger.border-radius': '--color-picker-trigger-border-radius',
+    'trigger.small.height': '--color-picker-trigger-small-height',
+    'trigger.small.padding-inline': '--color-picker-trigger-small-padding-inline',
+    'trigger.medium.height': '--color-picker-trigger-medium-height',
+    'trigger.medium.padding-inline': '--color-picker-trigger-medium-padding-inline',
+    'trigger.large.height': '--color-picker-trigger-large-height',
+    'trigger.large.padding-inline': '--color-picker-trigger-large-padding-inline',
     'trigger.padding': '--color-picker-trigger-padding',
     'trigger.gap': '--color-picker-trigger-gap',
     'trigger.touch.min-width': '--color-picker-trigger-touch-min-width',
@@ -137,6 +143,18 @@ const token = defineTokens({
         'background-color-hover': `var(${vars['trigger.background-color-hover']}, var(--token-semantic-color-background-hover-subtle, color-mix(in oklch, var(--token-global-ink-10, oklch(0.232 0.016 208)) calc(var(--token-semantic-state-opacity-hover, var(--token-global-opacity-8, 0.08)) * 100%), var(--token-global-ink-98, oklch(0.994 0.001 208)))))`,
         'background-color-active': `var(${vars['trigger.background-color-active']}, var(--token-semantic-color-background-active-subtle, color-mix(in oklch, var(--token-global-ink-10, oklch(0.232 0.016 208)) calc(var(--token-semantic-state-opacity-pressed, var(--token-global-opacity-12, 0.12)) * 100%), var(--token-global-ink-98, oklch(0.994 0.001 208)))))`,
         'border-radius': `var(${vars['trigger.border-radius']}, var(--token-semantic-shape-control, var(--token-global-radius-4, 8px)))`,
+        'small': {
+            'height': `var(${vars['trigger.small.height']}, var(--token-semantic-sizing-small-field, var(--token-global-size-32, 32px)))`,
+            'padding-inline': `var(${vars['trigger.small.padding-inline']}, var(--token-semantic-sizing-small-padding, var(--token-global-space-2, 8px)))`
+        },
+        'medium': {
+            'height': `var(${vars['trigger.medium.height']}, var(--token-semantic-sizing-medium-field, var(--token-global-size-40, 40px)))`,
+            'padding-inline': `var(${vars['trigger.medium.padding-inline']}, var(--token-semantic-sizing-medium-padding, var(--token-global-space-3, 12px)))`
+        },
+        'large': {
+            'height': `var(${vars['trigger.large.height']}, var(--token-semantic-sizing-large-field, var(--token-global-size-48, 48px)))`,
+            'padding-inline': `var(${vars['trigger.large.padding-inline']}, var(--token-semantic-sizing-large-padding, var(--token-global-space-4, 16px)))`
+        },
         'padding': `var(${vars['trigger.padding']}, 0.25rem)`,
         'gap': `var(${vars['trigger.gap']}, var(--token-semantic-space-inline-gap, var(--token-global-space-1, 4px)))`,
         'touch': {

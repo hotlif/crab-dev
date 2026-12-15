@@ -69,8 +69,15 @@ export const itemSquareStyle = css`
 
 export const extraActionStyle = css`
     && {
-        min-width: ${token.interaction.touch['min-width']};
-        min-height: ${token.interaction.touch['min-height']};
+        width: max-content;
+        min-width: var(--avatar-group-action-size);
+        height: var(--avatar-group-action-size);
+        min-height: 1lh;
+        aspect-ratio: auto;
+        @media (pointer: coarse) {
+            min-width: max(var(--avatar-group-action-size), ${token.interaction.touch['min-width']});
+            min-height: max(1lh, ${token.interaction.touch['min-height']});
+        }
         margin-inline-start: ${token.group.action.gap};
     }
 `;

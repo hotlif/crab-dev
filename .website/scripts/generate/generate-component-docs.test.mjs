@@ -40,6 +40,24 @@ import {
 const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "crab-docs-generator-"));
 const tests = [];
 
+test("Hooks 的每个公开运行时导出都有分组示例", async () => {
+    const root = new URL("../../../components/rc-hooks/", import.meta.url);
+    const source = await readFile(new URL("src/index.ts", root), "utf8");
+    const { program } = parse(source, { sourceType: "module", plugins: ["typescript"] });
+    const demos = readPresentation("rc-hooks").groups.flatMap(group => group.demos);
+    for (const node of program.body) {
+        if (node.type !== "ExportNamedDeclaration" || node.exportKind === "type") continue;
+        for (const spec of node.specifiers) {
+            if (spec.exportKind === "type") continue;
+            const name = spec.exported.name;
+            const file = name.replace(/[A-Z]/g, letter => "-" + letter.toLowerCase()) + ".demo.tsx";
+            assert.ok(demos.includes(file), name + " 缺少分组示例");
+            const demo = await readFile(new URL("docs/demos/" + file, root), "utf8");
+            assert.match(demo, new RegExp("\\b" + name + "(?:<[^>]+>)?\\("));
+        }
+    }
+});
+
 test("原生属性保留逐页明细和锚点，不让每个组件的 DOM 类型进入全站初始 API 索引", () => {
     const api = { symbol: "CardProps", component: "Card", props: [
         { name: "variant", typeText: "string", native: false },

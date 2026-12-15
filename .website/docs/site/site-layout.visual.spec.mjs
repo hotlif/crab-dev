@@ -12,6 +12,8 @@ test('Site header keeps primary links beside search and tools reachable on phone
     for (const width of [1912, 1024, 320]) {
         await page.setViewportSize({ width, height: 800 });
         await expect(search).toBeInViewport({ ratio: 1 });
+        await expect(header.getByText("ALPHA", { exact: true })).toBeInViewport({ ratio: 1 });
+        await expect(page.getByRole("note", { name: "Alpha 预览版" })).toBeInViewport({ ratio: 1 });
         if (width === 320) {
             await expect(navigation).toBeHidden();
             await expect(header.getByRole('button', { name: '导航', exact: true })).toBeInViewport({ ratio: 1 });

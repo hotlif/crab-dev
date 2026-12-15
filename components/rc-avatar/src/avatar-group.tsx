@@ -4,7 +4,7 @@ import { bind } from '@crab-dev/aot-dom';
 import Avatar from './avatar.js';
 import Badge from '@crab-dev/rc-badge';
 import Button from '@crab-dev/rc-button';
-import { vars } from './token.js';
+import token, { vars } from './token.js';
 import type { AvatarGroupProps, AvatarShape, AvatarSize } from './types.js';
 import { groupStyle, overflowIndicatorStyle, itemBaseStyle, itemWithCounterStyle, counterAvatarRingStyle, itemCircleStyle, itemSquareStyle, extraActionStyle } from "./avatar-group.styles.js";
 const itemShapeStyleMap: Record<AvatarShape, string> = {
@@ -34,6 +34,10 @@ function AvatarGroup({
     const config = useConfig();
     const locale = useLocale();
     const size = () => sizeProp ?? config.size;
+    const actionSize = () => {
+        const current = size();
+        return typeof current === 'number' ? `${current}px` : token.size[current].width;
+    };
     const visibleCount = () => max === undefined ? items.length : Math.min(items.length, Math.max(0, Math.floor(max)));
     const hiddenCount = () => items.length - visibleCount();
     const badgeTitle = bind(() => locale.messages.avatar.more(hiddenCount()));
@@ -78,6 +82,7 @@ function AvatarGroup({
     return (
         <div {...restProps} className={cx(groupStyle, className)}
             style={bind(() => ({
+                '--avatar-group-action-size': onExtraClick ? actionSize() : undefined,
                 [vars['group.margin']]: resolveSpacing(spacing),
                 ...style,
             }))}>

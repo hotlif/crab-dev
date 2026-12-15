@@ -1,14 +1,34 @@
 import { css } from "@crab-dev/css";
 import token from "../token.js";
 
+export const triggerSizes = {
+    small: css`
+        --cp-field-height: ${token.trigger.small.height};
+        --cp-field-padding: ${token.trigger.small['padding-inline']};
+    `,
+    medium: css`
+        --cp-field-height: ${token.trigger.medium.height};
+        --cp-field-padding: ${token.trigger.medium['padding-inline']};
+    `,
+    large: css`
+        --cp-field-height: ${token.trigger.large.height};
+        --cp-field-padding: ${token.trigger.large['padding-inline']};
+    `,
+};
+
 export const triggerStyle = css`
     display: inline-flex;
     box-sizing: border-box;
-    min-width: ${token.trigger.touch['min-width']};
-    min-height: ${token.trigger.touch['min-height']};
+    min-width: var(--cp-field-height);
+    min-height: var(--cp-field-height);
+    @media (pointer: coarse) {
+        min-width: max(var(--cp-field-height), ${token.trigger.touch['min-width']});
+        min-height: max(var(--cp-field-height), ${token.trigger.touch['min-height']});
+    }
     cursor: pointer;
     border: 1px solid ${token.trigger['border-color']};
-    padding: ${token.trigger.padding};
+    padding: 0 ${token.trigger.padding};
+    &[data-with-text] { padding-inline: var(--cp-field-padding); }
     border-radius: ${token.trigger['border-radius']};
     gap: ${token.trigger.gap};
     justify-content: center;
@@ -47,7 +67,7 @@ export const disabledStyle = css`
 `;
 
 export const swatchStyle = css`
-    border-radius: inherit;
+    border-radius: min(${token.trigger['border-radius']}, calc(var(--cp-swatch-size) / 3));
     height: var(--cp-swatch-size);
     min-width: var(--cp-swatch-size);
     @media (forced-colors: active) {

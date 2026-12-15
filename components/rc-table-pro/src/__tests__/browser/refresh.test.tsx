@@ -140,3 +140,16 @@ describe('TablePro refresh in a real browser', () => {
         }
     }
 });
+
+it('keeps the pagination refresh button at its declared size on desktop', async () => {
+    const view = await render(<>
+        <style>{publishedCss}</style>
+        <TablePro style={{ width: '700px', height: '320px' }} pagination={{}}
+            request={async () => ({ rows: [], total: 0 })} fetchColumns={fetchColumns} />
+    </>);
+    await waitFor(() => expect(view.container.querySelector('button[aria-label="刷新"]')).toBeTruthy());
+    const button = view.container.querySelector<HTMLButtonElement>('button[aria-label="刷新"]')!;
+    const target = matchMedia('(pointer: coarse)').matches ? 48 : 40;
+    expect(button.offsetHeight).toBe(target);
+    expect(button.offsetWidth).toBe(target);
+});

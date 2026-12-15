@@ -38,6 +38,36 @@ globalStyle`
     background: ${token.color.brand.primary};
 }
 .crab-docs-brand .crab-mark { display: block; width: ${globalToken.space[6]}; }
+.crab-docs-brand .crab-docs-alpha {
+    padding: ${globalToken.space["0-5"]} ${globalToken.space["1-5"]};
+    border-radius: ${globalToken.space[1]};
+    color: ${token.color.feedback.warning.text};
+    background: ${token.color.feedback.warning.background};
+    font-size: .6875rem;
+    font-weight: ${token.font.weight.strong};
+    line-height: 1.4;
+    letter-spacing: .06em;
+}
+.crab-docs-alpha-note {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: ${globalToken.space[2]};
+    padding: ${globalToken.space[2]} ${globalToken.space[4]};
+    color: ${token.color.feedback.warning.text};
+    background: ${token.color.feedback.warning.background};
+    font-size: .875rem;
+    line-height: 1.5;
+}
+.crab-docs-alpha-note svg {
+    flex: none;
+    margin-block-start: .125em;
+    color: ${token.color.feedback.warning.icon};
+}
+.crab-docs-alpha-note strong { margin-inline-end: ${globalToken.space[2]}; white-space: nowrap; }
+@media (max-width: 379px) {
+    .crab-docs-header .crab-docs-brand-desktop { display: none; }
+}
 .crab-docs-brand-desktop { letter-spacing: -.035em; }
 .crab-docs-brand-desktop span { color: ${token.color.brand.primary}; }
 .crab-docs-site-icon { display: block; width: ${globalToken.space[5]}; height: ${globalToken.space[5]}; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }

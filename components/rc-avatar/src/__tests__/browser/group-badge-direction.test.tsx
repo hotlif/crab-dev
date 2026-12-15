@@ -218,3 +218,19 @@ describe('AvatarGroup published Badge logical-end geometry', () => {
         }
     }
 });
+
+it('sizes the clickable overflow count with the avatar group on desktop', async () => {
+    const Fixture = ({ size }: { size: 'small' | 'medium' | 'large' | number }) => <ConfigProvider>
+        <style>{compiledCss}</style>
+        <AvatarGroup size={size} max={1} items={[{ children: 'A' }, { children: 'B' }]} onExtraClick={() => {}} />
+    </ConfigProvider>;
+    const view = await renderComponent(Fixture, { size: 'small' });
+    for (const [size, pixels] of [['small', 24], ['medium', 32], ['large', 40], [36, 36]] as const) {
+        await view.updateProps({ size });
+        await settleLayout(view.container);
+        const button = view.container.querySelector('button')!;
+        const target = matchMedia('(pointer: coarse)').matches ? 48 : pixels;
+        expect(button.offsetHeight).toBe(target);
+        expect(button.offsetWidth).toBeGreaterThanOrEqual(target);
+    }
+});

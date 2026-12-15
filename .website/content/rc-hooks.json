@@ -1,14 +1,14 @@
 {
     "id": "rc-hooks",
     "title": "Hooks 通用钩子",
-    "summary": "Hook 复用行为；useControllableValue 将受控与非受控约定收敛到同一个状态入口。",
+    "summary": "从数量选择器入手学习受控状态，再按需探索事件、布局、计时、动画与环境工具。",
     "prerequisite": "已经了解 JSX、组件属性与 useState。先安装本页组件包；示例中的其他 Crab UI 组件也需安装。示例使用公开组件入口，样式由 Wake 自动加载。",
     "steps": [
         {
             "id": "step-1",
             "title": "内部管理状态",
             "goal": "用 defaultValue 提供内部状态初值。",
-            "why": "Hook 复用行为；useControllableValue 将受控与非受控约定收敛到同一个状态入口。",
+            "why": "数量只在当前组件使用时，可以让 Hook 保存它。",
             "instruction": "增加两次数量。",
             "expected": "Hook 内部保存数量 2。",
             "changes": [
@@ -20,7 +20,7 @@
             "id": "step-2",
             "title": "交给业务管理",
             "goal": "传入 value 与 onValueChange，让外部成为唯一数据来源。",
-            "why": "Hook 复用行为；useControllableValue 将受控与非受控约定收敛到同一个状态入口。",
+            "why": "多个操作需要共享数量时，由父级保存唯一的值。",
             "instruction": "增加数量后点击外部归零。",
             "expected": "同一套行为可由父级状态控制。",
             "changes": [
@@ -31,8 +31,8 @@
     ],
     "faq": [
         {
-            "question": "所有状态都应使用这个 Hook 吗？",
-            "answer": "不需要。简单页面状态直接 useState；需要同时支持受控与非受控的可复用能力再使用它。"
+            "question": "什么时候需要 useControllableValue？",
+            "answer": "简单页面状态可以直接用 useState。组件需要同时支持内部状态和外部控制时，再使用 useControllableValue。"
         }
     ]
 }
