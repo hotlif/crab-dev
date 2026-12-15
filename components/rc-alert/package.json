@@ -3,7 +3,7 @@
     "description": "警告提示，用于页面中展示重要的提示信息",
     "packageManager": "yarn@4.18.0",
     "type": "module",
-    "version": "0.1.1",
+    "version": "2.0.0",
     "repository": {
         "type": "git",
         "url": "https://github.com/hotlif/crab-dev.git",
@@ -41,7 +41,7 @@
     },
     "devDependencies": {
         "@crab-dev/aot-dom": "0.2.0",
-        "@crab-dev/rc-token-semantic": "workspace:^",
+        "@crab-dev/rc-token-semantic": "workspace:*",
         "@crab-dev/standards-typescript-preset": "workspace:^",
         "@crab-dev/wake": "0.2.0",
         "@types/node": "^26.6.6",
@@ -52,9 +52,9 @@
     },
     "dependencies": {
         "@crab-dev/css": "0.2.0",
-        "@crab-dev/rc-button": "workspace:^",
-        "@crab-dev/rc-config-provider": "workspace:^",
-        "@crab-dev/rc-hooks": "workspace:^"
+        "@crab-dev/rc-button": "workspace:*",
+        "@crab-dev/rc-config-provider": "workspace:*",
+        "@crab-dev/rc-hooks": "workspace:*"
     },
     "crab": {
         "docsDependencies": []

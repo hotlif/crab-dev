@@ -23,6 +23,63 @@ import { projectCheckGroup, repositoryCheckPlan, repositoryProjectCheckPlan, wor
 import { libraryMetadataOutputs } from "./generate-library-metadata.mjs";
 import { loadLibraryManifest, readLibraryMetadata, repositoryRoot } from "./library-manifest.mjs";
 
+test("all component workspaces share a single stable version and exact internal dependencies", async () => {
+    const packages = (await loadLibraryManifest()).packages;
+    const versions = new Set(packages.map(entry => entry.packageJson.version));
+    assert.equal(versions.size, 1, "Component versions must move together");
+    const config = JSON.parse(await readFile(join(repositoryRoot, ".changeset/config.json"), "utf8"));
+    assert.deepEqual(config.fixed, [["@crab-dev/rc-*"]]);
+    const names = new Set(packages.map(entry => entry.name));
+    for (const { packageJson: pkg } of packages) {
+        for (const field of ["dependencies", "optionalDependencies", "peerDependencies", "devDependencies"]) {
+            for (const [name, range] of Object.entries(pkg[field] ?? {})) {
+                if (names.has(name)) assert.equal(range, "workspace:*", pkg.name + " -> " + name);
+            }
+        }
+    }
+});
+
+test("component release guards reject split versions, ranged internal edges and skipped components", async () => {
+    const { assertComponentVersions } = await import("./component-versions.mjs");
+    const library = (version, range = "workspace:*") => [
+        { name: "@crab-dev/rc-button", version, dependencies: { "@crab-dev/rc-spin": range } },
+        { name: "@crab-dev/rc-spin", version },
+        { name: "@crab-dev/standards-typescript-preset", version: "0.1.0" },
+    ];
+    const config = { fixed: [["@crab-dev/rc-*"]], ignore: [] };
+    assert.doesNotThrow(() => assertComponentVersions(library("2.0.0"), config));
+    for (const version of ["2.0.0", "3.0.0"]) {
+        assert.throws(() => assertComponentVersions(library(version), config, { publishing: true }), /3\.0\.1/);
+    }
+    assert.doesNotThrow(() => assertComponentVersions(library("3.0.1"), config, { publishing: true }));
+    const mixed = library("3.0.1");
+    mixed[1].version = "3.0.2";
+    assert.throws(() => assertComponentVersions(mixed, config), /rc-spin/);
+    assert.throws(() => assertComponentVersions(library("3.0.1", "workspace:^"), config), /workspace:\*/);
+    assert.throws(() => assertComponentVersions(library("3.0.1"), { ...config, fixed: [] }), /fixed/);
+    assert.throws(() => assertComponentVersions(library("3.0.1"), { ...config, ignore: ["@crab-dev/rc-spin"] }), /ignore/);
+});
+
+test("Changesets promotes the first major to 3.0.1 and then versions every component on a single change", async () => {
+    const { componentReleasePlan } = await import("./version-packages.mjs");
+    const { getPackages } = await import("@manypkg/get-packages");
+    const { readConfig } = await import("@changesets/config");
+    const packages = await getPackages(repositoryRoot);
+    const { config } = await readConfig(repositoryRoot, packages);
+    const names = (await loadLibraryManifest()).packages.map(pkg => pkg.name).sort();
+    for (const [version, type, target] of [
+        ["2.0.0", "major", "3.0.1"], ["3.0.1", "patch", "3.0.2"],
+        ["3.0.1", "minor", "3.1.0"], ["3.0.1", "major", "4.0.0"],
+    ]) {
+        for (const { packageJson } of packages.packages) if (names.includes(packageJson.name)) packageJson.version = version;
+        const changesets = [{ id: "example", summary: "Example", releases: [{ name: "@crab-dev/rc-button", type }] }];
+        const plan = componentReleasePlan(changesets, packages, config);
+        const updates = plan.releases.filter(release => release.type !== "none");
+        assert.deepEqual(updates.map(item => item.name).sort(), names);
+        assert.deepEqual([...new Set(updates.map(item => item.newVersion))], [target]);
+    }
+});
+
 // Remove the Yarn core patch when the SDK supports tar 8's async entry iterator upstream.
 test("the editor SDK's Yarn core extracts compressed packages with the resolved tar version", async () => {
     const sdk = createRequire(createRequire(import.meta.url).resolve("@yarnpkg/sdks"));

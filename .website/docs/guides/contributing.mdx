@@ -81,6 +81,10 @@ Turbo 保持严格环境模式，仅透传构建线程、临时目录与浏览�
 
 ## 生命周期与发布
 
+所有 `@crab-dev/rc-*` 包使用同一版本。新增包时与已有组件对齐，组件间依赖写成 `workspace:*`，打包时 Yarn 会替换为精确版本。工程预设仍使用 `workspace:^`。
+
+变更记录只需列出实际改动的包。运行 `yarn changeset:plan` 检查同批组件的目标版本，运行 `yarn check:architecture` 检查版本和依赖是否一致。只修复一个组件时，整组一起升级补丁版本。多个变更同时发布时，按最高变更级别升版。
+
 每项公开变更提供 Changeset，说明用户可观察行为和迁移要求。Changesets 自动准备版本与 Release PR；相同提交通过验证后才由 CI 发布。禁止手工升版建立第二流程或本地 publish。提交使用英文 Conventional Commits，生成文件与来源同次提交。
 
 当前流程使用 GitHub 自带 token 创建或更新版本 PR，维护者需要在该 PR 的检查区域点击 **Approve workflows to run**，让等待批准的验证开始运行，具体行为见 [GitHub 工作流触发规则](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)。发布守卫同时核对成功验证的提交、实际检出的 HEAD 和 GitHub Action 使用的 SHA；版本 PR 验证与合并后的发布验证分别保留，不能用较早提交的通过结果替代。

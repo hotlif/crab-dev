@@ -57,7 +57,7 @@
 
 - Windows 使用 PowerShell 7+，Linux / macOS 使用匹配的 POSIX shell，不混用变量、重定向和文件操作语法。搜索优先 `rg`，跨平台脚本使用 Node 文件 API。
 - Node.js ≥ 22，Corepack 使用根 `packageManager` 指定的 Yarn 4 PnP，不得创建或依赖 `node_modules`。依赖变化后刷新安装产物，运行 `yarn install --immutable`，提交 PnP 运行时与 lockfile。无法从 zip 加载的 ESM 依赖按需标记 unplugged。
-- 全仓 ESM，包声明 `type: module`，相对 TS/TSX 导入写 `.js`，内部依赖使用 `workspace:^`。直接或传递使用 `@crab-dev/aot-dom` 的公开包显式声明对应 `peerDependencies` 并保留开发依赖，独立消费不能依赖隐式 peer。
+- 全仓 ESM，包声明 `type: module`，相对 TS/TSX 导入写 `.js`，组件库内的 `@crab-dev/rc-*` 依赖使用 `workspace:*` 锁定同版，工程预设使用 `workspace:^`。直接或传递使用 `@crab-dev/aot-dom` 的公开包显式声明对应 `peerDependencies` 并保留开发依赖，独立消费不能依赖隐式 peer。
 - Wake 与 Crab CSS 使用根 `package.json` 中 Wake 的精确版本。Wake 负责 lint、构建、令牌、docgen、测试和文档。Turbo 只编排真实包拓扑。
 - 包内 `yarn typecheck` 使用官方 TypeScript 7.0.2，通过原生编译器的文件系统接口读取 Yarn PnP 依赖，继承共享严格预设。文档生成器和编辑器 SDK 使用 6.0.2 的 JavaScript API。升级同步依赖、lockfile、PnP 运行时和 SDK。
 

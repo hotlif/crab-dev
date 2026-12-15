@@ -1,3 +1,4 @@
+import { checkComponentVersions } from "./component-versions.mjs";
 import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -18,7 +19,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         const event = JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH, "utf8"));
         // Changesets also uses the action context SHA for its version branch and API tags.
         if (head !== process.env.CRAB_VERIFIED_SHA || !validateReleaseEvent(event, process.env.GITHUB_REPOSITORY, head, process.env.GITHUB_SHA)) throw new Error("The checkout and action context SHA must match the successful verification run for this repository's canary push.");
-        console.log(`Release verification matches ${head}.`);
+        const version = await checkComponentVersions({ publishing: process.argv.includes("--publish") });
+        console.log(`Release verification matches ${head} for Crab UI ${version}.`);
     } catch (error) {
         console.error(error.message);
         process.exitCode = 1;

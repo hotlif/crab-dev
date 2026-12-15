@@ -3,7 +3,7 @@
     "description": "Flex 弹性布局，支持子元素排版与长列表虚拟滚动",
     "packageManager": "yarn@4.18.0",
     "type": "module",
-    "version": "0.0.0",
+    "version": "2.0.0",
     "repository": {
         "type": "git",
         "url": "https://github.com/hotlif/crab-dev.git",
@@ -38,18 +38,18 @@
     },
     "dependencies": {
         "@crab-dev/css": "0.2.0",
-        "@crab-dev/rc-auto-sizer": "workspace:^",
-        "@crab-dev/rc-virtual": "workspace:^"
+        "@crab-dev/rc-auto-sizer": "workspace:*",
+        "@crab-dev/rc-virtual": "workspace:*"
     },
     "devDependencies": {
         "@crab-dev/aot-dom": "0.2.0",
-        "@crab-dev/rc-button": "workspace:^",
-        "@crab-dev/rc-card": "workspace:^",
-        "@crab-dev/rc-radio": "workspace:^",
-        "@crab-dev/rc-segmented": "workspace:^",
-        "@crab-dev/rc-slider": "workspace:^",
-        "@crab-dev/rc-tag": "workspace:^",
-        "@crab-dev/rc-token-semantic": "workspace:^",
+        "@crab-dev/rc-button": "workspace:*",
+        "@crab-dev/rc-card": "workspace:*",
+        "@crab-dev/rc-radio": "workspace:*",
+        "@crab-dev/rc-segmented": "workspace:*",
+        "@crab-dev/rc-slider": "workspace:*",
+        "@crab-dev/rc-tag": "workspace:*",
+        "@crab-dev/rc-token-semantic": "workspace:*",
         "@crab-dev/standards-typescript-preset": "workspace:^",
         "@crab-dev/wake": "0.2.0",
         "@types/node": "^26.6.6",

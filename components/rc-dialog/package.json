@@ -2,7 +2,7 @@
     "name": "@crab-dev/rc-dialog",
     "description": "A dialog component for AOT DOM applications.",
     "packageManager": "yarn@4.18.0",
-    "version": "0.1.3",
+    "version": "2.0.0",
     "repository": {
         "type": "git",
         "url": "https://github.com/hotlif/crab-dev.git",
@@ -41,16 +41,16 @@
     },
     "dependencies": {
         "@crab-dev/css": "0.2.0",
-        "@crab-dev/rc-button": "workspace:^",
-        "@crab-dev/rc-config-provider": "workspace:^",
-        "@crab-dev/rc-hooks": "workspace:^"
+        "@crab-dev/rc-button": "workspace:*",
+        "@crab-dev/rc-config-provider": "workspace:*",
+        "@crab-dev/rc-hooks": "workspace:*"
     },
     "devDependencies": {
         "@crab-dev/aot-dom": "0.2.0",
-        "@crab-dev/rc-date-picker": "workspace:^",
-        "@crab-dev/rc-form": "workspace:^",
-        "@crab-dev/rc-line-edit": "workspace:^",
-        "@crab-dev/rc-token-semantic": "workspace:^",
+        "@crab-dev/rc-date-picker": "workspace:*",
+        "@crab-dev/rc-form": "workspace:*",
+        "@crab-dev/rc-line-edit": "workspace:*",
+        "@crab-dev/rc-token-semantic": "workspace:*",
         "@crab-dev/standards-typescript-preset": "workspace:^",
         "@crab-dev/wake": "0.2.0",
         "@types/node": "^26.6.6",

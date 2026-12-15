@@ -7,6 +7,18 @@ status = "experimental"
 
 # 迁移指南
 
+## 统一组件版本
+
+首次统一发布的目标是 `3.0.1`。仓库里的 `2.0.0` 仅用于对齐原有组件，npm 上的同名旧版本与新版实现不同。请等目标版本发布后再升级。
+
+先在应用的 `package.json` 中找出所有直接使用的 `@crab-dev/rc-*` 包，一次更新到相同的精确版本。例如只使用按钮、输入框和主题的应用，可以在发布后执行下面的命令。
+
+```sh
+yarn add --exact @crab-dev/rc-button@3.0.1 @crab-dev/rc-line-edit@3.0.1 @crab-dev/rc-theme@3.0.1
+```
+
+保留按需安装的包集合。检查锁文件中是否还存在旧组件依赖，若有，请一起升级引入它的上游包。Wake、Crab CSS 和 AOT DOM 的工具链版本另行管理，接入方式见下文的“迁入 AOT DOM”。
+
 ## Realm 迁移到 Wake 组件地址
 
 继续使用 Webpack 容器时，将默认导入改为 `import { LegacyRealm } from '@crab-dev/rc-realm'`，原属性和单独的模块加载工具仍然可用。旧属性类型改用 `LegacyRealmProps`。

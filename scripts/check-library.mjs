@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { loadLibraryManifest, repositoryRoot } from "./library-manifest.mjs";
 import { findDependencyCycle, inspectLibrary, libraryBuildGraph } from "./library-graph.mjs";
 import { AOT_DOM, isLegacyRuntime, loadAotDomPeerRequirements, requiredAotDomPeers } from "./aot-dom-peer-contract.mjs";
+import { checkComponentVersions } from "./component-versions.mjs";
 import { validateDesignVerification } from "./design-verification.mjs";
 
 const maturity = new Set(["experimental", "stable", "deprecated"]);
@@ -75,7 +76,7 @@ export function validateLibrary(manifest, inspection, version, peers = requiredA
         }
         for (const section of ["dependencies", "devDependencies"]) {
             for (const [name, version] of Object.entries(pkg[section] ?? {})) {
-                if ((packages.has(name) || name.startsWith("@crab-dev/standards-")) && version !== "workspace:^") report(entry, `${name} must use workspace:^.`);
+                if (name.startsWith("@crab-dev/standards-") && version !== "workspace:^") report(entry, `${name} must use workspace:^.`);
                 if (section === "dependencies" && pkg.devDependencies?.[name]) report(entry, `${name} is duplicated in dependency sections.`);
             }
         }
@@ -102,6 +103,7 @@ export function validateLibrary(manifest, inspection, version, peers = requiredA
 }
 
 export async function checkLibrary({ root = repositoryRoot } = {}) {
+    await checkComponentVersions({ root });
     const manifest = await loadLibraryManifest({ root });
     const inspection = await inspectLibrary(manifest);
     const rootPackage = JSON.parse(await readFile(resolve(root, "package.json"), "utf8"));

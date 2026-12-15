@@ -75,5 +75,6 @@ jobs:
         pr-title: "chore(repo): version packages"
       env:
         CRAB_VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
+        GITHUB_TOKEN: ${{ github.token }}
         NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         HUSKY: "0"
