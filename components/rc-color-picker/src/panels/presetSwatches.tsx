@@ -1,35 +1,27 @@
-import RcMasonry from "@crab-dev/rc-masonry";
-import Button from "@crab-dev/rc-button";
-import { css } from "@crab-dev/css";
-import token from "../token.js";
-import type { ColorPreset, OKLCHValue } from "../types.js";
-import { oklchToHex } from "../utils/color.js";
+import Button from '@crab-dev/rc-button';
+import { css } from '@crab-dev/css';
+import token from '../token.js';
+import type { ColorPreset, ColorSwatch, OKLCHValue } from '../types.js';
+import { contrastRatio, cssColor, oklchToHex, sameColor } from '../utils/color.js';
 
-export interface PresetSwatchesProps {
+interface PresetSwatchesProps {
     presets: ColorPreset[];
-    columns?: number;
-    onSelect: (value: OKLCHValue) => void;
+    value: OKLCHValue;
+    title: string;
+    allowAlpha: boolean;
+    onSelect: (value: OKLCHValue, event: Event) => void;
 }
 
-interface PresetGroup {
-    label?: string;
-    colors: OKLCHValue[];
-}
-
-const isGroup = (preset: ColorPreset): preset is { label: string; colors: OKLCHValue[] } =>
-    "colors" in preset;
-
-/** 把「扁平色 + 分组色」规整成统一的分组列表:散色归入一个无标题组置顶。 */
-const normalize = (presets: ColorPreset[]): PresetGroup[] => {
-    const groups: PresetGroup[] = [];
-    const loose: OKLCHValue[] = [];
+function normalize(presets: ColorPreset[], title: string) {
+    const groups: { label: string; colors: ColorSwatch[] }[] = [];
+    const loose: ColorSwatch[] = [];
     for (const preset of presets) {
-        if (isGroup(preset)) groups.push(preset);
+        if ('colors' in preset) groups.push(preset);
         else loose.push(preset);
     }
-    if (loose.length) groups.unshift({ colors: loose });
+    if (loose.length) groups.unshift({ label: title, colors: loose });
     return groups;
-};
+}
 
 const swatchStyle = css`
     width: ${token.swatch.width};
@@ -37,68 +29,107 @@ const swatchStyle = css`
     border-radius: ${token.swatch['border-radius']};
     stroke: ${token.swatch['border-color']};
     stroke-width: ${token.swatch['border-width']};
-    /* Color samples are data: retain their hues in forced-color mode. */
     forced-color-adjust: none;
 `;
-
-const swatchActionStyle = css`
+const actionStyle = css`
     && {
-        width: ${token.swatch.touch.width};
-        height: ${token.swatch.touch.width};
+        width: 100%;
         padding: 0;
+        height: ${token.swatch.cell.width};
+        min-width: 0;
+    }
+    && svg {
+        vertical-align: middle;
+    }
+    @media (pointer: coarse) {
+        && {
+            height: ${token.swatch.touch.width};
+        }
+    }
+`;
+const groupStyle = css`
+    font-size: ${token.swatch.group.label['font-size']};
+    color: ${token.swatch.group.label.color};
+    overflow-wrap: anywhere;
+    > div {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(${token.swatch.cell.width}, 1fr));
+        @media (pointer: coarse) {
+            grid-template-columns: repeat(auto-fill, minmax(${token.swatch.touch.width}, 1fr));
+        }
     }
 `;
 
-const groupStyle = css`
-    display: flex;
-    flex-direction: column;
-    gap: ${token.swatch.gap};
-`;
-
-const groupLabelStyle = css`
-    font-size: ${token.swatch.group.label['font-size']};
-    color: ${token.swatch.group.label.color};
-`;
-
-const groupListStyle = css`
-    display: flex;
-    flex-direction: column;
-    gap: ${token.swatch.gap};
-`;
-
-const Swatch = ({ color, onSelect }: { color: OKLCHValue; onSelect: (v: OKLCHValue) => void }) => (
-    <Button
-        type="button"
-        appearance="text"
-        shape="circle"
-        aria-label={oklchToHex(color)}
-        className={swatchActionStyle}
-        onClick={() => onSelect(color)}
-    >
-        <svg className={swatchStyle} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-            <rect x="0.5" y="0.5" width="19" height="19" rx="4" fill={`oklch(${color.lightness} ${color.chroma} ${color.hue} / ${color.alpha ?? 1})`} />
-        </svg>
-    </Button>
-);
-
-const PresetSwatches = ({ presets, columns = 4, onSelect }: PresetSwatchesProps) => {
-    const groups = normalize(presets);
-    if (!groups.length) return null;
-
+function Swatch({
+    color,
+    value,
+    onSelect,
+    allowAlpha,
+}: {
+    color: ColorSwatch;
+    value: OKLCHValue;
+    onSelect: PresetSwatchesProps['onSelect'];
+    allowAlpha: boolean;
+}) {
+    const { name, description, ...channels } = color;
+    const sample = allowAlpha ? channels : { ...channels, alpha: 1 };
+    const label = [name, oklchToHex(sample), description].filter(Boolean).join(' · ');
+    const selected = sameColor(sample, value);
     return (
-        <div className={groupListStyle}>
-            {groups.map((group, gi) => (
-                <div key={group.label ?? `loose-${gi}`} className={groupStyle}>
-                    {group.label && <span className={groupLabelStyle}>{group.label}</span>}
-                    <RcMasonry columns={columns} sequential>
-                        {group.colors.map((color, ci) => (
-                            <Swatch key={ci} color={color} onSelect={onSelect} />
+        <Button
+            type="button"
+            appearance="text"
+            aria-label={label}
+            title={label}
+            aria-pressed={selected}
+            className={actionStyle}
+            onClick={(e) => onSelect(sample, e)}
+        >
+            <svg className={swatchStyle} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                <rect x="0.5" y="0.5" width="19" height="19" rx="4" fill={cssColor(sample)} />
+                {selected && (
+                    <path
+                        d="m5 10 3 3 7-7"
+                        fill="none"
+                        stroke={
+                            contrastRatio(sample) < 3
+                                ? token.panel.plane.marker['outline-color']
+                                : token.panel.plane.marker['border-color']
+                        }
+                        strokeWidth="2"
+                    />
+                )}
+            </svg>
+        </Button>
+    );
+}
+
+export default function PresetSwatches({
+    presets,
+    title,
+    value,
+    allowAlpha,
+    onSelect,
+}: PresetSwatchesProps) {
+    const groups = normalize(presets, title);
+    return (
+        <div>
+            {groups.map((group, index) => (
+                <div key={index} className={groupStyle} role="group" aria-label={group.label}>
+                    <span>{group.label}</span>
+                    <div>
+                        {group.colors.map((color, i) => (
+                            <Swatch
+                                key={i}
+                                color={color}
+                                value={value}
+                                allowAlpha={allowAlpha}
+                                onSelect={onSelect}
+                            />
                         ))}
-                    </RcMasonry>
+                    </div>
                 </div>
             ))}
         </div>
     );
-};
-
-export default PresetSwatches;
+}

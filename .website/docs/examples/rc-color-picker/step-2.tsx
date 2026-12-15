@@ -15,7 +15,7 @@ export default function Example() {
     });
     return (
         <div className={layout}>
-            <ColorPicker value={value} onValueChange={setValue} />
+            <ColorPicker aria-label="标题颜色" allowReset value={value} onValueChange={setValue} />
             <output>
                 L {value.lightness.toFixed(2)} · C {value.chroma.toFixed(2)} · H{" "}
                 {value.hue.toFixed(0)}

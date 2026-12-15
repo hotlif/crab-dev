@@ -88,3 +88,28 @@ describe("parseColor", () => {
         expect(oklchToHex(wrapped as OKLCHValue)).toBe(oklchToHex(plain as OKLCHValue));
     });
 });
+
+describe('bounded color input', () => {
+    it('rejects malformed separators, overflow and out-of-range channels', () => {
+        for (const raw of ['rgb(999 0 0)', 'rgb(1,,2,3)', 'rgb(1, 2 3)', 'rgb(1 2 3 / 101%)',
+            'rgb(1 2 3 0.5)', 'rgb(' + '9'.repeat(150) + ' 0 0)', 'rgb(1. 2 3)']) {
+            expect(parseColor(raw, 'rgb')).toBeNull();
+        }
+        expect(parseColor('hsl(0 101% 50%)', 'hsl')).toBeNull();
+        expect(parseColor('oklch(120% 0.8 720)', 'oklch')).toBeNull();
+        expect(parseColor('oklch(0.5 0.41 20)', 'oklch')).toBeNull();
+    });
+    it('supports CSS percentages, signed hues and angles', () => {
+        expect(parseColor('rgb(100% 0% 0% / 50%)', 'rgb')).toEqual(rgbToOklch({ r: 255, g: 0, b: 0, a: 0.5 }));
+        expect(parseColor('oklch(65% 40% -30deg)', 'oklch')).toMatchObject({ lightness: 0.65, chroma: 0.16, hue: 330 });
+        expect(parseColor('hsl(.5turn, 100%, 50%)', 'hsl')).toEqual(parseColor('hsl(180 100% 50%)', 'hsl'));
+    });
+});
+
+it('detects gamut before clipping and measures composited contrast', async () => {
+    const { isInSRGB, contrastRatio } = await import('../color.js');
+    expect(isInSRGB(rgbToOklch({ r: 255, g: 0, b: 0 }))).toBe(true);
+    expect(isInSRGB({ lightness: 0.5, chroma: 0.4, hue: 150 })).toBe(false);
+    expect(contrastRatio(BLACK, WHITE)).toBeCloseTo(21);
+    expect(contrastRatio({ ...BLACK, alpha: 0 }, WHITE)).toBeCloseTo(1);
+});

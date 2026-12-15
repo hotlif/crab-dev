@@ -20,6 +20,15 @@ export const vars = defineTokens({
     'panel.slider.label.font-size': '--color-picker-panel-slider-label-font-size',
     'panel.slider.label.font-weight': '--color-picker-panel-slider-label-font-weight',
     'panel.slider.label.line-height': '--color-picker-panel-slider-label-line-height',
+    'panel.plane.height': '--color-picker-panel-plane-height',
+    'panel.plane.marker.width': '--color-picker-panel-plane-marker-width',
+    'panel.plane.marker.border-color': '--color-picker-panel-plane-marker-border-color',
+    'panel.plane.marker.outline-color': '--color-picker-panel-plane-marker-outline-color',
+    'panel.checker.color': '--color-picker-panel-checker-color',
+    'panel.surface.background-color': '--color-picker-panel-surface-background-color',
+    'panel.text.color': '--color-picker-panel-text-color',
+    'panel.muted.color': '--color-picker-panel-muted-color',
+    'panel.divider.border-color': '--color-picker-panel-divider-border-color',
     'footer.gap': '--color-picker-footer-gap',
     'footer.margin-top': '--color-picker-footer-margin-top',
     'slider.thumb.stroke-color': '--color-picker-slider-thumb-stroke-color',
@@ -53,24 +62,25 @@ export const vars = defineTokens({
     'swatch.border-color': '--color-picker-swatch-border-color',
     'swatch.border-radius': '--color-picker-swatch-border-radius',
     'swatch.group.label.color': '--color-picker-swatch-group-label-color',
-    'swatch.group.label.font-size': '--color-picker-swatch-group-label-font-size'
+    'swatch.group.label.font-size': '--color-picker-swatch-group-label-font-size',
+    'swatch.cell.width': '--color-picker-swatch-cell-width'
 });
 
 const token = defineTokens({
     'panel': {
         'padding-block': `var(${vars['panel.padding-block']}, var(--token-semantic-space-stack-gap, var(--token-global-space-3, 12px)))`,
         'padding-inline': `var(${vars['panel.padding-inline']}, var(--token-semantic-space-section-gap, var(--token-global-space-4, 16px)))`,
-        'gap': `var(${vars['panel.gap']}, var(--token-semantic-space-stack-gap, var(--token-global-space-3, 12px)))`,
-        'min-width': `var(${vars['panel.min-width']}, 250px)`,
+        'gap': `var(${vars['panel.gap']}, var(--token-semantic-space-inline-gap, var(--token-global-space-1, 4px)))`,
+        'min-width': `var(${vars['panel.min-width']}, 20rem)`,
         'rail': {
             'height': `var(${vars['panel.rail.height']}, 12px)`
         },
         'preview': {
-            'height': `var(${vars['panel.preview.height']}, 5rem)`,
+            'height': `var(${vars['panel.preview.height']}, 1.75rem)`,
             'width': `var(${vars['panel.preview.width']}, 100%)`,
             'border-radius': `var(${vars['panel.preview.border-radius']}, var(--token-semantic-radius-lg, var(--token-global-radius-6, 12px)))`,
             'border-color': `var(${vars['panel.preview.border-color']}, var(--token-semantic-color-border-default, var(--token-global-ink-50, oklch(0.57 0.016 208))))`,
-            'margin-top': `var(${vars['panel.preview.margin-top']}, var(--token-semantic-space-section-gap, var(--token-global-space-4, 16px)))`
+            'margin-top': `var(${vars['panel.preview.margin-top']}, 0px)`
         },
         'slider': {
             'container': {
@@ -82,11 +92,34 @@ const token = defineTokens({
                 'font-weight': `var(${vars['panel.slider.label.font-weight']}, var(--token-semantic-typography-label-font-weight, var(--token-global-font-weight-medium, 500)))`,
                 'line-height': `var(${vars['panel.slider.label.line-height']}, var(--token-semantic-typography-label-line-height, var(--token-global-line-height-14-20, 1.4285714285714286)))`
             }
+        },
+        'plane': {
+            'height': `var(${vars['panel.plane.height']}, 8rem)`,
+            'marker': {
+                'width': `var(${vars['panel.plane.marker.width']}, 14px)`,
+                'border-color': `var(${vars['panel.plane.marker.border-color']}, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))))`,
+                'outline-color': `var(${vars['panel.plane.marker.outline-color']}, var(--token-semantic-color-background-inverse, var(--token-global-ink-20, oklch(0.303 0.016 208))))`
+            }
+        },
+        'checker': {
+            'color': `var(${vars['panel.checker.color']}, var(--token-semantic-color-border-subtle, var(--token-global-ink-90, oklch(0.92 0.009 208))))`
+        },
+        'surface': {
+            'background-color': `var(${vars['panel.surface.background-color']}, var(--token-semantic-overlay-popover-background, var(--token-semantic-color-surface-container, var(--token-global-ink-94, oklch(0.96 0.004 208)))))`
+        },
+        'text': {
+            'color': `var(${vars['panel.text.color']}, var(--token-semantic-color-text-primary, var(--token-global-ink-10, oklch(0.232 0.016 208))))`
+        },
+        'muted': {
+            'color': `var(${vars['panel.muted.color']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`
+        },
+        'divider': {
+            'border-color': `var(${vars['panel.divider.border-color']}, var(--token-semantic-color-border-subtle, var(--token-global-ink-90, oklch(0.92 0.009 208))))`
         }
     },
     'footer': {
         'gap': `var(${vars['footer.gap']}, var(--token-semantic-space-component-gap, var(--token-global-space-2, 8px)))`,
-        'margin-top': `var(${vars['footer.margin-top']}, var(--token-semantic-space-section-gap, var(--token-global-space-4, 16px)))`
+        'margin-top': `var(${vars['footer.margin-top']}, var(--token-semantic-space-stack-gap, var(--token-global-space-3, 12px)))`
     },
     'slider': {
         'thumb': {
@@ -156,6 +189,9 @@ const token = defineTokens({
                 'color': `var(${vars['swatch.group.label.color']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`,
                 'font-size': `var(${vars['swatch.group.label.font-size']}, var(--token-semantic-typography-body-small-font-size, var(--token-global-font-size-xs, 12px)))`
             }
+        },
+        'cell': {
+            'width': `var(${vars['swatch.cell.width']}, 2.25rem)`
         }
     }
 });

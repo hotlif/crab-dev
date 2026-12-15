@@ -9,7 +9,7 @@
             "title": "选择颜色",
             "goal": "提供 OKLCH 格式的 defaultValue。",
             "why": "颜色值使用 OKLCH 对象；格式切换属于展示，业务仍保存同一种数据结构。",
-            "instruction": "打开色板，调整色相。",
+            "instruction": "打开色板，拖动选择颜色，再点击“确定”。",
             "expected": "触发器显示所选颜色。",
             "changes": [
                 "提供 OKLCH 格式的 defaultValue。"
@@ -21,7 +21,7 @@
             "title": "读取颜色值",
             "goal": "通过 value 与 onValueChange 保存颜色对象。",
             "why": "颜色值使用 OKLCH 对象；格式切换属于展示，业务仍保存同一种数据结构。",
-            "instruction": "修改颜色，再恢复蓝色。",
+            "instruction": "修改颜色，先取消一次，再确认新颜色并恢复蓝色。",
             "expected": "数值与色板同步恢复。",
             "changes": [
                 "通过 value 与 onValueChange 保存颜色对象。"

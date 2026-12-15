@@ -1,6 +1,6 @@
 import { flushSync } from '@crab-dev/aot-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, mock } from '@crab-dev/wake/test';
-import { fireEvent, render, screen, waitFor } from '@crab-dev/wake/test/dom';
+import { fireEvent, render, renderComponent, screen, waitFor } from '@crab-dev/wake/test/dom';
 
 import type { OKLCHValue } from '../types.js';
 let ColorPicker: (typeof import('../colorPicker/colorPicker.js'))['default'];
@@ -103,4 +103,74 @@ describe('ColorPicker + RcSelect nesting (real rc-dropdown-container / rc-select
         });
         await settleFloatingUpdates();
     });
+});
+
+describe('picker sessions', () => {
+    it('does not mount an editable dialog when initially disabled', async () => {
+        await render(<ColorPicker disabled defaultOpen />);
+        expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    it('discards drafts replaced by external values and closes when disabled', async () => {
+        const changed = mock.fn();
+        const props = { value: defaultValue, defaultOpen: true, onValueChange: changed };
+        const view = await renderComponent(ColorPicker, props);
+        await fireEvent.keyDown(screen.getByRole('slider', { name: '亮度' }), { key: 'ArrowRight' });
+        const next = { ...defaultValue, hue: 23 };
+        await view.updateProps({ ...props, value: next });
+        expect(screen.getByRole('slider', { name: '色相' }).getAttribute('aria-valuenow')).toBe('23');
+        await fireEvent.click(screen.getByRole('button', { name: '确定' }));
+        expect(changed).toHaveBeenCalledWith(next, expect.objectContaining({ reason: 'confirm' }));
+        await fireEvent.click(screen.getByRole('button', { name: '选择颜色' }));
+        await view.updateProps({ ...props, disabled: true });
+        await waitFor(() => { expect(screen.queryByRole('dialog')).toBeNull(); });
+    });
+    it('previews without committing and discards the preview on cancel', async () => {
+        const preview = mock.fn();
+        const changed = mock.fn();
+        await render(<ColorPicker defaultOpen defaultValue={defaultValue} onPreviewChange={preview} onValueChange={changed}/>);
+        await fireEvent.keyDown(screen.getByRole('slider', { name: '亮度' }), { key: 'ArrowRight' });
+        expect(preview.calls.calls[0][0].lightness).toBeCloseTo(0.51);
+        await fireEvent.click(screen.getByRole('button', { name: '取消' }));
+        expect(preview.calls.calls.at(-1)?.[0]).toEqual(defaultValue);
+        expect(changed).not.toHaveBeenCalled();
+    });
+});
+
+it('keeps a controlled format and commits clear separately from reset', async () => {
+    const format = mock.fn();
+    const changed = mock.fn();
+    const empty = { lightness: 0, chroma: 0, hue: 0, alpha: 0 };
+    await render(<ColorPicker defaultOpen format="hex" onFormatChange={format} defaultValue={defaultValue}
+        clearValue={empty} allowReset onValueChange={changed} />);
+    await fireEvent.click(screen.getByRole('combobox'));
+    await fireEvent.click(screen.getByRole('option', { name: 'RGB' }));
+    expect(format).toHaveBeenCalledWith('rgb');
+    expect((screen.getByRole('textbox') as HTMLInputElement).value.startsWith('#')).toBe(true);
+    await fireEvent.click(screen.getByRole('button', { name: '重置' }));
+    expect(changed).not.toHaveBeenCalled();
+    await fireEvent.click(screen.getByRole('button', { name: '清空' }));
+    expect(changed).toHaveBeenCalledWith(empty, expect.objectContaining({ reason: 'clear' }));
+});
+
+it('remembers only confirmed colors, deduplicates entries and restores the original', async () => {
+    const preset = { lightness: 0.8, chroma: 0.1, hue: 130, name: 'Lime' };
+    await render(<ColorPicker defaultValue={defaultValue} presets={[preset]} triggerMode="dropdown" recentLimit={2}/>);
+    const trigger = screen.getByRole('button', { name: '选择颜色' });
+    const initial = trigger.textContent;
+    await fireEvent.click(trigger);
+    await fireEvent.click(screen.getByRole('button', { name: /Lime/ }));
+    await fireEvent.click(screen.getByRole('button', { name: /恢复原色/ }));
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe(initial);
+    await fireEvent.click(screen.getByRole('button', { name: '取消' }));
+    await fireEvent.click(trigger);
+    expect(screen.queryByRole('group', { name: '最近使用' })).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: /Lime/ }));
+    await fireEvent.click(screen.getByRole('button', { name: '确定' }));
+    expect(trigger.textContent).not.toBe(initial);
+    await fireEvent.click(trigger);
+    await fireEvent.click(screen.getByRole('button', { name: '确定' }));
+    await fireEvent.click(trigger);
+    const recent = screen.getByRole('group', { name: '最近使用' });
+    expect(recent.querySelectorAll('button')).toHaveLength(1);
+    expect(recent.querySelector('button')?.getAttribute('aria-pressed')).toBe('true');
 });

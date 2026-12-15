@@ -212,7 +212,6 @@ export const libraryDependencies = [
             "rc-dropdown-container",
             "rc-hooks",
             "rc-line-edit",
-            "rc-masonry",
             "rc-select",
             "rc-slider"
         ],

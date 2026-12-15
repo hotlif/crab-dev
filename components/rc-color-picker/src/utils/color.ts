@@ -26,7 +26,7 @@ const srgbToLinear = (x: number): number =>
 
 // ---- OKLCH <-> sRGB(Björn Ottosson OKLab 标准矩阵)----
 
-export const oklchToRgb = ({ lightness: L, chroma: C, hue: H, alpha = 1 }: OKLCHValue): RGBA => {
+const linearChannels = ({ lightness: L, chroma: C, hue: H }: OKLCHValue) => {
     const h = (H * Math.PI) / 180;
     const a = C * Math.cos(h);
     const b = C * Math.sin(h);
@@ -43,6 +43,17 @@ export const oklchToRgb = ({ lightness: L, chroma: C, hue: H, alpha = 1 }: OKLCH
     const gLin = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
     const bLin = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s;
 
+    return { rLin, gLin, bLin };
+};
+
+/** Inspect unrounded linear channels, allowing matrix round-trip noise at primaries. */
+export function isInSRGB(value: OKLCHValue): boolean {
+    return Object.values(linearChannels(value)).every(x => x >= -1e-6 && x <= 1 + 1e-6);
+}
+
+export const oklchToRgb = (value: OKLCHValue): RGBA => {
+    const { rLin, gLin, bLin } = linearChannels(value);
+    const alpha = value.alpha ?? 1;
     return {
         r: clamp(Math.round(linearToSrgb(rLin) * 255), 0, 255),
         g: clamp(Math.round(linearToSrgb(gLin) * 255), 0, 255),
@@ -53,6 +64,10 @@ export const oklchToRgb = ({ lightness: L, chroma: C, hue: H, alpha = 1 }: OKLCH
 
 /** a 传 undefined 表示「输入未指定 alpha」,原样保留(OKLCHValue 缺省 alpha 视为 1)。 */
 export const rgbToOklch = ({ r, g, b, a }: { r: number; g: number; b: number; a?: number }): OKLCHValue => {
+    if (![r, g, b].every(x => Number.isFinite(x) && x >= 0 && x <= 255)
+        || (a !== undefined && (!Number.isFinite(a) || a < 0 || a > 1))) {
+        throw new RangeError("Expected sRGB channels in [0,255] and alpha in [0,1]");
+    }
     const rl = srgbToLinear(r / 255);
     const gl = srgbToLinear(g / 255);
     const bl = srgbToLinear(b / 255);
@@ -73,7 +88,7 @@ export const rgbToOklch = ({ r, g, b, a }: { r: number; g: number; b: number; a?
     let H = (Math.atan2(bb, aa) * 180) / Math.PI;
     if (H < 0) H += 360;
 
-    return { lightness: L, chroma: C, hue: H, alpha: a === undefined ? undefined : clamp(a, 0, 1) };
+    return { lightness: L, chroma: C < 1e-7 ? 0 : C, hue: C < 1e-7 ? 0 : H, alpha: a };
 };
 
 // ---- hex ----
@@ -161,9 +176,6 @@ const hslToRgb = (h: number, s: number, l: number): RGBA => {
 
 // ---- 格式化 / 解析 ----
 
-const parseAlpha = (s: string): number =>
-    s.endsWith("%") ? clamp(parseFloat(s) / 100, 0, 1) : clamp(parseFloat(s), 0, 1);
-
 export const formatColor = (v: OKLCHValue, format: ColorFormat): string => {
     const alpha = clamp(v.alpha ?? 1, 0, 1);
     switch (format) {
@@ -187,35 +199,76 @@ export const formatColor = (v: OKLCHValue, format: ColorFormat): string => {
     }
 };
 
-function validChannels(match: RegExpExecArray | null): match is RegExpExecArray {
-    return match !== null && match.slice(1).every(channel =>
-        channel === undefined || (/^(?:\d+(?:\.\d*)?|\.\d+)%?$/u.test(channel) && Number.isFinite(parseFloat(channel))));
+const numeric = /^[+-]?(?:\d*\.)?\d+(?:e[+-]?\d+)?$/i;
+
+function channel(raw: string, max: number, percentOnly: boolean = false): number {
+    const percent = raw.endsWith('%');
+    const token = percent ? raw.slice(0, -1) : raw;
+    if (!numeric.test(token) || (percentOnly && !percent)) return NaN;
+    const x = percent ? Number(token) / 100 * max : Number(token);
+    return x >= 0 && x <= max ? x : NaN;
 }
 
-/** 解析失败返回 null;输入未写 alpha 时返回 alpha: undefined,由调用方决定保留旧值或取默认 1。 */
-export const parseColor = (input: string, format: ColorFormat): OKLCHValue | null => {
-    const str = input.trim();
-    switch (format) {
-        case "hex":
-            return hexToOklch(str);
-        case "rgb": {
-            const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.%]+))?\s*\)$/i.exec(str);
-            if (!validChannels(m)) return null;
-            const a = m[4] ? parseAlpha(m[4]) : undefined;
-            return rgbToOklch({ r: +m[1], g: +m[2], b: +m[3], a });
-        }
-        case "hsl": {
-            const m = /^hsla?\(\s*([\d.]+)[,\s]+([\d.]+)%[,\s]+([\d.]+)%(?:[,\s/]+([\d.%]+))?\s*\)$/i.exec(str);
-            if (!validChannels(m)) return null;
-            const a = m[4] ? parseAlpha(m[4]) : undefined;
-            return rgbToOklch({ ...hslToRgb(+m[1], +m[2] / 100, +m[3] / 100), a });
-        }
-        case "oklch": {
-            const m = /^oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.%]+))?\s*\)$/i.exec(str);
-            if (!validChannels(m)) return null;
-            const L = m[1].endsWith("%") ? parseFloat(m[1]) / 100 : parseFloat(m[1]);
-            const a = m[4] ? parseAlpha(m[4]) : undefined;
-            return { lightness: L, chroma: +m[2], hue: +m[3], alpha: a };
-        }
+function angle(raw: string): number {
+    const unit = raw.match(/deg|grad|rad|turn/i)?.[0] ?? '';
+    const token = raw.slice(0, raw.length - unit.length);
+    if (!numeric.test(token) || !raw.endsWith(unit)) return NaN;
+    const degrees = Number(token) * (unit === 'turn' ? 360 : unit === 'grad' ? 0.9 : unit === 'rad' ? 180 / Math.PI : 1);
+    return degrees >= 0 && degrees <= 360 ? degrees : ((degrees % 360) + 360) % 360;
+}
+
+/** Parse literal colors only. Missing alpha is intentionally distinct from explicit opacity. */
+export function parseColor(input: string, format: ColorFormat): OKLCHValue | null {
+    const str = input.trim().toLowerCase();
+    if (format === 'hex') return hexToOklch(str);
+    const match = /^(rgba?|hsla?|oklch)\(([^()]*)\)$/.exec(str);
+    if (!match || !match[1].startsWith(format)) return null;
+    const body = match[2].trim();
+    const legacy = body.includes(',');
+    if (legacy && (format === 'oklch' || body.includes('/'))) return null;
+    const sections = body.split('/');
+    if (sections.length > 2) return null;
+    const parts = legacy ? body.split(',').map(x => x.trim()) : sections[0].trim().split(/\s+/);
+    const opacity = legacy && parts.length === 4 ? parts.pop() : sections[1]?.trim();
+    if (parts.length !== 3) return null;
+    const alpha = opacity === undefined ? undefined : channel(opacity, 1);
+    if (alpha !== undefined && !Number.isFinite(alpha)) return null;
+    const [x, y, z] = parts;
+    if (format === 'rgb') {
+        if (legacy && parts.some(part => part.endsWith('%') !== x.endsWith('%'))) return null;
+        const [r, g, b] = parts.map(part => channel(part, 255));
+        return [r, g, b].every(Number.isFinite) ? rgbToOklch({ r, g, b, a: alpha }) : null;
     }
-};
+    if (format === 'hsl') {
+        const h = angle(x), s = channel(y, 1, true), l = channel(z, 1, true);
+        return [h, s, l].every(Number.isFinite) ? rgbToOklch({ ...hslToRgb(h, s, l), a: alpha }) : null;
+    }
+    const lightness = channel(x, 1), chroma = y.endsWith('%') ? channel(y, 100) / 250 : channel(y, 0.4);
+    const hue = angle(z);
+    return [lightness, chroma, hue].every(Number.isFinite) ? { lightness, chroma, hue, alpha } : null;
+}
+
+export const WHITE: OKLCHValue = { lightness: 1, chroma: 0, hue: 0 };
+export const DEFAULT_COLOR: OKLCHValue = { lightness: 0.62, chroma: 0.16, hue: 255 };
+
+/** WCAG relative luminance after sRGB compositing. A translucent background is over white. */
+export function contrastRatio(value: OKLCHValue, background?: OKLCHValue): number {
+    const fg = oklchToRgb(value);
+    const bg = oklchToRgb(background ?? WHITE);
+    const luminance = (alpha: number) => {
+        const linear = (key: 'r' | 'g' | 'b') => {
+            const base = bg[key] / 255 * bg.a + (1 - bg.a);
+            return srgbToLinear(fg[key] / 255 * alpha + base * (1 - alpha));
+        };
+        return 0.2126 * linear('r') + 0.7152 * linear('g') + 0.0722 * linear('b');
+    };
+    const a = luminance(fg.a), b = luminance(0);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+export function sameColor(a: OKLCHValue, b: OKLCHValue): boolean {
+    return a.lightness === b.lightness && a.chroma === b.chroma && a.hue === b.hue && (a.alpha ?? 1) === (b.alpha ?? 1);
+}
+export function cssColor(value: OKLCHValue): string {
+    return `oklch(${value.lightness} ${value.chroma} ${value.hue} / ${value.alpha ?? 1})`;
+}
