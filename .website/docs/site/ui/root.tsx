@@ -88,13 +88,6 @@ export function Layout(props: UI.LayoutProps) {
                         跳到主要内容
                     </Button>
                     <div className="crab-docs-topbar">{props.header}</div>
-                    <div className="crab-docs-alpha-note" role="note" aria-label="Alpha 预览版">
-                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3zM12 9v4m0 4h.01" />
-                        </svg>
-                        <div><strong>Alpha 预览版</strong>当前版本极不稳定，API、组件行为及版本号均可能随时发生变化，暂不建议用于生产环境。</div>
-                    </div>
                     <div className="crab-docs-grid">
                         <aside className="crab-docs-sidebar" id={sidebarId} aria-label={navigationCategories.find(item => item.id === navigation.category)?.heading}>
                             <div className="crab-docs-sidebar-scroll" key={navigation.category}>{props.navigation}</div>
@@ -109,6 +102,13 @@ export function Layout(props: UI.LayoutProps) {
                                 {props.tableOfContents}
                             </div>
                         </aside>
+                    </div>
+                    <div className="crab-docs-alpha-note" role="note" aria-label="Alpha 预览版">
+                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3zM12 9v4m0 4h.01" />
+                        </svg>
+                        <div><strong>Alpha 预览版</strong>当前版本极不稳定，API、组件行为及版本号均可能随时发生变化，暂不建议用于生产环境。</div>
                     </div>
                     <DocumentNavigationContext.Provider value={{ ...navigation, category }}>
                         {props.mobileNavigation}

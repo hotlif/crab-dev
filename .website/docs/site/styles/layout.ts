@@ -49,11 +49,16 @@ globalStyle`
     letter-spacing: .06em;
 }
 .crab-docs-alpha-note {
+    position: sticky;
+    bottom: 0;
+    z-index: 24;
+    padding-block-end: calc(${globalToken.space[2]} + env(safe-area-inset-bottom));
     display: flex;
     align-items: flex-start;
     justify-content: center;
     gap: ${globalToken.space[2]};
-    padding: ${globalToken.space[2]} ${globalToken.space[4]};
+    padding-block-start: ${globalToken.space[2]};
+    padding-inline: ${globalToken.space[4]};
     color: ${token.color.feedback.warning.text};
     background: ${token.color.feedback.warning.background};
     font-size: .875rem;

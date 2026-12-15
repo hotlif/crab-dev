@@ -13,7 +13,18 @@ test('Site header keeps primary links beside search and tools reachable on phone
         await page.setViewportSize({ width, height: 800 });
         await expect(search).toBeInViewport({ ratio: 1 });
         await expect(header.getByText("ALPHA", { exact: true })).toBeInViewport({ ratio: 1 });
-        await expect(page.getByRole("note", { name: "Alpha 预览版" })).toBeInViewport({ ratio: 1 });
+        const notice = page.getByRole("note", { name: "Alpha 预览版" });
+        await expect(notice).toBeInViewport({ ratio: 1 });
+        const bottom = () => notice.evaluate(node => Math.round(node.getBoundingClientRect().bottom));
+        await expect.poll(bottom).toBe(800);
+        await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+        await expect.poll(bottom).toBe(800);
+        await expect.poll(() => page.evaluate(() => {
+            const content = document.querySelector(".crab-docs-content");
+            const warning = document.querySelector(".crab-docs-alpha-note");
+            return content.getBoundingClientRect().bottom <= warning.getBoundingClientRect().top + 1;
+        })).toBe(true);
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
         if (width === 320) {
             await expect(navigation).toBeHidden();
             await expect(header.getByRole('button', { name: '导航', exact: true })).toBeInViewport({ ratio: 1 });
