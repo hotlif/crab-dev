@@ -145,8 +145,8 @@ export default function HeroPreview() {
             </svg>
             <div ref={controls} data-phase={phase} data-playing={playing ? "yes" : "no"} className="crab-build-controls" role="group" aria-label="组件组合演示">
                 {scenes.map(scene => scene.name).map((label, i) =>
-                    <button key={label} type="button" aria-pressed={index === i} onClick={() => { interact(); setStep(current => choose(current, i, reduced)); }}>{label}</button>)}
-                <button type="button" aria-label={playing ? "暂停动画" : "播放动画"} onClick={() => {
+                    <Button key={label} size="xs" appearance="text" aria-pressed={index === i} onClick={() => { interact(); setStep(current => choose(current, i, reduced)); }}>{label}</Button>)}
+                <Button size="xs" appearance="text" aria-label={playing ? "暂停动画" : "播放动画"} onClick={() => {
                     setPaused(playing);
                     setPlaying(!playing);
                 }}>
@@ -156,7 +156,7 @@ export default function HeroPreview() {
                     <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                         <path d={playing ? "M3 2H6V14H3ZM10 2H13V14H10Z" : "M4 1L15 8L4 15Z"} />
                     </svg>
-                </button>
+                </Button>
             </div>
             <Assembly index={index} previous={step.previous} animate={!reduced} frozen={frozen} phase={phase}>
                 <div inert={!form || phase !== "page"} onFocusIn={interact} onPointerDown={interact}>
