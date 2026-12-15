@@ -1,5 +1,19 @@
 # @crab-dev/rc-token-global
 
+## 3.0.1
+
+### Major Changes
+
+- [`6e739fa`](https://github.com/hotlif/crab-dev/commit/6e739fa51dec370618d438d9dc54b334de627d03) Thanks [@hotlif](https://github.com/hotlif)! - Adopt the Crab UI design language across all packages. Remove the md3, macos and shadcn themes. Omit designSystem or pass "crab", update data-crab-design and preview configuration, and use crabColorContract. Color mode, brand, sizing, density, language and direction remain independent. See the migration guide for CSS, time picker and form layout changes.
+
+### Minor Changes
+
+- [`06f2e5b`](https://github.com/hotlif/crab-dev/commit/06f2e5bfd55ad5d50a3dea74db38e366d2cf8c3c) Thanks [@hotlif](https://github.com/hotlif)! - CodeHighlight 和组件预览的源码配色参考 VS Code Light+ 与 Dark+。区分控制流、变量、函数、类型、组件和原生标签，修正布尔值和 JSX 属性沿用数字颜色的问题。自定义配色可分别设置 `color.code` 浅深色组中的 `control`、`variable`、`type` 和 `attribute`。组件预览跟随宿主切换明暗时，保留已选中的源码。
+
+### Patch Changes
+
+- [`6e739fa`](https://github.com/hotlif/crab-dev/commit/6e739fa51dec370618d438d9dc54b334de627d03) Thanks [@hotlif](https://github.com/hotlif)! - 主题和令牌包的 `@crab-dev/css` 依赖升级至 0.2.0，与组件库使用的 Wake 版本保持一致。单独使用这些包时仍无需安装 AOT DOM。
+
 ## 0.2.0
 
 ### Minor Changes

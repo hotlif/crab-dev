@@ -1,5 +1,26 @@
 # @crab-dev/rc-canvas
 
+## 3.0.1
+
+### Major Changes
+
+- [`48f44ab`](https://github.com/hotlif/crab-dev/commit/48f44abd7e08db3cff809cbc972ab9c076fa8aca) Thanks [@hotlif](https://github.com/hotlif)! - 组件及公共类型迁移到 `@crab-dev/aot-dom`。宿主需安装共享运行包 `@crab-dev/aot-dom@^0.2.0`，使用 Wake 0.2.0 编译 TSX，并将 `jsxImportSource` 设为 `@crab-dev/aot-dom`。事件参数使用原生 DOM 事件，文本输入通过 `onInput` 订阅。迁移示例见组件库迁移指南。
+
+- [`6e739fa`](https://github.com/hotlif/crab-dev/commit/6e739fa51dec370618d438d9dc54b334de627d03) Thanks [@hotlif](https://github.com/hotlif)! - Adopt the Crab UI design language across all packages. Remove the md3, macos and shadcn themes. Omit designSystem or pass "crab", update data-crab-design and preview configuration, and use crabColorContract. Color mode, brand, sizing, density, language and direction remain independent. See the migration guide for CSS, time picker and form layout changes.
+
+### Minor Changes
+
+- [#125](https://github.com/hotlif/crab-dev/pull/125) [`62a350f`](https://github.com/hotlif/crab-dev/commit/62a350fcb0263fa5169b0c870b86cf45aa65576e) Thanks [@hotlif](https://github.com/hotlif)! - 新增 PieChart 饼图和圆环图，支持图例筛选、扇区点击、键盘操作和可访问数据表。Canvas 的 Circle 图元支持内半径和起止角度，可以绘制并命中圆环和扇区。
+  
+  Canvas 仅在同一图元注册双击行为时识别双击，连续点选扇区可逐次触发对应回调。
+
+### Patch Changes
+
+- [`849245c`](https://github.com/hotlif/crab-dev/commit/849245cfb9754d7970df086090e1c9e6eca3b727) Thanks [@hotlif](https://github.com/hotlif)! - 修复 Canvas 的 Text 绘制和编辑动态 JSX 文本时读取不到当前字符串的问题，并确保 FlowDiagram 的节点标签绘制在背景上方。
+- Updated dependencies [[`9dfdd2b`](https://github.com/hotlif/crab-dev/commit/9dfdd2b3555447c595d27e1fb3c82227365e0d74), [`00b79dd`](https://github.com/hotlif/crab-dev/commit/00b79dd45ee5f5b5c802a661951211e0652698c2), [`6e739fa`](https://github.com/hotlif/crab-dev/commit/6e739fa51dec370618d438d9dc54b334de627d03), [`849245c`](https://github.com/hotlif/crab-dev/commit/849245cfb9754d7970df086090e1c9e6eca3b727), [`4d81ab3`](https://github.com/hotlif/crab-dev/commit/4d81ab3202ae3091a64aabfea503e795e831464d)]:
+  - @crab-dev/rc-config-provider@3.0.1
+  - @crab-dev/rc-hooks@3.0.1
+
 ## 0.3.1
 
 ### Patch Changes

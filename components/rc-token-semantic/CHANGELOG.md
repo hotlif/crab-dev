@@ -1,5 +1,49 @@
 # @crab-dev/rc-token-semantic
 
+## 3.0.1
+
+### Major Changes
+
+- [`6e739fa`](https://github.com/hotlif/crab-dev/commit/6e739fa51dec370618d438d9dc54b334de627d03) Thanks [@hotlif](https://github.com/hotlif)! - Adopt the Crab UI design language across all packages. Remove the md3, macos and shadcn themes. Omit designSystem or pass "crab", update data-crab-design and preview configuration, and use crabColorContract. Color mode, brand, sizing, density, language and direction remain independent. See the migration guide for CSS, time picker and form layout changes.
+
+### Minor Changes
+
+- [`b9a5ae2`](https://github.com/hotlif/crab-dev/commit/b9a5ae27b3cdc513804e9b0ff95bb6d0360d858a) Thanks [@hotlif](https://github.com/hotlif)! - 按钮的继承尺寸改为 32、40、48px，与单行字段对齐。升级时请检查固定高度的工具栏和图标按钮。显式五档尺寸保留原规格。按钮加载时维持标签与图标占位，输入框显示校验说明时保留光标与草稿。
+  
+  日期和时间选择器打开后，动态增加或移除标签、说明和校验提示时会重新定位弹层，保留输入焦点。
+  
+  基础表面采用低比例品牌色，正文和反馈色保持独立。细分复选框、标签、选项和菜单圆角，并缩短常用控件的颜色反馈和短距离位移动效。
+
+- [`00b79dd`](https://github.com/hotlif/crab-dev/commit/00b79dd45ee5f5b5c802a661951211e0652698c2) Thanks [@hotlif](https://github.com/hotlif)! - 统一 Crab UI 字段的上置标签、连续边框、轻填充与焦点样式。新增 warningText，错误、警告和帮助共用下方反馈区，计数单独对齐。Form 按严重程度显示首条提示，校验接口保留全部结果。时间面板复用字段和范围提示。移除浮动标签与轮廓缺口专用令牌，迁移方式见文档站迁移指南。
+
+- [`06f2e5b`](https://github.com/hotlif/crab-dev/commit/06f2e5bfd55ad5d50a3dea74db38e366d2cf8c3c) Thanks [@hotlif](https://github.com/hotlif)! - CodeHighlight 和组件预览的源码配色参考 VS Code Light+ 与 Dark+。区分控制流、变量、函数、类型、组件和原生标签，修正布尔值和 JSX 属性沿用数字颜色的问题。自定义配色可分别设置 `color.code` 浅深色组中的 `control`、`variable`、`type` 和 `attribute`。组件预览跟随宿主切换明暗时，保留已选中的源码。
+
+### Patch Changes
+
+- [`b9a5ae2`](https://github.com/hotlif/crab-dev/commit/b9a5ae27b3cdc513804e9b0ff95bb6d0360d858a) Thanks [@hotlif](https://github.com/hotlif)! - 暗色画布与内容区改为纯黑，浮层使用中性灰。切换品牌色时深色背景不再染色。
+  
+  分段控件改用内嵌高亮，文字居中，选中后保留原图标。小号与中号高度为 32px 和 40px，大号高度调整到 44px，保留 48px 触控命中区。
+
+- [`6e739fa`](https://github.com/hotlif/crab-dev/commit/6e739fa51dec370618d438d9dc54b334de627d03) Thanks [@hotlif](https://github.com/hotlif)! - 纯黑背景上，悬停、按下和反馈提示有更清楚的明度差。图表默认调色板区分八组数据，分栏面板显示拖动柄。徽标优化中性底色，在支持 contrast-color() 的浏览器中根据自定义底色选择数字前景色。
+  
+  卡片标题区保留持续存在的操作容器，展开和收起详情时可保留键盘焦点。
+
+- [`849245c`](https://github.com/hotlif/crab-dev/commit/849245cfb9754d7970df086090e1c9e6eca3b727) Thanks [@hotlif](https://github.com/hotlif)! - 窄容器中的分页箭头保持在同一行，页码可独立滚动。SplitPane 的拖动和键盘操作匹配从右到左的布局。useDragResize 在尺寸边界变化后从可见位置继续拖动，超出范围的受控值也会按上下限显示。
+  
+  降低状态标签和提示框边框的颜色强度。提示操作在空间不足时移到说明下方，避免长消息挤压操作区。
+  
+  直接点击日期、时间或选择框上可见的展开图标时保留已有值，避免在点击期间切换为清除操作。对话框的关闭图标使用独立的本地化名称，与底部取消操作区分。
+  
+  修正自适应柱状图在首次测量、容器缩放及数据变化后可能仍然绘制旧位置的问题，使图形与点击区域对齐。
+  
+  TablePro 的批量选择和导出按钮在窄容器内自动换行，保留完整的操作范围说明。
+
+- [#128](https://github.com/hotlif/crab-dev/pull/128) [`8118986`](https://github.com/hotlif/crab-dev/commit/8118986387352e66b7b1703c0a4ddece69b2a4a6) Thanks [@hotlif](https://github.com/hotlif)! - 默认操作区使用品牌色实心确认按钮和中性色文字取消按钮，关闭图标也使用中性色。自定义 footer 的样式保持不变。
+
+- [`6e739fa`](https://github.com/hotlif/crab-dev/commit/6e739fa51dec370618d438d9dc54b334de627d03) Thanks [@hotlif](https://github.com/hotlif)! - 主题和令牌包的 `@crab-dev/css` 依赖升级至 0.2.0，与组件库使用的 Wake 版本保持一致。单独使用这些包时仍无需安装 AOT DOM。
+- Updated dependencies [[`6e739fa`](https://github.com/hotlif/crab-dev/commit/6e739fa51dec370618d438d9dc54b334de627d03), [`06f2e5b`](https://github.com/hotlif/crab-dev/commit/06f2e5bfd55ad5d50a3dea74db38e366d2cf8c3c), [`6e739fa`](https://github.com/hotlif/crab-dev/commit/6e739fa51dec370618d438d9dc54b334de627d03)]:
+  - @crab-dev/rc-token-global@3.0.1
+
 ## 2.0.0
 
 ### Major Changes

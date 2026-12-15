@@ -1,5 +1,26 @@
 # @crab-dev/rc-menu
 
+## 3.0.1
+
+### Major Changes
+
+- [`7eed241`](https://github.com/hotlif/crab-dev/commit/7eed2410259247aa0ff28e6f0681497579b7bd03) Thanks [@hotlif](https://github.com/hotlif)! - 组件及公共类型迁移到 `@crab-dev/aot-dom`。宿主需安装共享运行包 `@crab-dev/aot-dom@^0.2.0`，使用 Wake 0.2.0 编译 TSX，并将 `jsxImportSource` 设为 `@crab-dev/aot-dom`。事件参数使用原生 DOM 事件，文本输入通过 `onInput` 订阅。迁移示例见组件库迁移指南。
+
+- [`6e739fa`](https://github.com/hotlif/crab-dev/commit/6e739fa51dec370618d438d9dc54b334de627d03) Thanks [@hotlif](https://github.com/hotlif)! - Adopt the Crab UI design language across all packages. Remove the md3, macos and shadcn themes. Omit designSystem or pass "crab", update data-crab-design and preview configuration, and use crabColorContract. Color mode, brand, sizing, density, language and direction remain independent. See the migration guide for CSS, time picker and form layout changes.
+
+### Minor Changes
+
+- [#117](https://github.com/hotlif/crab-dev/pull/117) [`7e74ff8`](https://github.com/hotlif/crab-dev/commit/7e74ff805983ba91a16985e2296364761c3fc0b0) Thanks [@hotlif](https://github.com/hotlif)! - 新增同锚点的 `CommandMenu`，支持命令分组、一级子菜单、禁用语义和键盘返回。
+
+### Patch Changes
+
+- [#121](https://github.com/hotlif/crab-dev/pull/121) [`5912328`](https://github.com/hotlif/crab-dev/commit/59123281caa70a2ceb0a12fad6613ea02974781c) Thanks [@hotlif](https://github.com/hotlif)! - Preserve the next focused control when an opening command menu is dismissed before positioning finishes.
+- Updated dependencies [[`9dfdd2b`](https://github.com/hotlif/crab-dev/commit/9dfdd2b3555447c595d27e1fb3c82227365e0d74), [`7eed241`](https://github.com/hotlif/crab-dev/commit/7eed2410259247aa0ff28e6f0681497579b7bd03), [`80cd326`](https://github.com/hotlif/crab-dev/commit/80cd3265a345d8b7c98ef2f7cc8a61ba6de5e930), [`b9a5ae2`](https://github.com/hotlif/crab-dev/commit/b9a5ae27b3cdc513804e9b0ff95bb6d0360d858a), [`00b79dd`](https://github.com/hotlif/crab-dev/commit/00b79dd45ee5f5b5c802a661951211e0652698c2), [`6e739fa`](https://github.com/hotlif/crab-dev/commit/6e739fa51dec370618d438d9dc54b334de627d03), [`849245c`](https://github.com/hotlif/crab-dev/commit/849245cfb9754d7970df086090e1c9e6eca3b727), [`ab8e72a`](https://github.com/hotlif/crab-dev/commit/ab8e72a120303bda8c20785e972c5393d6492894), [`a1cb16e`](https://github.com/hotlif/crab-dev/commit/a1cb16e25e0e62596d2e91d36562aceba6c99979), [`8118986`](https://github.com/hotlif/crab-dev/commit/8118986387352e66b7b1703c0a4ddece69b2a4a6), [`4d81ab3`](https://github.com/hotlif/crab-dev/commit/4d81ab3202ae3091a64aabfea503e795e831464d)]:
+  - @crab-dev/rc-config-provider@3.0.1
+  - @crab-dev/rc-hooks@3.0.1
+  - @crab-dev/rc-button@3.0.1
+  - @crab-dev/rc-dropdown-container@3.0.1
+
 ## 0.1.2
 
 ### Patch Changes

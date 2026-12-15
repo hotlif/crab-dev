@@ -1,5 +1,24 @@
 # @crab-dev/rc-segmented
 
+## 3.0.1
+
+### Major Changes
+
+- [`00b79dd`](https://github.com/hotlif/crab-dev/commit/00b79dd45ee5f5b5c802a661951211e0652698c2) Thanks [@hotlif](https://github.com/hotlif)! - 组件及公共类型迁移到 `@crab-dev/aot-dom`。宿主需安装共享运行包 `@crab-dev/aot-dom@^0.2.0`，使用 Wake 0.2.0 编译 TSX，并将 `jsxImportSource` 设为 `@crab-dev/aot-dom`。事件参数使用原生 DOM 事件，文本输入通过 `onInput` 订阅。迁移示例见组件库迁移指南。
+
+- [`6e739fa`](https://github.com/hotlif/crab-dev/commit/6e739fa51dec370618d438d9dc54b334de627d03) Thanks [@hotlif](https://github.com/hotlif)! - Adopt the Crab UI design language across all packages. Remove the md3, macos and shadcn themes. Omit designSystem or pass "crab", update data-crab-design and preview configuration, and use crabColorContract. Color mode, brand, sizing, density, language and direction remain independent. See the migration guide for CSS, time picker and form layout changes.
+
+### Patch Changes
+
+- [#109](https://github.com/hotlif/crab-dev/pull/109) [`9ead1a6`](https://github.com/hotlif/crab-dev/commit/9ead1a6fe3cc5bbdd3ebfd3dead01e06a7816e41) Thanks [@hotlif](https://github.com/hotlif)! - MD3 纯文字选项在按压和选中切换时保持文字居中，勾记在固定位置显示。
+
+- [`b9a5ae2`](https://github.com/hotlif/crab-dev/commit/b9a5ae27b3cdc513804e9b0ff95bb6d0360d858a) Thanks [@hotlif](https://github.com/hotlif)! - 暗色画布与内容区改为纯黑，浮层使用中性灰。切换品牌色时深色背景不再染色。
+  
+  分段控件改用内嵌高亮，文字居中，选中后保留原图标。小号与中号高度为 32px 和 40px，大号高度调整到 44px，保留 48px 触控命中区。
+- Updated dependencies [[`9dfdd2b`](https://github.com/hotlif/crab-dev/commit/9dfdd2b3555447c595d27e1fb3c82227365e0d74), [`00b79dd`](https://github.com/hotlif/crab-dev/commit/00b79dd45ee5f5b5c802a661951211e0652698c2), [`6e739fa`](https://github.com/hotlif/crab-dev/commit/6e739fa51dec370618d438d9dc54b334de627d03), [`849245c`](https://github.com/hotlif/crab-dev/commit/849245cfb9754d7970df086090e1c9e6eca3b727), [`4d81ab3`](https://github.com/hotlif/crab-dev/commit/4d81ab3202ae3091a64aabfea503e795e831464d)]:
+  - @crab-dev/rc-config-provider@3.0.1
+  - @crab-dev/rc-hooks@3.0.1
+
 ## 0.1.2
 
 ### Patch Changes
