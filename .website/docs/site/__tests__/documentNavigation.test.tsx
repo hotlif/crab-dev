@@ -48,6 +48,27 @@ describe("文档导航", () => {
         expect(screen.getAllByRole("heading").length).toBe(2);
     });
 
+    it("指南的折叠按钮只显示目录名称，导言不预选第一节", async () => {
+        const page: PageProps["page"] = {
+            slug: "/guides/start", href: "/guides/start", title: "开始", description: "", status: "stable", draft: false,
+            headings: [{ title: "安装", id: "install", depth: 2, href: "/guides/start#install" }],
+        };
+        await render(<PageSections page={page}><p>导言</p><h2 id="install">安装</h2></PageSections>);
+        Object.defineProperty(document.getElementById("install"), "getBoundingClientRect", { value: () => ({ top: 480 }) });
+        window.dispatchEvent(new Event("scroll"));
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        flushSync();
+        const toggle = screen.getByRole("button", { name: "本页内容" });
+        expect(toggle.textContent).toBe("本页内容");
+        await fireEvent.click(toggle);
+        const link = screen.getByRole("link", { name: "安装" });
+        expect(link.getAttribute("aria-current")).toBeNull();
+        await fireEvent.click(link);
+        expect(link.getAttribute("aria-current")).toBe("location");
+        expect(toggle.textContent).toBe("本页内容");
+        expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    });
+
     it("窄屏仅保留一份可折叠目录，跳转保留正文和部署前缀", async () => {
         const titles = ["基础示例", "开始之前", "跟着做", "常见问题", "API", "更多示例"];
         const page: PageProps["page"] = {
