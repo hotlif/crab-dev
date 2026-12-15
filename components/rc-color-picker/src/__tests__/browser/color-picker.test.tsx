@@ -399,3 +399,26 @@ describe('Color comparison below the editor', () => {
         });
     }
 });
+
+describe('ColorPicker trigger sizing', () => {
+    for (const [size, height, swatch] of [['small', 32, 16], ['medium', 40, 20], ['large', 48, 24]] as const) {
+        it(`aligns ${size} triggers with fields and keeps touch targets accessible`, async () => {
+            const view = await render(<ConfigProvider size={size}>
+                <style>{compiledCss}</style>
+                <ColorPicker />
+                <ColorPicker size={size} disabled />
+                <ColorPicker triggerMode="text" />
+                <ColorPicker triggerMode="dropdown" />
+            </ConfigProvider>);
+            await settleLayout();
+            const triggers = view.container.querySelectorAll<HTMLElement>('[aria-haspopup="dialog"]');
+            expect(triggers.length).toBe(4);
+            const target = matchMedia('(pointer: coarse)').matches ? 48 : height;
+            triggers.forEach((trigger, index) => {
+                expect(trigger.offsetHeight).toBe(target);
+                if (index < 2) expect(trigger.offsetWidth).toBe(target);
+                expect(trigger.firstElementChild!.getBoundingClientRect().width).toBe(swatch);
+            });
+        });
+    }
+});

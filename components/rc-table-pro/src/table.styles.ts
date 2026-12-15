@@ -51,7 +51,9 @@ export const iconButtonStyle = css`
     ${buttonVars['text.background-color-hover']}: ${token.icon['background-color-hover']};
     ${buttonVars['text.background-color-focus']}: ${token.icon['background-color-focus']};
     ${buttonVars['text.background-color-active']}: ${token.icon['background-color-pressed']};
-    && { width: ${token.control.target.width}; height: ${token.control.target.width}; }
+    @media (pointer: coarse) {
+        && { width: ${token.control.target.width}; height: ${token.control.target.width}; }
+    }
 `;
 
 export const tableAndPanelRowStyle = css`
@@ -254,5 +256,5 @@ export const errorMessageStyle = css`
 `;
 
 export const retryBtnStyle = css`
-    min-height: ${token.control.target.width};
+    @media (pointer: coarse) { min-height: ${token.control.target.width}; }
 `;

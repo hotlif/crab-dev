@@ -11,7 +11,7 @@ import {
 import { cssColor, formatColor } from '../utils/color.js';
 import token from '../token.js';
 import type { OKLCHValue } from '../types.js';
-import { triggerStyle, disabledStyle, swatchStyle } from './colorPickerInput.styles.js';
+import { triggerSizes, triggerStyle, disabledStyle, swatchStyle } from './colorPickerInput.styles.js';
 export interface ColorPickerInputProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
     value: OKLCHValue;
     size?: 'small' | 'medium' | 'large';
@@ -70,13 +70,14 @@ const ColorPickerInput = ({
         <div
             role="button"
             aria-haspopup="dialog"
+            data-with-text={!renderTrigger && (triggerMode === 'text' || triggerMode === 'dropdown') ? '' : undefined}
             aria-expanded={state.open}
             aria-disabled={disabled || undefined}
             aria-label={ariaLabel ?? messages.colorPicker.chooseColor}
             aria-description={formatColor(value, 'hex')}
             {...restProps}
             tabIndex={disabled ? -1 : (restProps.tabIndex ?? 0)}
-            className={cx.call(undefined, triggerStyle, disabled && disabledStyle, className)}
+            className={cx.call(undefined, triggerStyle, triggerSizes[size], disabled && disabledStyle, className)}
             ref={(node) => {
                 triggerRef.current = node;
                 assignRef(refs.setReference, node);
