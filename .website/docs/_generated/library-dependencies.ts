@@ -458,7 +458,9 @@ export const libraryDependencies = [
         "title": "Hooks 通用钩子",
         "family": "foundation",
         "production": [],
-        "docs": [],
+        "docs": [
+            "rc-button"
+        ],
         "token": []
     },
     {

@@ -42,6 +42,7 @@
     },
     "devDependencies": {
         "@crab-dev/aot-dom": "0.2.0",
+        "@crab-dev/rc-button": "workspace:*",
         "@crab-dev/standards-typescript-preset": "workspace:^",
         "@crab-dev/wake": "0.2.0",
         "@types/node": "^26.6.6",
@@ -51,7 +52,9 @@
         "node": ">=22"
     },
     "crab": {
-        "docsDependencies": [],
+        "docsDependencies": [
+            "@crab-dev/rc-button"
+        ],
         "requiredChecks": [
             "test:browser"
         ]

@@ -1050,6 +1050,7 @@ __metadata:
   resolution: "@crab-dev/rc-hooks@workspace:components/rc-hooks"
   dependencies:
     "@crab-dev/aot-dom": "npm:0.2.0"
+    "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
     "@crab-dev/wake": "npm:0.2.0"
     "@types/node": "npm:^26.6.6"

@@ -53,9 +53,49 @@ export default function Example() {
 
 <div hidden aria-hidden="true" data-docs-search-index="demos">
 
+#### 状态管理
+
+##### useControllableValue 受控与非受控数量 — 分别增加两个计数。外部归零只改变交给父级管理的数量。
+
+##### useControllableOpen 展开与收起 — 切换配送说明，观察展开状态和最近一次操作的来源。
+
+##### usePrevious 比较前后两次选择 — 切换配送方式，同时查看当前值和上一次提交的值。
+
+#### 事件处理
+
+##### useKeyDown 键盘按下与松开 — 聚焦下方区域后按键，观察按下和松开事件。用 Tab 可以离开。
+
+##### useEventCallback 稳定事件回调 — 切换收件人，再调用首次保存的回调。消息会发给当前选中的收件人。
+
+#### 尺寸与布局
+
+##### useResizeObserver 观察尺寸变化 — 切换容器宽度，查看浏览器报告的内容宽度和通知次数。
+
+##### useSize 读取元素尺寸 — 切换预览宽度或缩放窗口，查看内容区的实际宽高。
+
 ##### useDragResize 拖拽调整尺寸 — 拖动分隔条，或聚焦后用左右方向键调整宽度。Home 和 End 可快速移到边界，Enter 恢复初始宽度。
 
-##### Use Key Down — Use Key Down 示例
+#### 定时任务
+
+##### useTimeout 延时提醒 — 开始后等待两秒，或在到期前取消。取消后可重新开始。
+
+##### useInterval 周期刷新 — 开始后每秒更新一次。暂停会停止轮询，继续时保留已有次数。
+
+##### useCountdown 可暂停的倒计时 — 启动五秒计时，暂停时读取剩余时间。继续会沿用剩余时间，重置会回到五秒。
+
+#### 动画与过渡
+
+##### usePresence 等待退场完成 — 隐藏通知后立即重新显示，观察旧退场任务取消。完整退场后才卸载节点。
+
+##### useAnimatedRows 列表增删动画 — 展开或收起任务清单，观察行高变化。退出中的行会保留到动画结束。
+
+#### 环境与工具
+
+##### useMediaQuery 响应媒体查询 — 切换宽度断点或调整预览窗口，查看当前预览视口是否匹配。
+
+##### useIsomorphicLayoutEffect 提交后测量布局 — 切换标签文字，在浏览器绘制前读取更新后的元素宽度。
+
+##### uniqueId 生成临时编号 — 创建任务并观察递增的编号。编号只在当前运行期间有效，不用于持久化。
 
 </div>
 
@@ -73,6 +113,27 @@ rc-hooks 收集可复用的 AOT DOM 状态与浏览器交互逻辑，例如键�
 - 受控/非受控逻辑要明确默认值、外部值和变更回调的优先级。
 - 事件监听、计时器和观察器必须在卸载时清理。
 
+### 使用注意事项
+
+| 分类 | 调用方式 | 返回值与使用时机 |
+| --- | --- | --- |
+| 状态管理 | `useControllableValue(options)` | 返回值和更新函数。传入 `value` 时由外部提交新值，`defaultValue` 只初始化一次。 |
+| 状态管理 | `useControllableOpen(options)` | 返回开关状态和更新函数。调用 `setOpen(next, details)` 时提供操作原因。 |
+| 状态管理 | `usePrevious(source)` | 调用返回的读取函数获得上次提交的值，初次为 `undefined`。 |
+| 事件处理 | `useKeyDown()` | 解构出事件引用。窗口按下和松开按键都会更新 `current`，引用变化本身不会触发渲染。 |
+| 事件处理 | `useEventCallback(fn)` | 返回身份稳定的回调，调用时读取最新状态。适用于只注册一次的监听器。 |
+| 尺寸与布局 | `useResizeObserver(ref, callback)` | 尺寸变化时回调收到观察记录，卸载时自动断开观察。 |
+| 尺寸与布局 | `useSize(ref)` | 返回内容区尺寸读取函数。首次测量前返回 `undefined`，之后可读 `width` 和 `height`。 |
+| 尺寸与布局 | `useDragResize(options)` | 将 `handleProps` 绑定到分隔条。用 `size` 设定尺寸，键盘操作调用 `setSize` 和 `reset`。 |
+| 定时任务 | `useTimeout(callback, delay)` | 等待指定毫秒后执行一次。传入 `null` 取消任务，重新启用时从头计时。 |
+| 定时任务 | `useInterval(callback, delay)` | 按毫秒间隔重复执行。传入 `null` 暂停，卸载时自动清理。 |
+| 定时任务 | `useCountdown(duration, paused, onFinish?, resetKey?)` | 返回剩余时间快照的读取函数。传入结束回调启动计时，暂停保留进度，修改重置标识重新计时。 |
+| 动画与过渡 | `usePresence(open, onExitComplete?)` | 用 `present` 控制挂载，把 `ref` 和 `state` 绑定到动画元素。退场期间重新打开会取消卸载。 |
+| 动画与过渡 | `useAnimatedRows(items, options)` | 提供稳定行键、行高、触发标识、容器引用和动画变量。读取行的 `size` 和 `exiting` 渲染过渡。 |
+| 环境与工具 | `useMediaQuery(query)` | 调用返回的函数判断当前视口是否匹配。服务端与挂载前默认为 `false`。 |
+| 环境与工具 | `useIsomorphicLayoutEffect(effect, deps)` | 在 DOM 提交后测量布局。副作用可返回清理函数，依赖可用读取函数提供。 |
+| 环境与工具 | `uniqueId(prefix?)` | 直接返回带前缀的递增字符串，可在事件中调用。编号只在当前模块实例中有效。 |
+
 ### 无障碍
 
 - 键盘 Hook 只是能力，最终元素仍需正确角色、名称和焦点管理。
@@ -80,9 +141,9 @@ rc-hooks 收集可复用的 AOT DOM 状态与浏览器交互逻辑，例如键�
 
 ## 常见问题
 
-### 所有状态都应使用这个 Hook 吗？
+### 什么时候需要 useControllableValue？
 
-不需要。简单页面状态直接 useState；需要同时支持受控与非受控的可复用能力再使用它。
+简单页面状态可以直接用 useState。组件需要同时支持内部状态和外部控制时，再使用 useControllableValue。
 
 ## 相关组件
 

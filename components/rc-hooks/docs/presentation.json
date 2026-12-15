@@ -1,3 +1,51 @@
 {
-    "heroDemo": "use-drag-resize.demo.tsx"
+    "heroDemo": "use-drag-resize.demo.tsx",
+    "groups": [
+        {
+            "title": "状态管理",
+            "demos": [
+                "use-controllable-value.demo.tsx",
+                "use-controllable-open.demo.tsx",
+                "use-previous.demo.tsx"
+            ]
+        },
+        {
+            "title": "事件处理",
+            "demos": [
+                "use-key-down.demo.tsx",
+                "use-event-callback.demo.tsx"
+            ]
+        },
+        {
+            "title": "尺寸与布局",
+            "demos": [
+                "use-resize-observer.demo.tsx",
+                "use-size.demo.tsx",
+                "use-drag-resize.demo.tsx"
+            ]
+        },
+        {
+            "title": "定时任务",
+            "demos": [
+                "use-timeout.demo.tsx",
+                "use-interval.demo.tsx",
+                "use-countdown.demo.tsx"
+            ]
+        },
+        {
+            "title": "动画与过渡",
+            "demos": [
+                "use-presence.demo.tsx",
+                "use-animated-rows.demo.tsx"
+            ]
+        },
+        {
+            "title": "环境与工具",
+            "demos": [
+                "use-media-query.demo.tsx",
+                "use-isomorphic-layout-effect.demo.tsx",
+                "unique-id.demo.tsx"
+            ]
+        }
+    ]
 }

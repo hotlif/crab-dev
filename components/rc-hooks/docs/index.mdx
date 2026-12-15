@@ -7,7 +7,7 @@ status = "experimental"
 
 # Hooks 通用钩子
 
-这些 Hook 在 AOT DOM 组件初始化时调用一次，用于键盘事件、受控状态、尺寸测量、定时器和拖拽调整。
+在 AOT DOM 组件初始化时调用 Hook。下方六组示例演示如何管理状态、响应事件、测量布局、控制计时、处理动画和读取浏览器环境。
 
 [打开组件工作台](/components/rc-hooks/workbench/)
 
@@ -17,8 +17,9 @@ status = "experimental"
 - 受控状态：`useControllableValue`、`useControllableOpen`。
 - 尺寸与布局：`useResizeObserver`、`useSize`、`useDragResize`。
 - 定时任务：`useTimeout`、`useInterval`、支持暂停后继续剩余时间的 `useCountdown`。
-- CSS 退场：`usePresence` 保留节点直到自身过渡结束，重新打开会取消旧的卸载流程。
+- 动画：`useAnimatedRows` 计算列表展开和收起时的行高，`usePresence` 保留节点直到自身过渡结束，重新打开会取消旧的卸载流程。
 - 环境与历史值：`useMediaQuery`、`usePrevious`、`useIsomorphicLayoutEffect`。
+- 工具函数：`uniqueId` 为运行时创建的条目分配临时标识。
 
 Hook 均为具名导出，使用时从 `@crab-dev/rc-hooks` 按需导入。
 
@@ -45,6 +46,27 @@ Hook 均为具名导出，使用时从 `@crab-dev/rc-hooks` 按需导入。
 ## 代码演示
 
 <Demos glob="./demos/*.demo.tsx" columns={1} />
+
+## 使用注意事项
+
+| 分类 | 调用方式 | 返回值与使用时机 |
+| --- | --- | --- |
+| 状态管理 | `useControllableValue(options)` | 返回值和更新函数。传入 `value` 时由外部提交新值，`defaultValue` 只初始化一次。 |
+| 状态管理 | `useControllableOpen(options)` | 返回开关状态和更新函数。调用 `setOpen(next, details)` 时提供操作原因。 |
+| 状态管理 | `usePrevious(source)` | 调用返回的读取函数获得上次提交的值，初次为 `undefined`。 |
+| 事件处理 | `useKeyDown()` | 解构出事件引用。窗口按下和松开按键都会更新 `current`，引用变化本身不会触发渲染。 |
+| 事件处理 | `useEventCallback(fn)` | 返回身份稳定的回调，调用时读取最新状态。适用于只注册一次的监听器。 |
+| 尺寸与布局 | `useResizeObserver(ref, callback)` | 尺寸变化时回调收到观察记录，卸载时自动断开观察。 |
+| 尺寸与布局 | `useSize(ref)` | 返回内容区尺寸读取函数。首次测量前返回 `undefined`，之后可读 `width` 和 `height`。 |
+| 尺寸与布局 | `useDragResize(options)` | 将 `handleProps` 绑定到分隔条。用 `size` 设定尺寸，键盘操作调用 `setSize` 和 `reset`。 |
+| 定时任务 | `useTimeout(callback, delay)` | 等待指定毫秒后执行一次。传入 `null` 取消任务，重新启用时从头计时。 |
+| 定时任务 | `useInterval(callback, delay)` | 按毫秒间隔重复执行。传入 `null` 暂停，卸载时自动清理。 |
+| 定时任务 | `useCountdown(duration, paused, onFinish?, resetKey?)` | 返回剩余时间快照的读取函数。传入结束回调启动计时，暂停保留进度，修改重置标识重新计时。 |
+| 动画与过渡 | `usePresence(open, onExitComplete?)` | 用 `present` 控制挂载，把 `ref` 和 `state` 绑定到动画元素。退场期间重新打开会取消卸载。 |
+| 动画与过渡 | `useAnimatedRows(items, options)` | 提供稳定行键、行高、触发标识、容器引用和动画变量。读取行的 `size` 和 `exiting` 渲染过渡。 |
+| 环境与工具 | `useMediaQuery(query)` | 调用返回的函数判断当前视口是否匹配。服务端与挂载前默认为 `false`。 |
+| 环境与工具 | `useIsomorphicLayoutEffect(effect, deps)` | 在 DOM 提交后测量布局。副作用可返回清理函数，依赖可用读取函数提供。 |
+| 环境与工具 | `uniqueId(prefix?)` | 直接返回带前缀的递增字符串，可在事件中调用。编号只在当前模块实例中有效。 |
 
 ## 状态和弹层契约
 

@@ -2073,6 +2073,7 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/__virtual__/@crab-dev-rc-hooks-virtual-434daa2354/1/components/rc-hooks/",\
         "packageDependencies": [\
           ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
           ["@crab-dev/rc-hooks", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-hooks"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
           ["@crab-dev/wake", "npm:0.2.0"],\
@@ -2090,6 +2091,7 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./components/rc-hooks/",\
         "packageDependencies": [\
           ["@crab-dev/aot-dom", "npm:0.2.0"],\
+          ["@crab-dev/rc-button", "virtual:1b1f9f0dc19a7adf2120a5e987bae4f0f266236699b6565e33df3ed5dd6a9f43439cfc5634671e6858a7d5ddd3263caa7fe47bcc4a3f4f620295f3ab20640ca8#workspace:components/rc-button"],\
           ["@crab-dev/rc-hooks", "workspace:components/rc-hooks"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
           ["@crab-dev/wake", "npm:0.2.0"],\
