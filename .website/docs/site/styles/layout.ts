@@ -17,6 +17,8 @@ globalStyle`
     padding-inline: ${globalToken.space[6]};
 }
 .crab-docs-header .crab-docs-brand {
+    --button-text-background-color-hover: transparent;
+    --button-text-background-color-active: transparent;
     display: flex;
     flex: none;
     gap: ${globalToken.space[2]};
@@ -25,6 +27,12 @@ globalStyle`
     font-size: 1.25rem;
     font-weight: ${token.font.weight.strong};
     color: ${token.color.text.primary};
+}
+@media (hover: hover) {
+    .crab-docs-brand:hover .crab-docs-rail-indicator { filter: brightness(1.08); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .crab-docs-brand .crab-docs-rail-indicator { transition: filter 150ms ease; }
 }
 .crab-docs-brand > span { display: flex; gap: ${globalToken.space[2]}; align-items: center; }
 .crab-docs-header .crab-docs-rail-indicator {
