@@ -1,5 +1,11 @@
 # @crab-dev/standards-typescript-preset
 
+## 1.0.0
+
+### Major Changes
+
+- [`d0fbb73`](https://github.com/hotlif/crab-dev/commit/d0fbb73200b975c4c8c97a4553d7a67766d65b2f) Thanks [@hotlif](https://github.com/hotlif)! - 浏览器配置入口改为 `eslint.browser.aot-dom.config.mjs` 和 `tsconfig.browser.aot-dom.json`。迁移时同步更新配置引用，并安装宿主的 `@crab-dev/aot-dom`。
+
 ## 0.1.0
 
 ### Minor Changes

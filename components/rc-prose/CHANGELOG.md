@@ -1,5 +1,17 @@
 # @crab-dev/rc-prose
 
+## 3.0.1
+
+### Major Changes
+
+- [`48f44ab`](https://github.com/hotlif/crab-dev/commit/48f44abd7e08db3cff809cbc972ab9c076fa8aca) Thanks [@hotlif](https://github.com/hotlif)! - 组件及公共类型迁移到 `@crab-dev/aot-dom`。宿主需安装共享运行包 `@crab-dev/aot-dom@^0.2.0`，使用 Wake 0.2.0 编译 TSX，并将 `jsxImportSource` 设为 `@crab-dev/aot-dom`。事件参数使用原生 DOM 事件，文本输入通过 `onInput` 订阅。迁移示例见组件库迁移指南。
+
+- [`6e739fa`](https://github.com/hotlif/crab-dev/commit/6e739fa51dec370618d438d9dc54b334de627d03) Thanks [@hotlif](https://github.com/hotlif)! - Adopt the Crab UI design language across all packages. Remove the md3, macos and shadcn themes. Omit designSystem or pass "crab", update data-crab-design and preview configuration, and use crabColorContract. Color mode, brand, sizing, density, language and direction remain independent. See the migration guide for CSS, time picker and form layout changes.
+
+### Minor Changes
+
+- [#113](https://github.com/hotlif/crab-dev/pull/113) [`a44aef6`](https://github.com/hotlif/crab-dev/commit/a44aef6fdf47c1f36cccd996fe6ce55a33947ecc) Thanks [@hotlif](https://github.com/hotlif)! - 提供 `ProseScrollRegion`，让宽表和长代码在可命名的局部区域内接受键盘横向滚动。
+
 ## 0.1.1
 
 ### Patch Changes

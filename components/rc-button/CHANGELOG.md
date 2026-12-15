@@ -1,5 +1,32 @@
 # @crab-dev/rc-button
 
+## 3.0.1
+
+### Major Changes
+
+- [`9dfdd2b`](https://github.com/hotlif/crab-dev/commit/9dfdd2b3555447c595d27e1fb3c82227365e0d74) Thanks [@hotlif](https://github.com/hotlif)! - 组件及公共类型迁移到 `@crab-dev/aot-dom`。宿主需安装共享运行包 `@crab-dev/aot-dom@^0.2.0`，使用 Wake 0.2.0 编译 TSX，并将 `jsxImportSource` 设为 `@crab-dev/aot-dom`。事件参数使用原生 DOM 事件，文本输入通过 `onInput` 订阅。迁移示例见组件库迁移指南。
+
+- [`6e739fa`](https://github.com/hotlif/crab-dev/commit/6e739fa51dec370618d438d9dc54b334de627d03) Thanks [@hotlif](https://github.com/hotlif)! - Adopt the Crab UI design language across all packages. Remove the md3, macos and shadcn themes. Omit designSystem or pass "crab", update data-crab-design and preview configuration, and use crabColorContract. Color mode, brand, sizing, density, language and direction remain independent. See the migration guide for CSS, time picker and form layout changes.
+
+- [#128](https://github.com/hotlif/crab-dev/pull/128) [`8118986`](https://github.com/hotlif/crab-dev/commit/8118986387352e66b7b1703c0a4ddece69b2a4a6) Thanks [@hotlif](https://github.com/hotlif)! - Crab UI 组件从 3.0.1 起统一发版。升级时请将项目直接依赖的所有 `@crab-dev/rc-*` 包一起更新到同一精确版本。组件仍可单独安装，内部依赖固定为本次发布的版本。AOT DOM 宿主与主题接入请参阅迁移指南。
+
+### Minor Changes
+
+- [`b9a5ae2`](https://github.com/hotlif/crab-dev/commit/b9a5ae27b3cdc513804e9b0ff95bb6d0360d858a) Thanks [@hotlif](https://github.com/hotlif)! - 按钮的继承尺寸改为 32、40、48px，与单行字段对齐。升级时请检查固定高度的工具栏和图标按钮。显式五档尺寸保留原规格。按钮加载时维持标签与图标占位，输入框显示校验说明时保留光标与草稿。
+  
+  日期和时间选择器打开后，动态增加或移除标签、说明和校验提示时会重新定位弹层，保留输入焦点。
+  
+  基础表面采用低比例品牌色，正文和反馈色保持独立。细分复选框、标签、选项和菜单圆角，并缩短常用控件的颜色反馈和短距离位移动效。
+
+### Patch Changes
+
+- [#76](https://github.com/hotlif/crab-dev/pull/76) [`80cd326`](https://github.com/hotlif/crab-dev/commit/80cd3265a345d8b7c98ef2f7cc8a61ba6de5e930) Thanks [@hotlif](https://github.com/hotlif)! - MD3 的 Button 与连接式 ButtonGroup 在按下、松开和切换选中时保持圆角与外框稳定。按压继续通过状态层反馈，选中通过填色和 `aria-pressed` 表达。
+
+- [#110](https://github.com/hotlif/crab-dev/pull/110) [`a1cb16e`](https://github.com/hotlif/crab-dev/commit/a1cb16e25e0e62596d2e91d36562aceba6c99979) Thanks [@hotlif](https://github.com/hotlif)! - 连接式按钮组在按压、键盘激活和选中切换时保留端点及内侧圆角，通过颜色与状态层反馈交互。
+- Updated dependencies [[`9dfdd2b`](https://github.com/hotlif/crab-dev/commit/9dfdd2b3555447c595d27e1fb3c82227365e0d74), [`6e739fa`](https://github.com/hotlif/crab-dev/commit/6e739fa51dec370618d438d9dc54b334de627d03), [`4d81ab3`](https://github.com/hotlif/crab-dev/commit/4d81ab3202ae3091a64aabfea503e795e831464d)]:
+  - @crab-dev/rc-config-provider@3.0.1
+  - @crab-dev/rc-spin@3.0.1
+
 ## 1.0.3
 
 ### Patch Changes
