@@ -75,6 +75,7 @@ export function Header({ site, route, search, mobileNavigation, theme }: UI.Head
                 onClick={(event) => follow(event, "/", route.navigate)}
             >
                 <span className="crab-docs-brand-desktop">Crab <span>UI</span></span>
+                <span className="crab-docs-alpha">ALPHA</span>
             </Button>
             <nav className="crab-docs-header-links" role="navigation" aria-label="主导航">
                 {links}
