@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { fireEvent, render, renderComponent, screen, within } from "@crab-dev/wake/test/dom";
+import { fireEvent, render, renderComponent, screen, waitFor, within } from "@crab-dev/wake/test/dom";
 import { flushSync, type ComponentType } from "@crab-dev/aot-dom";
 import ConfigProvider from "@crab-dev/rc-config-provider";
+import { advance, choose, duration, initialStep } from "../home/assemblyTimeline.js";
 import { resolveSiteHref } from "../siteContext.js";
 
 type HomeSectionProps = { href: (slug: string) => string };
@@ -82,9 +83,59 @@ describe("LearningHome", () => {
         }
     });
 
+    it("每轮先恢复组件池，筛选时才更新标签，末页循环回首页", () => {
+        let current = initialStep;
+        expect(duration.pool + duration.pick + duration.page).toBe(6500);
+        for (const index of [0, 1, 2, 3, 0]) {
+            expect(current.phase).toBe("pool");
+            expect(current.previous).toBe(-1);
+            current = advance(current, 4, false);
+            expect(current.phase).toBe("pick");
+            expect(current.index).toBe(index);
+            current = advance(current, 4, false);
+            expect(current.phase).toBe("page");
+            current = advance(current, 4, false);
+            expect(current.index).toBe(index);
+        }
+    });
+
+    it("连续点击只从最近完成的页面复用组件，减少动态效果时直接就位", () => {
+        const dashboard = advance(advance(initialStep, 4, false), 4, false);
+        const latest = choose(choose(dashboard, 2, false), 3, false);
+        expect(latest.previous).toBe(0);
+        expect(latest.index).toBe(3);
+        expect(advance(latest, 4, false).phase).toBe("page");
+        expect(choose(dashboard, 1, true).phase).toBe("page");
+    });
+
+    it("首页演示支持手动切换场景，选中后停止轮播", async () => {
+        await render(<HomeHero href={slug => `/${slug}`} />);
+        await waitFor(() => expect(document.querySelector(".crab-build")?.getAttribute("data-phase")).toBe("page"), { timeout: 4000 });
+        const chart = screen.getByText("访问趋势");
+        const header = screen.getByText("数据概览").closest(".crab-piece");
+        const task = screen.getByText("交互走查");
+        const product = screen.getByText("陶瓷杯");
+        const picked = (node: Element) => node.closest(".crab-piece")?.getAttribute("data-picked");
+        expect(picked(chart)).toBe("yes");
+        expect(picked(task)).toBe("no");
+        await fireEvent.click(screen.getByRole("button", { name: "工作台" }));
+        expect(picked(chart)).toBe("no");
+        expect(header?.getAttribute("data-shared")).toBe("yes");
+        expect(task.closest(".crab-piece")?.getAttribute("data-shared")).toBe("no");
+        expect(picked(task)).toBe("yes");
+        await fireEvent.click(screen.getByRole("button", { name: "商店" }));
+        expect(picked(product)).toBe("yes");
+        expect(screen.getByText("商店管理")).toBeTruthy();
+        expect(picked(task)).toBe("no");
+        expect(screen.getByText("访问趋势")).toBe(chart);
+        expect(screen.getByRole("button", { name: "播放动画" })).toBeTruthy();
+    });
+
     it("首屏概览跟随项目草稿，活动视图保留最近创建的项目", async () => {
         await render(<HomeHero href={slug => `/${slug}`} />);
         const preview = within(screen.getByRole("region", { name: "交互组件预览" }));
+        await fireEvent.click(screen.getByRole("button", { name: "试用表单" }));
+        await waitFor(() => expect(screen.getByRole("region", { name: "交互组件预览" }).querySelector(".crab-build")?.getAttribute("data-phase")).toBe("page"), { timeout: 2500 });
         const input = preview.getByRole("textbox", { name: "示例项目名称" });
         const collaboration = preview.getByRole("switch", { name: "允许团队协作" });
         await fireEvent.click(preview.getByText("团队协作"));
@@ -107,6 +158,8 @@ describe("LearningHome", () => {
         const children = <HomeHero href={slug => `/${slug}`} />;
         const view = await renderComponent(ConfigProvider, { colorMode: "light", children });
         const preview = screen.getByRole("region", { name: "交互组件预览" });
+        await fireEvent.click(screen.getByRole("button", { name: "试用表单" }));
+        await waitFor(() => expect(screen.getByRole("region", { name: "交互组件预览" }).querySelector(".crab-build")?.getAttribute("data-phase")).toBe("page"), { timeout: 2500 });
         const input = within(preview).getByRole("textbox", { name: "示例项目名称" });
         await enterText(input, "文档体验");
         await fireEvent.click(within(preview).getByRole("switch", { name: "允许团队协作" }));

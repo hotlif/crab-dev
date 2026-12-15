@@ -32,6 +32,7 @@ for (const config of configurations) {
         await captureVisual(page, `${config.designSystem}-${config.colorMode}-rtl-long-title.png`, info);
 
         await openSite(page, previewOrigin, home, config);
+        await page.getByRole('button', { name: '试用表单', exact: true }).click();
         const input = page.getByRole('textbox', { name: '示例项目名称', exact: true });
         const draft = '团队协作与国际化设计工作区 · International design workspace'.slice(0, Number(await input.getAttribute('maxlength')));
         await input.fill(draft);

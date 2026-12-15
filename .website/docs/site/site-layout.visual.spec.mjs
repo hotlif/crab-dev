@@ -270,6 +270,7 @@ for(const config of configurations) for(const environment of viewports) for(cons
         await expect(article(page)).toBeVisible();
         await assertDocumentWidth(page,info);
         if(definition.id==='home') {
+            await page.getByRole('button', { name: '试用表单', exact: true }).click();
             const row = page.locator('.crab-home-preview-option');
             const title = await row.getByText('团队协作', { exact: true }).boundingBox();
             const control = await row.getByRole('switch').boundingBox();

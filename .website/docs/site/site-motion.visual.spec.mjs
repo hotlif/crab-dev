@@ -40,6 +40,7 @@ for (const config of configurations) {
         }
         const heroCount = await page.evaluate(() => globalThis.siteEntrances.filter(event => event.hero).length);
         expect(heroCount).toBe(6);
+        await page.getByRole('button', { name: '试用表单', exact: true }).click();
         const input = page.getByRole('textbox', { name: '示例项目名称', exact: true });
         await input.fill('快速切换后保留的工作区');
         const instance = await input.elementHandle();
