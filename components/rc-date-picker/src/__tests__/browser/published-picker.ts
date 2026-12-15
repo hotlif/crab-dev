@@ -1,12 +1,9 @@
 import { afterAll, beforeAll } from '@crab-dev/wake/test';
 import type { ConfigDesignSystem } from '@crab-dev/rc-config-provider';
 import { Temporal as TemporalPolyfill } from '@js-temporal/polyfill';
-import { testDialLabels } from './dial-labels.js';
-import { testFieldPosition } from './field-position.js';
-import { testViewportFallback } from './viewport-fallback.js';
 
-// Wake shards files. Each design entry runs all three published-browser suites.
-export function testPublishedPicker(designSystem: ConfigDesignSystem) {
+// Wake shards files. Each entry registers one suite with the same browser setup.
+export function testPublishedPicker(suite: (designSystem: ConfigDesignSystem) => void) {
     const temporalDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'Temporal');
     beforeAll(() => {
         if (!temporalDescriptor) Object.defineProperty(globalThis, 'Temporal', { value: TemporalPolyfill, configurable: true });
@@ -15,7 +12,5 @@ export function testPublishedPicker(designSystem: ConfigDesignSystem) {
         if (!temporalDescriptor) Reflect.deleteProperty(globalThis, 'Temporal');
     });
 
-    testDialLabels(designSystem);
-    testFieldPosition(designSystem);
-    testViewportFallback(designSystem);
+    suite('crab');
 }

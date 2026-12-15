@@ -1,5 +1,5 @@
-// Wake selects the AOT DOM harness from the test entry's imports.
 import '@crab-dev/wake/test/dom';
+import { testDialLabels } from './dial-labels.js';
 import { testPublishedPicker } from './published-picker.js';
 
-testPublishedPicker('crab');
+testPublishedPicker(testDialLabels);
