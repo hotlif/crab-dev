@@ -1,6 +1,8 @@
 import { createPortal, flushSync } from '@crab-dev/aot-dom';
 import { describe, expect, it } from '@crab-dev/wake/test';
 import { render } from '@crab-dev/wake/test/dom';
+import ConfigProvider from '@crab-dev/rc-config-provider';
+import Button from '@crab-dev/rc-button';
 import Dialog, { useConfirm } from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
 
@@ -10,6 +12,35 @@ function panelIn(root: HTMLElement) {
 }
 
 describe('Dialog published layout', () => {
+    for (const colorMode of ['light', 'dark'] as const) {
+        it('emphasizes only the confirmation action in ' + colorMode + ' mode', async () => {
+            const { container } = await render(<>
+                <style>{compiledCss}</style>
+                <ConfigProvider colorMode={colorMode}>
+                    <Button appearance="primary" data-reference="primary">Publish</Button>
+                    <span data-reference="secondary" style={{ color: 'var(--token-semantic-color-text-secondary)' }}>Secondary</span>
+                    <Dialog defaultOpen title="Publish?"><input aria-label="Title" /></Dialog>
+                </ConfigProvider>
+            </>);
+            // Move focus off the close button before comparing resting styles.
+            container.querySelector('input')!.focus();
+            const styleOf = (selector: string) => getComputedStyle(container.querySelector(selector)!);
+            const confirm = styleOf('[data-dialog-action="confirm"]');
+            const cancel = styleOf('[data-dialog-action="cancel"]');
+            const close = styleOf('dialog button[aria-label]');
+            const primary = styleOf('[data-reference="primary"]');
+            const secondary = styleOf('[data-reference="secondary"]');
+            expect(confirm.backgroundColor).toBe(primary.backgroundColor);
+            expect(confirm.color).toBe(primary.color);
+            for (const action of [cancel, close]) {
+                expect(action.color).toBe(secondary.color);
+                expect(action.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+                if (action.borderTopWidth !== '0px') expect(action.borderTopColor).toBe('rgba(0, 0, 0, 0)');
+                expect(action.backgroundColor).not.toBe(confirm.backgroundColor);
+            }
+        });
+    }
+
     for (const [name, style, width, height] of [
         ['short confirmation', {}, 440, 220],
         ['a custom theme', { '--dialog-root-min-width': '384px', '--dialog-root-min-height': '280px' }, 384, 280],

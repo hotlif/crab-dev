@@ -8,18 +8,18 @@ globalStyle`
     [data-crab-design="crab"] {
         --token-semantic-overlay-dialog-background: var(--token-semantic-color-surface-high);
         --token-semantic-overlay-dialog-border: transparent;
-        --token-semantic-overlay-dialog-confirm-background: transparent;
-        --token-semantic-overlay-dialog-confirm-foreground: var(--token-semantic-color-brand-primary);
+        --token-semantic-overlay-dialog-confirm-background: var(--token-semantic-color-brand-primary);
+        --token-semantic-overlay-dialog-confirm-foreground: var(--token-semantic-color-text-on-brand);
         --token-semantic-overlay-dialog-confirm-border: transparent;
-        --token-semantic-overlay-dialog-confirm-hover: color-mix(in oklch, var(--token-semantic-color-brand-primary) 8%, transparent);
-        --token-semantic-overlay-dialog-confirm-focus: color-mix(in oklch, var(--token-semantic-color-brand-primary) 12%, transparent);
-        --token-semantic-overlay-dialog-confirm-pressed: color-mix(in oklch, var(--token-semantic-color-brand-primary) 12%, transparent);
+        --token-semantic-overlay-dialog-confirm-hover: color-mix(in srgb, var(--token-semantic-color-text-on-brand) 8%, var(--token-semantic-color-brand-primary));
+        --token-semantic-overlay-dialog-confirm-focus: color-mix(in srgb, var(--token-semantic-color-text-on-brand) 10%, var(--token-semantic-color-brand-primary));
+        --token-semantic-overlay-dialog-confirm-pressed: color-mix(in srgb, var(--token-semantic-color-text-on-brand) 10%, var(--token-semantic-color-brand-primary));
         --token-semantic-overlay-dialog-cancel-background: transparent;
-        --token-semantic-overlay-dialog-cancel-foreground: var(--token-semantic-color-brand-primary);
+        --token-semantic-overlay-dialog-cancel-foreground: var(--token-semantic-color-text-secondary);
         --token-semantic-overlay-dialog-cancel-border: transparent;
-        --token-semantic-overlay-dialog-cancel-hover: color-mix(in oklch, var(--token-semantic-color-brand-primary) 8%, transparent);
-        --token-semantic-overlay-dialog-cancel-focus: color-mix(in oklch, var(--token-semantic-color-brand-primary) 12%, transparent);
-        --token-semantic-overlay-dialog-cancel-pressed: color-mix(in oklch, var(--token-semantic-color-brand-primary) 12%, transparent);
+        --token-semantic-overlay-dialog-cancel-hover: color-mix(in srgb, var(--token-semantic-color-text-secondary) 8%, transparent);
+        --token-semantic-overlay-dialog-cancel-focus: color-mix(in srgb, var(--token-semantic-color-text-secondary) 10%, transparent);
+        --token-semantic-overlay-dialog-cancel-pressed: color-mix(in srgb, var(--token-semantic-color-text-secondary) 10%, transparent);
         --token-semantic-overlay-sheet-background: var(--token-semantic-color-surface-low);
         --token-semantic-overlay-sheet-shape: ${token.radius[14]};
         --token-semantic-overlay-sheet-border: transparent;

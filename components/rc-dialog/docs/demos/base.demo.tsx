@@ -18,12 +18,12 @@ export default function BaseDemo() {
             </Button>
             <p role="status">{published ? "周报已发布，团队成员可见。" : "草稿仅自己可见。"}</p>
             <Dialog title="发布项目周报？" open={open} onOpenChange={setOpen}
-                i18n={{ confirmText: "确认发布", cancelText: "继续编辑" }}
+                i18n={{ confirmText: "确认发布" }}
                 onConfirm={() => {
                     setPublished(true);
                     return true;
                 }}>
-                发布后，团队成员可以查看这份周报。你可以随时将它恢复为草稿。
+                发布后，团队成员可查看这份周报。如需修改，可随时将它恢复为草稿。
             </Dialog>
         </div>
     );

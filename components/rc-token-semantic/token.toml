@@ -831,19 +831,19 @@ status.spinner.circular-display = "inline"
 status.spinner.spokes-display = "none"
 status.spinner.easing = "linear"
 
-# Default dialog actions retain M3 text treatment; designs may promote confirmation.
-overlay.dialog.confirm.background = "transparent"
-overlay.dialog.confirm.foreground = "var(--token-semantic-color-brand-primary, $ref(tide.40))"
+# Dialog actions pair a filled confirmation with a neutral text cancel button.
+overlay.dialog.confirm.background = "var(--token-semantic-color-brand-primary, $ref(tide.40))"
+overlay.dialog.confirm.foreground = "var(--token-semantic-color-text-on-brand, $ref(white))"
 overlay.dialog.confirm.border = "transparent"
-overlay.dialog.confirm.hover = "color-mix(in oklch, var(--token-semantic-color-brand-primary, $ref(tide.40)) 8%, transparent)"
-overlay.dialog.confirm.focus = "color-mix(in oklch, var(--token-semantic-color-brand-primary, $ref(tide.40)) 12%, transparent)"
-overlay.dialog.confirm.pressed = "color-mix(in oklch, var(--token-semantic-color-brand-primary, $ref(tide.40)) 12%, transparent)"
+overlay.dialog.confirm.hover = "color-mix(in srgb, var(--token-semantic-color-text-on-brand, $ref(white)) 8%, var(--token-semantic-color-brand-primary, $ref(tide.40)))"
+overlay.dialog.confirm.focus = "color-mix(in srgb, var(--token-semantic-color-text-on-brand, $ref(white)) 10%, var(--token-semantic-color-brand-primary, $ref(tide.40)))"
+overlay.dialog.confirm.pressed = "color-mix(in srgb, var(--token-semantic-color-text-on-brand, $ref(white)) 10%, var(--token-semantic-color-brand-primary, $ref(tide.40)))"
 overlay.dialog.cancel.background = "transparent"
-overlay.dialog.cancel.foreground = "var(--token-semantic-color-brand-primary, $ref(tide.40))"
+overlay.dialog.cancel.foreground = "var(--token-semantic-color-text-secondary, $ref(ink.30))"
 overlay.dialog.cancel.border = "transparent"
-overlay.dialog.cancel.hover = "color-mix(in oklch, var(--token-semantic-color-brand-primary, $ref(tide.40)) 8%, transparent)"
-overlay.dialog.cancel.focus = "color-mix(in oklch, var(--token-semantic-color-brand-primary, $ref(tide.40)) 12%, transparent)"
-overlay.dialog.cancel.pressed = "color-mix(in oklch, var(--token-semantic-color-brand-primary, $ref(tide.40)) 12%, transparent)"
+overlay.dialog.cancel.hover = "color-mix(in srgb, var(--token-semantic-color-text-secondary, $ref(ink.30)) 8%, transparent)"
+overlay.dialog.cancel.focus = "color-mix(in srgb, var(--token-semantic-color-text-secondary, $ref(ink.30)) 10%, transparent)"
+overlay.dialog.cancel.pressed = "color-mix(in srgb, var(--token-semantic-color-text-secondary, $ref(ink.30)) 10%, transparent)"
 
 
 # Reference: M3 Buttons Specs and AndroidX Button{XSmall,Small,Medium,Large,XLarge}Tokens v0_11_0.
