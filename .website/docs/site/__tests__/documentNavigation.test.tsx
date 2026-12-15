@@ -31,6 +31,18 @@ describe("文档导航", () => {
         expect(groupsForCategory(groups, "design")).toEqual([groups[2]]);
     });
 
+    it("开始只平铺入门步骤，进阶参考保留独立折叠区和部署前缀", () => {
+        const page = (slug: string) => ({ slug, href: "/docs" + slug, title: slug });
+        const pages = [page("/guides/getting-started"), page("/guides/setup")];
+        const reference = { id: "project/reference", title: "进阶参考", expanded: false, active: false, pages: [page("/guides/public-api")] };
+        const groups = [{ id: "project", title: "项目", pages: [], sections: [
+            { id: "project/guides", title: "入门教程", expanded: true, active: true, pages }, reference,
+        ] }];
+        const [start] = groupsForCategory(groups, "start");
+        expect(start!.pages).toEqual(pages);
+        expect(start!.sections).toEqual([reference]);
+    });
+
     it("章节保留原始深链接并排除下级标题，不隐藏正文", async () => {
         const page: PageProps["page"] = {
             slug: "/components/rc-radio", href: "/docs/components/rc-radio", title: "Radio", description: "", status: "stable", draft: false,
@@ -46,6 +58,27 @@ describe("文档导航", () => {
         expect(screen.getByRole("link", { name: "API" }).getAttribute("href")).toBe("/docs/components/rc-radio#api");
         expect(screen.queryByRole("link", { name: "使用提示" })).toBeNull();
         expect(screen.getAllByRole("heading").length).toBe(2);
+    });
+
+    it("指南的折叠按钮只显示目录名称，导言不预选第一节", async () => {
+        const page: PageProps["page"] = {
+            slug: "/guides/start", href: "/guides/start", title: "开始", description: "", status: "stable", draft: false,
+            headings: [{ title: "安装", id: "install", depth: 2, href: "/guides/start#install" }],
+        };
+        await render(<PageSections page={page}><p>导言</p><h2 id="install">安装</h2></PageSections>);
+        Object.defineProperty(document.getElementById("install"), "getBoundingClientRect", { value: () => ({ top: 480 }) });
+        window.dispatchEvent(new Event("scroll"));
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        flushSync();
+        const toggle = screen.getByRole("button", { name: "本页内容" });
+        expect(toggle.textContent).toBe("本页内容");
+        await fireEvent.click(toggle);
+        const link = screen.getByRole("link", { name: "安装" });
+        expect(link.getAttribute("aria-current")).toBeNull();
+        await fireEvent.click(link);
+        expect(link.getAttribute("aria-current")).toBe("location");
+        expect(toggle.textContent).toBe("本页内容");
+        expect(toggle.getAttribute("aria-expanded")).toBe("false");
     });
 
     it("窄屏仅保留一份可折叠目录，跳转保留正文和部署前缀", async () => {

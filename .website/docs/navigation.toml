@@ -13,8 +13,13 @@ pages = ["learn/components"]
 
 [[group.section]]
 id = "guides"
-title = "使用指南"
-pages = ["guides/getting-started","guides/library-architecture","guides/public-api","guides/migration","guides/accessibility"]
+title = "入门教程"
+pages = ["guides/getting-started","guides/setup","guides/first-app","guides/first-button","guides/first-interaction","guides/first-form","guides/first-theme","guides/profile-card"]
+
+[[group.section]]
+id = "reference"
+title = "进阶参考"
+pages = ["guides/public-api","guides/accessibility","guides/library-architecture","guides/migration"]
 
 [[group]]
 id = "design"

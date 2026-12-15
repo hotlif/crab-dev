@@ -338,13 +338,19 @@ const RAW_RUNTIME_STATE =
       [null, {\
         "packageLocation": "./",\
         "packageDependencies": [\
+          ["@changesets/apply-release-plan", "npm:8.1.1"],\
+          ["@changesets/assemble-release-plan", "npm:7.0.0"],\
           ["@changesets/changelog-github", "npm:1.0.1"],\
           ["@changesets/cli", "npm:3.0.3"],\
+          ["@changesets/config", "npm:4.0.1"],\
+          ["@changesets/pre", "npm:3.0.0"],\
+          ["@changesets/read", "npm:1.0.1"],\
           ["@commitlint/cli", "npm:21.2.4"],\
           ["@commitlint/config-conventional", "npm:21.2.4"],\
           ["@crab-dev/aot-dom", "npm:0.2.0"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
           ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@manypkg/get-packages", "npm:3.1.0"],\
           ["@playwright/test", "npm:1.65.1"],\
           ["@types/node", "npm:26.6.6"],\
           ["@typescript/old", "patch:typescript@npm%3A6.0.2#optional!builtin<compat/typescript>::version=6.0.2&hash=5786d5"],\
@@ -8394,13 +8400,19 @@ const RAW_RUNTIME_STATE =
       ["workspace:.", {\
         "packageLocation": "./",\
         "packageDependencies": [\
+          ["@changesets/apply-release-plan", "npm:8.1.1"],\
+          ["@changesets/assemble-release-plan", "npm:7.0.0"],\
           ["@changesets/changelog-github", "npm:1.0.1"],\
           ["@changesets/cli", "npm:3.0.3"],\
+          ["@changesets/config", "npm:4.0.1"],\
+          ["@changesets/pre", "npm:3.0.0"],\
+          ["@changesets/read", "npm:1.0.1"],\
           ["@commitlint/cli", "npm:21.2.4"],\
           ["@commitlint/config-conventional", "npm:21.2.4"],\
           ["@crab-dev/aot-dom", "npm:0.2.0"],\
           ["@crab-dev/standards-typescript-preset", "workspace:standards/typescript-preset"],\
           ["@crab-dev/wake", "npm:0.2.0"],\
+          ["@manypkg/get-packages", "npm:3.1.0"],\
           ["@playwright/test", "npm:1.65.1"],\
           ["@types/node", "npm:26.6.6"],\
           ["@typescript/old", "patch:typescript@npm%3A6.0.2#optional!builtin<compat/typescript>::version=6.0.2&hash=5786d5"],\

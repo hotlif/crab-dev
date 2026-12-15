@@ -1,10 +1,12 @@
 {
     "name": "@crab-dev/rc-realm",
     "description": "通过 URL 挂载 Wake Federation 远程组件，按实例隔离内容与生命周期",
-    "docgen": { "entry": "src/realm.tsx" },
+    "docgen": {
+        "entry": "src/realm.tsx"
+    },
     "packageManager": "yarn@4.18.0",
     "type": "module",
-    "version": "0.1.1",
+    "version": "2.0.0",
     "repository": {
         "type": "git",
         "url": "https://github.com/hotlif/crab-dev.git",
@@ -49,15 +51,15 @@
     },
     "dependencies": {
         "@crab-dev/css": "0.2.0",
-        "@crab-dev/rc-alert": "workspace:^",
-        "@crab-dev/rc-button": "workspace:^",
-        "@crab-dev/rc-config-provider": "workspace:^",
-        "@crab-dev/rc-hooks": "workspace:^",
-        "@crab-dev/rc-spin": "workspace:^"
+        "@crab-dev/rc-alert": "workspace:*",
+        "@crab-dev/rc-button": "workspace:*",
+        "@crab-dev/rc-config-provider": "workspace:*",
+        "@crab-dev/rc-hooks": "workspace:*",
+        "@crab-dev/rc-spin": "workspace:*"
     },
     "devDependencies": {
         "@crab-dev/aot-dom": "0.2.0",
-        "@crab-dev/rc-token-semantic": "workspace:^",
+        "@crab-dev/rc-token-semantic": "workspace:*",
         "@crab-dev/standards-typescript-preset": "workspace:^",
         "@crab-dev/wake": "0.2.0",
         "@types/node": "^26.6.6",

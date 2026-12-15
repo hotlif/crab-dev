@@ -1,6 +1,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { componentRange } from "./component-versions.mjs";
 import { stripJavaScriptComments } from "./javascript-comments.mjs";
 
 const repositoryRoot = path.resolve(
@@ -988,9 +989,9 @@ for (const tokenPackage of tokenPackages) {
                 `${tokenPackage.relativePath}: imported token package ${importedName} was not found`,
             );
         }
-        if (declaredDependencies[importedName] !== "workspace:^") {
+        if (declaredDependencies[importedName] !== componentRange) {
             recordError(
-                `${tokenPackage.relativePath}: ${importedName} must be declared as workspace:^`,
+                `${tokenPackage.relativePath}: ${importedName} must be declared as ${componentRange}`,
             );
         }
     }

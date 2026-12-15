@@ -1418,20 +1418,20 @@ const token = defineTokens({
             'background': `var(${vars['overlay.dialog.background']}, var(--token-semantic-color-surface-high, var(--token-global-ink-92, oklch(0.94 0.009 208))))`,
             'border': `var(${vars['overlay.dialog.border']}, transparent)`,
             'confirm': {
-                'background': `var(${vars['overlay.dialog.confirm.background']}, transparent)`,
-                'foreground': `var(${vars['overlay.dialog.confirm.foreground']}, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
+                'background': `var(${vars['overlay.dialog.confirm.background']}, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
+                'foreground': `var(${vars['overlay.dialog.confirm.foreground']}, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))))`,
                 'border': `var(${vars['overlay.dialog.confirm.border']}, transparent)`,
-                'hover': `var(${vars['overlay.dialog.confirm.hover']}, color-mix(in oklch, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 8%, transparent))`,
-                'focus': `var(${vars['overlay.dialog.confirm.focus']}, color-mix(in oklch, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 12%, transparent))`,
-                'pressed': `var(${vars['overlay.dialog.confirm.pressed']}, color-mix(in oklch, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 12%, transparent))`
+                'hover': `var(${vars['overlay.dialog.confirm.hover']}, color-mix(in srgb, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))) 8%, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`,
+                'focus': `var(${vars['overlay.dialog.confirm.focus']}, color-mix(in srgb, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))) 10%, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`,
+                'pressed': `var(${vars['overlay.dialog.confirm.pressed']}, color-mix(in srgb, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))) 10%, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`
             },
             'cancel': {
                 'background': `var(${vars['overlay.dialog.cancel.background']}, transparent)`,
-                'foreground': `var(${vars['overlay.dialog.cancel.foreground']}, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
+                'foreground': `var(${vars['overlay.dialog.cancel.foreground']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`,
                 'border': `var(${vars['overlay.dialog.cancel.border']}, transparent)`,
-                'hover': `var(${vars['overlay.dialog.cancel.hover']}, color-mix(in oklch, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 8%, transparent))`,
-                'focus': `var(${vars['overlay.dialog.cancel.focus']}, color-mix(in oklch, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 12%, transparent))`,
-                'pressed': `var(${vars['overlay.dialog.cancel.pressed']}, color-mix(in oklch, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 12%, transparent))`
+                'hover': `var(${vars['overlay.dialog.cancel.hover']}, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))) 8%, transparent))`,
+                'focus': `var(${vars['overlay.dialog.cancel.focus']}, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))) 10%, transparent))`,
+                'pressed': `var(${vars['overlay.dialog.cancel.pressed']}, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))) 10%, transparent))`
             }
         },
         'sheet': {

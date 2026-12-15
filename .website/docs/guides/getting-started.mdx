@@ -1,67 +1,40 @@
 +++
 title = "开始使用"
-description = "安装组件并设置统一的设计、明暗、尺寸与密度"
+description = "从一个按钮开始，做一张可以编辑、保存和还原的个人名片。"
 kind = "guide"
 status = "experimental"
 +++
 
+import ProfileCard from "../site/profileCard.js";
+
 # 开始使用
 
-Crab UI 按包提供 AOT DOM 组件。先从[组件目录](/learn/components)选择所需能力，安装对应包。
+Crab UI 提供现成的按钮、输入框和卡片。你来决定用户能填什么、按下按钮后会发生什么。先在这里试一试，不需要安装任何工具。
 
-应用提供共享的 `@crab-dev/aot-dom`，确保组件和宿主共用同一套作用域。使用 Wake 编译 TSX，并将 TypeScript 的 `jsxImportSource` 指向该包。
+把昵称改成“林晓”，点击 **保存名片**。再改一次昵称，这次点 **还原**，看看输入框里留下了哪个名字。
 
-```sh
-yarn add @crab-dev/aot-dom @crab-dev/rc-button @crab-dev/rc-config-provider @crab-dev/rc-theme
-```
+<ProfileCard />
 
-## 创建第一个界面
+名片只保存在当前页面，刷新会回到初始示例。你刚刚体验了整套教程要做的功能。
 
-```tsx
-import Button from "@crab-dev/rc-button";
-import ConfigProvider from "@crab-dev/rc-config-provider";
+## 学习路线
 
-export default function App() {
-    return <ConfigProvider designSystem="crab" colorMode="light" size="medium" density="standard">
-        <Button appearance="primary">保存修改</Button>
-    </ConfigProvider>;
-}
-```
+如果你能读懂简单的 HTML 标签和 JavaScript 函数，就可以跟着做。第一次见到 `.tsx` 文件也没关系，我们会从一个标题讲起。
 
-主组件默认导出，类型、Hook 和工具具名导出；CSS-only 与基础支撑包以各自公开导出为准。
+1. [准备开发环境](/guides/setup)　安装工具，拿到与本站一致的组件。
+2. [运行第一个页面](/guides/first-app)　创建两个文件，在浏览器里看到“我的名片”。
+3. [添加保存按钮](/guides/first-button)　导入第一个组件，改变它的外观。
+4. [让按钮响应点击](/guides/first-interaction)　记录点击次数，理解页面如何更新。
+5. [输入并保存昵称](/guides/first-form)　区分正在输入的草稿和已保存的内容。
+6. [调整主题与布局](/guides/first-theme)　给表单加上卡片，试试深色和不同尺寸。
+7. [完成个人名片](/guides/profile-card)　增加头像、介绍和还原操作，用键盘验证整个流程。
 
-## 加载静态样式
+每一步都接着上一步的文件做。已经有运行中的练习项目，可以从遇到困难的那一步继续。
 
-Wake 按组件模块引用加载对应静态 CSS；其他构建器需要显式加载所用组件及其依赖包公开的 `css/index.css`。使用包公开入口，不导入 `src`、`esm`、`cjs` 或 `declarations` 内部文件。
+## 从哪里开始
 
-`@crab-dev/rc-theme` 是 CSS-only 包，安装或渲染 ConfigProvider 不会自动加载它。普通构建器应在全局 CSS 入口加载主题：
+第一次跟做，先打开[第 1 步，准备开发环境](/guides/setup)。已经能在 Wake 里运行一个空白页面，可以直接看[第 3 步，添加保存按钮](/guides/first-button)。从旧版本升级的项目，请先看[迁移指南](/guides/migration)。
 
-```css
-@import "@crab-dev/rc-theme/css/index.css";
-```
+### 加载静态样式
 
-Wake Docs 通过项目内的 `theme_css` 文件加载主题；本仓库配置为 `docs/theme.css`，其中引用 `../../components/rc-theme/css/index.css`。具体入口与局部主题规则见 [Theme 主题样式](/components/rc-theme)。
-
-## 选择外观与密度
-
-默认使用 Crab UI。用 colorMode 指定明暗，size 管理控件尺寸，density 管理布局疏密。
-
-```tsx
-<ConfigProvider designSystem="crab" colorMode="dark" density="compact">
-    <Profile />
-</ConfigProvider>
-```
-
-嵌套 Provider 继承省略项。传入 brandColor 可指定局部品牌色，传入 null 恢复默认品牌。
-
-文档和工作台共享明暗偏好，可以选择跟随系统。切换明暗时，正在编辑的内容会保留。
-
-## 连接状态与表单
-
-值控件使用 value/defaultValue/onValueChange，布尔控件使用 checked/defaultChecked/onCheckedChange。原生 onChange 保留 DOM 事件语义。Form 的值控件采用默认适配，Checkbox/Switch 等采用 adapter="checked"；详见[公共 API](/guides/public-api)。
-
-## 在仓库中开发
-
-使用 Node.js ≥ 22 和根 packageManager 指定的 Yarn 4 PnP，通过 Corepack 安装后运行根 yarn docs:dev。Wake Docs 使用项目内 theme_css 加载公共主题 CSS，开发服务器同步组件正文、示例、教学内容与生成页面。
-
-从[组件库体系](/guides/library-architecture)理解产品职责，从[贡献维护](/guides/contributing)查找生成来源、验证与发布要求。已有代码先阅读[迁移指南](/guides/migration)。
+已有项目接入时，Wake 会按组件引用加载组件样式。其他构建器还需显式加载组件及其依赖包公开的 `css/index.css`。两种方式都要加载[主题样式](/components/rc-theme)，仅渲染 ConfigProvider 不会加载它。

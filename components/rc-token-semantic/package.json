@@ -41,7 +41,7 @@
     },
     "dependencies": {
         "@crab-dev/css": "0.2.0",
-        "@crab-dev/rc-token-global": "workspace:^"
+        "@crab-dev/rc-token-global": "workspace:*"
     },
     "devDependencies": {
         "@crab-dev/aot-dom": "0.2.0",

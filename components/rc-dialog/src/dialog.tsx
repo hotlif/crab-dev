@@ -240,10 +240,23 @@ function Dialog(props: DialogProps) {
                 bottom: auto;
                 margin: 0 auto;
                 width: ${dimensionMinWidth};
-                min-width: min(${dimensionMinWidth}, ${token.root['max-width']});
+                height: auto;
                 max-width: ${token.root['max-width']};
+                max-height: ${token.root['max-height']};
                 padding: 0;
                 overflow: visible;
+                &[open] {
+                    display: grid;
+                    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+                }
+                /* Size the automatic row without imposing a minimum on explicit heights. */
+                &::before {
+                    content: "";
+                    grid-area: 1 / 1;
+                    height: ${token.root['min-height']};
+                    max-height: 100%;
+                    pointer-events: none;
+                }
                 background: transparent;
                 border-radius: ${dimensionBorderRadius};
                 &::backdrop {
@@ -298,7 +311,10 @@ function Dialog(props: DialogProps) {
                             position: relative;
                             transform: ${token.root.transform};
                             box-sizing: border-box;
-                            max-height: min(${token.root['max-height']}, calc(100dvh - var(--dialog-root-top, 0px) - (100vw - ${token.root['max-width']}) / 2));
+                            grid-area: 1 / 1;
+                            display: flex;
+                            flex-direction: column;
+                            & > * { flex-shrink: 0; }
                             overflow: auto;
                             overflow-wrap: anywhere;
                             padding: ${dimensionPadding};
@@ -339,6 +355,10 @@ function Dialog(props: DialogProps) {
                                 disabled={bind(() => pending() && pendingAction() !== "close")}
                                 loading={bind(() => pending() && pendingAction() === "close")}
                                 className={css`
+                                    ${buttonVars['text.color']}: ${token.close.color};
+                                    ${buttonVars['text.background-color-hover']}: ${token.close['background-color-hover']};
+                                    ${buttonVars['text.background-color-focus']}: ${token.close['background-color-focus']};
+                                    ${buttonVars['text.background-color-active']}: ${token.close['background-color-active']};
                                     flex-shrink: 0;
                                     width: ${token.close.width};
                                     height: ${token.close.height};
@@ -367,7 +387,10 @@ function Dialog(props: DialogProps) {
                                 )}
                             />
                         </div>, () => [props.header])}
-                        <div>
+                        <div className={css`
+                            flex-grow: 1;
+                            &:not(:has(*)) { text-wrap: balance; }
+                        `}>
                             {() => props.children}
                         </div>
                         {bind(() => props.footer !== undefined ? props.footer : <div
@@ -393,16 +416,15 @@ function Dialog(props: DialogProps) {
                         >
                             <RcButton
                                 data-dialog-action="cancel"
-                                appearance={bind(() => "text")}
+                                appearance="text"
                                 className={css`
                                     ${buttonVars['text.color']}: ${token.footer.cancel.color};
                                     ${buttonVars['text.background-color-hover']}: ${token.footer.cancel['background-color-hover']};
                                     ${buttonVars['text.background-color-focus']}: ${token.footer.cancel['background-color-focus']};
                                     ${buttonVars['text.background-color-active']}: ${token.footer.cancel['background-color-active']};
-                                    border: ${token.footer.button['border-width']} solid transparent;
+                                    border: ${token.footer.button['border-width']} solid ${token.footer.cancel['border-color']};
                                     &:not([aria-disabled='true']:not([data-is-loading])) {
                                         background-color: ${token.footer.cancel['background-color']};
-                                        border-color: ${token.footer.cancel['border-color']};
                                     }
                                 `}
                                 disabled={bind(() => pending() && pendingAction() !== "cancel")}
@@ -413,17 +435,14 @@ function Dialog(props: DialogProps) {
                             </RcButton>
                             <RcButton
                                 data-dialog-action="confirm"
-                                appearance={bind(() => "text")}
+                                appearance="primary"
                                 className={css`
-                                    ${buttonVars['text.color']}: ${token.footer.confirm.color};
-                                    ${buttonVars['text.background-color-hover']}: ${token.footer.confirm['background-color-hover']};
-                                    ${buttonVars['text.background-color-focus']}: ${token.footer.confirm['background-color-focus']};
-                                    ${buttonVars['text.background-color-active']}: ${token.footer.confirm['background-color-active']};
-                                    border: ${token.footer.button['border-width']} solid transparent;
-                                    &:not([aria-disabled='true']:not([data-is-loading])) {
-                                        background-color: ${token.footer.confirm['background-color']};
-                                        border-color: ${token.footer.confirm['border-color']};
-                                    }
+                                    ${buttonVars['primary.color']}: ${token.footer.confirm.color};
+                                    ${buttonVars['primary.background-color']}: ${token.footer.confirm['background-color']};
+                                    ${buttonVars['primary.background-color-hover']}: ${token.footer.confirm['background-color-hover']};
+                                    ${buttonVars['primary.background-color-focus']}: ${token.footer.confirm['background-color-focus']};
+                                    ${buttonVars['primary.background-color-active']}: ${token.footer.confirm['background-color-active']};
+                                    border: ${token.footer.button['border-width']} solid ${token.footer.confirm['border-color']};
                                 `}
                                 disabled={bind(() => pending() && pendingAction() !== "confirm")}
                                 loading={bind(() => pending() && pendingAction() === "confirm")}

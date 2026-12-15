@@ -1,0 +1,45 @@
++++
+title = "4. 让按钮响应点击"
+description = "每点一次按钮，页面上的数字就加一。"
+kind = "guide"
+status = "experimental"
++++
+
+# 4. 让按钮响应点击
+
+我们先用计数器检查按钮是否收到了点击，再把这个方法用到保存昵称上。保留 `main.tsx`，只替换 `my-card/App.tsx`。
+
+## 记录点击次数
+
+```tsx
+import { useState } from "@crab-dev/aot-dom";
+import Button from "@crab-dev/rc-button";
+
+export default function App() {
+    const [count, setCount] = useState(0);
+
+    return <main>
+        <h1>我的名片</h1>
+        <Button appearance="primary" onClick={() => setCount(count + 1)}>
+            保存名片
+        </Button>
+        <p role="status">点击次数：{count}</p>
+    </main>;
+}
+```
+
+保存文件，连点两次 **保存名片**。数字应该从 0 变成 1，再变成 2。
+
+## 一次点击发生了什么
+
+1. 页面打开时，`useState(0)` 记住初始值 0。这种需要记住、又会变化的数据叫作“状态”。
+2. 点击按钮时，`onClick` 调用你传入的函数。`setCount(count + 1)` 把新数字写回状态。
+3. `{count}` 让页面显示当前数字。花括号里的内容会作为代码求值，`role="status"` 让读屏软件也能获知结果变化。
+
+`onClick={() => setCount(count + 1)}` 中的箭头表示“等点击时再执行”。如果直接写成 `onClick={setCount(count + 1)}`，页面创建时就会执行这次更新。
+
+## 用键盘试一遍
+
+刷新页面，计数回到 0。按 Tab 直到按钮出现焦点轮廓，再按 Enter，数字也应加一。这个例子只把数字保存在当前页面里，还没有向服务器发送数据。
+
+下一步，用同样的状态机制[输入并保存昵称](/guides/first-form)。

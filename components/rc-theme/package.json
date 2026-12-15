@@ -3,7 +3,7 @@
     "description": "三套设计体系的明暗与强制颜色映射",
     "packageManager": "yarn@4.18.0",
     "type": "module",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "repository": {
         "type": "git",
         "url": "https://github.com/hotlif/crab-dev.git",
@@ -37,8 +37,8 @@
     },
     "dependencies": {
         "@crab-dev/css": "0.2.0",
-        "@crab-dev/rc-token-global": "workspace:^",
-        "@crab-dev/rc-token-semantic": "workspace:^"
+        "@crab-dev/rc-token-global": "workspace:*",
+        "@crab-dev/rc-token-semantic": "workspace:*"
     },
     "devDependencies": {
         "@crab-dev/aot-dom": "0.2.0",

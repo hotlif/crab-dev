@@ -3,7 +3,7 @@
     "description": "卡片容器, 用于承载标题、封面、内容与操作的通用信息单元",
     "packageManager": "yarn@4.18.0",
     "type": "module",
-    "version": "0.1.2",
+    "version": "2.0.0",
     "repository": {
         "type": "git",
         "url": "https://github.com/hotlif/crab-dev.git",
@@ -46,16 +46,16 @@
     },
     "dependencies": {
         "@crab-dev/css": "0.2.0",
-        "@crab-dev/rc-config-provider": "workspace:^",
-        "@crab-dev/rc-skeleton": "workspace:^"
+        "@crab-dev/rc-config-provider": "workspace:*",
+        "@crab-dev/rc-skeleton": "workspace:*"
     },
     "devDependencies": {
         "@crab-dev/aot-dom": "0.2.0",
-        "@crab-dev/rc-avatar": "workspace:^",
-        "@crab-dev/rc-button": "workspace:^",
-        "@crab-dev/rc-tag": "workspace:^",
-        "@crab-dev/rc-theme": "workspace:^",
-        "@crab-dev/rc-token-semantic": "workspace:^",
+        "@crab-dev/rc-avatar": "workspace:*",
+        "@crab-dev/rc-button": "workspace:*",
+        "@crab-dev/rc-tag": "workspace:*",
+        "@crab-dev/rc-theme": "workspace:*",
+        "@crab-dev/rc-token-semantic": "workspace:*",
         "@crab-dev/standards-typescript-preset": "workspace:^",
         "@crab-dev/wake": "0.2.0",
         "@types/node": "^26.6.6",

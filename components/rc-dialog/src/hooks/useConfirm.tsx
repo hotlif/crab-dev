@@ -13,7 +13,6 @@ export interface ConfirmProps extends Omit<DialogProps, "open" | "defaultOpen" |
 
 const confirmDialogStyle = css`
     width: ${token.confirm['min-width']};
-    min-width: min(${token.confirm['min-width']}, ${token.root['max-width']});
 `;
 
 /**

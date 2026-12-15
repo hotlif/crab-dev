@@ -1,0 +1,58 @@
++++
+title = "5. 输入并保存昵称"
+description = "输入时保留草稿，点击保存或按 Enter 后才更新名片。"
+kind = "guide"
+status = "experimental"
++++
+
+# 5. 输入并保存昵称
+
+计数器只需要记一个数字。编辑名片时，用户可能改到一半又不想改了，所以我们要分别记住 **正在输入的昵称** 和 **上一次保存的昵称**。
+
+## 让输入框连接到状态
+
+继续保留 `main.tsx`，把 `my-card/App.tsx` 替换为以下内容。
+
+```tsx
+import { useState } from "@crab-dev/aot-dom";
+import Button from "@crab-dev/rc-button";
+import LineEdit from "@crab-dev/rc-line-edit";
+
+export default function App() {
+    const [name, setName] = useState("小满");
+    const [saved, setSaved] = useState("小满");
+
+    return <form onSubmit={event => {
+        event.preventDefault();
+        if (name.trim()) setSaved(name.trim());
+    }}>
+        <h1>我的名片</h1>
+        <LineEdit label="昵称" value={name} onValueChange={setName}
+            supportingText="必填，不能只输入空格" />
+        <Button type="submit" appearance="primary" disabled={!name.trim()}>
+            保存名片
+        </Button>
+        <p role="status">已保存的昵称：{saved}</p>
+    </form>;
+}
+```
+
+[LineEdit 单行输入框](/components/rc-line-edit) 显示 `value` 里的值。每次输入时，它会把新的文字交给 `onValueChange`。这里写 `onValueChange={setName}`，所以输入只改变 `name`，下面的 `saved` 保持原样。
+
+## 为什么按 Enter 也能保存
+
+`type="submit"` 把按钮变成提交按钮。点按钮和在输入框里按 Enter 都会触发表单的 `onSubmit`。我们把保存操作写在这里，只需处理一次。
+
+`event.preventDefault()` 阻止浏览器提交并刷新页面。`trim()` 去掉首尾空格，剩下的文字为空时，按钮不可用，提交函数也会跳过保存。`label` 给输入框一个可见名称，`supportingText` 告诉读者为什么不能留空。
+
+## 对照结果检查
+
+| 你做的操作 | 应该看到的结果 |
+| --- | --- |
+| 把“小满”改成“林晓” | 输入框显示“林晓”，下面仍是“小满” |
+| 在输入框里按 Enter | 下方变成“林晓”，页面没有刷新 |
+| 删除昵称，只输入几个空格 | 保存按钮不可用，原名片仍然保留 |
+
+如果一边打字下面就跟着变，检查最后一行显示的是 `{saved}` 还是 `{name}`。
+
+下一步，给这张表单[调整主题与布局](/guides/first-theme)。

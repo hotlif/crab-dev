@@ -1,7 +1,7 @@
 {
     "name": "@crab-dev/rc-form",
     "description": "高性能的表单组件",
-    "version": "0.1.2",
+    "version": "2.0.0",
     "repository": {
         "type": "git",
         "url": "https://github.com/hotlif/crab-dev.git",
@@ -43,15 +43,15 @@
     },
     "devDependencies": {
         "@crab-dev/aot-dom": "0.2.0",
-        "@crab-dev/rc-button": "workspace:^",
-        "@crab-dev/rc-checkbox": "workspace:^",
-        "@crab-dev/rc-date-picker": "workspace:^",
-        "@crab-dev/rc-line-edit": "workspace:^",
-        "@crab-dev/rc-radio": "workspace:^",
-        "@crab-dev/rc-select": "workspace:^",
-        "@crab-dev/rc-slider": "workspace:^",
-        "@crab-dev/rc-switch": "workspace:^",
-        "@crab-dev/rc-theme": "workspace:^",
+        "@crab-dev/rc-button": "workspace:*",
+        "@crab-dev/rc-checkbox": "workspace:*",
+        "@crab-dev/rc-date-picker": "workspace:*",
+        "@crab-dev/rc-line-edit": "workspace:*",
+        "@crab-dev/rc-radio": "workspace:*",
+        "@crab-dev/rc-select": "workspace:*",
+        "@crab-dev/rc-slider": "workspace:*",
+        "@crab-dev/rc-switch": "workspace:*",
+        "@crab-dev/rc-theme": "workspace:*",
         "@crab-dev/standards-typescript-preset": "workspace:^",
         "@crab-dev/wake": "0.2.0",
         "@types/node": "^26.6.6",
@@ -62,10 +62,10 @@
     },
     "dependencies": {
         "@crab-dev/css": "0.2.0",
-        "@crab-dev/rc-config-provider": "workspace:^",
-        "@crab-dev/rc-spin": "workspace:^",
-        "@crab-dev/rc-token-semantic": "workspace:^",
-        "@crab-dev/rc-tooltip": "workspace:^"
+        "@crab-dev/rc-config-provider": "workspace:*",
+        "@crab-dev/rc-spin": "workspace:*",
+        "@crab-dev/rc-token-semantic": "workspace:*",
+        "@crab-dev/rc-tooltip": "workspace:*"
     },
     "crab": {
         "requiredChecks": [

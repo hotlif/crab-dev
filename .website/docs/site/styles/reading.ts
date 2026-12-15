@@ -90,6 +90,22 @@ globalStyle`
     color: ${token.color.text.secondary};
 }
 .crab-docs-page-outline .crab-docs-outline-toggle { width: 100%; justify-content: start; min-height: ${token.size.control}; }
+.crab-docs-page[data-component="false"] .crab-docs-reading-body:not([data-wide="true"]) .crab-docs-page-outline {
+    margin-bottom: 0;
+    background: ${token.color.surface.low};
+    border: 1px solid ${token.color.border.subtle};
+    border-radius: ${token.shape.control};
+}
+.crab-docs-page[data-component="false"] .crab-docs-outline-toggle {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    padding-inline: ${globalToken.space[3]};
+    color: ${token.color.text.primary};
+}
+.crab-docs-page[data-component="false"] .crab-docs-reading-body:not([data-wide="true"]) .crab-docs-page-sections {
+    border-top: 1px solid ${token.color.border.subtle};
+    padding-block: ${globalToken.space[1]};
+}
 .crab-docs-outline-toggle svg { width: ${globalToken.space[6]}; height: ${globalToken.space[6]}; fill: none; stroke: currentColor; stroke-width: 2; transition: transform ${token.motion.spatial.fast}; }
 .crab-docs-outline-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .crab-docs-outline-label { margin: 0 0 ${globalToken.space[3]}; padding-inline: ${globalToken.space[3]}; font-size: ${token.typography.label.large["font-size"]}; line-height: ${token.typography.label.large["line-height"]}; font-weight: ${token.font.weight.label}; color: ${token.color.text.secondary}; }

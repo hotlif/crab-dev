@@ -2,7 +2,7 @@
     "name": "@crab-dev/rc-dialog",
     "description": "A dialog component for AOT DOM applications.",
     "packageManager": "yarn@4.18.0",
-    "version": "0.1.3",
+    "version": "2.0.0",
     "repository": {
         "type": "git",
         "url": "https://github.com/hotlif/crab-dev.git",
@@ -15,6 +15,7 @@
         "generate:docgen": "wake library docgen .",
         "generate:token": "wake library token .",
         "test": "wake test --serial --coverage",
+        "test:browser": "yarn --cwd ../.. exec turbo run build:library --filter=@crab-dev/rc-dialog --filter=@crab-dev/rc-theme && node ../../scripts/prepare-published-css.mjs && yarn test --root src/__tests__/browser",
         "typecheck": "node ../../scripts/typecheck.mjs",
         "lint": "wake lint --format human --root ../.. components/rc-dialog/src components/rc-dialog/docs --env browser --max-warnings 0",
         "check": "node ../../scripts/check-package.mjs",
@@ -41,16 +42,16 @@
     },
     "dependencies": {
         "@crab-dev/css": "0.2.0",
-        "@crab-dev/rc-button": "workspace:^",
-        "@crab-dev/rc-config-provider": "workspace:^",
-        "@crab-dev/rc-hooks": "workspace:^"
+        "@crab-dev/rc-button": "workspace:*",
+        "@crab-dev/rc-config-provider": "workspace:*",
+        "@crab-dev/rc-hooks": "workspace:*"
     },
     "devDependencies": {
         "@crab-dev/aot-dom": "0.2.0",
-        "@crab-dev/rc-date-picker": "workspace:^",
-        "@crab-dev/rc-form": "workspace:^",
-        "@crab-dev/rc-line-edit": "workspace:^",
-        "@crab-dev/rc-token-semantic": "workspace:^",
+        "@crab-dev/rc-date-picker": "workspace:*",
+        "@crab-dev/rc-form": "workspace:*",
+        "@crab-dev/rc-line-edit": "workspace:*",
+        "@crab-dev/rc-token-semantic": "workspace:*",
         "@crab-dev/standards-typescript-preset": "workspace:^",
         "@crab-dev/wake": "0.2.0",
         "@types/node": "^26.6.6",
@@ -60,6 +61,7 @@
         "node": ">=22"
     },
     "crab": {
+        "requiredChecks": ["test:browser"],
         "docsDependencies": [
             "@crab-dev/rc-date-picker",
             "@crab-dev/rc-form",

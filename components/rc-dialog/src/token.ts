@@ -11,6 +11,7 @@ export const vars = defineTokens({
     'root.top': '--dialog-root-top',
     'root.transform': '--dialog-root-transform',
     'root.min-width': '--dialog-root-min-width',
+    'root.min-height': '--dialog-root-min-height',
     'root.max-width': '--dialog-root-max-width',
     'root.max-height': '--dialog-root-max-height',
     'root.padding': '--dialog-root-padding',
@@ -22,6 +23,10 @@ export const vars = defineTokens({
     'heading.font-size': '--dialog-heading-font-size',
     'heading.line-height': '--dialog-heading-line-height',
     'heading.gap': '--dialog-heading-gap',
+    'close.color': '--dialog-close-color',
+    'close.background-color-hover': '--dialog-close-background-color-hover',
+    'close.background-color-focus': '--dialog-close-background-color-focus',
+    'close.background-color-active': '--dialog-close-background-color-active',
     'close.width': '--dialog-close-width',
     'close.height': '--dialog-close-height',
     'close.touch.min-width': '--dialog-close-touch-min-width',
@@ -61,15 +66,16 @@ const token = defineTokens({
         'border-color': `var(${vars['root.border-color']}, var(--token-semantic-overlay-dialog-border, transparent))`,
         'top': `var(${vars['root.top']}, 50%)`,
         'transform': `var(${vars['root.transform']}, translateY(calc(var(--dialog-root-top, 0px) - var(--dialog-root-top, 50%))))`,
-        'min-width': `var(${vars['root.min-width']}, 280px)`,
-        'max-width': `var(${vars['root.max-width']}, calc(100vw - var(--token-semantic-space-section-gap, var(--token-global-space-4, 16px)) * 2))`,
-        'max-height': `var(${vars['root.max-height']}, calc(100dvh - var(--token-semantic-space-section-gap, var(--token-global-space-4, 16px)) * 2))`,
+        'min-width': `var(${vars['root.min-width']}, 440px)`,
+        'min-height': `var(${vars['root.min-height']}, 220px)`,
+        'max-width': `var(${vars['root.max-width']}, calc(100% - var(--token-semantic-space-section-gap, var(--token-global-space-4, 16px)) * 2))`,
+        'max-height': `var(${vars['root.max-height']}, calc(100dvh - max(var(--dialog-root-top, 0px), var(--token-semantic-space-section-gap, var(--token-global-space-4, 16px))) - var(--token-semantic-space-section-gap, var(--token-global-space-4, 16px))))`,
         'padding': `var(${vars['root.padding']}, var(--token-semantic-overlay-dialog-padding, var(--token-global-space-5, 20px)))`,
         'border-radius': `var(${vars['root.border-radius']}, var(--token-semantic-shape-overlay, var(--token-global-radius-8, 16px)))`,
         'box-shadow': `var(${vars['root.box-shadow']}, var(--token-semantic-shadow-overlay, var(--token-global-shadow-lg, 0 0 0 1px oklch(0 0 0 / 0.03), 0 4px 8px -2px oklch(0 0 0 / 0.06), 0 12px 20px -4px oklch(0 0 0 / 0.08))))`
     },
     'confirm': {
-        'min-width': `var(${vars['confirm.min-width']}, 22rem)`
+        'min-width': `var(${vars['confirm.min-width']}, 440px)`
     },
     'heading': {
         'margin-bottom': `var(${vars['heading.margin-bottom']}, var(--token-semantic-space-section-gap, var(--token-global-space-4, 16px)))`,
@@ -79,6 +85,10 @@ const token = defineTokens({
         'gap': `var(${vars['heading.gap']}, var(--token-semantic-space-component-gap, var(--token-global-space-2, 8px)))`
     },
     'close': {
+        'color': `var(${vars['close.color']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`,
+        'background-color-hover': `var(${vars['close.background-color-hover']}, var(--token-semantic-overlay-dialog-cancel-hover, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))) 8%, transparent)))`,
+        'background-color-focus': `var(${vars['close.background-color-focus']}, var(--token-semantic-overlay-dialog-cancel-focus, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))) 10%, transparent)))`,
+        'background-color-active': `var(${vars['close.background-color-active']}, var(--token-semantic-overlay-dialog-cancel-pressed, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))) 10%, transparent)))`,
         'width': `var(${vars['close.width']}, var(--token-semantic-size-32, var(--token-global-size-32, 32px)))`,
         'height': `var(${vars['close.height']}, var(--token-semantic-size-32, var(--token-global-size-32, 32px)))`,
         'touch': {
@@ -95,20 +105,20 @@ const token = defineTokens({
             'border-width': `var(${vars['footer.button.border-width']}, 1px)`
         },
         'confirm': {
-            'background-color': `var(${vars['footer.confirm.background-color']}, var(--token-semantic-overlay-dialog-confirm-background, transparent))`,
-            'color': `var(${vars['footer.confirm.color']}, var(--token-semantic-overlay-dialog-confirm-foreground, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`,
+            'background-color': `var(${vars['footer.confirm.background-color']}, var(--token-semantic-overlay-dialog-confirm-background, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`,
+            'color': `var(${vars['footer.confirm.color']}, var(--token-semantic-overlay-dialog-confirm-foreground, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0)))))`,
             'border-color': `var(${vars['footer.confirm.border-color']}, var(--token-semantic-overlay-dialog-confirm-border, transparent))`,
-            'background-color-hover': `var(${vars['footer.confirm.background-color-hover']}, var(--token-semantic-overlay-dialog-confirm-hover, color-mix(in oklch, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 8%, transparent)))`,
-            'background-color-focus': `var(${vars['footer.confirm.background-color-focus']}, var(--token-semantic-overlay-dialog-confirm-focus, color-mix(in oklch, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 12%, transparent)))`,
-            'background-color-active': `var(${vars['footer.confirm.background-color-active']}, var(--token-semantic-overlay-dialog-confirm-pressed, color-mix(in oklch, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 12%, transparent)))`
+            'background-color-hover': `var(${vars['footer.confirm.background-color-hover']}, var(--token-semantic-overlay-dialog-confirm-hover, color-mix(in srgb, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))) 8%, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))))`,
+            'background-color-focus': `var(${vars['footer.confirm.background-color-focus']}, var(--token-semantic-overlay-dialog-confirm-focus, color-mix(in srgb, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))) 10%, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))))`,
+            'background-color-active': `var(${vars['footer.confirm.background-color-active']}, var(--token-semantic-overlay-dialog-confirm-pressed, color-mix(in srgb, var(--token-semantic-color-text-on-brand, var(--token-global-white, oklch(1.000 0 0))) 10%, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))))`
         },
         'cancel': {
             'background-color': `var(${vars['footer.cancel.background-color']}, var(--token-semantic-overlay-dialog-cancel-background, transparent))`,
-            'color': `var(${vars['footer.cancel.color']}, var(--token-semantic-overlay-dialog-cancel-foreground, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`,
+            'color': `var(${vars['footer.cancel.color']}, var(--token-semantic-overlay-dialog-cancel-foreground, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208)))))`,
             'border-color': `var(${vars['footer.cancel.border-color']}, var(--token-semantic-overlay-dialog-cancel-border, transparent))`,
-            'background-color-hover': `var(${vars['footer.cancel.background-color-hover']}, var(--token-semantic-overlay-dialog-cancel-hover, color-mix(in oklch, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 8%, transparent)))`,
-            'background-color-focus': `var(${vars['footer.cancel.background-color-focus']}, var(--token-semantic-overlay-dialog-cancel-focus, color-mix(in oklch, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 12%, transparent)))`,
-            'background-color-active': `var(${vars['footer.cancel.background-color-active']}, var(--token-semantic-overlay-dialog-cancel-pressed, color-mix(in oklch, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))) 12%, transparent)))`
+            'background-color-hover': `var(${vars['footer.cancel.background-color-hover']}, var(--token-semantic-overlay-dialog-cancel-hover, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))) 8%, transparent)))`,
+            'background-color-focus': `var(${vars['footer.cancel.background-color-focus']}, var(--token-semantic-overlay-dialog-cancel-focus, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))) 10%, transparent)))`,
+            'background-color-active': `var(${vars['footer.cancel.background-color-active']}, var(--token-semantic-overlay-dialog-cancel-pressed, color-mix(in srgb, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))) 10%, transparent)))`
         }
     },
     'motion': {

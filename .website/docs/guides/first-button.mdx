@@ -1,0 +1,49 @@
++++
+title = "3. 添加保存按钮"
+description = "在标题下面放一个 Crab UI 按钮，试着改变它的文字和外观。"
+kind = "guide"
+status = "experimental"
++++
+
+# 3. 添加保存按钮
+
+先确认浏览器能看到[上一步的标题](/guides/first-app)。这次要改两个文件，先加载主题，再添加按钮。文件都在 `.website/my-card` 里。
+
+## 给页面加载主题
+
+用下面的内容替换 `main.tsx`。和之前相比，只多了一行加载主题的代码。主题文件提供按钮和输入框共用的颜色、间距等样式。
+
+```tsx
+import { mount } from "@crab-dev/aot-dom";
+import "@crab-dev/rc-theme/css/index.css";
+import App from "./App.js";
+
+mount(document.getElementById("root")!, <App />);
+```
+
+这里能直接导入主题，是因为第 1 步已经构建好了组件。使用 Wake 时，按钮自己的样式会随组件一起加载。
+
+## 放入第一个按钮
+
+用下面的内容替换 `App.tsx` 并保存。
+
+```tsx
+import Button from "@crab-dev/rc-button";
+
+export default function App() {
+    return <main>
+        <h1>我的名片</h1>
+        <Button appearance="primary">保存名片</Button>
+    </main>;
+}
+```
+
+`import` 把按钮组件带进这个文件。`<main>` 把标题和按钮放在一起。大写开头的 `<Button>` 就是刚才导入的组件，两个标签之间的文字是用户看到的按钮名。
+
+## 试着改一个属性
+
+你应该在标题下看到一个实心的 **保存名片** 按钮。试着把 `appearance="primary"` 改为 `appearance="outlined"` 并保存，按钮会变成描边样式。像 `appearance` 这样传给组件的设置叫作“属性”。
+
+再把文字改成“保存修改”，你会发现文字和外观可以分别控制。想看其他外观，可以打开 [Button 按钮](/components/rc-button) 的示例。
+
+现在点击按钮还不会保存任何东西。下一步，我们来[让按钮响应点击](/guides/first-interaction)。
