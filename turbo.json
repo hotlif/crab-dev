@@ -892,7 +892,6 @@
                 "@crab-dev/rc-dropdown-container#build:library",
                 "@crab-dev/rc-hooks#build:library",
                 "@crab-dev/rc-line-edit#build:library",
-                "@crab-dev/rc-masonry#build:library",
                 "@crab-dev/rc-select#build:library",
                 "@crab-dev/rc-slider#build:library",
                 "@crab-dev/rc-token-semantic#build:library"
@@ -912,7 +911,6 @@
                 "@crab-dev/rc-dropdown-container#build:library",
                 "@crab-dev/rc-hooks#build:library",
                 "@crab-dev/rc-line-edit#build:library",
-                "@crab-dev/rc-masonry#build:library",
                 "@crab-dev/rc-select#build:library",
                 "@crab-dev/rc-slider#build:library",
                 "@crab-dev/rc-token-semantic#build:library"
@@ -933,7 +931,6 @@
                 "@crab-dev/rc-dropdown-container#build:library",
                 "@crab-dev/rc-hooks#build:library",
                 "@crab-dev/rc-line-edit#build:library",
-                "@crab-dev/rc-masonry#build:library",
                 "@crab-dev/rc-select#build:library",
                 "@crab-dev/rc-slider#build:library",
                 "@crab-dev/rc-token-semantic#build:library"

@@ -86,7 +86,8 @@ describe('ColorPickerPanel', () => {
         const changed = mock.fn<(next: OKLCHValue, details: ColorValueChangeDetails) => void>();
         const view = await renderComponent(ColorPickerPanel, { defaultValue, onValueChange: changed });
         await fireEvent.keyDown(screen.getByRole('slider', { name: '亮度' }), { key: 'ArrowRight' });
-        expect(changed.calls.calls[0][1]).toEqual({ reason: 'choose' });
+        expect(changed.calls.calls[0][1].reason).toBe('choose');
+        expect(changed.calls.calls[0][1].event?.type).toBe('keydown');
         const selected = screen.getByRole('slider', { name: '亮度' }).getAttribute('aria-valuenow');
         expect(selected).toBe('0.51');
         await view.updateProps({ defaultValue: { ...defaultValue, lightness: 0.1 }, onValueChange: changed });
@@ -108,14 +109,12 @@ describe('ColorPickerPanel', () => {
         expect(screen.getByText('色相')).toBeTruthy();
         expect(screen.getByText('透明度')).toBeTruthy();
     });
-    it('renders the color preview with the current color (incl. alpha)', async () => {
-        const value: OKLCHValue = { lightness: 0.7, chroma: 0.2, hue: 120, alpha: 1 };
-        const { container } = await renderPanel({ value });
-        const preview = container.firstElementChild?.firstElementChild;
-        // Wake 的 DOM CSS 解析器当前会丢弃尚不识别的 OKLCH 声明；这里验证
-        // 预览色块仍按面板结构渲染，颜色值本身由 color 工具测试覆盖。
-        expect(preview).toBeTruthy();
-        expect(preview?.tagName).toBe('DIV');
+    it('places the current color preview between the color input and the presets', async () => {
+        const { container } = await renderPanel({ presets: [{ lightness: 0.7, chroma: 0.2, hue: 120 }] });
+        const order = container.querySelectorAll('input, [data-color-preview], button[aria-pressed]');
+        expect(order[0].tagName).toBe('INPUT');
+        expect(order[1].hasAttribute('data-color-preview')).toBe(true);
+        expect(order[2].hasAttribute('aria-pressed')).toBe(true);
     });
     it('lightness slider exposes correct aria attributes', async () => {
         await renderPanel({ value: { lightness: 0.3, chroma: 0.1, hue: 90 } });
@@ -185,4 +184,46 @@ describe('ColorPickerPanel', () => {
         const { container } = await renderPanel({ 'data-testid': 'custom-panel' });
         expect(container.querySelector('[data-testid="custom-panel"]')).toBeTruthy();
     });
+});
+
+describe('panel editing', () => {
+    it('leaves wheel gestures to the scroll container', async () => {
+        const { onValueChange } = await renderPanel();
+        const wheel = new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true });
+        flushSync(() => screen.getAllByRole('slider')[0].dispatchEvent(wheel));
+        expect(wheel.defaultPrevented).toBe(false);
+        expect(onValueChange).not.toHaveBeenCalled();
+    });
+    it('rejects transparency when restricted, including text entry', async () => {
+        const { onValueChange } = await renderPanel({ allowAlpha: false });
+        expect(screen.queryByRole('slider', { name: '透明度' })).toBeNull();
+        const input = screen.getByRole('textbox') as HTMLInputElement;
+        await changeInputValue(input, '#00448800');
+        await fireEvent.keyDown(input, { key: 'Enter' });
+        expect(input.getAttribute('aria-invalid')).toBe('true');
+        expect(onValueChange).not.toHaveBeenCalled();
+    });
+    it('shows the active preset by name and preserves selection events', async () => {
+        const { onValueChange } = await renderPanel({ presets: [{ ...defaultValue, name: 'Ocean', description: 'Primary' }] });
+        const button = screen.getByRole('button', { name: /Ocean/ });
+        expect(button.getAttribute('aria-pressed')).toBe('true');
+        await fireEvent.click(button);
+        expect(onValueChange.calls.calls[0][0]).toEqual(defaultValue);
+    });
+});
+
+it('copies the displayed color without notifying a change', async () => {
+    const original = Object.getOwnPropertyDescriptor(window.navigator, 'clipboard');
+    const writeText = mock.fn<(text: string) => Promise<void>>().resolve(undefined);
+    Object.defineProperty(window.navigator, 'clipboard', { configurable: true, value: { writeText } });
+    try {
+        const { onValueChange } = await renderPanel();
+        const input = screen.getByRole('textbox') as HTMLInputElement;
+        await fireEvent.click(screen.getByRole('button', { name: '复制色值' }));
+        expect(writeText).toHaveBeenCalledWith(input.value);
+        expect(onValueChange).not.toHaveBeenCalled();
+    } finally {
+        if (original) Object.defineProperty(window.navigator, 'clipboard', original);
+        else Reflect.deleteProperty(window.navigator, 'clipboard');
+    }
 });

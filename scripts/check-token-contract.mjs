@@ -217,48 +217,9 @@ const uiRawColorAllowlist = new Map([
         ]),
     ],
     [
-        "components/rc-color-picker/src/panels/colorPickerPanel.styles.ts",
-        allowExactLines(
-            "user-selected color-space values and rendered gradients",
-            [
-                "oklch(0.7 0.15 0),",
-                "oklch(0.7 0.15 60),",
-                "oklch(0.7 0.15 120),",
-                "oklch(0.7 0.15 180),",
-                "oklch(0.7 0.15 240),",
-                "oklch(0.7 0.15 300),",
-                "oklch(0.7 0.15 360)",
-            ],
-        ),
-    ],
-    [
-        "components/rc-color-picker/src/panels/colorPickerPanel.tsx",
-        allowExactLines(
-            "user-selected color-space values and rendered gradients",
-            [
-                "const opaque = `oklch(${value.lightness} ${value.chroma} ${value.hue})`;",
-                "backgroundColor: `oklch(${value.lightness} ${value.chroma} ${value.hue} / ${value.alpha ?? 1})`,",
-                "oklch(0 ${value.chroma} ${value.hue}),",
-                "oklch(1 ${value.chroma} ${value.hue})",
-                '[TokenVars["thumb.fill"]]: `oklch(${value.lightness} ${value.chroma} ${value.hue})`,',
-                "oklch(0.6 0 ${value.hue}),",
-                "oklch(0.6 0.4 ${value.hue})",
-                '[TokenVars["thumb.fill"]]: `oklch(0.6 ${value.chroma} ${value.hue})`,',
-                '[TokenVars["thumb.fill"]]: `oklch(0.7 0.25 ${value.hue})`,',
-                '[TokenVars["thumb.fill"]]: `oklch(${value.lightness} ${value.chroma} ${value.hue} / ${value.alpha ?? 1})`,',
-            ],
-        ),
-    ],
-    [
         "components/rc-color-picker/src/colorPicker/colorPickerInput.tsx",
         allowExactLines("rendering the user-selected color value", [
             "backgroundColor: `oklch(${value.lightness} ${value.chroma} ${value.hue} / ${value.alpha ?? 1})`,",
-        ]),
-    ],
-    [
-        "components/rc-color-picker/src/panels/presetSwatches.tsx",
-        allowExactLines("rendering user-provided preset color data", [
-            '<rect x="0.5" y="0.5" width="19" height="19" rx="4" fill={`oklch(${color.lightness} ${color.chroma} ${color.hue} / ${color.alpha ?? 1})`} />',
         ]),
     ],
     [

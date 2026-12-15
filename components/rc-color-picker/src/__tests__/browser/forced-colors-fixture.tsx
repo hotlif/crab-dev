@@ -74,8 +74,9 @@ function focusTokenGeometry(reference: HTMLElement) {
 }
 function previews() {
     return panels().map(panel => {
-        if (!(panel.firstElementChild instanceof HTMLElement)) throw new Error('Missing selected-color preview');
-        return panel.firstElementChild;
+        const preview = panel.querySelector('[data-color-preview]');
+        if (!(preview instanceof HTMLElement)) throw new Error('Missing selected-color preview');
+        return preview;
     });
 }
 function snapshot() {

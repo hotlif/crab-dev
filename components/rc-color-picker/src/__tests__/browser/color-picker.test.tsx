@@ -283,3 +283,90 @@ describe('ColorPicker localized channel label geometry', () => {
         }
     }
 });
+
+it('marks selection inside the swatch and reserves the outline for keyboard focus', async () => {
+    const view = await render(<ConfigProvider>
+        <style>{compiledCss}</style>
+        <ColorPickerPanel defaultValue={presets[0]} presets={presets} />
+    </ConfigProvider>);
+    await settleLayout();
+    const active = view.container.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')!;
+    const svg = active.querySelector('svg')!;
+    expect(svg.querySelector('path')).toBeTruthy();
+    expect(getComputedStyle(svg).outlineStyle).toBe('none');
+    const next = view.container.querySelector<HTMLButtonElement>('button[aria-pressed="false"]')!;
+    next.focus();
+    await fireEvent.click(next);
+    expect(next.getAttribute('aria-pressed')).toBe('true');
+    expect(active.getAttribute('aria-pressed')).toBe('false');
+    expect(document.activeElement).toBe(next);
+});
+
+it('paints the selected hue and maps the two axes in both directions', async () => {
+    for (const direction of ['ltr', 'rtl'] as const) {
+        const changed = mock.fn();
+        const view = await render(<ConfigProvider direction={direction}>
+            <style>{compiledCss}</style>
+            <ColorPickerPanel defaultValue={colors[1]} onValueChange={changed} />
+        </ConfigProvider>);
+        await settleLayout();
+        const plane = view.container.querySelector<HTMLElement>('[data-color-plane]')!;
+        const canvas = plane.querySelector('canvas')!;
+        const context = canvas.getContext('2d')!;
+        const pixel = context.getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data;
+        expect(pixel[2]).toBeGreaterThan(pixel[0]);
+        // Synthetic pointer IDs cannot be captured by the browser.
+        const capture = mock.fn();
+        plane.setPointerCapture = capture;
+        const rect = plane.getBoundingClientRect();
+        const start = { pointerId: 7, button: 0, clientX: rect.left + rect.width / 4, clientY: rect.top + rect.height / 4 };
+        flushSync(() => plane.dispatchEvent(new PointerEvent('pointerdown', { ...start, bubbles: true })));
+        expect(capture).toHaveBeenCalledWith(7);
+        const next = changed.calls.calls[0][0];
+        expect(next.lightness).toBeCloseTo(0.75, 2);
+        expect(next.chroma).toBeCloseTo(direction === 'rtl' ? 0.3 : 0.1, 2);
+        expect(next.hue).toBe(colors[1].hue);
+        expect(next.alpha).toBe(colors[1].alpha);
+        flushSync(() => plane.dispatchEvent(new PointerEvent('pointerup', { ...start, clientX: rect.right + 10, clientY: rect.bottom + 10, bubbles: true })));
+        expect(changed.calls.calls.at(-1)?.[0].lightness).toBe(0);
+        await view.unmount();
+    }
+});
+
+describe('Color comparison below the editor', () => {
+    for (const direction of ['ltr', 'rtl'] as const) {
+        it(`shows the plane first, compares colors before presets and restores the original at 250px (${direction})`, async () => {
+            const view = await render(<ConfigProvider direction={direction} locale="en-US">
+                <style>{compiledCss}</style>
+                <div style={{ width: '250px' }}>
+                    <ColorPickerPanel data-testid="color-panel" defaultValue={colors[1]} presets={[colors[0]]} />
+                </div>
+            </ConfigProvider>);
+            await settleLayout();
+            const panel = getPanel(view.container);
+            const restore = panel.querySelector<HTMLButtonElement>('button[aria-label^="Restore original"]')!;
+            const current = panel.querySelector<HTMLElement>('[data-color-preview]')!;
+            const plane = panel.querySelector<HTMLElement>('[data-color-plane]')!.getBoundingClientRect();
+            const original = restore.querySelector<HTMLElement>('[data-color-original]')!;
+            const a = original.getBoundingClientRect(), b = current.getBoundingClientRect();
+            expect(a.width).toBeCloseTo(b.width, 1);
+            expect(a.top).toBeCloseTo(b.top, 1);
+            expect(Math.abs(direction === 'rtl' ? a.left - b.right : b.left - a.right)).toBeLessThanOrEqual(1);
+            expect(direction === 'rtl' ? a.right : a.left).toBeCloseTo(direction === 'rtl' ? plane.right : plane.left, 1);
+            const sliders = panel.querySelectorAll<HTMLElement>('[role="slider"]');
+            const input = panel.querySelector<HTMLInputElement>('input[aria-label="Color value"]')!;
+            const preset = panel.querySelector<HTMLButtonElement>('button[aria-pressed]')!;
+            expect(plane.bottom).toBeLessThanOrEqual(sliders[0].getBoundingClientRect().top);
+            expect(sliders[sliders.length - 1].getBoundingClientRect().bottom).toBeLessThanOrEqual(input.getBoundingClientRect().top);
+            expect(restore.getBoundingClientRect().top - input.getBoundingClientRect().bottom).toBeGreaterThanOrEqual(8);
+            expect(preset.getBoundingClientRect().top - b.bottom).toBeGreaterThanOrEqual(8);
+            expect(input.compareDocumentPosition(restore) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+            const before = getComputedStyle(original).backgroundColor;
+            await fireEvent.click(preset);
+            expect(getComputedStyle(current).backgroundColor).not.toBe(before);
+            expect(getComputedStyle(original).backgroundColor).toBe(before);
+            await fireEvent.click(restore);
+            expect(getComputedStyle(current).backgroundColor).toBe(before);
+        });
+    }
+});
