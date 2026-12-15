@@ -1,6 +1,6 @@
 export const meta = {
     title: "颜色面板",
-    description: "内嵌式颜色面板:亮度 / 色度 / 色相 / 透明度 + 文本输入 + 预设色板。",
+    description: "在二维色板上选择颜色，使用滑块或文本输入微调，点击原色恢复。",
 };
 
 import { css } from "@crab-dev/css";
@@ -25,7 +25,7 @@ const ColorPickerPanelDemo = () => {
     return (
         <div
             className={css`
-                width: 280px;
+                width: min(100%, 320px);
                 margin-bottom: 2rem;
             `}
         >

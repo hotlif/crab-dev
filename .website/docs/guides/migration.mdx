@@ -23,6 +23,14 @@ yarn add --exact @crab-dev/rc-button@3.0.1 @crab-dev/rc-line-edit@3.0.1 @crab-de
 
 `Dialog` 默认宽度从 280px 调整到 440px，`useConfirm` 从 22rem 调整到相同宽度。两者在空间充足时默认至少高 220px。已有的 `style.width` 和 `style.height` 可分别覆盖默认值。如果需要保留紧凑的确认框，可设置 `style={{ width: "280px", "--dialog-root-min-height": "0px" }}`，让高度完全由内容决定。
 
+## ColorPicker 选色与提交
+
+- 未提供颜色时，默认色改为蓝色。要保留灰色初始值，使用 `defaultValue={{ lightness: 0.6, chroma: 0, hue: 0 }}`。
+- `allowClear` 保留原有重置行为。新代码用 `allowReset` 恢复本次打开时的颜色，用 `clearValue` 指定清空时立即提交的颜色。
+- 单独传入 `format` 仍能切换格式。需要受控格式时，同时传入 `format` 和 `onFormatChange`。非受控初始格式可用 `defaultFormat`。
+- `showAlpha={false}` 仅隐藏滑块。使用 `allowAlpha={false}` 限制透明色输入。越界通道或分隔符错误会保留输入草稿并提示修正。
+- 用 `onPreviewChange` 更新临时预览，`onValueChange` 更新保存的颜色。请分开维护两者，以免预览回写受控值并替换草稿。
+
 ## Realm 迁移到 Wake 组件地址
 
 继续使用 Webpack 容器时，将默认导入改为 `import { LegacyRealm } from '@crab-dev/rc-realm'`，原属性和单独的模块加载工具仍然可用。旧属性类型改用 `LegacyRealmProps`。
