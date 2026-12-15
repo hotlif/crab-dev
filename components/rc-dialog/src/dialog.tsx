@@ -240,10 +240,23 @@ function Dialog(props: DialogProps) {
                 bottom: auto;
                 margin: 0 auto;
                 width: ${dimensionMinWidth};
-                min-width: min(${dimensionMinWidth}, ${token.root['max-width']});
+                height: auto;
                 max-width: ${token.root['max-width']};
+                max-height: ${token.root['max-height']};
                 padding: 0;
                 overflow: visible;
+                &[open] {
+                    display: grid;
+                    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+                }
+                /* Size the automatic row without imposing a minimum on explicit heights. */
+                &::before {
+                    content: "";
+                    grid-area: 1 / 1;
+                    height: ${token.root['min-height']};
+                    max-height: 100%;
+                    pointer-events: none;
+                }
                 background: transparent;
                 border-radius: ${dimensionBorderRadius};
                 &::backdrop {
@@ -298,7 +311,10 @@ function Dialog(props: DialogProps) {
                             position: relative;
                             transform: ${token.root.transform};
                             box-sizing: border-box;
-                            max-height: min(${token.root['max-height']}, calc(100dvh - var(--dialog-root-top, 0px) - (100vw - ${token.root['max-width']}) / 2));
+                            grid-area: 1 / 1;
+                            display: flex;
+                            flex-direction: column;
+                            & > * { flex-shrink: 0; }
                             overflow: auto;
                             overflow-wrap: anywhere;
                             padding: ${dimensionPadding};
@@ -367,7 +383,10 @@ function Dialog(props: DialogProps) {
                                 )}
                             />
                         </div>, () => [props.header])}
-                        <div>
+                        <div className={css`
+                            flex-grow: 1;
+                            &:not(:has(*)) { text-wrap: balance; }
+                        `}>
                             {() => props.children}
                         </div>
                         {bind(() => props.footer !== undefined ? props.footer : <div

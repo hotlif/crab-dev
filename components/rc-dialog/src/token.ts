@@ -11,6 +11,7 @@ export const vars = defineTokens({
     'root.top': '--dialog-root-top',
     'root.transform': '--dialog-root-transform',
     'root.min-width': '--dialog-root-min-width',
+    'root.min-height': '--dialog-root-min-height',
     'root.max-width': '--dialog-root-max-width',
     'root.max-height': '--dialog-root-max-height',
     'root.padding': '--dialog-root-padding',
@@ -61,15 +62,16 @@ const token = defineTokens({
         'border-color': `var(${vars['root.border-color']}, var(--token-semantic-overlay-dialog-border, transparent))`,
         'top': `var(${vars['root.top']}, 50%)`,
         'transform': `var(${vars['root.transform']}, translateY(calc(var(--dialog-root-top, 0px) - var(--dialog-root-top, 50%))))`,
-        'min-width': `var(${vars['root.min-width']}, 280px)`,
-        'max-width': `var(${vars['root.max-width']}, calc(100vw - var(--token-semantic-space-section-gap, var(--token-global-space-4, 16px)) * 2))`,
-        'max-height': `var(${vars['root.max-height']}, calc(100dvh - var(--token-semantic-space-section-gap, var(--token-global-space-4, 16px)) * 2))`,
+        'min-width': `var(${vars['root.min-width']}, 440px)`,
+        'min-height': `var(${vars['root.min-height']}, 220px)`,
+        'max-width': `var(${vars['root.max-width']}, calc(100% - var(--token-semantic-space-section-gap, var(--token-global-space-4, 16px)) * 2))`,
+        'max-height': `var(${vars['root.max-height']}, calc(100dvh - max(var(--dialog-root-top, 0px), var(--token-semantic-space-section-gap, var(--token-global-space-4, 16px))) - var(--token-semantic-space-section-gap, var(--token-global-space-4, 16px))))`,
         'padding': `var(${vars['root.padding']}, var(--token-semantic-overlay-dialog-padding, var(--token-global-space-5, 20px)))`,
         'border-radius': `var(${vars['root.border-radius']}, var(--token-semantic-shape-overlay, var(--token-global-radius-8, 16px)))`,
         'box-shadow': `var(${vars['root.box-shadow']}, var(--token-semantic-shadow-overlay, var(--token-global-shadow-lg, 0 0 0 1px oklch(0 0 0 / 0.03), 0 4px 8px -2px oklch(0 0 0 / 0.06), 0 12px 20px -4px oklch(0 0 0 / 0.08))))`
     },
     'confirm': {
-        'min-width': `var(${vars['confirm.min-width']}, 22rem)`
+        'min-width': `var(${vars['confirm.min-width']}, 440px)`
     },
     'heading': {
         'margin-bottom': `var(${vars['heading.margin-bottom']}, var(--token-semantic-space-section-gap, var(--token-global-space-4, 16px)))`,

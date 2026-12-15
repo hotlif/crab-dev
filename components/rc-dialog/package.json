@@ -15,6 +15,7 @@
         "generate:docgen": "wake library docgen .",
         "generate:token": "wake library token .",
         "test": "wake test --serial --coverage",
+        "test:browser": "yarn --cwd ../.. exec turbo run build:library --filter=@crab-dev/rc-dialog --filter=@crab-dev/rc-theme && node ../../scripts/prepare-published-css.mjs && yarn test --root src/__tests__/browser",
         "typecheck": "node ../../scripts/typecheck.mjs",
         "lint": "wake lint --format human --root ../.. components/rc-dialog/src components/rc-dialog/docs --env browser --max-warnings 0",
         "check": "node ../../scripts/check-package.mjs",
@@ -60,6 +61,7 @@
         "node": ">=22"
     },
     "crab": {
+        "requiredChecks": ["test:browser"],
         "docsDependencies": [
             "@crab-dev/rc-date-picker",
             "@crab-dev/rc-form",
