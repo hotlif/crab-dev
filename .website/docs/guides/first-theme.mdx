@@ -1,0 +1,74 @@
++++
+title = "6. 调整主题与布局"
+description = "把表单装进卡片，用一处设置调整明暗、大小和间距。"
+kind = "guide"
+status = "experimental"
++++
+
+# 6. 调整主题与布局
+
+上一页已经能保存昵称，但输入框和按钮挨得很近。这一步保留保存逻辑，只调整它们的排列和外观。
+
+## 在入口设置统一外观
+
+用下面的代码替换 `my-card/main.tsx`。保留主题样式的导入，再用 `ConfigProvider` 包住 `App`。它会把设置交给里面的组件，不用给每个输入框和按钮分别指定。
+
+```tsx
+import { mount } from "@crab-dev/aot-dom";
+import ConfigProvider from "@crab-dev/rc-config-provider";
+import "@crab-dev/rc-theme/css/index.css";
+import App from "./App.js";
+
+mount(document.getElementById("root")!,
+    <ConfigProvider colorMode="light" size="medium" density="standard">
+        <App />
+    </ConfigProvider>
+);
+```
+
+## 排好输入框和按钮
+
+把 `my-card/App.tsx` 替换为以下内容。`Card` 给表单加上标题和边界。`Flex` 像一排可以改变方向的格子，`direction="column"` 让内容从上到下排列，`gap={16}` 在相邻内容之间留出 16 像素。
+
+```tsx
+import { useState } from "@crab-dev/aot-dom";
+import Button from "@crab-dev/rc-button";
+import Card from "@crab-dev/rc-card";
+import Flex from "@crab-dev/rc-flex";
+import LineEdit from "@crab-dev/rc-line-edit";
+
+export default function App() {
+    const [name, setName] = useState("小满");
+    const [saved, setSaved] = useState("小满");
+
+    return <Card title="我的名片" variant="outlined">
+        <form onSubmit={event => {
+            event.preventDefault();
+            if (name.trim()) setSaved(name.trim());
+        }}>
+            <Flex direction="column" gap={16}>
+                <LineEdit label="昵称" value={name} onValueChange={setName}
+                    supportingText="必填，不能只输入空格" />
+                <Button type="submit" appearance="primary" disabled={!name.trim()}>
+                    保存名片
+                </Button>
+                <p role="status">已保存的昵称：{saved}</p>
+            </Flex>
+        </form>
+    </Card>;
+}
+```
+
+## 每次只改一个设置
+
+回到 `main.tsx`，每改一项就保存文件，观察卡片里发生了什么。
+
+| 设置 | 试着改成 | 观察哪里 |
+| --- | --- | --- |
+| `colorMode="light"` | `colorMode="dark"` | 卡片的底色和文字颜色 |
+| `size="medium"` | `size="large"` | 输入框和按钮的高度 |
+| `density="standard"` | `density="compact"` | 使用密度设置的组件内部间距 |
+
+`gap={16}` 是你自己指定的固定距离。想让这几项靠近一些，可以改成 `gap={8}`。更多对照见[尺寸与密度](/guides/component-sizing)。
+
+选一组你喜欢的设置，再保存一次昵称，确认外观变化后表单仍能使用。下一步，把这个表单扩展成[完整的个人名片](/guides/profile-card)。

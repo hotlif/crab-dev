@@ -1,0 +1,90 @@
++++
+title = "7. 完成个人名片"
+description = "添加一句话介绍、头像和还原按钮，完成一个可以独立操作的小应用。"
+kind = "guide"
+status = "experimental"
++++
+
+import ProfileCard from "../site/profileCard.js";
+
+# 7. 完成个人名片
+
+这次把编辑区和名片放在一起。试着改一下介绍，先别点保存。名片上的文字应该保持不变，直到你决定采用这次修改。
+
+<ProfileCard />
+
+## 把两项内容一起保存
+
+上一步的 `saved` 是一个昵称字符串。现在用一个对象同时记录 `name` 和 `bio`，分别表示昵称和一句话介绍。`saved.name` 就是上次保存的昵称。
+
+保留[第 6 步的 main.tsx](/guides/first-theme)，把 `my-card/App.tsx` 完整替换为下面的代码。上方示例和本地练习使用同一份组件代码，示例的明暗跟随文档站。
+
+```tsx
+import { useState } from "@crab-dev/aot-dom";
+import Avatar from "@crab-dev/rc-avatar";
+import Button from "@crab-dev/rc-button";
+import Card from "@crab-dev/rc-card";
+import Flex from "@crab-dev/rc-flex";
+import LineEdit from "@crab-dev/rc-line-edit";
+
+export default function App() {
+    const [saved, setSaved] = useState({ name: "小满", bio: "正在学习 Crab UI" });
+    const [name, setName] = useState(saved.name);
+    const [bio, setBio] = useState(saved.bio);
+
+    function restore() {
+        setName(saved.name);
+        setBio(saved.bio);
+    }
+
+    return <Card variant="outlined">
+        <Flex wrap="wrap" gap={24} align="center">
+            <form aria-label="编辑名片" style={{ flex: "1 1 16rem", minWidth: 0 }}
+                onSubmit={event => {
+                    event.preventDefault();
+                    if (name.trim()) setSaved({ name: name.trim(), bio: bio.trim() });
+                }}>
+                <Flex direction="column" gap={16}>
+                    <LineEdit label="昵称" value={name} onValueChange={setName}
+                        maxLength={16} supportingText="必填，不能只输入空格" />
+                    <LineEdit label="一句话介绍" value={bio} onValueChange={setBio} maxLength={40} />
+                    <Flex gap={8} wrap="wrap">
+                        <Button type="submit" appearance="primary" disabled={!name.trim()}>保存名片</Button>
+                        <Button type="button" onClick={restore}>还原</Button>
+                    </Flex>
+                </Flex>
+            </form>
+            <div role="status" style={{ flex: "1 1 14rem", minWidth: 0, overflowWrap: "anywhere" }}>
+                <Card variant="filled">
+                    <Flex direction="column" align="center" gap={8}>
+                        <Avatar>{Array.from(saved.name)[0]}</Avatar>
+                        <strong>{saved.name}</strong>
+                        <span>{saved.bio || "还没有填写介绍"}</span>
+                    </Flex>
+                </Card>
+            </div>
+        </Flex>
+    </Card>;
+}
+```
+
+## 读懂新增的三处变化
+
+- **还原草稿**　`restore` 从 `saved` 读出两项内容，写回输入框。还原按钮使用 `type="button"`，点它不会同时提交表单。
+- **显示头像**　`Array.from(saved.name)[0]` 取出已保存昵称的第一个字符交给 `Avatar`。介绍为空时，`||` 右边的文字会补上提示。
+- **适应窄屏**　外层 `Flex` 允许换行。编辑区和名片放不下时会自动上下排列。`minWidth: 0` 允许两块内容收窄，长文字也可以换行。
+
+## 检查你的成品
+
+1. 输入“林晓”和“喜欢摄影”，按 Enter。头像应变成“林”，名片同时显示新昵称和介绍。
+2. 改掉两个输入框的内容，再点“还原”。应回到上一次保存的“林晓”和“喜欢摄影”。
+3. 只输入空格作为昵称，确认不能保存。按 Tab 找到“还原”，按 Enter 恢复。
+4. 缩窄浏览器窗口，检查输入框和名片能否完整显示。刷新页面，示例回到“小满”。
+
+这次“保存”只更新内存里的状态。关闭或刷新页面后，内容会重置。真正的个人资料页还需要把数据存入浏览器或发送到服务器，等写入成功后再更新名片。
+
+## 下一次自己试试
+
+给名片加一个“所在城市”字段。先参考介绍输入框声明一份草稿，再检查保存、还原和展示三个地方是否都用到了它。最后试着只修改城市，确认昵称没有变化。
+
+想继续做表单，可以学习 [Form 表单](/components/rc-form) 的字段校验。想找其他控件，可以按用途浏览[组件目录](/learn/components)。需要查参数或键盘操作时，再读[公共 API 约定](/guides/public-api)和[无障碍使用指南](/guides/accessibility)。

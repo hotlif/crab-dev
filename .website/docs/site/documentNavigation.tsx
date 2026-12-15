@@ -43,16 +43,18 @@ export function categoryForPath(path: string): NavigationCategory | null {
 
 export function groupsForCategory(groups: NavigationProps["groups"], category: NavigationCategory) {
     if (category === "design") return groups.filter(group => group.id === "design");
-    const visible = groups;
-    const pages = visible.flatMap(group => [...group.pages, ...group.sections.flatMap(section => section.pages)]);
+    const sections = category === "start"
+        ? groups.flatMap(group => group.sections.filter(section => section.id === "project/reference"))
+        : [];
+    const pages = groups.flatMap(group => [...group.pages, ...group.sections.flatMap(section => sections.includes(section) ? [] : section.pages)]);
     const selectedPages = pages.filter(page => categoryForPath(page.slug) === category);
     if (category === "components") {
-        return visible.filter(group => group.id === "components").map(group => ({
+        return groups.filter(group => group.id === "components").map(group => ({
             ...group,
             pages: [...selectedPages.filter(page => page.slug.replace(/^\//, "") === "learn/components"), ...group.pages],
         }));
     }
-    return [{ id: category, title: navigationCategories.find(item => item.id === category)!.heading, pages: selectedPages, sections: [] }];
+    return [{ id: category, title: navigationCategories.find(item => item.id === category)!.heading, pages: selectedPages, sections }];
 }
 
 type DemoEntry = { id: string; title: string; group: string | null };

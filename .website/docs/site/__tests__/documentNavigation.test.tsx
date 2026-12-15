@@ -31,6 +31,18 @@ describe("文档导航", () => {
         expect(groupsForCategory(groups, "design")).toEqual([groups[2]]);
     });
 
+    it("开始只平铺入门步骤，进阶参考保留独立折叠区和部署前缀", () => {
+        const page = (slug: string) => ({ slug, href: "/docs" + slug, title: slug });
+        const pages = [page("/guides/getting-started"), page("/guides/setup")];
+        const reference = { id: "project/reference", title: "进阶参考", expanded: false, active: false, pages: [page("/guides/public-api")] };
+        const groups = [{ id: "project", title: "项目", pages: [], sections: [
+            { id: "project/guides", title: "入门教程", expanded: true, active: true, pages }, reference,
+        ] }];
+        const [start] = groupsForCategory(groups, "start");
+        expect(start!.pages).toEqual(pages);
+        expect(start!.sections).toEqual([reference]);
+    });
+
     it("章节保留原始深链接并排除下级标题，不隐藏正文", async () => {
         const page: PageProps["page"] = {
             slug: "/components/rc-radio", href: "/docs/components/rc-radio", title: "Radio", description: "", status: "stable", draft: false,

@@ -8,7 +8,11 @@ export function createLibraryNavigation(manifest) {
     const groups = [
         { id: "project", title: "项目", pages: ["index"], sections: [
             { id: "learning", title: "组件目录", pages: ["learn/components"] },
-            { id: "guides", title: "使用指南", pages: ["guides/getting-started", "guides/library-architecture", "guides/public-api", "guides/migration", "guides/accessibility"] },
+            { id: "guides", title: "入门教程", pages: [
+                "guides/getting-started", "guides/setup", "guides/first-app", "guides/first-button",
+                "guides/first-interaction", "guides/first-form", "guides/first-theme", "guides/profile-card",
+            ] },
+            { id: "reference", title: "进阶参考", pages: ["guides/public-api", "guides/accessibility", "guides/library-architecture", "guides/migration"] },
         ] },
         { id: "design", title: "设计", pages: ["design/index"], sections: [
             { id: "design-prototypes", title: "组件原型", pages: prototypePages },

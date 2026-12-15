@@ -206,6 +206,28 @@ test("依赖图从真实角色来源生成三类边，排除自身与清单外�
     assert.deepEqual(graph[1].production, []);
 });
 
+test("开始按练习顺序串联可访问的指南，参考资料单独分组", async () => {
+    const navigation = createLibraryNavigation(await loadLibraryManifest());
+    const section = id => JSON.parse(navigation.match(new RegExp('id = "' + id + '"\\ntitle = .*\\npages = (.*)'))?.[1] ?? "[]");
+    const lessons = section("guides");
+    assert.deepEqual(lessons, [
+        "guides/getting-started", "guides/setup", "guides/first-app", "guides/first-button",
+        "guides/first-interaction", "guides/first-form", "guides/first-theme", "guides/profile-card",
+    ]);
+    assert.deepEqual(section("reference"), ["guides/public-api", "guides/accessibility", "guides/library-architecture", "guides/migration"]);
+    for (const [index, slug] of lessons.entries()) {
+        const source = await readFile(new URL(`../../docs/${slug}.mdx`, import.meta.url), "utf8");
+        if (lessons[index + 1]) assert.ok(source.includes(`(/${lessons[index + 1]})`), slug);
+        assert.equal(navigation.split(JSON.stringify(slug)).length - 1, 1);
+    }
+});
+
+test("个人名片的可复制代码与运行示例保持一致", async () => {
+    const source = await readFile(new URL("../../docs/site/profileCard.tsx", import.meta.url), "utf8");
+    const lesson = await readFile(new URL("../../docs/guides/profile-card.mdx", import.meta.url), "utf8");
+    assert.ok(lesson.includes("```tsx\n" + source.trimEnd() + "\n```"));
+});
+
 test("导航与覆盖矩阵从产品清单派生能力族、完整包集合和独立用途", async () => {
     const manifest = await loadLibraryManifest();
     const navigation = createLibraryNavigation(manifest);

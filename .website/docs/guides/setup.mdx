@@ -1,0 +1,59 @@
++++
+title = "1. 准备开发环境"
+description = "安装工具，下载组件库，在空文件夹里开始名片练习。"
+kind = "guide"
+status = "experimental"
++++
+
+# 1. 准备开发环境
+
+你只需要一个代码编辑器、浏览器和终端。终端用来运行命令，可以用编辑器里的“终端”，也可以打开 Windows PowerShell 或 macOS 的“终端”。下面的命令按行执行，等上一条结束再运行下一条。
+
+## 检查电脑上的工具
+
+安装 [Node.js](https://nodejs.org/zh-cn/download) 和 [Git](https://git-scm.com/downloads)，然后重新打开终端。Node.js 用来运行开发工具，Git 用来下载代码。
+
+```sh
+node --version
+git --version
+corepack --version
+```
+
+三行都应输出版本号。Node.js 至少需要 22，第一次安装建议选 24 LTS。Corepack 会读取项目指定的 Yarn 版本，用它安装依赖。如果只有第三行提示找不到命令，运行 `npm install -g corepack` 后再检查一次。
+
+## 下载这次练习用的组件
+
+本教程使用 Crab UI 的 AOT DOM 版本。AOT DOM 负责把组件显示在网页上。如果安装的组件要求 React，就与本教程的运行方式不匹配。我们直接使用仓库中的组件和配套工具，整个练习不需要单独安装组件包。
+
+在希望存放练习的文件夹打开终端，执行以下命令。已经有这份仓库的读者可以直接在仓库根目录继续下一节。
+
+```sh
+git clone --branch canary --depth 1 https://github.com/hotlif/crab-dev.git
+cd crab-dev
+```
+
+用编辑器打开 `crab-dev` 文件夹。你会看到 `package.json` 和 `yarn.lock`，它们记录了项目使用的工具和依赖版本。
+
+## 安装依赖并构建组件
+
+确认终端仍在 `crab-dev`，依次执行下面两行。首次运行 Corepack 时，如果提示下载项目指定的 Yarn，确认后继续。
+
+```sh
+corepack yarn install --immutable
+corepack yarn build:library
+```
+
+第一行按锁定版本安装依赖。第二行把组件源码编译成应用可以导入的文件。等到构建显示成功再继续。这个项目使用 Yarn PnP，安装后看不到 `node_modules` 是正常的。
+
+## 建立练习目录
+
+```sh
+cd .website
+mkdir my-card
+```
+
+`.website` 是仓库里已经配置好组件依赖的工作区。我们借用它的开发工具，只在新建的 `my-card` 里写代码。编辑器里如果看不到点开头的目录，请开启显示隐藏文件。
+
+**检查一下**　终端现在停在 `crab-dev/.website`，里面有一个空的 `my-card` 文件夹。后续的启动命令都在这里执行，先不要进入 `my-card`。
+
+下一步，去[运行第一个页面](/guides/first-app)。

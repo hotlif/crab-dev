@@ -1,0 +1,55 @@
++++
+title = "2. 运行第一个页面"
+description = "写下第一行界面代码，让浏览器显示“我的名片”。"
+kind = "guide"
+status = "experimental"
++++
+
+# 2. 运行第一个页面
+
+在编辑器里找到 `.website/my-card`。新建两个文件，分别命名为 `App.tsx` 和 `main.tsx`。`.tsx` 允许在代码里用类似 HTML 的标签描述页面。
+
+## 写一个标题
+
+把以下内容保存为 `my-card/App.tsx`。后续几步都在这个文件里增加功能。
+
+```tsx
+export default function App() {
+    return <h1>我的名片</h1>;
+}
+```
+
+`App` 是你写的第一个组件。它是一个函数，返回要显示的标题。`export default` 让另一个文件可以导入这个组件。
+
+## 把组件放进页面
+
+把以下内容保存为 `my-card/main.tsx`。这个文件是应用的入口。
+
+```tsx
+import { mount } from "@crab-dev/aot-dom";
+import App from "./App.js";
+
+mount(document.getElementById("root")!, <App />);
+```
+
+Wake 是运行这次练习的开发工具。它提供一个带有 `id="root"` 的空容器，`mount` 把 `<App />` 放进去。这里的 `!` 表示我们知道容器存在。Wake 会把 `./App.js` 解析到刚写的 `App.tsx`，不需要新建第三个文件。
+
+## 启动并查看效果
+
+回到停在 `crab-dev/.website` 的终端，运行下面这一行。
+
+```sh
+corepack yarn wake dev my-card --entry my-card/main.tsx
+```
+
+等终端出现 `Local`，在浏览器打开它后面的地址。通常是 `http://127.0.0.1:5173/`，以实际输出为准。你应该看到一行大标题 **我的名片**。保持终端运行，接下来可以边写边看。
+
+把 `App.tsx` 里的标题改成“林晓的名片”并保存。浏览器里出现新标题，说明你找对了文件。
+
+## 如果页面没有出现
+
+- 提示找不到入口文件，确认终端位于 `.website`，文件名为 `my-card/main.tsx`，末尾没有多余的 `.txt`。
+- 提示端口已占用，在启动命令末尾加上 `--port 5174`，打开新地址。
+- 想停止服务，在终端按 Ctrl+C。下次从仓库根目录执行 `cd .website`，再运行本页的启动命令即可。
+
+下一步，在标题下[添加保存按钮](/guides/first-button)。
