@@ -77,7 +77,7 @@ describe('Picker focus branches in a browser', () => {
     it('keeps a TimePicker draft when returning from the panel to its field, then discards it on branch exit', async () => {
         const changed = mock.fn();
         const opened = mock.fn();
-        await render(<><TimePicker aria-label="Time" defaultValue={{ hour: 9, minute: 30, second: 0 }} panelProps={{ defaultMode: 'input' }} onValueChange={changed} onOpenChange={opened} /><button type="button">Outside</button></>);
+        const view = await render(<><TimePicker aria-label="Time" defaultValue={{ hour: 9, minute: 30, second: 0 }} panelProps={{ defaultMode: 'input' }} onValueChange={changed} onOpenChange={opened} /><button type="button">Outside</button></>);
         const field = screen.getByRole('textbox', { name: 'Time' });
         await userEvent.setup().click(field);
         const hour = screen.getByRole('textbox', { name: '小时' });
@@ -93,6 +93,10 @@ describe('Picker focus branches in a browser', () => {
         expect(opened).toHaveBeenCalledTimes(2);
         expect(opened).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: 'focus-out' }));
         expect(document.activeElement).toBe(outside);
+        await view.unmount();
+        // Floating UI disconnects its observer but may have queued one reobserve frame.
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        expect(screen.queryByRole('dialog')).toBeNull();
     });
 
     it('only requests a controlled close and leaves external open updates silent', async () => {
