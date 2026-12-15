@@ -266,6 +266,7 @@ const uiRawColorAllowlist = new Map([
         allowExactLines(
             "serializing user color data to requested output formats",
             [
+                "return `oklch(${value.lightness} ${value.chroma} ${value.hue} / ${value.alpha ?? 1})`;",
                 "return alpha < 1 ? `rgba(${r}, ${g}, ${b}, ${round(alpha, 2)})` : `rgb(${r}, ${g}, ${b})`;",
                 "return alpha < 1 ? `hsla(${hh}, ${ss}%, ${ll}%, ${round(alpha, 2)})` : `hsl(${hh}, ${ss}%, ${ll}%)`;",
                 "return alpha < 1 ? `oklch(${core} / ${round(alpha, 2)})` : `oklch(${core})`;",
