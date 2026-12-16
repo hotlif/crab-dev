@@ -61,6 +61,6 @@
         ]
     },
     "peerDependencies": {
-        "@crab-dev/aot-dom": "^0.4.0"
+        "@crab-dev/aot-dom": "^0.4.1"
     }
 }
