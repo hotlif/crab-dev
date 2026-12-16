@@ -1,12 +1,12 @@
-import { useEffect, useEvent, useRef, type Child } from '@crab-dev/aot-dom';
+import { useEffect, useRef, type Child } from '@crab-dev/aot-dom';
 
 /** 短暂提交只拦截修改，不改变字段外观、焦点或滚动位置。 */
 export default function BusyRegion({ busy, className, children }: { busy: boolean; className?: string; children: Child }) {
     // 可变实例状态：在浏览器写入输入内容前拦截输入法、粘贴等原生编辑事件。
     const root = useRef<HTMLDivElement>(null);
-    const beforeInput = useEvent((event: Event) => {
+    const beforeInput = (event: Event) => {
         if (busy) { event.preventDefault(); event.stopPropagation(); }
-    });
+    };
     useEffect(() => {
         const node = root.current;
         if (!node) return;

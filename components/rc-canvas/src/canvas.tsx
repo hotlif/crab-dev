@@ -1,5 +1,5 @@
 import { invalidateTextFonts } from './renderer/text-atlas.js';
-import { type CSSProperties, type Child, type RefTarget, mergeRefs, useEffect, useEvent, useLayoutEffect, useRef, useState } from '@crab-dev/aot-dom';
+import { type CSSProperties, type Child, type RefTarget, mergeRefs, useEffect, useLayoutEffect, useRef, useState } from '@crab-dev/aot-dom';
 import { CanvasContext, type CanvasContextValue, type HitEntry } from './context/canvas-context.js';
 import { CanvasPaletteContext } from './context/palette-context.js';
 import { WebGLRenderer } from './renderer/renderer.js';
@@ -129,7 +129,7 @@ function Canvas({
     tabIndex = 0,
     onRender,
 }: CanvasProps) {
-    const notifyRender = useEvent(() => onRender?.());
+    const notifyRender = () => onRender?.();
     // fillParent 模式下由 ResizeObserver 驱动容器尺寸
     const [containerSize, setContainerSize] = useState({ width: propWidth ?? 0, height: propHeight ?? 0 });
     const effectiveWidth = fillParent ? containerSize.width : (propWidth ?? 0);
@@ -229,14 +229,14 @@ function Canvas({
     // 可变实例状态 ref：Viewport 注入的 fitView 回调
     const fitViewRef = useRef<((padding?: number) => void) | null>(null);
 
-    const refreshPalette = useEvent(() => {
+    const refreshPalette = () => {
         clearColorCache();
         clearCanvasColorResolutionCache(colorProbeRef.current);
         const next = resolveCanvasPalette(rawPalette(), colorProbeRef.current);
         setResolvedPalette(previous => canvasPalettesEqual(previous, next) ? previous : next);
         setPaletteRevision(previous => previous + 1);
         dirtyRef.current = true;
-    });
+    };
 
     useLayoutEffect(() => {
         const handleThemeChange = () => refreshPalette();

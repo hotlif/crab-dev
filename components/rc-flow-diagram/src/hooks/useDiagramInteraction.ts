@@ -1,4 +1,4 @@
-import { useEffect, useEvent, useLayoutEffect, useRef, useState } from '@crab-dev/aot-dom';
+import { useEffect, useLayoutEffect, useRef, useState } from '@crab-dev/aot-dom';
 import type { InteractionCancelReason, InteractionEvent } from '../types.js';
 
 export interface DiagramInteractionOptions<T> {
@@ -42,7 +42,7 @@ export function useDiagramInteraction<T>({ revision, disabled = false, active = 
         return true;
     }
 
-    const cancelFromEffect = useEvent(cancel);
+    const cancelFromEffect = cancel;
     useLayoutEffect(() => {
         if (disabled) cancelFromEffect('disabled');
         else if (!active) cancelFromEffect('inactive');

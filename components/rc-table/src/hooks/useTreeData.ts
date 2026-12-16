@@ -1,4 +1,4 @@
-import { bind, type Key, useEvent, useState } from "@crab-dev/aot-dom";
+import { bind, type Key, useState } from "@crab-dev/aot-dom";
 import type { Row, TreeRowMeta } from "../types.js";
 import { buildTreeDisplayRows } from "../util.js";
 
@@ -51,7 +51,7 @@ export function useTreeData<T extends Row>({
 
     const isTree = treeData && !!getChildRows;
 
-    const toggleTreeRow = useEvent((id: Key) => {
+    const toggleTreeRow = (id: Key) => {
         const base: Set<Key> = (() => {
             if (currentExpandedSet != null) return new Set(currentExpandedSet);
             if (defaultTreeExpandAll) return new Set<Key>(readFlatRowsLayout().allExpandableIds);
@@ -64,7 +64,7 @@ export function useTreeData<T extends Row>({
         }
         if (expandedRowIds == null) setInnerExpandedIds(base);
         onExpandedRowIdsChange?.(base);
-    });
+    };
 
     return { get flatRows() { return readFlatRowsLayout().flatRows; }, get treeRowMetaMap() { return readFlatRowsLayout().treeRowMetaMap; }, get isTree() { return isTree; }, get toggleTreeRow() { return toggleTreeRow; } };
 }

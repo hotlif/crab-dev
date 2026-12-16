@@ -1,4 +1,4 @@
-import { useEvent, useEffect, useState, type Key, type Ref } from "@crab-dev/aot-dom";
+import { useEffect, useState, type Key, type Ref } from "@crab-dev/aot-dom";
 import type { ColumnType, Row } from "../types.js";
 import type { InternalExpandedRow, InternalGroupRow } from "../util.js";
 import { isInternalRow } from "../util.js";
@@ -59,16 +59,16 @@ export function useCellEditNav<T extends Row>({
         if (!rowExists || !columnExists) setEditingCellPos(null);
     });
 
-    const isEditableCell = useEvent((rowIndex: number, columnIndex: number): boolean => {
+    const isEditableCell = (rowIndex: number, columnIndex: number): boolean => {
         const row = displayRows[rowIndex];
         if (!row || isInternalRow(row)) return false;
         if (skipCellSet.has(getCellKey(rowIndex, columnIndex))) return false;
         const col = (bottomColumnsRef.current ?? [])[columnIndex];
         if (!col || !col.editRender || col.name === selectionColumnName) return false;
         return true;
-    });
+    };
 
-    const findNext = useEvent((
+    const findNext = (
         rowIndex: number,
         columnIndex: number,
         direction: Exclude<CellNavDirection, 'escape'>,
@@ -109,21 +109,21 @@ export function useCellEditNav<T extends Row>({
             }
         }
         return null;
-    });
+    };
 
-    const startCellEdit = useEvent((rowIndex: number, columnIndex: number) => {
+    const startCellEdit = (rowIndex: number, columnIndex: number) => {
         if (editType !== 'cell') return;
         const row = displayRows[rowIndex];
         const column = (bottomColumnsRef.current ?? [])[columnIndex];
         if (!row || isInternalRow(row) || !column) return;
         setEditingCellPos({ rowId: row.id, columnName: column.name });
-    });
+    };
 
-    const exitCellEdit = useEvent(() => {
+    const exitCellEdit = () => {
         setEditingCellPos(null);
-    });
+    };
 
-    const navigateCellEdit = useEvent((
+    const navigateCellEdit = (
         rowIndex: number,
         columnIndex: number,
         direction: Exclude<CellNavDirection, 'escape'>,
@@ -139,7 +139,7 @@ export function useCellEditNav<T extends Row>({
             ? { rowId: row.id, columnName: column.name }
             : null);
         return next;
-    });
+    };
 
     return { get editingCellPos() { return editingCellPos; }, get startCellEdit() { return startCellEdit; }, get exitCellEdit() { return exitCellEdit; }, get navigateCellEdit() { return navigateCellEdit; } };
 }

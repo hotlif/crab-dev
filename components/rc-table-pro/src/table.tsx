@@ -1,5 +1,5 @@
 import { useComponentSize, useConfig, useLocale, type ConfigSize, type ConfigDensity } from '@crab-dev/rc-config-provider';
-import { bind, mergeProps, useLayoutEffect, type HTMLAttributes, type Child, type Key, type RefTarget, useEffect, useEvent, useState, useRef, useImperativeHandle } from "@crab-dev/aot-dom";
+import { bind, mergeProps, useLayoutEffect, type HTMLAttributes, type Child, type Key, type RefTarget, useEffect, useState, useRef, useImperativeHandle } from "@crab-dev/aot-dom";
 import Table, { type Row, type TableProps, type FilterEditorParam, type MergeCell, type GroupCellRenderParam, type SortColumn, type RowSelection, type CellEditRecord, type TableStateProps, type TableHandle, type TableRowRange } from "@crab-dev/rc-table";
 import Tree, { NodeType, OverStateEnum } from "@crab-dev/rc-tree";
 import Checkbox from "@crab-dev/rc-checkbox";
@@ -288,9 +288,9 @@ function TableProView<T extends Row>({
     });
     const viewKey = () => JSON.stringify([colMgmt.revision, queryState(), tableData.filters]);
     const previousView = useRef(viewKey());
-    const notifyView = useEvent(() => onStateChange?.({
+    const notifyView = () => onStateChange?.({
         ...buildCurrentState(colMgmt.rawColumnsRef.current, tableData.filters), ...queryState(),
-    }));
+    });
     useLayoutEffect(() => {
         if (!colMgmt.columnsLoading && !colMgmt.columnsError && previousView.current !== viewKey()) {
             previousView.current = viewKey();

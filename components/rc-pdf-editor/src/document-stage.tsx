@@ -1,5 +1,5 @@
 import { usePdfLocale } from './locale.js';
-import { bind, useEffect, useEvent, useLayoutEffect, useRef, useState, type Child } from '@crab-dev/aot-dom';
+import { bind, useEffect, useLayoutEffect, useRef, useState, type Child } from '@crab-dev/aot-dom';
 import Canvas, { CanvasImage, Group, Rect, SEMANTIC_CANVAS_PALETTE } from '@crab-dev/rc-canvas';
 import Virtual, { type VirtualHandle } from '@crab-dev/rc-virtual';
 import { bitmap, type PdfClient } from './client.js';
@@ -38,7 +38,7 @@ function PagePreview({ client, item, revision, zoom, paint, onError }: {
     }), error => onError(error));
     // 可变实例状态：纹理上传后等共享 Canvas 完整绘制，再交接这页的前后帧。
     const uploaded = useRef<number | undefined>(undefined);
-    const afterPaint = useEvent(() => { if (buffer.back && uploaded.current === buffer.back.id) buffer.present(buffer.back); });
+    const afterPaint = () => { if (buffer.back && uploaded.current === buffer.back.id) buffer.present(buffer.back); };
     useEffect(() => { const notify = () => afterPaint(); paint.add(notify); return () => { paint.delete(notify); }; });
     return <Group x={item.x} y={item.y} scaleX={zoom} scaleY={zoom}>
         <Rect x={0} y={0} width={item.page.width} height={item.page.height} fill={token.canvas.paper['background-color']} />
@@ -88,7 +88,7 @@ export default function DocumentStage(props: DocumentStageProps) {
     };
     // 例外 3：按页面身份及尺寸值稳定依赖，避免对象编辑或选择变化使滚动重新定位。
     const layoutKey = () => `${props.viewport.zoom}:${props.width}:${props.height}:${gap}:${props.pages.map(item => `${item.id},${item.width},${item.height}`).join(';')}`;
-    const syncLayout = useEvent(() => {
+    const syncLayout = () => {
         const old = previous.current;
         appliedLayout.current = layoutKey();
         if (appliedNavigation.current !== props.navigation.sequence) {
@@ -103,10 +103,10 @@ export default function DocumentStage(props: DocumentStageProps) {
         }
         zoomAnchor.current = undefined;
         previous.current = layout();
-    });
+    };
     useLayoutEffect(() => { syncLayout(); }, () => [layoutKey(), props.navigation.sequence]);
 
-    const wheelZoom = useEvent((delta: number, clientX: number, clientY: number) => {
+    const wheelZoom = (delta: number, clientX: number, clientY: number) => {
         const box = root.current?.getBoundingClientRect();
         if (!box || props.width < 1 || props.height < 1) return;
         const zoom = Math.max(0.1, Math.min(8, props.viewport.zoom * Math.exp(-delta * 0.002)));
@@ -115,8 +115,8 @@ export default function DocumentStage(props: DocumentStageProps) {
         const y = Math.max(0, Math.min(props.height, (clientY - box.top) * props.height / Math.max(1, box.height)));
         zoomAnchor.current = documentAnchor(layout(), position.current.left, position.current.top, x, y);
         props.onViewport({ ...props.viewport, zoom });
-    });
-    const regionWheel = useEvent((event: WheelEvent) => {
+    };
+    const regionWheel = (event: WheelEvent) => {
         if (!props.regionSelection) return false;
         event.preventDefault(); event.stopPropagation();
         if (!event.ctrlKey && !event.metaKey) {
@@ -124,7 +124,7 @@ export default function DocumentStage(props: DocumentStageProps) {
             seek(position.current.left + event.deltaX * factor, position.current.top + event.deltaY * factor);
         }
         return true;
-    });
+    };
     useEffect(() => {
         const node = root.current;
         if (!node) return;

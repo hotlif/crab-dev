@@ -1,4 +1,4 @@
-import { useEvent, useImperativeHandle, useLayoutEffect, useRef, useState, type Key, type RefTarget, type Ref } from '@crab-dev/aot-dom';
+import { useImperativeHandle, useLayoutEffect, useRef, useState, type Key, type RefTarget, type Ref } from '@crab-dev/aot-dom';
 import type { UniformVirtualAxis, VirtualHandle } from '@crab-dev/rc-virtual';
 import type { Row, TableHandle, TableScrollToRowOptions } from '../types.js';
 import { isInternalRow, type InternalExpandedRow, type InternalGroupRow } from '../util.js';
@@ -72,7 +72,7 @@ export function useTableHandle<T extends Row>({ ref, rootRef, virtualRef, displa
     }, []);
 
     // 稳定命令例外：调用方可保存 handle，查询和布局更新不改变命令身份。
-    const scrollTo = useEvent((destination: ScrollTarget, scrollOptions?: TableScrollToRowOptions): Promise<boolean> => {
+    const scrollTo = (destination: ScrollTarget, scrollOptions?: TableScrollToRowOptions): Promise<boolean> => {
         if (!mounted.current) return Promise.reject(new globalThis.DOMException('Table is unmounted', 'AbortError'));
         pending.current?.reject(new globalThis.DOMException('Scroll was superseded', 'AbortError'));
         return new Promise<boolean>((resolve, reject) => {
@@ -80,10 +80,10 @@ export function useTableHandle<T extends Row>({ ref, rootRef, virtualRef, displa
             // 先完成一次 DOM 提交，再读取行布局，支持 await refresh() 后立即定位新数据。
             requestCommit(version => version + 1);
         });
-    });
-    const scrollToRow = useEvent<TableHandle['scrollToRow']>((rowId, options) => scrollTo({ rowId }, options));
-    const scrollToRowIndex = useEvent<TableHandle['scrollToRowIndex']>((rowIndex, options) => scrollTo({ rowIndex }, options));
-    const focus = useEvent(() => {
+    };
+    const scrollToRow: TableHandle['scrollToRow'] = (rowId, options) => scrollTo({ rowId }, options);
+    const scrollToRowIndex: TableHandle['scrollToRowIndex'] = (rowIndex, options) => scrollTo({ rowIndex }, options);
+    const focus = () => {
         const root = latestRoot.current.current;
         if (!mounted.current || !root?.isConnected) return;
         const previous = lastFocus.current;
@@ -93,7 +93,7 @@ export function useTableHandle<T extends Row>({ ref, rootRef, virtualRef, displa
             if (root.ownerDocument.activeElement === previous) return;
         }
         root.focus({ preventScroll: true });
-    });
+    };
     useImperativeHandle(ref, () => ({ scrollToRow, scrollToRowIndex, focus }), () => [scrollToRow, scrollToRowIndex, focus]);
 
     useLayoutEffect(() => {

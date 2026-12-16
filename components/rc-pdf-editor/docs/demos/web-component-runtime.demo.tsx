@@ -1,4 +1,4 @@
-import { useEffect, useEvent, useRef, useState } from '@crab-dev/aot-dom';
+import { useEffect, useRef, useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import type { PdfEditorElement, PdfEditorState, PdfExportResult } from '@crab-dev/rc-pdf-editor';
 import { useConfig } from '@crab-dev/rc-config-provider';
@@ -14,13 +14,13 @@ export default function WebComponentRuntimeDemo() {
     const config = useConfig(), mount = useRef<HTMLDivElement>(null), element = useRef<PdfEditorElement>(null);
     const [state, setState] = useState<PdfEditorState>(), [failure, setFailure] = useState('');
     const [saved, setSaved] = useState(false), [exported, setExported] = useState<PdfExportResult>(), [url, setUrl] = useState('');
-    const applyConfiguration = useEvent((editor: PdfEditorElement) => {
+    const applyConfiguration = (editor: PdfEditorElement) => {
         editor.designSystem = config.designSystem; editor.colorMode = config.colorMode;
         editor.size = config.size; editor.density = config.density; editor.brandColor = config.brandColor;
         editor.locale = config.locale; editor.direction = config.direction;
         editor.nonce = config.nonce ?? '';
         if (config.nonce === undefined) editor.removeAttribute('nonce');
-    });
+    };
     useEffect(() => {
         let cancelled = false, instance: PdfEditorElement | undefined;
         const script = globalThis.document.createElement('script');

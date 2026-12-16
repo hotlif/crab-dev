@@ -1,4 +1,4 @@
-import { useCell, useEffect, useEvent, useRef } from "@crab-dev/aot-dom";
+import { useCell, useEffect, useRef } from "@crab-dev/aot-dom";
 import { readSource, type Source } from "./source.js";
 
 /** A pausable one-shot deadline; does not schedule animation frames. */
@@ -8,7 +8,7 @@ export function useCountdown(duration: Source<number>, paused: Source<boolean>, 
     const previous = useRef({ duration: remaining.current, resetKey: readSource(resetKey) });
     const [snapshot, setSnapshot] = useCell(remaining.current);
     const enabled = Boolean(onFinish);
-    const finish = useEvent(() => onFinish?.());
+    const finish = () => onFinish?.();
 
     useEffect(() => {
         const ms = readSource(duration);

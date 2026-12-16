@@ -1,7 +1,7 @@
 const controls = new Set('as await break case catch continue debugger default do else export finally for from if import of return switch throw try while yield'.split(' '));
 const keywords = new Set('abstract async class const declare delete enum extends function get implements in infer instanceof interface keyof let namespace new private protected public readonly satisfies set static super this type typeof var'.split(' '));
 const types = new Set('any bigint boolean never number object string symbol unknown void'.split(' '));
-const aot = new Set('bind createContext createPortal flushSync mergeProps mergeRefs mount useBeforeUpdate useCell useContext useContextReader useEffect useEvent useId useImperativeHandle useLayoutEffect useRef useState useSyncExternalStore'.split(' '));
+const aot = new Set('bind createContext createPortal flushSync mergeProps mergeRefs mount useBeforeUpdate useCell useContext useContextReader useEffect useId useImperativeHandle useLayoutEffect useRef useState useSyncExternalStore'.split(' '));
 
 type Mode = 'js' | 'tag' | 'text' | 'template';
 

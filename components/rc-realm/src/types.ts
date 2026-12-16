@@ -17,7 +17,7 @@ export interface SharedVersionEntry {
     eager?: boolean;
 }
 
-/** 形如 `{ '@crab-dev/aot-dom': { '0.2.0': SharedVersionEntry } }` */
+/** 形如 `{ '@crab-dev/aot-dom': { '0.4.0': SharedVersionEntry } }` */
 export type ShareScope = Record<string, Record<string, SharedVersionEntry>>;
 
 /** remoteEntry 暴露的容器（var 型挂在 globalThis[scope]；module 型是 ESM 命名空间或其 default） */

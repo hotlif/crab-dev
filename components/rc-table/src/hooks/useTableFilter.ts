@@ -1,4 +1,4 @@
-import { useEvent, useState } from "@crab-dev/aot-dom";
+import { useState } from "@crab-dev/aot-dom";
 import type { ColumnType, Row } from "../types.js";
 
 export function useTableFilter<T extends Row>({ filterBar, filters, bottomColumns, onFilterChange }: {
@@ -17,7 +17,7 @@ export function useTableFilter<T extends Row>({ filterBar, filters, bottomColumn
     const filterKeywordMap = filters ?? innerFilterKeywordMap;
     const isFilterEnabled = filterBar === true;
 
-    const handleFilterValueChange = useEvent((columnIndex: number, keyword: string) => {
+    const handleFilterValueChange = (columnIndex: number, keyword: string) => {
         const column = bottomColumns[columnIndex];
         if (!column) return;
         const next = { ...filterKeywordMap };
@@ -32,7 +32,7 @@ export function useTableFilter<T extends Row>({ filterBar, filters, bottomColumn
         }, {});
         if (filters == null) setInnerFilterKeywordMap(normalizedNext);
         onFilterChange?.(normalizedNext);
-    });
+    };
 
     return { get filterKeywordMap() { return filterKeywordMap; }, get isFilterEnabled() { return isFilterEnabled; }, get handleFilterValueChange() { return handleFilterValueChange; } };
 }

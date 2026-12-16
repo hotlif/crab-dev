@@ -1,4 +1,4 @@
-import { bind, useBeforeUpdate, useContext, useEffect, useEvent, useState } from '@crab-dev/aot-dom';
+import { bind, useBeforeUpdate, useContext, useEffect, useState } from '@crab-dev/aot-dom';
 import type { Child } from '@crab-dev/aot-dom';
 import { LocationContext, MatchesContext, NavigationContext, OutletContext, RouteContext, } from './contexts.js';
 import type { LocationContextValue, NavigationContextValue, RouteContextValue, } from './contexts.js';
@@ -114,16 +114,16 @@ export function useBlocker(shouldBlock: boolean | BlockerFunction): Blocker {
         ...location,
         pathname: stripBasename(location.pathname, normalizeBasename(basename)) ?? location.pathname,
     });
-    const evaluate = useEvent((args: BlockerFunctionArgs): boolean => (
+    const evaluate = (args: BlockerFunctionArgs): boolean => (
         typeof shouldBlock === 'boolean' ? shouldBlock : shouldBlock({
             ...args,
             currentLocation: toAppLocation(args.currentLocation),
             nextLocation: toAppLocation(args.nextLocation),
         })
-    ));
-    const update = useEvent((next: Blocker): void => {
+    );
+    const update = (next: Blocker): void => {
         setBlocker(next.state === 'unblocked' ? next : { ...next, location: toAppLocation(next.location) });
-    });
+    };
     useEffect(() => history.block(evaluate, update));
     return {
         get state() { return blocker.state; },

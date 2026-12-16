@@ -60,9 +60,9 @@ yarn add --exact @crab-dev/rc-button@3.0.1 @crab-dev/rc-line-edit@3.0.1 @crab-de
 
 ## 迁入 AOT DOM
 
-宿主安装 `@crab-dev/aot-dom@^0.2.0`，让应用和组件共享同一份运行时。原有的
-`^0.1.x` 范围不包含 `0.2.0`，升级时请同步更新宿主依赖和远程模块的共享配置。
-使用 Wake 0.2.0 和同版本的 Crab CSS 编译 TSX。将 TypeScript 的 `jsxImportSource` 指向 `@crab-dev/aot-dom`，
+宿主安装 `@crab-dev/aot-dom@^0.4.0`，让应用和组件共享同一份运行时。原有的
+`^0.2.x` 范围不包含 `0.4.0`，升级时请同步更新宿主依赖和远程模块的共享配置。
+使用 Wake 0.4.1 和同版本的 Crab CSS 编译 TSX。将 TypeScript 的 `jsxImportSource` 指向 `@crab-dev/aot-dom`，
 保留自动 JSX 模式。样式包与令牌包仍可单独消费。
 
 将应用入口改为 `mount(container, <App />)`，保留返回的清理函数，退出时调用它。

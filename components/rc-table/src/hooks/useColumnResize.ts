@@ -1,4 +1,4 @@
-import { type DOMEvent, type Ref, useEvent, useEffect, useRef, useState } from "@crab-dev/aot-dom";
+import { type DOMEvent, type Ref, useEffect, useRef, useState } from "@crab-dev/aot-dom";
 
 export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
     bottomColumnsRef: Ref<{ name: string }[]>
@@ -19,15 +19,15 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
     const previousBodyStyleRef = useRef<{ body: HTMLElement; cursor: string; userSelect: string } | null>(null);
     // 全局 mouseup 监听通过实时属性读取最新回调。
 
-    const restoreBodyStyles = useEvent(() => {
+    const restoreBodyStyles = () => {
         const previous = previousBodyStyleRef.current;
         if (!previous) return;
         previous.body.style.cursor = previous.cursor;
         previous.body.style.userSelect = previous.userSelect;
         previousBodyStyleRef.current = null;
-    });
+    };
 
-    const handleResizeMouseDown = useEvent((columnIndex: number, e: DOMEvent<HTMLDivElement, MouseEvent>) => {
+    const handleResizeMouseDown = (columnIndex: number, e: DOMEvent<HTMLDivElement, MouseEvent>) => {
         e.preventDefault();
         e.stopPropagation();
         const column = bottomColumnsRef.current[columnIndex];
@@ -47,9 +47,9 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
         };
         body.style.cursor = "col-resize";
         body.style.userSelect = "none";
-    });
+    };
 
-    const handleResizeKeyDown = useEvent((columnIndex: number, delta: number) => {
+    const handleResizeKeyDown = (columnIndex: number, delta: number) => {
         const MIN_COL_WIDTH = 30;
         const column = bottomColumnsRef.current[columnIndex];
         if (!column) return;
@@ -57,7 +57,7 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
         const newWidth = Math.max(MIN_COL_WIDTH, currentWidth + delta);
         setResizedWidths(prev => ({ ...prev, [column.name]: newWidth }));
         onColumnResize?.(column.name, newWidth);
-    });
+    };
 
     useEffect(() => {
         const document = rootRef?.current?.ownerDocument ?? globalThis.document;

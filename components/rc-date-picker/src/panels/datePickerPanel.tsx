@@ -73,7 +73,7 @@ const DatePickerPanel = ({
     const { locale, messages } = usePickerLocale(() => localeProp);
     const { direction } = useConfig();
     const isRtl = (restProps.dir ?? direction) === 'rtl';
-    const defaultZone = temporal.Now.timeZoneId();
+    const defaultZone = temporal().Now.timeZoneId();
     const timeZone = zone ?? defaultZone;
     const selectValues = selectedDates ?? [];
     const viewValue = value.withTimeZone(timeZone);

@@ -4,7 +4,6 @@ import { fireEvent, render, renderComponent, screen } from '@crab-dev/wake/test/
 import type { Child } from '@crab-dev/aot-dom';
 import type { PickerValueChangeDetails } from '../types.js';
 import { setupTimePickerDOM } from './timePicker-test-helpers.js';
-import { Temporal as TemporalValue } from '@js-temporal/polyfill';
 import { toPickerDateTime } from '../temporal.js';
 
 const dispatch = mock.fn();
@@ -25,7 +24,7 @@ beforeAll(async () => {
 });
 describe('Picker field and panel boundaries', () => {
     it('preserves the supplied sub-millisecond precision when confirming an unchanged value', async () => {
-        const initial = toPickerDateTime(TemporalValue.ZonedDateTime.from('2026-06-15T09:30:00.123456789+08:00[Asia/Shanghai]'));
+        const initial = toPickerDateTime(Temporal.ZonedDateTime.from('2026-06-15T09:30:00.123456789+08:00[Asia/Shanghai]'));
         let confirmed: Temporal.ZonedDateTime | null = null;
         await render(<DatePicker value={initial} timeZone="Asia/Shanghai" onValueChange={next => { confirmed = next; }} />);
         await fireEvent.click(screen.getByRole('button', { name: '确定' }));

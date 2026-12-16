@@ -1,4 +1,4 @@
-import { bind, useEvent, useRef, useState } from "@crab-dev/aot-dom";
+import { bind, useRef, useState } from "@crab-dev/aot-dom";
 import type { ColumnType, Row, SortColumn, SortDirection } from "../types.js";
 import { getDataValueAccessor } from "../valueAccess.js";
 import { useLocale } from '@crab-dev/rc-config-provider';
@@ -51,7 +51,7 @@ export function useColumnSort<T extends Row>({ rows, columns, sortColumns: sortC
         return map;
     }, () => [columns]);
 
-    const handleSort = useEvent((columnName: string, isMulti: boolean = false) => {
+    const handleSort = (columnName: string, isMulti: boolean = false) => {
         const current = sortColumns.find(sc => sc.columnName === columnName);
         let next: SortColumn[];
 
@@ -77,7 +77,7 @@ export function useColumnSort<T extends Row>({ rows, columns, sortColumns: sortC
 
         if (!isControlled) setInnerSortColumns(next);
         onSortColumnsChangeRef.current?.(next);
-    });
+    };
 
     const readSortedRows = bind(() => {
         if (sortColumns.length === 0) return rows;
@@ -109,7 +109,7 @@ export function useColumnSort<T extends Row>({ rows, columns, sortColumns: sortC
         });
     }, () => [rows, sortColumns, readColumnInfoMap(), locale]);
 
-    const getSortState = useEvent((columnName: string): { direction: SortDirection; priority: number } | null => {
+    const getSortState = (columnName: string): { direction: SortDirection; priority: number } | null => {
         const idx = sortColumns.findIndex(sc => sc.columnName === columnName);
         if (idx < 0) return null;
         return {
@@ -117,11 +117,11 @@ export function useColumnSort<T extends Row>({ rows, columns, sortColumns: sortC
             // priority > 0 表示多列排序，显示序号；0 = 单列，不显示
             priority: sortColumns.length > 1 ? idx + 1 : 0,
         };
-    });
+    };
 
-    const isSortable = useEvent((columnName: string): boolean => {
+    const isSortable = (columnName: string): boolean => {
         return !!readColumnInfoMap().get(columnName)?.sortable;
-    });
+    };
 
     return { get sortedRows() { return sortMode === 'server' ? rows : readSortedRows(); }, get sortColumns() { return sortColumns; }, get handleSort() { return handleSort; }, get getSortState() { return getSortState; }, get isSortable() { return isSortable; } };
 }
