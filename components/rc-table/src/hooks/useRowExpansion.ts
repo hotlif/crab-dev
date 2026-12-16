@@ -1,4 +1,4 @@
-import { bind, type Key, type Child, useEvent, useState } from "@crab-dev/aot-dom";
+import { bind, type Key, type Child, useState } from "@crab-dev/aot-dom";
 import type { Row } from "../types.js";
 import { buildExpansionDisplayRows } from "../util.js";
 import type { InternalExpandedRow, InternalGroupRow } from "../util.js";
@@ -43,7 +43,7 @@ export function useRowExpansion<T extends Row>({
         }).displayRows;
     }, () => [displayRows, isExpansion, currentExpandedSet, isRowExpandable, expandedRowHeight, getExpandedRowHeight]);
 
-    const toggleExpandRow = useEvent((id: Key) => {
+    const toggleExpandRow = (id: Key) => {
         const base = new Set<Key>(currentExpandedSet);
         if (base.has(id)) {
             base.delete(id);
@@ -52,7 +52,7 @@ export function useRowExpansion<T extends Row>({
         }
         if (expandedRowKeys == null) setInnerExpandedKeys(base);
         onExpandedRowKeysChange?.(base);
-    });
+    };
 
     return {
         get displayRows() { return readExpandedDisplayRows(); },

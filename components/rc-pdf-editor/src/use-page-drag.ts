@@ -1,4 +1,4 @@
-import { useEffect, useEvent, useLayoutEffect, useRef, useState, type DOMEvent, type Ref } from '@crab-dev/aot-dom';
+import { useEffect, useLayoutEffect, useRef, useState, type DOMEvent, type Ref } from '@crab-dev/aot-dom';
 import type { VirtualHandle } from '@crab-dev/rc-virtual';
 import { pageDropDestination } from './page-selection.js';
 
@@ -42,7 +42,7 @@ export default function usePageDrag({ root, grid, selected, count, revision, dis
             setDrop(previous => previous?.pages === value.pages && previous.boundary === boundary ? previous : { pages: value.pages, boundary });
         }
     }
-    const autoScroll = useEvent(() => {
+    const autoScroll = () => {
         const value = gesture.current, box = root.current?.getBoundingClientRect();
         if (!value?.active || !box || value.x < box.left || value.x > box.right || value.y < box.top || value.y > box.bottom) return;
         const rows = visibleRows();
@@ -50,7 +50,7 @@ export default function usePageDrag({ root, grid, selected, count, revision, dis
         if (value.y < box.top + 32) grid.current?.scrollToCell({ rowIndex: Math.max(0, rows[0].index - 1) });
         else if (value.y > box.bottom - 32) grid.current?.scrollToCell({ rowIndex: Math.min(count - 1, rows[rows.length - 1].index + 1) });
         preview();
-    });
+    };
     const dragging = !!drop;
     useEffect(() => {
         if (!dragging) return;

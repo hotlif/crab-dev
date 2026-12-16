@@ -1,4 +1,4 @@
-import { bind, useLayoutEffect, type Key, type DOMEvent, type Ref, useEvent, useEffect, useId, useRef, useState } from "@crab-dev/aot-dom";
+import { bind, useLayoutEffect, type Key, type DOMEvent, type Ref, useEffect, useId, useRef, useState } from "@crab-dev/aot-dom";
 import { getPasteRecords } from '../clipboard.js';
 import type { CellEditRecord, CellSelectionState, ColumnType, MergeCell, Row } from "../types.js";
 import { KEY_SEP, isInternalRow, makeSelectKey } from "../util.js";
@@ -72,7 +72,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
 } {
 
     // Stable index lookup for the memoized cell handlers, in either row model.
-    const getRow = useEvent((index: number) => indexedRows ? indexedRows.get(index) : displayRows[index]);
+    const getRow = (index: number) => indexedRows ? indexedRows.get(index) : displayRows[index];
 
     const instanceId = useId();
     const batchSequence = useRef(0);
@@ -95,7 +95,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
     const pendingDragEndRef = useRef<{ rowIndex: number; columnIndex: number } | null>(null);
     const dragFrameRef = useRef<number | null>(null);
 
-    const cancelDragFrame = useEvent(() => {
+    const cancelDragFrame = () => {
         if (dragFrameRef.current == null) return;
         if (typeof globalThis.cancelAnimationFrame === "function") {
             globalThis.cancelAnimationFrame(dragFrameRef.current);
@@ -103,9 +103,9 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
             globalThis.clearTimeout(dragFrameRef.current);
         }
         dragFrameRef.current = null;
-    });
+    };
 
-    const scheduleDragEnd = useEvent((end: { rowIndex: number; columnIndex: number }) => {
+    const scheduleDragEnd = (end: { rowIndex: number; columnIndex: number }) => {
         pendingDragEndRef.current = end;
         if (dragFrameRef.current != null) return;
         const flush = () => {
@@ -128,7 +128,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
             ? globalThis.requestAnimationFrame(flush)
             : globalThis.setTimeout(flush, 16) as unknown as number;
         if (dragFrameRef.current === -1) dragFrameRef.current = frameId;
-    });
+    };
 
     const committedSelectCells = selectCells ?? innerSelectCells;
 
@@ -151,10 +151,10 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
         return map;
     }, () => [displayRows, indexedRows, canCopy]);
 
-    const emitSelectCells = useEvent((next: Key[]) => {
+    const emitSelectCells = (next: Key[]) => {
         if (selectCells == null) setInnerSelectCells(next);
         onSelectCellsChange?.(next);
-    });
+    };
 
     const readSelectedKeySet = bind(() => {
         const set = new Set<string>();
@@ -162,7 +162,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
         return set;
     }, () => [committedSelectCells]);
 
-    const isCellSelected = useEvent((rowIndex: number, columnIndex: number): boolean => {
+    const isCellSelected = (rowIndex: number, columnIndex: number): boolean => {
         const row = getRow(rowIndex);
         if (!row || isInternalRow(row)) return false;
         if (bottomColumnsRef.current[columnIndex]?.selectable === false) return false;
@@ -175,7 +175,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
                 && columnIndex >= minColumn && columnIndex <= maxColumn;
         }
         return readSelectedKeySet().has(makeSelectKey(row.id, columnIndex));
-    });
+    };
 
     const readAnchorRowIndex = bind(() => {
         if (!anchorCell) return -1;
@@ -190,7 +190,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
         }
     }, () => [anchorCell, readRowIdToIndex(), committedSelectCells, emitSelectCells]);
 
-    const handleCellMouseDown = useEvent((rowIndex: number, columnIndex: number, event: DOMEvent<HTMLDivElement, MouseEvent>) => {
+    const handleCellMouseDown = (rowIndex: number, columnIndex: number, event: DOMEvent<HTMLDivElement, MouseEvent>) => {
         if (event.button !== 0) return;
         const row = getRow(rowIndex);
         if (!row || isInternalRow(row)) return;
@@ -220,9 +220,9 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
         const document = event.currentTarget?.ownerDocument ?? rootRef?.current?.ownerDocument ?? globalThis.document;
         (document.activeElement as HTMLElement | null)?.blur?.();
         event.preventDefault();
-    });
+    };
 
-    const handleCellMouseEnter = useEvent((_rowIndex: number, _columnIndex: number, event: DOMEvent<HTMLDivElement, MouseEvent>) => {
+    const handleCellMouseEnter = (_rowIndex: number, _columnIndex: number, event: DOMEvent<HTMLDivElement, MouseEvent>) => {
         if (!isDraggingRef.current) return;
         if (event.buttons === 0) {
             isDraggingRef.current = false;
@@ -233,9 +233,9 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
         const row = getRow(_rowIndex);
         if (!row || isInternalRow(row)) return;
         scheduleDragEnd({ rowIndex: _rowIndex, columnIndex: _columnIndex });
-    });
+    };
 
-    const getCellSelectionState = useEvent((rowIndex: number, columnIndex: number, mergeCell?: MergeCell): CellSelectionState | undefined => {
+    const getCellSelectionState = (rowIndex: number, columnIndex: number, mergeCell?: MergeCell): CellSelectionState | undefined => {
         if (!dragRect && readSelectedKeySet().size === 0) return undefined;
         const row = getRow(rowIndex);
         if (!row || isInternalRow(row)) return undefined;
@@ -251,7 +251,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
             edgeLeft: !isCellSelected(rowIndex, columnIndex - 1),
             edgeRight: !isCellSelected(rowIndex, rightColIdx)
         };
-    });
+    };
 
     const selectable = (rowIndex: number, columnIndex: number) =>
         bottomColumnsRef.current[columnIndex]?.selectable !== false && !params.isCovered(rowIndex, columnIndex);
@@ -261,7 +261,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
         return root && isInteractionActive() && !params.editing
             && (!active || active === root || active === root.ownerDocument.body);
     };
-    const handleBrowseKey = useEvent((event: KeyboardEvent) => {
+    const handleBrowseKey = (event: KeyboardEvent) => {
         if (event.defaultPrevented || event.isComposing || event.altKey || !canBrowse()) return false;
         if (event.ctrlKey || event.metaKey) {
             const key = event.key.toLowerCase();
@@ -307,8 +307,8 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
         rootRef?.current?.focus({ preventScroll: true });
         params.onNavigate(r, c);
         return true;
-    });
-    const handlePaste = useEvent((event: ClipboardEvent) => {
+    };
+    const handlePaste = (event: ClipboardEvent) => {
         if (event.defaultPrevented || !canBrowse() || !params.onPasteRecords || !anchorCell || readAnchorRowIndex() < 0 || !event.clipboardData) return;
         if (!Array.from(event.clipboardData.types).includes('text/plain')) return;
         event.preventDefault();
@@ -320,9 +320,9 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
         } catch (error) {
             setPasteError(error instanceof Error ? error.message : String(error));
         }
-    });
-    const finishRange = useEvent((a: { rowIndex: number; columnIndex: number }, b: typeof a) =>
-        emitSelectCells(buildRectKeys(displayRows, indexedRows, a, b, selectable)));
+    };
+    const finishRange = (a: { rowIndex: number; columnIndex: number }, b: typeof a) =>
+        emitSelectCells(buildRectKeys(displayRows, indexedRows, a, b, selectable));
 
     useLayoutEffect(() => {
         const document = rootRef?.current?.ownerDocument ?? globalThis.document;
@@ -415,7 +415,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
         pendingDragEndRef.current = null;
     }, []);
 
-    const selectSingleCell = useEvent((rowIndex: number, columnIndex: number) => {
+    const selectSingleCell = (rowIndex: number, columnIndex: number) => {
         const row = getRow(rowIndex);
         if (!row || isInternalRow(row)) return;
         if (bottomColumnsRef.current[columnIndex]?.selectable === false) return;
@@ -424,7 +424,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
         dragRectRef.current = null;
         setDragRect(null);
         emitSelectCells([makeSelectKey(row.id, columnIndex)]);
-    });
+    };
 
     return {
         get pasteError() { return pasteError; },

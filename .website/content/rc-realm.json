@@ -3,7 +3,7 @@
     "title": "Realm 远程模块",
     "summary": "Realm 通过 URL 挂载已获授权的 Wake 远程组件。下方的旧容器教程使用 LegacyRealm 离线演示迁移前的行为。",
     "quickStart": {
-        "goal": "宿主先批准发布记录，在启动时安装支持组件桥和自动依赖分析的 Wake Federation v2 运行时，再将示例 URL 替换成自己的组件地址。Wake 0.2.0 尚未提供这个入口。",
+        "goal": "宿主先批准发布记录，在启动时安装支持组件桥和自动依赖分析的 Wake Federation v2 运行时，再将示例 URL 替换成自己的组件地址。",
         "source": "rc-realm/quick-start.tsx"
     },
     "prerequisite": "已经了解 JSX、组件属性与 useState。先安装本页组件包；示例中的其他 Crab UI 组件也需安装。示例使用公开组件入口，样式由 Wake 自动加载。",

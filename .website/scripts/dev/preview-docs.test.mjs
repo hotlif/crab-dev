@@ -78,3 +78,31 @@ for (const base of ["/handbook", "/handbook/"]) test(`子路径部署 ${base} �
         assert.ok((await response.text()).includes("部署前缀"));
     }
 });
+
+test("仅内容寻址的脚本、样式和版本目录允许长期缓存", async context => {
+    const origin = await preview(context, "/docs");
+    const version = "federated-demos/sha384-" + "a".repeat(32);
+    await mkdir(path.join(root, version), { recursive: true });
+    for (const file of ["demo.abcdef12.js", "demo.12345678.css", version + "/entry.js"]) {
+        await writeFile(path.join(root, file), "/* demo */");
+        const response = await fetch(origin + "/docs/" + file);
+        assert.match(response.headers.get("cache-control"), /private, max-age=31536000, immutable/);
+    }
+    for (const file of ["app.js", "federated-demos/lock.json"]) {
+        await writeFile(path.join(root, file), "{}");
+        const response = await fetch(origin + "/docs/" + file);
+        assert.doesNotMatch(response.headers.get("cache-control"), /immutable/);
+    }
+});
+
+test("大文本协商 Brotli 或 gzip，解压后的内容和原文一致", async context => {
+    const origin = await preview(context);
+    const content = JSON.stringify({ demo: "加载测试".repeat(500) });
+    await writeFile(path.join(root, "data.json"), content);
+    for (const [accept, encoding] of [["gzip, br", "br"], ["br;q=0, gzip", "gzip"], ["identity", null]]) {
+        const response = await fetch(origin + "/data.json", { headers: { "Accept-Encoding": accept } });
+        assert.equal(response.headers.get("content-encoding"), encoding);
+        assert.equal(response.headers.get("vary"), "Accept-Encoding");
+        assert.equal(await response.text(), content);
+    }
+});

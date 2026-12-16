@@ -1,10 +1,8 @@
 import { describe, expect, it } from "@crab-dev/wake/test";
 /* wake-lint-disable ts/no-explicit-any -- Existing test mock boundary. */
-import { Temporal } from '@js-temporal/polyfill';
 import { getCalendarMatrix, getWeekDaysHeader, isWithinDateRange } from '../util.js';
 import { formatTemporal } from '../util.js';
 const tz = 'Asia/Shanghai';
-(window as unknown as Record<string, unknown>).Temporal = Temporal;
 const zdt = Temporal.ZonedDateTime.from({
     year: 2026,
     month: 3,

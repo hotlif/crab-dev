@@ -1,4 +1,4 @@
-import { bind, useEvent, useLayoutEffect, useRef, useState, useCell } from '@crab-dev/aot-dom';
+import { bind, useLayoutEffect, useRef, useState, useCell } from '@crab-dev/aot-dom';
 import type { Row, SortColumn, TableIndexedRows } from '@crab-dev/rc-table';
 import { createBlockCache, type BlockCache } from '../blockCache.js';
 import type { ProtocolTableState, TableRemoteRows } from '../types.js';
@@ -59,8 +59,8 @@ export function useRemoteTableData<T extends Row>(options: RemoteTableDataOption
     }, () => [readCache()]);
     const readSnapshot = () => activeCache.current === readCache() ? snapshot() : readCache().getSnapshot();
     // A saved handle always refreshes the active query.
-    const refresh = useEvent(() => activeCache.current?.refresh()
-        ?? Promise.reject(new globalThis.DOMException('The table is unmounted', 'AbortError')));
+    const refresh = () => activeCache.current?.refresh()
+        ?? Promise.reject(new globalThis.DOMException('The table is unmounted', 'AbortError'));
 
     useLayoutEffect(() => {
         if (!autoRefreshInterval || autoRefreshInterval <= 0) return;

@@ -1,4 +1,4 @@
-import { useCell, useEvent, useLayoutEffect } from "@crab-dev/aot-dom";
+import { useCell, useLayoutEffect } from "@crab-dev/aot-dom";
 import { readSource, type Source } from "./source.js";
 
 /** Keep content mounted until its own CSS transitions/animations have settled. */
@@ -9,10 +9,10 @@ export function usePresence<T extends HTMLElement>(open: Source<boolean>, onExit
 } {
     const [present, setPresent] = useCell(readSource(open));
     const [element, setElement] = useCell<T | null>(null);
-    const complete = useEvent(() => {
+    const complete = () => {
         setPresent(false);
         onExitComplete?.();
-    });
+    };
 
     useLayoutEffect(() => {
         if (readSource(open)) {

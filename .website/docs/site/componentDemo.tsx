@@ -4,13 +4,14 @@ import { EmptyFeedback, ErrorFeedback } from "./ui/feedback.js";
 import { SpinIndicator } from "@crab-dev/rc-spin";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import token from "@crab-dev/rc-token-semantic";
-import { getFederationRuntime, type FederationRemoteLock } from "@crab-dev/wake/federation";
-import { createFederatedIsolatedBridge, type IsolatedBridgeController } from "@crab-dev/wake/federation/dom";
+import type { IsolatedBridgeController } from "@crab-dev/wake/federation/dom";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type Child } from "@crab-dev/aot-dom";
 import type { DemoProps as RemoteProps } from "./demoLifecycle.js";
 import type { ComponentDemoRecord } from "./componentDemos.js";
 import { useSiteHref } from "./siteContext.js";
-import { isStandaloneDemo } from "./demoDelivery.mjs";
+import { createDemoLoader, demoGroup, isStandaloneDemo } from "./demoDelivery.mjs";
+
+const loadDemo = createDemoLoader(() => import("./demoRuntime.js"), (url, init) => fetch(url, init));
 
 export type ComponentDemoCodeTheme = "light" | "dark";
 export type ComponentDemoDescriptor = Pick<ComponentDemoRecord, "id" | "title" | "previewPath" | "density">
@@ -25,33 +26,6 @@ interface ComponentDemoProps {
 }
 
 type DemoBridge = IsolatedBridgeController<RemoteProps>;
-
-const remoteName = "crab_docs_demos";
-let registration: Promise<ReturnType<typeof getFederationRuntime>> | undefined;
-
-function getDemoRuntime(lockHref: string) {
-    registration ??= (async () => {
-        const lockUrl = new URL(lockHref, window.location.href);
-        const response = await fetch(lockUrl, { cache: "no-cache", signal: AbortSignal.timeout(12_000) });
-        if (!response.ok) throw new Error("无法读取演示发布信息");
-        const lock: FederationRemoteLock = await response.json();
-        const manifestUrl = new URL(encodeURIComponent(lock.buildId) + "/wake-federation.json", lockUrl);
-        const local = ["localhost", "127.0.0.1", "[::1]"].includes(manifestUrl.hostname);
-        const development = local && manifestUrl.protocol === "http:";
-        const runtime = getFederationRuntime();
-        runtime.registerRemote({
-            name: remoteName,
-            manifestUrl: manifestUrl.href,
-            ...(development ? { mode: "development" } : { mode: "production", assetPreflight: "verified-get" }),
-            lock,
-        });
-        return runtime;
-    })().catch(error => {
-        registration = undefined;
-        throw error;
-    });
-    return registration;
-}
 
 const loadingStyle = css`
     display: grid;
@@ -203,7 +177,7 @@ export default function ComponentDemo({ demo, presentation = "interactive", onTh
     const id = component + "/" + demo.id;
     const standalone = isStandaloneDemo(id);
     const workbench = href(demo.workbenchPath ?? demo.previewPath);
-    const lockHref = href("/federated-demos/lock.json");
+    const lockHref = href("/federated-demos/" + demoGroup(id) + "/lock.json");
     const container = useRef<HTMLDivElement>(null);
     const host = useRef<HTMLDivElement>(null);
     const currentBridge = useRef<DemoBridge | null>(null);
@@ -249,7 +223,7 @@ export default function ComponentDemo({ demo, presentation = "interactive", onTh
         };
         element.addEventListener("crab:demo-error", reportError);
         const mount = async () => {
-            const runtime = await getDemoRuntime(lockHref);
+            const { runtime, createFederatedIsolatedBridge, remoteName } = await loadDemo(lockHref);
             if (cancelled) return;
             bridge = await createFederatedIsolatedBridge<RemoteProps>(runtime, remoteName + "/demo", { dev: false });
             if (cancelled) return;

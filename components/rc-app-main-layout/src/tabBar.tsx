@@ -1,5 +1,5 @@
 import type { Component, Key, DOMEvent } from "@crab-dev/aot-dom";
-import { bind, useEvent, useId, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
+import { bind, useId, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
 import { cx } from "@crab-dev/css";
 import { useMediaQuery } from "@crab-dev/rc-hooks";
 import { useLocale } from '@crab-dev/rc-config-provider';
@@ -59,7 +59,7 @@ const TabBar: Component<TabBarProps> = ({
     const barRef = useRef<HTMLDivElement>(null);
     // A close request can complete in a later controlled render; retain its focus intent.
     const closing = useRef<{ key: Key; index: number } | null>(null);
-    const revealSelected = useEvent(() => {
+    const revealSelected = () => {
         const bar = barRef.current;
         const selected = selectedKey();
         const element = selected === undefined ? undefined : tabRefMap.current.get(selected);
@@ -68,7 +68,7 @@ const TabBar: Component<TabBarProps> = ({
         const tab = element.getBoundingClientRect();
         const delta = tab.left < bounds.left ? tab.left - bounds.left : tab.right > bounds.right ? tab.right - bounds.right : 0;
         if (delta) bar.scrollBy({ left: delta, behavior: 'instant' });
-    });
+    };
     useLayoutEffect(() => {
         revealSelected();
         const pending = closing.current;
@@ -135,7 +135,7 @@ const TabBar: Component<TabBarProps> = ({
     const justDraggedRef = useRef(false);
     const motions = useRef(new Map<Key, { offset: number; duration: number; animation: Animation }>());
 
-    const completeReorder = useEvent(() => {
+    const completeReorder = () => {
         if (!dragView?.snapping) return;
         const { key, originIndex, currentIndex } = dragView;
         setDragView(null);
@@ -145,7 +145,7 @@ const TabBar: Component<TabBarProps> = ({
             next.splice(currentIndex, 0, moved);
             onReorder?.(next.map(item => item.key));
         }
-    });
+    };
 
     useLayoutEffect(() => {
         if (!dragView) {

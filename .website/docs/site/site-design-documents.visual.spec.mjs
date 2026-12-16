@@ -250,7 +250,7 @@ for (const failed of [false, true]) {
     test(`offscreen preload resumes after the hero ${failed ? 'fails' : 'loads'}`, async ({ page, previewOrigin }) => {
         await page.setViewportSize({ width: 1440, height: 820 });
         const lock = Promise.withResolvers();
-        await page.route('**/federated-demos/lock.json', async route => {
+        await page.route('**/federated-demos/*/lock.json', async route => {
             await lock.promise;
             if (failed) await route.fulfill({ status: 503 });
             else await route.continue();

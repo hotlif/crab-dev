@@ -1,4 +1,4 @@
-import { useContext, useEffect, useEvent, useId, useLayoutEffect, useRef } from '@crab-dev/aot-dom';
+import { useContext, useEffect, useId, useLayoutEffect, useRef } from '@crab-dev/aot-dom';
 import { CanvasContext } from '../context/canvas-context.js';
 import { invertMat3, applyMat3, computeRectAABB } from '../math/matrix.js';
 import type { CanvasInteractiveProps } from '../types.js';
@@ -35,8 +35,8 @@ function CanvasImage({
 }: ImageProps) {
     const ctx = useContext(CanvasContext);
     const bitmapKey = useId();
-    const notifyLoad = useEvent(() => onLoad?.());
-    const notifyError = useEvent((error: Error) => onError?.(error));
+    const notifyLoad = () => onLoad?.();
+    const notifyError = (error: Error) => onError?.(error);
     // 可变实例状态 ref：持有注册 id
     const cmdIdRef = useRef<number | null>(null);
     // 可变实例状态 ref：跟踪已成功上传的纹理 key（undefined 表示尚未加载）

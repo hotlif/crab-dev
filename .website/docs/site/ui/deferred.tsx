@@ -1,0 +1,106 @@
+import { bind, useCell, useLayoutEffect } from "@crab-dev/aot-dom";
+import type * as UI from "@crab-dev/wake/docs";
+import Button from "@crab-dev/rc-button";
+
+// Share a single request across Wake slots. Later documents mount synchronously
+// so fragment navigation and focus restoration see their headings immediately.
+function moduleLoader<T extends object>(load: () => Promise<T>) {
+    let cached: T | undefined;
+    let pending: Promise<T> | undefined;
+    return function useModule(enabled: () => boolean) {
+        const [loaded, setLoaded] = useCell(cached);
+        const [failed, setFailed] = useCell(false);
+        const [attempt, setAttempt] = useCell(0);
+        useLayoutEffect(() => {
+            if (!enabled() || loaded()) return;
+            let active = true;
+            pending ??= load().then(value => cached = value).finally(() => { pending = undefined; });
+            void pending.then(value => {
+                if (active) setLoaded(value);
+            }, () => {
+                if (active) setFailed(true);
+            });
+            return () => { active = false; };
+        }, () => [enabled(), attempt()]);
+        return { loaded, failed, retry: () => { setFailed(false); setAttempt(value => value + 1); } };
+    };
+}
+
+const useDocument = moduleLoader(() => import("./content.js"));
+const useSearch = moduleLoader(() => import("./search-dialog.js"));
+
+export function SearchDialog(props: UI.SearchDialogProps) {
+    const { loaded, failed, retry } = useSearch(() => props.search.open);
+    return bind(() => {
+        const module = loaded();
+        return module ? <module.SearchDialog {...props} /> : failed() && props.search.open
+            ? <Button onClick={retry}>重新加载搜索</Button> : null;
+    });
+}
+
+export function Page(props: UI.PageProps) {
+    const home = () => props.page.href === props.site.homeHref;
+    const { loaded, failed, retry } = useDocument(() => !home());
+    return bind(() => {
+        const module = loaded();
+        if (home()) return (
+            <article className="crab-docs-page" data-home="true" data-component="false" data-reading="false">
+                <div className="crab-docs-page-main">
+                    <div className="crab-docs-prose">{bind(() => props.children, () => [props.page.slug])}</div>
+                </div>
+            </article>
+        );
+        if (module) return <module.Page {...props} />;
+        return failed() ? <Button onClick={retry}>重新加载文档</Button> : <div role="status">正在加载文档…</div>;
+    }, () => [home(), loaded(), failed()]);
+}
+
+export function TableOfContents(props: UI.TableOfContentsProps) {
+    const { loaded } = useDocument(() => props.headings.length > 0 && props.route.page?.href !== props.site.homeHref);
+    return bind(() => {
+        const module = loaded();
+        return module ? <module.TableOfContents {...props} /> : null;
+    });
+}
+
+export function CodeBlock(props: UI.CodeBlockProps) {
+    const { loaded } = useDocument(() => true);
+    return bind(() => {
+        const module = loaded();
+        return module ? <module.CodeBlock {...props} /> : null;
+    });
+}
+
+export function Demo(props: UI.DemoProps) {
+    const { loaded } = useDocument(() => true);
+    return bind(() => {
+        const module = loaded();
+        return module ? <module.Demo {...props} /> : null;
+    });
+}
+
+export function ApiTable(props: UI.ApiTableProps) {
+    const { loaded } = useDocument(() => true);
+    return bind(() => {
+        const module = loaded();
+        return module ? <module.ApiTable {...props} /> : null;
+    });
+}
+
+const useNavigation = moduleLoader(() => import("./navigation.js"));
+
+export function Navigation(props: UI.NavigationProps) {
+    const { loaded, failed, retry } = useNavigation(() => true);
+    return bind(() => {
+        const module = loaded();
+        return module ? <module.Navigation {...props} /> : failed() && <Button onClick={retry}>重新加载导航</Button>;
+    });
+}
+
+export function MobileNavigation(props: UI.MobileNavigationProps) {
+    const { loaded, failed, retry } = useNavigation(() => props.open);
+    return bind(() => {
+        const module = loaded();
+        return module ? <module.MobileNavigation {...props} /> : failed() && props.open && <Button onClick={retry}>重新加载菜单</Button>;
+    });
+}

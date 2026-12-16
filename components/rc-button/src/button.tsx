@@ -1,6 +1,6 @@
 import { cx } from '@crab-dev/css';
 import { bind, mergeProps, useCell, useContext, useLayoutEffect } from '@crab-dev/aot-dom';
-import { SpinIndicator } from '@crab-dev/rc-spin';
+import { SpinIndicator } from '@crab-dev/rc-spin/indicator';
 import { useConfig } from '@crab-dev/rc-config-provider';
 import { createClickHandler } from './activation.js';
 import type { ButtonLinkProps, ButtonNativeProps, ButtonProps } from './types.js';

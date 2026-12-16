@@ -3794,6 +3794,7 @@
                 "!docs/**/*",
                 "!coverage/**/*",
                 "!src/density-geometry.ts",
+                "!src/provider-tokens.ts",
                 "$TURBO_ROOT$/library.manifest.json",
                 "$TURBO_ROOT$/scripts/generate-library-metadata.mjs",
                 "!src/design-system.ts"
@@ -3806,6 +3807,7 @@
                 "src/token.ts",
                 "dist/**",
                 "src/density-geometry.ts",
+                "src/provider-tokens.ts",
                 "src/design-system.ts"
             ],
             "dependsOn": [
@@ -3844,7 +3846,8 @@
             ],
             "outputs": [
                 "src/token.ts",
-                "src/density-geometry.ts"
+                "src/density-geometry.ts",
+                "src/provider-tokens.ts"
             ],
             "dependsOn": [
                 "@crab-dev/rc-token-global#generate:token"

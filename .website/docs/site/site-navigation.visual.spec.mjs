@@ -28,7 +28,9 @@ for(const config of configurations) for(const environment of viewports) {
             const drawer=page.getByRole('dialog',{name:'文档导航',exact:true});
             await expect(drawer).toBeVisible();
             await expect(trigger).toHaveAttribute('aria-expanded','true');
-            await settleFiniteAnimations(page);
+            // The homepage countdown continues behind the modal. Wait only for the drawer.
+            await expect.poll(() => drawer.evaluate(node => node.getAnimations({ subtree: true }).filter(animation =>
+                animation.playState === 'running' && Number.isFinite(animation.effect?.getComputedTiming().endTime)).length)).toBe(0);
             await captureVisual(page,['mobile-navigation',config.designSystem,config.colorMode,environment.id].join('-')+'.png',info,browserName);
             await page.keyboard.press('Escape');
             await expect(drawer).not.toBeVisible(); await expect(trigger).toBeFocused();
@@ -86,3 +88,35 @@ for(const config of configurations) for(const environment of viewports) {
         await assertDocumentWidth(page,info);
     });
 }
+
+test('Appearance loads on demand and respects cancellation during import', async ({ page, previewOrigin }) => {
+    const gate = Promise.withResolvers();
+    const requested = Promise.withResolvers();
+    const pattern = /\/themeMenu\.[a-f0-9]+\.js$/;
+    let requests = 0;
+    await page.route(pattern, async route => {
+        requests++;
+        requested.resolve();
+        await gate.promise;
+        await route.continue();
+    });
+    try {
+        await openSite(page, previewOrigin, home, configurations[0]);
+        expect(requests).toBe(0);
+        const trigger = appearanceTrigger(page);
+        await trigger.press('ArrowDown');
+        await requested.promise;
+        await trigger.press('Escape');
+        gate.resolve();
+        await page.waitForLoadState('networkidle');
+        await expect(trigger).toBeFocused();
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        const menu = await openAppearance(page, { keyboard: true });
+        await page.keyboard.press('Escape');
+        await expect(menu).not.toBeVisible();
+        await expect(trigger).toBeFocused();
+        expect(requests).toBe(1);
+    } finally {
+        gate.resolve();
+    }
+});

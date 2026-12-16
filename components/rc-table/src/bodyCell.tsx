@@ -11,7 +11,7 @@ const rowEditActiveCellStyle = css`
 `;
 import type { CellSelectionState, ColumnType, MergeCell, Row, TreeRowMeta } from "./types.js";
 import type { CellNavDirection } from "./hooks/useCellEditNav.js";
-import { Fragment, bind, useLayoutEffect, type HTMLAttributes, type Key, type DOMEvent, type Child, useEvent, useRef, useState } from "@crab-dev/aot-dom";
+import { Fragment, bind, useLayoutEffect, type HTMLAttributes, type Key, type DOMEvent, type Child, useRef, useState } from "@crab-dev/aot-dom";
 import { getMergedCellSize } from "./util.js";
 import { ROW_BG_VAR, ROW_BG_TRANSITION } from "./rowBg.js";
 import TableIconButton from "./iconButton.js";
@@ -204,12 +204,12 @@ function TableCell<T extends Row>({
     // 进入编辑时快照原值，提交时作为 oldValue 写入操作记录
     const originalValueRef = useRef<unknown>(null);
 
-    const exitEditing = useEvent(() => {
+    const exitEditing = () => {
         // 退出编辑态必须把缓存的 editorValue 一并清掉，
         // 否则下次进入编辑器会读到上一次的陈旧值（外部数据已经更新过）
         setIsEditing(false);
         setEditorValue(null);
-    });
+    };
 
     // 如果父级在编辑过程中关掉了 editType / 移除了 editRender，
     // isEditing 不会自动复位 —— 必须主动同步，否则该格永远卡在"既看不到编辑器、双击也进不去"的死态

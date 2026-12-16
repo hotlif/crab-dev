@@ -10,7 +10,7 @@ import { useComponentSize, useConfig, useLocale, componentDensityMetrics, densit
 import { RuntimeDirectionProvider } from '@crab-dev/rc-config-provider/internal';
 import Button from '@crab-dev/rc-button';
 import RcVirtual, { type VirtualPadding, type VirtualWindowProps } from "@crab-dev/rc-virtual";
-import { bind, type CSSProperties, type Key, type Child, useBeforeUpdate, useEvent, useLayoutEffect, useId, useRef } from "@crab-dev/aot-dom";
+import { bind, type CSSProperties, type Key, type Child, useBeforeUpdate, useLayoutEffect, useId, useRef } from "@crab-dev/aot-dom";
 import { css, cx } from "@crab-dev/css";
 import Checkbox from "@crab-dev/rc-checkbox";
 import Radio from "@crab-dev/rc-radio";
@@ -86,7 +86,7 @@ interface ColumnSpacers {
 }
 
 function ReportRowRange({ startIndex, endIndex, onChange }: TableRowRange & { onChange: (range: TableRowRange) => void }) {
-    const report = useEvent(() => onChange({ startIndex, endIndex }));
+    const report = () => onChange({ startIndex, endIndex });
     useLayoutEffect(() => { report(); }, () => [startIndex, endIndex]);
     return null;
 }
@@ -503,14 +503,14 @@ function TableView<T extends Row>({
         rootRef: interactionRootRef,
     });
 
-    const handleCellEditNavigate = useEvent((rowIndex: number, columnIndex: number, direction: CellNavDirection) => {
+    const handleCellEditNavigate = (rowIndex: number, columnIndex: number, direction: CellNavDirection) => {
         if (direction === 'escape') {
             exitCellEdit();
         } else {
             const next = navigateCellEdit(rowIndex, columnIndex, direction);
             if (next) selectSingleCell(next.rowIndex, next.columnIndex);
         }
-    });
+    };
 
     const getCellNavProps = (rowIndex: number, columnIndex: number) => {
         if (editType !== 'cell') return undefined;
@@ -548,13 +548,13 @@ function TableView<T extends Row>({
 
     const cellIdPrefix = useId();
     // Only a mounted virtual cell can be the grid's active descendant.
-    const activeCellRef = useEvent((cell: HTMLDivElement | null) => {
+    const activeCellRef = (cell: HTMLDivElement | null) => {
         const grid = cell?.closest('[role="grid"]');
         if (!grid || !cell) return;
         const id = cell.id;
         grid.setAttribute('aria-activedescendant', id);
         return () => { if (grid.getAttribute('aria-activedescendant') === id) grid.removeAttribute('aria-activedescendant'); };
-    });
+    };
     function getDisplayRow(index: number) {
         return indexedData ? indexedData.get(index) : readDisplayRows()[index];
     }

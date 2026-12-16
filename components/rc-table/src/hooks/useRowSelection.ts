@@ -1,4 +1,4 @@
-import { bind, useEvent, useState, type Key } from "@crab-dev/aot-dom";
+import { bind, useState, type Key } from "@crab-dev/aot-dom";
 import type { Row, RowSelection, RowSelectionChangeDetails } from "../types.js";
 
 type RowSelectionEvent = RowSelectionChangeDetails<Row>['event'];
@@ -56,16 +56,16 @@ export function useRowSelection<T extends Row>({
         return map;
     }, () => [dataRows]);
 
-    const applyChange = useEvent((nextIds: Set<Key>, reason: 'row' | 'all' | 'clear', event?: RowSelectionEvent) => {
+    const applyChange = (nextIds: Set<Key>, reason: 'row' | 'all' | 'clear', event?: RowSelectionEvent) => {
         const rm = readRowMap();
         if (!isControlled) setUncontrolledIds(nextIds);
         const nextRows = Array.from(nextIds)
             .map(id => rm.get(id))
             .filter((r): r is T => r !== undefined);
         rowSelection?.onSelectedRowIdsChange?.(nextIds, { rows: nextRows, reason, ...(event ? { event } : {}) });
-    });
+    };
 
-    const toggleRow = useEvent((rowId: Key, event?: RowSelectionEvent) => {
+    const toggleRow = (rowId: Key, event?: RowSelectionEvent) => {
         if (rowSelection?.type === 'radio') {
             applyChange(new Set<Key>([rowId]), 'row', event);
             return;
@@ -74,17 +74,17 @@ export function useRowSelection<T extends Row>({
         if (next.has(rowId)) next.delete(rowId);
         else next.add(rowId);
         applyChange(next, 'row', event);
-    });
+    };
 
-    const selectAllRows = useEvent((event?: RowSelectionEvent) => {
+    const selectAllRows = (event?: RowSelectionEvent) => {
         const next = new Set(selectedRowIds);
         readEnabledRows().forEach(row => next.add(row.id));
         applyChange(next, 'all', event);
-    });
+    };
 
-    const clearAllRows = useEvent((event?: RowSelectionEvent) => {
+    const clearAllRows = (event?: RowSelectionEvent) => {
         applyChange(new Set<Key>(), 'clear', event);
-    });
+    };
 
     return {
         get selectedRowIds() { return selectedRowIds; },

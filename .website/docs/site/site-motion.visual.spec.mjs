@@ -33,13 +33,14 @@ for (const config of configurations) {
             const style = getComputedStyle(node);
             return { duration: style.animationDuration.split(',').map(value => parseFloat(value) * 1000), delay: style.animationDelay.split(',').map(value => parseFloat(value) * 1000) };
         }));
-        expect(choreography).toHaveLength(3);
+        await expect(page.locator('.crab-home-title-group')).toHaveCSS('animation-name', 'none');
+        expect(choreography).toHaveLength(2);
         for (const step of choreography) {
-            expect(Math.max(...step.delay)).toBeLessThanOrEqual(150);
+            expect(Math.max(...step.delay)).toBe(0);
             expect(Math.max(...step.duration) + Math.max(...step.delay)).toBeLessThanOrEqual(800);
         }
         const heroCount = await page.evaluate(() => globalThis.siteEntrances.filter(event => event.hero).length);
-        expect(heroCount).toBe(6);
+        expect(heroCount).toBe(2);
         await page.getByRole('button', { name: '试用表单', exact: true }).click();
         const input = page.getByRole('textbox', { name: '示例项目名称', exact: true });
         await input.fill('快速切换后保留的工作区');
@@ -83,14 +84,14 @@ for (const config of configurations) {
         await openSite(page, previewOrigin, home, config);
         const section = page.locator('.crab-site-reveal').last();
         await expect(section).toHaveAttribute('data-site-reveal', 'pending');
-        await section.getByRole('button').first().focus();
+        await section.getByRole('group', { name: '组件预览区' }).focus();
         await expect(section).toHaveAttribute('data-site-reveal', 'visible');
         await expect(section).toHaveCSS('opacity', '1');
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await expect(page.locator('[data-site-reveal="pending"]')).toHaveCount(0);
         await expect(page.locator('.crab-site-enter').first()).toHaveCSS('animation-name', 'none');
         await page.reload();
-        await expect(page.locator('.crab-site-reveal')).toHaveCount(4);
+        await expect(page.locator('.crab-site-reveal')).toHaveCount(2);
         await expect(page.locator('[data-site-reveal="pending"]')).toHaveCount(0);
         await expect(page.locator('.crab-site-enter').first()).toHaveCSS('opacity', '1');
     });
@@ -99,7 +100,7 @@ for (const config of configurations) {
 test('Site reveals stay readable without IntersectionObserver', { tag: ['@website', '@site-motion'] }, async ({ page, previewOrigin }) => {
     await page.addInitScript(() => { globalThis.IntersectionObserver = undefined; });
     await openSite(page, previewOrigin, home, configurations[0]);
-    await expect(page.locator('.crab-site-reveal')).toHaveCount(4);
+    await expect(page.locator('.crab-site-reveal')).toHaveCount(2);
     await expect(page.locator('[data-site-reveal="pending"]')).toHaveCount(0);
     for (const section of await page.locator('.crab-site-reveal').all()) await expect(section).toHaveCSS('opacity', '1');
 });

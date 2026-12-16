@@ -1,4 +1,5 @@
-import { bind, useContext, useEffect, useId, useLayoutEffect, useRef } from "@crab-dev/aot-dom";
+import "../styles/search.js";
+import { bind, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
 
 import type * as UI from "@crab-dev/wake/docs";
 import Button from "@crab-dev/rc-button";
@@ -14,8 +15,9 @@ import { EmptyFeedback, ErrorFeedback } from "./feedback.js";
 import { SearchIcon } from "./icons.js";
 import { SearchReturnFocusContext } from "./search-return-focus.js";
 import { searchFragmentEvent } from "../documentNavigation.js";
-import { componentInfo, apiOwners, propertyGroups, exampleIds } from "../../_generated/component-info.js";
+import { componentInfo } from "../../_generated/component-info.js";
 
+type SearchIndex = typeof import("../../_generated/component-search.js");
 type Result = UI.SearchState["results"][number];
 
 function resultKind(result: Result) {
@@ -27,7 +29,7 @@ function resultKind(result: Result) {
     return searchResultKind(result.kind) ?? (result.slug.includes("#") ? "章节" : "指南");
 }
 
-function lookupProperties(term: string) {
+function lookupProperties(term: string, { propertyGroups, apiOwners }: SearchIndex) {
     const words = term.split(/\s+/);
     const field = words.pop()!;
     const matches: Result[] = [];
@@ -49,7 +51,7 @@ function lookupProperties(term: string) {
     return matches;
 }
 
-function searchResults(results: UI.SearchState["results"], query: string) {
+function searchResults(results: UI.SearchState["results"], query: string, index?: SearchIndex) {
     const term = query.trim().toLowerCase();
     if (!term) return results;
     const words = term.split(/\s+/);
@@ -65,7 +67,7 @@ function searchResults(results: UI.SearchState["results"], query: string) {
     const seen = new Set<string>();
     // Keep Wake's relevance order within each tier. Its property results point
     // to an interface, while our renderer also gives every property its own id.
-    const exactProperties = lookupProperties(term);
+    const exactProperties = index ? lookupProperties(term, index) : [];
     // A qualified lookup follows the component's declared table order. For
     // example ButtonProps.appearance precedes ButtonGroupProps.appearance.
     const merged = words.length > 1 ? [...exactProperties, ...candidates] : [...candidates, ...exactProperties];
@@ -79,7 +81,7 @@ function searchResults(results: UI.SearchState["results"], query: string) {
             : kind === "组件" && title.includes(term) ? 2
             : kind === "示例" && title.split(" — ")[0] === term ? 3 : 4;
         const page = item.slug.split("#")[0]!;
-        const id = kind === "示例" && !item.slug.includes("#demo-") && exampleIds[page.split("/").pop()!]?.[item.title.split(" — ")[0]!];
+        const id = kind === "示例" && !item.slug.includes("#demo-") && index?.exampleIds[page.split("/").pop()!]?.[item.title.split(" — ")[0]!];
         const slug = id ? page + "#demo-" + id : /#api-[\w$]+$/.test(item.slug) && item.title !== item.slug.split("#api-")[1]
             ? item.slug + "-" + encodeURIComponent(item.title) : item.slug;
         return { rank, item: slug === item.slug ? item : { ...item, slug } };
@@ -98,8 +100,19 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
     const input = useRef<HTMLInputElement>(null);
     const list = useRef<HTMLUListElement>(null);
     const navigating = useRef(false);
-    const results = bind(() => search.loading || search.error ? [] : searchResults(search.results, search.query),
-        () => [search.loading, search.error, search.results, search.query]);
+    const [index, setIndex] = useState<SearchIndex>();
+    useEffect(() => {
+        if (!search.open || index) return;
+        let active = true;
+        void import("../../_generated/component-search.js").then(data => {
+            if (active) setIndex(data);
+        }, () => {
+            // Keep Wake results available offline and retry on the next open.
+        });
+        return () => { active = false; };
+    });
+    const results = bind(() => search.loading || search.error ? [] : searchResults(search.results, search.query, index),
+        () => [search.loading, search.error, search.results, search.query, index]);
     const activeIndex = () => Math.min(search.activeIndex, results().length - 1);
     const activeResult = () => results()[activeIndex()];
     const closed = () => {

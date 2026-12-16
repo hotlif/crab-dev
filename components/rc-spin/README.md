@@ -9,7 +9,7 @@
 - 包裹模式使用 `aria-busy` 表达加载状态，并通过 `inert` 暂停内容区交互。
 - `tip` 提供操作说明，`label` 提供默认加载名称。
 - 减少动态效果偏好下，将旋转改为低频透明度变化。
-- 宿主已提供加载语义时，可复用仅供视觉展示的 `SpinIndicator`。
+- 宿主已提供加载语义时，可复用仅供视觉展示的 `SpinIndicator`。只需图标时可从 `@crab-dev/rc-spin/indicator` 导入 `SpinIndicator`、`SpinIndicatorProps` 和 `TokenVars`，避免加载延迟计时和遮罩逻辑。
 - `variant="expressive"` 提供符合 Material 3 Expressive 形状与动态语言的加载反馈。
 
 ## 文档

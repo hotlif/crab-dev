@@ -39,20 +39,25 @@
             "import": "./esm/index.mjs",
             "require": "./cjs/index.cjs"
         },
+        "./indicator": {
+            "types": "./declarations/_wake/src/indicator-entry.d.ts",
+            "import": "./esm/_wake/src/indicator-entry.mjs",
+            "require": "./cjs/_wake/src/indicator-entry.cjs"
+        },
         "./css/index.css": "./css/index.css",
         "./package.json": "./package.json"
     },
     "dependencies": {
-        "@crab-dev/css": "0.2.0",
+        "@crab-dev/css": "0.4.1",
         "@crab-dev/rc-config-provider": "workspace:*",
         "@crab-dev/rc-hooks": "workspace:*"
     },
     "devDependencies": {
-        "@crab-dev/aot-dom": "0.2.0",
+        "@crab-dev/aot-dom": "0.4.1",
         "@crab-dev/rc-switch": "workspace:*",
         "@crab-dev/rc-token-semantic": "workspace:*",
         "@crab-dev/standards-typescript-preset": "workspace:^",
-        "@crab-dev/wake": "0.2.0",
+        "@crab-dev/wake": "0.4.1",
         "@types/node": "^26.6.6",
         "prettier": "^3.10.1",
         "typescript": "7.0.2"
@@ -69,6 +74,6 @@
         ]
     },
     "peerDependencies": {
-        "@crab-dev/aot-dom": "^0.2.0"
+        "@crab-dev/aot-dom": "^0.4.1"
     }
 }

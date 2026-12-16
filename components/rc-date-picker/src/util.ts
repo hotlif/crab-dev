@@ -13,7 +13,7 @@ export const getCalendarMatrix = (
     weekStartDay: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 1,
     timeZone: string,
 ) => {
-    const startOfMonth = temporal.ZonedDateTime.from({
+    const startOfMonth = temporal().ZonedDateTime.from({
         year,
         month,
         day: 1,
@@ -36,7 +36,7 @@ export const getWeekDaysHeader = (
     locale: string,
     timeZone: string,
 ) => {
-    const startOfMonth = temporal.ZonedDateTime.from({
+    const startOfMonth = temporal().ZonedDateTime.from({
         year,
         month,
         day: 1,
@@ -175,18 +175,18 @@ export const isWithinDateRange = (
     if (start && end) {
         const startDate = start.withTimeZone(tz).toPlainDate();
         const endDate = end.withTimeZone(tz).toPlainDate();
-        return temporal.PlainDate.compare(targetDate.toString(), startDate.toString()) >= 0 &&
-               temporal.PlainDate.compare(targetDate.toString(), endDate.toString()) <= 0;
+        return temporal().PlainDate.compare(targetDate.toString(), startDate.toString()) >= 0 &&
+               temporal().PlainDate.compare(targetDate.toString(), endDate.toString()) <= 0;
     }
 
     if (start) {
         const startDate = start.withTimeZone(tz).toPlainDate();
-        return temporal.PlainDate.compare(targetDate.toString(), startDate.toString()) >= 0;
+        return temporal().PlainDate.compare(targetDate.toString(), startDate.toString()) >= 0;
     }
 
     if (end) {
         const endDate = end.withTimeZone(tz).toPlainDate();
-        return temporal.PlainDate.compare(targetDate.toString(), endDate.toString()) <= 0;
+        return temporal().PlainDate.compare(targetDate.toString(), endDate.toString()) <= 0;
     }
     return true;
 }

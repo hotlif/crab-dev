@@ -1,4 +1,4 @@
-import { bind, useContext, useEffect, useEvent, useLayoutEffect, useRef, useState } from '@crab-dev/aot-dom';
+import { bind, useContext, useEffect, useLayoutEffect, useRef, useState } from '@crab-dev/aot-dom';
 import { createPortal } from '@crab-dev/aot-dom';
 import { useLocale } from '@crab-dev/rc-config-provider';
 import { CanvasContext } from '../context/canvas-context.js';
@@ -208,7 +208,7 @@ function Text({
     }, []);
 
     // Effect event reads current props without resubscribing on every pan/colour update.
-    const refreshGlyph = useEvent(() => {
+    const refreshGlyph = () => {
         if (cmdIdRef.current === null) return;
         const ownerDocument = ctx.containerRef.current?.ownerDocument;
         const matrix = multiplyMat3(ctx.viewMatrixRef.current, ctx.parentMatrix);
@@ -236,7 +236,7 @@ function Text({
         ctx.update(cmdIdRef.current, buildCmd(glyph.key, glyph.worldWidth, glyph.worldHeight));
         if (needsHit) ctx.updateHit(cmdIdRef.current, buildHitEntry());
         if (previous) ctx.releaseTexture(previous.key);
-    });
+    };
 
     useLayoutEffect(() => {
         refreshGlyph();

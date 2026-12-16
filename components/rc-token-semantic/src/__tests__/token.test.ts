@@ -2,7 +2,15 @@ import { describe, expect, it } from '@crab-dev/wake/test';
 import token, { vars as TokenVars } from '../token.js';
 import { crabColorContract } from '../theme.js';
 
+import { density, vars } from '../provider-tokens.js';
+
 describe('semantic token contract', () => {
+    it('keeps the provider subset identical to the public token values', () => {
+        expect(density).toEqual(token.density);
+        for (const [key, name] of Object.entries(vars)) {
+            expect(name).toBe(TokenVars[key as keyof typeof TokenVars]);
+        }
+    });
     it('provides complete standalone Material multiline geometry for every size', () => {
         for (const [index, size] of (['small', 'medium', 'large'] as const).entries()) {
             const geometry = token.field.multiline[size];

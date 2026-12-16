@@ -2,7 +2,7 @@ import { useControllableValue, type ControlledValueProps } from '@crab-dev/rc-ho
 import { isVerticalWheelStep } from '@crab-dev/rc-hooks/internal';
 import { useConfig } from '@crab-dev/rc-config-provider';
 import { css, cx } from "@crab-dev/css";
-import { type HTMLAttributes, type Component, type DOMEvent, useRef, useState, useEffect, useEvent, useLayoutEffect } from "@crab-dev/aot-dom";
+import { type HTMLAttributes, type Component, type DOMEvent, useRef, useState, useEffect, useLayoutEffect } from "@crab-dev/aot-dom";
 import token, { vars } from "./token.js";
 
 interface BaseSliderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue'> {
@@ -132,7 +132,7 @@ const Slider: Component<SliderProps> = ({
         }
     };
 
-    const handleWheel = useEvent((e: WheelEvent) => {
+    const handleWheel = (e: WheelEvent) => {
         if (unavailable() || !isVerticalWheelStep(e)) return;
         e.preventDefault();
         const direction = e.deltaY < 0 ? 1 : -1;
@@ -147,7 +147,7 @@ const Slider: Component<SliderProps> = ({
         if (finalValue !== value) {
             setValue(finalValue, { reason: 'wheel', event: e });
         }
-    });
+    };
 
     useEffect(() => {
         const el = containerRef.current;

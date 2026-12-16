@@ -1,6 +1,6 @@
 import { commandGroupStyle } from './pdfEditor.designs.js';
 import { usePdfLocale } from './locale.js';
-import { bind, useEffect, useEvent, useId, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore } from '@crab-dev/aot-dom';
+import { bind, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore } from '@crab-dev/aot-dom';
 import type { DOMEvent } from '@crab-dev/aot-dom';
 import { cx } from '@crab-dev/css';
 import AutoSizer from '@crab-dev/rc-auto-sizer';
@@ -158,7 +158,7 @@ export default function PdfEditor({ initialDocument, runtime, fonts = NO_FONTS, 
         setError(next);
         onError?.(next);
     }
-    const reportEffect = useEvent(report);
+    const reportEffect = report;
     function perform(task: () => Promise<unknown>) {
         void performResult(task);
     }
@@ -227,7 +227,7 @@ export default function PdfEditor({ initialDocument, runtime, fonts = NO_FONTS, 
             throw failure;
         }
     }
-    const openInitial = useEvent((document: PdfDocumentInput) => open(document, undefined, true));
+    const openInitial = (document: PdfDocumentInput) => open(document, undefined, true);
 
     async function close(options?: PdfOperationOptions) {
         await session.close(options, beforeDocumentChange);
@@ -235,7 +235,7 @@ export default function PdfEditor({ initialDocument, runtime, fonts = NO_FONTS, 
         setTool('select'); setPasswordRequest(undefined); setPassword(''); setNewText(false); setDeletePages(false); setError(undefined);
     }
 
-    const changed = useEvent(() => onStateChange?.(sessionSnapshot.state));
+    const changed = () => onStateChange?.(sessionSnapshot.state);
     useLayoutEffect(() => { changed(); }, () => [sessionSnapshot.state]);
 
     function fitToPage() {
@@ -248,11 +248,11 @@ export default function PdfEditor({ initialDocument, runtime, fonts = NO_FONTS, 
         requestPage(index);
         return true;
     }
-    const fitEffect = useEvent(() => {
+    const fitEffect = () => {
         if (fittedDocument.current === documentId || !currentInfo || size.width < 1 || size.height < 1) return;
         fittedDocument.current = documentId;
         fitToPage();
-    });
+    };
     useLayoutEffect(() => { fitEffect(); }, () => [documentId, size.width, size.height]);
 
     function requestPage(index: number) { setNavigation(previous => ({ index, sequence: previous.sequence + 1 })); }

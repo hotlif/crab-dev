@@ -308,11 +308,22 @@ test("evidence bookkeeping has no circular influence on visual source identity",
     assert.notDeepEqual(renderingManifest({ ...before, designSystems: [{ id: "macos" }] }), renderingManifest(before));
 });
 
+test('the docs register standalone, base-relative Roboto core and Latin fonts', async () => {
+    const css = await readFile(new URL('../.website/docs/theme.css', import.meta.url), 'utf8');
+    const root = await readFile(new URL('../.website/docs/site/ui/root.tsx', import.meta.url), 'utf8');
+    for (const name of ['roboto-core.woff2', 'roboto-latin.woff2']) {
+        assert.ok(root.includes('${base}/fonts/' + name));
+        const font = await readFile(new URL('../.website/public/fonts/' + name, import.meta.url));
+        assert.equal(font.toString('ascii', 0, 4), 'wOF2');
+    }
+    assert.doesNotMatch(css, /data:font|workbench|docs\/fonts\.css/);
+});
+
 test('the workbench embedded font is exactly the version recorded by the Linux environment', async () => {
     const css = await readFile(new URL('../components/rc-theme/docs/fonts.css', import.meta.url), 'utf8');
     const encoded = css.match(/data:font\/woff2;base64,([^']+)/)?.[1];
     assert.ok(encoded, 'The workbench must load its actual recorded font');
-    assert.deepEqual(Buffer.from(encoded, 'base64'), await readFile(new URL('../.website/docs/assets/fonts/roboto-latin.woff2', import.meta.url)));
+    assert.deepEqual(Buffer.from(encoded, 'base64'), await readFile(new URL('../.website/public/fonts/roboto-latin.woff2', import.meta.url)));
 });
 
 test('visual source identity includes authored public assets and excludes declared runtime copies', async () => {

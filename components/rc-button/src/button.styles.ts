@@ -1,8 +1,6 @@
 import { css } from '@crab-dev/css';
-import { TokenVars as spinVars } from '@crab-dev/rc-spin';
+import { TokenVars as spinVars } from '@crab-dev/rc-spin/indicator';
 import token, { vars as buttonVars } from './token.js';
-
-const opacityLoading = token.root['opacity-loading'];
 
 // Emit layout resets before appearance/shape rules in both source and published
 // builds. Shape defaults belong only to the mutually exclusive shape classes.
@@ -74,7 +72,7 @@ export const baseStyle = css`
         > span:not([data-button-part]) { opacity: 0; }
     }
     &[data-is-loading] {
-        opacity: ${opacityLoading};
+        opacity: ${token.root['opacity-loading']};
         cursor: not-allowed;
         pointer-events: none;
     }

@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from "@crab-dev/wake/test";
 import { fireEvent, render, screen, within } from "@crab-dev/wake/test/dom";
 import type { PageProps } from "@crab-dev/wake/docs";
-import { categoryForPath, groupsForCategory, PageSections } from "../documentNavigation.js";
+import { categoryForPath } from "../navigationCategories.js";
+import { groupsForCategory, PageSections } from "../documentNavigation.js";
 import { flushSync } from "@crab-dev/aot-dom";
 
 const initialViewport = window.innerWidth;

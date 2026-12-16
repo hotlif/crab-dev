@@ -5,7 +5,7 @@ import type { PageProps } from "@crab-dev/wake/docs";
 import { prototypeLoaders, prototypePaths } from "../_generated/library.js";
 import { ApiPanelHost } from "./apiPanel.js";
 import { PageSections, watchFragment } from "./documentNavigation.js";
-import { InlineExample } from "./liveExample.js";
+import { InlineExample } from "./inlineExample.js";
 import { InlinePrototypeContext } from "./prototypeContext.js";
 import SiteIcon from "./siteIcon.js";
 

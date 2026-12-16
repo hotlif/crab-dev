@@ -13,7 +13,7 @@
         "build:library": "node ../../scripts/generate-library-metadata.mjs && yarn generate:token && wake library build .",
         "prettier:write": "prettier --write \"src/**/*.{js,jsx,ts,tsx,json,css,scss,md}\"",
         "prettier:check": "prettier --check \"src/**/*.{js,jsx,ts,tsx,json,css,scss,md}\"",
-        "generate:token": "wake library token . && node scripts/generate-density-geometry.mjs",
+        "generate:token": "wake library token . && node scripts/generate-density-geometry.mjs && node scripts/generate-provider-tokens.mjs",
         "test": "wake test --serial --coverage",
         "check": "node ../../scripts/check-package.mjs",
         "typecheck": "node ../../scripts/typecheck.mjs",
@@ -37,16 +37,21 @@
             "import": "./esm/index.mjs",
             "require": "./cjs/index.cjs"
         },
+        "./provider": {
+            "types": "./declarations/_wake/src/provider.d.ts",
+            "import": "./esm/_wake/src/provider.mjs",
+            "require": "./cjs/_wake/src/provider.cjs"
+        },
         "./package.json": "./package.json"
     },
     "dependencies": {
-        "@crab-dev/css": "0.2.0",
+        "@crab-dev/css": "0.4.1",
         "@crab-dev/rc-token-global": "workspace:*"
     },
     "devDependencies": {
-        "@crab-dev/aot-dom": "0.2.0",
+        "@crab-dev/aot-dom": "0.4.1",
         "@crab-dev/standards-typescript-preset": "workspace:^",
-        "@crab-dev/wake": "0.2.0",
+        "@crab-dev/wake": "0.4.1",
         "@types/node": "^26.6.6",
         "prettier": "^3.10.1",
         "typescript": "7.0.2"
@@ -59,7 +64,8 @@
         "generatedArtifacts": {
             "generate:token": [
                 "src/token.ts",
-                "src/density-geometry.ts"
+                "src/density-geometry.ts",
+                "src/provider-tokens.ts"
             ]
         }
     }

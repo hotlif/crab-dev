@@ -54,7 +54,7 @@ if (latestFiles.some(name => included(name) && !initialFiles.has(name))) throw E
 if (args.some(argument => argument.includes("\0"))) throw Error("Invalid command argument");
 const { packageManager } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
 if (!/^yarn@\d+\.\d+\.\d+(?:\+sha(?:224|512)\.[a-f0-9]+)?$/.test(packageManager)) throw Error('The root packageManager must pin Yarn');
-const command = `set -eu\ncorepack enable\ncorepack prepare '${packageManager}' --activate\nyarn install --immutable\nyarn node scripts/visual/provision-browser.mjs\nmkdir -p .cache/visual\n{ node --version; yarn --version; uname -a; fc-list -f '%{family}|%{style}|%{fontversion}|%{file}\\n' | sort; fc-scan -f '%{family}|%{style}|%{fontversion}|%{file}\\n' .website/docs/assets/fonts/*.woff2; sha256sum .website/docs/assets/fonts/*.woff2; } > .cache/visual/linux-environment.txt\nexec xvfb-run -a yarn "$@"`;
+const command = `set -eu\ncorepack enable\ncorepack prepare '${packageManager}' --activate\nyarn install --immutable\nyarn node scripts/visual/provision-browser.mjs\nmkdir -p .cache/visual\n{ node --version; yarn --version; uname -a; fc-list -f '%{family}|%{style}|%{fontversion}|%{file}\\n' | sort; fc-scan -f '%{family}|%{style}|%{fontversion}|%{file}\\n' .website/public/fonts/*.woff2; sha256sum .website/public/fonts/*.woff2; } > .cache/visual/linux-environment.txt\nexec xvfb-run -a yarn "$@"`;
 await writeFile(path.join(root, "local-linux-snapshot.json"), JSON.stringify({ createdAt: new Date().toISOString(), image, endpoint, resources, hostStorage, offlineCache, files: copied, sourceFiles: Object.fromEntries(hashes), args }, null, 2));
 console.log(`Local Linux candidate: ${root}`);
 const container = `crab-visual-${id.toLowerCase()}`;

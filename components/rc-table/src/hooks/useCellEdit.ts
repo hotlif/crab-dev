@@ -1,4 +1,4 @@
-import { bind, type Key, useEvent, useRef, useState } from "@crab-dev/aot-dom";
+import { bind, type Key, useRef, useState } from "@crab-dev/aot-dom";
 import type { CellEditRecord, CellsChangeHandler, Row } from "../types.js";
 import { isInternalRow, makeCellIdentityKey, setValueByJsonPath } from "../util.js";
 import type { InternalExpandedRow, InternalGroupRow } from "../util.js";
@@ -26,10 +26,10 @@ export function useCellEdit<T extends Row>({ displayRows, cellEditRecords, onCel
     const committedEditRecords = cellEditRecords ?? innerEditRecords;
 
     const redoHistory = useRef<{ before: CellEditRecord[]; records: CellEditRecord[] }[]>([]);
-    const publish = useEvent((records: CellEditRecord[]) => {
+    const publish = (records: CellEditRecord[]) => {
         if (cellEditRecords == null) setInnerEditRecords(records);
         onCellEditRecordsChange?.(records);
-    });
+    };
 
     const pasteRecords = (records: CellEditRecord[]) => {
         if (!records.length || !onCellsChange) return;
@@ -44,13 +44,13 @@ export function useCellEdit<T extends Row>({ displayRows, cellEditRecords, onCel
         return set;
     }, () => [committedEditRecords]);
 
-    const handleCellCommit = useEvent((rowId: Key, columnName: string, columnIndex: number, oldValue: unknown, newValue: unknown) => {
+    const handleCellCommit = (rowId: Key, columnName: string, columnIndex: number, oldValue: unknown, newValue: unknown) => {
         const scalarOld = Array.isArray(oldValue) && oldValue.length > 0 ? oldValue[0] : oldValue;
         if (scalarOld === newValue) return;
         const record: CellEditRecord = { rowId, columnName, columnIndex, oldValue, newValue, timestamp: Date.now() };
         redoHistory.current = [];
         publish([...committedEditRecords, record]);
-    });
+    };
 
     const replay = (records: CellEditRecord[], reason: 'undo' | 'redo') => {
         onCellsChange?.(records, { reason });

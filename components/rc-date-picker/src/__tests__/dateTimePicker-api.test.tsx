@@ -2,7 +2,6 @@ import { flushSync } from '@crab-dev/aot-dom';
 import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
 import { render, renderComponent } from '@crab-dev/wake/test/dom';
 import type { Child } from '@crab-dev/aot-dom';
-import { Temporal as TemporalPolyfill } from '@js-temporal/polyfill';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 
 const dispatch = mock.fn();
@@ -21,7 +20,6 @@ mock.module('@crab-dev/rc-dropdown-container', () => ({
 }));
 let DateTimePicker: typeof import('../dateTimePicker/dateTimePicker.js')['default'];
 beforeAll(async () => {
-    Object.defineProperty(globalThis, 'Temporal', { value: TemporalPolyfill, configurable: true });
     DateTimePicker = (await mock.import<typeof import('../dateTimePicker/dateTimePicker.js')>('../dateTimePicker/dateTimePicker.js')).default;
 });
 

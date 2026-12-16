@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
+import { afterEach, beforeEach, beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
 import { fireEvent, render, renderComponent, screen, waitFor, within } from "@crab-dev/wake/test/dom";
 import { flushSync, type ComponentType } from "@crab-dev/aot-dom";
 import ConfigProvider from "@crab-dev/rc-config-provider";
@@ -24,6 +24,21 @@ beforeAll(async () => {
 });
 
 describe("LearningHome", () => {
+    const observer = Object.getOwnPropertyDescriptor(globalThis, "IntersectionObserver");
+    beforeEach(() => { Object.defineProperty(globalThis, "IntersectionObserver", { value: undefined, configurable: true }); });
+    afterEach(() => { if (observer) Object.defineProperty(globalThis, "IntersectionObserver", observer); });
+    it("首页接管首屏标题时复用原有节点", async () => {
+        const intro = document.createElement("div");
+        intro.id = "crab-first-view";
+        const heading = document.createElement("h1");
+        heading.textContent = "Crab UI";
+        intro.append(heading);
+        document.body.append(intro);
+        await render(<HomeHero href={slug => "/" + slug} />);
+        expect(document.querySelector(".crab-home-title-group h1")).toBe(heading);
+        expect(document.getElementById("crab-first-view")).toBeNull();
+    });
+
     it("首页在较长的组合示例之前提供常用组件入口", async () => {
         const { container } = await render(<LearningHome />);
         const first = container.querySelector("h2");
@@ -111,6 +126,7 @@ describe("LearningHome", () => {
     it("首页演示支持手动切换场景，选中后停止轮播", async () => {
         await render(<HomeHero href={slug => `/${slug}`} />);
         await waitFor(() => expect(document.querySelector(".crab-build")?.getAttribute("data-phase")).toBe("page"), { timeout: 4000 });
+        expect(document.querySelector(".crab-build input")).toBeNull();
         const chart = screen.getByText("访问趋势");
         const header = screen.getByText("数据概览").closest(".crab-piece");
         const task = screen.getByText("交互走查");
@@ -133,6 +149,7 @@ describe("LearningHome", () => {
 
     it("首屏概览跟随项目草稿，活动视图保留最近创建的项目", async () => {
         await render(<HomeHero href={slug => `/${slug}`} />);
+        await waitFor(() => expect(screen.getByRole("button", { name: "试用表单" })).toBeTruthy());
         const preview = within(screen.getByRole("region", { name: "交互组件预览" }));
         await fireEvent.click(screen.getByRole("button", { name: "试用表单" }));
         await waitFor(() => expect(screen.getByRole("region", { name: "交互组件预览" }).querySelector(".crab-build")?.getAttribute("data-phase")).toBe("page"), { timeout: 2500 });
@@ -157,6 +174,7 @@ describe("LearningHome", () => {
     it("首屏预览可操作，切换明暗和尺寸时保留输入与实例", async () => {
         const children = <HomeHero href={slug => `/${slug}`} />;
         const view = await renderComponent(ConfigProvider, { colorMode: "light", children });
+        await waitFor(() => expect(screen.getByRole("button", { name: "试用表单" })).toBeTruthy());
         const preview = screen.getByRole("region", { name: "交互组件预览" });
         await fireEvent.click(screen.getByRole("button", { name: "试用表单" }));
         await waitFor(() => expect(screen.getByRole("region", { name: "交互组件预览" }).querySelector(".crab-build")?.getAttribute("data-phase")).toBe("page"), { timeout: 2500 });

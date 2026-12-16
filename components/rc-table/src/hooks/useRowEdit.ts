@@ -1,4 +1,4 @@
-import { type Key, type Ref, useEvent, useEffect, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
+import { type Key, type Ref, useEffect, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
 
 import type { Row, RowEditErrors } from '../types.js';
 import type { TableProps } from '../table-props.js';
@@ -59,19 +59,19 @@ export function useRowEdit({ editType, editingRowId, defaultEditingRowId, onEdit
             : { rowId: currentEditingRowId, values: EMPTY_EDITOR_VALUES });
     });
 
-    const setEditingId = useEvent((id: Key | null) => {
+    const setEditingId = (id: Key | null) => {
         if (editingRowId === undefined) setInnerEditingRowId(id);
         onEditingRowIdChange?.(id);
-    });
+    };
 
-    const startRowEdit = useEvent((rowId: Key) => {
+    const startRowEdit = (rowId: Key) => {
         if (pending.current) return;
         setErrors(undefined);
         setEditorDraft({ rowId, values: EMPTY_EDITOR_VALUES });
         setEditingId(rowId);
-    });
+    };
 
-    const setColumnValue = useEvent((columnName: string, value: unknown) => {
+    const setColumnValue = (columnName: string, value: unknown) => {
         if (pending.current) return;
         setErrors(undefined);
         setEditorDraft(previous => ({
@@ -81,9 +81,9 @@ export function useRowEdit({ editType, editingRowId, defaultEditingRowId, onEdit
                 [columnName]: value,
             },
         }));
-    });
+    };
 
-    const commitRowEdit = useEvent(async () => {
+    const commitRowEdit = async () => {
         if (currentEditingRowId == null || pending.current) return;
         const submission = Symbol();
         pending.current = submission;
@@ -112,15 +112,15 @@ export function useRowEdit({ editType, editingRowId, defaultEditingRowId, onEdit
                 setSaving(false);
             }
         }
-    });
+    };
 
-    const cancelRowEdit = useEvent(() => {
+    const cancelRowEdit = () => {
         if (currentEditingRowId == null || pending.current) return;
         setErrors(undefined);
         onRowCancel?.(currentEditingRowId);
         setEditorDraft({ rowId: null, values: EMPTY_EDITOR_VALUES });
         setEditingId(null);
-    });
+    };
 
     useEffect(() => {
         if (currentEditingRowId == null) return;

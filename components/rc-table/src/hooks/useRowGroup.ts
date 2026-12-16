@@ -1,4 +1,4 @@
-import { bind, type Key, useEvent, useState } from "@crab-dev/aot-dom";
+import { bind, type Key, useState } from "@crab-dev/aot-dom";
 import { buildGroupedDisplayRows, KEY_SEP } from "../util.js";
 import type { Row } from "../types.js";
 
@@ -41,7 +41,7 @@ export function useRowGroup<T extends Row>({
 
     const isGrouped = readGroupBy().length > 0;
 
-    const toggleGroup = useEvent((groupId: Key) => {
+    const toggleGroup = (groupId: Key) => {
         const base: Set<Key> = (() => {
             if (currentExpandedSet != null) return new Set(currentExpandedSet);
             if (defaultExpandAll) return new Set<Key>(readDisplayRowsLayout().allPossibleGroupIds);
@@ -54,7 +54,7 @@ export function useRowGroup<T extends Row>({
         }
         if (expandedGroupIds == null) setInnerExpandedGroupIds(base);
         onExpandedGroupIdsChange?.(base);
-    });
+    };
 
     return { get groupBy() { return readGroupBy(); }, get displayRows() { return readDisplayRowsLayout().displayRows; }, get isGrouped() { return isGrouped; }, get toggleGroup() { return toggleGroup; } };
 }

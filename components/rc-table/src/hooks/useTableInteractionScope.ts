@@ -1,4 +1,4 @@
-import { useEvent, useEffect, useRef } from "@crab-dev/aot-dom";
+import { useEffect, useRef } from "@crab-dev/aot-dom";
 
 const activeTableOwners = new WeakMap<Document, symbol>();
 
@@ -17,15 +17,15 @@ export function useTableInteractionScope(): TableInteractionScope {
     const ownerRef = useRef(Symbol("rc-table-interaction-owner"));
     const rootRef = useRef<HTMLDivElement>(null);
 
-    const activateInteraction = useEvent(() => {
+    const activateInteraction = () => {
         const document = rootRef.current?.ownerDocument;
         if (document) activeTableOwners.set(document, ownerRef.current);
-    });
+    };
 
-    const isInteractionActive = useEvent(() => {
+    const isInteractionActive = () => {
         const document = rootRef.current?.ownerDocument;
         return document !== undefined && activeTableOwners.get(document) === ownerRef.current;
-    });
+    };
 
     useEffect(() => {
         const root = rootRef.current;

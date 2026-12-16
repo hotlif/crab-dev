@@ -1,7 +1,7 @@
 import { createContext, useContext } from "@crab-dev/aot-dom";
 import type { CommonProps } from "@crab-dev/wake/docs";
 import type { DesignSystem } from "@crab-dev/rc-token-semantic";
-import { defaultDesignSystem, designSystemRegistry } from "@crab-dev/rc-token-semantic";
+import { defaultDesignSystem, designSystemRegistry } from "@crab-dev/rc-token-semantic/provider";
 
 export const SiteContext = createContext<CommonProps | null>(null);
 export const SITE_DESIGN_STORAGE_KEY = "crab-docs-design";

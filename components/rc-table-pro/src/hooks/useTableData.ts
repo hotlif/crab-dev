@@ -1,4 +1,4 @@
-import { useState, useEvent, useEffect, useLayoutEffect, useRef } from "@crab-dev/aot-dom";
+import { useState, useEffect, useLayoutEffect, useRef } from "@crab-dev/aot-dom";
 import type { Row, SortColumn } from "@crab-dev/rc-table";
 import type { TablePagedDataSource, TableDataResult, ProtocolTableState } from "../types.js";
 import type { PaginationChangeDetails } from '@crab-dev/rc-pagination';
@@ -57,7 +57,7 @@ export function useTableData<T extends Row>(options: UseTableDataOptions<T>): Us
     const mounted = useRef(false);
 
     // 稳定引用供 effect 和调用者依赖；latest-ref 避免绑定某次渲染的请求函数。
-    const loadData = useEvent((nextPage: number, nextPageSize: number, nextFilters: Record<string, string>, nextKeyword = params.current.keyword): Promise<void> => {
+    const loadData = (nextPage: number, nextPageSize: number, nextFilters: Record<string, string>, nextKeyword = params.current.keyword): Promise<void> => {
         if (!mounted.current) return Promise.reject(new globalThis.DOMException('TablePro is unmounted', 'AbortError'));
         activeRequest.current?.abort();
         const controller = new AbortController();
@@ -121,7 +121,7 @@ export function useTableData<T extends Row>(options: UseTableDataOptions<T>): Us
             };
             requestPage(nextPage);
         });
-    });
+    };
 
     useLayoutEffect(() => {
         mounted.current = true;
@@ -129,10 +129,10 @@ export function useTableData<T extends Row>(options: UseTableDataOptions<T>): Us
     }, []);
 
     // 稳定公开命令：读取同步查询快照，不捕获某次渲染的页码或筛选。
-    const refresh = useEvent(() => {
+    const refresh = () => {
         const current = params.current;
         return loadData(current.page, current.pageSize, current.filters);
-    });
+    };
 
     // 排序按值比较；父组件重建相同数组不会重复拉取。客户端排序无需请求。
     const queryMode = () => JSON.stringify([options.sortMode === 'server' ? sortColumns : null, options.sortMode ?? 'client', options.searchMode]);

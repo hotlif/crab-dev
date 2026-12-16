@@ -1,0 +1,64 @@
+---
+"@crab-dev/rc-alert": major
+"@crab-dev/rc-app-main-layout": major
+"@crab-dev/rc-auto-sizer": major
+"@crab-dev/rc-avatar": major
+"@crab-dev/rc-badge": major
+"@crab-dev/rc-bar-chart": major
+"@crab-dev/rc-breadcrumbs": major
+"@crab-dev/rc-button": major
+"@crab-dev/rc-canvas": major
+"@crab-dev/rc-card": major
+"@crab-dev/rc-checkbox": major
+"@crab-dev/rc-code-highlight": major
+"@crab-dev/rc-color-picker": major
+"@crab-dev/rc-component-preview": major
+"@crab-dev/rc-config-provider": major
+"@crab-dev/rc-cron-picker": major
+"@crab-dev/rc-date-picker": major
+"@crab-dev/rc-dialog": major
+"@crab-dev/rc-divider": major
+"@crab-dev/rc-drawer": major
+"@crab-dev/rc-dropdown-container": major
+"@crab-dev/rc-empty": major
+"@crab-dev/rc-flex": major
+"@crab-dev/rc-flow-diagram": major
+"@crab-dev/rc-form": major
+"@crab-dev/rc-hooks": major
+"@crab-dev/rc-line-chart": major
+"@crab-dev/rc-line-edit": major
+"@crab-dev/rc-masonry": major
+"@crab-dev/rc-menu": major
+"@crab-dev/rc-message": major
+"@crab-dev/rc-notification": major
+"@crab-dev/rc-number-edit": major
+"@crab-dev/rc-pagination": major
+"@crab-dev/rc-pdf-editor": major
+"@crab-dev/rc-pie-chart": major
+"@crab-dev/rc-prose": major
+"@crab-dev/rc-radio": major
+"@crab-dev/rc-realm": major
+"@crab-dev/rc-router": major
+"@crab-dev/rc-scatter-chart": major
+"@crab-dev/rc-segmented": major
+"@crab-dev/rc-select": major
+"@crab-dev/rc-skeleton": major
+"@crab-dev/rc-slider": major
+"@crab-dev/rc-spin": major
+"@crab-dev/rc-split-pane": major
+"@crab-dev/rc-switch": major
+"@crab-dev/rc-table": major
+"@crab-dev/rc-table-pro": major
+"@crab-dev/rc-tabs": major
+"@crab-dev/rc-tag": major
+"@crab-dev/rc-text-edit": major
+"@crab-dev/rc-theme": patch
+"@crab-dev/rc-token-global": patch
+"@crab-dev/rc-token-semantic": patch
+"@crab-dev/rc-tooltip": major
+"@crab-dev/rc-tree": major
+"@crab-dev/rc-virtual": major
+---
+
+组件使用 Wake 和 Crab CSS 0.4.1 构建。使用 AOT DOM 的组件要求宿主安装 `@crab-dev/aot-dom@^0.4.1`，请同步更新远程模块共享配置，确保宿主和组件共用一份运行时。
+日期和时间选择器移除了内置 Temporal 兼容实现。使用前请确认宿主提供 `globalThis.Temporal`，不支持的环境需要由应用提供兼容实现。

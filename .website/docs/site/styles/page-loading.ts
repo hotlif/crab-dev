@@ -1,10 +1,19 @@
 import { globalStyle } from "@crab-dev/css";
-import token from "@crab-dev/rc-token-semantic";
-import globalToken from "@crab-dev/rc-token-global";
+import { token, globalToken } from "../../_build/style-tokens.mjs";
 import { docs } from "./metrics.js";
 
+// Keep heading geometry stable before the lazy document stylesheet arrives.
 globalStyle`
-.crab-docs-page-placeholder { position: relative; min-width: 0; min-height: calc(100dvh - ${docs.header}); padding: ${globalToken.space[2]}; background: ${token.color.surface.content}; }
+.crab-docs-page-hero { display: grid; grid-template-columns: minmax(0,1fr); gap: ${token.space["stack-gap"]}; }
+:is(.crab-docs-page[data-reading="true"], .crab-docs-page-placeholder) .crab-docs-page-hero { max-width: ${docs.article}; margin-inline: auto; padding-inline: ${globalToken.space[6]}; }
+.crab-docs-layout .crab-docs-page-heading { display: grid; grid-template-columns: minmax(0,1fr); padding-block: ${globalToken.space[4]} ${globalToken.space[3]}; gap: ${globalToken.space[2]}; margin: 0; }
+.crab-docs-layout .crab-docs-page-heading h1 { margin: 0; font-size: clamp(1.875rem,2.6vw,2.375rem); line-height: 1.24; font-weight: ${token.font.weight.strong}; letter-spacing: -.025em; text-wrap: balance; overflow-wrap: anywhere; }
+.crab-docs-layout .crab-docs-page-heading > p { margin: 0; max-width: 64ch; font-size: ${token.typography.body.large["font-size"]}; line-height: ${token.typography.body.large["line-height"]}; color: ${token.color.text.secondary}; text-wrap: pretty; }
+.crab-docs-page-placeholder { position: relative; min-width: 0; }
+/* Reserve the document label row (one text line or its icon) without importing the icon set. */
+.crab-docs-page-placeholder[data-component="false"] .crab-docs-page-heading::before {
+    content: ""; font-size: ${token.typography.label.medium["font-size"]}; block-size: max(1rem, 1lh);
+}
 .crab-docs-page-load-progress { position: absolute; inset: 0 0 auto; height: ${globalToken.space["0-5"]}; overflow: hidden; background: ${token.color.border.subtle}; }
 .crab-docs-page-load-progress > span { display: block; height: 100%; width: 32%; background: ${token.color.brand.primary}; animation: crab-docs-page-progress 1.6s ease-in-out infinite; }
 .crab-docs-page-placeholder[data-stage="waiting"] :is(.crab-docs-page-load-body,.crab-docs-page-load-progress,.crab-docs-page-load-artwork) { visibility: hidden; }
@@ -25,6 +34,9 @@ globalStyle`
     .crab-docs-page-load-outline { display: grid; }
 }
 @media (max-width: 599px) {
+    .crab-docs-layout .crab-docs-page-heading { padding-block: ${globalToken.space[4]}; }
+    .crab-docs-layout .crab-docs-page-heading h1 { font-size: ${token.typography.headline.medium["font-size"]}; line-height: ${token.typography.headline.medium["line-height"]}; }
+    :is(.crab-docs-page[data-reading="true"], .crab-docs-page-placeholder) .crab-docs-page-hero { padding-inline: ${globalToken.space[3]}; }
     .crab-docs-page-load-body { padding-inline: ${globalToken.space[4]}; }
 }
 @media (prefers-reduced-motion: reduce) {

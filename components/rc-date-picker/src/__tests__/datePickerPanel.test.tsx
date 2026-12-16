@@ -1,13 +1,8 @@
 import { flushSync } from '@crab-dev/aot-dom';
-import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
+import { describe, expect, it, mock } from '@crab-dev/wake/test';
 import { fireEvent, render, screen } from '@crab-dev/wake/test/dom';
-import { Temporal as TemporalPolyfill } from '@js-temporal/polyfill';
 import DatePickerPanel, { type DatePickerPanelInstance } from '../panels/datePickerPanel.js';
 import ConfigProvider from '@crab-dev/rc-config-provider';
-
-beforeAll(() => {
-    Object.defineProperty(globalThis, 'Temporal', { value: TemporalPolyfill, configurable: true });
-});
 
 describe('DatePickerPanel', () => {
     it('mirrors horizontal calendar navigation after direction changes and still respects the range', async () => {

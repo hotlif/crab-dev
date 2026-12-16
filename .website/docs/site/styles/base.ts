@@ -1,10 +1,10 @@
 import { globalStyle } from "@crab-dev/css";
-import token from "@crab-dev/rc-token-semantic";
-import globalToken from "@crab-dev/rc-token-global";
+import { token, globalToken } from "../../_build/style-tokens.mjs";
 import "../paletteStyles.js";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-expressions
 globalStyle`
+.crab-docs-prose > h1:first-child { display: none; }
 /* Site-owned presentation. Wake state and routing are consumed through docs.ui. */
 html:has(.crab-docs) { scrollbar-gutter: stable; }
 body { margin: 0; }

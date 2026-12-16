@@ -5,3 +5,4 @@ docs-dist/
 .turbo/
 /public/federated-demos/
 /docs/_build/component-sizes.mjs
+/docs/_build/style-tokens.mjs

@@ -85,7 +85,7 @@ const DatePicker = ({
     const changeValue = (next: Temporal.ZonedDateTime | null, event?: PickerValueChangeDetails['event']) => setValue(next, { reason: next === null ? 'clear' : 'confirm', ...(event ? { event } : {}) });
     const [selectValues, setSelectValues] = useState<Temporal.ZonedDateTime[]>(() => value == null ? [nowZonedDateTime(timeZone)] : [value]);
     const datePickerPanelInstance = useRef<DatePickerPanelInstance>(null);
-    const entryZone = timeZone ?? temporal.Now.timeZoneId();
+    const entryZone = timeZone ?? temporal().Now.timeZoneId();
     const displayedValue = editable && value ? value.withTimeZone(entryZone) : value;
     const chinese = locale.toLowerCase().startsWith('zh');
     const textEntry = editable ? {
@@ -100,9 +100,9 @@ const DatePicker = ({
             if (!/^\d{4}-\d{2}-\d{2}$/u.test(text)) return invalid;
             let next: Temporal.ZonedDateTime;
             try {
-                const date = temporal.PlainDate.from(text, { overflow: 'reject' });
+                const date = temporal().PlainDate.from(text, { overflow: 'reject' });
                 next = date.toZonedDateTime(entryZone);
-                if (temporal.PlainDate.compare(next.toPlainDate(), date) !== 0) return invalid;
+                if (temporal().PlainDate.compare(next.toPlainDate(), date) !== 0) return invalid;
             } catch {
                 return invalid;
             }

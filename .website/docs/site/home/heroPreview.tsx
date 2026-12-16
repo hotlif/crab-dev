@@ -2,10 +2,10 @@ import { advance, choose, duration, initialStep } from "./assemblyTimeline.js";
 import Assembly, { Piece, scenes } from "./assembly.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
-import LineEdit from "@crab-dev/rc-line-edit";
-import Switch from "@crab-dev/rc-switch";
-import Segmented from "@crab-dev/rc-segmented";
 
+const waves = Array.from({ length: 25 }, (_, i) =>
+    `M-40 ${80 + i * 14} C110 ${-60 + i * 21} 128 ${500 - i * 10} 320 ${350 - i * 9} S520 ${120 + i * 18} 660 ${i * 15 - 35}`
+).join(" ");
 const initialName = "设计协作空间";
 
 export default function HeroPreview() {
@@ -18,22 +18,53 @@ export default function HeroPreview() {
     const [reduced, setReduced] = useState(false);
     const controls = useRef<HTMLDivElement>(null);
     const form = index === 3;
+    const [ready, setReady] = useState(false);
+    const [fields, setFields] = useState<typeof import("./formControls.js")>();
+    const [failed, setFailed] = useState(false);
+    const [attempt, setAttempt] = useState(0);
+
+    // Paint the introduction and playback controls before constructing the pool.
+    useEffect(() => {
+        if (typeof requestAnimationFrame === "undefined") {
+            setReady(true);
+            return;
+        }
+        let frame = requestAnimationFrame(() => {
+            frame = requestAnimationFrame(() => setReady(true));
+        });
+        return () => cancelAnimationFrame(frame);
+    }, []);
+
+    // Load during selection. Once mounted the controls retain their draft.
+    useLayoutEffect(() => {
+        if (!form || fields) return;
+        let active = true;
+        setFailed(false);
+        void import("./formControls.js").then(module => {
+            if (active) setFields(module);
+        }, () => {
+            if (active) setFailed(true);
+        });
+        return () => { active = false; };
+    }, () => [form, attempt]);
 
     useLayoutEffect(() => {
         const group = controls.current;
         const selected = group?.querySelectorAll<HTMLButtonElement>("button")[index];
         if (!group || !selected) return;
         const align = () => {
-            group.style.setProperty("--tab-left", selected.offsetLeft + "px");
-            group.style.setProperty("--tab-width", selected.offsetWidth + "px");
+            const left = selected.offsetLeft;
+            const width = selected.offsetWidth;
+            group.style.setProperty("--tab-left", left + "px");
+            group.style.setProperty("--tab-width", width + "px");
         };
-        align();
-        if (typeof ResizeObserver === "undefined") return;
+        // The first resize notification runs after layout and before paint.
+        if (typeof ResizeObserver === "undefined") return align();
         const observer = new ResizeObserver(align);
         observer.observe(group);
         observer.observe(selected);
         return () => observer.disconnect();
-    });
+    }, () => [index]);
 
     useEffect(() => {
         const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -93,7 +124,7 @@ export default function HeroPreview() {
             time.step = current;
             time.remaining = duration[current.phase];
         }
-        if (frozen || (current.phase === "page" && !playing)) return;
+        if (!ready || frozen || (current.phase === "page" && !playing)) return;
         const start = performance.now();
         const timer = window.setTimeout(() => {
             setStep(latest => latest === current ? advance(current, scenes.length, reduced) : latest);
@@ -137,10 +168,7 @@ export default function HeroPreview() {
     return (
         <div className="crab-home-hero-preview" data-suspended={suspended ? "yes" : "no"} data-cycle={step.cycle} data-phase={phase} style={{ "--scene-duration": duration.page + "ms" }} role="region" aria-label="交互组件预览">
             <svg className="crab-home-ornaments" viewBox="0 0 600 480" aria-hidden="true" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor">
-                <g opacity=".105">
-                    {Array.from({ length: 25 }, (_, index) => <path key={index}
-                        d={`M-40 ${80 + index * 14} C110 ${-60 + index * 21} 128 ${500 - index * 10} 320 ${350 - index * 9} S520 ${120 + index * 18} 660 ${index * 15 - 35}`} />)}
-                </g>
+                <path opacity=".105" d={waves} />
                 <path opacity=".6" d="M33 38h10m-5-5v10m519-5h10m-5-5v10M33 442h10m-5-5v10m519-5h10m-5-5v10" />
             </svg>
             <div ref={controls} data-phase={phase} data-playing={playing ? "yes" : "no"} className="crab-build-controls" role="group" aria-label="组件组合演示">
@@ -158,22 +186,30 @@ export default function HeroPreview() {
                     </svg>
                 </Button>
             </div>
-            <Assembly index={index} previous={step.previous} animate={!reduced} frozen={frozen} phase={phase}>
+            {ready ? <Assembly index={index} previous={step.previous} animate={!reduced} frozen={frozen} phase={phase}>
                 <div inert={!form || phase !== "page"} onFocusIn={interact} onPointerDown={interact}>
                     <Piece pool={[88,29,.54,-6]} dock={[73,60]} width={40} selected={form} order={1}>
                         <Button appearance="text" size="xs" onClick={reset}>重置示例</Button>
                     </Piece>
                     <Piece pool={[50,82,.4,4]} dock={[50,117]} width={85} selected={form} order={2}>
-                        <LineEdit label="项目名称" aria-label="示例项目名称" value={name} maxLength={40} onValueChange={setName} />
+                        {fields ? <fields.LineEdit label="项目名称" aria-label="示例项目名称" value={name} maxLength={40} onValueChange={setName} /> : failed && form ? (
+                            <Button onClick={() => setAttempt(value => value + 1)}>重新加载表单</Button>
+                        ) : (
+                            <div className="crab-build-input" aria-hidden="true"><span>项目名称</span>{name}</div>
+                        )}
                     </Piece>
                     <Piece pool={[24,329,.53,4]} dock={[50,180]} width={85} selected={form} order={3}>
-                        <Switch className="crab-home-preview-option" aria-label="允许团队协作" checked={collaboration && !demoSwitch}
+                        {fields ? <fields.Switch className="crab-home-preview-option" aria-label="允许团队协作" checked={collaboration && !demoSwitch}
                             onCheckedChange={setCollaboration}>
                             <strong>团队协作</strong><span>允许成员一起编辑项目</span>
-                        </Switch>
+                        </fields.Switch> : (
+                            <div className="crab-home-preview-option crab-build-switch" aria-hidden="true">
+                                <span><strong>团队协作</strong><span>允许成员一起编辑项目</span></span>
+                            </div>
+                        )}
                     </Piece>
                     <Piece pool={[84,199,.68,-6]} dock={[50,230]} width={42} selected={form} order={4}>
-                        <Button appearance="primary" disabled={!name.trim()} onClick={() => setCreated({ name: name.trim(), collaboration })}>
+                        <Button appearance="primary" disabled={(form && !fields) || !name.trim()} onClick={() => setCreated({ name: name.trim(), collaboration })}>
                             创建项目
                         </Button>
                     </Piece>
@@ -183,13 +219,15 @@ export default function HeroPreview() {
                         : created ? `已创建「${created.name}」，${created.collaboration ? "团队协作已开启" : "仅自己可见"}。`
                         : "仅在本页演示，不会保存到服务器。"}</p>
                         <div className="crab-home-preview-note">
-                            <Segmented size="small" aria-label="示例视图" options={["概览", "活动"]} value={view} onValueChange={setView} />
+                            {fields ? <fields.Segmented size="small" aria-label="示例视图" options={["概览", "活动"]} value={view} onValueChange={setView} /> : (
+                                <span className="crab-build-tabs" aria-hidden="true"><b>概览</b>活动</span>
+                            )}
                             <span>{view === "概览" ? name.trim() || "未命名项目" : created ? `已创建 · ${created.name}` : "还没有创建项目"}</span>
                         </div>
                     </Piece>
 
                 </div>
-            </Assembly>
+            </Assembly> : <div className="crab-build-placeholder" aria-hidden="true" />}
         </div>
     );
 }

@@ -1,13 +1,12 @@
 import { globalStyle } from "@crab-dev/css";
-import token from "@crab-dev/rc-token-semantic";
-import globalToken from "@crab-dev/rc-token-global";
+import { token, globalToken } from "../../_build/style-tokens.mjs";
 
 globalStyle`
 @keyframes crab-site-rise { from { transform: translateY(12px); } to { transform: none; } }
 @keyframes crab-site-fade { from { opacity: 0; } to { opacity: 1; } }
-.crab-site-enter, [data-site-reveal="entered"] { animation: crab-site-rise ${token.motion.spatial.default} backwards, crab-site-fade ${token.motion.effects.default} backwards; }
-.crab-site-enter[data-enter-step="actions"] { animation-delay: 75ms; }
-.crab-site-enter[data-enter-step="stage"] { animation-delay: 150ms; }
+[data-site-reveal="entered"] { animation: crab-site-rise ${token.motion.spatial.default} backwards, crab-site-fade ${token.motion.effects.default} backwards; }
+@keyframes crab-home-ready { from { opacity:.82; } }
+.crab-site-enter { animation: crab-home-ready ${token.motion.effects.fast}; }
 [data-site-reveal="pending"] { opacity: 0; transform: translateY(12px); }
 [data-site-reveal="pending"]:focus-within { opacity: 1; transform: none; }
 .crab-site-reveal { min-width: 0; }

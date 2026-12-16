@@ -3,7 +3,7 @@ import { TutorialDirectoryContext } from "./siteContext.js";
 import { css } from "@crab-dev/css";
 import Button from "@crab-dev/rc-button";
 import { ErrorFeedback } from "./ui/feedback.js";
-import { PreviewBoundary, InlineExample } from "./liveExample.js";
+import { PreviewBoundary, InlineExample } from "./inlineExample.js";
 import Preview from "@crab-dev/rc-component-preview";
 import token from "@crab-dev/rc-token-semantic";
 import ComponentDemo, { subscribeTheme } from "./componentDemo.js";
