@@ -127,3 +127,26 @@ test('The home preview hands off the current screen until explicitly released', 
     await button('重新播放').click();
     await expect(name).toHaveValue('Crab Design');
 });
+
+test('The home scene playback button stays square and centered in both states', async ({ page, previewOrigin }) => {
+    await page.setViewportSize({ width: 824, height: 889 });
+    await openSite(page, previewOrigin, home, { designSystem: 'crab', colorMode: 'dark' });
+    const controls = page.getByRole('group', { name: '组件组合演示' });
+    const playback = controls.getByRole('button', { name: /^(暂停|播放)动画$/ });
+    for (const width of [824, 320]) {
+        await page.setViewportSize({ width, height: 889 });
+        for (let i = 0; i < 2; i++) {
+            const label = await playback.getAttribute('aria-label');
+            const box = await playback.boundingBox();
+            expect([box.width, box.height]).toEqual([32, 32]);
+            const ring = await playback.locator('.crab-clock').boundingBox();
+            const icon = await playback.locator('svg:not(.crab-clock)').boundingBox();
+            for (const part of [ring, icon]) {
+                expect(part.x + part.width / 2).toBeCloseTo(box.x + box.width / 2, 1);
+                expect(part.y + part.height / 2).toBeCloseTo(box.y + box.height / 2, 1);
+            }
+            await playback.click();
+            await expect(playback).toHaveAccessibleName(label === '暂停动画' ? '播放动画' : '暂停动画');
+        }
+    }
+});

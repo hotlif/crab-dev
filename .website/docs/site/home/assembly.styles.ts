@@ -28,8 +28,9 @@ globalStyle`
     border-radius:9px; background:var(--build-paper); box-shadow:0 1px 4px #0001;
 }
 .crab-home-hero-preview { overflow:clip; }
-.crab-build-controls button:last-child { position:relative; }
-.crab-clock { position:absolute; inset:0; margin:auto; transform:rotate(-90deg); opacity:0; pointer-events:none; }
+.crab-build-controls button:last-child { position:relative; flex:0 0 32px; width:32px; padding:0; }
+.crab-build-controls button:last-child svg { position:absolute; inset:0; margin:auto; pointer-events:none; }
+.crab-clock { transform:rotate(-90deg); opacity:0; }
 .crab-build {
     position:relative; width:min(100%,28rem); min-height:370px; container-type:inline-size;
     font-size:12px; line-height:1.4; isolation:isolate;
