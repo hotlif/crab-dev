@@ -1,5 +1,7 @@
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
+import { promisify } from "node:util";
+import { brotliCompress, constants, gzip } from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -15,6 +17,43 @@ const types = {
     ".woff2": "font/woff2",
     ".wasm": "application/wasm",
 };
+
+const compressGzip = promisify(gzip);
+const compressBrotli = promisify(brotliCompress);
+
+function chooseEncoding(header = "") {
+    const weights = new Map();
+    for (const item of header.toLowerCase().split(",")) {
+        const [name, quality = "1"] = item.trim().split(/\s*;\s*q=/);
+        weights.set(name, Number(quality));
+    }
+    const br = weights.get("br") ?? weights.get("*") ?? 0;
+    const gz = weights.get("gzip") ?? weights.get("*") ?? 0;
+    if (br > 0 && br >= gz) return "br";
+    return gz > 0 ? "gzip" : undefined;
+}
+
+async function sendFile(request, response, relative, body) {
+    const ext = path.extname(relative);
+    const immutable = /\.[a-f0-9]{8,}\.(?:m?js|css|woff2)$/.test(relative)
+        || /^federated-demos\/(?:[a-z]+\/)?sha384-[a-f0-9]{32}\//.test(relative);
+    const headers = {
+        "Content-Type": types[ext] ?? "application/octet-stream",
+        "Cache-Control": immutable ? "private, max-age=31536000, immutable" : "no-store",
+    };
+    if (body.length >= 1024 && /\.(?:html|m?js|css|json|svg|wasm)$/.test(relative)) {
+        headers.Vary = "Accept-Encoding";
+        const encoding = chooseEncoding(request.headers["accept-encoding"]);
+        if (encoding) {
+            headers["Content-Encoding"] = encoding;
+            body = encoding === "br"
+                ? await compressBrotli(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } })
+                : await compressGzip(body);
+        }
+    }
+    response.writeHead(response.statusCode, { ...headers, "Content-Length": body.length });
+    response.end(body);
+}
 
 export function createDocsPreview({ root = path.resolve(websiteRoot, process.env.DOCS_PREVIEW_DIR ?? "docs-dist"), base = process.env.DOCS_PREVIEW_BASE ?? "" } = {}) {
     root = path.resolve(root);
@@ -42,12 +81,7 @@ export function createDocsPreview({ root = path.resolve(websiteRoot, process.env
             file = path.join(root, "index.html");
             return readFile(file);
         });
-        response.writeHead(response.statusCode, {
-            "Content-Type": types[path.extname(file)] ?? "application/octet-stream",
-            "Cache-Control": "no-store",
-            "Content-Length": body.byteLength,
-        });
-        response.end(body);
+        await sendFile(request, response, path.relative(root, file).split(path.sep).join("/"), body);
     } catch {
         response
             .writeHead(404, { "Content-Type": "text/plain; charset=utf-8" })
