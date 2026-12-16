@@ -94,7 +94,7 @@ for (const config of configurations) for (const viewport of [{ id: 'narrow', wid
     annotation: { type: 'site', description: JSON.stringify({ ...config, environment: viewport.id, state: 'api-demo-and-search-recovery' }) },
 }, async ({ page, previewOrigin }, info) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    const demoLock = '**/federated-demos/lock.json';
+    const demoLock = '**/federated-demos/*/lock.json';
     await page.route(demoLock, route => route.abort('failed'));
     await openSite(page, previewOrigin, { ...component, id: 'component-feedback' }, config);
     const prefix = [config.designSystem, config.colorMode, viewport.id].join('-');

@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildFederation } from "@crab-dev/wake";
 import { loadLibraryManifest } from "../../../scripts/library-manifest.mjs";
-import { isStandaloneDemo } from "../../docs/site/demoDelivery.mjs";
+import { demoGroup, isStandaloneDemo } from "../../docs/site/demoDelivery.mjs";
 
 const website = fileURLToPath(new URL("../../", import.meta.url));
 const staging = path.join(website, ".tmp");
@@ -14,7 +14,7 @@ const remoteName = "crab_docs_demos";
 
 async function generateLoaders() {
     const { packages } = await loadLibraryManifest();
-    const registry = [];
+    const groups = new Map();
     for (const { slug } of packages) {
         const files = await readdir(path.join(website, "../components", slug, "docs/demos"));
         for (const file of files.sort()) {
@@ -22,11 +22,22 @@ async function generateLoaders() {
             const id = slug + "/docs/demos/" + file;
             if (isStandaloneDemo(id)) continue;
             const source = "../../components/" + id.replace(/\.tsx$/, ".js");
-            registry.push("    " + JSON.stringify(id) + ": () => import(" + JSON.stringify(source) + "),");
+            const group = demoGroup(slug);
+            if (!groups.has(group)) groups.set(group, []);
+            groups.get(group).push("    " + JSON.stringify(id) + ": () => import(" + JSON.stringify(source) + "),");
         }
     }
     await mkdir(staging, { recursive: true });
-    await writeFile(path.join(staging, "federated-demo-loaders.ts"), "export const loaders = {\n" + registry.join("\n") + "\n};\n");
+    for (const [group, registry] of groups) {
+        const entry = [
+            'import { createDemoLifecycle } from "../scripts/federation/demo.js";',
+            "const loaders = {", ...registry, "};",
+            "const lifecycle: ReturnType<typeof createDemoLifecycle> = createDemoLifecycle(loaders);",
+            "export default lifecycle;",
+        ];
+        await writeFile(path.join(staging, "demo-" + group + ".tsx"), entry.join("\n") + "\n");
+    }
+    return groups.keys();
 }
 
 function collectAssets(manifest) {
@@ -37,18 +48,18 @@ function collectAssets(manifest) {
     return Object.fromEntries(assets.filter(Boolean).map(({ url, integrity }) => [url, integrity]));
 }
 
-export async function buildDemoRemote(root) {
+export async function buildDemoRemote(root, group) {
     // Remote publication owns its output separately from the host application.
-    const outdir = path.join(root, ".tmp", "demo-remote");
+    const outdir = path.join(root, ".tmp", "demo-remote", group);
     await buildFederation({
         cwd: root,
         outdir,
         federation: {
             enabled: true,
-            name: remoteName,
+            name: remoteName + "_" + group,
             exposes: {
                 "./demo": {
-                    entry: "scripts/federation/demo.tsx",
+                    entry: ".tmp/demo-" + group + ".tsx",
                     mode: "isolated",
                     scope: "docs-demos",
                     shadow: "open",
@@ -60,12 +71,15 @@ export async function buildDemoRemote(root) {
 }
 
 export async function buildFederatedDemos() {
-    await generateLoaders();
-    const outdir = await buildDemoRemote(website);
+    for (const group of await generateLoaders()) await publishGroup(group);
+}
+
+async function publishGroup(group) {
+    const outdir = await buildDemoRemote(website, group);
     const rawManifest = await readFile(path.join(outdir, manifestFile));
     const manifest = JSON.parse(rawManifest);
     const allowedAssets = collectAssets(manifest);
-    const destination = path.join(publish, manifest.buildId);
+    const destination = path.join(publish, group, manifest.buildId);
     await mkdir(destination, { recursive: true });
     await Promise.all(Object.keys(allowedAssets).map(async (asset) => {
         const target = path.join(destination, asset);
@@ -83,7 +97,7 @@ export async function buildFederatedDemos() {
     // Publish the pointer after all resources for this build are present.
     const pending = path.join(staging, "federated-demos-lock.json");
     await writeFile(pending, JSON.stringify(lock));
-    await rename(pending, path.join(publish, "lock.json"));
+    await rename(pending, path.join(publish, group, "lock.json"));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
