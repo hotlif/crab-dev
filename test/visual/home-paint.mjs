@@ -12,21 +12,21 @@ export async function checkHomePaint(browser, url, viewport) {
     const preview = Promise.withResolvers();
     try {
         // Exercise both the system preference and a saved override before any sheet arrives.
-        if (viewport.width === 390) await page.addInitScript(() => localStorage.setItem('wake-docs-theme', 'dark'));
+        if (viewport.width === 390) await page.addInitScript(() => globalThis.localStorage.setItem('wake-docs-theme', 'dark'));
         await page.addInitScript(() => {
-            window.homePlaceholders = 0;
-            new MutationObserver(records => {
+            globalThis.homePlaceholders = 0;
+            new globalThis.MutationObserver(records => {
                 for (const record of records) {
                     for (const node of record.addedNodes) {
                         if (node.matches?.('.crab-docs-page-placeholder') || node.querySelector?.('.crab-docs-page-placeholder')) {
-                            window.homePlaceholders++;
+                            globalThis.homePlaceholders++;
                         }
                     }
                 }
-            }).observe(document, { childList: true, subtree: true });
-            const observer = new PerformanceObserver(list => {
+            }).observe(globalThis.document, { childList: true, subtree: true });
+            const observer = new globalThis.PerformanceObserver(list => {
                 const entry = list.getEntries().at(-1);
-                window.homeLcp = { time: entry.startTime, element: entry.element };
+                globalThis.homeLcp = { time: entry.startTime, element: entry.element };
             });
             observer.observe({ type: 'largest-contentful-paint', buffered: true });
         });
@@ -39,18 +39,18 @@ export async function checkHomePaint(browser, url, viewport) {
         });
         await page.goto(url, { waitUntil: 'commit' });
         await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length
-            && document.getElementById('crab-first-view')?.contains(window.homeLcp?.element), null, { timeout: 5000 });
+            && globalThis.document.getElementById('crab-first-view')?.contains(globalThis.homeLcp?.element), null, { timeout: 5000 });
         const early = await page.evaluate(async () => {
-            await document.fonts.ready;
-            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-            const heading = document.querySelector('#crab-first-view h1');
+            await globalThis.document.fonts.ready;
+            await new Promise(resolve => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(resolve)));
+            const heading = globalThis.document.querySelector('#crab-first-view h1');
             const { x, y } = heading.getBoundingClientRect();
             return { x, y, fcp: performance.getEntriesByName('first-contentful-paint')[0].startTime,
-                lcp: window.homeLcp.time, released: performance.now() };
+                lcp: globalThis.homeLcp.time, released: performance.now() };
         });
         assert.ok(early.fcp > 0 && early.lcp >= early.fcp);
-        const bottom = locator => locator.evaluate(node => Math.round(innerHeight - node.getBoundingClientRect().bottom));
-        if (dark) assert.equal(await page.locator('html').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(0, 0, 0)');
+        const bottom = locator => locator.evaluate(node => Math.round(globalThis.innerHeight - node.getBoundingClientRect().bottom));
+        if (dark) assert.equal(await page.locator('html').evaluate(node => globalThis.getComputedStyle(node).backgroundColor), 'rgb(0, 0, 0)');
         assert.equal(await bottom(page.locator('#crab-first-view [role=note]')), 0);
         const cta = page.locator('#crab-first-view nav a').first();
         const button = await cta.boundingBox();
@@ -70,8 +70,8 @@ export async function checkHomePaint(browser, url, viewport) {
         await page.locator('.crab-build').waitFor();
         await page.waitForLoadState('networkidle');
         const final = await page.evaluate(() => {
-            const { x, y } = document.querySelector('.crab-home-title-group h1').getBoundingClientRect();
-            return { x, y, lcp: window.homeLcp.time, placeholders: window.homePlaceholders };
+            const { x, y } = globalThis.document.querySelector('.crab-home-title-group h1').getBoundingClientRect();
+            return { x, y, lcp: globalThis.homeLcp.time, placeholders: globalThis.homePlaceholders };
         });
         console.log('Homepage paint', viewport, { early, final });
         assert.equal(await bottom(note), 0);
@@ -79,7 +79,7 @@ export async function checkHomePaint(browser, url, viewport) {
         const action = page.locator('.crab-home-actions a').first();
         const mounted = await action.boundingBox();
         assert.ok(Math.abs(mounted.x - button.x) < 2 && Math.abs(mounted.y - button.y) < 2, 'Home action moved during startup');
-        assert.ok(await action.evaluate(node => node === document.activeElement), 'Startup lost keyboard focus');
+        assert.ok(await action.evaluate(node => node === globalThis.document.activeElement), 'Startup lost keyboard focus');
         assert.equal(final.placeholders, 0, 'Document skeleton mounted over home content');
         assert.ok(final.lcp <= early.released, 'Largest content was replaced during application startup');
         assert.ok(Math.abs(final.x - early.x) < 2 && Math.abs(final.y - early.y) < 2, 'Home title moved during startup');

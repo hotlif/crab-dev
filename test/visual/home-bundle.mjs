@@ -56,7 +56,7 @@ try {
     css.bytes += Buffer.byteLength(critical);
     css.gzip += gzipSync(critical, { level: 9 }).length;
     console.log({ entry, home, css });
-    assert.equal(await page.locator(".crab-home-title-group").evaluate(el => getComputedStyle(el).animationName), "none");
+    assert.equal(await page.locator(".crab-home-title-group").evaluate(el => globalThis.getComputedStyle(el).animationName), "none");
     assert.equal(await page.locator('link[rel=preload][as=font][crossorigin]').count(), 1);
     const initialFonts = await measure(fonts);
     assert.deepEqual(initialFonts.map(item => item.file), ['/fonts/roboto-core.woff2']);
@@ -88,7 +88,7 @@ try {
     combinedCss.bytes += Buffer.byteLength(critical);
     assert.ok(fields.bytes, 'Missing deferred preview scripts');
     console.log({ header, headerCss, fields, preview, combinedCss });
-    await page.evaluate(() => document.fonts.load('16px Roboto', 'é'));
+    await page.evaluate(() => globalThis.document.fonts.load('16px Roboto', 'é'));
     assert.equal(fonts.filter(response => response.url().endsWith('/fonts/roboto-latin.woff2')).length, 1);
     assert.deepEqual(errors, []);
     const budgets = [

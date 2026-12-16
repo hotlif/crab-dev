@@ -308,9 +308,14 @@ test("evidence bookkeeping has no circular influence on visual source identity",
     assert.notDeepEqual(renderingManifest({ ...before, designSystems: [{ id: "macos" }] }), renderingManifest(before));
 });
 
-test('the docs theme loads Roboto from a standalone, base-relative font file', async () => {
+test('the docs register standalone, base-relative Roboto core and Latin fonts', async () => {
     const css = await readFile(new URL('../.website/docs/theme.css', import.meta.url), 'utf8');
-    assert.match(css, /url\(['"]\.\/fonts\/roboto-latin\.woff2['"]\)/);
+    const root = await readFile(new URL('../.website/docs/site/ui/root.tsx', import.meta.url), 'utf8');
+    for (const name of ['roboto-core.woff2', 'roboto-latin.woff2']) {
+        assert.ok(root.includes('${base}/fonts/' + name));
+        const font = await readFile(new URL('../.website/public/fonts/' + name, import.meta.url));
+        assert.equal(font.toString('ascii', 0, 4), 'wOF2');
+    }
     assert.doesNotMatch(css, /data:font|workbench|docs\/fonts\.css/);
 });
 
