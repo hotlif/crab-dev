@@ -62,3 +62,62 @@ for (const mode of modes) test.describe(`Avatar intrinsic layout ${mode.id}`, ()
         await info.attach('avatar-intrinsic-layout', { body: JSON.stringify({ mode: mode.id, measurements }), contentType: 'application/json' });
     });
 });
+
+test('AvatarGroup animates both directions and can reverse before settling', {
+    tag: ['@rc-avatar', '@layout', '@chromium-only'],
+}, async ({ page, previewOrigin }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await openDemo(page, previewOrigin, 'rc-avatar', 'group.demo.tsx', configurations[0]);
+    const group = page.getByText('可交互折叠', { exact: false }).locator('..').locator('[aria-label="Alice"]').locator('../..');
+    const toggle = page.locator('button[aria-expanded]');
+    const sample = () => group.evaluate(node => node.getAnimations({ subtree: true })
+        .filter(a => a.effect.getKeyframes().some(frame => 'opacity' in frame))
+        .map(a => a.effect.getTiming().delay));
+    await group.getByRole('button').click();
+    const enter = await sample();
+    expect(new Set(enter).size).toBeGreaterThanOrEqual(3);
+    await toggle.click();
+    expect((await sample()).length).toBeGreaterThan(0);
+    await toggle.click();
+    await settleFiniteAnimations(page);
+    await expect(group.locator('[aria-label="Finn"]')).toBeVisible();
+    await toggle.click();
+    expect(new Set(await sample()).size).toBeGreaterThanOrEqual(3);
+    await settleFiniteAnimations(page);
+    await expect(group.locator('[aria-label="Finn"]')).toHaveCount(0);
+    await expect(group.getByRole('button')).toHaveText('+3');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await toggle.click();
+    expect(await sample()).toEqual([]);
+    await expect(group.locator('[aria-label="Finn"]')).toBeVisible();
+});
+
+test('AvatarGroup exchanges space with the counter without moving adjacent content backwards', {
+    tag: ['@rc-avatar', '@layout', '@chromium-only'],
+}, async ({ page, previewOrigin }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await openDemo(page, previewOrigin, 'rc-avatar', 'group.demo.tsx', configurations[0]);
+    const toggle = page.locator('button[aria-expanded]');
+    const group = page.getByText('可交互折叠', { exact: false }).locator('..').locator('[aria-label="Alice"]').locator('../..');
+    for (const dir of ['ltr', 'rtl']) {
+        await group.evaluate((node, direction) => {
+            node.dir = direction;
+            node.style.width = 'max-content';
+        }, dir);
+        for (const expanding of [true, false]) {
+            const initial = await group.evaluate(node => node.offsetWidth);
+            await toggle.click();
+            const widths = await group.evaluate(async node => {
+                const samples = [node.offsetWidth];
+                while (node.getAnimations({ subtree: true }).some(a => a.playState === 'running')) {
+                    await new Promise(resolve => requestAnimationFrame(resolve));
+                    samples.push(node.offsetWidth);
+                }
+                return samples;
+            });
+            expect(new Set(widths).size).toBeGreaterThan(2);
+            const all = [initial, ...widths];
+            expect(all).toEqual([...all].sort((a, b) => expanding ? a - b : b - a));
+        }
+    }
+});

@@ -1,6 +1,7 @@
 import { useConfig, useLocale } from '@crab-dev/rc-config-provider';
 import { cx } from '@crab-dev/css';
 import { bind } from '@crab-dev/aot-dom';
+import { useGroupMotion } from './group-motion.js';
 import Avatar from './avatar.js';
 import Badge from '@crab-dev/rc-badge';
 import Button from '@crab-dev/rc-button';
@@ -39,18 +40,19 @@ function AvatarGroup({
         return typeof current === 'number' ? `${current}px` : token.size[current].width;
     };
     const visibleCount = () => max === undefined ? items.length : Math.min(items.length, Math.max(0, Math.floor(max)));
-    const hiddenCount = () => items.length - visibleCount();
+    const motion = useGroupMotion(visibleCount, () => items.length);
+    const hiddenCount = () => items.length - motion.counter();
     const badgeTitle = bind(() => locale.messages.avatar.more(hiddenCount()));
     const summary = bind(() => renderExtra
-        ? renderExtra(hiddenCount(), items.slice(visibleCount()))
+        ? renderExtra(hiddenCount(), items.slice(motion.counter()))
         : <bdi dir="ltr">+{hiddenCount}</bdi>,
-    () => [items, max, renderExtra]);
+    () => [items, motion.counter(), renderExtra]);
 
     const members = bind(() => {
-        const count = visibleCount();
+        const count = motion.count();
         const withCounter = hiddenCount() > 0 && !onExtraClick;
         return items.slice(0, count).map(({ key, ...member }, index) => {
-            const showBadge = withCounter && index === count - 1;
+            const showBadge = withCounter && index === motion.counter() - 1;
             const avatar = (
                 <Avatar {...member} key="member"
                     size={member.size ?? size()} shape={member.shape ?? shape}
@@ -58,36 +60,36 @@ function AvatarGroup({
                 />
             );
             return (
-                <span key={key ?? index}
+                <span key={key ?? index} inert={index >= visibleCount() || undefined}
                     className={cx(itemBaseStyle, itemShapeStyleMap[shape], showBadge && itemWithCounterStyle)}
                     style={{ zIndex: count - index }}>
                     {showBadge
-                        ? <Badge key="counter" indicatorClassName={overflowIndicatorStyle}
+                        ? <Badge data-avatar-counter="" key="counter" indicatorClassName={overflowIndicatorStyle}
                             count={summary()} overflowCount={9999} size={resolveBadgeSize(size())}
                             title={badgeTitle}>{avatar}</Badge>
                         : avatar}
                 </span>
             );
         });
-    }, () => [items, max, shape, size(), onExtraClick, renderExtra]);
+    }, () => [items, max, motion.count(), motion.counter(), shape, size(), onExtraClick, renderExtra]);
 
     const standalone = <Badge count={summary()} overflowCount={9999}
         size={bind(() => resolveBadgeSize(size()))} title={badgeTitle} />;
     const action = (
-        <Button type="button" appearance="tonal" shape="circle" className={extraActionStyle}
+        <Button inert={visibleCount() === items.length || undefined} type="button" appearance="tonal" shape="circle" className={extraActionStyle}
             aria-label={badgeTitle} onClick={event => onExtraClick?.(event)}>
             {summary}
         </Button>
     );
     return (
-        <div {...restProps} className={cx(groupStyle, className)}
+        <div {...restProps} ref={motion.root} className={cx(groupStyle, className)}
             style={bind(() => ({
                 '--avatar-group-action-size': onExtraClick ? actionSize() : undefined,
                 [vars['group.margin']]: resolveSpacing(spacing),
                 ...style,
             }))}>
             {members}
-            {() => !hiddenCount() ? null : onExtraClick ? action : visibleCount() === 0 ? standalone : null}
+            {() => !hiddenCount() ? null : onExtraClick ? action : motion.counter() === 0 ? standalone : null}
         </div>
     );
 }
