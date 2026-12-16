@@ -3,6 +3,8 @@ import { bind, useState } from '@crab-dev/aot-dom';
 import { fireEvent, render, screen } from '@crab-dev/wake/test/dom';
 import { mountState } from './mountState.js';
 import Button from '../button.js';
+import { SpinIndicator, TokenVars } from '@crab-dev/rc-spin/indicator';
+import * as Spin from '@crab-dev/rc-spin';
 import { createClickHandler } from '../activation.js';
 import type { ButtonNativeProps } from '../types.js';
 const renderButton = async (props: Partial<ButtonNativeProps> = {}) => {
@@ -20,6 +22,11 @@ const clickButton = async (button: HTMLButtonElement) => {
     await fireEvent.click(button);
 };
 describe('Button', () => {
+    it('uses the same indicator and CSS variables as the full Spin entry', () => {
+        expect(SpinIndicator).toBe(Spin.SpinIndicator);
+        expect(TokenVars).toBe(Spin.TokenVars);
+    });
+
     it('forwards anchor attributes, focus events and ref with an anchor currentTarget', async () => {
         const ref = { current: null as HTMLAnchorElement | null };
         const onFocus = mock.fn();

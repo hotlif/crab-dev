@@ -1,5 +1,5 @@
 import { createContext, useContext, type Context } from '@crab-dev/aot-dom';
-import { defaultDesignSystem } from '@crab-dev/rc-token-semantic';
+import { defaultDesignSystem } from '@crab-dev/rc-token-semantic/provider';
 import type { ConfigValue } from './types.js';
 
 const defaultConfig: ConfigValue = {

@@ -1,5 +1,5 @@
 import { bind, useId, type Child } from '@crab-dev/aot-dom';
-import { createBrandTheme } from '@crab-dev/rc-token-semantic';
+import { createBrandTheme } from '@crab-dev/rc-token-semantic/provider';
 import { useConfig } from './context.js';
 import { densityStyles } from './size.js';
 import type { ConfigValue } from './types.js';
