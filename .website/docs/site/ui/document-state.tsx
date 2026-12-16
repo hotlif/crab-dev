@@ -1,7 +1,7 @@
 import { useContext, useId, type Child } from "@crab-dev/aot-dom";
 import type { NotFoundProps, PageErrorProps } from "@crab-dev/wake/docs";
 import Button from "@crab-dev/rc-button";
-import { ErrorDetails } from "./feedback.js";
+import { ErrorDetails } from "./error-details.js";
 import { DocumentRecoveryContext } from "./document-recovery.js";
 
 function DocumentState({ label, title, description, actions, detail, error = false }: {

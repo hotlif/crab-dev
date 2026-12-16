@@ -132,7 +132,7 @@ DatePicker、TimePicker 和 DateTimePicker 分别选择日期、时间或两者�
 
 ### 运行环境需要什么？
 
-运行环境必须支持 Temporal；不支持的浏览器应由应用入口按项目策略加载 Temporal polyfill。
+运行环境需要提供 Temporal。组件不再内置兼容实现，请在使用前检查 globalThis.Temporal 是否可用。
 
 ## 相关组件
 

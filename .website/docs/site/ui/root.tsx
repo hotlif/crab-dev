@@ -1,16 +1,36 @@
-import { bind, useEffect, useId, useRef, useState } from "@crab-dev/aot-dom";
+import { designPresentation } from "../designPresentation.js";
+import { bind, useEffect, useLayoutEffect, useId, useRef, useState } from "@crab-dev/aot-dom";
 
 import type * as UI from "@crab-dev/wake/docs";
 import Button from "@crab-dev/rc-button";
 import ConfigProvider from "@crab-dev/rc-config-provider";
 
 import { DEFAULT_SITE_DESIGN, SiteContext, TutorialDirectoryContext } from "../siteContext.js";
-import { categoryForPath, DocumentNavigationContext, navigationCategories } from "../documentNavigation.js";
-import type { NavigationCategory } from "../documentNavigation.js";
+import { categoryForPath, DocumentNavigationContext, navigationCategories } from "../navigationCategories.js";
+import type { NavigationCategory } from "../navigationCategories.js";
 import { consumeDocumentRecovery, DocumentRecoveryContext, rememberDocumentRecovery } from "./document-recovery.js";
 import { SearchReturnFocusContext } from "./search-return-focus.js";
 
 export function Root({ children, ...state }: UI.RootProps) {
+    // Keep the complementary range out of the CSS minifier, which currently
+    // turns unicode-range into an invalid declaration. Register without loading.
+    useLayoutEffect(() => {
+        if (typeof globalThis.FontFace === "undefined" || !document.fonts) return;
+        const base = state.site.basePath.replace(/\/$/, "");
+        // Production home already declares the core face in its critical CSS.
+        const core = document.querySelector("style[data-home-critical]") ? null
+            : new globalThis.FontFace("Roboto", `url("${base}/fonts/roboto-core.woff2")`, { weight: "100 900", display: "swap" });
+        if (core) document.fonts.add(core);
+        const latin = new globalThis.FontFace("Roboto", `url("${base}/fonts/roboto-latin.woff2")`, {
+            weight: "100 900", display: "swap",
+            unicodeRange: "U+A1-A4,U+A6-B6,U+B8-FF,U+131,U+152-153,U+2BC,U+2C6,U+2DA,U+2DC,U+300-301,U+303,U+309,U+323,U+2002,U+2009,U+200B,U+2013-2014,U+2018-201A,U+201E,U+2022,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD",
+        });
+        document.fonts.add(latin);
+        return () => {
+            if (core) document.fonts.delete(core);
+            document.fonts.delete(latin);
+        };
+    }, []);
     useEffect(() => {
         const root = document.documentElement;
         const previous = root.getAttribute("data-crab-design");
@@ -90,7 +110,7 @@ export function Layout(props: UI.LayoutProps) {
                     <div className="crab-docs-topbar">{props.header}</div>
                     <div className="crab-docs-grid">
                         <aside className="crab-docs-sidebar" id={sidebarId} aria-label={navigationCategories.find(item => item.id === navigation.category)?.heading}>
-                            <div className="crab-docs-sidebar-scroll" key={navigation.category}>{props.navigation}</div>
+                            <div className="crab-docs-sidebar-scroll" key={navigation.category}>{bind(() => home() || catalog() ? null : props.navigation)}</div>
                         </aside>
                         <DocumentRecoveryContext.Provider value={recovery}>
                             <div className="crab-docs-content" id={contentId} ref={content}
@@ -108,7 +128,7 @@ export function Layout(props: UI.LayoutProps) {
                             stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3zM12 9v4m0 4h.01" />
                         </svg>
-                        <div><strong>Alpha 预览版</strong>当前版本极不稳定，API、组件行为及版本号均可能随时发生变化，暂不建议用于生产环境。</div>
+                        <div><strong>Alpha 预览版</strong>{designPresentation.alphaNotice}</div>
                     </div>
                     <DocumentNavigationContext.Provider value={{ ...navigation, category }}>
                         {props.mobileNavigation}

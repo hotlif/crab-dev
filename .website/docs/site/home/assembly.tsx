@@ -1,8 +1,6 @@
 import type { AssemblyPhase } from "./assemblyTimeline.js";
 import { useEffect, useRef, useState, type Child } from "@crab-dev/aot-dom";
-import Avatar from "@crab-dev/rc-avatar";
 import Button from "@crab-dev/rc-button";
-import Tag from "@crab-dev/rc-tag";
 import "./assembly.styles.js";
 
 export const scenes = [
@@ -12,16 +10,26 @@ export const scenes = [
     { name: "试用表单", title: "项目设置", action: "", metrics: [] },
 ];
 
+// Both charts share the same rounded bars. Scale each SVG as a unit so
+// counting up never requires writing individual bar coordinates.
+const bars = [9, 16, 12, 22, 17, 26, 30].map((height, i) =>
+    `M${i * 8 + 2} 30h1a2 2 0 0 0 2-2v-${height - 4}a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v${height - 4}a2 2 0 0 0 2 2Z`
+);
+const mutedBars = bars.slice(0, 5).join("");
+const accentBars = bars.slice(5).join("");
+
+const numbers = new Intl.NumberFormat("en-US");
+
 function count(value: string, progress: number) {
     const amount = Number(value.replace(/[^0-9]/g, ""));
     const prefix = value.startsWith("¥") ? "¥ " : "";
-    return prefix + Math.round(amount * progress).toLocaleString("en-US").padStart(value.startsWith("0") ? 2 : 1, "0");
+    return prefix + numbers.format(Math.round(amount * progress)).padStart(value.startsWith("0") ? 2 : 1, "0");
 }
 
 function Trend() {
     const curve = "M0 75 C22 74 28 36 51 46 S79 73 104 54 S132 12 162 33 S194 58 222 32 S256 36 280 20 L300 6";
     return <div className="crab-build-trend">
-        <div><strong>访问趋势</strong><Tag bordered={false} color="success">↗ 18.6%</Tag></div>
+        <div><strong>访问趋势</strong><span className="crab-build-tag">↗ 18.6%</span></div>
         <svg viewBox="0 0 300 90" preserveAspectRatio="none" fill="none">
             <defs><linearGradient id="crab-trend" x2="0" y2="1">
                 <stop stopColor="currentColor" stopOpacity=".32" /><stop offset="1" stopColor="currentColor" stopOpacity="0" />
@@ -73,7 +81,7 @@ export default function Assembly({ index, previous, animate, frozen, phase, chil
     const scene = scenes[index];
     const shared = previous >= 0 && previous !== 3 && index !== 3;
     const form = index === 3;
-    // One clock drives all values, bars and percentages in this scene.
+    // Only the active scene needs a counter. Keep the pool at its final values.
     const [reveal, setProgress] = useState(0);
     const elapsed = useRef(0);
     useEffect(() => {
@@ -91,12 +99,19 @@ export default function Assembly({ index, previous, animate, frozen, phase, chil
             setProgress(1 - (1 - t) ** 3);
             if (t < 1) frame = requestAnimationFrame(tick);
         }
-        frame = requestAnimationFrame(tick);
-        return () => cancelAnimationFrame(frame);
+        // During assembly the counters are masked. Preserve the remaining delay on pause.
+        const delay = Math.max(0, 620 - elapsed.current);
+        const timer = window.setTimeout(() => { frame = requestAnimationFrame(tick); }, delay);
+        return () => {
+            window.clearTimeout(timer);
+            cancelAnimationFrame(frame);
+            if (elapsed.current < 620) elapsed.current = Math.min(620, performance.now() - start);
+        };
     });
 
     // Keep actual values in the pool. Mask the reset until the count-up is moving.
-    const progress = !animate || phase !== "page" ? 1 : reveal;
+    const progress = !animate || phase !== "page" || form ? 1 : reveal;
+    const taskProgress = index === 1 ? progress : 1;
     return <div className="crab-build" data-scene={index} data-revealing={animate && phase === "page" && reveal === 0 ? "yes" : "no"} data-phase={phase} aria-label={scene.title} role="group">
         <div className="crab-build-frame" aria-hidden="true"><i />{["analytics","studio","store","projects"][index]}.crab.ui</div>
         <div inert>
@@ -107,7 +122,7 @@ export default function Assembly({ index, previous, animate, frozen, phase, chil
                 </div>
             </Piece>
             <Piece bare pool={[70,28,.95,8]} dock={[86,60]} width={10} shared={shared} selected={!form} order={1}>
-                <Avatar size="small">林</Avatar>
+                <span className="crab-build-avatar">林</span>
             </Piece>
             <Piece bare pool={[51,29,.82,5]} dock={[66,60]} width={26} shared={shared} selected={!form} order={2}>
                 <Button tabIndex={-1} size="xs" appearance="primary">{scene.action || "导出"}</Button>
@@ -118,7 +133,8 @@ export default function Assembly({ index, previous, animate, frozen, phase, chil
                     <span>{(form ? scenes[0] : scene).metrics[i][0]}</span>
                     <strong>{count((form ? scenes[0] : scene).metrics[i][1], progress)}</strong>
                     <svg viewBox="0 0 52 30" fill="currentColor">
-                        {[9,16,12,22,17,26,30].map((h,j) => <rect key={j} x={j*8} y={30-h*progress} width="5" height={h*progress} rx="2" opacity={j<5 ? .45 : 1}/>)}
+                        <path d={mutedBars} opacity=".45" />
+                        <path d={accentBars} />
                     </svg>
                 </div>
             </Piece>)}
@@ -126,8 +142,8 @@ export default function Assembly({ index, previous, animate, frozen, phase, chil
             {tasks.map((task,i) => <Piece key={task} pool={taskPool[i]} dock={[21+i*29,254]} width={27} selected={index === 1} order={i+3}>
                 <div className="crab-build-row crab-task">
                     <span>{["评审中","开发中","待验收"][i]}</span>
-                    <Avatar size="small">{["林","周","陈"][i]}</Avatar><strong>{task}</strong>
-                    <progress max={100} value={Math.round([80,55,32][i] * progress)} /><span>{Math.round([80,55,32][i] * progress)}%</span>
+                    <span className="crab-build-avatar">{["林","周","陈"][i]}</span><strong>{task}</strong>
+                    <progress max={100} value={Math.round([80,55,32][i] * taskProgress)} /><span>{Math.round([80,55,32][i] * taskProgress)}%</span>
                 </div>
             </Piece>)}
             <Piece pool={[50,219,.42,2]} dock={[50,162]} width={85} selected={index === 2} order={2}>
@@ -140,7 +156,7 @@ export default function Assembly({ index, previous, animate, frozen, phase, chil
                 <div className="crab-build-row">
                     <svg viewBox="0 0 40 40" fill="currentColor"><rect width="40" height="40" rx="8" opacity=".13"/><path fillRule="evenodd" d={path} /></svg>
                     <strong><span>{item}</span><small> #10{38-i}</small></strong><span>{price}</span>
-                    <Tag bordered={false} color={i === 1 ? "warning" : "success"}>{i === 1 ? "待发货" : "已发货"}</Tag>
+                    <span className="crab-build-tag" data-tone={i === 1 ? "warning" : "success"}>{i === 1 ? "待发货" : "已发货"}</span>
                 </div>
             </Piece>)}
         </div>

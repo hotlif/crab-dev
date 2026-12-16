@@ -17,6 +17,8 @@ export async function measureComponent(directory, cssExport) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    const { generateStyleTokens } = await import("./style-tokens.mjs");
+    await generateStyleTokens();
     const { packages } = await loadLibraryManifest();
     const sizes = {};
     for (const { slug, directory, packageJson } of packages) {

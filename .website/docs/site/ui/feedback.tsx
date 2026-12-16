@@ -1,14 +1,7 @@
 import type { Child } from "@crab-dev/aot-dom";
 import Alert from "@crab-dev/rc-alert";
 import Empty from "@crab-dev/rc-empty";
-
-export function ErrorDetails({ detail }: { readonly detail?: string | null }) {
-    if (!detail) return null;
-    return <details className="crab-docs-error-details">
-        <summary><span className="crab-docs-error-details-marker" aria-hidden="true" />查看错误详情</summary>
-        <pre>{detail}</pre>
-    </details>;
-}
+import { ErrorDetails } from "./error-details.js";
 
 export function ErrorFeedback({ title, children, detail, actions, tone = "error" }: {
     readonly title: string;

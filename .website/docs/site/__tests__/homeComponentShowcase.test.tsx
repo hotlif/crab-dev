@@ -1,5 +1,5 @@
-import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { fireEvent, render, renderComponent, screen, within } from "@crab-dev/wake/test/dom";
+import { beforeAll, beforeEach, afterEach, describe, expect, it, mock } from "@crab-dev/wake/test";
+import { fireEvent, render, renderComponent, screen, waitFor, within } from "@crab-dev/wake/test/dom";
 import { flushSync, type ComponentType, type Child } from "@crab-dev/aot-dom";
 import ConfigProvider from "@crab-dev/rc-config-provider";
 
@@ -47,8 +47,12 @@ beforeAll(async () => {
 });
 
 describe("HomeComponentShowcase", () => {
+    const observer = Object.getOwnPropertyDescriptor(globalThis, "IntersectionObserver");
+    beforeEach(() => { Object.defineProperty(globalThis, "IntersectionObserver", { value: undefined, configurable: true }); });
+    afterEach(() => { if (observer) Object.defineProperty(globalThis, "IntersectionObserver", observer); });
     it("预览设置可以在一处恢复默认值，保留编辑中的内容", async () => {
         await render(<HomeComponentShowcase />);
+        await waitFor(() => expect(document.querySelector(".crab-home-demo-surface")).toBeTruthy());
         const input = screen.getByRole("textbox", { name: "工作区名称" });
         await fireEvent.click(screen.getByRole("radio", { name: "暗色" }));
         await fireEvent.click(screen.getByRole("radio", { name: "大" }));
@@ -62,6 +66,7 @@ describe("HomeComponentShowcase", () => {
 
     it("可见标签命名复合控件，组名不混入选项名称", async () => {
         const { container } = await render(<HomeComponentShowcase />);
+        await waitFor(() => expect(document.querySelector(".crab-home-demo-surface")).toBeTruthy());
         for (const [name, option] of [["主题", "跟随全站"], ["尺寸", "小"], ["品牌色", "默认"], ["视图设置", "概览"]]) {
             const group = screen.getByRole("radiogroup", { name });
             expect(within(group).getByRole("radio", { name: option })).toBeTruthy();
@@ -77,6 +82,7 @@ describe("HomeComponentShowcase", () => {
     it("默认继承全站风格和明暗，局部覆盖后可以恢复跟随", async () => {
         const children = <HomeComponentShowcase />;
         const view = await renderComponent(ConfigProvider, { designSystem: "crab", colorMode: "dark", children });
+        await waitFor(() => expect(document.querySelector(".crab-home-demo-surface")).toBeTruthy());
         const preview = () => document.querySelector(".crab-home-demo-surface");
         expect(preview()?.getAttribute("data-crab-design")).toBe("crab");
         expect(preview()?.getAttribute("data-theme")).toBe("dark");
@@ -91,6 +97,7 @@ describe("HomeComponentShowcase", () => {
 
     it("支持输入、开关、局部主题和品牌色反馈", async () => {
         await render(<HomeComponentShowcase />);
+        await waitFor(() => expect(document.querySelector(".crab-home-demo-surface")).toBeTruthy());
         const name = screen.getByDisplayValue("Crab Design");
         await fireEvent.change(name, { target: { value: "Analytics" } });
         expect(screen.getByDisplayValue("Analytics")).toBeTruthy();

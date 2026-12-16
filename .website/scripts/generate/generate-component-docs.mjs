@@ -269,6 +269,11 @@ async function generateDocsBatch({ check: checkOnly = false } = {}) {
         filePath: path.join(generatedDataDirectory, "component-info.ts"),
         content: `// ${GENERATED_MARKER}
 export const componentInfo: Record<string, { title: string; description: string; version: string; status: string; category: string }> = ${serialize(components)};
+`,
+    });
+    outputs.push({
+        filePath: path.join(generatedDataDirectory, "component-search.ts"),
+        content: `// ${GENERATED_MARKER}
 export const apiOwners: [string, string][] = ${JSON.stringify(apiOwners)};
 export const propertyGroups: [string[], number[]][] = ${JSON.stringify(Array.from(groups.values(), ({ names, owners }) => [names, owners]))};
 export const exampleIds: Record<string, Record<string, string>> = ${JSON.stringify(exampleIds)};

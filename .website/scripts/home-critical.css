@@ -1,0 +1,78 @@
+/* The title moves into HomeHero on mount. Only its temporary container uses these rules. */
+html:has(#crab-first-view:not([hidden])) { scrollbar-gutter:stable; background:#fefeff; }
+body:has(> #crab-first-view:not([hidden])) { margin:0; container-type:inline-size; background:#fefeff; }
+html:has(#crab-first-view[data-dark]), body:has(> #crab-first-view[data-dark]) { background:black; }
+#crab-first-view:not([hidden]) {
+    --paper:#fefeff;
+    --accent:oklch(.488 .081 177);
+    --muted:oklch(.435 .016 208);
+    position:absolute; inset:112px 32px auto; max-width:1216px; margin:auto;
+    display:grid; justify-items:start; gap:16px;
+    color:oklch(.232 .016 208);
+    font:14px/20px Roboto,"Noto Sans SC","PingFang SC","Microsoft YaHei UI",sans-serif;
+}
+#crab-first-view[data-dark]:not([hidden]) {
+    --paper:black;
+    --accent:oklch(.821 .098 177);
+    --muted:oklch(.87 0 0);
+    color:oklch(.97 0 0);
+}
+#crab-first-view > * { margin:0; }
+#crab-first-view span { display:flex; align-items:center; gap:8px; color:var(--accent); font-weight:700; line-height:1.5; }
+#crab-first-view span::before { content:""; width:24px; height:3px; background:currentColor; }
+#crab-first-view h1 { font-size:clamp(3.75rem,6.7vw,5.75rem); line-height:1.02; letter-spacing:-.045em; }
+#crab-first-view h1::after { content:""; display:inline-block; width:.135em; height:.135em; margin-inline-start:.07em; border-radius:.03em; background:var(--accent); }
+#crab-first-view .crab-home-headline { font-size:clamp(1.5rem,2.35vw,2rem); line-height:1.35; font-weight:700; letter-spacing:-.035em; text-wrap:balance; }
+#crab-first-view .crab-home-lead { max-width:28em; font-size:16px; line-height:1.8; text-wrap:pretty; color:var(--muted); }
+@container (min-width:900px) {
+    /* Center with the same stage height, grid tracks and action space as the interactive hero. */
+    #crab-first-view:not([hidden]) {
+        top:120px; min-height:304px; align-content:center;
+        grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); column-gap:40px;
+    }
+    #crab-first-view > * { grid-column:1; }
+}
+@media (max-width:599px) {
+    #crab-first-view:not([hidden]) { inset:96px 16px auto; gap:12px; }
+}
+
+
+/* The application takes over the header and notice before HomeHero mounts. */
+#crab-first-view::before {
+    content:"Crab UI"; position:fixed; inset:0 0 auto; padding-left:60px;
+    font:bold 20px/63px Roboto,sans-serif; border-bottom:1px solid #8892;
+}
+#crab-first-view [role=note] {
+    position:fixed; inset:auto 0 0; padding:8px 16px calc(8px + env(safe-area-inset-bottom));
+    display:flex; justify-content:center; line-height:1.5; z-index:1; color:#804000; background:#fff9e9;
+}
+#crab-first-view [role=note]::before { content:"⚠"; flex:none; width:26px; }
+#crab-first-view strong { margin-right:8px; white-space:nowrap; }
+#crab-first-view[data-dark] [role=note] { color:#ffda90; background:#302413; }
+body:has(.crab-docs-topbar) #crab-first-view::before,
+body:has(.crab-docs-alpha-note) #crab-first-view [role=note] { display:none; }
+#crab-first-view nav { position:absolute; top:100%; display:flex; gap:12px; margin-top:24px; }
+#crab-first-view a {
+    text-align:center; text-decoration:none; color:inherit; padding:0 24px; line-height:46px;
+    border:1px solid #8894; border-radius:8px;
+}
+#crab-first-view a:first-child { background:var(--accent); color:var(--paper); word-spacing:3px; font-weight:bold; }
+#crab-first-view::after {
+    content:""; position:absolute; inset:calc(100% + 196px) 0 auto; height:468px;
+    border-radius:16px; background:color-mix(in srgb,var(--accent) 8%,transparent);
+}
+@container (min-width:900px) {
+    #crab-first-view::after { top:0; left:calc(100% - (100% - 40px) * 1.12 / 2.12); }
+    #crab-first-view nav { grid-row:4/5; }
+}
+@media (max-width:599px) {
+    #crab-first-view nav { margin-top:16px; }
+    #crab-first-view::after { top:calc(100% + 151px); height:456px; }
+}
+@media (max-width:479px) {
+    #crab-first-view::after { top:calc(100% + 184px); }
+}
+@media (max-width:359px) {
+    #crab-first-view nav { width:100%; flex-direction:column; }
+    #crab-first-view::after { top:calc(100% + 244px); }
+}

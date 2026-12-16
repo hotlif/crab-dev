@@ -1,5 +1,3 @@
-import { toPickerDateTime } from "@crab-dev/rc-date-picker";
-
 export const accent = { name: "鸢尾紫", lightness: .58, chroma: .19, hue: 286, alpha: 1 };
 export type Panel = "projects" | "date" | "color" | null;
 export type Preview = {
@@ -36,7 +34,7 @@ type Step = {
     change?: Partial<Preview>;
     action?: "create" | "type" | "drag" | "date" | "swatch";
 };
-const steps: Step[] = [
+const tourSteps: Step[] = [
     { target: "label", text: "暗色", change: { theme: "dark" } },
     { target: "label", text: "海蓝", change: { brandName: "海蓝" } },
     { target: "label", text: "大", change: { size: "large" } },
@@ -60,6 +58,9 @@ const steps: Step[] = [
 
 export type TourMode = "playing" | "paused" | "manual";
 export function createTour(root: HTMLElement, read: () => Preview, patch: (value: Partial<Preview>) => void, mode: (value: TourMode) => void) {
+    const steps = typeof globalThis.Temporal === "undefined"
+        ? tourSteps.filter(step => step.change?.panel !== "date" && step.action !== "date")
+        : tourSteps;
     const cursor = root.querySelector<HTMLElement>(".crab-tour-pointer")!;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false, manual = false, paused = motion.matches;
@@ -148,7 +149,7 @@ export function createTour(root: HTMLElement, read: () => Preview, patch: (value
             if (step.action === "create") patch({ message: `“${read().name.trim()}”工作区已在本地示例中创建。` });
             if (step.action === "date") {
                 const day = target.getAttribute("aria-label");
-                patch({ panel: null, date: day ? toPickerDateTime(day + "T12:00[" + Intl.DateTimeFormat().resolvedOptions().timeZone + "]") : null });
+                patch({ panel: null, date: day ? Temporal.ZonedDateTime.from(day + "T12:00[" + Intl.DateTimeFormat().resolvedOptions().timeZone + "]") : null });
             }
             if (step.action === "swatch") target.click();
         }

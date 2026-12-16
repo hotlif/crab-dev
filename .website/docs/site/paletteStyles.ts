@@ -1,5 +1,5 @@
 import { globalStyle } from "@crab-dev/css";
-import token from "@crab-dev/rc-token-semantic";
+import { token } from "../_build/style-tokens.mjs";
 
 // Site surfaces use the same public Material roles as components and portals.
 // eslint-disable-next-line @typescript-eslint/no-unused-expressions

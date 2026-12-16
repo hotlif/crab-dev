@@ -63,6 +63,9 @@ test('The home preview keeps a black canvas and a single desktop control row', a
     await page.setViewportSize({ width: 1352, height: 900 });
     await openSite(page, previewOrigin, home, { designSystem: 'crab', colorMode: 'dark' });
     const controls = page.getByRole('group', { name: '预览外观' });
+    await expect(controls).toHaveCount(0);
+    await page.locator('#component-preview').scrollIntoViewIfNeeded();
+    await expect(controls).toBeVisible();
     const rows = await controls.getByRole('radiogroup').evaluateAll(nodes =>
         nodes.map(node => Math.round(node.getBoundingClientRect().top)));
     expect(rows).toHaveLength(3);
@@ -149,4 +152,80 @@ test('The home scene playback button stays square and centered in both states', 
             await expect(playback).toHaveAccessibleName(label === '暂停动画' ? '播放动画' : '暂停动画');
         }
     }
+});
+
+test('Home scene indicator follows selection and resizing', async ({ page, previewOrigin }) => {
+    await openSite(page, previewOrigin, home, { designSystem: 'crab', colorMode: 'light' });
+    const controls = page.getByRole('group', { name: '组件组合演示' });
+    for (const [width, name] of [[1440, '工作台'], [320, '商店'], [824, '仪表盘']]) {
+        await page.setViewportSize({ width, height: 900 });
+        const tab = controls.getByRole('button', { name, exact: true });
+        await tab.click();
+        await expect(tab).toHaveAttribute('aria-pressed', 'true');
+        await expect.poll(() => tab.evaluate(node => {
+            const indicator = getComputedStyle(node.parentElement, '::before');
+            const left = new window.DOMMatrixReadOnly(indicator.transform).m41;
+            return Math.max(Math.abs(left - node.offsetLeft), Math.abs(parseFloat(indicator.width) - node.offsetWidth));
+        })).toBeLessThan(1);
+    }
+});
+
+test('Keyboard navigation reaches the deferred preview before the footer', async ({ page, previewOrigin }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openSite(page, previewOrigin, home, { designSystem: 'crab', colorMode: 'light' });
+    const last = page.locator('.crab-home-component-links a').last();
+    await last.focus();
+    await last.press('Tab');
+    const control = page.getByRole('button', { name: '获取控制', exact: true });
+    await expect(control).toBeVisible();
+    if (!await control.evaluate(node => node === document.activeElement)) await page.keyboard.press('Tab');
+    await expect(control).toBeFocused();
+});
+
+test('The home preview remains usable without host Temporal', async ({ page, previewOrigin }) => {
+    await page.addInitScript(() => { Reflect.deleteProperty(globalThis, 'Temporal'); });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(previewOrigin + '/#component-preview');
+    const preview = page.locator('#component-preview');
+    await expect(preview.getByText('当前浏览器不支持 Temporal，日期选择不可用。')).toBeVisible();
+    await preview.getByRole('button', { name: '获取控制' }).click();
+    const name = preview.getByRole('textbox', { name: '工作区名称' });
+    await name.fill('设计团队');
+    await expect(name).toHaveValue('设计团队');
+    expect(await page.evaluate(() => typeof globalThis.Temporal)).toBe('undefined');
+});
+
+test('Home counters leave hidden tasks and bar geometry untouched', async ({ page, previewOrigin }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await openSite(page, previewOrigin, home, { designSystem: 'crab', colorMode: 'light' });
+    const pool = page.locator('.crab-build');
+    await pool.waitFor();
+    await page.getByRole('group', { name: '组件组合演示' }).getByRole('button', { name: '商店' }).click();
+    await expect(pool).toHaveAttribute('data-scene', '2');
+    const writes = await pool.evaluate(async root => {
+        let changes = 0;
+        const observer = new MutationObserver(records => { changes += records.length; });
+        for (const node of root.querySelectorAll('.crab-task, .crab-build-stat svg')) {
+            observer.observe(node, { subtree: true, attributes: true, characterData: true, childList: true });
+        }
+        const deadline = performance.now() + 5000;
+        try {
+            while (root.dataset.phase !== 'page' || root.querySelector('.crab-build-stat strong').textContent !== '¥ 8,620') {
+                if (performance.now() > deadline) throw new Error('Store counter did not finish');
+                await new Promise(resolve => requestAnimationFrame(resolve));
+            }
+            return changes;
+        } finally {
+            observer.disconnect();
+        }
+    });
+    expect(writes).toBe(0);
+    const chart = pool.locator('.crab-build-stat svg').first();
+    expect(await chart.evaluate(svg => {
+        const { x, y, width, height } = svg.getBBox();
+        return [x, y, width, height];
+    })).toEqual([0, 0, 53, 30]);
+    await page.getByRole('group', { name: '组件组合演示' }).getByRole('button', { name: '工作台' }).click();
+    await expect(pool).toHaveAttribute('data-phase', 'page');
+    await expect(pool.locator('.crab-task progress').first()).toHaveAttribute('value', '80');
 });

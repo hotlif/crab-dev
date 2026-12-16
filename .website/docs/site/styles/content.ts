@@ -10,7 +10,6 @@ globalStyle`
 .crab-docs-page-heading > * { margin: 0; }
 .crab-docs-page-heading > p { color: ${token["color"]["text"]["secondary"]}; }
 .crab-docs-muted { color: ${token["color"]["text"]["secondary"]}; font-size: ${token["font"]["size"]["caption"]}; }
-.crab-docs-prose > h1:first-child { display: none; }
 .crab-docs-prose > h2 { margin: ${token.space["page-padding"]} 0 ${token.space["section-gap"]}; font-size: ${token.typography.headline.small["font-size"]}; }
 .crab-docs-prose > h3 { margin-top: ${token.space["group-gap"]}; font-size: ${token.typography.title.large["font-size"]}; }
 .crab-docs-prose > :is(h2,h3,h4) { font-weight: ${token.typography.headline.small["font-weight"]}; line-height: ${token.typography.headline.small["line-height"]}; }

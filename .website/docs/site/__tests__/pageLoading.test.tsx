@@ -21,6 +21,22 @@ function props(title = "开始使用", slug = "/guides/getting-started"): PageLo
 const loadingArticle = () => screen.getByRole("heading", { level: 1 }).closest("article")!;
 
 describe("文档加载过渡", () => {
+    it("已有首屏正文时只保留首页原有标题，文档路由仍显示加载状态", async () => {
+        const intro = document.createElement("div");
+        intro.id = "crab-first-view";
+        document.body.append(intro);
+        try {
+            const view = await renderComponent(PageLoading, { ...props("Crab UI", "/") });
+            expect(screen.queryByRole("status")).toBeNull();
+            expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+            await view.updateProps({ ...props() });
+            expect(screen.getByRole("status")).toBeTruthy();
+            await view.unmount();
+        } finally {
+            intro.remove();
+        }
+    });
+
     it("先显示真实标题，短暂等待不播报；持续等待只提供一处状态说明", async () => {
         await clock.fake();
         let unmount: (() => Promise<void>) | undefined;

@@ -1,6 +1,5 @@
 import { globalStyle } from "@crab-dev/css";
-import token from "@crab-dev/rc-token-semantic";
-import globalToken from "@crab-dev/rc-token-global";
+import { token, globalToken } from "../../_build/style-tokens.mjs";
 import { docs } from "./metrics.js";
 
 globalStyle`

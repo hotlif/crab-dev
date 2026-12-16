@@ -1,7 +1,34 @@
 import { globalStyle } from "@crab-dev/css";
-import token from "@crab-dev/rc-token-semantic";
+import { token } from "../../_build/style-tokens.mjs";
 
 globalStyle`
+.crab-build-placeholder { min-height:370px; }
+.crab-build-avatar {
+    display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%;
+    background:${token.color.surface.low}; color:${token.color.text.primary}; font-weight:600;
+}
+.crab-build-tag {
+    display:inline-block; padding:0 8px; line-height:24px; border-radius:6px; white-space:nowrap;
+    color:${token.color.feedback.success.text}; background:${token.color.feedback.success.background};
+}
+.crab-build-tag[data-tone=warning] {
+    color:${token.color.feedback.warning.text}; background:${token.color.feedback.warning.background};
+}
+.crab-build-input {
+    border:1px solid ${token.color.border.subtle}; border-radius:${token.shape.control};
+    background:${token.color.surface.content}; font-size:16px; line-height:38px; text-align:start; padding-inline:12px;
+}
+.crab-build-input span { display:block; position:absolute; top:-22px; line-height:20px; font-size:14px; }
+.crab-build-switch { min-height:41px; }
+.crab-build-switch::after {
+    content:""; width:40px; height:24px; border-radius:12px;
+    background:radial-gradient(circle at 28px 50%,var(--build-paper) 9px,transparent 10px),var(--build-accent);
+}
+.crab-build-tabs { padding:2px 14px 2px 2px; line-height:28px; background:var(--build-edge); border-radius:8px; }
+.crab-build-tabs b {
+    display:inline-block; color:var(--build-accent); background:var(--build-paper);
+    padding-inline:14px; margin-inline-end:14px; border-radius:6px;
+}
 .crab-home-hero-preview {
     --build-accent: ${token.color.brand.primary};
     --build-paper: var(--docs-paper, ${token.color.surface.content});
@@ -145,6 +172,7 @@ globalStyle`
     from { translate:calc(-3px * var(--side)) calc(-1 * var(--lift)); rotate:-1deg; }
     to { translate:calc(3px * var(--side)) var(--lift); rotate:1deg; }
 }
+@keyframes crab-bars-grow { from { transform:scaleY(0); } }
 @keyframes crab-chart-reveal { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
 @keyframes crab-pop { from { scale:.86; } 70% { scale:1.025; } to { scale:1; } }
 @keyframes crab-countdown { from { stroke-dashoffset:63; } to { stroke-dashoffset:0; } }
@@ -201,7 +229,11 @@ globalStyle`
         opacity:0;
         transition:none;
     }
-    .crab-build[data-phase=page] .crab-build-trend > svg { animation:crab-chart-reveal .78s .62s ease-out backwards; }
+    .crab-build[data-phase=page] .crab-piece[data-picked=yes] .crab-build-stat svg {
+        transform-origin:center bottom;
+        animation:crab-bars-grow .78s .62s cubic-bezier(.3333,1,.6667,1) backwards;
+    }
+    .crab-build[data-phase=page] .crab-piece[data-picked=yes] .crab-build-trend > svg { animation:crab-chart-reveal .78s .62s ease-out backwards; }
     .crab-build[data-phase=page] .crab-piece[data-picked=yes] .crab-build-row > :is(svg,span:nth-child(2)) {
         animation:crab-pop .4s calc(.65s + var(--delay)) ease-out backwards;
     }

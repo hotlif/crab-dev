@@ -62,5 +62,9 @@ function DocumentPlaceholder({ route, site }: PageLoadingProps) {
 
 export default function PageLoading(props: PageLoadingProps) {
     // Changing destination must retire both timers before the next preview starts.
-    return bind(() => <DocumentPlaceholder {...props} />, () => [props.route.page?.slug ?? props.route.path]);
+    return bind(() => {
+        // The production homepage already has readable content until HomeHero takes over.
+        if (props.route.page?.href === props.site.homeHref && document.getElementById("crab-first-view")) return null;
+        return <DocumentPlaceholder {...props} />;
+    }, () => [props.route.page?.slug ?? props.route.path]);
 }

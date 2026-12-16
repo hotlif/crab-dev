@@ -7,9 +7,9 @@
     "type": "module",
     "scripts": {
         "start": "node scripts/generate/component-sizes.mjs && yarn workspace @crab-dev/rc-pdf-editor build:runtime && node scripts/dev/docs-dev.mjs",
-        "build": "node scripts/generate/component-sizes.mjs && yarn workspace @crab-dev/rc-pdf-editor build:runtime && yarn generate:docs && node scripts/federation/build.mjs && wake docs build . --outdir docs-dist && yarn check:build",
+        "build": "node scripts/generate/component-sizes.mjs && yarn workspace @crab-dev/rc-pdf-editor build:runtime && yarn generate:docs && node scripts/federation/build.mjs && wake docs build . --outdir docs-dist && node scripts/preload-home-font.mjs && yarn check:build",
         "check:build": "node scripts/check/check-built-bindings.mjs",
-        "test:build": "node scripts/check/check-built-bindings.test.mjs",
+        "test:build": "node scripts/check/check-built-bindings.test.mjs && node scripts/check/home-font.test.mjs && node scripts/check/style-tokens.test.mjs",
         "generate:docs": "node scripts/generate/generate-component-docs.mjs",
         "check:docs": "node scripts/generate/generate-component-docs.mjs --check",
         "test:generator": "node scripts/generate/generate-component-docs.test.mjs",

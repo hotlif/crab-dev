@@ -1,6 +1,5 @@
 import { globalStyle } from "@crab-dev/css";
-import token from "@crab-dev/rc-token-semantic";
-import globalToken from "@crab-dev/rc-token-global";
+import { token, globalToken } from "../../_build/style-tokens.mjs";
 
 globalStyle`
 .crab-home { min-width: 0; max-width: 80rem; margin-inline: auto; color: ${token.color.text.primary}; }
@@ -21,6 +20,21 @@ globalStyle`
 .crab-home-actions > a { min-height: ${token.size[48]}; padding-inline: ${globalToken.space[6]}; font-size: ${token.font.size.body}; }
 .crab-home-quick-links a { min-height: ${token.size[40]}; color: ${token.color.text.secondary}; padding-inline: ${globalToken.space[2]}; }
 .crab-home-stage { min-width: 0; }
+.crab-home-stage-loading { min-height:calc(408px + 3.75rem); align-items:center; }
+.crab-home-stage-loading[aria-busy=true] { grid-template-rows:38px 1fr; }
+.crab-home-stage-loading[aria-busy=true]::before {
+    content:""; width:min(72%, 270px); height:38px; align-self:start; border-radius:12px;
+    background:color-mix(in srgb, currentColor 7%, transparent);
+}
+/* Echo the pool's floating cards without mounting controls or running a second clock. */
+.crab-home-stage-loading[aria-busy=true]::after {
+    content:""; width:min(42%, 180px); height:96px; border-radius:12px;
+    color:color-mix(in srgb, ${token.color.brand.primary} 9%, transparent);
+    background:currentColor;
+    box-shadow:-74px -80px 0 -20px, 76px -92px 0 -28px, 72px 80px 0 -18px, -60px 90px 0 -30px;
+    transform:rotate(-5deg);
+}
+@media (max-width:599px) { .crab-home-stage-loading { min-height:calc(408px + 3rem); } }
 .crab-home-examples {
     display: flex; flex-wrap: wrap; gap: ${globalToken.space[3]}; align-items: center;
     font-size: ${token.font.size.body}; color: ${token.color.text.secondary};

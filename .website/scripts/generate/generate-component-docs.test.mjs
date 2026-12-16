@@ -39,6 +39,12 @@ import {
 
 const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "crab-docs-generator-"));
 const tests = [];
+test("导航元数据不携带搜索专用的属性和示例索引", async () => {
+    const info = await readFile(new URL("../../docs/_generated/component-info.ts", import.meta.url), "utf8");
+    assert.equal(/apiOwners|propertyGroups|exampleIds/.test(info), false);
+    const index = await readFile(new URL("../../docs/_generated/component-search.ts", import.meta.url), "utf8");
+    for (const name of ["apiOwners", "propertyGroups", "exampleIds"]) assert.ok(index.includes("export const " + name));
+});
 
 test("组件体积合并包内 ESM，单独压缩公开 CSS，排除源码映射与其他格式", async () => {
     const { gzipSync } = await import("node:zlib");
@@ -1298,7 +1304,11 @@ test("站点样式模板的 CSS 规则保持完整，不让无效闭括号吞掉
         }
         for (const node of imports) await check(new URL(node.source.value.replace(/\.js$/, ".ts"), file));
     }
-    for (const entry of ["siteStyles.ts", "documentStyles.ts", "homeStyles.ts", "designStyles.ts"]) await check(new URL(`../../docs/site/${entry}`, import.meta.url));
+    for (const entry of [
+        "siteStyles.ts", "documentStyles.ts", "homeStyles.ts", "designStyles.ts",
+        "styles/navigation.ts", "styles/content.ts", "styles/search.ts", "styles/preview.ts", "styles/reading.ts",
+        "home/showcase.styles.ts", "home/showcaseFields.styles.ts",
+    ]) await check(new URL(`../../docs/site/${entry}`, import.meta.url));
 });
 
 test("全局令牌目录将编辑器参考色列入色板", () => {

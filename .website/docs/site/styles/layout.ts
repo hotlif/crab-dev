@@ -1,6 +1,5 @@
 import { globalStyle } from "@crab-dev/css";
-import token from "@crab-dev/rc-token-semantic";
-import globalToken from "@crab-dev/rc-token-global";
+import { token, globalToken } from "../../_build/style-tokens.mjs";
 import { docs } from "./metrics.js";
 
 globalStyle`
@@ -56,6 +55,9 @@ globalStyle`
     line-height: 1.4;
     letter-spacing: .06em;
 }
+/* Keep the sticky notice at the viewport edge while the home chunk loads. */
+.crab-docs-layout[data-home="true"] { display:flex; flex-direction:column; min-height:100dvh; }
+.crab-docs-layout[data-home="true"] .crab-docs-grid { flex:1; width:100%; }
 .crab-docs-alpha-note {
     position: sticky;
     bottom: 0;
@@ -154,7 +156,7 @@ globalStyle`
 .crab-docs-content { container-type: inline-size; }
 .crab-docs-layout:is([data-home="true"],[data-catalog="true"]) .crab-docs-grid { max-width: 1280px; }
 .crab-docs-layout:is([data-home="true"],[data-catalog="true"]) .crab-docs-sidebar { display: none; }
-.crab-docs-layout .crab-docs-page { min-height: calc(100dvh - ${docs.header}); padding: ${globalToken.space[6]}; border-radius: 0; background: ${token.color.surface.content}; }
+.crab-docs-layout :is(.crab-docs-page, .crab-docs-page-placeholder) { min-height: calc(100dvh - ${docs.header}); padding: ${globalToken.space[6]}; border-radius: 0; background: ${token.color.surface.content}; }
 .crab-docs-layout .crab-docs-page[data-reading="true"] { padding: ${globalToken.space[6]}; }
 .crab-docs-layout:is([data-home="true"],[data-catalog="true"]) .crab-docs-page { padding: ${globalToken.space[6]} ${globalToken.space[8]}; background: transparent; }
 @media (max-width: 1279px) {
@@ -180,7 +182,7 @@ globalStyle`
         background: transparent;
     }
     .crab-docs-header-tools::before, .crab-docs-rail-search > span:not([aria-hidden="true"]) { display: none; }
-    .crab-docs-layout .crab-docs-page, .crab-docs-layout .crab-docs-page[data-reading="true"] { padding: ${globalToken.space[3]}; }
+    .crab-docs-layout :is(.crab-docs-page, .crab-docs-page-placeholder), .crab-docs-layout .crab-docs-page[data-reading="true"] { padding: ${globalToken.space[3]}; }
     .crab-docs-layout:is([data-home="true"],[data-catalog="true"]) .crab-docs-page { padding: ${globalToken.space[4]}; }
     .crab-docs-header .crab-docs-brand { font-size: 1.125rem; }
 }

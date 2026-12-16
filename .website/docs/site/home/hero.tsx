@@ -1,24 +1,56 @@
 import Button from "@crab-dev/rc-button";
 import { libraryInventory } from "../../_generated/library.js";
-import HeroPreview from "./heroPreview.js";
+import { bind, useLayoutEffect, useRef } from "@crab-dev/aot-dom";
+import { usePreviewModule } from "./usePreviewModule.js";
 import { designPresentation } from "../designPresentation.js";
 
 export interface HomeSectionProps {
     readonly href: (slug: string) => string;
 }
 
+function AnimationStage() {
+    const { placeholder, loaded, failed, retry } = usePreviewModule(() => import("./heroPreview.js"), 120, "#hero-preview");
+    return (
+        <div ref={placeholder} id="hero-preview" className="crab-home-stage crab-site-enter">
+            {bind(() => {
+                const module = loaded();
+                if (module) return <module.default />;
+                return <div className="crab-home-hero-preview crab-home-stage-loading" aria-busy={!failed()}>
+                    {failed() && <Button onClick={retry}>重新加载组合演示</Button>}
+                </div>;
+            })}
+        </div>
+    );
+}
+
 export default function HomeHero({ href }: HomeSectionProps) {
+    const intro = document.getElementById("crab-first-view");
+    const title = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        if (!intro || !title.current) return;
+        const focus = intro.querySelector<HTMLAnchorElement>("nav a:focus");
+        intro.querySelector("nav")?.remove();
+        intro.querySelector("[role=note]")?.remove();
+        title.current.replaceChildren(...intro.childNodes);
+        intro.remove();
+        if (focus) {
+            const links = title.current.parentElement?.querySelectorAll<HTMLAnchorElement>(".crab-home-actions a");
+            links?.forEach(link => { if (link.href === focus.href) link.focus({ preventScroll: true }); });
+        }
+    }, []);
     const presentation = designPresentation;
     return (
         <section className="crab-home-hero" aria-label="Crab UI 组件文档">
             <div className="crab-home-intro">
-                <div className="crab-home-title-group crab-site-enter">
-                    <span className="crab-home-eyebrow">{libraryInventory.count} 个组件与工具包</span>
-                    <h1>Crab UI</h1>
-                    <p className="crab-home-headline">{presentation.headline}</p>
-                    <p className="crab-home-lead">{presentation.introduction}</p>
+                <div className="crab-home-title-group" ref={title}>
+                    {!intro && <>
+                        <span className="crab-home-eyebrow">{libraryInventory.count} 个组件与工具包</span>
+                        <h1>Crab UI</h1>
+                        <p className="crab-home-headline">{presentation.headline}</p>
+                        <p className="crab-home-lead">{presentation.introduction}</p>
+                    </>}
                 </div>
-                <div className="crab-home-intro-actions crab-site-enter" data-enter-step="actions">
+                <div className="crab-home-intro-actions crab-site-enter">
                     <div className="crab-home-actions">
                         <Button size="s" appearance="primary" href={href("guides/getting-started")} iconAfter={<span aria-hidden="true">→</span>}>开始使用</Button>
                         <Button size="s" appearance="outlined" href={href("learn/components")}>组件目录</Button>
@@ -35,7 +67,7 @@ export default function HomeHero({ href }: HomeSectionProps) {
                     </nav>
                 </div>
             </div>
-            <div className="crab-home-stage crab-site-enter" data-enter-step="stage"><HeroPreview /></div>
+            <AnimationStage />
         </section>
     );
 }

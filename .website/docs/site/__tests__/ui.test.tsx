@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
-import { fireEvent, render, renderComponent, screen } from "@crab-dev/wake/test/dom";
+import { fireEvent, render, renderComponent, screen, waitFor } from "@crab-dev/wake/test/dom";
 import { createContext, useEffect, useState, useContext, flushSync, type Child } from "@crab-dev/aot-dom";
 import type { CommonProps, DemoProps, SearchState } from "@crab-dev/wake/docs";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -35,12 +35,14 @@ mock.module("@crab-dev/rc-drawer", () => ({
 type DropdownFixtureValue = import("@crab-dev/rc-dropdown-container").DropdownContextValue;
 const DropdownFixtureContext = createContext<DropdownFixtureValue | null>(null);
 let dropdownReference: HTMLElement | null = null;
+let dropdownMounts = 0;
 
 // ThemeSwitch tests its own keyboard and selection behavior; floating geometry is covered by rc-dropdown-container.
 mock.module("@crab-dev/rc-dropdown-container", () => ({
     __esModule: true,
-    default: function DropdownFixture({ children, overlay }: { children: Child; overlay: Child }) {
-        const [open, setOpen] = useState(false);
+    default: function DropdownFixture({ children, overlay, defaultOpen }: { children: Child; overlay: Child; defaultOpen?: boolean }) {
+        dropdownMounts++;
+        const [open, setOpen] = useState(defaultOpen ?? false);
         const value: DropdownFixtureValue = {
             state: { get open() { return open; } },
             dispatch: (action) => setOpen(action.payload),
@@ -168,6 +170,7 @@ describe("文档外观", () => {
             expect(document.documentElement.dataset.crabDesign).toBe("crab");
             expect(screen.getByLabelText("当前组件配置").textContent).toBe("crab:light");
             await click("文档外观：跟随系统");
+            await waitFor(() => expect(screen.getByRole("menu", { name: "文档外观" })).toBeTruthy());
             expect(screen.queryByRole("group", { name: "设计体系" })).toBeNull();
             expect(screen.getAllByRole("menuitemradio")).toHaveLength(3);
             await fireEvent.click(screen.getByRole("menuitemradio", { name: "深色" }));
@@ -190,7 +193,7 @@ describe("Wake 文档展示适配器", () => {
         const view = await renderComponent(UI.SearchDialog, { ...state, search });
         for (let attempt = 0; attempt < 3; attempt++) {
             await view.updateProps({ ...state, search: { ...search, open: true } });
-            expect(document.activeElement).toBe(screen.getByRole("combobox"));
+            await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("combobox")));
             await view.updateProps({ ...state, search });
         }
     });
@@ -208,6 +211,7 @@ describe("Wake 文档展示适配器", () => {
         await render(<UI.Page {...common()} page={{ slug: "/components/rc-hooks", href: "/handbook/components/rc-hooks",
             title: "Hooks 通用钩子", description: "", status: "stable", draft: false, headings: [] }}
             breadcrumbs={[]} previous={null} next={null}><p>内容</p></UI.Page>);
+        await waitFor(() => expect(screen.getByText(/^\d+\.\d{2} KB gzip$/)).toBeTruthy());
         const size = screen.getByText(/^\d+\.\d{2} KB gzip$/);
         expect(size.previousElementSibling?.textContent).toMatch(/^v\d+\./);
         expect(size.nextElementSibling).toBe(screen.getByRole("button", { name: "复制安装命令" }));
@@ -435,6 +439,7 @@ describe("Wake 文档展示适配器", () => {
                 ]}
             />,
         );
+        await waitFor(() => expect(screen.getByRole("link", { name: "Button" })).toBeTruthy());
         const link = screen.getByRole("link", { name: "Button" });
         expect(link.getAttribute("href")).toBe("/handbook/components/rc-button");
         expect(link.getAttribute("aria-current")).toBe("page");
@@ -582,6 +587,7 @@ describe("Wake 文档展示适配器", () => {
         expect(document.querySelector(".crab-docs-layout")?.getAttribute("data-navigation-open")).toBe("false");
     });
     it("顶栏的仓库和外观图标提供可访问名称与悬停提示", async () => {
+        const before = dropdownMounts;
         const state = common();
         const repositoryUrl = "https://github.com/hotlif/crab-dev";
         await render(<UI.Header {...state} site={{ ...state.site, repositoryUrl }} search={searchState()}
@@ -590,6 +596,7 @@ describe("Wake 文档展示适配器", () => {
         expect(repository.getAttribute("href")).toBe(repositoryUrl);
         expect(repository.getAttribute("title")).toBe("GitHub");
         expect(repository.textContent).toBe("");
+        expect(dropdownMounts).toBe(before);
         const theme = screen.getByRole("button", { name: "文档外观：跟随系统" });
         expect(theme.getAttribute("title")).toBe("外观：跟随系统");
         expect(theme.textContent).toBe("");
@@ -606,13 +613,16 @@ describe("Wake 文档展示适配器", () => {
         expect(search.setOpen).toHaveBeenCalledWith(true);
         await click("导航");
         expect(mobileNavigation.setOpen).toHaveBeenCalledWith(true);
+        const initial = screen.getByRole("button", { name: "文档外观：跟随系统" });
+        expect(initial.getAttribute("aria-expanded")).toBe("false");
+        await fireEvent.click(initial);
+        await waitFor(() => expect(screen.getByRole("menu", { name: "文档外观" })).toBeTruthy());
         const themeControl = screen.getByRole("button", { name: "文档外观：跟随系统" });
         // The dropdown must be able to find its real return-focus target inside
         // its DOM reference, including the document-capture Escape path.
         expect(dropdownReference?.contains(themeControl)).toBe(true);
         expect(dropdownReference?.getAttribute("aria-hidden")).not.toBe("true");
-        expect(themeControl.getAttribute("aria-expanded")).toBe("false");
-        await fireEvent.click(themeControl);
+        expect(themeControl.getAttribute("aria-expanded")).toBe("true");
         const currentTheme = screen.getByRole("menuitemradio", { name: /跟随系统/ });
         await fireEvent.keyDown(currentTheme, { key: "ArrowUp" });
         const darkTheme = screen.getByRole("menuitemradio", { name: "深色" });

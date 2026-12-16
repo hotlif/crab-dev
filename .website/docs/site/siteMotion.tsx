@@ -2,7 +2,7 @@ import { useEffect, useRef, type Child } from "@crab-dev/aot-dom";
 
 // One observer serves the whole site. Completed targets immediately leave it.
 let observer: IntersectionObserver | null = null;
-const pending = new Map<Element, () => void>();
+const pending = new Map<Element, (entry: IntersectionObserverEntry) => void>();
 
 function release(element: Element) {
     observer?.unobserve(element);
@@ -26,15 +26,24 @@ function observeReveal(element: HTMLElement) {
     const focus = () => reveal(false);
     const reduce = () => { if (media.matches) reveal(false); };
     // Content already on screen stays visible; rendering never depends on JS.
-    if (media.matches || element.getBoundingClientRect().top < window.innerHeight) {
+    if (media.matches) {
         element.dataset.siteReveal = "visible";
         return () => {};
     }
-    element.dataset.siteReveal = "pending";
     observer ??= new IntersectionObserver(entries => {
-        for (const entry of entries) if (entry.isIntersecting) pending.get(entry.target)?.();
+        for (const entry of entries) pending.get(entry.target)?.(entry);
     }, { threshold: 0, rootMargin: "0px 0px -12px 0px" });
-    pending.set(element, () => reveal(true));
+    // Use the browser's initial layout snapshot instead of forcing layout on mount.
+    let initial = true;
+    pending.set(element, entry => {
+        if (initial) {
+            initial = false;
+            if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) return reveal(false);
+            element.dataset.siteReveal = "pending";
+        } else if (entry.isIntersecting) {
+            reveal(true);
+        }
+    });
     observer.observe(element);
     element.addEventListener("focusin", focus);
     media.addEventListener("change", reduce);

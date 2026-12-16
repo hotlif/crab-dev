@@ -1,3 +1,6 @@
+import "../styles/content.js";
+import "../styles/preview.js";
+import "../styles/reading.js";
 import { bind, isMountable, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type DOMEvent } from "@crab-dev/aot-dom";
 
 import type * as UI from "@crab-dev/wake/docs";
@@ -22,7 +25,7 @@ import { ComponentDemoScope } from "../componentDemo.js";
 import ComponentHeroPreview from "../componentHeroPreview.js";
 import { isStandaloneDemo } from "../demoDelivery.mjs";
 import { SearchIcon } from "./icons.js";
-import { follow } from "./navigation.js";
+import { follow } from "./header.js";
 export { default as PageLoading } from "./page-loading.js";
 export { PageError, NotFound } from "./document-state.js";
 import { EmptyFeedback, ErrorFeedback } from "./feedback.js";
@@ -132,7 +135,14 @@ export function Page({ page, previous, next, route, site, children }: UI.PagePro
         // The directory ref can settle in the same commit. Restore focus once the final heading is mounted.
         let active = true;
         queueMicrotask(() => {
-            if (active) recovery?.complete(page.slug, article.current?.querySelector<HTMLElement>("h1") ?? null);
+            if (!active) return;
+            const heading = article.current?.querySelector<HTMLElement>("h1") ?? null;
+            // On the first lazy document load the router can only focus main.
+            // Hand off to the heading unless focus has moved or a fragment owns it.
+            if (heading && !window.location.hash && heading.closest("main") === document.activeElement) {
+                heading.focus({ preventScroll: true });
+            }
+            recovery?.complete(page.slug, heading);
         });
         return () => { active = false; };
     }, () => [page.slug, recovery]);
