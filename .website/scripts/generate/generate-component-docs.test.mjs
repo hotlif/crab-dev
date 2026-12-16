@@ -40,6 +40,22 @@ import {
 const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "crab-docs-generator-"));
 const tests = [];
 
+test("组件体积合并包内 ESM，单独压缩公开 CSS，排除源码映射与其他格式", async () => {
+    const { gzipSync } = await import("node:zlib");
+    const { measureComponent } = await import("./component-sizes.mjs");
+    const root = path.join(temporaryDirectory, "size");
+    await mkdir(path.join(root, "esm/lib"), { recursive: true });
+    await writeFile(path.join(root, "esm/index.mjs"), "export * from './lib/a.mjs';");
+    await writeFile(path.join(root, "esm/lib/a.mjs"), "export const a = 1;");
+    await writeFile(path.join(root, "esm/index.mjs.map"), "ignored");
+    await writeFile(path.join(root, "index.cjs"), "ignored");
+    await writeFile(path.join(root, "style.css"), ".a{}");
+    const js = gzipSync("export * from './lib/a.mjs';\nexport const a = 1;").length;
+    assert.equal(await measureComponent(root), js);
+    assert.equal(await measureComponent(root, "./style.css"), js + gzipSync(".a{}").length);
+    await assert.rejects(measureComponent(root, "./missing.css"), { code: "ENOENT" });
+});
+
 test("Hooks 的每个公开运行时导出都有分组示例", async () => {
     const root = new URL("../../../components/rc-hooks/", import.meta.url);
     const source = await readFile(new URL("src/index.ts", root), "utf8");

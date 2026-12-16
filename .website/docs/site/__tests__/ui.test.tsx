@@ -204,6 +204,15 @@ describe("Wake 文档展示适配器", () => {
         await fireEvent.click(skip);
         expect(document.activeElement).toBe(screen.getByRole("main"));
     });
+    it("组件 gzip 体积只展示在版本号与复制安装命令之间", async () => {
+        await render(<UI.Page {...common()} page={{ slug: "/components/rc-hooks", href: "/handbook/components/rc-hooks",
+            title: "Hooks 通用钩子", description: "", status: "stable", draft: false, headings: [] }}
+            breadcrumbs={[]} previous={null} next={null}><p>内容</p></UI.Page>);
+        const size = screen.getByText(/^\d+\.\d{2} KB gzip$/);
+        expect(size.previousElementSibling?.textContent).toMatch(/^v\d+\./);
+        expect(size.nextElementSibling).toBe(screen.getByRole("button", { name: "复制安装命令" }));
+    });
+
     it("组件页可直接复制包名，剪贴板不可用时保留手动复制入口", async () => {
         const previous = Object.getOwnPropertyDescriptor(navigator, "clipboard");
         let copied = "";

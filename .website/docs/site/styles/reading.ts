@@ -206,7 +206,7 @@ globalStyle`
 .crab-docs-package .crab-docs-install { width: auto; padding-inline: ${globalToken.space[2]}; font-size: ${token.font.size.caption}; }
 .crab-docs-package [role="status"]:not(:empty) { position: absolute; inset-block-start: 100%; inset-inline-end: 0; padding: ${globalToken.space[2]} ${globalToken.space[3]}; background: ${token.color.surface.content}; border-radius: ${token.shape.control}; border: 1px solid ${token.color.border.subtle}; }
 .crab-docs-package { position: relative; }
-.crab-docs-version { padding: ${globalToken.space[1]} ${globalToken.space[2]}; font-variant-numeric: tabular-nums; color: ${token.color.text.secondary}; background: ${token.color.surface.low}; border-radius: ${token.shape.control}; font-size: ${token.font.size.caption}; }
+.crab-docs-version, .crab-docs-component-size { white-space: nowrap; padding: ${globalToken.space[1]} ${globalToken.space[2]}; font-variant-numeric: tabular-nums; color: ${token.color.text.secondary}; background: ${token.color.surface.low}; border-radius: ${token.shape.control}; font-size: ${token.font.size.caption}; }
 .crab-docs-page-sections .crab-docs-demo-group .crab-docs-section-chevron { width: 1rem; height: 1rem; }
 .crab-docs-demo-group[aria-expanded="true"] .crab-docs-section-chevron { transform: rotate(90deg); }
 .crab-docs-page-sections .crab-docs-outline-entry a[hidden] { display: none; }

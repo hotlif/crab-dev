@@ -6,8 +6,8 @@
     "packageManager": "yarn@4.18.0",
     "type": "module",
     "scripts": {
-        "start": "yarn workspace @crab-dev/rc-pdf-editor build:runtime && node scripts/dev/docs-dev.mjs",
-        "build": "yarn workspace @crab-dev/rc-pdf-editor build:runtime && yarn generate:docs && node scripts/federation/build.mjs && wake docs build . --outdir docs-dist && yarn check:build",
+        "start": "node scripts/generate/component-sizes.mjs && yarn workspace @crab-dev/rc-pdf-editor build:runtime && node scripts/dev/docs-dev.mjs",
+        "build": "node scripts/generate/component-sizes.mjs && yarn workspace @crab-dev/rc-pdf-editor build:runtime && yarn generate:docs && node scripts/federation/build.mjs && wake docs build . --outdir docs-dist && yarn check:build",
         "check:build": "node scripts/check/check-built-bindings.mjs",
         "test:build": "node scripts/check/check-built-bindings.test.mjs",
         "generate:docs": "node scripts/generate/generate-component-docs.mjs",
@@ -15,7 +15,7 @@
         "test:generator": "node scripts/generate/generate-component-docs.test.mjs",
         "test:dev": "node --test scripts/dev/*.test.mjs",
         "typecheck": "node ../scripts/typecheck.mjs",
-        "test": "yarn test:generator && yarn test:dev && yarn test:build && yarn check:docs && wake test --serial",
+        "test": "node scripts/generate/component-sizes.mjs && yarn test:generator && yarn test:dev && yarn test:build && yarn check:docs && wake test --serial",
         "preview": "node scripts/dev/preview-docs.mjs",
         "lint": "wake lint --format human --root .. .website/docs --env browser --max-warnings 0 && wake lint --format human --root .. .website/scripts --env browser --env node --max-warnings 0",
         "check": "node ../scripts/check-package.mjs"

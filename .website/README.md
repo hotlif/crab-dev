@@ -26,6 +26,8 @@ API 聚合使用 TypeScript API 读取真实类型源码。从 @crab-dev/aot-dom
 
 仓库根 yarn docs:dev 先构建库，再启动增量文档；产品清单、正文、Demo、真实类型源码、教学文字和运行文件变化时重新生成。修改 UI 或加载配置后重启开发服务。
 
+组件页版本号与复制安装命令之间的体积由 scripts/generate/component-sizes.mjs 在站点启动和构建时计算。每个包的 esm/**/*.mjs 按路径排序、用换行连接后 gzip，再加上公开导出的 css/index.css 单独 gzip 后的大小（1 KB = 1000 字节）。不含外部依赖、Worker、WASM 等额外资源，未模拟应用的按需打包。结果写入 docs/_build/，无需提交。修改组件后重跑根 yarn docs:dev 或 yarn docs:build 刷新。
+
 在本工作区运行 generate:docs、check:docs、test:generator、test:dev、lint、typecheck、test、build。test:dev 检查开发监听来源与生产预览的 HTTP 行为，test:generator 检查内容派生契约，二者都由 test 执行。构建成功后 preview 在本机 4173 提供生产预览。子路径使用 DOCS_PREVIEW_DIR、DOCS_PREVIEW_BASE、DOCS_PREVIEW_PORT 配置，并遵循当前 shell 语法。
 
 组件的浏览器行为及无障碍检查按包登记的必跑项执行。全库截图基线回归不再作为统一检查或发布条件。
