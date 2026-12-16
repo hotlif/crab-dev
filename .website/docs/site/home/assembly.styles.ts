@@ -13,7 +13,8 @@ globalStyle`
     background:var(--build-edge); border-radius:12px;
 }
 .crab-build-controls button {
-    display:grid; place-items:center; min-width:28px; height:32px; border:0; border-radius:9px;
+    --button-text-background-color-hover: transparent; --button-text-background-color-active: transparent;
+    min-width:28px; height:32px; border:0; border-radius:9px;
     background:transparent; color:inherit; font:inherit; font-size:12px; cursor:pointer;
     padding:0 clamp(5px,1vw,12px); white-space:nowrap;
 }
@@ -27,7 +28,7 @@ globalStyle`
     border-radius:9px; background:var(--build-paper); box-shadow:0 1px 4px #0001;
 }
 .crab-home-hero-preview { overflow:clip; }
- .crab-build-controls button:last-child { position:relative; }
+.crab-build-controls button:last-child { position:relative; }
 .crab-clock { position:absolute; inset:0; margin:auto; transform:rotate(-90deg); opacity:0; pointer-events:none; }
 .crab-build {
     position:relative; width:min(100%,28rem); min-height:370px; container-type:inline-size;

@@ -97,3 +97,33 @@ test('The home preview keeps a black canvas and a single desktop control row', a
         expect(clipped).toEqual([]);
     }
 });
+
+test('The home preview hands off the current screen until explicitly released', async ({ page, previewOrigin }) => {
+    await page.setViewportSize({ width: 953, height: 841 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openSite(page, previewOrigin, home, { designSystem: 'crab', colorMode: 'light' });
+    const preview = page.locator('#component-preview');
+    const button = name => preview.getByRole('button', { name, exact: true });
+    await preview.evaluate(node => node.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await expect(preview).toHaveAttribute('data-tour', 'paused');
+    await button('继续演示').click({ timeout: 3000 });
+    const name = preview.getByRole('textbox', { name: '工作区名称' });
+    await name.hover();
+    await expect(preview).toHaveAttribute('data-tour', 'playing');
+    const surface = preview.locator('.crab-home-demo-surface');
+    await expect(surface).toHaveAttribute('data-theme', 'dark');
+    await button('暂停演示').click();
+    await expect(preview).toHaveAttribute('data-tour', 'paused');
+    await button('获取控制').click();
+    await expect(surface).toHaveAttribute('data-theme', 'dark');
+    await expect(preview.locator('.crab-tour-pointer')).not.toHaveAttribute('data-visible', '');
+    await name.fill('设计草稿');
+    await page.mouse.move(0, 0);
+    await expect(preview).toHaveAttribute('data-tour', 'manual');
+    await button('释放控制').click();
+    await expect(preview).toHaveAttribute('data-tour', 'playing');
+    await expect(preview.locator('.crab-tour-pointer')).toHaveAttribute('data-visible', '');
+    await expect(name).toHaveValue('设计草稿');
+    await button('重新播放').click();
+    await expect(name).toHaveValue('Crab Design');
+});
