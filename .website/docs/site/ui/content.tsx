@@ -1,6 +1,7 @@
 import { bind, isMountable, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type DOMEvent } from "@crab-dev/aot-dom";
 
 import type * as UI from "@crab-dev/wake/docs";
+import { componentGzipBytes } from "../../_build/component-sizes.mjs";
 import { componentInfo } from "../../_generated/component-info.js";
 import Button from "@crab-dev/rc-button";
 import CodeHighlight, { isCodeHighlightLanguage } from "@crab-dev/rc-code-highlight";
@@ -90,9 +91,11 @@ export function TableOfContents({
     );
 }
 
-function PackageName({ name }: { name: string }) {
+function PackageName({ slug }: { slug: string }) {
+    const name = `@crab-dev/${slug}`;
     const [message, setMessage] = useState("");
-    const info = componentInfo[name.split("/")[1]!];
+    const info = componentInfo[slug];
+    const gzipBytes = componentGzipBytes[slug];
     const install = "yarn add " + name;
     async function copy(text: string) {
         try {
@@ -107,6 +110,12 @@ function PackageName({ name }: { name: string }) {
         <Button appearance="text" size="s" aria-label={`复制包名 ${name}`} title="复制包名"
             icon={<SiteIcon name="copy" />} onClick={() => copy(name)} />
         {info && <span className="crab-docs-version" title={info.status}>v{info.version}</span>}
+        {gzipBytes !== undefined && (
+            <span className="crab-docs-component-size"
+                title="本包 ESM 与公开 CSS 的 gzip 体积，不含外部依赖和额外资源。实际增量取决于打包方式。">
+                {(gzipBytes / 1000).toFixed(2)} KB gzip
+            </span>
+        )}
         <Button className="crab-docs-install" appearance="text" size="s" aria-label="复制安装命令"
             title={install} onClick={() => copy(install)}>复制安装命令</Button>
         <span role="status">{message}</span>
@@ -209,7 +218,7 @@ export function Page({ page, previous, next, route, site, children }: UI.PagePro
                 )}
                 {/* Appearance changes update the mounted article. Only a new route replaces its content. */}
                 {bind(() => component ? <ComponentViews key={page.slug} name={packageName} page={page}
-                    packageControl={<PackageName name={`@crab-dev/${packageName}`} />}
+                    packageControl={<PackageName slug={packageName} />}
                     preview={hasFederatedHero && <ComponentHeroPreview key={page.slug} name={packageName} exampleHref={exampleHref} />}>{children}</ComponentViews>
                     : !home && !catalog ? <PageSections key={page.slug} page={page}>{children}</PageSections>
                     : <div className="crab-docs-prose">{bind(() => children, () => [page.slug])}</div>, () => [page.slug])}
