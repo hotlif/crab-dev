@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { chromium } from '@playwright/test';
 import { createDocsPreview } from '../../.website/scripts/dev/preview-docs.mjs';
 
 configureBrowserEnvironment();
+// Playwright reads the Windows browser cache path when its module loads.
+const { chromium } = await import('@playwright/test');
 const server = createDocsPreview({ root: resolve(process.argv[2] ?? '.website/docs-dist') });
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
