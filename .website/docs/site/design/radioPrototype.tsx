@@ -1,10 +1,14 @@
+import { cx } from "@crab-dev/css";
+import * as engineeringStyles from "./engineering.styles.js";
+import * as prototypeStyles from "./styles.js";
+import * as systemStyles from "./systemStyles.js";
 import { useId, useState, type DOMEvent } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import Radio, { RadioGroup } from "@crab-dev/rc-radio";
 import { useSiteHref } from "../siteContext.js";
 import { DesignHero } from "./hero.js";
-import "./radioPrototype.styles.js";
+import * as radioPrototypeStyles from "./radioPrototype.styles.js";
 
 const startupOptions = [
     { value: "restore", title: "恢复上次会话", detail: "重新打开上次使用的项目、标签页和面板。" },
@@ -50,12 +54,12 @@ function RadioChoices({ options, name, labelId, helpId, size, value, onValueChan
         {options.map(option => {
             const titleId = `${id}-${option.value}-title`;
             const detailId = option.detail ? `${id}-${option.value}-detail` : undefined;
-            return <Radio key={option.value} className="crab-radio-choice" value={option.value} disabled={option.disabled}
+            return <Radio key={option.value} className={cx(radioPrototypeStyles.radioChoice, "crab-radio-choice")} value={option.value} disabled={option.disabled}
                 required={required} aria-invalid={invalid || undefined} aria-labelledby={titleId}
                 aria-describedby={invalid ? helpId : detailId}>
-                <span className="crab-radio-choice-copy">
-                    <span id={titleId} className="crab-radio-choice-title">{option.title}</span>
-                    {option.detail && <span id={detailId} className="crab-radio-detail">{option.detail}</span>}
+                <span className={radioPrototypeStyles.radioChoiceCopy}>
+                    <span id={titleId} className={cx(radioPrototypeStyles.radioChoiceTitle, "crab-radio-choice-title")}>{option.title}</span>
+                    {option.detail && <span id={detailId} className={radioPrototypeStyles.radioDetail}>{option.detail}</span>}
                 </span>
             </Radio>;
         })}
@@ -101,48 +105,48 @@ export default function RadioPrototype() {
         setValidation("idle");
     }
 
-    return <div className="crab-design-workspace" data-radio-prototype data-prototype-design={designSystem}>
+    return <div className={cx(engineeringStyles.workspace, radioPrototypeStyles.workspace, prototypeStyles.workspace, systemStyles.workspace, "crab-design-workspace")} data-radio-prototype data-prototype-design={designSystem}>
         <DesignHero section="组件原型" title="Radio 单选框" description="比较工作区的启动方式，试用互斥选择、权限禁用和必填校验。">
-            <nav className="crab-design-jump-links" aria-label="原型章节">
+            <nav className={cx(engineeringStyles.jumpLinks, "crab-design-jump-links")} aria-label="原型章节">
                 <a href="#radio-startup">启动设置</a>
                 <a href="#radio-required">必填校验</a>
                 <a href="#radio-rules">交互规则</a>
             </nav>
         </DesignHero>
-        <div className="crab-design-body">
+        <div className={cx(engineeringStyles.body, prototypeStyles.body, "crab-design-body")}>
             <section id="radio-startup" aria-labelledby="radio-startup-title">
-                <div className="crab-design-section-head"><h2 id="radio-startup-title">工作区启动设置</h2></div>
-                <form className="crab-radio-panel" onSubmit={saveStartup}>
-                    <div className="crab-radio-panel-body">
-                        <header className="crab-radio-group-heading">
+                <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="radio-startup-title">工作区启动设置</h2></div>
+                <form className={cx(radioPrototypeStyles.radioPanel, "crab-radio-panel")} onSubmit={saveStartup}>
+                    <div className={cx(radioPrototypeStyles.radioPanelBody, "crab-radio-panel-body")}>
+                        <header className={cx(radioPrototypeStyles.radioGroupHeading, "crab-radio-group-heading")}>
                             <h3 id={startupLabel}>启动方式</h3>
-                            <p id={startupHelp} className="crab-radio-detail">保存后，下次打开工作区时使用此设置。</p>
+                            <p id={startupHelp} className={radioPrototypeStyles.radioDetail}>保存后，下次打开工作区时使用此设置。</p>
                         </header>
                         <RadioChoices options={startupOptions} name={`${id}-startup`} labelId={startupLabel} helpId={startupHelp}
                             size={design.size} value={startup} onValueChange={setStartup} />
                     </div>
-                    <div className="crab-radio-footer">
-                        <p className="crab-radio-detail" role="status">{changed && "尚未保存。"}当前生效 <strong>{savedTitle}</strong></p>
+                    <div className={cx(radioPrototypeStyles.radioFooter, "crab-radio-footer")}>
+                        <p className={radioPrototypeStyles.radioDetail} role="status">{changed && "尚未保存。"}当前生效 <strong>{savedTitle}</strong></p>
                         <Button type="submit" appearance="primary" disabled={!changed}>保存设置</Button>
                     </div>
                 </form>
             </section>
             <section id="radio-required" aria-labelledby="radio-required-title">
-                <div className="crab-design-section-head"><h2 id="radio-required-title">无默认项与必填校验</h2></div>
-                <form className="crab-radio-panel" noValidate onSubmit={validateView}>
-                    <div className="crab-radio-panel-body">
-                        <header className="crab-radio-group-heading">
+                <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="radio-required-title">无默认项与必填校验</h2></div>
+                <form className={cx(radioPrototypeStyles.radioPanel, "crab-radio-panel")} noValidate onSubmit={validateView}>
+                    <div className={cx(radioPrototypeStyles.radioPanelBody, "crab-radio-panel-body")}>
+                        <header className={cx(radioPrototypeStyles.radioGroupHeading, "crab-radio-group-heading")}>
                             <h3 id={viewLabel}>启动视图（必填）</h3>
-                            <p id={viewHelp} className="crab-radio-detail" data-invalid={invalid || undefined} role={invalid ? "alert" : undefined}>
+                            <p id={viewHelp} className={radioPrototypeStyles.radioDetail} data-invalid={invalid || undefined} role={invalid ? "alert" : undefined}>
                                 {invalid ? "请选择一个启动视图。" : "试着在未选择时提交，再选一项。"}
                             </p>
                         </header>
                         <RadioChoices options={viewOptions} name={`${id}-view`} labelId={viewLabel} helpId={viewHelp}
                             size={design.size} value={view} onValueChange={updateView} required invalid={invalid} />
                     </div>
-                    <div className="crab-radio-footer">
-                        <p className="crab-radio-detail" role="status">{viewStatus}</p>
-                        <div className="crab-radio-actions">
+                    <div className={cx(radioPrototypeStyles.radioFooter, "crab-radio-footer")}>
+                        <p className={radioPrototypeStyles.radioDetail} role="status">{viewStatus}</p>
+                        <div className={radioPrototypeStyles.radioActions}>
                             <Button type="button" appearance="text" onClick={() => updateView("")}>重置</Button>
                             <Button type="submit" appearance="primary">确认视图</Button>
                         </div>
@@ -150,8 +154,8 @@ export default function RadioPrototype() {
                 </form>
             </section>
             <section id="radio-rules" aria-labelledby="radio-rules-title">
-                <div className="crab-design-section-head"><h2 id="radio-rules-title">交互规则</h2></div>
-                <div className="crab-radio-rules">
+                <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="radio-rules-title">交互规则</h2></div>
+                <div className={radioPrototypeStyles.radioRules}>
                     <p>{design.decision}</p>
                     <dl>
                         <dt>用途</dt><dd>少量、互斥且需要同时比较的选项使用 Radio。可以多选时用 Checkbox，选项较多时考虑 Select。</dd>

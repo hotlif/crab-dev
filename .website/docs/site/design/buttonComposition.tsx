@@ -1,10 +1,13 @@
+import { cx } from "@crab-dev/css";
+import * as engineeringStyles from "./engineering.styles.js";
+import * as prototypeStyles from "./styles.js";
 import { useState } from "@crab-dev/aot-dom";
 import Button, { ButtonGroup } from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import type { DesignSystem } from "@crab-dev/rc-token-semantic";
 import Segmented from "@crab-dev/rc-segmented";
 import Select from "@crab-dev/rc-select";
-import "./buttonComposition.styles.js";
+import * as buttonCompositionStyles from "./buttonComposition.styles.js";
 
 const widths = [{ value: "narrow", label: "160 px" }, { value: "wide", label: "280 px" }];
 const compositionDesigns = {
@@ -27,7 +30,7 @@ function ConfigurationActions({ design, system }: { design: CompositionDesign; s
     const [result, setResult] = useState<{ action: string; preset: Preset }>();
     const changed = draft !== applied;
     const presets = Object.entries(design.presets).map(([value, label]) => ({ value, label }));
-    return <div className="crab-design-composition-card">
+    return <div className={buttonCompositionStyles.compositionCard}>
         <h3>普通按钮组</h3>
         <p>{design.ordinary}</p>
         <Select label={design.chooser} value={draft} options={presets} allowClear={false} onValueChange={value => {
@@ -56,7 +59,7 @@ function DeviceFilters({ design, system }: { design: CompositionDesign; system: 
             return next;
         });
     }
-    return <div className="crab-design-composition-card">
+    return <div className={buttonCompositionStyles.compositionCard}>
         <h3>连接式按钮组</h3>
         <p>{design.connected}</p>
         <div role="group" aria-label={design.filterGroup}>
@@ -71,17 +74,17 @@ function DeviceFilters({ design, system }: { design: CompositionDesign; system: 
 function LabelsAndNavigation({ design, system }: { design: CompositionDesign; system: DesignSystem }) {
     const [width, setWidth] = useState("narrow");
     const [exports, setExports] = useState(0);
-    return <div className="crab-design-composition-card crab-design-composition-labels">
+    return <div className={cx(buttonCompositionStyles.compositionCard, buttonCompositionStyles.compositionLabels)}>
         <h3>长标签与链接</h3>
         <p>窄容器可以省略显示，完整标签仍是按钮的可访问名称。执行任务使用按钮，前往目标位置使用链接。</p>
         <Segmented aria-label="样本容器宽度" options={widths} value={width} onValueChange={value => setWidth(String(value))} />
-        <div className="crab-design-composition-rail" data-width={width}>
+        <div className={buttonCompositionStyles.compositionRail} data-width={width}>
             <Button size="s" shape={"round"}
                 appearance="outlined" shouldFitContainer title={design.longLabel} onClick={() => setExports(count => count + 1)}>
                 {design.longLabel}
             </Button>
         </div>
-        <div className="crab-design-composition-result">
+        <div className={buttonCompositionStyles.compositionResult}>
             <p role="status">{exports ? `已导出 · ${exports} 次` : "等待导出"}</p>
             <Button appearance="text" href="#button-scenario">{design.link}</Button>
         </div>
@@ -91,14 +94,14 @@ function LabelsAndNavigation({ design, system }: { design: CompositionDesign; sy
 export default function ButtonComposition() {
     const { designSystem } = useConfig();
     const design = compositionDesigns[designSystem];
-    return <section id="button-composition" className="crab-design-composition" aria-labelledby="button-composition-heading">
-        <div className="crab-design-section-head"><h2 id="button-composition-heading">按钮组合与布局</h2></div>
-        <div className="crab-design-composition-grid">
+    return <section id="button-composition" className={buttonCompositionStyles.composition} aria-labelledby="button-composition-heading">
+        <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="button-composition-heading">按钮组合与布局</h2></div>
+        <div className={buttonCompositionStyles.compositionGrid}>
             <ConfigurationActions design={design} system={designSystem} />
             <DeviceFilters design={design} system={designSystem} />
             <LabelsAndNavigation design={design} system={designSystem} />
         </div>
-        <details className="crab-design-composition-themes">
+        <details className={buttonCompositionStyles.compositionThemes}>
             <summary>当前主题的设计决策</summary>
             <p>{design.decision}</p>
         </details>

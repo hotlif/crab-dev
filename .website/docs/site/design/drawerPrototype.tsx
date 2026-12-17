@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as overlayPrototypeStyles from "./overlayPrototype.styles.js";
 import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -57,8 +59,8 @@ export default function DrawerPrototype() {
             ["滚动与窄屏", "记录在面板正文滚动，关闭和保存按钮保持可见。窄屏面板宽度受视口约束。"],
             ["焦点", "打开时焦点从列表转入面板。关闭后回到原设备的详情按钮。未保存提醒首先聚焦继续编辑。"],
         ]}>
-        <ul className="crab-overlay-rows" role="list" aria-label="设备">
-            {records.map(device => <li className="crab-overlay-row" key={device.id}>
+        <ul className={overlayPrototypeStyles.overlayRows} role="list" aria-label="设备">
+            {records.map(device => <li className={overlayPrototypeStyles.overlayRow} key={device.id}>
                 <div><h3>{device.name}</h3><p>{device.id} · {device.note}</p></div>
                 <Button size="s" appearance="outlined" onClick={() => {
                     setSelected(device);
@@ -67,10 +69,10 @@ export default function DrawerPrototype() {
                 }}>查看 {device.id} 详情</Button>
             </li>)}
         </ul>
-        <p className="crab-overlay-support" role="status">{status}</p>
+        <p className={overlayPrototypeStyles.overlaySupport} role="status">{status}</p>
         <Drawer open={open} onOpenChange={next => { if (!next) closeDrawer(); }} onClose={beforeClose}
             placement="right" size={"medium"} maskClosable
-            title={selected.name} closeLabel="关闭设备详情" footer={<div className="crab-overlay-actions crab-overlay-modal-actions">
+            title={selected.name} closeLabel="关闭设备详情" footer={<div className={cx(overlayPrototypeStyles.overlayActions, overlayPrototypeStyles.overlayModalActions, "crab-overlay-modal-actions")}>
                 <Button size="s" appearance="text" onClick={() => { if (beforeClose()) closeDrawer(); }}>关闭详情</Button>
                 <Button size="s" appearance="primary" disabled={!dirty || confirmClose} onClick={() => {
                     setRecords(current => current.map(device => device.id === selected.id ? { ...device, note: draft } : device));
@@ -78,11 +80,11 @@ export default function DrawerPrototype() {
                     closeDrawer();
                 }}>保存备注</Button>
             </div>}>
-            <div className="crab-overlay-dialog-fields">
-                <p className="crab-overlay-support">{selected.id} · {dirty ? "有未保存修改" : "已保存"}</p>
-                {confirmClose && <div className="crab-overlay-notice" role="group" aria-label="有未保存修改">
+            <div className={overlayPrototypeStyles.overlayDialogFields}>
+                <p className={overlayPrototypeStyles.overlaySupport}>{selected.id} · {dirty ? "有未保存修改" : "已保存"}</p>
+                {confirmClose && <div className={overlayPrototypeStyles.overlayNotice} role="group" aria-label="有未保存修改">
                     <p role="alert">备注还未保存。关闭会丢弃本次修改。</p>
-                    <div className="crab-overlay-actions">
+                    <div className={overlayPrototypeStyles.overlayActions}>
                         <Button ref={safeAction} size="s" appearance="outlined" onClick={() => {
                             setConfirmClose(false);
                             note.current?.focus();
@@ -94,7 +96,7 @@ export default function DrawerPrototype() {
                     </div>
                 </div>}
                 <TextEdit ref={note} label="巡检备注" appearance="outlined" value={draft} rows={4} resize="none" onValueChange={setDraft} />
-                <dl className="crab-overlay-details">
+                <dl className={overlayPrototypeStyles.overlayDetails}>
                     {details.map(([term, detail]) => <div key={term}><dt>{term}</dt><dd>{detail}</dd></div>)}
                 </dl>
             </div>

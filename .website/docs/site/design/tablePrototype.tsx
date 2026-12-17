@@ -1,3 +1,4 @@
+import * as dataPrototypeStyles from "./dataPrototype.styles.js";
 import { useEffect, useRef, useState, type Key } from "@crab-dev/aot-dom";
 import Alert from "@crab-dev/rc-alert";
 import AutoSizer from "@crab-dev/rc-auto-sizer";
@@ -63,7 +64,7 @@ export default function TablePrototype() {
                     setEditingStatus(`${row.id} 备注已保存。`);
                 }} /> },
         { name: "$.name", title: "设备名称", width: 210,
-            render: ({ row }) => <span className="crab-data-table-value" title={row.dataRef.name}>{row.dataRef.name}</span> },
+            render: ({ row }) => <span className={dataPrototypeStyles.dataTableValue} title={row.dataRef.name}>{row.dataRef.name}</span> },
         { name: "$.owner", title: "负责班组", width: 120 },
     ];
 
@@ -73,14 +74,14 @@ export default function TablePrototype() {
             ["单元格编辑", "双击备注或通过键盘进入编辑。Enter 和失焦保存文字，Esc 保留原备注。空备注标为未记录，次数为零时显示 0。"],
             ["窄屏与状态", "表格在自己的区域水平滚动。读取、无匹配和加载失败各自有可读提示，重试保持当前列表草稿。"],
         ]}>
-        <div className="crab-data-actions">
+        <div className={dataPrototypeStyles.dataActions}>
             <Button appearance="primary" loading={phase === "loading"} onClick={() => setPhase("loading")}>重新读取</Button>
             <Button appearance="outlined" onClick={() => { setSelected(new Set()); setPhase("empty"); }}>模拟空结果</Button>
             <Button appearance="text" onClick={() => { setSelected(new Set()); setPhase("failed"); }}>模拟连接失败</Button>
         </div>
-        <p className="crab-data-status" role="status" data-table-status>已选 {selected.size} 台设备。{editingStatus}</p>
+        <p className={dataPrototypeStyles.dataStatus} role="status" data-table-status>已选 {selected.size} 台设备。{editingStatus}</p>
         {phase === "failed" && <Alert role="alert" type="error" title="设备清单请求失败">网关暂时不可达，可使用重新读取。</Alert>}
-        <div className="crab-data-viewport">
+        <div className={dataPrototypeStyles.dataViewport}>
             <AutoSizer disableHeight defaultWidth={360}>
                 {({ width }) => <Spin spinning={phase === "loading"} delay={140} tip="正在读取设备清单">
                     <Table width={width} height={260} aria-label="设备巡检清单" editType="cell"

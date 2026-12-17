@@ -59,9 +59,14 @@ for (const { width, colorMode } of [{ width: 1440, colorMode: 'light' }, { width
 
         await states.getByRole('button', { name: '切换按钮', exact: true }).click();
         const before = await geometry(sample);
-        await sample.press('Space');
-        await expect(sample).toHaveAttribute('aria-pressed', 'true');
-        expect(await geometry(sample, true)).toEqual(before);
+        // The earlier geometry check already activated this live sample.
+        const pressed = await sample.getAttribute('aria-pressed');
+        expect(['true', 'false']).toContain(pressed);
+        for (const state of [pressed === 'true' ? 'false' : 'true', pressed]) {
+            await sample.press('Space');
+            await expect(sample).toHaveAttribute('aria-pressed', state);
+            expect(await geometry(sample, true)).toEqual(before);
+        }
 
         const filters = page.getByRole('group', { name: '设备状态筛选' }).getByRole('button');
         for (const filter of await filters.all()) await pressWithFixedShape(page, filter);
@@ -106,9 +111,9 @@ test('crab large samples keep the full action label in narrow containers', { tag
 });
 
 for (const [designSystem, textKind] of [
-    ['crab', '文字按钮'], ['crab', '无背板按钮'], ['crab', '幽灵按钮'],
+    ['crab', '文字按钮'], ['crab', '切换按钮'],
 ]) {
-    test(`Button prototype save focus and live states agree in ${designSystem}`, { tag: ['@website'] }, async ({ page, previewOrigin }) => {
+    test(`Button prototype save focus and live states agree in ${designSystem} for ${textKind}`, { tag: ['@website'] }, async ({ page, previewOrigin }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await openSite(page, previewOrigin, definition, { designSystem, colorMode: 'light' });
         const scene = page.locator('#button-scenario');
@@ -147,6 +152,10 @@ for (const [designSystem, textKind] of [
             const style = getComputedStyle(node);
             return [style.outlineWidth, style.outlineStyle, style.outlineOffset, style.outlineColor];
         });
-        await expect.poll(() => outline(matrix.locator('[data-state="focus"] button'))).toEqual(await outline(sample));
+        const examples = matrix.locator('[data-state="focus"] button');
+        await expect(examples).toHaveCount(textKind === '切换按钮' ? 2 : 1);
+        for (const example of await examples.all()) {
+            await expect.poll(() => outline(example)).toEqual(await outline(sample));
+        }
     });
 }

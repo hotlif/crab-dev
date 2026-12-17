@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as overlayPrototypeStyles from "./overlayPrototype.styles.js";
 import { useId, useRef, useState, type DOMEvent, type Ref } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -91,17 +93,17 @@ function CommandMenu({ onCommand }: { onCommand: (result: string) => void }) {
         event.preventDefault();
     }
 
-    return <div className="crab-overlay-command-menu" onKeyDown={handleKey}>
-        {groups.map(group => <div key={group.name} role="group" aria-label={group.name} className="crab-overlay-command-group">
-            <span role="presentation" className="crab-overlay-support">{group.name}</span>
+    return <div className={overlayPrototypeStyles.overlayCommandMenu} onKeyDown={handleKey}>
+        {groups.map(group => <div key={group.name} role="group" aria-label={group.name} className={cx(overlayPrototypeStyles.overlayCommandGroup, "crab-overlay-command-group")}>
+            <span role="presentation" className={overlayPrototypeStyles.overlaySupport}>{group.name}</span>
             {(group.commands as Command[]).map(command => {
                 const active = commands[cursor]?.id === command.id;
                 const tabIndex = active ? 0 : -1;
                 const ref = active ? (node: HTMLElement | null) => { focused.current = node; } : undefined;
                 return command.disabled
-                    ? <div key={command.id} className="crab-overlay-command" role="menuitem"
+                    ? <div key={command.id} className={cx(overlayPrototypeStyles.overlayCommand, "crab-overlay-command")} role="menuitem"
                         ref={ref} tabIndex={tabIndex} aria-disabled="true">{command.label}</div>
-                    : <Button key={command.id} className="crab-overlay-command" size="s" appearance="text" role="menuitem"
+                    : <Button key={command.id} className={cx(overlayPrototypeStyles.overlayCommand, "crab-overlay-command")} size="s" appearance="text" role="menuitem"
                         tabIndex={tabIndex} ref={ref} onClick={() => run(command)}
                         aria-haspopup={command.id === "export" ? "menu" : undefined}
                         iconAfter={command.id === "export" ? <span aria-hidden="true">›</span> : undefined}>{command.label}</Button>;
@@ -124,7 +126,7 @@ export default function MenuPrototype() {
             ["关闭与焦点", "Escape 或执行命令时关闭并将焦点还给设备操作。外部点击与移出焦点关闭时保留目标焦点。"],
             ["权限与反馈", "归档需要管理员权限，键盘可以经过该项。成功命令在设备行下方显示结果。"],
         ]}>
-        <div className="crab-overlay-row">
+        <div className={overlayPrototypeStyles.overlayRow}>
             <div><h3>北区输水泵</h3><p>P-104 · 运行正常</p></div>
             <DropdownContainer closeOnFocusOut onOpenChange={open => { if (open) setSession(current => current + 1); }}
                 floatingContainerProps={{ id: menuId, role: "menu", "aria-label": "北区输水泵操作" }}
@@ -135,6 +137,6 @@ export default function MenuPrototype() {
                 <MenuTrigger menuId={menuId} button={trigger} />
             </DropdownContainer>
         </div>
-        <p className="crab-overlay-support" role="status">{result}</p>
+        <p className={overlayPrototypeStyles.overlaySupport} role="status">{result}</p>
     </OverlayPrototype>;
 }

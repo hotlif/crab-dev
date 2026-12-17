@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as loadingPrototypeStyles from "./loadingPrototype.styles.js";
 import { useEffect, useState } from "@crab-dev/aot-dom";
 import Alert from "@crab-dev/rc-alert";
 import Button from "@crab-dev/rc-button";
@@ -42,33 +44,33 @@ export default function SkeletonPrototype() {
             ["刷新数据", "保留当前条目并标记刷新状态。响应返回后更新内容，焦点留在发起操作上。"],
             ["过渡结束", "无记录时显示空状态，失败时提供重试。骨架的动画遵循系统减少动画设置。"],
         ]}>
-        <div className="crab-loading-actions">
+        <div className={loadingPrototypeStyles.loadingActions}>
             <Button appearance="primary" onClick={() => load("initial")}>模拟首次加载</Button>
             <Button appearance="outlined" onClick={() => load("refresh")}>后台刷新</Button>
             <Button appearance="text" onClick={() => load("empty")}>返回空数据</Button>
             <Button appearance="text" onClick={() => load("error")}>模拟读取失败</Button>
         </div>
-        <p role="status" className="crab-loading-support crab-loading-status" data-skeleton-status>
+        <p role="status" className={cx(loadingPrototypeStyles.loadingSupport, loadingPrototypeStyles.loadingStatus)} data-skeleton-status>
             {refreshing ? "正在刷新，仍可查看上一批设备。" : placeholder ? "正在加载设备列表。"
                 : result === "records" ? `已载入 ${devices.length} 台设备${revision ? ` · 第 ${revision} 次刷新` : ""}。`
                 : result === "empty" ? "当前工作区没有设备。" : "请求失败，可重试。"}
         </p>
-        <div className="crab-loading-surface crab-loading-list-surface" data-skeleton-surface aria-busy={busy}>
-            {placeholder && <ul className="crab-loading-list" aria-hidden="true" data-skeleton-placeholder>
+        <div className={cx(loadingPrototypeStyles.loadingSurface, loadingPrototypeStyles.loadingListSurface)} data-skeleton-surface aria-busy={busy}>
+            {placeholder && <ul className={loadingPrototypeStyles.loadingList} aria-hidden="true" data-skeleton-placeholder>
                 {devices.map(({ id }) => <li key={id}>
                     <Skeleton variant="rect" width="2.2rem" height="2.2rem" animation={animation} />
-                    <div className="crab-loading-skeleton-label">
+                    <div className={loadingPrototypeStyles.loadingSkeletonLabel}>
                         <Skeleton variant="rect" width="min(10rem, 80%)" height=".8rem" animation={animation} />
                         <Skeleton variant="rect" width="min(7rem, 60%)" height=".65rem" animation={animation} />
                     </div>
                 </li>)}
             </ul>}
-            {!placeholder && result === "records" && <ul className="crab-loading-list" aria-label="设备列表" data-skeleton-records>
+            {!placeholder && result === "records" && <ul className={loadingPrototypeStyles.loadingList} aria-label="设备列表" data-skeleton-records>
                 {devices.map((device, index) => <li key={device.id}>
-                    <span className="crab-loading-type-icon" aria-hidden="true">{device.glyph}</span>
+                    <span className={loadingPrototypeStyles.loadingTypeIcon} aria-hidden="true">{device.glyph}</span>
                     <div>
                         <strong>{device.name}</strong>
-                        <span className="crab-loading-support">{device.id} · {revision && index === 1 ? "已复核" : device.state}</span>
+                        <span className={loadingPrototypeStyles.loadingSupport}>{device.id} · {revision && index === 1 ? "已复核" : device.state}</span>
                     </div>
                 </li>)}
             </ul>}

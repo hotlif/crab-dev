@@ -1,3 +1,7 @@
+import { cx } from "@crab-dev/css";
+import * as buttonMotionStyles from "./buttonMotion.styles.js";
+import * as engineeringStyles from "./engineering.styles.js";
+import * as prototypeStyles from "./styles.js";
 import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import Segmented from "@crab-dev/rc-segmented";
@@ -49,19 +53,19 @@ export default function MotionPreview() {
         : phase === "busy" ? "正在" + sample.action + "…" : sample.action + (phase === "failed" ? "失败" : "成功") + "，可再次播放。";
     const label = () => phase === "busy" ? sample.busy
         : kind === "primary" && phase === "failed" ? design.retry : sample.label;
-    return <section id="button-motion" aria-labelledby="button-motion-heading" className="crab-design-motion-lab" data-slow={slow}>
-        <div className="crab-design-section-head"><h2 id="button-motion-heading">按钮动效</h2></div>
-        <div className="crab-design-motion-board">
-            <div className="crab-design-motion-stage" role="group" aria-label="动效试用">
+    return <section id="button-motion" aria-labelledby="button-motion-heading" className={buttonMotionStyles.motionLab} data-slow={slow}>
+        <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="button-motion-heading">按钮动效</h2></div>
+        <div className={cx(buttonMotionStyles.motionBoard, "crab-design-motion-board")}>
+            <div className={cx(buttonMotionStyles.motionStage, engineeringStyles.motionStage)} role="group" aria-label="动效试用">
                 <MotionButton kind={kind} selected={selected} busy={phase === "busy"} onActivate={play}
                     expanded={kind === "text" ? expanded : undefined} controls={kind === "text" ? "button-config-detail" : undefined}>
                     {kind === "text" && expanded ? "收起" : label()}
                 </MotionButton>
                 {kind === "text" && <p id="button-config-detail" hidden={!expanded}>{design.observation}</p>}
-                {kind === "toggle" && <ul className="crab-design-presets" aria-label="配置预设"><li>标准配置 · 已收藏</li>{!selected && <li>临时配置</li>}</ul>}
+                {kind === "toggle" && <ul className={engineeringStyles.presets} aria-label="配置预设"><li>标准配置 · 已收藏</li>{!selected && <li>临时配置</li>}</ul>}
                 <MotionFeedback phase={phase}>{message}</MotionFeedback>
             </div>
-            <div className="crab-design-motion-controls">
+            <div className={cx(buttonMotionStyles.motionControls, "crab-design-motion-controls")}>
                 <Select label="按钮类型" value={kind} options={options} allowClear={false} onValueChange={value => {
                     const next = buttonKinds.find(item => item === value);
                     if (next && next !== kind) { resetPlayback(); setKind(next); setSelected(false); setExpanded(false); }

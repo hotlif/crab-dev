@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as layoutPrototypeStyles from "./layoutPrototype.styles.js";
 import { useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -26,9 +28,9 @@ export default function DividerPrototype() {
         ]}>
         <Button appearance="outlined" size="s" aria-pressed={spaced}
             onClick={() => setSpaced(!spaced)}>扩大分隔留白</Button>
-        <section className="crab-layout-detail" aria-label="工具栏分隔">
+        <section className={layoutPrototypeStyles.layoutDetail} aria-label="工具栏分隔">
             <h3>记录工具栏</h3>
-            <div className="crab-layout-actions" role="group" aria-label="处理与标记">
+            <div className={cx(layoutPrototypeStyles.layoutActions, "crab-layout-actions")} role="group" aria-label="处理与标记">
                 <Button size="s" appearance={reviewed ? "tonal" : "text"} aria-pressed={reviewed}
                     onClick={() => setReviewed(!reviewed)}>已复核</Button>
                 <Divider direction="vertical" decorative spacing={spaced ? "medium" : "small"} />
@@ -36,13 +38,13 @@ export default function DividerPrototype() {
                     onClick={() => setFlagged(!flagged)}>待跟进</Button>
             </div>
         </section>
-        <section className="crab-layout-detail" aria-label="列表分隔">
+        <section className={layoutPrototypeStyles.layoutDetail} aria-label="列表分隔">
             <h3>设备状态</h3>
             <p>北区输水泵 · {reviewed ? "已复核" : "待复核"}</p>
             <Divider decorative spacing={spacing} />
             <p>进水调节阀 · {flagged ? "待跟进" : "运行正常"}</p>
         </section>
-        <section className="crab-layout-detail" aria-label="配置分区">
+        <section className={layoutPrototypeStyles.layoutDetail} aria-label="配置分区">
             <h3>运行配置</h3>
             <LineEdit label="采样编号" appearance="outlined" size={size} value="P-104" readOnly />
             <Divider aria-label="采样设置和审计备注之间的分隔" spacing={spacing} />

@@ -1,13 +1,16 @@
+import { cx } from "@crab-dev/css";
+import * as engineeringStyles from "./engineering.styles.js";
+import * as prototypeStyles from "./styles.js";
 import { useState, type CSSProperties, type DOMEvent, type Child } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import SiteIcon from "../siteIcon.js";
 import { buttonExamples, type ButtonKind } from "./buttonKinds.js";
-import "./buttonMotion.styles.js";
+import * as buttonMotionStyles from "./buttonMotion.styles.js";
 
 export type SavePhase = "idle" | "busy" | "success" | "failed";
 
 export function MotionIndicator() {
-    return <span aria-hidden="true" className="crab-design-motion-indicator"><i/><i/><i/></span>;
+    return <span aria-hidden="true" className={cx(buttonMotionStyles.motionIndicator, "crab-design-motion-indicator")}><i/><i/><i/></span>;
 }
 
 type SampleProps = {
@@ -27,7 +30,7 @@ export function SampleButton({ children, kind = "primary", busy, disabled, selec
         icon={iconOnly ? <SiteIcon name="refresh" /> : undefined} aria-label={iconOnly ? children : undefined}
         isSelected={kind === "toggle" ? selected : undefined} loading={busy} loadingIcon={<MotionIndicator />}
         aria-expanded={expanded} aria-controls={controls} disabled={disabled} onClick={onClick}>
-        {iconOnly ? null : <span className="crab-design-button-label">{children}</span>}
+        {iconOnly ? null : <span className={cx(engineeringStyles.buttonLabel, "crab-design-button-label")}>{children}</span>}
     </Button>;
 }
 
@@ -43,10 +46,10 @@ export function MotionButton({ onActivate, ...props }: SampleProps & { onActivat
         }
         onActivate?.();
     }
-    return <span className="crab-design-motion-action" data-kind={props.kind ?? "primary"}>
+    return <span className={cx(buttonMotionStyles.motionAction, "crab-design-motion-action")} data-kind={props.kind ?? "primary"}>
         <SampleButton {...props} onClick={activate} />
-        {pulse && <span className="crab-design-motion-clip" aria-hidden="true" style={{ color: pulse.color, borderRadius: pulse.radius }}>
-            <i key={pulse.sequence} className="crab-design-motion-pulse" onAnimationEnd={() => setPulse(current => current === pulse ? null : current)} style={{
+        {pulse && <span className={cx(buttonMotionStyles.motionClip, "crab-design-motion-clip")} aria-hidden="true" style={{ color: pulse.color, borderRadius: pulse.radius }}>
+            <i key={pulse.sequence} className={cx(buttonMotionStyles.motionPulse, "crab-design-motion-pulse")} onAnimationEnd={() => setPulse(current => current === pulse ? null : current)} style={{
                 "--crab-press-x": pulse.x + "%", "--crab-press-y": pulse.y + "%",
             } as CSSProperties}/>
         </span>}
@@ -55,8 +58,8 @@ export function MotionButton({ onActivate, ...props }: SampleProps & { onActivat
 
 export function MotionFeedback({ phase, children }: { phase: SavePhase; children: Child }) {
     const result = phase === "success" || phase === "failed";
-    return <p className="crab-design-feedback" role="status" data-phase={phase} data-motion-result={result || undefined}>
-        {result && <svg key={phase} className="crab-design-result-icon" viewBox="0 0 20 20" aria-hidden="true">
+    return <p className={cx(buttonMotionStyles.feedback, prototypeStyles.feedback, "crab-design-feedback")} role="status" data-phase={phase} data-motion-result={result || undefined}>
+        {result && <svg key={phase} className={cx(buttonMotionStyles.resultIcon, "crab-design-result-icon")} viewBox="0 0 20 20" aria-hidden="true">
             <circle cx="10" cy="10" r="8" />
             <path pathLength="1" d={phase === "success" ? "m5.5 10 3 3 6-6" : "M10 5.8v5.1m0 2.6v.2"} />
         </svg>}

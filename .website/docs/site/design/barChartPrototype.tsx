@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as dataPrototypeStyles from "./dataPrototype.styles.js";
 import { useEffect, useState } from "@crab-dev/aot-dom";
 import Alert from "@crab-dev/rc-alert";
 import AutoSizer from "@crab-dev/rc-auto-sizer";
@@ -36,18 +38,18 @@ export default function BarChartPrototype() {
             ["读值路径", "按 Tab 进入图表，用方向键移动到柱，Enter 固定读值。零值可在原始数据表和图表文本中核对。"],
             ["数据状态", "真实的 0 m³ 仍保留在数据表中。无数据、正在读取和接口失败显示各自的状态与恢复操作。"],
         ]}>
-        <div className="crab-data-actions">
+        <div className={dataPrototypeStyles.dataActions}>
             <Button appearance="primary" loading={phase === "loading"} onClick={() => change("loading")}>重新读取用水量</Button>
             <Button appearance="outlined" aria-pressed={stacked} onClick={() => { setStacked(!stacked); setActive(null); }}>按班次堆叠</Button>
             <Button appearance="text" onClick={() => change("empty")}>模拟无数据</Button>
             <Button appearance="text" onClick={() => change("error")}>模拟读取失败</Button>
         </div>
         {phase === "error" && <Alert type="error" title="无法读取用水量">计量服务未响应。重新读取可恢复当前班次。</Alert>}
-        <div className="crab-data-viewport crab-data-chart" data-chart-phase={phase} aria-busy={phase === "loading"}>
+        <div className={cx(dataPrototypeStyles.dataViewport, dataPrototypeStyles.dataChart)} data-chart-phase={phase} aria-busy={phase === "loading"}>
             {phase === "loading" && <Spin tip="正在读取分班用水量" />}
             {phase === "empty" && <BarChart width="auto" aria-label={chartName} categories={[]} series={[]} />}
             {phase === "ready" && <>
-                <p className="crab-data-chart-unit">计量单位 m³</p>
+                <p className={dataPrototypeStyles.dataChartUnit}>计量单位 m³</p>
                 <AutoSizer defaultWidth={430} disableHeight>
                     {({ width }) => <BarChart width={width} height={width < 440 ? 280 : 295} aria-label={chartName}
                         orientation={width < 440 ? "horizontal" : "vertical"} categories={categories} series={series}
@@ -56,7 +58,7 @@ export default function BarChartPrototype() {
                 </AutoSizer>
             </>}
         </div>
-        <p className="crab-data-status" role="status" data-chart-reading>
+        <p className={dataPrototypeStyles.dataStatus} role="status" data-chart-reading>
             {active ? `${active.category} · ${active.seriesName} · ${active.value} m³` : phase === "ready" ? "进水调节阀夜班为 0 m³。" : ""}
         </p>
     </DataPrototype>;

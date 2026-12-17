@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as editorPrototypeStyles from "./editorPrototype.styles.js";
 import { useEffect, useState, type DOMEvent } from "@crab-dev/aot-dom";
 import Alert from "@crab-dev/rc-alert";
 import AutoSizer from "@crab-dev/rc-auto-sizer";
@@ -52,14 +54,14 @@ function PlantCanvas({ width, phase }: { width: number; phase: "ready" | "empty"
     }
 
     return <>
-        <div className="crab-editor-actions">
+        <div className={editorPrototypeStyles.editorActions}>
             <Button size="s" appearance={mode === "pan" ? "tonal" : "text"} aria-pressed={mode === "pan"} onClick={() => setMode("pan")}>平移画布</Button>
             <Button size="s" appearance={mode === "select" ? "tonal" : "text"} aria-pressed={mode === "select"} onClick={() => setMode("select")}>选择对象</Button>
             <Button size="s" appearance="outlined" disabled={zoom <= 50} onClick={() => magnify(1 / 1.2)}>缩小</Button>
             <Button size="s" appearance="outlined" disabled={zoom >= 200} onClick={() => magnify(1.2)}>放大</Button>
             <Button size="s" appearance="text" onClick={() => setManual(null)}>适应视图</Button>
         </div>
-        <div className="crab-editor-viewport" tabIndex={0} role="region" aria-label="泵站布置画布"
+        <div className={editorPrototypeStyles.editorViewport} tabIndex={0} role="region" aria-label="泵站布置画布"
             onKeyDown={keyDown} data-canvas-zoom={zoom} data-canvas-pan-x={Math.round(viewport.panX)}>
             <Canvas width={width} height={height} tabIndex={-1} aria-hidden="true" onEmptyClick={() => setSelected(null)}>
                 <Viewport {...viewport} minZoom={.5} maxZoom={2} onViewportChange={update} mode={mode}>
@@ -78,12 +80,12 @@ function PlantCanvas({ width, phase }: { width: number; phase: "ready" | "empty"
                 </Viewport>
             </Canvas>
         </div>
-        {phase === "empty" ? <p className="crab-editor-status" role="status">画布中还没有对象。</p>
-            : <div className="crab-editor-actions" aria-label="可选对象">
+        {phase === "empty" ? <p className={editorPrototypeStyles.editorStatus} role="status">画布中还没有对象。</p>
+            : <div className={editorPrototypeStyles.editorActions} aria-label="可选对象">
                 {equipment.map(({ id, name }) => <Button key={id} size="s" appearance={id === selected ? "tonal" : "text"} aria-pressed={id === selected}
                     onClick={() => { setMode("select"); setSelected(id); }}>{name}</Button>)}
             </div>}
-        <p className="crab-editor-hint crab-editor-view-status" role="status" data-canvas-status>
+        <p className={cx(editorPrototypeStyles.editorHint, editorPrototypeStyles.editorViewStatus)} role="status" data-canvas-status>
             {mode === "pan" ? "平移" : "选择"}模式 · {zoom}% · {chosen && phase === "ready" ? `已选择${chosen.name}` : "未选对象"}
         </p>
     </>;
@@ -103,15 +105,15 @@ export default function CanvasPrototype() {
             ["键盘与边界", "Tab 进入画布后，方向键平移，加减键缩放，0 恢复适应视图，Esc 清除选择。缩放限制为 50% 至 200%。"],
             ["状态恢复", "空画布继续保留网格。初始化期间显示加载进度，读取异常提供重试。"],
         ]}>
-        <div className="crab-editor-actions">
+        <div className={editorPrototypeStyles.editorActions}>
             <Button size="s" appearance="primary" loading={phase === "loading"} onClick={() => setPhase("loading")}>读取示例布置图</Button>
             <Button size="s" appearance="outlined" onClick={() => setPhase("empty")}>新建空白画布</Button>
             <Button size="s" appearance="text" onClick={() => setPhase("error")}>模拟初始化失败</Button>
         </div>
-        {phase === "error" && <div className="crab-editor-placeholder">
+        {phase === "error" && <div className={editorPrototypeStyles.editorPlaceholder}>
             <Alert type="error" title="无法初始化布置图">示例模型读取失败，重新读取可恢复画布。</Alert>
         </div>}
-        {phase === "loading" && <div className="crab-editor-placeholder"><Spin tip="正在初始化工程画布" /></div>}
+        {phase === "loading" && <div className={editorPrototypeStyles.editorPlaceholder}><Spin tip="正在初始化工程画布" /></div>}
         {(phase === "ready" || phase === "empty") && <AutoSizer disableHeight defaultWidth={460}>
             {({ width }) => <PlantCanvas key={phase} width={width} phase={phase} />}
         </AutoSizer>}

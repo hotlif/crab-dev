@@ -1,10 +1,14 @@
+import { cx } from "@crab-dev/css";
+import * as engineeringStyles from "./engineering.styles.js";
+import * as prototypeStyles from "./styles.js";
+import * as systemStyles from "./systemStyles.js";
 import { useState, type DOMEvent } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import Segmented, { type SegmentedValue } from "@crab-dev/rc-segmented";
 import { useSiteHref } from "../siteContext.js";
 import { DesignHero } from "./hero.js";
-import "./segmentedPrototype.styles.js";
+import * as segmentedPrototypeStyles from "./segmentedPrototype.styles.js";
 
 const periodOptions = [
     { value: "day", label: "日", "aria-label": "日视图" },
@@ -47,33 +51,33 @@ export default function SegmentedPrototype() {
     const peak = Math.max(...data.samples.map(([, count]) => count));
     const scopeLabel = longOptions.find(option => option.value === scope)?.label;
 
-    return <div className="crab-design-workspace" data-segmented-prototype data-prototype-design={designSystem}>
+    return <div className={cx(engineeringStyles.workspace, segmentedPrototypeStyles.workspace, prototypeStyles.workspace, systemStyles.workspace, "crab-design-workspace")} data-segmented-prototype data-prototype-design={designSystem}>
         <DesignHero section="组件原型" title="Segmented 分段控制器" description="在同一组巡检记录中切换日、周、月，比较不同时间范围的数据。">
-            <nav className="crab-design-jump-links" aria-label="原型章节">
+            <nav className={cx(engineeringStyles.jumpLinks, "crab-design-jump-links")} aria-label="原型章节">
                 <a href="#segmented-trend">巡检记录</a>
                 <a href="#segmented-overflow">长标签与溢出</a>
                 <a href="#segmented-rules">交互规则</a>
             </nav>
         </DesignHero>
-        <div className="crab-design-body">
+        <div className={cx(engineeringStyles.body, prototypeStyles.body, "crab-design-body")}>
             <section id="segmented-trend" aria-labelledby="segmented-trend-title">
-                <div className="crab-segmented-panel">
-                    <header className="crab-segmented-toolbar">
+                <div className={cx(segmentedPrototypeStyles.segmentedPanel, "crab-segmented-panel")}>
+                    <header className={cx(segmentedPrototypeStyles.segmentedToolbar, "crab-segmented-toolbar")}>
                         <h2 id="segmented-trend-title">巡检记录</h2>
                         <Segmented options={periodOptions} value={period} onValueChange={setPeriod}
-                            className="crab-segmented-period" size={design.size} aria-label="巡检时间范围" />
+                            className={cx(segmentedPrototypeStyles.segmentedPeriod, "crab-segmented-period")} size={design.size} aria-label="巡检时间范围" />
                     </header>
-                    <div className="crab-segmented-data">
-                        <div className="crab-segmented-stats" role="status" aria-atomic="true">
-                            <p className="crab-segmented-detail">{data.range}</p>
+                    <div className={cx(segmentedPrototypeStyles.segmentedData, "crab-segmented-data")}>
+                        <div className={segmentedPrototypeStyles.segmentedStats} role="status" aria-atomic="true">
+                            <p className={segmentedPrototypeStyles.segmentedDetail}>{data.range}</p>
                             <p><strong>{total}</strong> 条巡检记录</p>
                         </div>
-                        <ol className="crab-segmented-chart" role="list" aria-label="各时段巡检条数">
+                        <ol className={cx(segmentedPrototypeStyles.segmentedChart, "crab-segmented-chart")} role="list" aria-label="各时段巡检条数">
                             {data.samples.map(([label, count]) => <li key={label}>
-                                <span className="crab-segmented-tick">{label}</span>
-                                <span className="crab-segmented-count">{count}</span>
-                                <span className="crab-segmented-plot" aria-hidden="true">
-                                    <span className="crab-segmented-bar" style={{ blockSize: `${count / peak * 100}%` }} />
+                                <span className={segmentedPrototypeStyles.segmentedTick}>{label}</span>
+                                <span className={segmentedPrototypeStyles.segmentedCount}>{count}</span>
+                                <span className={segmentedPrototypeStyles.segmentedPlot} aria-hidden="true">
+                                    <span className={cx(segmentedPrototypeStyles.segmentedBar, "crab-segmented-bar")} style={{ blockSize: `${count / peak * 100}%` }} />
                                 </span>
                             </li>)}
                         </ol>
@@ -81,21 +85,21 @@ export default function SegmentedPrototype() {
                 </div>
             </section>
             <section id="segmented-overflow" aria-labelledby="segmented-overflow-title">
-                <div className="crab-design-section-head"><h2 id="segmented-overflow-title">长标签与溢出</h2></div>
-                <div className="crab-segmented-panel crab-segmented-overflow-panel">
-                    <p id="segmented-overflow-help" className="crab-segmented-detail">窄屏可横向滑动。用方向键切换时，当前项会滚入可见区。</p>
-                    <div className="crab-segmented-overflow-scroll">
+                <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="segmented-overflow-title">长标签与溢出</h2></div>
+                <div className={cx(segmentedPrototypeStyles.segmentedPanel, segmentedPrototypeStyles.segmentedOverflowPanel, "crab-segmented-panel")}>
+                    <p id="segmented-overflow-help" className={segmentedPrototypeStyles.segmentedDetail}>窄屏可横向滑动。用方向键切换时，当前项会滚入可见区。</p>
+                    <div className={cx(segmentedPrototypeStyles.segmentedOverflowScroll, "crab-segmented-overflow-scroll")}>
                         <Segmented options={longOptions} value={scope} onValueChange={setScope} onFocus={revealLongOption}
                             className="crab-segmented-long-control" size={design.size} aria-label="长标签记录范围"
                             aria-describedby="segmented-overflow-help segmented-archive-note" />
                     </div>
-                    <p className="crab-segmented-detail" role="status">当前范围 <strong>{scopeLabel}</strong></p>
-                    <p id="segmented-archive-note" className="crab-segmented-detail">查看归档原始记录需要归档权限。</p>
+                    <p className={segmentedPrototypeStyles.segmentedDetail} role="status">当前范围 <strong>{scopeLabel}</strong></p>
+                    <p id="segmented-archive-note" className={segmentedPrototypeStyles.segmentedDetail}>查看归档原始记录需要归档权限。</p>
                 </div>
             </section>
             <section id="segmented-rules" aria-labelledby="segmented-rules-title">
-                <div className="crab-design-section-head"><h2 id="segmented-rules-title">交互规则</h2></div>
-                <div className="crab-segmented-panel crab-segmented-rules">
+                <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="segmented-rules-title">交互规则</h2></div>
+                <div className={cx(segmentedPrototypeStyles.segmentedPanel, segmentedPrototypeStyles.segmentedRules, "crab-segmented-panel")}>
                     <p>{design.decision}</p>
                     <dl>
                         <dt>使用场景</dt><dd>同一区域内的少量视图模式或筛选值用 Segmented。不同内容面板用 Tabs。需要逐项解释或随表单提交的互斥选项用 Radio。</dd>

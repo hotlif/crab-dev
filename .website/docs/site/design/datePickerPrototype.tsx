@@ -1,4 +1,6 @@
-import { useRef, useState } from "@crab-dev/aot-dom";
+import { cx } from "@crab-dev/css";
+import * as pickerPrototypeStyles from "./pickerPrototype.styles.js";
+import { useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import DatePicker, { toPickerDateTime } from "@crab-dev/rc-date-picker";
@@ -30,6 +32,9 @@ export default function DatePickerPrototype() {
     const [draft, setDraft] = useState("");
     const [error, setError] = useState("");
     const manualField = useRef<HTMLInputElement>(null);
+    useLayoutEffect(() => {
+        if (manual) manualField.current?.focus();
+    }, [manual]);
     const display = (value: ReportDate | null) => value
         ? new Intl.DateTimeFormat(locale, { timeZone, dateStyle: "medium" }).format(value.epochMilliseconds) : "未设置";
     const dateLabel = (value: ReportDate | null) => value ? display(value) : "";
@@ -67,7 +72,7 @@ export default function DatePickerPrototype() {
             ["地区与时区", "切换语言更改日历和呈现格式。统计日期保持同一个 Asia/Singapore 日历日。"],
         ]} summary={<>
             <h3>报告摘要</h3>
-            <dl className="crab-picker-rules">
+            <dl className={pickerPrototypeStyles.pickerRules}>
                 <div><dt>报告日期</dt><dd data-report-date>{display(report)}</dd></div>
                 <div><dt>统计区间</dt><dd data-report-window>{display(start)} 至 {display(end)}</dd></div>
                 <div><dt>业务时区</dt><dd>{timeZone}</dd></div>
@@ -75,7 +80,7 @@ export default function DatePickerPrototype() {
             <Button size="s" appearance="outlined" aria-pressed={locale === "en-US"}
                 onClick={() => setLocale(locale === "zh-CN" ? "en-US" : "zh-CN")}>使用英文日期格式</Button>
         </>}>
-        <div className="crab-picker-heading">
+        <div className={cx(pickerPrototypeStyles.pickerHeading, "crab-picker-heading")}>
             <h3>报告日期</h3>
             <Button size="s" appearance="text" aria-expanded={manual} onClick={() => {
                 if (!manual) {
@@ -85,8 +90,8 @@ export default function DatePickerPrototype() {
                 setManual(!manual);
             }}>{manual ? "切换到日历" : "手动输入日期"}</Button>
         </div>
-        {manual ? <div className="crab-picker-manual">
-            <LineEdit ref={manualField} autoFocus label="输入报告日期" value={draft} placeholder="YYYY-MM-DD"
+        {manual ? <div className={pickerPrototypeStyles.pickerManual}>
+            <LineEdit ref={manualField} label="输入报告日期" value={draft} placeholder="YYYY-MM-DD"
                 appearance="outlined" size={size} errorText={error || undefined}
                 style={{ [lineEditTokens["field.outlined.box-shadow-error"]]: "none" }}
                 onValueChange={value => { setDraft(value); setError(""); }}
@@ -102,12 +107,12 @@ export default function DatePickerPrototype() {
             manualField.current?.focus();
         }}>清除报告日期</Button>}
         <h3>统计区间</h3>
-        <div className="crab-picker-range">
+        <div className={pickerPrototypeStyles.pickerRange}>
             <DatePicker label="开始日期" value={start} onValueChange={setStart} size={size} timeZone={timeZone}
                 locale={locale} range={{ start: windowStart, end: end ?? windowEnd }} renderDisplayString={dateLabel} />
             <DatePicker label="结束日期" value={end} onValueChange={setEnd} size={size} timeZone={timeZone}
                 locale={locale} range={{ start: start ?? windowStart, end: windowEnd }} renderDisplayString={dateLabel} />
         </div>
-        <p className="crab-picker-support">数据可用期为 2026-11-01 至 2026-12-15。</p>
+        <p className={pickerPrototypeStyles.pickerSupport}>数据可用期为 2026-11-01 至 2026-12-15。</p>
     </PickerPrototype>;
 }

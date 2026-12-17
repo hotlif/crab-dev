@@ -1,3 +1,4 @@
+import * as feedbackPrototypeStyles from "./feedbackPrototype.styles.js";
 import { useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Tooltip from "@crab-dev/rc-tooltip";
@@ -24,10 +25,10 @@ export default function TooltipPrototype() {
             ["内容边界", "纯图标独立提供名称“刷新报告”。提示补充它更新的数据范围。长路径提示只展示完整路径。"],
             ["触屏路径", "刷新按钮可直接点按。需要查看或复制完整路径时，点按路径或使用带文字的展开按钮。"],
         ]}>
-        <div className="crab-feedback-two-col">
-            <div className="crab-feedback-preview">
+        <div className={feedbackPrototypeStyles.feedbackTwoCol}>
+            <div className={feedbackPrototypeStyles.feedbackPreview}>
                 <h3>报告工具栏</h3>
-                <div className="crab-feedback-actions">
+                <div className={feedbackPrototypeStyles.feedbackActions}>
                     <Tooltip title="重新读取最近一次巡检数据。" mouseEnterDelay={hoverDelay} mouseLeaveDelay={330}
                         placement="bottom" arrow={arrow} open={toolOpen} onOpenChange={setToolOpen}>
                         <Button appearance="outlined" aria-label="刷新报告" onClick={() => {
@@ -35,22 +36,22 @@ export default function TooltipPrototype() {
                             setRunCount((count) => count + 1);
                         }}><span aria-hidden="true">↻</span></Button>
                     </Tooltip>
-                    <p className="crab-feedback-support" role="status">{runCount ? `已刷新 ${runCount} 次` : "最近更新 · 09:20"}</p>
+                    <p className={feedbackPrototypeStyles.feedbackSupport} role="status">{runCount ? `已刷新 ${runCount} 次` : "最近更新 · 09:20"}</p>
                 </div>
             </div>
-            <div className="crab-feedback-preview">
+            <div className={feedbackPrototypeStyles.feedbackPreview}>
                 <h3>导出位置</h3>
                 <Tooltip title={reportPath} mouseEnterDelay={hoverDelay} mouseLeaveDelay={330} placement="bottom-start"
                     arrow={arrow} open={pathOpen} onOpenChange={setPathOpen}>
-                    <Button appearance="outlined" className="crab-feedback-path-button" aria-label="报告路径"
+                    <Button appearance="outlined" className={feedbackPrototypeStyles.feedbackPathButton} aria-label="报告路径"
                         aria-expanded={fullPath} aria-controls="prototype-full-path" onClick={togglePath}>
-                        <span className="crab-feedback-truncated">{reportPath}</span>
+                        <span className={feedbackPrototypeStyles.feedbackTruncated}>{reportPath}</span>
                     </Button>
                 </Tooltip>
                 <Button appearance="text" aria-expanded={fullPath} aria-controls="prototype-full-path" onClick={togglePath}>
                     {fullPath ? "收起完整路径" : "查看完整路径"}
                 </Button>
-                <p id="prototype-full-path" className="crab-feedback-full-path" hidden={!fullPath}>{reportPath}</p>
+                <p id="prototype-full-path" className={feedbackPrototypeStyles.feedbackFullPath} hidden={!fullPath}>{reportPath}</p>
             </div>
         </div>
     </FeedbackPrototype>;

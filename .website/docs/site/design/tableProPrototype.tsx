@@ -1,3 +1,4 @@
+import * as dataPrototypeStyles from "./dataPrototype.styles.js";
 import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import LineEdit from "@crab-dev/rc-line-edit";
@@ -119,7 +120,7 @@ export default function TableProPrototype() {
             ["选择范围", "表头仅选择当前页。选择全部匹配记录则覆盖当前查询的所有页。更改查询会清除跨页全选，逐条选择按设备保留。"],
             ["失败恢复", "模拟读取失败后可重试同一查询。首次批量复核模拟失败，保留选择，重试提交已选设备。"],
         ]}>
-        <div className="crab-data-actions">
+        <div className={dataPrototypeStyles.dataActions}>
             <Button appearance="primary" disabled={!selectedRows.length} loading={batch !== null} onClick={confirm}>
                 {batchError ? "重试批量复核" : "批量标记已复核"}
             </Button>
@@ -129,12 +130,12 @@ export default function TableProPrototype() {
                 try { await table.current.refresh(); } catch { /* TablePro presents the failure. */ }
             }}>模拟读取失败</Button>
         </div>
-        <p className="crab-data-status" role="status" data-table-pro-scope>
+        <p className={dataPrototypeStyles.dataStatus} role="status" data-table-pro-scope>
             {selection.mode === "all" ? "跨页匹配" : "手动选择"} {selectedRows.length} 条 · 查询结果 {matches.length} 条
         </p>
-        <p className="crab-data-status" role="status" data-batch-result>{notice}</p>
-        <div className="crab-data-viewport">
-            <TablePro ref={table} className="crab-data-table-pro" aria-label="设备复核结果" fetchColumns={fetchColumns} request={request}
+        <p className={dataPrototypeStyles.dataStatus} role="status" data-batch-result>{notice}</p>
+        <div className={dataPrototypeStyles.dataViewport}>
+            <TablePro ref={table} className={dataPrototypeStyles.dataTablePro} aria-label="设备复核结果" fetchColumns={fetchColumns} request={request}
                 density={"standard"} showRowNumber={false} showSearchBar searchMode="server"
                 sortMode="server" pagination={{ defaultPageSize: 4, pageSizeOptions: [4, 6, 12], showSizeChanger: false }}
                 typeLoaders={loaders} sideBar resizable initialState={initial} onStateChange={(newState) => {

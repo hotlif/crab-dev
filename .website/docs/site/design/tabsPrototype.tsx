@@ -1,3 +1,4 @@
+import * as navigationPrototypeStyles from "./navigationPrototype.styles.js";
 import { useState } from "@crab-dev/aot-dom";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import Switch from "@crab-dev/rc-switch";
@@ -28,19 +29,19 @@ export default function TabsPrototype() {
             ["窄屏", "页签条自身滚动。长标签保持可读，键盘移动时带出对应页签。"],
             ["面板状态", "在配置改备注，切到运行记录设置筛选，再返回。两边的编辑都保留。"],
         ]}>
-        <div className="crab-navigation-heading"><h3>设备 P-104</h3><span>北区泵站</span></div>
+        <div className={navigationPrototypeStyles.navigationHeading}><h3>设备 P-104</h3><span>北区泵站</span></div>
         <Tabs value={active} onValueChange={setActive} size={design.size} type={design.type} items={[
-            { key: "config", label: "配置", children: <div className="crab-navigation-tab-body">
+            { key: "config", label: "配置", children: <div className={navigationPrototypeStyles.navigationTabBody}>
                 <TextEdit label="交接草稿" appearance="outlined" value={draft} rows={4} resize="none" onValueChange={setDraft} />
             </div> },
-            { key: "activity", label: "运行记录", children: <div className="crab-navigation-tab-body">
+            { key: "activity", label: "运行记录", children: <div className={navigationPrototypeStyles.navigationTabBody}>
                 <Switch checked={onlyToday} onCheckedChange={setOnlyToday}>仅看今天</Switch>
-                <ul role="list" className="crab-navigation-list" aria-label="运行记录">
+                <ul role="list" className={navigationPrototypeStyles.navigationList} aria-label="运行记录">
                     {records.filter((_, index) => !onlyToday || index < 2).map(record =>
                         <li key={record.time}><strong>{record.time}</strong><p>{record.text}</p></li>)}
                 </ul>
             </div> },
-            { key: "history", label: "交接与历次设备检修记录", children: <div className="crab-navigation-tab-body">
+            { key: "history", label: "交接与历次设备检修记录", children: <div className={navigationPrototypeStyles.navigationTabBody}>
                 <h3>最近检修</h3><p>11 月 12 日更换循环泵滤网，并复测入口压差。</p>
             </div> },
             { key: "permission", label: "权限设置", disabled: true },

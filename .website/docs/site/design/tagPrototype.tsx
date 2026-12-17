@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as contentPrototypeStyles from "./contentPrototype.styles.js";
 import { useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Tag, { CheckableTag } from "@crab-dev/rc-tag";
@@ -43,30 +45,30 @@ export default function TagPrototype() {
             ["选择", "条件列表以复选语义呈现。空格切换，选中后设备列表和已应用条件同步更新。"],
             ["移除", "每个关闭按钮有独立名称。移除后去相邻条件的关闭按钮，最后一项移除后回到原条件。"],
         ]}>
-        <div className="crab-content-region crab-content-tag-groups">
+        <div className={cx(contentPrototypeStyles.contentRegion, contentPrototypeStyles.contentTagGroups)}>
             <h3>可选条件</h3>
-            <div ref={choices} className="crab-content-actions" role="group" aria-label="设备筛选条件">
+            <div ref={choices} className={contentPrototypeStyles.contentActions} role="group" aria-label="设备筛选条件">
                 {filters.map((filter) => <CheckableTag key={filter.value} data-tag-choice={filter.value}
                     checked={selected.includes(filter.value)} onCheckedChange={(checked) => toggle(filter.value, checked)}>
-                    <span className="crab-content-tag-long">{filter.label}</span>
+                    <span className={contentPrototypeStyles.contentTagLong}>{filter.label}</span>
                 </CheckableTag>)}
             </div>
         </div>
-        <div className="crab-content-region">
+        <div className={contentPrototypeStyles.contentRegion}>
             <h3>已应用条件</h3>
-            <div ref={chips} className="crab-content-actions" role="group" aria-label="已应用的筛选">
+            <div ref={chips} className={contentPrototypeStyles.contentActions} role="group" aria-label="已应用的筛选">
                 {active.map((filter) => <Tag key={filter.value} size={size} closable closeAriaLabel={`移除${filter.label}`}
                     bordered={false} onClose={() => remove(filter.value)} data-filter-chip={filter.value}>
-                    <span className="crab-content-tag-long">{filter.label}</span>
+                    <span className={contentPrototypeStyles.contentTagLong}>{filter.label}</span>
                 </Tag>)}
                 {active.length > 0 && <Button size="s" appearance="text" onClick={() => {
                     choices.current?.querySelector<HTMLElement>('[data-tag-choice]')?.focus();
                     setSelected([]);
                 }}>清除所有条件</Button>}
             </div>
-            <p role="status" className="crab-content-status">显示 {matches.length} 台设备{active.length === 0 && " · 全部条件已清除"}</p>
+            <p role="status" className={cx(contentPrototypeStyles.contentStatus, "crab-content-status")}>显示 {matches.length} 台设备{active.length === 0 && " · 全部条件已清除"}</p>
         </div>
-        <ul className="crab-content-roster crab-content-device-tags" role="list" aria-label="筛选结果">
+        <ul className={cx(contentPrototypeStyles.contentRoster, contentPrototypeStyles.contentDeviceTags)} role="list" aria-label="筛选结果">
             {matches.map((device) => <li key={device.name}><strong>{device.name}</strong>
                 <Tag size={size} color={device.color} bordered={false}>{device.state}</Tag></li>)}
         </ul>

@@ -1,3 +1,4 @@
+import * as navigationPrototypeStyles from "./navigationPrototype.styles.js";
 import { useState, type Key } from "@crab-dev/aot-dom";
 import AutoSizer from "@crab-dev/rc-auto-sizer";
 import Button from "@crab-dev/rc-button";
@@ -62,13 +63,13 @@ export default function TreePrototype() {
             ["搜索", "结果保留匹配项的上级路径并自动展开。清除时恢复搜索前的展开位置。"],
             ["定位与长名称", "打开所选节点后在详情读到完整名称，空目录显示零设备。"],
         ]}>
-        <div className="crab-navigation-tree">
-            <div className="crab-navigation-tree-control">
+        <div className={navigationPrototypeStyles.navigationTree}>
+            <div className={navigationPrototypeStyles.navigationTreeControl}>
                 <LineEdit label="搜索设备目录" value={query} onValueChange={value => {
                     setQuery(value);
                     setSearchExpansion(searchDirectory(directory, value).expanded);
                 }} size={size} appearance="outlined" placeholder="例如：压力" allowClear />
-                <div className="crab-navigation-tree-view">
+                <div className={navigationPrototypeStyles.navigationTreeView}>
                     {nodes.length === 0 ? <p role="status">没有匹配的设备。</p> :
                         <AutoSizer>{({ width, height }) => <Tree aria-label="工程目录树" size={size} treeData={nodes} onTreeNodeChange={setDirectory}
                             width={width} height={height} showLine={true} selectedKeys={cursor}
@@ -77,11 +78,11 @@ export default function TreePrototype() {
                             onSelectedKeysChange={setCursor} onNodeDoubleClick={node => setOpened(node.id)} />}</AutoSizer>}
                 </div>
             </div>
-            <div className="crab-navigation-tab-body" aria-label="设备详情">
+            <div className={navigationPrototypeStyles.navigationTabBody} aria-label="设备详情">
                 <h3>已打开节点</h3>
                 <p role="status" data-tree-opened>{current ? current.title : "尚未打开设备或目录。"}</p>
                 {current?.type === NodeType.FOLDER && <p>{childCount === 0 ? "此目录暂无设备。" : `包含 ${childCount} 个直接子项。`}</p>}
-                <p className="crab-navigation-status" data-tree-preview>{previewNode ? `预选：${String(previewNode.title)}` : "请选择一个节点。"}</p>
+                <p className={navigationPrototypeStyles.navigationStatus} data-tree-preview>{previewNode ? `预选：${String(previewNode.title)}` : "请选择一个节点。"}</p>
                 <Button size="s" appearance="primary" disabled={!previewNode} onClick={() => {
                     if (previewNode) setOpened(previewNode.id);
                 }}>打开所选节点</Button>

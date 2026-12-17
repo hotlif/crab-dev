@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as feedbackPrototypeStyles from "./feedbackPrototype.styles.js";
 import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Notification from "@crab-dev/rc-notification";
@@ -79,32 +81,32 @@ export default function NotificationPrototype() {
             ["堆叠顺序", "最新任务在前台，最多保留三个任务。点击通知列表中的任务可将它移到前台，焦点留在列表。"],
             ["键盘与读屏", "到达通知不会移动焦点。关闭后回到导出操作区，查看结果时聚焦结果标题。后台结果使用礼貌播报。"],
         ]}>
-        <div className="crab-feedback-actions">
+        <div className={feedbackPrototypeStyles.feedbackActions}>
             <Button ref={originRef} appearance="primary" onClick={() => show("night", "error")}>模拟巡检失败</Button>
             <Button appearance="outlined" onClick={() => show("weekly", "done")}>模拟汇总完成</Button>
             <Button appearance="outlined" onClick={() => show("sensors", "done")}>模拟清单完成</Button>
         </div>
-        <div className="crab-feedback-two-col">
-            <div className="crab-feedback-preview">
+        <div className={feedbackPrototypeStyles.feedbackTwoCol}>
+            <div className={feedbackPrototypeStyles.feedbackPreview}>
                 <h3>待处理通知</h3>
-                {notices.length ? <ul className="crab-feedback-notice-list">
+                {notices.length ? <ul className={feedbackPrototypeStyles.feedbackNoticeList}>
                     {notices.map(({ job, phase }, index) => <li key={job}>
                         <Button appearance={index === 0 ? "tonal" : "text"} aria-pressed={index === 0} onClick={() => {
                             setNotices((prior) => [{ job, phase }, ...prior.filter((item) => item.job !== job)]);
                         }}>{names[job]} · {phaseLabels[phase]}</Button>
                     </li>)}
-                </ul> : <p className="crab-feedback-support">暂无通知。</p>}
+                </ul> : <p className={feedbackPrototypeStyles.feedbackSupport}>暂无通知。</p>}
             </div>
-            <div className="crab-feedback-preview">
+            <div className={feedbackPrototypeStyles.feedbackPreview}>
                 <h3>通知预览</h3>
-                <div className="crab-feedback-notice-stack" data-notification-count={notices.length}>
+                <div className={feedbackPrototypeStyles.feedbackNoticeStack} data-notification-count={notices.length}>
                     {notices.map((item, index) => <Notification key={item.job} open stack={index + 1} direction={direction}
                         role="group" aria-label={`${names[item.job]}通知`} aria-live="off" duration={0} showProgress={false}
                         title={`${names[item.job]} · ${phaseLabels[item.phase]}`} onOpenChange={(open) => { if (!open) close(item); }}>
                         <p>{item.phase === "error" ? "上游存储暂不可用，原始数据仍在。"
                             : item.phase === "retrying" ? "正在重新生成报告，完成后会更新本条通知。"
                             : "CSV 文件可在导出记录中查看。"}</p>
-                        <div className="crab-feedback-actions crab-feedback-notice-actions">
+                        <div className={cx(feedbackPrototypeStyles.feedbackActions, feedbackPrototypeStyles.feedbackNoticeActions)}>
                             {item.phase === "error" && <Button appearance="outlined" size="s" onClick={() => retry(item.job)}>重试导出</Button>}
                             {item.phase === "done" && <Button appearance="text" size="s" onClick={() => inspect(item.job)}>查看结果</Button>}
                         </div>
@@ -112,10 +114,10 @@ export default function NotificationPrototype() {
                 </div>
             </div>
         </div>
-        {selected && <div className="crab-feedback-visible-status">
+        {selected && <div className={feedbackPrototypeStyles.feedbackVisibleStatus}>
             <h3 ref={resultRef} tabIndex={-1}>导出结果</h3>
             <p>{names[selected]} · CSV · 已完成</p>
         </div>}
-        <span className="crab-feedback-sr" role="status" aria-atomic="true">{announced}</span>
+        <span className={feedbackPrototypeStyles.feedbackSr} role="status" aria-atomic="true">{announced}</span>
     </FeedbackPrototype>;
 }

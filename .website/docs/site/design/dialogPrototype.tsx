@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as overlayPrototypeStyles from "./overlayPrototype.styles.js";
 import { useId, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -73,9 +75,9 @@ export default function DialogPrototype() {
             ["异步确认", "第一次删除模拟网络失败。期间锁住重复操作，失败后保留确认上下文与重试入口。"],
             ["长内容", "查看高级设置后，可滚动核对配置规则并继续编辑。标题和底部操作始终可见。"],
         ]}>
-        <div className="crab-overlay-row">
+        <div className={overlayPrototypeStyles.overlayRow}>
             <div><h3>{name}</h3><p>{exists ? "北区泵站 · 配置 P-104" : "该示例配置已删除。"}</p></div>
-            <div className="crab-overlay-actions">
+            <div className={overlayPrototypeStyles.overlayActions}>
                 <Button size="s" appearance="outlined" disabled={!exists} onClick={() => {
                     setDraft(name);
                     setInvalid(false);
@@ -94,24 +96,24 @@ export default function DialogPrototype() {
                 }}>{exists ? "删除配置" : "恢复示例配置"}</Button>
             </div>
         </div>
-        <p className="crab-overlay-support" role="status">{feedback}</p>
+        <p className={overlayPrototypeStyles.overlaySupport} role="status">{feedback}</p>
         <Dialog open={layer === "confirm"} title="删除配置？" aria-describedby={descriptionId}
             onOpenChange={open => { if (!open && !busy) setLayer(null); }} onCancel={() => !busy}
-            footer={<div className="crab-overlay-actions crab-overlay-modal-actions">
+            footer={<div className={cx(overlayPrototypeStyles.overlayActions, overlayPrototypeStyles.overlayModalActions, "crab-overlay-modal-actions")}>
                 <Button ref={markInitialFocus} appearance="text" size="s" disabled={busy} onClick={() => setLayer(null)}>取消</Button>
                 <Button appearance="primary" danger size="s" loading={busy} onClick={remove}>
                     {busy ? "正在删除" : deletePhase === "failed" ? "重试删除" : "删除配置"}
                 </Button>
             </div>}>
             <p id={descriptionId}>将移除「{name}」及其定时巡检设置。设备历史记录仍可查阅。</p>
-            {deletePhase === "failed" && <p role="alert" className="crab-overlay-notice">删除失败，配置仍然有效。可以重试。</p>}
+            {deletePhase === "failed" && <p role="alert" className={overlayPrototypeStyles.overlayNotice}>删除失败，配置仍然有效。可以重试。</p>}
         </Dialog>
         <Dialog open={layer === "edit"} title="编辑配置" onOpenChange={open => { if (!open) setLayer(null); }}
-            footer={<div className="crab-overlay-actions crab-overlay-modal-actions">
+            footer={<div className={cx(overlayPrototypeStyles.overlayActions, overlayPrototypeStyles.overlayModalActions, "crab-overlay-modal-actions")}>
                 <Button appearance="text" size="s" onClick={() => setLayer(null)}>取消</Button>
                 <Button appearance="primary" size="s" onClick={saveName}>保存名称</Button>
             </div>}>
-            <div className="crab-overlay-dialog-fields">
+            <div className={overlayPrototypeStyles.overlayDialogFields}>
                 <LineEdit ref={node => { nameField.current = node; markInitialFocus(node); }} label="配置名称" value={draft}
                     size={"medium"} appearance="outlined"
                     errorText={invalid ? "请输入至少 3 个字符的配置名称。" : undefined}
@@ -122,7 +124,7 @@ export default function DialogPrototype() {
                     }} />
                 <Button size="s" appearance="outlined" aria-expanded={details}
                     onClick={() => setDetails(!details)}>{details ? "收起高级设置" : "查看高级设置"}</Button>
-                {details && <dl className="crab-overlay-details" data-dialog-details>
+                {details && <dl className={overlayPrototypeStyles.overlayDetails} data-dialog-details>
                     {actions.map(([title, message]) => <div key={title}><dt>{title}</dt><dd>{message}</dd></div>)}
                 </dl>}
             </div>

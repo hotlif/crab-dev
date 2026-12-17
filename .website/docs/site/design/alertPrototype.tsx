@@ -1,3 +1,4 @@
+import * as feedbackPrototypeStyles from "./feedbackPrototype.styles.js";
 import { useRef, useState, type DOMEvent } from "@crab-dev/aot-dom";
 import Alert from "@crab-dev/rc-alert";
 import Button from "@crab-dev/rc-button";
@@ -39,10 +40,10 @@ export default function AlertPrototype() {
             ["恢复入口", "校验失败后可写入工作区目录，再次保存。关闭普通提醒后，焦点回到保存按钮。"],
             ["读屏时机", "保存失败由目录字段的关联错误播报。初始警告可直接读到，关闭和成功用礼貌播报。"],
         ]}>
-        <form className="crab-feedback-form" onSubmit={save}>
+        <form className={feedbackPrototypeStyles.feedbackForm} onSubmit={save}>
             <LineEdit ref={inputRef} label="导出目录" value={path} onValueChange={setPath}
                 supportingText="可用目录位于 /exports/workspace/ 下。" errorText={error ? "保存失败。请选择一个可写入的工作区目录。" : undefined} />
-            <div className="crab-feedback-actions">
+            <div className={feedbackPrototypeStyles.feedbackActions}>
                 <Button ref={saveRef} type="submit" appearance="primary">保存配置</Button>
                 <Button type="button" appearance="text" onClick={() => {
                     setPath(defaultPath);
@@ -53,7 +54,7 @@ export default function AlertPrototype() {
         </form>
         {feedback === "risk" && <Alert key="risk" role="group" aria-label="共享目录风险" type="warning" title="共享目录可能影响其他工作区"
             closable onClose={dismiss}>此目录由运维组维护。建议把巡检报告存到当前工作区，以便单独管理写入权限和历史报告。</Alert>}
-        {error && <div className="crab-feedback-preview">
+        {error && <div className={feedbackPrototypeStyles.feedbackPreview}>
             <Alert role="group" aria-label="保存失败详情" type="error" title="无法写入导出目录">
                 当前账户没有目标目录的写入权限。配置草稿和历史报告都已保留。
             </Alert>
@@ -67,6 +68,6 @@ export default function AlertPrototype() {
         {feedback === "saved" && <Alert role="group" aria-label="保存结果" type="success" title="工作区配置已保存">
             巡检报告将导出到 {savedPath}。
         </Alert>}
-        <span className="crab-feedback-sr" role="status" aria-atomic="true">{announced}</span>
+        <span className={feedbackPrototypeStyles.feedbackSr} role="status" aria-atomic="true">{announced}</span>
     </FeedbackPrototype>;
 }

@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as engineeringStyles from "./engineering.styles.js";
 import { bind, useRef, useState } from "@crab-dev/aot-dom";
 import Button, { type ButtonNativeProps } from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -7,7 +9,7 @@ import Select from "@crab-dev/rc-select";
 import SiteIcon from "../siteIcon.js";
 import { buttonAppearances, buttonExamples, describeButton, hasAsyncExample, type ButtonKind } from "./buttonKinds.js";
 import { buttonDesigns } from "./buttonDesigns.js";
-import "./buttonSpecimen.styles.js";
+import * as buttonSpecimenStyles from "./buttonSpecimen.styles.js";
 
 const usage: Record<ButtonKind, string> = {
     primary: "用于完成当前任务。工作区配置的「保存配置」用填充外观，同一操作区只突出一个主操作。",
@@ -19,7 +21,6 @@ const usage: Record<ButtonKind, string> = {
     icon: "用于空间有限、图标含义明确的工具栏操作，例如刷新。示例只有图形，读屏仍会读出「刷新」。",
     toggle: "用于可反复开启、关闭的操作。示例标签始终是「仅看收藏」，选中状态独立传达，并保持到下一次切换。",
 };
-
 
 const sizes = ["xs", "s", "m", "l", "xl"] as const;
 const sizeOptions = [{ value: "inherit", label: "跟随页面" }, ...sizes.map(value => ({ value, label: value.toUpperCase() }))];
@@ -50,13 +51,13 @@ export default function ButtonSpecimen({ kind }: { kind: ButtonKind }) {
     const resolvedShape = shape === "theme" ? "round" : shape;
     const description = usage[kind];
 
-    return <div className="crab-design-specimen">
-        <div className="crab-design-specimen-intro">
+    return <div className={buttonSpecimenStyles.specimen}>
+        <div className={buttonSpecimenStyles.specimenIntro}>
             <h3>{sample.title}</h3>
             <p>{description}</p>
             {() => comparingAppearance() && <p>五种基础外观使用同一文案。切换类型时保留尺寸、轮廓和图标，便于直接比较。</p>}
         </div>
-        <div className="crab-design-specimen-controls">
+        <div className={buttonSpecimenStyles.specimenControls}>
             <Select label="按钮尺寸" value={size ?? "inherit"} allowClear={false} options={sizeOptions}
                 onValueChange={(value: string | null) => setSize(sizes.find(item => item === value))} />
             {!iconOnly && <Select label="轮廓" value={shape} allowClear={false} options={[...shapes]}
@@ -99,18 +100,18 @@ function SpecimenPreview({ kind, size, shape, icon, condition }: {
     const activate = () => setActivations(count => count + 1);
 
     return <>
-        <div className="crab-design-specimen-stage">
-            <div className="crab-design-specimen-surface" role="group" aria-label="可操作样本">
+        <div className={buttonSpecimenStyles.specimenStage}>
+            <div className={buttonSpecimenStyles.specimenSurface} role="group" aria-label="可操作样本">
                 <Button ref={preview} appearance={buttonExamples[kind].appearance} type="button" size={size} danger={kind === "danger"}
                     shape={iconOnly ? "circle" : shape}
                     data-prototype-large-label={(!iconOnly && (size === "l" || size === "xl")) || undefined}
                     icon={leading} iconAfter={trailing} aria-label={iconOnly ? label() : undefined}
                     loading={condition === "loading"} disabled={condition === "disabled"} isSelected={kind === "toggle" ? selected : undefined}
                     onClick={kind === "danger" ? () => setConfirming(true) : activate}>
-                    {iconOnly ? undefined : <span className="crab-design-button-label">{label}</span>}
+                    {iconOnly ? undefined : <span className={cx(engineeringStyles.buttonLabel, "crab-design-button-label")}>{label}</span>}
                 </Button>
             </div>
-            <div className="crab-design-specimen-readout">
+            <div className={buttonSpecimenStyles.specimenReadout}>
                 <p>{stateHelp[condition]}</p>
                 {geometry && <p>可见外框 {geometry}</p>}
                 <p role="status">{kind === "toggle" && (selected ? "已选中 · " : "未选中 · ")}已触发 {activations} 次</p>

@@ -1,10 +1,14 @@
+import { cx } from "@crab-dev/css";
+import * as engineeringStyles from "./engineering.styles.js";
+import * as prototypeStyles from "./styles.js";
+import * as systemStyles from "./systemStyles.js";
 import { useRef, useState, type DOMEvent, type RefTarget } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import NumberEdit from "@crab-dev/rc-number-edit";
 import { useSiteHref } from "../siteContext.js";
 import { DesignHero } from "./hero.js";
-import "./numberEditPrototype.styles.js";
+import * as numberEditPrototypeStyles from "./numberEditPrototype.styles.js";
 
 const frequency = { label: "采样频率", unit: "Hz", min: .5, max: 8, step: .25, largeStep: 1, precision: 2 };
 const quantity = { label: "告警数量", unit: "条", min: 1, max: 120, step: 1, largeStep: 10, precision: 0 };
@@ -43,10 +47,10 @@ function NumericField({ definition, size, value, submitted, inputRef, onChange }
             ? `${outside ? "超出范围，已调整为" : "已按精度舍入为"} ${display(value, definition)}。`
             : rangeText + "。";
 
-    return <div className="crab-number-edit-field">
+    return <div className={numberEditPrototypeStyles.numberEditField}>
         <NumberEdit ref={inputRef} label={label} size={size} appearance="outlined" required
             value={value} min={min} max={max} step={step} largeStep={largeStep} precision={precision} scientific="never"
-            suffix={<span className="crab-number-edit-unit">{unit}</span>}
+            suffix={<span className={numberEditPrototypeStyles.numberEditUnit}>{unit}</span>}
             supportingText={supportingText}
             errorText={invalid ? `请输入有效数值，范围为 ${min}–${max} ${unit}。` : undefined}
             onValueChange={(next, details) => {
@@ -95,14 +99,14 @@ export default function NumberEditPrototype() {
         setNotice("采样与告警设置已保存。");
     }
 
-    return <div className="crab-design-workspace" data-number-edit-prototype data-prototype-design={designSystem}>
+    return <div className={cx(engineeringStyles.workspace, numberEditPrototypeStyles.workspace, prototypeStyles.workspace, systemStyles.workspace, "crab-design-workspace")} data-number-edit-prototype data-prototype-design={designSystem}>
         <DesignHero section="组件原型" title="NumberEdit 数值输入框"
             description="设置采样频率和告警数量，观察编辑、归一化与显式保存。" />
-        <div className="crab-design-body">
+        <div className={cx(engineeringStyles.body, prototypeStyles.body, "crab-design-body")}>
             <section id="number-edit-settings" aria-labelledby="number-edit-settings-title">
-                <div className="crab-design-section-head"><h2 id="number-edit-settings-title">采样与告警</h2></div>
-                <div className="crab-number-edit-layout">
-                    <form className="crab-number-edit-panel crab-number-edit-form" aria-label="采样与告警设置" onSubmit={save} noValidate>
+                <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="number-edit-settings-title">采样与告警</h2></div>
+                <div className={numberEditPrototypeStyles.numberEditLayout}>
+                    <form className={cx(numberEditPrototypeStyles.numberEditPanel, numberEditPrototypeStyles.numberEditForm, "crab-number-edit-panel")} aria-label="采样与告警设置" onSubmit={save} noValidate>
                         <NumericField definition={frequency} size={design.size} inputRef={rateInput} value={rate} submitted={submitted} onChange={next => {
                             setRate(next);
                             setNotice("");
@@ -111,12 +115,12 @@ export default function NumberEditPrototype() {
                             setCount(next);
                             setNotice("");
                         }} />
-                        <div className="crab-number-edit-actions">
+                        <div className={numberEditPrototypeStyles.numberEditActions}>
                             <p role="status">{notice}</p>
                             <Button appearance="primary" type="submit">保存设置</Button>
                         </div>
                     </form>
-                    <aside className="crab-number-edit-panel crab-number-edit-receipt" aria-label="生效数值">
+                    <aside className={cx(numberEditPrototypeStyles.numberEditPanel, numberEditPrototypeStyles.numberEditReceipt, "crab-number-edit-panel")} aria-label="生效数值">
                         <h3>上次保存</h3>
                         <dl>
                             <dt>采样频率</dt><dd data-saved-rate>{display(saved.frequency, frequency)}</dd>
@@ -127,8 +131,8 @@ export default function NumberEditPrototype() {
                 </div>
             </section>
             <section id="number-edit-states" aria-labelledby="number-edit-states-title">
-                <div className="crab-design-section-head"><h2 id="number-edit-states-title">只读与禁用</h2></div>
-                <div className="crab-number-edit-examples crab-number-edit-panel">
+                <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="number-edit-states-title">只读与禁用</h2></div>
+                <div className={cx(numberEditPrototypeStyles.numberEditExamples, numberEditPrototypeStyles.numberEditPanel, "crab-number-edit-panel")}>
                     <NumberEdit label="设备额定频率" size={design.size} defaultValue={6} precision={2} controls={false}
                         readOnly suffix="Hz" supportingText="可聚焦并复制设备参数。" />
                     <NumberEdit label="维护期间告警数量" size={design.size} defaultValue={30} disabled
@@ -136,8 +140,8 @@ export default function NumberEditPrototype() {
                 </div>
             </section>
             <section id="number-edit-rules" aria-labelledby="number-edit-rules-title">
-                <div className="crab-design-section-head"><h2 id="number-edit-rules-title">交互规则</h2></div>
-                <div className="crab-number-edit-panel crab-number-edit-rules">
+                <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="number-edit-rules-title">交互规则</h2></div>
+                <div className={cx(numberEditPrototypeStyles.numberEditPanel, numberEditPrototypeStyles.numberEditRules, "crab-number-edit-panel")}>
                     <p>{design.decision}</p>
                     <dl>
                         <dt>适用场景</dt><dd>可度量、可步进的值用数值输入框。编号、版本号和保留前导零的内容用文本输入框。</dd>

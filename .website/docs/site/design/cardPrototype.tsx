@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as contentPrototypeStyles from "./contentPrototype.styles.js";
 import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Card from "@crab-dev/rc-card";
@@ -33,29 +35,29 @@ export default function CardPrototype() {
             ["多个动作", "卡片容器保持静态。查看告警与关注各有独立按钮、焦点与状态，避免点击边缘时误触。"],
             ["长内容", "窄屏改为一列，设备标识和长描述可换行。动作顺序保持先查看、再关注。"],
         ]}>
-        <div className="crab-content-card-grid">
-            <Card size={size} variant={staticVariant} title={<h3 className="crab-content-card-title">当班摘要</h3>} data-static-card>
+        <div className={contentPrototypeStyles.contentCardGrid}>
+            <Card size={size} variant={staticVariant} title={<h3 className={contentPrototypeStyles.contentCardTitle}>当班摘要</h3>} data-static-card>
                 <p>两台设备运行正常，一台待复核。已安排夜班复测。</p>
             </Card>
             <Card size={size} variant={summaryVariant} title="北区输水泵" clickable aria-label="打开北区输水泵详情" onClick={() => open("pump")}>
                 <Tag color="success" size="small">运行正常</Tag>
                 <p>查看压力、运行时间和现场记录。</p>
             </Card>
-            <Card size={size} variant="outlined" title={<h3 className="crab-content-card-title">进水调节阀</h3>} actions={[
+            <Card size={size} variant="outlined" title={<h3 className={contentPrototypeStyles.contentCardTitle}>进水调节阀</h3>} actions={[
                 <Button key="alarm" appearance="outlined" size="s" onClick={() => open("alarm")}>查看告警</Button>,
                 <Button key="track" appearance="text" size="s" aria-pressed={tracked} onClick={() => setTracked(!tracked)}>
                     {tracked ? "取消关注" : "关注设备"}
                 </Button>,
             ]}>
                 <Tag color="warning" size="small">待复核</Tag>
-                <p className="crab-content-code-key">NORTH-INTAKE-CIRCULATION-VALVE-V019-FEEDBACK</p>
+                <p className={contentPrototypeStyles.contentCodeKey}>NORTH-INTAKE-CIRCULATION-VALVE-V019-FEEDBACK</p>
                 <p>交接时请先确认现场开度，再对照控制台的反馈记录。</p>
             </Card>
         </div>
-        {detail && <div className="crab-content-region">
+        {detail && <div className={contentPrototypeStyles.contentRegion}>
             <h3 tabIndex={-1} ref={heading} data-content-focus>{detail.name}</h3>
             <p>{detail.body}</p>
         </div>}
-        <p className="crab-content-caption" role="status">{tracked ? "已关注进水调节阀。" : ""}</p>
+        <p className={cx(contentPrototypeStyles.contentCaption, "crab-content-caption")} role="status">{tracked ? "已关注进水调节阀。" : ""}</p>
     </ContentPrototype>;
 }

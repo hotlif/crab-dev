@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as editorPrototypeStyles from "./editorPrototype.styles.js";
 import { useState, type DOMEvent } from "@crab-dev/aot-dom";
 import AutoSizer from "@crab-dev/rc-auto-sizer";
 import Button from "@crab-dev/rc-button";
@@ -79,7 +81,7 @@ function Workflow({ width, empty }: { width: number; empty: boolean }) {
     }
 
     return <>
-        <div className="crab-editor-actions">
+        <div className={editorPrototypeStyles.editorActions}>
             <Button size="s" appearance="outlined" onClick={() => setManual(zoomViewport(viewport, Math.min(2.5, viewport.zoom * 1.2), { x: width / 2, y: height / 2 }))}>放大流程</Button>
             <Button size="s" appearance="text" onClick={() => setManual(null)}>定位全图</Button>
             {!empty && <>
@@ -90,7 +92,7 @@ function Workflow({ width, empty }: { width: number; empty: boolean }) {
                 <Button size="s" appearance="primary" disabled={!source} onClick={connect}>连接到选中节点</Button>
             </>}
         </div>
-        <div className="crab-editor-viewport" aria-label="设备数据流程图" role="region"
+        <div className={editorPrototypeStyles.editorViewport} aria-label="设备数据流程图" role="region"
             data-flow-zoom={Math.round(viewport.zoom * 100)} data-flow-pan-x={viewport.panX} data-flow-pan-y={viewport.panY}
             data-flow-count={empty ? 0 : edges.length}>
             <FlowDiagram width={width} height={height} layoutMode="manual" nodes={empty ? [] : nodes} edges={empty ? [] : edges}
@@ -118,12 +120,12 @@ function Workflow({ width, empty }: { width: number; empty: boolean }) {
                 </>}
             </FlowDiagram>
         </div>
-        {!empty && <div className="crab-editor-actions" role="group" aria-label="流程节点">
-            {nodes.map((node) => <Button key={node.id} size="s" className="crab-editor-node" data-node-x={Math.round(positionsOnScreen[node.id as keyof typeof defaults].x)}
+        {!empty && <div className={editorPrototypeStyles.editorActions} role="group" aria-label="流程节点">
+            {nodes.map((node) => <Button key={node.id} size="s" className={editorPrototypeStyles.editorNode} data-node-x={Math.round(positionsOnScreen[node.id as keyof typeof defaults].x)}
                 appearance={selected === node.id ? "tonal" : "text"} aria-pressed={selected === node.id} onKeyDown={(event) => keyboardMove(event, node.id)}
                 onClick={() => select(node.id)}>{node.label}</Button>)}
         </div>}
-        <p className="crab-editor-status crab-editor-view-status" role="status" data-flow-status>
+        <p className={cx(editorPrototypeStyles.editorStatus, editorPrototypeStyles.editorViewStatus)} role="status" data-flow-status>
             {empty ? "当前流程没有节点。恢复示例可继续操作。" : notice || `已选中${nodeName(selected)}。共 ${edges.length} 条连线。`}
         </p>
     </>;
@@ -137,7 +139,7 @@ export default function FlowDiagramPrototype() {
             ["拖动与键盘", "拖动节点后重新计算线路。聚焦节点按钮再用方向键也能移动。放大流程和定位全图始终可直接使用。"],
             ["连接反馈", "先选择起点，再选下游节点。连接自身、反向或重复连接会给出原因并保留已存在的线路。"],
         ]}>
-        <div className="crab-editor-actions">
+        <div className={editorPrototypeStyles.editorActions}>
             <Button size="s" appearance="outlined" onClick={() => setEmpty(!empty)}>{empty ? "恢复示例流程" : "查看空流程"}</Button>
         </div>
         <AutoSizer disableHeight defaultWidth={480}>{({ width }) => <Workflow width={width} empty={empty} />}</AutoSizer>
