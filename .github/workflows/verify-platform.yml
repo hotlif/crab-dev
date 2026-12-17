@@ -99,6 +99,20 @@ jobs:
           sudo apt-get install -y fonts-noto-cjk
       - name: Install the pinned browser for tests
         run: yarn test:browser:install
+      - name: Use pinned Chromium with software WebGL for Wake tests
+        if: runner.os == 'Linux' && (matrix.check.project == 'docs' || matrix.check.shard)
+        shell: bash
+        run: |
+          # Wake discovers /usr/bin/google-chrome before PATH and runs with
+          # --disable-gpu. Select ANGLE explicitly on this GPU-less hosted VM.
+          chrome=$(yarn node -p 'require("@playwright/test").chromium.executablePath()')
+          test -x "$chrome"
+          launcher="$RUNNER_TEMP/wake-chrome"
+          printf '#!/bin/bash\nexec %q --use-angle=swiftshader "$@"\n' "$chrome" > "$launcher"
+          chmod +x "$launcher"
+          sudo update-alternatives --install /usr/bin/google-chrome google-chrome "$launcher" 100
+          sudo update-alternatives --set google-chrome "$launcher"
+          /usr/bin/google-chrome --version
       - name: Check source and regenerate tracked files before restoring builds
         if: matrix.check.project == 'source'
         run: yarn check --project-group source
