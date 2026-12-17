@@ -27,8 +27,8 @@
         "typescript": "6.0.2"
     },
     "devDependencies": {
-        "@crab-dev/aot-dom": "0.4.1",
-        "@crab-dev/wake": "0.4.1",
+        "@crab-dev/aot-dom": "0.4.2",
+        "@crab-dev/wake": "0.4.2",
         "eslint": "9.39.5",
         "globals": "^17.14.0"
     },
