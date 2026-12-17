@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as readingStyles from "./styles/reading.js";
 import { bind, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
 import ExampleSource from "./exampleSource.js";
 import SiteIcon from "./siteIcon.js";
@@ -39,14 +41,14 @@ function ButtonExample() {
 export default function Example() {
     return <Button appearance="${appearance}"${disabled ? " disabled" : ""}>保存更改</Button>;
 }`;
-    return <div className="crab-docs-configurator">
-        <div role="group" aria-label="按钮外观" className="crab-docs-options">
+    return <div className={readingStyles.configurator}>
+        <div role="group" aria-label="按钮外观" className={readingStyles.options}>
             {appearances.map(([key, label]) => <Button key={key} appearance={appearance === key ? "tonal" : "text"}
                 aria-pressed={appearance === key} size="s" onClick={() => { setAppearance(key); }}>{label}</Button>)}
             <Button size="s" appearance="outlined" aria-pressed={disabled}
                 onClick={() => { setDisabled(value => !value); }}>{disabled ? "取消禁用" : "禁用"}</Button>
         </div>
-        <div className="crab-docs-option-preview">
+        <div className={readingStyles.optionPreview}>
             <Button appearance={appearance} disabled={disabled}>保存更改</Button>
         </div>
         <ExampleSource code={source} title="按钮用法" expanded />
@@ -101,12 +103,12 @@ function Artwork({ name, demo, exampleHref }: HeroProps & { demo: ComponentDemoD
     }, () => [demo]);
 
     return <section ref={container} role="region" aria-label={demo.title + "预览"}
-        className="crab-docs-component-artwork" data-live="true" data-component-hero={name}>
-        <div className="crab-docs-live-artwork-stage" hidden={configuring}>
+        className={cx(readingStyles.componentArtwork, "crab-docs-component-artwork")} data-live="true" data-component-hero={name}>
+        <div className={readingStyles.liveArtworkStage} hidden={configuring}>
             <ComponentDemo key={demo.previewPath} demo={demo} presentation="artwork" />
         </div>
         {configuring && <ButtonExample />}
-        {exampleHref && <div className="crab-docs-preview-toolbar">
+        {exampleHref && <div className={readingStyles.previewToolbar}>
             {name === "rc-button" && <Button size="s" appearance="text" aria-expanded={configuring}
                 icon={<SiteIcon name="tools" />} onClick={() => setConfiguring(value => !value)}>
                 {configuring ? "返回示例" : "调整参数"}

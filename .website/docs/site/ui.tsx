@@ -9,12 +9,6 @@ export { SearchDialog, TableOfContents, Page, CodeBlock, ApiTable, Demo, PageLoa
 
 import { defineDocsUI } from "@crab-dev/wake/docs";
 
-import "./siteStyles.js";
-
-import "./documentStyles.js";
-
-import "./designStyles.js";
-
 export default defineDocsUI({
     Root,
     Layout,

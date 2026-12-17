@@ -1,3 +1,7 @@
+import { cx } from "@crab-dev/css";
+import * as baseStyles from "../styles/base.js";
+import * as responsiveStyles from "../styles/responsive.js";
+import * as surfacesStyles from "../styles/surfaces.js";
 import { bind, useCell, useLayoutEffect } from "@crab-dev/aot-dom";
 import type * as UI from "@crab-dev/wake/docs";
 import Button from "@crab-dev/rc-button";
@@ -44,9 +48,9 @@ export function Page(props: UI.PageProps) {
     return bind(() => {
         const module = loaded();
         if (home()) return (
-            <article className="crab-docs-page" data-home="true" data-component="false" data-reading="false">
+            <article className={cx(baseStyles.page, responsiveStyles.page, "crab-docs-page")} data-home="true" data-component="false" data-reading="false">
                 <div className="crab-docs-page-main">
-                    <div className="crab-docs-prose">{bind(() => props.children, () => [props.page.slug])}</div>
+                    <div className={cx(baseStyles.prose, responsiveStyles.prose, surfacesStyles.prose, "crab-docs-prose")}>{bind(() => props.children, () => [props.page.slug])}</div>
                 </div>
             </article>
         );

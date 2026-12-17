@@ -10,6 +10,17 @@ import { categoryForPath, DocumentNavigationContext, navigationCategories } from
 import type { NavigationCategory } from "../navigationCategories.js";
 import { consumeDocumentRecovery, DocumentRecoveryContext, rememberDocumentRecovery } from "./document-recovery.js";
 import { SearchReturnFocusContext } from "./search-return-focus.js";
+import "../siteStyles.js";
+import "../documentStyles.js";
+import { cx } from "@crab-dev/css";
+import * as designStyles from "../designStyles.js";
+import * as paletteStyles from "../paletteStyles.js";
+import * as baseStyles from "../styles/base.js";
+import * as layoutStyles from "../styles/layout.js";
+import * as motionStyles from "../styles/motion.js";
+import * as pageLoadingStyles from "../styles/page-loading.js";
+import * as responsiveStyles from "../styles/responsive.js";
+import * as surfacesStyles from "../styles/surfaces.js";
 
 export function Root({ children, ...state }: UI.RootProps) {
     // Keep the complementary range out of the CSS minifier, which currently
@@ -42,7 +53,7 @@ export function Root({ children, ...state }: UI.RootProps) {
     }, []);
     return (
         <SiteContext.Provider value={state}>
-            <ConfigProvider className="crab-docs" colorMode={state.theme.resolved}>
+            <ConfigProvider className={cx(designStyles.docsRoot, paletteStyles.docsRoot, baseStyles.docsRoot, motionStyles.docsRoot, responsiveStyles.docsRoot, surfacesStyles.docsRoot, "crab-docs")} colorMode={state.theme.resolved}>
                 {children}
             </ConfigProvider>
         </SiteContext.Provider>
@@ -93,10 +104,10 @@ export function Layout(props: UI.LayoutProps) {
         <SearchReturnFocusContext.Provider value={searchReturnFocus}>
         <TutorialDirectoryContext.Provider value={component() ? null : directory}>
             <DocumentNavigationContext.Provider value={navigation}>
-                <div className="crab-docs-layout" data-home={bind(home)} data-catalog={bind(catalog)}
+                <div className={cx(layoutStyles.layout, pageLoadingStyles.layout, "crab-docs-layout")} data-home={bind(home)} data-catalog={bind(catalog)}
                     data-reading={bind(() => !!props.route.page && !home() && !catalog())}
                     data-navigation-open={bind(() => !home() && !catalog())}>
-                    <Button className="crab-docs-skip-link" appearance="primary" href={`#${contentId}`}
+                    <Button className={baseStyles.skipLink} appearance="primary" href={`#${contentId}`}
                         onClick={event => {
                             event.preventDefault();
                             const main = content.current?.querySelector("main");
@@ -107,13 +118,13 @@ export function Layout(props: UI.LayoutProps) {
                         }}>
                         跳到主要内容
                     </Button>
-                    <div className="crab-docs-topbar">{props.header}</div>
+                    <div className={cx(responsiveStyles.topbar, "crab-docs-topbar")}>{props.header}</div>
                     <div className="crab-docs-grid">
-                        <aside className="crab-docs-sidebar" id={sidebarId} aria-label={navigationCategories.find(item => item.id === navigation.category)?.heading}>
-                            <div className="crab-docs-sidebar-scroll" key={navigation.category}>{bind(() => home() || catalog() ? null : props.navigation)}</div>
+                        <aside className={cx(layoutStyles.sidebar, "crab-docs-sidebar")} id={sidebarId} aria-label={navigationCategories.find(item => item.id === navigation.category)?.heading}>
+                            <div className={cx(layoutStyles.sidebarScroll, "crab-docs-sidebar-scroll")} key={navigation.category}>{bind(() => home() || catalog() ? null : props.navigation)}</div>
                         </aside>
                         <DocumentRecoveryContext.Provider value={recovery}>
-                            <div className="crab-docs-content" id={contentId} ref={content}
+                            <div className={cx(baseStyles.content, layoutStyles.content, "crab-docs-content")} id={contentId} ref={content}
                                 role="group" aria-label="文档内容" tabIndex={-1}>{props.children}</div>
                         </DocumentRecoveryContext.Provider>
                         <aside className="crab-docs-directory">
@@ -123,7 +134,7 @@ export function Layout(props: UI.LayoutProps) {
                             </div>
                         </aside>
                     </div>
-                    <div className="crab-docs-alpha-note" role="note" aria-label="Alpha 预览版">
+                    <div className={cx(layoutStyles.alphaNote, "crab-docs-alpha-note")} role="note" aria-label="Alpha 预览版">
                         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3zM12 9v4m0 4h.01" />

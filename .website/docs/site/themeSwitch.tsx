@@ -1,3 +1,4 @@
+import * as baseStyles from "./styles/base.js";
 import { bind, useCell, useEffect, useRef } from "@crab-dev/aot-dom";
 import { ThemeButton, type Theme } from "./themeButton.js";
 
@@ -26,7 +27,7 @@ export default function ThemeSwitch({ theme }: { theme: Theme }) {
         const module = menu();
         if (module) return <module.default theme={theme} />;
         return <div className="crab-docs-theme-switch">
-            <span className="crab-docs-theme-control">
+            <span className={baseStyles.themeControl}>
                 <ThemeButton theme={theme} trigger={trigger} open={false} setOpen={request} cancel={cancel} />
             </span>
             {failed() && <span role="status">外观菜单加载失败，请重试</span>}

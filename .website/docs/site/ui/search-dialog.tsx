@@ -1,4 +1,11 @@
-import "../styles/search.js";
+import { cx } from "@crab-dev/css";
+import * as paletteStyles from "../paletteStyles.js";
+import * as baseStyles from "../styles/base.js";
+import * as feedbackStyles from "../styles/feedback.js";
+import * as motionStyles from "../styles/motion.js";
+import * as responsiveStyles from "../styles/responsive.js";
+import * as surfacesStyles from "../styles/surfaces.js";
+import * as searchStyles from "../styles/search.js";
 import { bind, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
 
 import type * as UI from "@crab-dev/wake/docs";
@@ -161,7 +168,7 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
     }, () => [search.open, search.activeIndex, search.query, search.loading]);
     return (
         <Dialog
-            className="crab-docs-dialog crab-docs-search-dialog"
+            className={cx(paletteStyles.dialog, baseStyles.dialog, responsiveStyles.dialog, searchStyles.searchDialog, "crab-docs-dialog crab-docs-search-dialog")}
             data-theme={theme.resolved}
             data-crab-design={design}
             title="搜索文档"
@@ -182,17 +189,17 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                 return () => node?.removeEventListener("close", closed);
             }}
         >
-            <div className="crab-docs-search" aria-busy={search.loading}>
-                <div className="crab-docs-search-heading">
+            <div className={cx(searchStyles.search, "crab-docs-search")} aria-busy={search.loading}>
+                <div className={cx(searchStyles.searchHeading, surfacesStyles.searchHeading)}>
                     <h2 id={`${id}-title`}>搜索文档</h2>
                     <Button appearance="text" className="crab-docs-search-close" aria-label="关闭"
                         onClick={() => dismiss()}
-                        icon={<svg className="crab-docs-tool-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>} />
+                        icon={<svg className={baseStyles.toolIcon} viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>} />
                 </div>
-                <div className="crab-docs-search-field">
+                <div className={cx(searchStyles.searchField, surfacesStyles.searchField)}>
                     <LineEdit
                         id={`${id}-query`}
-                        className="crab-docs-search-input"
+                        className={cx(searchStyles.searchInput, "crab-docs-search-input")}
                         size="large"
                         bordered={false}
                         ref={node => {
@@ -224,7 +231,7 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                                     onClick={clear}
                                 >
                                     <svg
-                                        className="crab-docs-tool-icon"
+                                        className={baseStyles.toolIcon}
                                         viewBox="0 0 20 20"
                                         aria-hidden="true"
                                     >
@@ -255,7 +262,7 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                         }}
                     />
                 </div>
-                <div className="crab-docs-search-meta" role={search.error ? undefined : "status"}>
+                <div className={searchStyles.searchMeta} role={search.error ? undefined : "status"}>
                     <span>{search.query.trim() ? "搜索结果" : "文档索引"}</span>
                     <span>
                         {() => search.loading
@@ -265,9 +272,9 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                                 : `${results().length} 个结果`}
                     </span>
                 </div>
-                <div className="crab-docs-search-scroll">
+                <div className={cx(feedbackStyles.searchScroll, searchStyles.searchScroll, "crab-docs-search-scroll")}>
                     {search.loading && (
-                        <div className="crab-docs-loading-status" aria-hidden="true">
+                        <div className={baseStyles.loadingStatus} aria-hidden="true">
                             <SpinIndicator /> 正在搜索…
                         </div>
                     )}
@@ -285,7 +292,7 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                         />
                     )}
                     <ul
-                        className="crab-docs-results"
+                        className={cx(motionStyles.results, searchStyles.results, surfacesStyles.results)}
                         ref={list}
                         id={`${id}-results`}
                         role="listbox"
@@ -310,29 +317,29 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                                         aria-describedby={`${id}-detail-${index}${separator > 0 ? ` ${id}-source-${index}` : ""}`}
                                         onClick={() => dismiss(result.slug)}
                                     >
-                                        <span className="crab-docs-result-heading">
+                                        <span className={cx(searchStyles.resultHeading, "crab-docs-result-heading")}>
                                             <strong>{title}</strong>
                                             {kind && (
-                                                <span className="crab-docs-result-kind">
+                                                <span className={searchStyles.resultKind}>
                                                     {kind}
                                                 </span>
                                             )}
                                         </span>
                                         <span
-                                            className="crab-docs-result-detail"
+                                            className={searchStyles.resultDetail}
                                             id={`${id}-detail-${index}`}
                                         >
                                             {detail}
                                         </span>
                                         {separator > 0 && (
                                             <span
-                                                className="crab-docs-result-source"
+                                                className={searchStyles.resultSource}
                                                 id={`${id}-source-${index}`}
                                             >
                                                 {result.detail}
                                             </span>
                                         )}
-                                        <span className="crab-docs-result-enter" aria-hidden="true">
+                                        <span className={cx(searchStyles.resultEnter, "crab-docs-result-enter")} aria-hidden="true">
                                             ↵
                                         </span>
                                     </Button>
@@ -341,7 +348,7 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                         })}
                     </ul>
                 </div>
-                <div className="crab-docs-search-help" id={`${id}-help`}>
+                <div className={cx(searchStyles.searchHelp, "crab-docs-search-help")} id={`${id}-help`}>
                     {() => results().length > 0 && <><span>
                         <kbd>↑</kbd> <kbd>↓</kbd> 选择
                     </span>

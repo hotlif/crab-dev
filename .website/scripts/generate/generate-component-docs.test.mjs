@@ -1287,13 +1287,16 @@ test("站点样式模板的 CSS 规则保持完整，不让无效闭括号吞掉
         if (visited.has(file.href)) return;
         visited.add(file.href);
         const ast = parse(await readFile(file, "utf8"), { sourceType: "module", plugins: ["typescript"] });
-        const stylesheets = ast.program.body.filter(node => node.type === "ExpressionStatement"
-            && node.expression.type === "TaggedTemplateExpression"
-            && node.expression.tag.name === "globalStyle");
+        const stylesheets = ast.program.body.flatMap(statement => {
+            const node = statement.type === "ExportNamedDeclaration" ? statement.declaration : statement;
+            if (node?.type === "VariableDeclaration") return node.declarations.map(declaration => declaration.init);
+            return node?.type === "ExpressionStatement" ? [node.expression] : [];
+        }).filter(node => node?.type === "TaggedTemplateExpression"
+            && ["css", "keyframes", "globalStyle"].includes(node.tag.name));
         const imports = ast.program.body.filter(node => node.type === "ImportDeclaration" && !node.specifiers.length && node.source.value.startsWith("."));
         assert.ok(stylesheets.length || imports.length, `Missing stylesheet or registration imports: ${file.pathname}`);
         for (const stylesheet of stylesheets) {
-            const css = stylesheet.expression.quasi.quasis.map(part => part.value.cooked).join("0");
+            const css = stylesheet.quasi.quasis.map(part => part.value.cooked).join("0");
             let depth = 0;
             for (const character of css) {
                 if (character === "{") depth += 1;
@@ -1304,11 +1307,13 @@ test("站点样式模板的 CSS 规则保持完整，不让无效闭括号吞掉
         }
         for (const node of imports) await check(new URL(node.source.value.replace(/\.js$/, ".ts"), file));
     }
-    for (const entry of [
-        "siteStyles.ts", "documentStyles.ts", "homeStyles.ts", "designStyles.ts",
-        "styles/navigation.ts", "styles/content.ts", "styles/search.ts", "styles/preview.ts", "styles/reading.ts",
-        "home/showcase.styles.ts", "home/showcaseFields.styles.ts",
-    ]) await check(new URL(`../../docs/site/${entry}`, import.meta.url));
+    const site = new URL("../../docs/site/", import.meta.url);
+    for (const entry of await readdir(site, { recursive: true })) {
+        const relative = entry.split(path.sep).join("/");
+        if (/(?:[Ss]tyles|[.]styles)[.]ts$/.test(relative) || /^styles\/(?!metrics[.])[^/]+[.]ts$/.test(relative)) {
+            await check(new URL(relative, site));
+        }
+    }
 });
 
 test("全局令牌目录将编辑器参考色列入色板", () => {

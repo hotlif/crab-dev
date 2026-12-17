@@ -1,3 +1,8 @@
+import { cx } from "@crab-dev/css";
+import * as contentStyles from "./styles/content.js";
+import * as readingStyles from "./styles/reading.js";
+import * as responsiveStyles from "./styles/responsive.js";
+import * as surfacesStyles from "./styles/surfaces.js";
 import { useId, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import CodeHighlight from "@crab-dev/rc-code-highlight";
@@ -23,8 +28,8 @@ export default function ExampleSource({ code, title, expanded = false }: {
             setVisible(true);
         }
     };
-    return <div className="crab-docs-example-source">
-        <div className="crab-docs-source-actions" role="group" aria-label={title + "代码操作"}>
+    return <div className={readingStyles.exampleSource}>
+        <div className={readingStyles.sourceActions} role="group" aria-label={title + "代码操作"}>
             <Button size="s" appearance="text" icon={<SiteIcon name="code" />}
                 aria-expanded={visible} aria-controls={id} onClick={() => setVisible(value => !value)}>
                 {visible ? "收起源码" : "查看源码"}
@@ -34,7 +39,7 @@ export default function ExampleSource({ code, title, expanded = false }: {
         </div>
         <div id={id} hidden={!visible}>
             {failed && <p role="status">无法访问剪贴板，请手动复制下方代码。</p>}
-            {visible && <div className="crab-docs-code">
+            {visible && <div className={cx(contentStyles.code, responsiveStyles.code, surfacesStyles.code, "crab-docs-code")}>
                 <CodeHighlight code={code} aria-label={title + "源码"} />
             </div>}
         </div>

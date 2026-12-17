@@ -1,3 +1,4 @@
+import * as feedbackStyles from "./styles/feedback.js";
 import { useEffect, useState, type Child } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { InlineExample, type ExampleLoader } from "./inlineExample.js";
@@ -81,7 +82,7 @@ export default function LiveExample({
                 <InlineExample load={load} resetKey={attempt} />
             </Preview>
             {copyError && (
-                <p className="crab-docs-copy-feedback" role="status">
+                <p className={feedbackStyles.copyFeedback} role="status">
                     {copyError}
                 </p>
             )}

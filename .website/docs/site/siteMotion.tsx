@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as motionStyles from "./styles/motion.js";
 import { useEffect, useRef, type Child } from "@crab-dev/aot-dom";
 
 // One observer serves the whole site. Completed targets immediately leave it.
@@ -66,7 +68,7 @@ export function useSiteReveal<T extends HTMLElement>() {
 /** Only presentation sections opt in; article text and API tables remain immediate. */
 export function SiteReveal({ children }: { children: Child }) {
     const ref = useSiteReveal<HTMLDivElement>();
-    return <div ref={ref} className="crab-site-reveal">{children}</div>;
+    return <div ref={ref} className={cx(motionStyles.siteReveal, "crab-site-reveal")}>{children}</div>;
 }
 
 /** The generated catalog owns these sections; observe without changing its content. */
