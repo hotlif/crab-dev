@@ -24,10 +24,7 @@ function frame() {
 function fieldGeometry(input: HTMLInputElement) {
     const control = input.closest<HTMLElement>('[data-field-control]');
     if (!control) throw new Error('Actual picker field-control is missing');
-    const parent = control.parentElement;
-    const field = parent?.hasAttribute('data-field-root') ? parent : control;
-    const rects = [field.getBoundingClientRect(), ...Array.from(field.querySelectorAll<HTMLElement>(':scope > label, :scope > [data-field-support]'), text => text.getBoundingClientRect())];
-    return { left: Math.min(...rects.map(r => r.left)), top: Math.min(...rects.map(r => r.top)), right: Math.max(...rects.map(r => r.right)), bottom: Math.max(...rects.map(r => r.bottom)) };
+    return control.getBoundingClientRect();
 }
 function requirePopup(input: HTMLInputElement) {
     const id = input.getAttribute('aria-controls'), popup = id ? input.ownerDocument.getElementById(id) : null;
@@ -134,7 +131,7 @@ export function testViewportFallback(designSystem: ConfigDesignSystem) {
                             expect(rect.right).toBeLessThanOrEqual(scenario.width - 7.5);
                             expect(rect.top).toBeGreaterThanOrEqual(7.5);
                             expect(rect.bottom).toBeLessThanOrEqual(scenario.height - 7.5);
-                            // Keep real labels/support clear on every possible side.
+                            // Keep the input control clear on every possible side.
                             expect(rect.right <= bounds.left - 5 || rect.left >= bounds.right + 5 || rect.bottom <= bounds.top - 5 || rect.top >= bounds.bottom + 5).toBe(true);
                             if (scenario.placement === 'below') expect(rect.top).toBeGreaterThanOrEqual(bounds.bottom + 5);
                             if (scenario.placement === 'above') expect(rect.bottom).toBeLessThanOrEqual(bounds.top - 5);

@@ -1,3 +1,4 @@
+import { useDropdownPositionReference } from '@crab-dev/rc-dropdown-container/internal';
 import { useDropdownContext } from "@crab-dev/rc-dropdown-container";
 import RcLineEdit from "@crab-dev/rc-line-edit";
 import Button from "@crab-dev/rc-button";
@@ -159,7 +160,9 @@ const SelectInput: Component<SelectInputProps> = ({
         return () => media.removeEventListener('change', update);
     }, []);
 
-    const mergeRef = mergeRefs(controlRef, refs.setReference, ref);
+    // Select wraps its label and combobox in a layout row above the message.
+    const positionRef = useDropdownPositionReference(control => control.parentElement?.parentElement ?? null);
+    const mergeRef = mergeRefs(controlRef, refs.setReference, positionRef, ref);
 
     useLayoutEffect(() => {
         const el = controlRef.current;

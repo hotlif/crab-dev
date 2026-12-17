@@ -1,3 +1,4 @@
+import { useDropdownPositionReference } from '@crab-dev/rc-dropdown-container/internal';
 import { useDropdownContext } from '@crab-dev/rc-dropdown-container';
 import LineEdit from '@crab-dev/rc-line-edit';
 import { css } from '@crab-dev/css';
@@ -8,8 +9,7 @@ import token from './token.js';
 import { useCronLocale } from './locale.js';
 import type { CronPickerChangeDetails, CronPickerFieldProps } from './types.js';
 
-// Anchor the whole field, including visible validation/supporting text.
-// LineEdit.containerRef intentionally points only to its inner control box.
+// Keep the interaction boundary separate from the control used for positioning.
 const referenceStyle = css`
     display: grid;
     min-width: 0;
@@ -87,6 +87,7 @@ const CronPickerInput = ({
     'aria-invalid': ariaInvalid,
     'aria-busy': ariaBusy,
 }: CronPickerInputProps) => {
+    const positionRef = useDropdownPositionReference();
     const { state, refs, dispatch } = useDropdownContext<HTMLDivElement>();
     const open = state.open;
     const { messages } = useCronLocale();
@@ -145,6 +146,7 @@ const CronPickerInput = ({
                 aria-describedby={ariaDescribedBy}
                 aria-busy={ariaBusy}
                 ref={ref}
+                containerRef={positionRef}
                 size={size}
                 disabled={disabled}
                 placeholder={placeholder}

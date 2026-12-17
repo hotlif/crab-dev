@@ -59,7 +59,9 @@ describe('CronPicker published validation placement', () => {
                 await user.click(input);
                 await settleLayout();
                 const dialog = requiredElement<HTMLElement>(document, '[role="dialog"]');
-                expectDescriptionOutsidePanel(input, dialog);
+                const control = input.closest('[data-field-control]')!;
+                const panel = dialog.closest('[data-state="open"]')!;
+                expect(Math.abs(panel.getBoundingClientRect().top - control.getBoundingClientRect().bottom - 6)).toBeLessThanOrEqual(0.5);
                 // Exercise the browser input path rather than changing the DOM
                 // value from script and manufacturing one input event.
                 await flushSync(async () => {

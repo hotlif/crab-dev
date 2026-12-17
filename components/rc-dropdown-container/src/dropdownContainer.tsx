@@ -7,13 +7,13 @@ import {
 import { css, cx } from '@crab-dev/css';
 import {
     computePosition, autoUpdate, offset, flip, shift, size, detectOverflow,
-    type Middleware, type ReferenceElement,
+    type Middleware,
 } from '@floating-ui/dom';
 import { useControllableOpen, type ControlledOpenProps, usePresence } from '@crab-dev/rc-hooks';
 import type { DropdownAction } from './reducer.js';
 import { DropdownContext } from './context.js';
 import { BranchContext, useBranch } from './branch.js';
-import { alignFieldControl, DropdownPositionReference } from './position-reference.js';
+import { DropdownPositionReference, type FieldReference } from './position-reference.js';
 import token from './token.js';
 
 export interface DropdownOpenChangeDetails {
@@ -104,7 +104,6 @@ const VIEWPORT_PADDING = 8;
 function positioning(): Middleware[] {
     return [
         offset(6),
-        alignFieldControl,
         {
             name: 'crabSideRoom',
             async fn(state) {
@@ -146,7 +145,7 @@ function DropdownContainer(props: DropdownContainerProps) {
     const presence = usePresence<HTMLDivElement>(() => state.open);
     const [root, setRoot] = useCell<HTMLDivElement | null>(null);
     const [reference, setReference] = useCell<HTMLElement | null>(null);
-    const [positionReference, setPositionReference] = useCell<ReferenceElement | null>(null);
+    const [positionReference, setPositionReference] = useCell<FieldReference | null>(null);
     const [floating, setFloating] = useCell<HTMLDivElement | null>(null);
     const attach = mergeRefs<HTMLDivElement>(setFloating, presence.ref);
     const branch = useBranch(root, floating);
@@ -171,12 +170,13 @@ function DropdownContainer(props: DropdownContainerProps) {
 
     useLayoutEffect(() => {
         const panel = floating();
-        const anchor = positionReference() ?? reference() ?? root();
+        const field = positionReference();
+        const anchor = field ?? reference() ?? root();
         if (!panel || !anchor) return;
         let revision = 0;
         const middleware = positioning();
         panel.dataset.positioned = 'false';
-        const stop = autoUpdate(anchor, panel, () => {
+        const update = () => {
             const current = ++revision;
             void computePosition(anchor, panel, { placement: 'bottom-start', strategy: 'fixed', middleware })
                 .then(({ x, y, placement }) => {
@@ -185,8 +185,10 @@ function DropdownContainer(props: DropdownContainerProps) {
                     panel.dataset.placement = placement;
                     panel.dataset.positioned = 'true';
                 });
-        });
-        return () => { ++revision; stop(); };
+        };
+        const stop = autoUpdate(anchor, panel, update);
+        const stopValidation = field?.observeValidation(update);
+        return () => { ++revision; stopValidation?.(); stop(); };
     }, () => [floating(), positionReference(), reference(), root()]);
 
     useLayoutEffect(() => {

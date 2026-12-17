@@ -33,12 +33,11 @@ function geometry(container: HTMLElement) {
 const variants: PickerFieldProps[] = [
     {},
     { supportingText: 'This description belongs only to this field.' },
-    // Keep the same field root while inserting an crab label that may not
-    // change its layout dimensions. The observer must still refresh geometry.
     { label: '预约日期与时间', supportingText: 'This description belongs only to this field.' },
     { label: '预约日期与时间' },
     { label: '预约日期与时间', supportingText: 'This description belongs only to this field.' },
     { label: '预约日期与时间', supportingText: '说明文字自动换行。Long supporting text remains readable beside neighboring fields. '.repeat(2) },
+    { label: '预约日期与时间', warningText: 'Check the date.' },
     { label: '预约日期与时间', errorText: '请选择有效日期或时间。Choose an available date or time.' },
     { label: '预约日期与时间', appearance: 'filled', errorText: 'Filled field error remains outside the popup.' },
     {},
@@ -49,7 +48,7 @@ export function testFieldPosition(designSystem: ConfigDesignSystem) {
         for (const kind of ['date', 'datetime', 'time'] as const) {
             for (const colorMode of ['light', 'dark'] as const) {
                 for (const side of ['below', 'above'] as const) {
-                    it(`${kind} clears its own label/support/error ${side} (${designSystem}/${colorMode})`, async () => {
+                    it(`${kind} anchors to control and clears validation ${side} (${designSystem}/${colorMode})`, async () => {
                         const inputRef: { current: HTMLInputElement | null } = { current: null };
                         const Fixture = ({ field, open }: { field: PickerFieldProps; open: boolean }) => <>
                             <style>{compiledCss}</style>
@@ -70,12 +69,11 @@ export function testFieldPosition(designSystem: ConfigDesignSystem) {
                             await settle();
                             const closed = geometry(view.container);
                             expect(Boolean(closed.field.querySelector(':scope > label'))).toBe(Boolean(fieldProps.label));
-                            expect(Boolean(closed.field.querySelector(':scope > [data-field-support]'))).toBe(Boolean(fieldProps.supportingText || fieldProps.errorText));
+                            expect(Boolean(closed.field.querySelector(':scope > [data-field-support]'))).toBe(Boolean(fieldProps.supportingText || fieldProps.errorText || fieldProps.warningText));
                             const closedWidth = closed.control.getBoundingClientRect().width;
                             await view.updateProps({ field: fieldProps, open: true });
                             // TimePicker does not open on focus by itself. The
-                            // already-open fixture must still cover its floating
-                            // label while the original input owns keyboard focus.
+                            // already-open fixture must keep the original input focused.
                             await flushSync(async () => { inputRef.current?.focus(); });
                             await settle();
                             const { input, control, field, popup } = geometry(view.container);
@@ -96,15 +94,10 @@ export function testFieldPosition(designSystem: ConfigDesignSystem) {
                             // Floating UI rounds the panel translation to the nearest device pixel.
                             expect(Math.abs(floating.left - control.getBoundingClientRect().left))
                                 .toBeLessThanOrEqual(0.5 / window.devicePixelRatio);
-                            if (side === 'below') expect(floating.top).toBeGreaterThanOrEqual(bounds.bottom + 5);
-                            else expect(floating.bottom).toBeLessThanOrEqual(bounds.top - 5);
-                            // Floating crab labels can paint outside the root box:
-                            // checking only the box would miss a remaining overlap.
-                            for (const text of field.querySelectorAll<HTMLElement>(':scope > label, :scope > [data-field-support]')) {
-                                const rect = text.getBoundingClientRect();
-                                if (side === 'below') expect(floating.top).toBeGreaterThanOrEqual(rect.bottom);
-                                else expect(floating.bottom).toBeLessThanOrEqual(rect.top);
-                            }
+                            const anchor = control.getBoundingClientRect();
+                            const bottom = fieldProps.errorText || fieldProps.warningText ? bounds.bottom : anchor.bottom;
+                            const gap = side === 'below' ? floating.top - bottom : anchor.top - floating.bottom;
+                            expect(Math.abs(gap - 6)).toBeLessThanOrEqual(0.5 / window.devicePixelRatio);
                             expect(input.getAttribute('aria-expanded')).toBe('true');
                         }
                     });

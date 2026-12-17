@@ -1,10 +1,8 @@
 import { useConfig, useLocale } from '@crab-dev/rc-config-provider';
 import RcDropdownContainer, { type DropdownOpenChangeDetails } from "@crab-dev/rc-dropdown-container";
-import { useDropdownPositionReference } from '@crab-dev/rc-dropdown-container/internal';
 import { css } from "@crab-dev/css";
 import semanticToken from "@crab-dev/rc-token-semantic";
 import { bind, mergeProps, useId, useRef, useState, type HTMLAttributes } from "@crab-dev/aot-dom";
-import type { Child } from '@crab-dev/aot-dom';
 import { FieldMessage, useFieldA11y } from "@crab-dev/rc-hooks/internal";
 import { useControllableValue } from "@crab-dev/rc-hooks";
 
@@ -111,13 +109,6 @@ const supportingStyle = css`
     &[data-status="warning"] { color: ${token.field['color-warning']}; }
     @media (forced-colors: active) { color: CanvasText; }
 `;
-
-function SelectField({ children }: { children: Child }) {
-    const setPositionReference = useDropdownPositionReference();
-    // Include this field's supporting/error text in popup geometry without
-    // changing the actual combobox reference used for focus, width and keys.
-    return <div className={fieldStyle} ref={setPositionReference}>{children}</div>;
-}
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
@@ -320,7 +311,7 @@ function Select({
             }
             floatingContainerProps={floating}
         >
-            <SelectField>
+            <div className={fieldStyle}>
                 <SelectInput
                     ref={ref}
                     controlRef={controlRef}
@@ -359,7 +350,7 @@ function Select({
                     onBlur={onBlur}
                 />
                 {() => description ? help : null}
-            </SelectField>
+            </div>
         </RcDropdownContainer>
     );
 };

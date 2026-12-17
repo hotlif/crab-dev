@@ -26,25 +26,25 @@ describe('Select own field positioning and actual focus reference', () => {
     for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             for (const direction of ['ltr', 'rtl'] as const) {
-                it(`clears own help, long help and errors (${designSystem}/${colorMode}/${direction})`, async () => {
+                it(`anchors to the control except for validation messages (${designSystem}/${colorMode}/${direction})`, async () => {
                     const changed = mock.fn();
-                    const Fixture = ({ supportingText, errorText }: { supportingText?: string; errorText?: string }) => <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction}>
+                    const Fixture = ({ supportingText, errorText, warningText }: { supportingText?: string; errorText?: string; warningText?: string }) => <ConfigProvider designSystem={designSystem} colorMode={colorMode} direction={direction}>
                         <style>{compiledCss}</style>
                         <div style={{ position: 'fixed', top: '32px', insetInlineStart: '32px', width: '240px' }}>
-                            <Select label="Project" supportingText={supportingText} errorText={errorText} defaultOpen
+                            <Select label="Project" supportingText={supportingText} errorText={errorText} warningText={warningText} defaultOpen
                                 onOpenChange={changed} options={[{ value: 'one', label: 'One' }, { value: 'two', label: 'Two' }]} />
                         </div>
                     </ConfigProvider>;
                     const view = await renderComponent(Fixture, {});
                     let previousHeight = 0;
-                    for (const [support, error] of [[undefined, undefined], ['Choose a project', undefined], ['说明文字会换行。Long supporting text must remain readable above the open popup. '.repeat(3), undefined], [undefined, 'Choose an available project before continuing.']] as const) {
-                        await view.updateProps({ supportingText: support, errorText: error });
+                    for (const [support, error, warning] of [[undefined, undefined], ['Choose a project', undefined], ['说明文字会换行。Long supporting text must not shift the open popup. '.repeat(3), undefined], [undefined, 'Choose an available project before continuing.'], [undefined, undefined, 'Double check'], ['Help', undefined]] as const) {
+                        await view.updateProps({ supportingText: support, errorText: error, warningText: warning });
                         await settle();
                         const { control, field, popup } = geometry(view.container);
                         const bounds = field.getBoundingClientRect();
                         const floating = popup.getBoundingClientRect();
                         const input = control.getBoundingClientRect();
-                        expect(floating.top).toBeGreaterThanOrEqual(bounds.bottom + 5);
+                        expect(Math.abs(floating.top - (error || warning ? bounds.bottom : input.bottom) - 6)).toBeLessThanOrEqual(0.5);
                         expect(floating.width).toBeCloseTo(input.width, 1);
                         expect(direction === 'ltr' ? floating.left : floating.right).toBeCloseTo(direction === 'ltr' ? input.left : input.right, 1);
                         if (support?.length && support.length > 100) expect(bounds.height).toBeGreaterThan(previousHeight);
@@ -63,7 +63,7 @@ describe('Select own field positioning and actual focus reference', () => {
                     expect(changed.calls.calls[0][1].event).toBe(escape);
                 });
             }
-            it(`flips above the whole field near the viewport bottom (${designSystem}/${colorMode})`, async () => {
+            it(`flips above the control near the viewport bottom (${designSystem}/${colorMode})`, async () => {
                 const view = await render(<ConfigProvider designSystem={designSystem} colorMode={colorMode}>
                     <style>{compiledCss}</style>
                     <div style={{ position: 'fixed', bottom: '16px', left: '32px', width: '240px' }}>
@@ -71,8 +71,8 @@ describe('Select own field positioning and actual focus reference', () => {
                     </div>
                 </ConfigProvider>);
                 await settle();
-                const { field, popup } = geometry(view.container);
-                expect(popup.getBoundingClientRect().bottom).toBeLessThanOrEqual(field.getBoundingClientRect().top - 5);
+                const { control, popup } = geometry(view.container);
+                expect(Math.abs(control.getBoundingClientRect().top - popup.getBoundingClientRect().bottom - 6)).toBeLessThanOrEqual(0.5);
             });
         }
     }

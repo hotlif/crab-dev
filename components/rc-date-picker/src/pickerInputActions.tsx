@@ -3,7 +3,7 @@ import { css } from '@crab-dev/css';
 import Button from '@crab-dev/rc-button';
 import { TokenVars as lineEditVars } from '@crab-dev/rc-line-edit';
 import { useDropdownPositionReference } from '@crab-dev/rc-dropdown-container/internal';
-import { bind, useCell, useEffect, useLayoutEffect, useState, type DOMEvent, type RefTarget } from '@crab-dev/aot-dom';
+import { bind, useEffect, useState, type DOMEvent, type RefTarget } from '@crab-dev/aot-dom';
 
 import { Calendar, Clock, XCircleFill } from './icons.js';
 import token from './token.js';
@@ -46,91 +46,8 @@ interface PickerInputActionsProps {
 /** 悬停边界是整个 LineEdit 容器，输入框与尾部按钮之间的移动不算离开。 */
 export function usePickerFieldHover(reference: RefTarget<HTMLDivElement>) {
     const [hovered, setHovered] = useState(false);
-    const setPositionReference = useDropdownPositionReference();
-    const [readControl, setControl] = useCell<HTMLDivElement | null>(null);
-    // Parent attributes and supporting text are ready after the complete field mounts.
-    useLayoutEffect(() => {
-        const node = readControl();
-        if (!node) return;
-        // LineEdit's immediate field root contains only this control's label and
-        // support/error text. Never climb to a Form row or a neighboring field.
-        // Keep the inner DOM reference for hover, focus, dismissal and width.
-        // A bare LineEdit gains or drops its field box without remounting the input.
-        const field = node.parentElement;
-        let stopFieldObservation: (() => void) | undefined;
-        if (field) {
-            const ownText = () => field.querySelectorAll<HTMLElement>(':scope > label, :scope > [data-field-support]');
-            const bounds = () => {
-                const rect = field.getBoundingClientRect();
-                let { left, top, right, bottom } = rect;
-                for (const text of ownText()) {
-                    const textRect = text.getBoundingClientRect();
-                    const visibility = field.ownerDocument.defaultView?.getComputedStyle(text).visibility;
-                    if (!textRect.width || !textRect.height || visibility === 'hidden' || visibility === 'collapse') continue;
-                    left = Math.min(left, textRect.left);
-                    top = Math.min(top, textRect.top);
-                    right = Math.max(right, textRect.right);
-                    bottom = Math.max(bottom, textRect.bottom);
-                }
-                return new globalThis.DOMRect(left, top, right - left, bottom - top);
-            };
-            // A floating label may paint outside its layout box. Read its actual
-            // current rect rather than adding a design-specific pixel margin.
-            // contextElement retains Floating UI's document/scroll observers.
-            let lastBounds: DOMRect | undefined;
-            let lastControlLeft: number | undefined;
-            let lastControlRight: number | undefined;
-            const updatePosition = () => {
-                const next = bounds();
-                const control = node.getBoundingClientRect();
-                // A ref update also commits the field. Ignore redundant observer
-                // deliveries so that an unchanged label cannot trigger a loop.
-                if (lastBounds && next.x === lastBounds.x && next.y === lastBounds.y &&
-                    next.width === lastBounds.width && next.height === lastBounds.height &&
-                    lastControlLeft === control.left && lastControlRight === control.right) return;
-                lastBounds = next;
-                lastControlLeft = control.left;
-                lastControlRight = control.right;
-                setPositionReference({ contextElement: field, controlElement: node, getBoundingClientRect: bounds });
-            };
-            // Root ResizeObserver alone cannot see a transformed label. Observe
-            // only our direct text boxes and their transitions; no Form siblings.
-            const resize = new ResizeObserver(updatePosition);
-            const observeText = () => {
-                resize.disconnect();
-                if (!field.hasAttribute('data-field-root')) {
-                    lastBounds = undefined;
-                    setPositionReference(node);
-                    return;
-                }
-                resize.observe(node);
-                for (const text of ownText()) resize.observe(text);
-                updatePosition();
-            };
-            observeText();
-            const children = new MutationObserver(observeText);
-            children.observe(field, { childList: true, attributes: true, attributeFilter: ['data-field-root', 'data-appearance', 'data-labeled'] });
-            const onTextTransition = (event: TransitionEvent) => {
-                if (Array.from(ownText()).some(text => text === event.target)) updatePosition();
-            };
-            field.addEventListener('transitionend', onTextTransition);
-            field.addEventListener('transitioncancel', onTextTransition);
-            stopFieldObservation = () => {
-                resize.disconnect();
-                children.disconnect();
-                field.removeEventListener('transitionend', onTextTransition);
-                field.removeEventListener('transitioncancel', onTextTransition);
-            };
-        } else {
-            setPositionReference(node);
-        }
-        return () => {
-            stopFieldObservation?.();
-            setPositionReference(null);
-        };
-    }, () => [readControl()]);
+    const setControl = useDropdownPositionReference();
 
-    // Floating UI 每次设置都会建立新的虚拟参照，实例内复用同一个 ref 回调。
     const containerRef = (node: HTMLDivElement | null) => {
         const cleanup = typeof reference === 'function' ? reference(node) : undefined;
         if (reference && typeof reference !== 'function') reference.current = node;
