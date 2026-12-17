@@ -224,7 +224,7 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                                     onClick={clear}
                                 >
                                     <svg
-                                        className="crab-docs-search-icon"
+                                        className="crab-docs-tool-icon"
                                         viewBox="0 0 20 20"
                                         aria-hidden="true"
                                     >
@@ -267,7 +267,7 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                 </div>
                 <div className="crab-docs-search-scroll">
                     {search.loading && (
-                        <div className="crab-docs-search-pending" aria-hidden="true">
+                        <div className="crab-docs-loading-status" aria-hidden="true">
                             <SpinIndicator /> 正在搜索…
                         </div>
                     )}

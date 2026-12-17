@@ -418,7 +418,7 @@ export function Demo(props: UI.DemoProps) {
             <h3>{props.title}</h3>
             <p>{props.description}</p>
             {props.loading && (
-                <div className="crab-docs-search-pending" role="status">
+                <div className="crab-docs-loading-status" role="status">
                     <SpinIndicator /> 正在加载示例…
                 </div>
             )}
