@@ -141,8 +141,6 @@ globalStyle`
 .crab-docs-page-heading .crab-docs-motion-note { margin-block: ${token.space["component-gap"]} 0; font-size: ${token.typography.body.small["font-size"]}; line-height: ${token.typography.body.small["line-height"]}; color: ${token.color.text.secondary}; }
 .crab-docs-footer nav { display: grid; align-content: start; justify-items: start; }
 .crab-docs-footer .crab-docs-back-top { position: absolute; right: ${globalToken.space[6]}; top: ${globalToken.space[4]}; width: ${token.size.control}; height: ${token.size.control}; padding: 0; }
-.crab-docs-mobile-drawer [data-placement="left"] { width: min(${docs.drawer}, calc(100vw - ${globalToken.space[6]})); }
-.crab-docs-mobile-drawer [data-placement="left"] > div:last-child { padding: ${token.space["component-gap"]} ${token.space["stack-gap"]}; }
 .crab-docs-page[data-reading="true"]:has(.crab-docs-reading-body[data-wide="true"]) .crab-docs-page-hero,
 .crab-docs-reading-body[data-wide="true"] { max-width: calc(${docs.max} - ${docs.drawer} - ${globalToken.space[4]}); }
 .crab-docs-reading-body[data-wide="true"] { display: grid; grid-template-columns: minmax(0,1fr) ${docs.outline}; align-items: start; gap: ${globalToken.space[6]}; }

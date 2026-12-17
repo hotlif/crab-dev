@@ -56,6 +56,14 @@ body { margin: 0; }
 .crab-docs-theme-options button[aria-checked="true"] { background: ${token.color.background.selected}; color: ${token.color.selection.foreground}; }
 .crab-docs-theme-options button:focus-visible { outline: ${globalToken.space["0-5"]} solid ${token.color.focus.ring}; outline-offset: calc(-1 * ${globalToken.space["0-5"]}); }
 .crab-docs-theme-check { display: inline-block; width: ${globalToken.space[4]}; flex: none; }
+.crab-docs-dialog { min-width: 0 !important; max-width: calc(100vw - 2rem); }
+.crab-docs-dialog > div { min-width: 0; max-width: 100%; }
+.crab-docs-loading-status { display: flex; justify-content: center; align-items: center; gap: ${token.space["stack-gap"]}; min-height: ${globalToken.space[24]}; color: ${token.color.text.secondary}; font-size: ${token.font.size.body}; }
+.crab-docs-search-icon { display: block; width: ${globalToken.space[5]}; height: ${globalToken.space[5]}; color: ${token.color.text.secondary}; }
+.crab-docs-section-chevron { display: block; width: ${globalToken.space[5]}; height: ${globalToken.space[5]}; flex: none; color: inherit; transition: transform ${token.motion.spatial.fast}; }
+.crab-docs-section-collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows ${token.motion.spatial.default}; }
+.crab-docs-section-collapse[data-expanded="true"] { grid-template-rows: 1fr; }
+.crab-docs-section-clip { min-height: 0; overflow: hidden; }
 .crab-docs-tool-icon { display: block; flex: none; width: ${globalToken.space[5]}; height: ${globalToken.space[5]}; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .crab-docs-actions { display: flex; align-items: center; flex-wrap: wrap; gap: ${token["space"]["component-gap"]}; }
 .crab-docs-header kbd { font-size: ${token.font.size.caption}; border: 0; color: ${token.color.text.tertiary}; font-family: ${token.typography.body["font-family"]}; line-height: 1.5; }

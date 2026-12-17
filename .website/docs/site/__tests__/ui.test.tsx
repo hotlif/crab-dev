@@ -609,6 +609,9 @@ describe("Wake 文档展示适配器", () => {
         await render(<UI.Header {...state} search={search} mobileNavigation={mobileNavigation} />);
         expect(screen.queryByRole("link", { name: "设计语言" })).toBeNull();
         expect(screen.getByRole("link", { name: "组件" }).getAttribute("href")).toBe("/handbook/learn/components");
+        const glyph = screen.getByRole("button", { name: "搜索文档" }).querySelector("svg");
+        expect(glyph?.getAttribute("fill")).toBe("none");
+        expect(glyph?.getAttribute("stroke")).toBe("currentColor");
         await click("搜索文档");
         expect(search.setOpen).toHaveBeenCalledWith(true);
         await click("导航");
