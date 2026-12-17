@@ -100,7 +100,7 @@ jobs:
       - name: Install the pinned browser for tests
         run: yarn test:browser:install
       - name: Use pinned Chromium with software WebGL for Wake tests
-        if: runner.os == 'Linux' && (matrix.check.project == 'docs' || matrix.check.shard)
+        if: runner.os == 'Linux' && (matrix.check.project == 'docs' || (matrix.check.shard && !matrix.check.browser-shard))
         shell: bash
         run: |
           # Wake discovers /usr/bin/google-chrome before PATH and runs with
@@ -108,7 +108,17 @@ jobs:
           chrome=$(yarn node -p 'require("@playwright/test").chromium.executablePath()')
           test -x "$chrome"
           launcher="$RUNNER_TEMP/wake-chrome"
-          printf '#!/bin/bash\nexec %q --use-angle=swiftshader "$@"\n' "$chrome" > "$launcher"
+          # Only opt in for Wake's isolated headless test profiles. Without the
+          # opt-in Chromium can reject WebGL or warn on every context creation.
+          printf '#!/bin/bash\nchrome=%q\n' "$chrome" > "$launcher"
+          cat >> "$launcher" <<'SH'
+          for arg in "$@"; do
+            if [[ "$arg" == --user-data-dir=*/wake-test-browser-* ]]; then
+              exec "$chrome" --use-angle=swiftshader --enable-unsafe-swiftshader "$@"
+            fi
+          done
+          exec "$chrome" "$@"
+          SH
           chmod +x "$launcher"
           sudo update-alternatives --install /usr/bin/google-chrome google-chrome "$launcher" 100
           sudo update-alternatives --set google-chrome "$launcher"
