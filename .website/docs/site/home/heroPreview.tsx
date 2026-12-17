@@ -1,3 +1,6 @@
+import { cx } from "@crab-dev/css";
+import * as assemblyStyles from "./assembly.styles.js";
+import * as heroStyles from "./hero.styles.js";
 import { advance, choose, duration, initialStep } from "./assemblyTimeline.js";
 import Assembly, { Piece, scenes } from "./assembly.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
@@ -166,19 +169,19 @@ export default function HeroPreview() {
         setCreated(undefined);
     }
     return (
-        <div className="crab-home-hero-preview" data-suspended={suspended ? "yes" : "no"} data-cycle={step.cycle} data-phase={phase} style={{ "--scene-duration": duration.page + "ms" }} role="region" aria-label="交互组件预览">
-            <svg className="crab-home-ornaments" viewBox="0 0 600 480" aria-hidden="true" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor">
+        <div className={cx(heroStyles.heroPreview, assemblyStyles.heroPreview, "crab-home-hero-preview")} data-suspended={suspended ? "yes" : "no"} data-cycle={step.cycle} data-phase={phase} style={{ "--scene-duration": duration.page + "ms" }} role="region" aria-label="交互组件预览">
+            <svg className={cx(heroStyles.ornaments, assemblyStyles.ornaments, "crab-home-ornaments")} viewBox="0 0 600 480" aria-hidden="true" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor">
                 <path opacity=".105" d={waves} />
                 <path opacity=".6" d="M33 38h10m-5-5v10m519-5h10m-5-5v10M33 442h10m-5-5v10m519-5h10m-5-5v10" />
             </svg>
-            <div ref={controls} data-phase={phase} data-playing={playing ? "yes" : "no"} className="crab-build-controls" role="group" aria-label="组件组合演示">
+            <div ref={controls} data-phase={phase} data-playing={playing ? "yes" : "no"} className={cx(assemblyStyles.buildControls, "crab-build-controls")} role="group" aria-label="组件组合演示">
                 {scenes.map(scene => scene.name).map((label, i) =>
                     <Button key={label} size="xs" appearance="text" aria-pressed={index === i} onClick={() => { interact(); setStep(current => choose(current, i, reduced)); }}>{label}</Button>)}
                 <Button size="xs" appearance="text" aria-label={playing ? "暂停动画" : "播放动画"} onClick={() => {
                     setPaused(playing);
                     setPlaying(!playing);
                 }}>
-                    <svg className="crab-clock" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg className={cx(assemblyStyles.clock, "crab-clock")} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
                         <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.5" />
                     </svg>
                     <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -195,15 +198,15 @@ export default function HeroPreview() {
                         {fields ? <fields.LineEdit label="项目名称" aria-label="示例项目名称" value={name} maxLength={40} onValueChange={setName} /> : failed && form ? (
                             <Button onClick={() => setAttempt(value => value + 1)}>重新加载表单</Button>
                         ) : (
-                            <div className="crab-build-input" aria-hidden="true"><span>项目名称</span>{name}</div>
+                            <div className={assemblyStyles.buildInput} aria-hidden="true"><span>项目名称</span>{name}</div>
                         )}
                     </Piece>
                     <Piece pool={[24,329,.53,4]} dock={[50,180]} width={85} selected={form} order={3}>
-                        {fields ? <fields.Switch className="crab-home-preview-option" aria-label="允许团队协作" checked={collaboration && !demoSwitch}
+                        {fields ? <fields.Switch className={cx(heroStyles.previewOption, assemblyStyles.previewOption, "crab-home-preview-option")} aria-label="允许团队协作" checked={collaboration && !demoSwitch}
                             onCheckedChange={setCollaboration}>
                             <strong>团队协作</strong><span>允许成员一起编辑项目</span>
                         </fields.Switch> : (
-                            <div className="crab-home-preview-option crab-build-switch" aria-hidden="true">
+                            <div className={cx(heroStyles.previewOption, assemblyStyles.previewOption, assemblyStyles.buildSwitch, "crab-home-preview-option")} aria-hidden="true">
                                 <span><strong>团队协作</strong><span>允许成员一起编辑项目</span></span>
                             </div>
                         )}
@@ -214,20 +217,20 @@ export default function HeroPreview() {
                         </Button>
                     </Piece>
                     <Piece pool={[50,288,.56,-3]} dock={[50,255]} width={85} selected={form} order={5}>
-                        <p hidden={!form || phase !== "page"} className="crab-home-preview-status" role="status">{created && (created.name !== name.trim() || created.collaboration !== collaboration)
+                        <p hidden={!form || phase !== "page"} className={cx(heroStyles.previewStatus, "crab-home-preview-status")} role="status">{created && (created.name !== name.trim() || created.collaboration !== collaboration)
                         ? "当前内容尚未创建，上次结果可在活动中查看。"
                         : created ? `已创建「${created.name}」，${created.collaboration ? "团队协作已开启" : "仅自己可见"}。`
                         : "仅在本页演示，不会保存到服务器。"}</p>
-                        <div className="crab-home-preview-note">
+                        <div className={cx(heroStyles.previewNote, "crab-home-preview-note")}>
                             {fields ? <fields.Segmented size="small" aria-label="示例视图" options={["概览", "活动"]} value={view} onValueChange={setView} /> : (
-                                <span className="crab-build-tabs" aria-hidden="true"><b>概览</b>活动</span>
+                                <span className={assemblyStyles.buildTabs} aria-hidden="true"><b>概览</b>活动</span>
                             )}
                             <span>{view === "概览" ? name.trim() || "未命名项目" : created ? `已创建 · ${created.name}` : "还没有创建项目"}</span>
                         </div>
                     </Piece>
 
                 </div>
-            </Assembly> : <div className="crab-build-placeholder" aria-hidden="true" />}
+            </Assembly> : <div className={assemblyStyles.buildPlaceholder} aria-hidden="true" />}
         </div>
     );
 }

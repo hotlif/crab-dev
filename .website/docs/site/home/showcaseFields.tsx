@@ -1,4 +1,6 @@
-import "./showcaseFields.styles.js";
+import { cx } from "@crab-dev/css";
+import * as showcaseStyles from "./showcase.styles.js";
+import * as showcaseFieldsStyles from "./showcaseFields.styles.js";
 import Alert from "@crab-dev/rc-alert";
 import { AvatarGroup } from "@crab-dev/rc-avatar";
 import Button from "@crab-dev/rc-button";
@@ -30,18 +32,18 @@ export default function ShowcaseFields({ id, mode, preview, patch, brandColor }:
     brandColor: string | null;
 }) {
     return (
-        <div className="crab-tour-boundary" inert={mode !== "manual" && !!preview.panel}>
+        <div className={showcaseStyles.tourBoundary} inert={mode !== "manual" && !!preview.panel}>
             <ConfigProvider
-                className="crab-home-demo-surface"
+                className={cx(showcaseFieldsStyles.demoSurface, "crab-home-demo-surface")}
                 colorMode={preview.theme}
                 size={preview.size}
                 brandColor={brandColor}
             >
-                <div className="crab-home-component-wall">
-                    <div className="crab-home-component-column">
+                <div className={cx(showcaseFieldsStyles.componentWall, "crab-home-component-wall")}>
+                    <div className={showcaseFieldsStyles.componentColumn}>
                         <Card variant="elevated" title="创建工作区" extra={<Tag color="primary" bordered={false}>表单</Tag>}>
-                            <div className="crab-home-control-stack">
-                                <div className="crab-home-field">
+                            <div className={showcaseFieldsStyles.controlStack}>
+                                <div className={cx(showcaseFieldsStyles.field, "crab-home-field")}>
                                     <LineEdit
                                         label="工作区名称"
                                         supportingText="最多 24 字，可随时修改。"
@@ -52,7 +54,7 @@ export default function ShowcaseFields({ id, mode, preview, patch, brandColor }:
                                         onValueChange={(value) => patch({ name: value })}
                                     />
                                 </div>
-                                <div className="crab-home-field">
+                                <div className={cx(showcaseFieldsStyles.field, "crab-home-field")}>
                                     <span id={`${id}-projects`}>应用类型</span>
                                     <Select
                                         open={preview.panel === "projects"}
@@ -66,8 +68,8 @@ export default function ShowcaseFields({ id, mode, preview, patch, brandColor }:
                                         onValueChange={value => patch({ projects: value })}
                                     />
                                 </div>
-                                <div className="crab-home-inline-fields">
-                                    <div className="crab-home-field">
+                                <div className={cx(showcaseFieldsStyles.inlineFields, "crab-home-inline-fields")}>
+                                    <div className={cx(showcaseFieldsStyles.field, "crab-home-field")}>
                                         <span id={`${id}-date`}>计划日期</span>
                                         {typeof globalThis.Temporal !== "undefined" ? <DatePicker
                                             open={preview.panel === "date"}
@@ -78,7 +80,7 @@ export default function ShowcaseFields({ id, mode, preview, patch, brandColor }:
                                             renderDisplayString={(value) => value?.toPlainDate().toString() ?? ""}
                                         /> : <span>当前浏览器不支持 Temporal，日期选择不可用。</span>}
                                     </div>
-                                    <div className="crab-home-field crab-home-color-field">
+                                    <div className={cx(showcaseFieldsStyles.field, showcaseFieldsStyles.colorField, "crab-home-field crab-home-color-field")}>
                                         <span id={`${id}-color`}>强调色</span>
                                         <ColorPicker
                                             open={preview.panel === "color"}
@@ -103,7 +105,7 @@ export default function ShowcaseFields({ id, mode, preview, patch, brandColor }:
                             </div>
                         </Card>
                         <Card variant="filled" title="发布进度" extra={<strong>{preview.progress}%</strong>}>
-                            <div className="crab-home-control-stack">
+                            <div className={showcaseFieldsStyles.controlStack}>
                                 <Slider
                                     value={preview.progress}
                                     min={0}
@@ -112,17 +114,17 @@ export default function ShowcaseFields({ id, mode, preview, patch, brandColor }:
                                     aria-label="发布进度"
                                     onValueChange={value => patch({ progress: value })}
                                 />
-                                <div className="crab-home-status-row">
-                                    <span><span className="crab-home-status-dot" aria-hidden="true" />自动检查</span>
+                                <div className={showcaseFieldsStyles.statusRow}>
+                                    <span><span className={showcaseFieldsStyles.statusDot} aria-hidden="true" />自动检查</span>
                                     <Tag color={preview.progress === 100 ? "success" : "warning"}>{preview.progress === 100 ? "已完成" : "进行中"}</Tag>
                                 </div>
                             </div>
                         </Card>
                     </div>
-                    <div className="crab-home-component-column">
+                    <div className={showcaseFieldsStyles.componentColumn}>
                         <Card variant="elevated" title="团队协作">
-                            <div className="crab-home-control-stack">
-                                <div className="crab-home-team-row">
+                            <div className={showcaseFieldsStyles.controlStack}>
+                                <div className={showcaseFieldsStyles.teamRow}>
                                     <AvatarGroup max={4} size="large" aria-label="项目成员" items={[
                                         { variant: "primary", children: "林" },
                                         { variant: "success", children: "周" },
@@ -133,7 +135,7 @@ export default function ShowcaseFields({ id, mode, preview, patch, brandColor }:
                                     ]} />
                                     <span>6 位成员在线</span>
                                 </div>
-                                <fieldset className="crab-home-fieldset">
+                                <fieldset className={showcaseFieldsStyles.fieldset}>
                                     <legend>参与频道</legend>
                                     <CheckboxGroup value={preview.channels} onValueChange={value => patch({ channels: value })}>
                                         <Checkbox value="product">产品</Checkbox>
@@ -141,14 +143,14 @@ export default function ShowcaseFields({ id, mode, preview, patch, brandColor }:
                                         <Checkbox value="engineering">研发</Checkbox>
                                     </CheckboxGroup>
                                 </fieldset>
-                                <fieldset className="crab-home-fieldset">
+                                <fieldset className={showcaseFieldsStyles.fieldset}>
                                     <legend>摘要频率</legend>
                                     <RadioGroup value={preview.frequency} onValueChange={value => patch({ frequency: value })} aria-label="摘要频率">
                                         <Radio value="daily">每天</Radio>
                                         <Radio value="weekly">每周</Radio>
                                     </RadioGroup>
                                 </fieldset>
-                                <div className="crab-home-switch-row">
+                                <div className={showcaseFieldsStyles.switchRow}>
                                     <span><strong>消息提醒</strong><small>仅发送与你有关的更新</small></span>
                                     <Switch
                                         checked={preview.notifications}
@@ -164,24 +166,24 @@ export default function ShowcaseFields({ id, mode, preview, patch, brandColor }:
                             颜色、间距和圆角已更新到当前预览。
                         </Alert>
                     </div>
-                    <div className="crab-home-component-column">
-                        <Card variant="elevated" className="crab-home-account-card">
-                            <div className="crab-home-account-mark" aria-hidden="true">C</div>
+                    <div className={showcaseFieldsStyles.componentColumn}>
+                        <Card variant="elevated" className={showcaseFieldsStyles.accountCard}>
+                            <div className={showcaseFieldsStyles.accountMark} aria-hidden="true">C</div>
                             <h3>欢迎使用 Crab UI</h3>
                             <p>用一致的组件和设计令牌，更快构建企业应用。</p>
                             <Button appearance="primary" shouldFitContainer onClick={() => patch({ message: "欢迎回来，交互示例已准备就绪。" })}>立即开始</Button>
-                            <div className="crab-home-divider"><span>或者</span></div>
+                            <div className={showcaseFieldsStyles.divider}><span>或者</span></div>
                             <Button shouldFitContainer onClick={() => patch({ message: "已切换到团队工作区示例。" })}>进入团队工作区</Button>
                         </Card>
                         <Card variant="filled" title={<span id={`${id}-view`}>视图设置</span>}>
-                            <div className="crab-home-control-stack">
+                            <div className={showcaseFieldsStyles.controlStack}>
                                 <Segmented aria-labelledby={`${id}-view`} block options={["概览", "任务", "成员"]} value={preview.view} onValueChange={value => patch({ view: value })} />
-                                <div className="crab-home-tag-row" aria-label="当前状态">
+                                <div className={showcaseFieldsStyles.tagRow} aria-label="当前状态">
                                     <Tag color="success">运行正常</Tag>
                                     <Tag color="primary">{String(preview.view)}</Tag>
                                     <Tag>{preview.channels.length} 个频道</Tag>
                                 </div>
-                                <div className="crab-home-button-row">
+                                <div className={showcaseFieldsStyles.buttonRow}>
                                     <Button appearance="primary" onClick={() => patch({ message: "修改已保存到本地示例。" })}>保存</Button>
                                     <Button appearance="danger" onClick={() => patch({ message: "已撤销本地示例中的修改。" })}>撤销</Button>
                                 </div>
@@ -189,7 +191,7 @@ export default function ShowcaseFields({ id, mode, preview, patch, brandColor }:
                         </Card>
                     </div>
                 </div>
-                <output className="crab-home-demo-feedback" aria-live={mode === "manual" ? "polite" : "off"}>{preview.message}</output>
+                <output className={cx(showcaseFieldsStyles.demoFeedback, "crab-home-demo-feedback")} aria-live={mode === "manual" ? "polite" : "off"}>{preview.message}</output>
             </ConfigProvider>
         </div>
     );

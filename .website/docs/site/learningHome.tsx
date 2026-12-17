@@ -1,3 +1,8 @@
+import "./homeStyles.js";
+import { cx } from "@crab-dev/css";
+import * as categoriesStyles from "./home/categories.styles.js";
+import * as heroStyles from "./home/hero.styles.js";
+import * as sectionsStyles from "./home/sections.styles.js";
 import { bind, useEffect, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { usePreviewModule } from "./home/usePreviewModule.js";
@@ -5,7 +10,6 @@ import HomeHero from "./home/hero.js";
 import HomeCategories from "./home/categories.js";
 import { useSiteHref } from "./siteContext.js";
 import { SiteReveal } from "./siteMotion.js";
-import "./homeStyles.js";
 
 export { HomeHero, HomeCategories };
 
@@ -18,7 +22,7 @@ function DeferredShowcase() {
             {bind(() => {
                 const module = showcase();
                 return module ? <module.default /> : (
-                    <div id="component-preview" className="crab-home-demo" aria-busy={!failed()}>
+                    <div id="component-preview" className={cx(categoriesStyles.demo, heroStyles.demo, sectionsStyles.demo, "crab-home-demo")} aria-busy={!failed()}>
                         {failed() ? (
                             <Button onClick={retry}>重新加载组件预览</Button>
                         ) : <span role="status">正在加载组件预览…</span>}
@@ -35,7 +39,7 @@ function LowerHome() {
         <>
             <SiteReveal><DeferredShowcase /></SiteReveal>
 
-            <footer className="crab-home-footer">
+            <footer className={sectionsStyles.footer}>
                 <span><strong>Crab UI</strong> 为清晰、可靠的界面而构建。</span>
                 <nav aria-label="页脚导航">
                     <Button appearance="text" href={href("guides/accessibility")}>无障碍</Button>
@@ -63,7 +67,7 @@ export default function LearningHome() {
         return () => cancelAnimationFrame(frame);
     }, []);
     return (
-        <div className="crab-home" data-learning-home>
+        <div className={heroStyles.home} data-learning-home>
             <HomeHero href={href} />
 
             <SiteReveal><HomeCategories href={href} /></SiteReveal>

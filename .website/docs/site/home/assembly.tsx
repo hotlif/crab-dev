@@ -1,7 +1,8 @@
+import { cx } from "@crab-dev/css";
 import type { AssemblyPhase } from "./assemblyTimeline.js";
 import { useEffect, useRef, useState, type Child } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
-import "./assembly.styles.js";
+import * as assemblyStyles from "./assembly.styles.js";
 
 export const scenes = [
     { name: "仪表盘", title: "数据概览", action: "导出", metrics: [["访问量", "28,640"], ["新增用户", "1,284"]] },
@@ -28,8 +29,8 @@ function count(value: string, progress: number) {
 
 function Trend() {
     const curve = "M0 75 C22 74 28 36 51 46 S79 73 104 54 S132 12 162 33 S194 58 222 32 S256 36 280 20 L300 6";
-    return <div className="crab-build-trend">
-        <div><strong>访问趋势</strong><span className="crab-build-tag">↗ 18.6%</span></div>
+    return <div className={cx(assemblyStyles.buildTrend, "crab-build-trend")}>
+        <div><strong>访问趋势</strong><span className={assemblyStyles.buildTag}>↗ 18.6%</span></div>
         <svg viewBox="0 0 300 90" preserveAspectRatio="none" fill="none">
             <defs><linearGradient id="crab-trend" x2="0" y2="1">
                 <stop stopColor="currentColor" stopOpacity=".32" /><stop offset="1" stopColor="currentColor" stopOpacity="0" />
@@ -58,7 +59,7 @@ type PieceProps = {
 
 export function Piece({ pool, dock, width, bare = false, shared = false, selected = true, order = 0, children }: PieceProps) {
     const [x, y, scale, angle] = pool;
-    return <div className="crab-piece" data-bare={bare ? "yes" : "no"} data-shared={shared ? "yes" : "no"} data-picked={selected ? "yes" : "no"} style={{
+    return <div className={cx(assemblyStyles.piece, "crab-piece")} data-bare={bare ? "yes" : "no"} data-shared={shared ? "yes" : "no"} data-picked={selected ? "yes" : "no"} style={{
         width: width + "%", "--x": x + "cqw", "--y": y + "px", "--size": String(scale), "--tilt": angle + "deg",
         "--dock-x": dock[0] + "cqw", "--dock-y": dock[1] + "px",
         "--entry-x": (x < 45 ? -54 : x > 55 ? 54 : 0) + "px",
@@ -112,24 +113,24 @@ export default function Assembly({ index, previous, animate, frozen, phase, chil
     // Keep actual values in the pool. Mask the reset until the count-up is moving.
     const progress = !animate || phase !== "page" || form ? 1 : reveal;
     const taskProgress = index === 1 ? progress : 1;
-    return <div className="crab-build" data-scene={index} data-revealing={animate && phase === "page" && reveal === 0 ? "yes" : "no"} data-phase={phase} aria-label={scene.title} role="group">
-        <div className="crab-build-frame" aria-hidden="true"><i />{["analytics","studio","store","projects"][index]}.crab.ui</div>
+    return <div className={cx(assemblyStyles.build, "crab-build")} data-scene={index} data-revealing={animate && phase === "page" && reveal === 0 ? "yes" : "no"} data-phase={phase} aria-label={scene.title} role="group">
+        <div className={cx(assemblyStyles.buildFrame, "crab-build-frame")} aria-hidden="true"><i />{["analytics","studio","store","projects"][index]}.crab.ui</div>
         <div inert>
             <Piece bare shared={previous >= 0} pool={[22,30,.88,-5]} dock={[27,60]} width={38}>
-                <div className="crab-build-title">
+                <div className={assemblyStyles.buildTitle}>
                     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 2H11V11H2ZM13 2H22V11H13ZM2 13H11V22H2Z"/><circle cx="17.5" cy="17.5" r="4.5"/></svg>
                     <strong>{scene.title}</strong>
                 </div>
             </Piece>
             <Piece bare pool={[70,28,.95,8]} dock={[86,60]} width={10} shared={shared} selected={!form} order={1}>
-                <span className="crab-build-avatar">林</span>
+                <span className={assemblyStyles.buildAvatar}>林</span>
             </Piece>
             <Piece bare pool={[51,29,.82,5]} dock={[66,60]} width={26} shared={shared} selected={!form} order={2}>
                 <Button tabIndex={-1} size="xs" appearance="primary">{scene.action || "导出"}</Button>
             </Piece>
             {[0,1].map(i => <Piece key={i} pool={i ? [83,86,.68,6] : [16,87,.68,-6]}
                 dock={[i ? 72 : 28,index === 2 ? 111 : 125]} width={41} shared={shared} selected={!form} order={i+2}>
-                <div className="crab-build-stat">
+                <div className={cx(assemblyStyles.buildStat, "crab-build-stat")}>
                     <span>{(form ? scenes[0] : scene).metrics[i][0]}</span>
                     <strong>{count((form ? scenes[0] : scene).metrics[i][1], progress)}</strong>
                     <svg viewBox="0 0 52 30" fill="currentColor">
@@ -140,23 +141,23 @@ export default function Assembly({ index, previous, animate, frozen, phase, chil
             </Piece>)}
             <Piece pool={[50,160,.42,-3]} dock={[50,257]} width={85} selected={index === 0} order={4}><Trend /></Piece>
             {tasks.map((task,i) => <Piece key={task} pool={taskPool[i]} dock={[21+i*29,254]} width={27} selected={index === 1} order={i+3}>
-                <div className="crab-build-row crab-task">
+                <div className={cx(assemblyStyles.buildRow, "crab-build-row crab-task")}>
                     <span>{["评审中","开发中","待验收"][i]}</span>
-                    <span className="crab-build-avatar">{["林","周","陈"][i]}</span><strong>{task}</strong>
+                    <span className={assemblyStyles.buildAvatar}>{["林","周","陈"][i]}</span><strong>{task}</strong>
                     <progress max={100} value={Math.round([80,55,32][i] * taskProgress)} /><span>{Math.round([80,55,32][i] * taskProgress)}%</span>
                 </div>
             </Piece>)}
             <Piece pool={[50,219,.42,2]} dock={[50,162]} width={85} selected={index === 2} order={2}>
-                <div className="crab-order-search">
+                <div className={cx(assemblyStyles.orderSearch, "crab-order-search")}>
                     <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg>
                     搜索订单或商品
                 </div>
             </Piece>
             {products.map(([item,price,path],i) => <Piece key={item} pool={productPool[i]} dock={[50,208+i*55]} width={85} selected={index === 2} order={i+3}>
-                <div className="crab-build-row">
+                <div className={cx(assemblyStyles.buildRow, "crab-build-row")}>
                     <svg viewBox="0 0 40 40" fill="currentColor"><rect width="40" height="40" rx="8" opacity=".13"/><path fillRule="evenodd" d={path} /></svg>
                     <strong><span>{item}</span><small> #10{38-i}</small></strong><span>{price}</span>
-                    <span className="crab-build-tag" data-tone={i === 1 ? "warning" : "success"}>{i === 1 ? "待发货" : "已发货"}</span>
+                    <span className={assemblyStyles.buildTag} data-tone={i === 1 ? "warning" : "success"}>{i === 1 ? "待发货" : "已发货"}</span>
                 </div>
             </Piece>)}
         </div>
