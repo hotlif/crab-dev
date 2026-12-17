@@ -41,6 +41,7 @@ try {
     const markup = await html.body();
     const htmlGzip = gzipSync(markup, { level: 9 }).length;
     await page.locator('.crab-build-controls').waitFor();
+    await checkSearchGlyph(page.locator('.crab-docs-rail-search'));
     const measure = responses => Promise.all(responses.map(async response => {
         const body = await response.body();
         return { file: new URL(response.url()).pathname, bytes: body.length, gzip: gzipSync(body, { level: 9 }).length };
@@ -109,10 +110,42 @@ try {
     assert.ok(!exceeded.length, exceeded.map(([name, actual, limit]) =>
         name + ' exceeds budget: ' + actual + ' > ' + limit + ' (+' + (actual - limit) + ')').join('\n'));
     await page.close();
+    await checkDeferredStyles(browser, url);
     for (const viewport of [{ width: 390, height: 844 }, { width: 824, height: 841 }, { width: 1440, height: 900 }]) {
         await checkHomePaint(browser, url, viewport);
     }
 } finally {
     await browser?.close();
     server.close();
+}
+
+async function checkSearchGlyph(trigger) {
+    const icon = trigger.locator('svg');
+    await icon.waitFor();
+    const painted = await icon.evaluate(svg => ['circle', 'path'].every(tag => {
+        const style = globalThis.getComputedStyle(svg.querySelector(tag));
+        return style.fill === 'none' && style.stroke !== 'none' && parseFloat(style.strokeWidth) > 0;
+    }));
+    assert.ok(painted, 'Search lens and handle must render before opening the search dialog');
+}
+
+async function checkDeferredStyles(browser, url) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const searchAssets = [];
+    page.on('request', request => {
+        if (request.url().includes('search-dialog')) searchAssets.push(request.url());
+    });
+    await page.goto(url + 'components/rc-select');
+    await checkSearchGlyph(page.locator('.crab-docs-filter-toggle:visible'));
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const route of ['', 'components/rc-select']) {
+        await page.goto(url + route);
+        await page.getByRole('button', { name: '导航', exact: true }).click();
+        const drawer = page.locator('.crab-docs-mobile-drawer:visible');
+        await drawer.waitFor();
+        const width = await drawer.locator('[data-placement="left"]').first().evaluate(el => el.getBoundingClientRect().width);
+        assert.equal(width, 272, 'Mobile drawer should use the site width on first open');
+    }
+    assert.deepEqual(searchAssets, [], 'Opening navigation should not load search');
+    await page.close();
 }
