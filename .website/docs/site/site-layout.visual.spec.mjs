@@ -426,6 +426,30 @@ for (const mode of ['light', 'dark']) {
     });
 }
 
+test('Site Table keeps the resize indicator visible outside the header until release', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    const grid = await openTableDemo(page, previewOrigin, 'columnResize');
+    const handle = grid.getByRole('columnheader').filter({ hasText: '商品编码' }).getByRole('separator');
+    const opacity = () => handle.evaluate(node => getComputedStyle(node, '::after').opacity);
+    await handle.hover();
+    await expect.poll(opacity).toBe('1');
+    await page.mouse.down();
+    const box = await handle.boundingBox();
+    for (const offset of [150, -50, 120]) {
+        await page.mouse.move(box.x + offset, box.y + box.height + 40);
+        await expect(handle).toHaveAttribute('data-resizing', '');
+        expect(await opacity()).toBe('1');
+    }
+    await page.mouse.up();
+    await expect.poll(opacity).toBe('0');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await handle.hover();
+    await expect.poll(opacity).toBe('1');
+    expect(await handle.evaluate(node => getComputedStyle(node, '::after').transitionDuration)).toBe('0s');
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect.poll(opacity).toBe('0');
+});
+
 test('Site Table reorders child and parent headers and preserves fixed columns', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
     const grid = await openTableDemo(page, previewOrigin, 'columnDrag');
     const child = grid.locator('[data-table-group="work"]');

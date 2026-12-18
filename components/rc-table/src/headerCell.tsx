@@ -312,9 +312,17 @@ function TableHeaderCell<T extends Row>({
                             bottom: 0;
                             right: 0;
                             width: ${token['resize-handle'].indicator.width};
-                        }
-                        &:hover::after, &:focus-visible::after {
                             background-color: ${token['resize-handle'].color};
+                            opacity: 0;
+                            transform: scaleY(.4);
+                            transition: ${token['resize-handle'].indicator.transition};
+                        }
+                        &:hover:not([data-resize-released])::after, &:focus-visible::after, &[data-resizing]::after {
+                            opacity: 1;
+                            transform: scaleY(1);
+                        }
+                        @media (prefers-reduced-motion: reduce) {
+                            &::after { transition: none; }
                         }
                         &:focus-visible {
                             outline: ${token.root["outline-width-focus"]} solid ${token.root["outline-color-focus"]};
@@ -322,8 +330,9 @@ function TableHeaderCell<T extends Row>({
                         }
                     `}
                     onMouseDown={onResizeMouseDown}
+                    onPointerEnter={event => event.currentTarget.removeAttribute('data-resize-released')}
                     onPointerDown={event => {
-                        if (event.pointerType !== 'mouse' && event.isPrimary) onResizeMouseDown(event);
+                        if (event.isPrimary && event.button === 0) onResizeMouseDown(event);
                     }}
                     role="separator"
                     aria-orientation="vertical"
