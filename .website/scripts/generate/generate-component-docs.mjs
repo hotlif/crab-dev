@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 
 import { loadTutorial, validateTeachingInventory, createLearningMap, createHomeExample } from "./generate-tutorials.mjs";
 import { createTokenReferenceData, readButtonStateTokens, readGlobalTokens } from "./generate-token-reference.mjs";
+import { createStabilityReport } from "./render-stability.mjs";
 import { loadLibraryManifest } from "../../../scripts/library-manifest.mjs";
 import { inspectLibrary } from "../../../scripts/library-graph.mjs";
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -98,6 +99,14 @@ async function generateDocsBatch({ check: checkOnly = false } = {}) {
     const outputs = [{ filePath: path.join(websiteDocsDirectory, "navigation.toml"), content: navigation }];
     const readmePath = path.join(repositoryRoot, "README.md");
     outputs.push({ filePath: readmePath, content: updateReadmeInventory(await readFile(readmePath, "utf8"), manifest) });
+    const { report, details } = await createStabilityReport(manifest);
+    outputs.push({ filePath: path.join(generatedDataDirectory, "stability.ts"), content: `// ${GENERATED_MARKER}
+export const stability: Record<string, {
+    lines: number | null; branches: number | null; passed: number | null;
+    visual: string; next: string | null; checks: [string, boolean][];
+}> = ${JSON.stringify(details)};
+` });
+    outputs.push({ filePath: path.join(websiteDocsDirectory, "guides/stability-report.mdx"), content: report });
     outputs.push({ filePath: path.join(websiteDocsDirectory, "guides/design-coverage.mdx"), content: createDesignCoverage(manifest) });
     outputs.push({ filePath: path.join(generatedDataDirectory, "library.ts"), content: await createLibraryData(manifest, websiteDocsDirectory) });
     const dependencies = createDependencyRecords(manifest, await inspectLibrary(manifest));

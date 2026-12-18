@@ -39,6 +39,16 @@ import {
 
 const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "crab-docs-generator-"));
 const tests = [];
+test("稳定性详情覆盖每个包，缺失指标保留待测状态", async () => {
+    const { stabilityDetails } = await import("./render-stability.mjs");
+    const manifest = await loadLibraryManifest();
+    const rows = manifest.packages.map(({ slug }) => ({ slug, checks: [] }));
+    const details = stabilityDetails(manifest, { packages: { "rc-alert": { passed: 12 } } }, rows);
+    assert.deepEqual(Object.keys(details), manifest.packages.map(p => p.slug));
+    assert.equal(details["rc-flex"].lines, null);
+    assert.equal(details["rc-token-global"].passed, null);
+    assert.equal(details["rc-alert"].passed, 12);
+});
 test("导航元数据不携带搜索专用的属性和示例索引", async () => {
     const info = await readFile(new URL("../../docs/_generated/component-info.ts", import.meta.url), "utf8");
     assert.equal(/apiOwners|propertyGroups|exampleIds/.test(info), false);
@@ -255,7 +265,7 @@ test("开始按练习顺序串联可访问的指南，参考资料单独分组",
         "guides/getting-started", "guides/setup", "guides/first-app", "guides/first-button",
         "guides/first-interaction", "guides/first-form", "guides/first-theme", "guides/profile-card",
     ]);
-    assert.deepEqual(section("reference"), ["guides/public-api", "guides/accessibility", "guides/library-architecture", "guides/migration"]);
+    assert.deepEqual(section("reference"), ["guides/public-api", "guides/accessibility", "guides/library-architecture", "guides/stability", "guides/stability-report", "guides/migration"]);
     for (const [index, slug] of lessons.entries()) {
         const source = await readFile(new URL(`../../docs/${slug}.mdx`, import.meta.url), "utf8");
         if (lessons[index + 1]) assert.ok(source.includes(`(/${lessons[index + 1]})`), slug);
