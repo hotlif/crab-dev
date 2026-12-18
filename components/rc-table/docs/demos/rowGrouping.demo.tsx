@@ -7,7 +7,8 @@ import Button from "@crab-dev/rc-button";
 import Table from "../../src/index.js";
 import { employeeRows } from "./_mock.js";
 import { DemoFrame, employeeColumns } from "./_shared.js";
-const rows = employeeRows();
+const rows = employeeRows().sort((a, b) => a.dataRef.region.localeCompare(b.dataRef.region, "zh")
+    || a.dataRef.department.localeCompare(b.dataRef.department, "zh"));
 const fields = employeeColumns();
 const columns = [fields[7], fields[2], ...fields.filter(col => !["$.region", "$.department"].includes(col.name)).map(col => ({ ...col, fixed: undefined }))];
 export default function RowGroupingDemo() {

@@ -21,7 +21,7 @@ const initialColumns: ColumnType<EmployeeRow>[] = [
 export default function ColumnDragDemo() {
     const [columns, setColumns] = useState(initialColumns);
     return <DemoFrame title="人员信息工作台" rows={rows.length} columns={leaf.length}
-        hint="拖拽分组表头整体移动，组内子列可单独排序；工号固定，恢复按钮可还原布局。"
+        hint="拖动分组或组内列，靠近边缘自动滚动。键盘聚焦表头后按空格拿起，左右键移动，Enter 确认，Esc 取消。工号固定。"
         toolbar={<Button onClick={() => setColumns(initialColumns)}>恢复默认列顺序</Button>}
         footer={<p className={noteStyle} role="status">当前布局：{columns.map(col => col.title).join(" → ")}</p>}>
         {(width, height) => <Table aria-label="可调整列顺序的人员信息" width={width} height={height} rows={rows} columns={columns} draggableColumns
