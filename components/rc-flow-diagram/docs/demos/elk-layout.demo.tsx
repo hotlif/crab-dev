@@ -5,7 +5,7 @@ export const meta = {
     description: "FlowDiagram 内置 ELK 布局 + 正交走线。节点可拖拽，边自动绕开节点。切换算法 / 方向后自动重新布局并适应视图。",
 };
 
-import { useEffect, useRef, useState } from '@crab-dev/aot-dom';
+import { bind, useEffect, useRef, useState } from '@crab-dev/aot-dom';
 import FlowDiagram, { FlowNode, FlowEdge, DEFAULT_FLOW_DIAGRAM_PALETTE } from '../../src/index.js';
 import type { FlowDiagramControls, ElkLayoutNode, ElkLayoutEdge } from '../../src/index.js';
 
@@ -74,16 +74,22 @@ const ELK_EDGES: ElkLayoutEdge[] = [
 
 // ─── 布局完成后自动 fitView ───────────────────────────────────────────────────
 
-function AutoFitOnLayout({ loading, controls }: { loading: boolean; controls: FlowDiagramControls }) {
-    // 可变实例状态 ref（例外白名单：跨渲染持有布尔标志，不应触发渲染）
-    const wasLoadingRef = useRef(true);
+function AutoFitOnLayout({ loading, controls, pending }: {
+    loading: boolean;
+    controls: FlowDiagramControls;
+    pending: { current: boolean };
+}) {
     useEffect(() => {
-        const wasLoading = wasLoadingRef.current;
-        wasLoadingRef.current = loading;
-        if (wasLoading && !loading) {
-            const h = requestAnimationFrame(() => controls.fitView(50));
-            return () => cancelAnimationFrame(h);
+        if (loading) {
+            pending.current = true;
+            return;
         }
+        if (!pending.current) return;
+        const frame = requestAnimationFrame(() => {
+            pending.current = false;
+            controls.fitView(50);
+        });
+        return () => cancelAnimationFrame(frame);
     });
     return null;
 }
@@ -91,6 +97,8 @@ function AutoFitOnLayout({ loading, controls }: { loading: boolean; controls: Fl
 // ─── Demo 主体 ────────────────────────────────────────────────────────────────
 
 export default function ElkLayoutDemo() {
+    // 场景会随节点移动重建，布局完成标记必须由场景外的实例持有。
+    const fitPending = useRef(true);
     const [algo, setAlgo] = useState('layered');
     const [dir,  setDir]  = useState('RIGHT');
     const [nodePositions, setNodePositions] = useState<Record<string, { x: number; y: number }>>({});
@@ -131,7 +139,7 @@ export default function ElkLayoutDemo() {
             {/* 画布：FlowDiagram 封装了 Canvas + Viewport + 网格 + ELK + 路由，消费方只需声明数据和渲染内容 */}
             <div className={diagramViewportStyle} role="region" aria-label={`${meta.title}画布，可横向滚动`} tabIndex={0}>
 
-                <FlowDiagram
+                <FlowDiagram stableScene
                     nodes={ELK_NODES}
                     edges={ELK_EDGES}
                     elkOptions={elkOptions}
@@ -141,26 +149,26 @@ export default function ElkLayoutDemo() {
                     height={520}
 
                 >
-                    {({ nodeRects, routes, crossings, loading, controls }) => (
+                    {ctx => (
                         <>
                             {/* 布局完成后自动 fitView（必须在 Canvas 上下文内，由此访问 controls） */}
-                            <AutoFitOnLayout loading={loading} controls={controls} />
+                            <AutoFitOnLayout loading={ctx.loading} controls={ctx.controls} pending={fitPending} />
 
                             {/* 边（zIndex=1，在节点之下） */}
-                            {ELK_EDGES.map(e => {
-                                const pts = routes[e.id]?.points;
+                            {ELK_EDGES.map(e => bind(() => {
+                                const pts = ctx.routes[e.id]?.points;
                                 if (!pts || pts.length < 2) return null;
-                                return <FlowEdge key={e.id} points={pts} crossings={crossings[e.id]} />;
-                            })}
+                                return <FlowEdge key={e.id} points={pts} crossings={ctx.crossings[e.id]} />;
+                            }, () => [ctx.routes[e.id], ctx.crossings[e.id]]))}
 
                             {/* 节点（zIndex=2，始终在边之上） */}
                             {NODE_META.map(meta => {
-                                const rect = nodeRects[meta.id];
+                                const rect = ctx.nodeRects[meta.id];
                                 if (!rect) return null;
                                 return (
                                     <FlowNode
                                         key={meta.id}
-                                        x={rect.x} y={rect.y}
+                                        x={bind(() => ctx.nodeRects[meta.id].x)} y={bind(() => ctx.nodeRects[meta.id].y)}
                                         width={NODE_W} height={NODE_H}
                                         label={meta.label}
                                         fill={CATEGORY_FILL[meta.category]}

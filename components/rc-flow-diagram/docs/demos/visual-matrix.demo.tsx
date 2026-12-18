@@ -1,4 +1,4 @@
-import { useState } from '@crab-dev/aot-dom';
+import { bind, useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import FlowDiagram, { FlowNode, FlowEdge, type ElkLayoutNode, type ElkLayoutEdge, type FlowDiagramRenderContext } from '@crab-dev/rc-flow-diagram';
 import token from '@crab-dev/rc-token-semantic';
@@ -50,7 +50,7 @@ export default function VisualMatrixDemo() {
         </select></label>
         <section aria-label="FlowDiagram visual matrix" className={sceneStyle} data-selection={selected} data-positions={JSON.stringify(positions)}>
             <div role="region" aria-label="流程图滚动区域" tabIndex={0} className={scrollStyle}>
-                <FlowDiagram nodes={visibleNodes} edges={visibleEdges} width={640} height={250} nodePositions={positions}
+                <FlowDiagram stableScene nodes={visibleNodes} edges={visibleEdges} width={640} height={250} nodePositions={positions}
                     elkOptions={mode === 'error' ? { 'elk.algorithm': 'crab.invalid-algorithm' } : undefined}
                     manualRoutes={mode === 'manual-route' ? { 'to-review': { source: 'request', target: 'review', sourcePort: { side: 'bottom', t: 0.5 }, targetPort: { side: 'bottom', t: 0.5 }, waypoints: [{ x: 180, y: 150 }] } } : undefined}
                     onEmptyClick={() => setSelected('')}>
@@ -62,13 +62,14 @@ export default function VisualMatrixDemo() {
                             <button className={nodeControlStyle} type="button" onClick={context.controls.zoomOut}>缩小流程图</button>
                             <button className={nodeControlStyle} type="button" onClick={() => setExported(context.controls.exportPNG())}>导出流程图 PNG</button>
                         </div>
-                        {visibleEdges.map(edge => {
+                        {visibleEdges.map(edge => bind(() => {
                             const points = context.routes[edge.id]?.points;
                             return points && points.length > 1 ? <FlowEdge key={edge.id} points={points} crossings={context.crossings[edge.id]} dashLength={mode === 'motion' ? 6 : 0} gapLength={4} flowSpeed={mode === 'motion' ? 30 : 0} /> : null;
-                        })}
+                        }, () => [context.routes[edge.id], context.crossings[edge.id]]))}
                         {visibleNodes.map(node => {
                             const rect = context.nodeRects[node.id];
-                            return rect ? <FlowNode key={node.id} {...rect} label={mode === 'long-text' ? `${node.id} · 长文本 Enterprise` : node.id}
+                            return rect ? <FlowNode key={node.id} width={node.width} height={node.height}
+                                x={bind(() => context.nodeRects[node.id].x)} y={bind(() => context.nodeRects[node.id].y)} label={mode === 'long-text' ? `${node.id} · 长文本 Enterprise` : node.id}
                                 fill={selected === node.id ? token.color.selection.background : undefined} labelColor={selected === node.id ? token.color.selection.foreground : undefined}
                                 stroke={selected === node.id ? token.color.selection.border : undefined} strokeWidth={selected === node.id ? 2 : 1}
                                 draggable onClick={() => setSelected(node.id)} onDrag={(dx, dy) => move(node.id, rect.x, rect.y, dx, dy)} /> : null;

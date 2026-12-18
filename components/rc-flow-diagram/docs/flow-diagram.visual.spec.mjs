@@ -54,11 +54,17 @@ for (const config of configurations) for (const size of spec.sizes) for (const d
             const canvas = scene.locator('canvas').first();
             await canvas.scrollIntoViewIfNeeded();
             const bounds = await canvas.boundingBox();
+            const toolbar = await scene.getByRole('toolbar').elementHandle();
+            const routes = await status.getAttribute('data-routes');
             const node = JSON.parse(await status.getAttribute('data-node-rects')).request;
             const scale = await canvas.evaluate(element => ({ x: element.getBoundingClientRect().width / element.clientWidth, y: element.getBoundingClientRect().height / element.clientHeight }));
             const start = { x: bounds.x + (node.x + node.width / 2) * scale.x, y: bounds.y + (node.y + node.height / 2) * scale.y };
-            expect(await canvas.evaluate((element, point) => element.ownerDocument.elementFromPoint(point.x, point.y) === element, start)).toBe(true);
+            expect(await canvas.evaluate((element, point) => element.getRootNode().elementFromPoint(point.x, point.y) === element, start)).toBe(true);
             await page.mouse.move(start.x, start.y); await page.mouse.down();
+            await page.mouse.move(start.x + 10 * scale.x, start.y + 12 * scale.y, { steps: 4 });
+            await expect.poll(async () => JSON.parse(await scene.getAttribute('data-positions')).request?.x).toBeCloseTo(node.x + 10, 1);
+            await expect(status).not.toHaveAttribute('data-routes', routes);
+            expect(await toolbar.evaluate(node => node.isConnected)).toBe(true);
             await page.mouse.move(start.x + 25 * scale.x, start.y + 30 * scale.y, { steps: 6 }); await page.mouse.up();
             await expect.poll(async () => JSON.parse(await scene.getAttribute('data-positions')).request).toBeDefined();
             const position = JSON.parse(await scene.getAttribute('data-positions')).request;

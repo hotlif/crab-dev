@@ -1,4 +1,4 @@
-import { flushSync } from '@crab-dev/aot-dom';
+import { bind, flushSync } from '@crab-dev/aot-dom';
 import { type Child } from '@crab-dev/aot-dom';
 import { beforeAll, describe, expect, it, mock } from '@crab-dev/wake/test';
 import { render, renderComponent, fireEvent } from '@crab-dev/wake/test/dom';
@@ -19,6 +19,30 @@ let FlowDiagram: (typeof import('../flow-diagram.js'))['default'];
 beforeAll(async () => { FlowDiagram = (await mock.import<typeof import('../flow-diagram.js')>('../flow-diagram.js')).default; });
 
 describe('controlled diagram layout', () => {
+    it('retains node instances across a large controlled drag in stable scenes', async () => {
+        const nodes = Array.from({ length: 300 }, (_, i) => ({ id: String(i), width: 20, height: 10 }));
+        let renders = 0;
+        const props = {
+            layoutMode: 'manual' as const, stableScene: true, nodes, edges: [],
+            children: (ctx: FlowDiagramRenderContext) => {
+                renders++;
+                return <>{nodes.map(n => <span key={n.id}>{bind(() => ctx.nodeRects[n.id]?.x)}</span>)}</>;
+            },
+        };
+        const view = await renderComponent(FlowDiagram, props);
+        const first = view.container.querySelector('span');
+        const initial = renders;
+        for (let x = 1; x <= 12; x++) {
+            await view.updateProps({ ...props, nodePositions: { '0': { x, y: 0 } } });
+        }
+        expect(renders - initial).toBe(0);
+        expect(view.container.querySelector('span')).toBe(first);
+        expect(first?.textContent).toBe('12');
+        await view.updateProps({ ...props, nodes: nodes.slice(1) });
+        expect(first?.isConnected).toBe(false);
+        await view.updateProps(props);
+        expect(view.container.querySelector('span')?.textContent).toBe('0');
+    });
     it('keeps the selected keyboard node focused and uses the latest controlled geometry', async () => {
         const moved = mock.fn();
         let captured: FlowDiagramRenderContext | undefined;
