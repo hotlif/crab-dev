@@ -23,6 +23,7 @@ const movingRowsStyle = css`
 
 interface Props {
     sortColumns: SortColumn[];
+    prepare: { current: ((changed?: () => boolean) => void) | null };
     top: number;
     bottom: number;
 }
@@ -31,7 +32,7 @@ interface Props {
 function visibleRows(viewport: HTMLElement, layer: HTMLElement, exits?: Map<number, HTMLElement>) {
     const bounds = layer.getBoundingClientRect();
     const rows = new Map<HTMLElement, { index: number; top: number; opacity: number }>();
-    for (const row of viewport.querySelectorAll<HTMLElement>(':scope > [data-row-index]')) {
+    for (const row of viewport.querySelectorAll<HTMLElement>(':scope > :is([data-row-index], [data-table-detail], [data-table-group-row])')) {
         const rect = row.getBoundingClientRect();
         if (rect.bottom <= bounds.top || rect.top >= bounds.bottom) continue;
         rows.set(row, { index: rows.size, top: rect.top - bounds.top, opacity: Number(getComputedStyle(row).opacity) });
@@ -71,6 +72,7 @@ function leavingRow(row: HTMLElement) {
 }
 
 interface Snapshot {
+    expanding: boolean;
     viewport: HTMLElement;
     rows: ReturnType<typeof visibleRows>;
     duration: number;
@@ -86,19 +88,19 @@ export default function SortMotion(props: Props) {
     let snapshot: Snapshot | null = null;
     let previous = { ...props };
 
-    function measure(): Snapshot | null {
+    function measure(expanding = false): Snapshot | null {
         const { sortColumns } = props;
-        if (sortColumns.length === previous.sortColumns.length && sortColumns.every((sort, i) =>
+        if (!expanding && sortColumns.length === previous.sortColumns.length && sortColumns.every((sort, i) =>
             sort.columnName === previous.sortColumns[i].columnName && sort.direction === previous.sortColumns[i].direction)) return null;
         const layer = layerRef.current;
-        const viewport = layer?.parentElement?.querySelector<HTMLElement>('[data-table-sort-viewport]');
+        const viewport = layer?.parentElement?.querySelector<HTMLElement>('[data-table-viewport]');
         const win = layer?.ownerDocument.defaultView;
         if (!layer || !viewport || !win || typeof layer.animate !== 'function') return null;
         const style = win.getComputedStyle(layer);
         const time = style.transitionDuration;
         const duration = parseFloat(time) * (time.endsWith('ms') ? 1 : 1000);
         if (!(duration > 0)) return null;
-        return { viewport, rows: visibleRows(viewport, layer, exits), duration, easing: style.transitionTimingFunction };
+        return { expanding, viewport, rows: visibleRows(viewport, layer, exits), duration, easing: style.transitionTimingFunction };
     }
 
     function update(snapshot: Snapshot | null) {
@@ -115,7 +117,7 @@ export default function SortMotion(props: Props) {
         });
     }
 
-    function play(layer: HTMLElement, { viewport, rows, duration, easing }: Snapshot) {
+    function play(layer: HTMLElement, { expanding, viewport, rows, duration, easing }: Snapshot) {
         const next = visibleRows(viewport, layer);
         const animations: Animation[] = [];
         const media = layer.ownerDocument.defaultView!.matchMedia('(prefers-reduced-motion: reduce)');
@@ -126,6 +128,18 @@ export default function SortMotion(props: Props) {
         for (const [row, position] of next) {
             const from = rows.get(row);
             if (from?.top === position.top && from.opacity === position.opacity) continue;
+            if (expanding) {
+                // Move retained rows from their last painted position. Clip the
+                // detail itself without recomputing the whole virtual axis per frame.
+                const detail = row.hasAttribute('data-table-detail');
+                const offset = from ? from.top - position.top : -6;
+                animations.push(row.animate([
+                    { translate: `0 ${offset}px`, opacity: from?.opacity ?? 0,
+                        clipPath: detail && !from ? 'inset(0 0 100% 0)' : 'inset(0)' },
+                    { translate: '0 0', opacity: position.opacity, clipPath: 'inset(0)' },
+                ], { duration, easing }));
+                continue;
+            }
             const start = from ? `translateY(${from.top - position.top}px)` : 'translateY(150%)';
             const delay = from ? 0 : position.index * stagger + duration * 0.15;
             animations.push(row.animate([
@@ -135,10 +149,17 @@ export default function SortMotion(props: Props) {
         }
         for (const [row, from] of rows) {
             if (next.has(row) || !from.opacity) continue;
-            const visual = row.hasAttribute('data-row-index') ? leavingRow(row) : row;
+            const visual = row.hasAttribute('role') ? leavingRow(row) : row;
             visual.style.top = `${from.top}px`;
             exits.set(from.index, visual);
             layer.append(visual);
+            if (expanding) {
+                animations.push(visual.animate([
+                    { opacity: from.opacity, clipPath: 'inset(0)' },
+                    { opacity: 0, clipPath: 'inset(0 0 100% 0)' },
+                ], { duration: duration * 0.9, easing, fill: 'both' }));
+                continue;
+            }
             animations.push(visual.animate([
                 { opacity: from.opacity, transform: 'none' },
                 { opacity: 0, transform: 'translateY(-100%)' },
@@ -164,8 +185,27 @@ export default function SortMotion(props: Props) {
         });
     }
 
+    // The virtual viewport may reconcile before its sibling motion layer.
+    // Capture on activation, while the old rows are still mounted.
+    let captured: Snapshot | null = null;
+    useLayoutEffect(() => {
+        const handle = props.prepare;
+        handle.current = changed => {
+            if (captured) return;
+            const before = measure(true);
+            captured = before;
+            if (!before) return;
+            queueMicrotask(() => {
+                if (captured !== before) return;
+                captured = null;
+                if (!changed || changed()) update(before);
+            });
+        };
+        return () => { handle.current = null; captured = null; };
+    }, []);
     useBeforeUpdate(() => { snapshot = measure(); });
     useLayoutEffect(() => {
+        if (snapshot) captured = null;
         update(snapshot);
         previous = { ...props };
         snapshot = null;

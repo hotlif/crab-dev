@@ -15,7 +15,7 @@ import { css, cx } from "@crab-dev/css";
 import Checkbox from "@crab-dev/rc-checkbox";
 import Radio from "@crab-dev/rc-radio";
 import Empty from "@crab-dev/rc-empty";
-import { useAnimatedRows, useMediaQuery } from "@crab-dev/rc-hooks";
+import { useMediaQuery } from "@crab-dev/rc-hooks";
 import BodyRow from "./bodyRow.js";
 import TableIconButton from "./iconButton.js";
 import token from "./token.js";
@@ -298,6 +298,16 @@ function TableView<T extends Row>({
         showRowNumber, rowNumberColumnFixed, rowNumberColumnWidth, indexed: indexedRows !== undefined,
     });
 
+    const prepareExpansion = useRef<((changed?: () => boolean) => void) | null>(null);
+    // Before-update still exposes the previous controlled values. Snapshot
+    // geometry here and compare the committed inputs before playing.
+    const controlledExpansion = () => [expandedRowKeys, expandedRowIds, expandedGroupIds];
+    useBeforeUpdate(() => {
+        const before = controlledExpansion();
+        if (before.some(keys => keys != null)) {
+            prepareExpansion.current?.(() => controlledExpansion().some((keys, index) => keys !== before[index]));
+        }
+    });
     const readExpandColumn = bind<ColumnType<T> | null>(() => {
         if (!expandedRowRender) return null;
         const isFixed = expandColumnFixed !== false;
@@ -322,7 +332,7 @@ function TableView<T extends Row>({
                             type="button"
                             aria-expanded={expanded}
                             aria-label={expanded ? messages.table.collapseRow : messages.table.expandRow}
-                            onClick={(e) => { e.stopPropagation(); toggleExpandRow(row.id); }}
+                            onClick={(e) => { e.stopPropagation(); prepareExpansion.current?.(); toggleExpandRow(row.id); }}
                             onMouseDown={(e) => e.stopPropagation()}
                             icon={<svg
                                 width="10"
@@ -378,18 +388,8 @@ function TableView<T extends Row>({
         expandedRowKeys, defaultExpandedRowKeys, onExpandedRowKeysChange,
         expandedRowHeight, getExpandedRowHeight
     });
-    const readMotionRows = useAnimatedRows(() => targetRows, {
-        keyFor: row => row.id,
-        sizeFor: (row, index) => isGroupRow(row) ? row.height ?? groupRowHeight
-            : isExpandedContentRow(row) ? row.height ?? defaultRowHeight : getRowHeight?.(row as T, index) ?? row.height ?? defaultRowHeight,
-        trigger: JSON.stringify([...expandedKeySet].map(key => [typeof key, String(key)])),
-        rootRef: interactionRootRef,
-        motionProperty: '--table-row-motion',
-        canAnimate: isExpandedContentRow,
-        enabled: isExpansion,
-    });
-    // Exception: downstream layout/selection effects depend on stable row identity.
-    const readDisplayRows = bind(() => !isExpansion ? targetRows : readMotionRows().map(row => isExpandedContentRow(row.item) ? { ...row.item, height: row.size } : row.item), () => [isExpansion ? readMotionRows() : targetRows]);
+    // The virtual grid owns final geometry. Only mounted rows participate in motion.
+    const readDisplayRows = () => targetRows;
 
     // displayRows 确定后同步序号映射（直接写 ref，不触发 re-render）
     if (!indexedRows) syncRowNumbers(readDisplayRows());
@@ -433,7 +433,7 @@ function TableView<T extends Row>({
         if (!meta) return undefined;
         let onTreeToggle = readTreeToggleHandlers().get((row as T).id);
         if (!onTreeToggle) {
-            onTreeToggle = () => toggleTreeRow((row as T).id);
+            onTreeToggle = () => { prepareExpansion.current?.(); toggleTreeRow((row as T).id); };
             readTreeToggleHandlers().set((row as T).id, onTreeToggle);
         }
         return {
@@ -592,7 +592,7 @@ function TableView<T extends Row>({
     const renderGroupBannerRow = (rowIndex: number, groupRow: InternalGroupRow<T>, columnRange: [number, number],
         { leftSpacer, rightSpacer }: ColumnSpacers, rowVersion: object): Child => {
         const { meta } = groupRow.dataRef;
-        const handleToggle = () => { toggleGroup(meta.groupId); };
+        const handleToggle = () => { prepareExpansion.current?.(); toggleGroup(meta.groupId); };
         const valueText = meta.value == null || meta.value === "" ? messages.table.emptyValue : String(meta.value);
 
         const renderBannerContent = (currentColumn: ColumnType<T>, columnIndex: number, isGroupColumn: boolean) => {
@@ -720,6 +720,7 @@ function TableView<T extends Row>({
         return (
             <BodyRow
                 key={`table-group-row-${meta.groupId}`}
+                data-table-group-row=""
                 style={{ height: px(gridTemplateRows[rowIndex]), width: px(actualHeight) }}
                 role="row"
                 renderVersion={rowVersion}
@@ -839,8 +840,7 @@ function TableView<T extends Row>({
                 bodyRows.push(
                     <BodyRow
                         key={`table-expanded-row-${String(currentRow.id)}`}
-                        inert={readMotionRows()[rowIndex]?.exiting}
-                        aria-hidden={readMotionRows()[rowIndex]?.exiting || undefined}
+                        data-table-detail=""
                         className={css`overflow: clip;`}
                         style={{ height: px(gridTemplateRows[rowIndex]), width: px(actualHeight) }}
                         role="row"
@@ -1380,7 +1380,8 @@ function TableView<T extends Row>({
                 overscanColumnCount={1}
                 {...renderer}
             />
-            {animateSort && <SortMotion key="sort-motion" sortColumns={sortColumns} top={reservedTopPx} bottom={showSummary ? summaryRowHeight : 0} />}
+            {(animateSort || isTree || isExpansion || isGrouped) && <SortMotion key="sort-motion"
+                prepare={prepareExpansion} sortColumns={animateSort ? sortColumns : []} top={reservedTopPx} bottom={showSummary ? summaryRowHeight : 0} />}
             {pasteError && <div role="alert" className={feedbackStyle}>{pasteError}</div>}
             {errors && <div role="alert" className={feedbackStyle}>
                 {errors.message}
