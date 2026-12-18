@@ -1,6 +1,43 @@
 import { type DOMEvent, type Ref, useEffect, useRef, useState } from "@crab-dev/aot-dom";
 
-export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
+// A flat grid with explicit widths can preview a drag on the mounted column.
+// Keep the virtual geometry authoritative for grouped, pinned and auto-size changes.
+function previewColumn(handle: HTMLElement, index: number, start: number) {
+    const viewport = handle.closest<HTMLElement>('[data-table-viewport]');
+    const group = handle.closest<HTMLElement>('[role="rowgroup"]');
+    if (!viewport || !group) return;
+    const total = parseFloat(group.style.width);
+    if (!Number.isFinite(total) || total <= viewport.clientWidth) return;
+    const rows = [group, ...viewport.querySelectorAll<HTMLElement>(
+        ':scope > [data-row-index], :scope > [role="rowgroup"] > [role="row"]')];
+    const cells = rows.flatMap(row => {
+        const cell = row.querySelector<HTMLElement>(`:scope > [aria-colindex="${index + 1}"]`);
+        return cell ? [cell] : [];
+    });
+    const left = viewport.scrollLeft;
+    const top = viewport.scrollTop;
+    // Shrinking beyond mounted columns needs a fresh virtual window to avoid a blank strip.
+    const headers = group.querySelectorAll<HTMLElement>('[role="columnheader"]');
+    const edge = headers[headers.length - 1];
+    if (!edge) return;
+    const spare = edge.getBoundingClientRect().right - viewport.getBoundingClientRect().right;
+    const write = (width: number) => {
+        for (const cell of cells) cell.style.width = width + 'px';
+        for (const row of rows) row.style.width = (total + width - start) + 'px';
+    };
+    return {
+        update(width: number) {
+            if (left !== viewport.scrollLeft || top !== viewport.scrollTop ||
+                start - width > spare || total + width - start < left + viewport.clientWidth) return false;
+            write(width);
+            return true;
+        },
+        restore() { write(start); },
+    };
+}
+
+export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef, canPreview }: {
+    canPreview?: (index: number) => boolean
     bottomColumnsRef: Ref<{ name: string }[]>
     rootRef?: Ref<HTMLElement | null>
     onColumnResize?: (columnName: string, width: number) => void
@@ -29,6 +66,8 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
     };
     const resizeDragRef = useRef<{ handle: HTMLElement; columnName: string; startX: number; startWidth: number } | null>(null);
     const gridTemplateColumnsRef = useRef<number[]>([]) as Ref<number[]>;
+    const preview = useRef<ReturnType<typeof previewColumn>>(undefined);
+    const pendingCommit = useRef(0);
     const pointer = useRef<number | null>(null);
     const resizeFrameRef = useRef<number | null>(null);
     const pendingResizeRef = useRef<{ columnName: string; width: number } | null>(null);
@@ -46,6 +85,8 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
     const endResize = () => {
         const drag = resizeDragRef.current;
         if (!drag) return;
+        preview.current?.restore();
+        preview.current = undefined;
         resizeDragRef.current = null;
         if (resizeFrameRef.current !== null) cancelAnimationFrame(resizeFrameRef.current);
         resizeFrameRef.current = null;
@@ -73,6 +114,7 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
                 userSelect: body.style.userSelect,
             };
         }
+        pendingCommit.current++;
         pointer.current = 'pointerId' in e ? Number(e.pointerId) : null;
         const handle = e.currentTarget;
         if (pointer.current !== null && e.isTrusted) handle.setPointerCapture?.(pointer.current);
@@ -83,6 +125,9 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
             startX: e.clientX,
             startWidth: gridTemplateColumnsRef.current[columnIndex],
         };
+        if (canPreview?.(columnIndex)) {
+            preview.current = previewColumn(handle, columnIndex, resizeDragRef.current.startWidth);
+        }
         body.style.cursor = "col-resize";
         body.style.userSelect = "none";
     };
@@ -111,16 +156,34 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
                 resizeFrameRef.current = null;
                 const pending = pendingResizeRef.current;
                 pendingResizeRef.current = null;
-                if (pending) setResizedWidths(prev => ({ ...prev, [pending.columnName]: pending.width }));
+                if (!pending || preview.current?.update(pending.width)) return;
+                preview.current?.restore();
+                preview.current = undefined;
+                setResizedWidths(prev => ({ ...prev, [pending.columnName]: pending.width }));
             });
         };
         const onMouseUp = (e: MouseEvent) => {
             if (!resizeDragRef.current) return;
             const { columnName, startX, startWidth } = resizeDragRef.current;
             const newWidth = Math.max(MIN_COL_WIDTH, startWidth + e.clientX - startX);
+            const localPreview = preview.current;
             endResize();
-            setResizedWidths(prev => ({ ...prev, [columnName]: newWidth }));
-            onColumnResize?.(columnName, newWidth);
+            const commit = () => setResizedWidths(prev => prev[columnName] === newWidth
+                ? prev : { ...prev, [columnName]: newWidth });
+            if (!localPreview || !onColumnResize) {
+                commit();
+                onColumnResize?.(columnName, newWidth);
+                return;
+            }
+            // Let a controlled owner supply the authoritative width first. A listener
+            // that only records the event still gets the local update before paint.
+            const ticket = ++pendingCommit.current;
+            const declared = declaredWidths.current.get(columnName);
+            onColumnResize(columnName, newWidth);
+            queueMicrotask(() => {
+                if (pendingCommit.current === ticket && declaredWidths.current.get(columnName) === declared
+                    && startWidth !== newWidth) commit();
+            });
         };
         const pointerMove = (event: Event) => {
             if ((event as PointerEvent).pointerId === pointer.current) onMouseMove(event as PointerEvent);
@@ -137,6 +200,7 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
         target.addEventListener("mousemove", onMouseMove as EventListener);
         target.addEventListener("mouseup", onMouseUp as EventListener);
         return () => {
+            pendingCommit.current++;
             target.removeEventListener('pointermove', pointerMove);
             target.removeEventListener('pointerup', pointerEnd);
             target.removeEventListener('pointercancel', pointerEnd);

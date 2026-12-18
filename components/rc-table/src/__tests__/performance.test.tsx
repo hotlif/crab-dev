@@ -57,6 +57,22 @@ async function wheelStep(options: { smoothWheel?: boolean } = {}) {
 }
 
 describe("Table performance regressions", () => {
+    it("only reads default content when a custom renderer requests it", async () => {
+        const reads = mock.fn(() => "original");
+        const rows = [{ id: 1, dataRef: { get left() { return reads(); }, get right() { return reads(); } } }];
+        const { container } = await render(<Table width={260} height={130} rows={rows} columns={[
+            { name: "$.left", title: "Left", width: 120, render: () => "replacement" },
+            { name: "$.right", title: "Right", width: 120, render: props => {
+                const original = props.originalElement;
+                expect(props.originalElement).toBe(original);
+                return original;
+            } },
+        ]} />);
+        expect(container.textContent).toContain("replacement");
+        expect(container.textContent).toContain("original");
+        expect(reads).toHaveBeenCalledTimes(1);
+    });
+
     it("samples derived column and row props once per update", async () => {
         const reads = { columns: 0, rows: 0 };
         const list = (value: number): ValueRow[] => {

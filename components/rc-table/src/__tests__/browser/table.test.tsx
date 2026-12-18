@@ -10,7 +10,7 @@ import type { ColumnType, Row } from '../../types.js';
 // prepared by test:browser. Source CSS mocks cannot expose inline baselines.
 import Table from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
-import { flushSync } from "@crab-dev/aot-dom";
+import { flushSync, useState } from "@crab-dev/aot-dom";
 
 interface GeometryRow extends Row { dataRef: Record<string, string>; }
 const ROW_COUNT = 200;
@@ -331,6 +331,71 @@ describe('Table fixed columns with real CSS and browser layout', () => {
                 expect(document.elementFromPoint(rect.left + x, rect.top + 16)).toBe(toolbar);
             }
         }
+    });
+
+    it('previews flat column widths locally and rolls back on blur', async () => {
+        const resized = mock.fn();
+        const fields = [{ name: 'name', width: 120, title: 'Name' }, { name: 'more', width: 300, title: 'More' }];
+        const { container } = await render(<><style>{compiledCss}</style>
+            <Table width={300} height={180} rows={fixedRows} columns={fields} resizable onColumnResize={resized} /></>);
+        await settleLayout();
+        const handle = requiredElement<HTMLElement>(container, '[role="separator"]');
+        const cell = requiredElement<HTMLElement>(container, '[data-row-index="0"] [aria-colindex="1"]');
+        await fireEvent(handle, new MouseEvent('mousedown', { bubbles: true, clientX: 100 }));
+        await fireEvent(document.body, new MouseEvent('mousemove', { bubbles: true, clientX: 160 }));
+        await settleLayout();
+        expect(cell.getBoundingClientRect().width).toBe(180);
+        expect(handle.parentElement!.getBoundingClientRect().width).toBe(180);
+        expect(resized).not.toHaveBeenCalled();
+        window.dispatchEvent(new Event('blur'));
+        await settleLayout();
+        expect(cell.getBoundingClientRect().width).toBe(120);
+        expect(resized).not.toHaveBeenCalled();
+    });
+
+    for (const controlled of [false, true]) {
+        it(`commits a preview once with a ${controlled ? 'controlled' : 'notification-only'} resize callback`, async () => {
+            const resized = mock.fn();
+            function Fixture() {
+                const [width, setWidth] = useState(120);
+                const fields = [{ name: 'name', title: 'Name', width }, { name: 'more', title: 'More', width: 300 }];
+                return <Table width={300} height={180} rows={fixedRows} columns={fields} resizable
+                    onColumnResize={(name, next) => {
+                        resized(name, next);
+                        if (controlled) setWidth(Math.min(next, 160));
+                    }} />;
+            }
+            const { container } = await render(<><style>{compiledCss}</style><Fixture /></>);
+            await settleLayout();
+            const handle = requiredElement<HTMLElement>(container, '[role="separator"]');
+            await fireEvent(handle, new MouseEvent('mousedown', { bubbles: true, clientX: 100 }));
+            await fireEvent(document.body, new MouseEvent('mousemove', { bubbles: true, clientX: 160 }));
+            await settleLayout();
+            await fireEvent(document.body, new MouseEvent('mouseup', { bubbles: true, clientX: 160 }));
+            await settleLayout();
+            expect(resized).toHaveBeenCalledTimes(1);
+            expect(resized).toHaveBeenCalledWith('name', 180);
+            for (const selector of ['[role="columnheader"]', '[data-row-index="0"] [aria-colindex="1"]']) {
+                expect(requiredElement<HTMLElement>(container, selector).getBoundingClientRect().width).toBe(controlled ? 160 : 180);
+            }
+        });
+    }
+
+    it('updates only the resized width and refreshes changed values in retained cells', async () => {
+        const props = (width: number, more: string) => ({
+            width: 300, height: 180, resizable: true,
+            rows: [{ id: 1, dataRef: { name: "One", more } }],
+            columns: [{ name: "$.name", title: "Name", width }, { name: "$.more", title: "More", width: 300 }],
+        });
+        const { container, updateProps } = await renderComponent(Table<Row>, props(120, "Old"));
+        const cell = () => requiredElement<HTMLElement>(container, '[data-row-index="0"] [aria-colindex="2"]');
+        const original = cell();
+        await updateProps(props(160, "Old"));
+        expect(cell()).toBe(original);
+        expect(cell().style.width).toBe("300px");
+        expect(requiredElement<HTMLElement>(container, '[data-row-index="0"] [aria-colindex="1"]').style.width).toBe("160px");
+        await updateProps(props(160, "New"));
+        expect(cell().textContent).toContain("New");
     });
 
     it('keeps shallow pinned groups above scrolling three-level headers', async () => {

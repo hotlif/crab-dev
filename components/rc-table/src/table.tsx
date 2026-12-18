@@ -19,7 +19,8 @@ import { useMediaQuery } from "@crab-dev/rc-hooks";
 import BodyRow from "./bodyRow.js";
 import TableIconButton from "./iconButton.js";
 import token from "./token.js";
-import TableBodyCell from "./bodyCell.js";
+import { getDataValueAccessor } from "./valueAccess.js";
+import TableBodyCell, { flexCellStyle, renderReadOnlyContent, baseCellStyle, directTextCellStyle, plainCellPaddingStyle, selectedCellStyle, getBorderStyle, selectionOutline } from "./bodyCell.js";
 import TableHeaderCell from "./headerCell.js";
 import { type HeaderCellType, makeCellIdentityKey, getMergedCellSize } from "./util.js";
 import type { ColumnType, MergeCell, Row, TableRowRange } from "./types.js";
@@ -408,13 +409,17 @@ function TableView<T extends Row>({
     const bottomColumnsRef = useRef<ColumnType<T>[]>([]);
 
     const { resizedWidths, syncColumnWidths, handleResizeMouseDown, handleResizeKeyDown, gridTemplateColumnsRef } = useColumnResize({
-        bottomColumnsRef, onColumnResize, rootRef: interactionRootRef
+        bottomColumnsRef, onColumnResize, rootRef: interactionRootRef,
+        canPreview: index => maxDepth === 1 && !bottomColumns[index]?.fixed
+            && !showSummary && !isFilterEnabled && !isExpansion && !isGrouped && !isTree
+            && !indexedRows && !mergeCells.length && !editType
+            && bottomColumns.every(column => column.width != null)
     });
 
     const {
         sColumns,
         bottomColumns, maxDepth, headerCells, headerCellOriginByRow, topLevelHeaderCellOriginByColumn, headerGridTemplateRows,
-        gridTemplateColumns, fixedLeftColumns, fixedRightColumns,
+        gridTemplateColumns,
         fixedLeftColumnsIdx, fixedRightColumnsIdx, actualHeight,
         stickyLeftOffsets, stickyRightOffsets, columnByName,
         gridTemplateRows, skipCellSet, mergeCellMap, mergeCellsByCoveredRow, mergeCellsByCoveredColumn, getCellKey
@@ -748,11 +753,64 @@ function TableView<T extends Row>({
     };
 
     // Cached only for this render version and the currently mounted rows/columns.
+    // All direct cells share these listeners. Read coordinates only on input,
+    // never while constructing a new virtual row.
+    type CellMouseEvent = Parameters<typeof handleCellMouseDown>[2];
+    const directCellListener = (listener: typeof handleCellMouseDown) => (event: CellMouseEvent) => {
+        const cell = event.currentTarget;
+        const row = cell.parentElement?.getAttribute("data-row-index");
+        const column = cell.getAttribute("aria-colindex");
+        if (row != null && column != null) listener(Number(row), Number(column) - 1, event);
+    };
+    const onDirectMouseDown = directCellListener(handleCellMouseDown);
+    const onDirectMouseEnter = directCellListener(handleCellMouseEnter);
+
+    // Within a width update only primitive, unfocused cells can be shared.
+    // The window owns the cache, so no offscreen rows or old renderers accumulate.
+    type TextCell = {
+        value: string | number; name: string; className: string; width: string | null | undefined;
+        align: string; direction: string; element: Child;
+    };
+    const mountedText = useRef(new Map<number, Map<number, TextCell>>());
     type MountedRow = { element: Child; cells: Map<number, Child>; window: object };
+    const prepareBodyColumns = (columnRenderStart: number, columnEnd: number) => {
+        // Text cells need no component state, edit effects or per-cell data bindings.
+        const plainRows = !mergeCellMap.size && !isTree && !editType && !editedCellKeys.size;
+        const prepareColumn = (columnIndex: number, fixed?: "left" | "right") => {
+            const column = bottomColumns[columnIndex];
+            const isLastColumn = columnIndex === bottomColumns.length - 1
+                || (!fixed && fixedRightColumnsIdx.length > 0 && columnIndex === fixedRightColumnsIdx[0] - 1);
+            const style = {
+                width: px(gridTemplateColumns[columnIndex]),
+                left: fixed === "left" ? px(stickyLeftOffsets[columnIndex]) : undefined,
+                right: fixed === "right" ? px(stickyRightOffsets[columnIndex]) : undefined,
+            };
+            const align = Array.isArray(column.align) ? column.align[1] : column.align ?? "left";
+            const custom = !!column.render;
+            const canRender = !custom || (!highlightKeyword && !rowSelection && !isExpansion && !isGrouped
+                && column.name !== ROW_NUMBER_COLUMN_NAME);
+            const text = plainRows && !column.editRender && align && canRender ? {
+                accessor: getDataValueAccessor(column.name),
+                style: custom ? style : { ...style, textAlign: align },
+                align,
+                className: cx(baseCellStyle, custom ? flexCellStyle : directTextCellStyle, fixed ? css`position: sticky;` : css`position: relative;`,
+                    getBorderStyle(fixed, isLastColumn), !custom && plainCellPaddingStyle, fixed && fixedCellBgWithRowVar),
+            } : undefined;
+            return { columnIndex, column, fixed, isLastColumn, style, text, key: makeColumnKey(column.name) };
+        };
+        const windowColumns = [];
+        for (let columnIndex = columnRenderStart; columnIndex <= columnEnd; columnIndex += 1) {
+            if (!bottomColumns[columnIndex].fixed) windowColumns.push(prepareColumn(columnIndex));
+        }
+        const pinnedLeft = fixedLeftColumnsIdx.map(index => prepareColumn(index, "left"));
+        const pinnedRight = fixedRightColumnsIdx.map(index => prepareColumn(index, "right"));
+        return { windowColumns, pinnedLeft, pinnedRight };
+    };
+
     // ====== 渲染：body ======
     const generateBodyElement = (
         rowRange: [number, number], columnRange: [number, number], padding: VirtualPadding, spacers: ColumnSpacers, rowVersion: object,
-        rowElements: Map<number, MountedRow>, columnWindow: object,
+        rowElements: Map<number, MountedRow>, columnWindow: object, columnsForWindow: typeof prepareBodyColumns,
     ) => {
         const mergeIntersectsRenderedColumns = (mergeCell: MergeCell) => {
             const mergeEnd = mergeCell.columnIndex + mergeCell.colSpan;
@@ -800,21 +858,18 @@ function TableView<T extends Row>({
         }
         const bodyLeftSpacer = horizontalSpacer("left", padding.left - leftPaddingCompensation);
         const bodyRows: Child[] = [verticalSpacer("top", padding.top - topPaddingCompensation)];
-        const windowColumns = [];
-        for (let columnIndex = columnRenderStart; columnIndex <= columnRange[1]; columnIndex += 1) {
-            const column = bottomColumns[columnIndex];
-            if (column.fixed === "left" || column.fixed === "right") continue;
-            windowColumns.push({
-                columnIndex, column, key: makeColumnKey(column.name),
-                style: { width: px(gridTemplateColumns[columnIndex]) },
-                isLastColumn: columnIndex === bottomColumns.length - 1
-                    || (fixedRightColumnsIdx.length > 0 && columnIndex === fixedRightColumnsIdx[0] - 1),
-            });
-        }
+        const { windowColumns, pinnedLeft, pinnedRight } = columnsForWindow(columnRenderStart, columnRange[1]);
+        const keyword = highlightKeyword?.toLowerCase();
         const hasMergeCells = mergeCellMap.size > 0;
 
         const range = { startIndex: rowRange[0], endIndex: rowRange[1] + 1 };
         const rowIndexOffset = maxDepth + (isFilterEnabled ? 1 : 0) + 1;
+        const hasSelection = !!dragRect || committedSelectCells.length > 0;
+        const cacheText = resizable && !hasMergeCells && !indexedRows && !isTree && !isGrouped && !isExpansion && !editType;
+        const cache = mountedText.current;
+        for (const index of cache.keys()) {
+            if (!cacheText || index < renderStart || index > rowRange[1]) cache.delete(index);
+        }
         for (const index of rowElements.keys()) {
             if (index < renderStart || index > rowRange[1]) rowElements.delete(index);
         }
@@ -884,23 +939,65 @@ function TableView<T extends Row>({
             const activeCellProps = (c: number) => anchorCell?.rowId === currentRow.id && anchorCell.columnIndex === c
                 ? { id: cellIdPrefix + '-' + rowIndex + '-' + c, ref: activeCellRef } : undefined;
             const cells = new Map<number, Child>();
+            const previous = cache.get(rowIndex);
+            const plain = cacheText ? new Map<number, TextCell>() : undefined;
+            if (plain) cache.set(rowIndex, plain);
             const reuse = hasMergeCells ? undefined : retained?.cells;
-            const tableCells: Child[] = [];
-            for (const { columnIndex, column, key, style, isLastColumn } of windowColumns) {
+            const makeCell = ({ columnIndex, column, fixed, key, style, isLastColumn, text }: (typeof windowColumns)[number]) => {
                 const existing = reuse?.get(columnIndex);
                 if (existing !== undefined) {
+                    const cached = previous?.get(columnIndex);
+                    if (cached) plain?.set(columnIndex, cached);
                     cells.set(columnIndex, existing);
-                    tableCells.push(existing);
-                    continue;
+                    return existing;
                 }
                 const currentCellKey = hasMergeCells ? getCellKey(rowIndex, columnIndex) : undefined;
                 const isSkipCell = currentCellKey !== undefined && skipCellSet.has(currentCellKey);
                 const mergeCell = currentCellKey === undefined ? undefined : mergeCellMap.get(currentCellKey);
+                const selection = !hasSelection || (isEditingThisRow && !fixed) ? undefined : getCellSelectionState(rowIndex, columnIndex, mergeCell);
+                const values = column.render ? undefined : text?.accessor.getAll(currentRow.dataRef);
+                const value = values?.length === 1 ? values[0] : values?.length === 0 ? "" : undefined;
+                if (text && (column.render || ((typeof value === "string" || typeof value === "number")
+                    && (!keyword || !String(value).toLowerCase().includes(keyword))))) {
+                    const active = activeCellProps(columnIndex);
+                    const reusable = plain && !fixed && !column.render && !selection && !active;
+                    const cached = reusable ? previous?.get(columnIndex) : undefined;
+                    if (cached && cached.value === value && cached.name === column.name && cached.className === text.className
+                        && cached.width === style.width && cached.align === text.align && cached.direction === direction) {
+                        plain?.set(columnIndex, cached);
+                        cells.set(columnIndex, cached.element);
+                        return cached.element;
+                    }
+                    const content = column.render
+                        ? renderReadOnlyContent({ row: currentRow as T, column, rowIndex, columnIndex, align: text.align, keyword: highlightKeyword })
+                        : value as Child;
+                    const cell = !selection && !active
+                        ? <div key={key} dir={direction} data-col-index={fixed ? undefined : columnIndex}
+                            className={text.className} style={text.style} role="gridcell"
+                            aria-colindex={columnIndex + 1} aria-selected={false}
+                            onMouseDown={onDirectMouseDown} onMouseEnter={onDirectMouseEnter}>{content}</div>
+                        : <div key={key} dir={direction} data-col-index={fixed ? undefined : columnIndex}
+                            className={selection?.selected && !selection.isAnchor ? cx(text.className, selectedCellStyle) : text.className}
+                            style={text.style}
+                            role="gridcell" aria-colindex={columnIndex + 1} aria-selected={selection?.selected ?? false}
+                            onMouseDown={onDirectMouseDown}
+                            onMouseEnter={onDirectMouseEnter}
+                            {...active}
+                        >{content}{selection?.selected && selectionOutline(selection)}</div>;
+                    if (reusable) plain.set(columnIndex, {
+                        value: value as string | number, name: column.name, className: text.className,
+                        width: style.width, align: text.align, direction, element: cell,
+                    });
+                    cells.set(columnIndex, cell);
+                    return cell;
+                }
                 const cell = (
                     <TableBodyCell
                         key={key}
                         dir={direction}
-                        data-col-index={columnIndex}
+                        data-col-index={fixed ? undefined : columnIndex}
+                        fixed={fixed}
+                        className={fixed && !isSkipCell ? (isEditingThisRow ? fixedCellRowEditBgStyle : fixedCellBgWithRowVar) : undefined}
                         row={currentRow as T}
                         rowIndex={rowIndex}
                         columnIndex={columnIndex}
@@ -913,7 +1010,7 @@ function TableView<T extends Row>({
                         isLastColumn={isLastColumn}
                         isEdited={editedCellKeys.size > 0 && editedCellKeys.has(makeCellIdentityKey(currentRow.id, column.name))}
                         onCellCommit={handleCellCommit}
-                        selection={isEditingThisRow ? undefined : getCellSelectionState(rowIndex, columnIndex, mergeCell)}
+                        selection={selection}
                         dataVersion={undoDataVersion}
                         renderVersion={column.name === SELECTION_COLUMN_NAME ? readSelectionRenderVersion() : undefined}
                         tableRenderVersion={rowVersion}
@@ -929,61 +1026,14 @@ function TableView<T extends Row>({
                     />
                 );
                 cells.set(columnIndex, cell);
-                tableCells.push(cell);
-            }
-
-            const makeFixedBodyCell = (column: ColumnType<T>, columnIndex: number, fixed: "left" | "right") => {
-                const existing = reuse?.get(columnIndex);
-                if (existing !== undefined) {
-                    cells.set(columnIndex, existing);
-                    return existing;
-                }
-                const currentCellKey = hasMergeCells ? getCellKey(rowIndex, columnIndex) : undefined;
-                const isSkipCell = currentCellKey !== undefined && skipCellSet.has(currentCellKey);
-                const mergeCell = currentCellKey === undefined ? undefined : mergeCellMap.get(currentCellKey);
-                const cell = (
-                    <TableBodyCell
-                        className={cx.call(undefined, !isSkipCell && (isEditingThisRow ? fixedCellRowEditBgStyle : fixedCellBgWithRowVar))}
-                        dir={direction}
-                        key={makeColumnKey(column.name)}
-                        row={currentRow as T}
-                        rowIndex={rowIndex}
-                        columnIndex={columnIndex}
-                        column={column}
-                        isSkipCell={isSkipCell}
-                        mergeCell={mergeCell}
-                        gridTemplateColumns={gridTemplateColumns}
-                        gridTemplateRows={gridTemplateRows}
-                        fixed={fixed}
-                        dataVersion={undoDataVersion}
-                        editType={editType}
-                        isLastColumn={columnIndex === bottomColumns.length - 1}
-                        isEdited={editedCellKeys.size > 0 && editedCellKeys.has(makeCellIdentityKey(currentRow.id, column.name))}
-                        onCellCommit={handleCellCommit}
-                        selection={getCellSelectionState(rowIndex, columnIndex, mergeCell)}
-                        renderVersion={column.name === SELECTION_COLUMN_NAME ? readSelectionRenderVersion() : undefined}
-                        tableRenderVersion={rowVersion}
-                        highlightKeyword={highlightKeyword}
-                        activeOccurrenceInCell={activeMatchMeta?.rowIndex === rowIndex && activeMatchMeta?.columnIndex === columnIndex ? activeMatchMeta.occurrenceInCell : undefined}
-                        onCellMouseDown={isEditingThisRow ? undefined : handleCellMouseDown}
-                        onCellMouseEnter={isEditingThisRow ? undefined : handleCellMouseEnter}
-                        style={{
-                            width: px(gridTemplateColumns[columnIndex]),
-                            [fixed === "left" ? "left" : "right"]: px(fixed === "left"
-                                ? stickyLeftOffsets[columnIndex]
-                                : stickyRightOffsets[columnIndex])
-                        }}
-                        {...activeCellProps(columnIndex)}
-                        {...getTreeCellProps(currentRow, columnIndex)}
-                        {...getRowEditCellProps(column)}
-                        {...getCellNavProps(rowIndex, columnIndex)}
-                    />
-                );
-                cells.set(columnIndex, cell);
                 return cell;
             };
 
             const rowHeight = readIndexedAxis()?.itemSize ?? gridTemplateRows[rowIndex];
+            // Build once so evaluating row children cannot recreate cells or invoke renderers again.
+            const leftCells = pinnedLeft.map(makeCell);
+            const centerCells = windowColumns.map(makeCell);
+            const rightCells = pinnedRight.map(makeCell);
             const rowElement = (
                 <BodyRow
                     key={makeRowKey((currentRow as T).id)}
@@ -1010,11 +1060,11 @@ function TableView<T extends Row>({
                     virtualWindowKey={`${columnRenderStart}:${columnRange[0]}:${columnRange[1]}`}
                 >
                     {isEditingThisRow && <div key="edit-border" className={rowEditBorderOverlayStyle} aria-hidden />}
-                    {fixedLeftColumns.map((column, index) => makeFixedBodyCell(column, fixedLeftColumnsIdx[index], "left"))}
+                    {leftCells}
                     {bodyLeftSpacer}
-                    {tableCells}
+                    {centerCells}
                     {spacers.rightSpacer}
-                    {fixedRightColumns.map((column, index) => makeFixedBodyCell(column, fixedRightColumnsIdx[index], "right"))}
+                    {rightCells}
                     {isEditingThisRow && (
                         <div
                             key="edit-actions"
@@ -1127,7 +1177,8 @@ function TableView<T extends Row>({
     };
 
     // ====== 渲染：表头 ======
-    const generateHeaderElement = (columnRange: [number, number], leftPadding: number, { leftSpacer, rightSpacer }: ColumnSpacers, rowVersion: object) => {
+    type HeaderWindow = Map<number, Child>;
+    const generateHeaderElement = (previous: HeaderWindow, next: HeaderWindow, columnRange: [number, number], leftPadding: number, { leftSpacer, rightSpacer }: ColumnSpacers, rowVersion: object) => {
         const getMergeCell = (cell?: HeaderCellType<T> | null) => cell
             ? { rowIndex: cell.rowIndex, columnIndex: cell.columnIndex, rowSpan: cell.rowSpan, colSpan: cell.colSpan }
             : undefined;
@@ -1161,6 +1212,12 @@ function TableView<T extends Row>({
             const leftPaddingCompensation = getHeaderRowLeftPaddingCompensation(renderStart, columnRange[0]);
 
             const makeHeaderCell = (columnIndex: number, extraClassName?: string, extraStyle?: CSSProperties) => {
+                const index = r * bottomColumns.length + columnIndex;
+                const retained = previous.get(index);
+                if (retained !== undefined) {
+                    next.set(index, retained);
+                    return retained;
+                }
                 const cell = headerCells[r]?.[columnIndex] ?? null;
                 const isSkipCell = cell === null;
                 const isLeafColumn = !cell?.column?.children?.length;
@@ -1209,7 +1266,7 @@ function TableView<T extends Row>({
                 const span = mergeCell && !isSkipCell && (mergeCell.colSpan || mergeCell.rowSpan)
                     ? getMergedCellSize({ mergeCell, gridTemplateColumns, gridTemplateRows: headerGridTemplateRows })
                     : undefined;
-                return (
+                const element = (
                     <TableHeaderCell
                         dir={direction}
                         key={`table-header-cell-${r}-${columnIndex}-${columnName}`}
@@ -1240,6 +1297,8 @@ function TableView<T extends Row>({
                         renderVersion={rowVersion}
                     />
                 );
+                next.set(index, element);
+                return element;
             };
 
             const cells: Child[] = [];
@@ -1317,19 +1376,28 @@ function TableView<T extends Row>({
         ? (empty === undefined ? <Empty /> : empty)
         : null, () => [readIndexedAxis()?.count ?? rows.length, empty]);
 
-    // Budget roughly one scrollable viewport per side, bounded even for very narrow columns.
+    // Budget roughly three quarters of a scrollable viewport per side, bounded even for very narrow columns.
     const columnBuffer = () => {
         const pinned = readFixedLeftWidth() + readFixedRightWidth();
         const count = bottomColumns.length - fixedLeftColumnsIdx.length - fixedRightColumnsIdx.length;
         const extent = actualHeight - pinned;
         if (!smoothWheel || extent <= 0 || count <= 0) return 1;
-        return Math.max(1, Math.min(8, Math.round((width - pinned) * count / extent)));
+        return Math.max(1, Math.min(5, Math.round((width - pinned) * count / extent * 0.75)));
     };
 
     const readWindowRenderer = bind<VirtualWindowProps["renderWindow"]>(() => {
         const rowVersion = virtualRenderVersion();
         const rowElements = new Map<number, MountedRow>();
+        // Retain a single plan per renderer, including any leading merged columns.
+        let plan: { start: number; end: number; columns: ReturnType<typeof prepareBodyColumns> } | undefined;
+        const columnsForWindow = (start: number, end: number) => {
+            if (!plan || plan.start !== start || plan.end !== end) {
+                plan = { start, end, columns: prepareBodyColumns(start, end) };
+            }
+            return plan.columns;
+        };
         let headers: Child[] = [];
+        let mountedHeaders: HeaderWindow = new Map();
         let previousColumns: readonly number[] | undefined;
         return (rowRange, columnRange, windowPadding) => {
             // Rows already span the full width. Only trailing controls need an explicit right gap.
@@ -1342,7 +1410,9 @@ function TableView<T extends Row>({
             };
             if (!previousColumns || window.some((value, index) => value !== previousColumns?.[index])) {
                 previousColumns = window;
-                headers = generateHeaderElement(columnRange, padding.left, spacers, rowVersion);
+                const next: HeaderWindow = new Map();
+                headers = generateHeaderElement(mountedHeaders, next, columnRange, padding.left, spacers, rowVersion);
+                mountedHeaders = next;
             }
             return [
                 indexedRows?.onRangeChange && rowRange[1] >= rowRange[0] && height > reservedTopPx + (showSummary ? summaryRowHeight : 0)
@@ -1350,7 +1420,7 @@ function TableView<T extends Row>({
                         onChange={indexedRows.onRangeChange} />
                     : null,
                 ...headers,
-                ...generateBodyElement(rowRange, columnRange, padding, spacers, rowVersion, rowElements, previousColumns),
+                ...generateBodyElement(rowRange, columnRange, padding, spacers, rowVersion, rowElements, previousColumns, columnsForWindow),
                 generateSummaryElement({ columnRange, ...spacers }),
             ].filter(child => child != null && child !== false);
         };
@@ -1433,7 +1503,7 @@ function TableView<T extends Row>({
                 viewportHeight={height}
                 reservedTopHeight={reservedTopPx}
                 reservedBottomHeight={showSummary ? summaryRowHeight : 0}
-                overscanRowCount={4}
+                overscanRowCount={indexedRows ? 4 : 2}
                 overscanColumnCount={columnBuffer()}
                 {...renderer}
             />
