@@ -10,7 +10,7 @@ import { useComponentSize, useConfig, useLocale, componentDensityMetrics, densit
 import { RuntimeDirectionProvider } from '@crab-dev/rc-config-provider/internal';
 import Button from '@crab-dev/rc-button';
 import RcVirtual, { type VirtualPadding, type VirtualWindowProps } from "@crab-dev/rc-virtual";
-import { bind, type CSSProperties, type Key, type Child, useBeforeUpdate, useLayoutEffect, useId, useRef } from "@crab-dev/aot-dom";
+import { bind, type DOMEvent, type CSSProperties, type Key, type Child, useBeforeUpdate, useLayoutEffect, useId, useRef } from "@crab-dev/aot-dom";
 import { css, cx } from "@crab-dev/css";
 import Checkbox from "@crab-dev/rc-checkbox";
 import Radio from "@crab-dev/rc-radio";
@@ -755,8 +755,7 @@ function TableView<T extends Row>({
     // Cached only for this render version and the currently mounted rows/columns.
     // All direct cells share these listeners. Read coordinates only on input,
     // never while constructing a new virtual row.
-    type CellMouseEvent = Parameters<typeof handleCellMouseDown>[2];
-    const directCellListener = (listener: typeof handleCellMouseDown) => (event: CellMouseEvent) => {
+    const directCellListener = (listener: typeof handleCellMouseDown) => (event: DOMEvent<HTMLDivElement, MouseEvent>) => {
         const cell = event.currentTarget;
         const row = cell.parentElement?.getAttribute("data-row-index");
         const column = cell.getAttribute("aria-colindex");
