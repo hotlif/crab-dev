@@ -306,6 +306,41 @@ function getFixedCells(container: HTMLElement): HTMLElement[] {
         .filter(cell => cell.style.left !== '' || cell.style.right !== '');
 }
 
+describe('Table sortable header layout', () => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+        it(`keeps sort icons on the right and narrow labels visible in ${dir}`, async () => {
+            const columns: ColumnType<Row>[] = [
+                { name: '$.count', title: '件数', width: 75, align: 'right', sortable: true },
+                { name: '$.days', title: '工龄（年）', width: 110, align: ['center', 'right'], sortable: true },
+                { name: '$.name', title: '姓名', width: 140, align: 'left', sortable: true },
+            ];
+            const { container } = await render(<><style>{compiledCss}</style>
+                <Table dir={dir} width={325} height={180} columns={columns} rows={fixedRows} resizable />
+            </>);
+            await settleLayout();
+            const measure = () => columns.map((column, index) => {
+                const header = requiredElement<HTMLElement>(container, `[role="columnheader"][aria-colindex="${index + 1}"]`);
+                const title = requiredElement<HTMLElement>(header, 'span[title]');
+                const icon = header.querySelector("svg")!;
+                const handle = requiredElement<HTMLElement>(header, '[role="separator"]');
+                expect(title.textContent).toBe(column.title);
+                expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
+                expect(getComputedStyle(title).textAlign).toBe(['right', 'center', 'left'][index]);
+                expect(icon.getBoundingClientRect().left).toBeGreaterThanOrEqual(title.getBoundingClientRect().right);
+                expect(icon.getBoundingClientRect().right).toBeLessThanOrEqual(handle.getBoundingClientRect().left);
+                return icon.getBoundingClientRect().left;
+            });
+            const initial = measure();
+            for (const state of ['ascending', 'descending', 'none']) {
+                await fireEvent.click(requiredElement<HTMLElement>(container, '[aria-colindex="1"] [role="button"]'));
+                await settleLayout();
+                expect(requiredElement<HTMLElement>(container, '[role="columnheader"]').getAttribute('aria-sort')).toBe(state);
+                expect(measure()).toEqual(initial);
+            }
+        });
+    }
+});
+
 describe('Table fixed columns with real CSS and browser layout', () => {
     it('keeps pinned cells and virtual scrollbars below a sticky page toolbar', async () => {
         const { container } = await render(<>

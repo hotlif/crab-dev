@@ -30,6 +30,11 @@ export const titleInnerBaseStyle = css`
 
 export const sortTitleInnerStyle = css`
     cursor: pointer;
+    /* Reserve room for five glyphs and the sort controls before expanding the gutters. */
+    &[role="button"] {
+        padding-inline: min(${token.cell['padding-inline']}, max(${token['resize-handle'].width}, 50% - 2.5em - 16px));
+    }
+    &:dir(rtl) { flex-direction: row-reverse; }
     &:focus-visible {
         outline: ${token.root["outline-width-focus"]} solid ${token.root["outline-color-focus"]};
         outline-offset: calc(-1 * ${token.root["outline-width-focus"]});

@@ -158,9 +158,8 @@ function TableHeaderCell<T extends Row>({
                 onClick={isSortable ? (e) => onSortClick?.(e.shiftKey): undefined}
                 onKeyDown={isSortable ? handleSortKeyDown : undefined}
             >
-                {headerAlign === "right" && stableIconEl}
                 <span className={titleSpanStyle} title={typeof column?.title === 'string' ? column.title : undefined} style={{ textAlign: headerAlign }}>{column?.title}</span>
-                {headerAlign !== "right" && stableIconEl}
+                {stableIconEl}
             </div>
         );
 
