@@ -383,3 +383,113 @@ test('Site Tree animates the first lazy expansion and respects a pending collaps
     await expect(second.locator('[data-loading-indicator]')).toHaveCount(0);
     await expect(rows).toHaveCount(8);
 });
+
+async function openTableDemo(page, previewOrigin, name) {
+    await page.setViewportSize({ width: 1500, height: 980 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await openSite(page, previewOrigin, { path: '/components/rc-table', heading: 'Table 表格' },
+        { designSystem: 'crab', colorMode: 'light' });
+    const demo = page.locator(`[data-component-demo-id$="/${name}.demo.tsx"]`).first();
+    await demo.scrollIntoViewIfNeeded();
+    const grid = demo.getByRole('grid').first();
+    await expect(grid).toBeVisible({ timeout: 15000 });
+    await settleFiniteAnimations(page);
+    await grid.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    return grid;
+}
+
+test('Site Table reorders child and parent headers and preserves fixed columns', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    const grid = await openTableDemo(page, previewOrigin, 'columnDrag');
+    const child = grid.locator('[data-table-group="work"]');
+    const drag = async (from, to, fraction) => {
+        await from.hover();
+        const box = await to.boundingBox();
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width * fraction, box.y + box.height / 2, { steps: 10 });
+        await page.mouse.up();
+    };
+    await drag(child.first(), child.nth(2), 0.85);
+    await expect(child.nth(2)).toHaveText('部门');
+    await child.first().focus();
+    for (const key of ['Space', 'ArrowRight', 'Enter']) await page.keyboard.press(key);
+    await expect(child.first()).toHaveText('职级');
+    await settleFiniteAnimations(page);
+    await drag(grid.locator('[data-table-column="work"]'), grid.locator('[data-table-column="$.name"]'), 0.2);
+    await expect(grid.locator('[data-table-column]').first()).toHaveText('岗位与组织');
+    await expect(child.first()).toHaveText('职级');
+    await expect(grid.getByRole('columnheader').first()).toHaveText('工号');
+    await expect(grid.locator('[data-picked]')).toHaveCount(0);
+});
+
+for (const demo of ['rowGrouping', 'rowExpansion', 'tree']) {
+    test(`Site Table animates mounted rows in ${demo}`, { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+        const grid = await openTableDemo(page, previewOrigin, demo);
+        const button = grid.locator('[aria-expanded]').first();
+        const expanded = await button.getAttribute('aria-expanded');
+        const motion = grid.evaluate(node => new Promise(resolve => {
+            const start = performance.now();
+            function sample() {
+                const active = node.getAnimations({ subtree: true }).some(animation =>
+                    animation.effect?.target?.getAttribute('role') === 'row' && animation.playState === 'running');
+                if (active || performance.now() - start > 4000) resolve(active);
+                else requestAnimationFrame(sample);
+            }
+            sample();
+        }));
+        await button.click();
+        await expect(button).toHaveAttribute('aria-expanded', expanded === 'true' ? 'false' : 'true');
+        expect(await motion).toBe(true);
+        await settleFiniteAnimations(page);
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await button.click();
+        await expect(button).toHaveAttribute('aria-expanded', expanded);
+        expect(await grid.evaluate(node => node.getAnimations({ subtree: true })
+            .filter(animation => animation.effect?.target?.getAttribute('role') === 'row').length)).toBe(0);
+    });
+}
+
+test('Site Table scrolls the selection with keyboard and pointer input', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    const grid = await openTableDemo(page, previewOrigin, 'selectCells');
+    const viewport = grid.locator('[data-table-viewport]');
+    await grid.focus();
+    for (let i = 0; i < 18; i++) await page.keyboard.press('ArrowDown');
+    await expect.poll(() => viewport.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+    const box = await grid.boundingBox();
+    await page.mouse.move(box.x + 300, box.y + 115);
+    await page.mouse.down();
+    const start = await viewport.evaluate(el => el.scrollTop);
+    await page.mouse.move(box.x + box.width - 5, box.y + box.height - 5, { steps: 8 });
+    await expect.poll(() => viewport.evaluate((el, initial) =>
+        el.scrollLeft > 40 && el.scrollTop > initial + 40, start)).toBe(true);
+    await page.mouse.up();
+});
+
+test('Site Table locates both ends of the million-cell demo', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    const grid = await openTableDemo(page, previewOrigin, 'largeScale');
+    const demo = page.locator('[data-component-demo-id$="/largeScale.demo.tsx"]').first();
+    const viewport = grid.locator('[data-table-viewport]');
+    await demo.getByRole('button', { name: '末家门店' }).click();
+    await expect(grid.locator('[data-row-index="999"]')).toBeInViewport();
+    await expect.poll(() => viewport.evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight)).toBeLessThan(2);
+    await demo.getByRole('button', { name: '首家门店' }).click();
+    await expect.poll(() => viewport.evaluate(el => el.scrollTop)).toBe(0);
+    expect(await grid.getByRole('row').count()).toBeLessThan(100);
+});
+
+test('Site Table animates the first controlled collapse from the tree toolbar', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    const grid = await openTableDemo(page, previewOrigin, 'tree');
+    const demo = page.locator('[data-component-demo-id$="/tree.demo.tsx"]').first();
+    const motion = grid.evaluate(node => new Promise(resolve => {
+        const start = performance.now();
+        function sample() {
+            const active = node.getAnimations({ subtree: true }).some(animation =>
+                animation.effect?.getKeyframes().some(frame => frame.clipPath));
+            if (active || performance.now() - start > 4000) resolve(active);
+            else requestAnimationFrame(sample);
+        }
+        sample();
+    }));
+    await demo.getByRole('button', { name: '收起全部', exact: true }).click();
+    await expect(grid.locator('[aria-expanded]').first()).toHaveAttribute('aria-expanded', 'false');
+    expect(await motion).toBe(true);
+});

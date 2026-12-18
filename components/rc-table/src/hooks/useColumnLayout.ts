@@ -99,8 +99,6 @@ export function useColumnLayout<T extends Row>({
         () => [readHeaderCells(), readBottomColumns().length]
     );
 
-    const topLevelHeaderCellOriginByColumn = readHeaderCellOriginByRow()[0] ?? [];
-
     const readHeaderGridTemplateRows = bind(
         () => Array.from({ length: readMaxDepth() }, () => headerRowHeight),
         () => [readMaxDepth(), headerRowHeight]
@@ -195,7 +193,7 @@ export function useColumnLayout<T extends Row>({
         get maxDepth() { return readMaxDepth(); },
         get headerCells() { return readHeaderCells(); },
         get headerCellOriginByRow() { return readHeaderCellOriginByRow(); },
-        get topLevelHeaderCellOriginByColumn() { return topLevelHeaderCellOriginByColumn; },
+        get topLevelHeaderCellOriginByColumn() { return readHeaderCellOriginByRow()[0] ?? []; },
         get headerGridTemplateRows() { return readHeaderGridTemplateRows(); },
         get gridTemplateColumns() { return readGridTemplateColumns(); },
         get fixedLeftColumns() { return readFixedLeftColumnsLayout().fixedLeftColumns; },

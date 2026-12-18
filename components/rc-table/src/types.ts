@@ -3,6 +3,8 @@ import { type DOMEvent, type Key, type Child } from "@crab-dev/aot-dom";
 export type Align = "left" | "right" | "center";
 
 export interface TableScrollToRowOptions {
+    /** 可选平滑定位，默认立即定位。 */
+    behavior?: 'instant' | 'smooth';
     /** 纵向对齐方式；nearest 仅滚动使目标行可见所需的距离。默认 nearest。 */
     align?: 'nearest' | 'start' | 'center' | 'end';
 }

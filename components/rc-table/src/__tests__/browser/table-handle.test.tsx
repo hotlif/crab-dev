@@ -51,6 +51,13 @@ describe('Table handle published geometry', () => {
                     expect(scroller.scrollLeft).toBe(horizontal);
                     expect(document.activeElement).toBe(outside);
                 }
+                let smooth!: Promise<boolean>;
+                await (() => { smooth = ref.current!.scrollToRowIndex(75, { behavior: 'smooth', align: 'center' }); })();
+                flushSync();
+                expect(await smooth).toBe(true);
+                await settle();
+                expect(root.querySelector('[data-row-index="75"]')).toBeTruthy();
+                expect(scroller.scrollLeft).toBe(horizontal);
                 await scroll(50, 'start');
                 const before = scroller.scrollTop;
                 expect(await scroll(51)).toBe(true);

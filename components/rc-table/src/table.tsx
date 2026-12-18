@@ -15,7 +15,7 @@ import { css, cx } from "@crab-dev/css";
 import Checkbox from "@crab-dev/rc-checkbox";
 import Radio from "@crab-dev/rc-radio";
 import Empty from "@crab-dev/rc-empty";
-import { useAnimatedRows, useMediaQuery } from "@crab-dev/rc-hooks";
+import { useMediaQuery } from "@crab-dev/rc-hooks";
 import BodyRow from "./bodyRow.js";
 import TableIconButton from "./iconButton.js";
 import token from "./token.js";
@@ -298,6 +298,16 @@ function TableView<T extends Row>({
         showRowNumber, rowNumberColumnFixed, rowNumberColumnWidth, indexed: indexedRows !== undefined,
     });
 
+    const prepareExpansion = useRef<((changed?: () => boolean) => void) | null>(null);
+    // Before-update still exposes the previous controlled values. Snapshot
+    // geometry here and compare the committed inputs before playing.
+    const controlledExpansion = () => [expandedRowKeys, expandedRowIds, expandedGroupIds];
+    useBeforeUpdate(() => {
+        const before = controlledExpansion();
+        if (before.some(keys => keys != null)) {
+            prepareExpansion.current?.(() => controlledExpansion().some((keys, index) => keys !== before[index]));
+        }
+    });
     const readExpandColumn = bind<ColumnType<T> | null>(() => {
         if (!expandedRowRender) return null;
         const isFixed = expandColumnFixed !== false;
@@ -322,7 +332,7 @@ function TableView<T extends Row>({
                             type="button"
                             aria-expanded={expanded}
                             aria-label={expanded ? messages.table.collapseRow : messages.table.expandRow}
-                            onClick={(e) => { e.stopPropagation(); toggleExpandRow(row.id); }}
+                            onClick={(e) => { e.stopPropagation(); prepareExpansion.current?.(); toggleExpandRow(row.id); }}
                             onMouseDown={(e) => e.stopPropagation()}
                             icon={<svg
                                 width="10"
@@ -378,18 +388,8 @@ function TableView<T extends Row>({
         expandedRowKeys, defaultExpandedRowKeys, onExpandedRowKeysChange,
         expandedRowHeight, getExpandedRowHeight
     });
-    const readMotionRows = useAnimatedRows(() => targetRows, {
-        keyFor: row => row.id,
-        sizeFor: (row, index) => isGroupRow(row) ? row.height ?? groupRowHeight
-            : isExpandedContentRow(row) ? row.height ?? defaultRowHeight : getRowHeight?.(row as T, index) ?? row.height ?? defaultRowHeight,
-        trigger: JSON.stringify([...expandedKeySet].map(key => [typeof key, String(key)])),
-        rootRef: interactionRootRef,
-        motionProperty: '--table-row-motion',
-        canAnimate: isExpandedContentRow,
-        enabled: isExpansion,
-    });
-    // Exception: downstream layout/selection effects depend on stable row identity.
-    const readDisplayRows = bind(() => !isExpansion ? targetRows : readMotionRows().map(row => isExpandedContentRow(row.item) ? { ...row.item, height: row.size } : row.item), () => [isExpansion ? readMotionRows() : targetRows]);
+    // The virtual grid owns final geometry. Only mounted rows participate in motion.
+    const readDisplayRows = () => targetRows;
 
     // displayRows 确定后同步序号映射（直接写 ref，不触发 re-render）
     if (!indexedRows) syncRowNumbers(readDisplayRows());
@@ -416,12 +416,6 @@ function TableView<T extends Row>({
     // 供 handleResizeMouseDown 读取当前列宽
     useLayoutEffect(() => { gridTemplateColumnsRef.current = gridTemplateColumns; }, () => [gridTemplateColumns]);
 
-    // ====== 列拖拽排序 ======
-    const {
-        draggingColumnName, draggingGroupName, dropIndicator,
-        handleDragStart, handleDragOver, handleDrop, handleDragEnd, handleDragLeave
-    } = useColumnDrag({ sColumns, onColumnOrderChange, onGroupColumnOrderChange });
-
     // ====== 树形列解析 ======
     const readResolvedTreeColumn = bind(() => {
         if (!isTree) return undefined;
@@ -439,7 +433,7 @@ function TableView<T extends Row>({
         if (!meta) return undefined;
         let onTreeToggle = readTreeToggleHandlers().get((row as T).id);
         if (!onTreeToggle) {
-            onTreeToggle = () => toggleTreeRow((row as T).id);
+            onTreeToggle = () => { prepareExpansion.current?.(); toggleTreeRow((row as T).id); };
             readTreeToggleHandlers().set((row as T).id, onTreeToggle);
         }
         return {
@@ -483,6 +477,10 @@ function TableView<T extends Row>({
         editing: currentEditingRowId != null || editingCellPos != null,
         isCovered: (r, c) => skipCellSet.has(getCellKey(r, c)),
         onNavigate: (r, c) => revealCell(r, c),
+        selectionViewport: () => ({
+            virtual: virtualRef.current, left: readFixedLeftWidth(), right: readFixedRightWidth(),
+            top: reservedTopPx, bottom: showSummary ? summaryRowHeight : 0,
+        }),
         onPasteRecords: onCellsChange ? pasteRecords : undefined,
         onCtrlY: handleRedo,
         onCopy, onCtrlZ: handleUndo, isInteractionActive, rootRef: interactionRootRef
@@ -546,6 +544,12 @@ function TableView<T extends Row>({
         viewportHeight: height, reservedTopHeight: reservedTopPx, reservedBottomHeight: showSummary ? summaryRowHeight : 0,
     });
 
+    useColumnDrag(interactionRootRef, () => ({
+        enabled: draggableColumns, columns: sColumns, widths: gridTemplateColumns, virtual: virtualRef.current,
+        left: readFixedLeftWidth(), right: readFixedRightWidth(),
+        onColumnOrderChange, onGroupColumnOrderChange,
+    }));
+
     const cellIdPrefix = useId();
     // Only a mounted virtual cell can be the grid's active descendant.
     const activeCellRef = (cell: HTMLDivElement | null) => {
@@ -576,7 +580,8 @@ function TableView<T extends Row>({
                 actualHeight - readFixedLeftWidth() - readFixedRightWidth(), 'nearest');
         }
         // 键盘导航即使没有离开视口，也要终止未完成的滚轮缓动。
-        if (smoothWheel || left !== position.left || top !== position.top) virtualRef.current?.scrollTo({ left, top });
+        const nearby = Math.abs(top - position.top) <= viewport / 2 && Math.abs(left - position.left) <= width / 2;
+        tableHandle.reveal({ left, top }, smoothWheel && nearby);
     }
 
     // RcVirtual 补充视口中的行列时会调用 renderWindow，沿用本次 Table 渲染的状态。
@@ -587,7 +592,7 @@ function TableView<T extends Row>({
     const renderGroupBannerRow = (rowIndex: number, groupRow: InternalGroupRow<T>, columnRange: [number, number],
         { leftSpacer, rightSpacer }: ColumnSpacers, rowVersion: object): Child => {
         const { meta } = groupRow.dataRef;
-        const handleToggle = () => { toggleGroup(meta.groupId); };
+        const handleToggle = () => { prepareExpansion.current?.(); toggleGroup(meta.groupId); };
         const valueText = meta.value == null || meta.value === "" ? messages.table.emptyValue : String(meta.value);
 
         const renderBannerContent = (currentColumn: ColumnType<T>, columnIndex: number, isGroupColumn: boolean) => {
@@ -715,6 +720,7 @@ function TableView<T extends Row>({
         return (
             <BodyRow
                 key={`table-group-row-${meta.groupId}`}
+                data-table-group-row=""
                 style={{ height: px(gridTemplateRows[rowIndex]), width: px(actualHeight) }}
                 role="row"
                 renderVersion={rowVersion}
@@ -834,8 +840,7 @@ function TableView<T extends Row>({
                 bodyRows.push(
                     <BodyRow
                         key={`table-expanded-row-${String(currentRow.id)}`}
-                        inert={readMotionRows()[rowIndex]?.exiting}
-                        aria-hidden={readMotionRows()[rowIndex]?.exiting || undefined}
+                        data-table-detail=""
                         className={css`overflow: clip;`}
                         style={{ height: px(gridTemplateRows[rowIndex]), width: px(actualHeight) }}
                         role="row"
@@ -1152,40 +1157,6 @@ function TableView<T extends Row>({
                 const isChildDraggable = draggableColumns && r === 1 && !isSkipCell && !topLevelFixed
                     && !!(topLevelCell?.column?.children?.length);
 
-                // Drop 目标：所有行的非固定、非跳过单元格（scope 匹配由 handleDragOver 内部校验）
-                const isDropTarget = draggableColumns && !isSkipCell && !topLevelFixed;
-
-                // 当前是否正在被拖拽（顶层或子列）
-                const isDragging = draggingColumnName === columnName && draggingGroupName === currentScope;
-
-                // 顶层拖拽时 r>0 的单元格作为传播点：使用顶层列名和 null scope
-                // 子列拖拽时 r>0 的单元格作为真实 drop 目标：使用自身列名和父分组 scope
-                const isDragTopLevel = draggingGroupName === null;
-                const effectiveColumnName = isDragTopLevel && r > 0 ? topLevelColumnName : columnName;
-                const effectiveScope = isDragTopLevel && r > 0 ? null : currentScope;
-                const isSubCellPropagation = isDragTopLevel && r > 0;
-
-                // Drop 指示器显示条件：
-                //   顶层拖拽时 → 仅在 r=0 的顶层列头上显示（代表整个分组/列的边界）
-                //   子列拖拽时 → 仅在 r>0 的同一父分组内的子列上显示
-                const dropIndicatorSide = (() => {
-                    if (!isDropTarget || !dropIndicator) return null;
-                    if (draggingGroupName === null) {
-                        // 顶层拖拽：r=0 且列名匹配
-                        return r === 0 && dropIndicator.columnName === columnName ? dropIndicator.side : null;
-                    }
-                    // 子列拖拽：r>0 且在相同父分组内且列名匹配
-                    return r > 0 && draggingGroupName === topLevelColumnName && dropIndicator.columnName === columnName
-                        ? dropIndicator.side
-                        : null;
-                })();
-
-                const onDragStart = isTopLevelDraggable
-                    ? (e: Parameters<typeof handleDragStart>[2]) => handleDragStart(columnName, null, e)
-                    : isChildDraggable
-                        ? (e: Parameters<typeof handleDragStart>[2]) => handleDragStart(columnName, topLevelColumnName, e)
-                        : undefined;
-
                 const isSelectionCol = cell?.column?.name === SELECTION_COLUMN_NAME;
                 const selectionHeaderContent = (() => {
                     if (indexedRows || !isSelectionCol || isSkipCell || rowSelection?.type !== 'checkbox') return undefined;
@@ -1205,7 +1176,7 @@ function TableView<T extends Row>({
                 return (
                     <TableHeaderCell
                         dir={direction}
-                        key={`table-header-cell-${r}-${columnIndex}`}
+                        key={`table-header-cell-${r}-${columnIndex}-${columnName}`}
                         className={extraClassName}
                         columnIndex={columnIndex}
                         rowIndex={r}
@@ -1220,14 +1191,8 @@ function TableView<T extends Row>({
                         onResizeMouseDown={showResizeHandle ? (e) => handleResizeMouseDown(columnIndex, e): undefined}
                         onResizeKeyboard={showResizeHandle ? (delta) => handleResizeKeyDown(columnIndex, delta): undefined}
                         style={{ width: px(gridTemplateColumns[columnIndex]), ...extraStyle }}
-                        draggable={(isTopLevelDraggable || isChildDraggable) || undefined}
-                        isDragging={isDragging}
-                        dropIndicatorSide={dropIndicatorSide}
-                        onDragStart={onDragStart}
-                        onDragOver={isDropTarget ? (e) => handleDragOver(effectiveColumnName, effectiveScope, e, isSubCellPropagation): undefined}
-                        onDrop={isDropTarget ? (e) => handleDrop(effectiveColumnName, effectiveScope, e): undefined}
-                        onDragEnd={(isTopLevelDraggable || isChildDraggable) ? handleDragEnd : undefined}
-                        onDragLeave={isDropTarget ? handleDragLeave : undefined}
+                        dragName={isTopLevelDraggable || isChildDraggable ? columnName : undefined}
+                        dragGroup={isChildDraggable ? currentScope : undefined}
                         isSortable={!isSelectionCol && isLeafColumn && !isSkipCell && isSortable(columnName)}
                         animateSort={animateSort}
                         sortState={!isSelectionCol && isLeafColumn && !isSkipCell ? getSortState(columnName): null}
@@ -1390,6 +1355,7 @@ function TableView<T extends Row>({
         >
             <RcVirtual
                 gridRef={virtualRef}
+                data-table-viewport=""
                 data-table-sort-viewport={animateSort || undefined}
                 smoothWheel={smoothWheel}
                 onScrollPositionChange={tableHandle.onScrollPositionChange}
@@ -1414,7 +1380,8 @@ function TableView<T extends Row>({
                 overscanColumnCount={1}
                 {...renderer}
             />
-            {animateSort && <SortMotion key="sort-motion" sortColumns={sortColumns} top={reservedTopPx} bottom={showSummary ? summaryRowHeight : 0} />}
+            {(animateSort || isTree || isExpansion || isGrouped) && <SortMotion key="sort-motion"
+                prepare={prepareExpansion} sortColumns={animateSort ? sortColumns : []} top={reservedTopPx} bottom={showSummary ? summaryRowHeight : 0} />}
             {pasteError && <div role="alert" className={feedbackStyle}>{pasteError}</div>}
             {errors && <div role="alert" className={feedbackStyle}>
                 {errors.message}

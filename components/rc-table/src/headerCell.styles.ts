@@ -2,7 +2,11 @@ import { css } from "@crab-dev/css";
 import token from "./token.js";
 
 export const draggableStyle = css`
-    cursor: pointer;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    &:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+    &[data-picked] { opacity: ${token['column-drag']['opacity-dragging']}; }
     &:active {
         cursor: grabbing;
     }
@@ -70,10 +74,6 @@ export const fixedRightSkipStyle = css`
     box-shadow: inset 1px 0 0 ${token.cell.separator["border-color"]}, inset 0 -1px 0 ${token.root["border-color"]};
 `;
 
-export const draggingStyle = css`
-    opacity: ${token['column-drag']['opacity-dragging']};
-`;
-
 export const skipCellStyle = css`
     pointer-events: none;
 `;
@@ -85,13 +85,21 @@ export const dropLineBaseStyle = css`
     width: ${token['column-drag'].indicator.width};
     background-color: ${token['column-drag'].indicator["background-color"]};
     pointer-events: none;
-    z-index: 2;
+    z-index: 19;
 `;
 
-export const dropLineLeftStyle = css`
-    left: 0;
-`;
-
-export const dropLineRightStyle = css`
-    right: 0;
+export const columnPreviewStyle = css`
+    position: absolute;
+    pointer-events: none;
+    z-index: 20;
+    padding: 0.375rem ${token.cell["padding-inline"]};
+    white-space: nowrap;
+    max-width: 60%;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    border-radius: ${token["row-edit"].card["border-radius"]};
+    border: 1px solid ${token['column-drag'].indicator["background-color"]};
+    background: ${token.header["background-color"]};
+    box-shadow: ${token["row-edit"].card["box-shadow"]};
+    &[data-invalid] { opacity: .6; border-color: currentColor; }
 `;

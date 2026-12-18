@@ -2,7 +2,9 @@ export const meta = {
     title: "大规模数据 · 连锁门店日经营报表",
     description: "1,000 家门店 × 1,000 列：4 个门店字段与 249 天的订单数、件数、销售额、退款单数，共 100 万单元格。",
 };
-import Table from "../../src/index.js";
+import { useRef } from "@crab-dev/aot-dom";
+import Button from "@crab-dev/rc-button";
+import Table, { type TableHandle } from "../../src/index.js";
 import type { ColumnType } from "../../src/types.js";
 import { dateAfter, money } from "./_mock.js";
 import { makeStoreReport, STORE_DAYS, STORE_COLUMNS, type StoreRow } from "./_scenarios.js";
@@ -25,8 +27,18 @@ const columns: ColumnType<StoreRow>[] = [
     })),
 ];
 export default function LargeScaleDemo() {
+    const table = useRef<TableHandle>(null);
+    const locate = async (index: number) => {
+        try {
+            await table.current?.scrollToRowIndex(index, { behavior: "smooth" });
+        } catch (error) {
+            if (!(error instanceof globalThis.DOMException && error.name === "AbortError")) throw error;
+        }
+    };
     return <DemoFrame title="连锁门店日经营报表" rows={rows.length} columns={STORE_COLUMNS}
+        toolbar={<><Button onClick={() => locate(0)}>首家门店</Button>
+            <Button onClick={() => locate(rows.length - 1)}>末家门店</Button></>}
         hint="2026-01-01 至 2026-09-06，每天 4 项经营指标。周末客流有波动，退款单数不超过订单数；横向滚动跨日期，纵向滚动跨门店。">
-        {(width, height) => <Table aria-label="千店千列日经营报表" width={width} height={height} rows={rows} columns={columns} />}
+        {(width, height) => <Table ref={table} aria-label="千店千列日经营报表" width={width} height={height} rows={rows} columns={columns} />}
     </DemoFrame>;
 }
