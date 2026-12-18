@@ -145,6 +145,7 @@ const Virtual = ({
 }: VirtualRenderProps) => {
     const [currentScrollPositionTop, setCurrentScrollPositionTop] = useCell<number>(0);
     const [currentScrollPositionLeft, setCurrentScrollPositionLeft] = useCell<number>(0);
+    const [rowWindowAnchor, setRowWindowAnchor] = useCell(0);
     const [columnWindowAnchor, setColumnWindowAnchor] = useCell(0);
     const retainColumns = () => renderWindow != null && Number.isFinite(overscanColumnCount) && overscanColumnCount >= 1;
 
@@ -174,6 +175,7 @@ const Virtual = ({
         get reservedBottomHeight() { return reservedBottomHeight; },
         get overscanRowCount() { return overscanRowCount; },
         get overscanColumnCount() { return overscanColumnCount; },
+        get rowWindowAnchor() { return renderWindow && overscanRowCount >= 2 ? rowWindowAnchor() : undefined; },
         get columnWindowAnchor() { return retainColumns() ? columnWindowAnchor() : undefined; },
     });
 
@@ -190,7 +192,7 @@ const Virtual = ({
         const rowWindow = getScrollWindow(rowStartPosition, rowEndPosition, rowMetrics.totalSize, effectiveScrollPositionTop);
         const columnWindow = getScrollWindow(columnStartPosition, columnEndPosition, totalWidth, effectiveScrollPositionLeft);
         const nativeWidth = columnEndPosition - columnWindow.origin + columnWindow.paddingEnd;
-        const maxMountedTop = rowEndPosition === rowMetrics.totalSize ? Math.max(0, totalHeight - viewportHeight) : rowEndPosition - viewportHeight;
+        const maxMountedTop = rowEndPosition === rowMetrics.totalSize ? Math.max(0, totalHeight - viewportHeight) : rowEndPosition - Math.max(0, viewportHeight - reservedTopHeight - reservedBottomHeight);
         const isShowScrollBarsY = totalHeight > viewportHeight;
         const isShowScrollBarsX = totalWidth > viewportWidth;
         return {
@@ -355,6 +357,11 @@ const Virtual = ({
         const grid = divGridRef.current;
         logical.prepared = false;
         logical.horizontalInput = fromInput && left !== logical.left && top === logical.top;
+        // Keep a covered row window for wheel frames. Imperative jumps still center the buffer.
+        if (renderWindow && overscanRowCount >= 2 && top !== logical.top
+            && (!fromInput || !layout || top < layout.minTop || top > layout.maxTop)) {
+            setRowWindowAnchor(top);
+        }
         // Reuse the mounted cells while horizontal input is still covered by the buffer.
         if (layout?.retainColumns && left !== logical.left
             && (!logical.horizontalInput || left < layout.minLeft || left > layout.maxLeft)) {

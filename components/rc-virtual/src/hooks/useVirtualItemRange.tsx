@@ -46,6 +46,7 @@ interface VirtualItemParamType {
 
     /** Scroll position used to select the last column window. */
     columnWindowAnchor?: number
+    rowWindowAnchor?: number
 
 }
 
@@ -268,6 +269,7 @@ function computeRange({
     overscanRowCount = 0,
     overscanColumnCount = 0,
     columnWindowAnchor,
+    rowWindowAnchor,
 }: VirtualItemParamType, columnMetrics: VirtualAxisMetrics, rowMetrics: VirtualAxisMetrics) {
     const effectiveScrollPositionLeft = clampScrollPosition(
         currentScrollPositionLeft,
@@ -298,10 +300,20 @@ function computeRange({
         );
     };
 
+    // Sticky bands occupy viewport space but are not part of the data axis.
+    const bodyHeight = Math.max(0, viewportHeight - clampToNonNegativeFinite(reservedTopHeight)
+        - clampToNonNegativeFinite(reservedBottomHeight));
     const getGridRowsRangeIndex = (): [number, number] => {
+        // Recheck coverage after resize or data changes. Never reuse a stale row extent.
+        if (rowWindowAnchor !== undefined && rowWindowAnchor !== effectiveScrollPositionTop) {
+            const range = getVisibleRangeByBinarySearch(rowMetrics, bodyHeight, rowWindowAnchor, overscanRowCount);
+            const bottom = Math.min(rowMetrics.totalSize, effectiveScrollPositionTop + clampToNonNegativeFinite(bodyHeight));
+            if (getVirtualItemStart(rowMetrics, range[0]) <= effectiveScrollPositionTop
+                && getVirtualItemEnd(rowMetrics, range[1]) >= bottom) return range;
+        }
         return getVisibleRangeByBinarySearch(
             rowMetrics,
-            viewportHeight,
+            bodyHeight,
             effectiveScrollPositionTop,
             overscanRowCount
         );
