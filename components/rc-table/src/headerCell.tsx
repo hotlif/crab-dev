@@ -1,9 +1,7 @@
-import { px } from "./geometry.js";
 import { css, cx } from "@crab-dev/css";
 import { useLocale } from '@crab-dev/rc-config-provider';
 import token from "./token.js";
 import type { Align, ColumnType, MergeCell, Row, SortDirection } from "./types.js";
-import { getMergedCellSize } from "./util.js";
 import { type HTMLAttributes, type DOMEvent, type Child } from "@crab-dev/aot-dom";
 
 import { draggableStyle, sortableRootStyle, titleInnerBaseStyle, sortTitleInnerStyle, sortIconWrapStyle, sortIconIdleStyle, sortIconActiveStyle, sortBadgeStyle, fixedHeaderBgStyle, fixedRightSpanStyle, fixedRightSpanWithBottomStyle, fixedRightSkipStyle, skipCellStyle } from "./headerCell.styles.js";
@@ -13,8 +11,6 @@ interface TableHeaderCellProps<T extends Row> extends HTMLAttributes<HTMLDivElem
     maxRowIndex: number,
     column?: ColumnType<T>
     fixed?: "left" | "right"
-    gridTemplateColumns: number[]
-    gridTemplateRows: number[]
     mergeCell?: MergeCell
     isSkipCell: boolean
     isLastColumn?: boolean
@@ -77,8 +73,6 @@ function TableHeaderCell<T extends Row>({
     className,
     isSkipCell,
     mergeCell,
-    gridTemplateRows,
-    gridTemplateColumns,
     fixed,
     rowIndex,
     maxRowIndex,
@@ -227,11 +221,6 @@ function TableHeaderCell<T extends Row>({
                 // 固定列跨行：绝对定位从根 div 顶部开始，高度覆盖整个跨行区域，
                 // 让标题在整个跨行区域内垂直居中，不受根 div align-items 干扰。
                 // 溢出到后续行的部分靠 table.tsx 中 BodyRow 逆序 z-index 保证可见。
-                const { height: mergedHeight } = getMergedCellSize({
-                    gridTemplateRows,
-                    gridTemplateColumns,
-                    mergeCell
-                });
                 return (
                     <div
                         className={css`
@@ -239,34 +228,30 @@ function TableHeaderCell<T extends Row>({
                             top: 0;
                             left: 0;
                             right: 0;
+                            height: var(--table-header-span-height, 100%);
                             display: flex;
                             align-items: center;
                             justify-content: center;
                         `}
-                        style={{ height: px(mergedHeight) }}
                     >
                         {titleElement}
                     </div>
                 );
             }
-            const { width, height } = getMergedCellSize({
-                gridTemplateRows,
-                gridTemplateColumns,
-                mergeCell
-            });
             return (
                 <div
                     className={cx.call(undefined, css`
                         position: absolute;
                         top: 0;
                         left: 0;
+                        width: var(--table-header-span-width, 100%);
+                        height: var(--table-header-span-height, 100%);
                         box-sizing: border-box;
                         display: inline-flex;
                         align-items: center;
                         justify-content: center;
                         background-color: ${token.header['background-color']};
                     `, getMergedHeaderCellBorderStyle())}
-                    style={{ width: px(width), height: px(height) }}
                     data-table-span=""
                 >
                     {titleElement}

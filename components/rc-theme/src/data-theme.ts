@@ -7,9 +7,9 @@ import token from '@crab-dev/rc-token-semantic';
 globalStyle`
     :root,
     [data-crab-design='crab'] {
-        --token-semantic-data-table-header-background: ${token.color.surface.container};
-        --token-semantic-data-table-header-color: ${token.color.text.secondary};
-        --token-semantic-data-table-border-color: ${token.color.border.default};
+        --token-semantic-data-table-header-background: ${token.color.surface.low};
+        --token-semantic-data-table-header-color: ${token.color.text.primary};
+        --token-semantic-data-table-border-color: ${token.color.border.subtle};
         --token-semantic-data-table-cell-separator: transparent;
         --token-semantic-data-table-cell-padding-inline: ${palette.space[4]};
         --token-semantic-data-table-row-selected-background: ${token.color.selection.background};

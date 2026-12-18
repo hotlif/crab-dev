@@ -21,7 +21,7 @@ import TableIconButton from "./iconButton.js";
 import token from "./token.js";
 import TableBodyCell from "./bodyCell.js";
 import TableHeaderCell from "./headerCell.js";
-import { type HeaderCellType, makeCellIdentityKey } from "./util.js";
+import { type HeaderCellType, makeCellIdentityKey, getMergedCellSize } from "./util.js";
 import type { ColumnType, MergeCell, Row, TableRowRange } from "./types.js";
 import { useRowSelection } from "./hooks/useRowSelection.js";
 import { useRowGroup } from "./hooks/useRowGroup.js";
@@ -397,7 +397,7 @@ function TableView<T extends Row>({
     // ====== 列宽与布局（bottomColumnsRef 在 table 层创建并共享给多个 hook） ======
     const bottomColumnsRef = useRef<ColumnType<T>[]>([]);
 
-    const { resizedWidths, handleResizeMouseDown, handleResizeKeyDown, gridTemplateColumnsRef } = useColumnResize({
+    const { resizedWidths, syncColumnWidths, handleResizeMouseDown, handleResizeKeyDown, gridTemplateColumnsRef } = useColumnResize({
         bottomColumnsRef, onColumnResize, rootRef: interactionRootRef
     });
 
@@ -412,6 +412,8 @@ function TableView<T extends Row>({
         get columns() { return readEffectiveColumns(); }, width, resizedWidths, isGrouped, isTree, isExpansion, groupBy, headerRowHeight,
         get displayRows() { return readDisplayRows(); }, getRowHeight, groupRowHeight, defaultRowHeight, mergeCells, bottomColumnsRef
     });
+
+    useLayoutEffect(() => { syncColumnWidths(bottomColumns); }, () => [bottomColumns]);
 
     // 供 handleResizeMouseDown 读取当前列宽
     useLayoutEffect(() => { gridTemplateColumnsRef.current = gridTemplateColumns; }, () => [gridTemplateColumns]);
@@ -1173,6 +1175,11 @@ function TableView<T extends Row>({
                     );
                 })();
 
+                // Keep span geometry on the live column root, even when its title is reused.
+                const mergeCell = getMergeCell(cell);
+                const span = mergeCell && !isSkipCell && (mergeCell.colSpan || mergeCell.rowSpan)
+                    ? getMergedCellSize({ mergeCell, gridTemplateColumns, gridTemplateRows: headerGridTemplateRows })
+                    : undefined;
                 return (
                     <TableHeaderCell
                         dir={direction}
@@ -1182,15 +1189,18 @@ function TableView<T extends Row>({
                         rowIndex={r}
                         maxRowIndex={maxDepth - 1}
                         column={cell?.column}
-                        gridTemplateColumns={gridTemplateColumns}
-                        gridTemplateRows={headerGridTemplateRows}
                         isSkipCell={isSkipCell}
                         isLastColumn={(() => { const lastIdx = columnIndex + (cell?.colSpan ?? 0); return lastIdx === bottomColumns.length - 1 || (fixedRightColumnsIdx.length > 0 && lastIdx === fixedRightColumnsIdx[0] - 1); })()}
-                        mergeCell={getMergeCell(cell)}
+                        mergeCell={mergeCell}
                         fixed={extraStyle?.left != null ? "left" : extraStyle?.right != null ? "right" : undefined}
                         onResizeMouseDown={showResizeHandle ? (e) => handleResizeMouseDown(columnIndex, e): undefined}
                         onResizeKeyboard={showResizeHandle ? (delta) => handleResizeKeyDown(columnIndex, delta): undefined}
-                        style={{ width: px(gridTemplateColumns[columnIndex]), ...extraStyle }}
+                        style={{
+                            width: px(gridTemplateColumns[columnIndex]),
+                            "--table-header-span-width": span && mergeCell?.colSpan ? px(span.width) : "100%",
+                            "--table-header-span-height": span && mergeCell?.rowSpan ? px(span.height) : "100%",
+                            ...extraStyle,
+                        }}
                         dragName={isTopLevelDraggable || isChildDraggable ? columnName : undefined}
                         dragGroup={isChildDraggable ? currentScope : undefined}
                         isSortable={!isSelectionCol && isLeafColumn && !isSkipCell && isSortable(columnName)}

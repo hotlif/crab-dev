@@ -384,11 +384,11 @@ test('Site Tree animates the first lazy expansion and respects a pending collaps
     await expect(rows).toHaveCount(8);
 });
 
-async function openTableDemo(page, previewOrigin, name) {
+async function openTableDemo(page, previewOrigin, name, colorMode = 'light') {
     await page.setViewportSize({ width: 1500, height: 980 });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await openSite(page, previewOrigin, { path: '/components/rc-table', heading: 'Table 表格' },
-        { designSystem: 'crab', colorMode: 'light' });
+        { designSystem: 'crab', colorMode });
     const demo = page.locator(`[data-component-demo-id$="/${name}.demo.tsx"]`).first();
     await demo.scrollIntoViewIfNeeded();
     const grid = demo.getByRole('grid').first();
@@ -398,9 +398,42 @@ async function openTableDemo(page, previewOrigin, name) {
     return grid;
 }
 
+for (const mode of ['light', 'dark']) {
+    test(`Site Table keeps header paint aligned during resize in ${mode} mode`, { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+        const grid = await openTableDemo(page, previewOrigin, 'columnResize', mode);
+        const header = grid.getByRole('columnheader').filter({ hasText: '商品编码' });
+        const initial = (await header.boundingBox()).width;
+        const check = async expected => {
+            await expect.poll(async () => header.evaluate(node => {
+                const paint = node.querySelector('[data-table-span]').getBoundingClientRect();
+                const cell = node.getBoundingClientRect();
+                return [cell.width, paint.left - cell.left, paint.right - cell.right];
+            })).toEqual([expected, 0, 0]);
+        };
+        for (const delta of [110, -150]) {
+            const box = await header.boundingBox();
+            const x = box.x + box.width - 2;
+            const y = box.y + box.height / 2;
+            await page.mouse.move(x, y);
+            await page.mouse.down();
+            await page.mouse.move(x + delta, y, { steps: 8 });
+            await check(box.width + delta);
+            await page.mouse.up();
+            await check(box.width + delta);
+        }
+        await page.getByRole('button', { name: '恢复默认列宽' }).click();
+        await check(initial);
+    });
+}
+
 test('Site Table reorders child and parent headers and preserves fixed columns', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
     const grid = await openTableDemo(page, previewOrigin, 'columnDrag');
     const child = grid.locator('[data-table-group="work"]');
+    const group = grid.locator('[data-table-column="work"] [data-table-span]');
+    const fixed = grid.getByRole('columnheader').first();
+    const childWidths = await child.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width));
+    expect((await group.boundingBox()).width).toBe(childWidths.reduce((sum, width) => sum + width, 0));
+    expect((await fixed.locator(':scope > div').first().boundingBox()).height).toBe(2 * (await group.boundingBox()).height);
     const drag = async (from, to, fraction) => {
         await from.hover();
         const box = await to.boundingBox();
