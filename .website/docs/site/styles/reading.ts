@@ -14,32 +14,48 @@ export const designLabel = css`
     }
 `;
 
-export const packageInfo = css`
-    display: flex;
+export const packageName = css`
+    display: inline-flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: ${globalToken.space[2]};
-    & {
-        min-width: 0;
-        gap: ${globalToken.space[1]};
-        color: ${token.color.text.secondary};
-        font-size: ${token.font.size.body};
-    }
+    gap: ${globalToken.space[1]};
+    min-width: 0;
     & code {
         font: inherit;
         font-family: ${globalToken.font.family.mono};
         overflow-wrap: anywhere;
+        white-space: normal;
         user-select: all;
     }
-    & button {
+    & > button {
+        flex: none;
         width: ${globalToken.space[8]};
-        height: ${globalToken.space[8]};
         padding: 0;
     }
-    & .crab-docs-install {
-        width: auto;
+`;
+
+export const packageInfo = css`
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: ${globalToken.space[2]};
+    color: ${token.color.text.secondary};
+    font-size: ${token.font.size.caption};
+    & button {
+        height: ${globalToken.space[7]};
+        min-height: ${globalToken.space[7]};
+    }
+    & > button {
+        flex: none;
+        width: max-content;
         padding-inline: ${globalToken.space[2]};
-        font-size: ${token.font.size.caption};
+        font-size: inherit;
+        white-space: nowrap;
+    }
+    @media (pointer: coarse) {
+        & button { min-height: ${token.size["touch-target"]}; }
+        & span > button { min-width: ${token.size["touch-target"]}; }
     }
     & [role="status"]:not(:empty) {
         position: absolute;
@@ -49,14 +65,6 @@ export const packageInfo = css`
         background: ${token.color.surface.content};
         border-radius: ${token.shape.control};
         border: 1px solid ${token.color.border.subtle};
-    }
-    & {
-        position: relative;
-    }
-    @media (max-width: 599px) {
-        & code {
-            font-size: ${token.font.size.caption};
-        }
     }
 `;
 
@@ -218,11 +226,11 @@ export const componentViews = css`
         color: ${token.color.text["on-brand"]};
         box-shadow: 0 1px 3px color-mix(in srgb, ${token.color.brand.primary} 22%, transparent);
     }
-    & .crab-docs-package {
-        font-size: ${token.font.size.caption};
-    }
     & .crab-design-workspace [id] {
         scroll-margin-top: calc(var(--docs-sticky-header, ${docs.header}) + var(--docs-view-height) + ${globalToken.space[4]});
+    }
+    @container (max-width: 64rem) {
+        & .crab-docs-view-tab { padding-inline: ${globalToken.space[3]}; }
     }
     @media (max-width: 479px) {
         & .crab-docs-view-tab {

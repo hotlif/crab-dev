@@ -117,9 +117,11 @@ function PackageName({ slug }: { slug: string }) {
         }
     }
     return <div className={cx(readingStyles.packageInfo, "crab-docs-package")}>
-        <code>{name}</code>
-        <Button appearance="text" size="s" aria-label={`复制包名 ${name}`} title="复制包名"
-            icon={<SiteIcon name="copy" />} onClick={() => copy(name)} />
+        <span className={readingStyles.packageName}>
+            <code>{name}</code>
+            <Button appearance="text" size="s" aria-label={`复制包名 ${name}`} title="复制包名"
+                icon={<SiteIcon name="copy" />} onClick={() => copy(name)} />
+        </span>
         {info && <span className={readingStyles.version} title={info.status}>v{info.version}</span>}
         {gzipBytes !== undefined && (
             <span className={readingStyles.componentSize}

@@ -29,7 +29,7 @@ export default function ComponentViews({ name, page, packageControl, preview, ch
         preview={preview}>{children}</PageSections>;
     if (!load && !api) return <><div className={cx(pageLoadingStyles.pageHero, "crab-docs-page-hero")}>{packageControl}</div>{content}</>;
 
-    const compact = useMediaQuery("(max-width: 879px)");
+    const compact = useMediaQuery("(max-width: 1023px)");
     const frame = useRef<HTMLDivElement>(null);
     // Reading positions belong to this component page, not to the whole site.
     const positions = new Map<string, number>();

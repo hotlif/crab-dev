@@ -280,3 +280,28 @@ for(const config of configurations) for(const environment of viewports) for(cons
         await captureVisual(page,[definition.id,config.designSystem,config.colorMode,environment.id,'viewport'].join('-')+'.png',info,browserName);
     });
 }
+
+test('Package actions and catalog text fit without ellipsis', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }, testInfo) => {
+    await openSite(page, previewOrigin, { path: '/components/rc-dropdown-container', heading: 'DropdownContainer 下拉容器' },
+        { designSystem: 'crab', colorMode: 'light' });
+    const sidebar = page.locator('.crab-docs-sidebar');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // Reserve the space taken by a classic scrollbar even on overlay-scrollbar hosts.
+    const finder = sidebar.locator('.crab-docs-finder');
+    await finder.evaluate(node => { node.style.maxWidth = '230px'; });
+    const name = finder.locator('.crab-docs-nav-name');
+    await expect(name).toHaveText('组件目录');
+    expect(await name.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    const info = page.locator('.crab-docs-package');
+    for (const width of [1440, 1280, 1024, 900, 880, 390, 320]) {
+        await page.setViewportSize({ width, height: 900 });
+        await settleFiniteAnimations(page);
+        await expect(info.getByRole('button', { name: '复制安装命令' })).toBeInViewport({ ratio: 1 });
+        const tabs = page.locator('.crab-docs-component-views > div > [role=tablist]');
+        expect(await tabs.evaluate(node => node.scrollWidth <= node.clientWidth + 1), String(width)).toBe(true);
+        const clipped = await info.locator('button, button span, code').evaluateAll(nodes =>
+            nodes.filter(node => node.clientWidth && node.scrollWidth > node.clientWidth + 1).map(node => node.textContent));
+        expect(clipped, String(width)).toEqual([]);
+        await assertDocumentWidth(page, testInfo);
+    }
+});
