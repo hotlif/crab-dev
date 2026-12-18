@@ -1,3 +1,4 @@
+import { componentInfo } from "../../_generated/component-info.js";
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
 import { fireEvent, render, renderComponent, screen, waitFor } from "@crab-dev/wake/test/dom";
 import { createContext, useEffect, useState, useContext, flushSync, type Child } from "@crab-dev/aot-dom";
@@ -214,6 +215,18 @@ describe("Wake 文档展示适配器", () => {
         await waitFor(() => expect(screen.getByText(/^\d+\.\d{2} KB gzip$/)).toBeTruthy());
         const size = screen.getByText(/^\d+\.\d{2} KB gzip$/);
         expect(size.previousElementSibling?.textContent).toMatch(/^v\d+\./);
+        const trigger = size.previousElementSibling!;
+        expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
+        await fireEvent.click(trigger);
+        const detail = await screen.findByRole("dialog", { name: /Hooks.*稳定性/ });
+        expect(detail.textContent).toContain("@crab-dev/rc-hooks");
+        expect(detail.textContent).toContain("分支覆盖率");
+        expect(detail.querySelector('[aria-current="step"]')?.textContent).toBe("Experimental");
+        expect(detail.querySelector('[aria-label="已满足"] svg')).toBeTruthy();
+        expect(detail.querySelector('[aria-label="待验证"] svg')).toBeTruthy();
+        expect(detail.querySelectorAll("a").length).toBe(2);
+        expect(detail.querySelector('a[href$="guides/stability-report"]')).toBeTruthy();
+        expect(size.previousElementSibling?.textContent?.toLowerCase()).toContain(componentInfo["rc-hooks"].status);
         expect(size.nextElementSibling).toBe(screen.getByRole("button", { name: "复制安装命令" }));
     });
 

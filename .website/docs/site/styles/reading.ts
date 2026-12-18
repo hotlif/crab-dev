@@ -670,16 +670,22 @@ export const pageHeading = css`
 `;
 
 export const version = css`
-    white-space: nowrap;
-    padding: ${globalToken.space[1]} ${globalToken.space[2]};
-    font-variant-numeric: tabular-nums;
-    color: ${token.color.text.secondary};
-    background: ${token.color.surface.low};
-    border-radius: ${token.shape.control};
-    font-size: ${token.font.size.caption};
+    &[aria-haspopup] {
+        &:hover, &:focus-visible { color: ${token.color.brand.primary}; background: ${token.color.surface.container}; }
+        white-space: nowrap;
+        padding: ${globalToken.space[1]} ${globalToken.space[2]};
+        font-variant-numeric: tabular-nums;
+        color: ${token.color.text.secondary};
+        background: ${token.color.surface.low};
+        border-radius: ${token.shape.control};
+        font-size: ${token.font.size.caption};
+    }
 `;
 
 export const componentSize = css`
+    display: inline-flex;
+    align-items: center;
+    min-height: ${globalToken.space[7]};
     white-space: nowrap;
     padding: ${globalToken.space[1]} ${globalToken.space[2]};
     font-variant-numeric: tabular-nums;
@@ -744,5 +750,86 @@ export const sourceActions = css`
             min-height: ${token.size["touch-target"]};
             font-size: .8125rem;
         }
+    }
+`;
+
+export const stabilityDialog = css`
+    &[data-theme] { width: 42rem; }
+    @media (min-width: 44rem) {
+        &[data-theme] > div:last-child { padding: ${globalToken.space[7]}; }
+    }
+`;
+
+export const packageMeta = css`
+    font-size: ${token.font.size.caption};
+    overflow-wrap: anywhere;
+`;
+
+export const checkHeading = css`
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: ${globalToken.space[2]};
+    & span { font-size: ${token.font.size.caption}; }
+`;
+
+export const detail = css`
+    display: grid;
+    gap: ${globalToken.space[5]};
+    text-align: start;
+    color: ${token.color.text.secondary};
+    font-size: ${token.font.size.body};
+    line-height: 1.6;
+    & strong, & dd { color: ${token.color.text.primary}; }
+    & ul, & ol, & dl, & dd { margin: 0; padding: 0; list-style: none; }
+    & ol, & nav, & li { display: flex; align-items: center; }
+    & ol { font-size: ${token.font.size.caption}; }
+    & ol li { white-space: nowrap; }
+    & ol li:not(:last-child) { flex: 1 0 auto; }
+    & ol li:not(:last-child)::after {
+        content: "";
+        flex: 1;
+        margin-inline: ${globalToken.space[2]};
+        border-top: 1px solid ${token.color.border.subtle};
+    }
+    & [aria-current="step"] {
+        color: ${token.color.brand.primary};
+        font-weight: 600;
+    }
+    & [aria-current="step"]::before {
+        content: "";
+        width: ${globalToken.space[2]};
+        height: ${globalToken.space[2]};
+        margin-inline-end: ${globalToken.space[1]};
+        background: currentColor;
+        border-radius: 50%;
+    }
+    & dl, & ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: ${globalToken.space[3]} ${globalToken.space[5]}; }
+    & dl {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        background: ${token.color.surface.low};
+        border-radius: ${token.shape.control};
+        padding: ${globalToken.space[4]} ${globalToken.space[5]};
+    }
+    & dt { font-size: ${token.font.size.caption}; }
+    & dd { margin-top: ${globalToken.space[1]}; font-weight: 600; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+    & ul { margin-top: ${globalToken.space[4]}; }
+    & ul li { gap: ${globalToken.space[2]}; color: ${token.color.text.primary}; }
+    & [role="img"] { display: flex; flex: none; color: ${token.color.text.secondary}; }
+    & [data-met="true"] { color: ${token.color.feedback.success.text}; }
+    & nav { flex-wrap: wrap; border-top: 1px solid ${token.color.border.subtle}; padding-top: ${globalToken.space[4]}; gap: ${globalToken.space[2]} ${globalToken.space[5]}; }
+    & a { color: ${token.color.brand.primary}; text-decoration: none; }
+    & a:hover, & a:focus-visible { text-decoration: underline; text-underline-offset: 0.2em; }
+    @media (max-width: 40rem) {
+        gap: ${globalToken.space[4]};
+        & dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        & ul { grid-template-columns: 1fr; }
+        & ol li:not(:last-child)::after { margin-inline: ${globalToken.space[1]}; }
+    }
+    @media (max-width: 23.5rem) {
+        & ol { flex-wrap: wrap; gap: ${globalToken.space[2]}; }
+        & ol li:not(:last-child) { flex: none; }
+        & ol li:not(:last-child)::after { display: none; }
     }
 `;
