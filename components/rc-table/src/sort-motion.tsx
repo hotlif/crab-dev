@@ -1,7 +1,6 @@
 import { css } from '@crab-dev/css';
-import { useBeforeUpdate, useEffect, useLayoutEffect, useRef } from '@crab-dev/aot-dom';
+import { useLayoutEffect, useRef } from '@crab-dev/aot-dom';
 import { ROW_BG_VAR } from './rowBg.js';
-import type { SortColumn } from './types.js';
 import token from './token.js';
 
 const layerStyle = css`
@@ -21,9 +20,10 @@ const movingRowsStyle = css`
     }
 `;
 
+export type PrepareRowMotion = (resolve?: () => 'sort' | 'expand' | null) => void;
+
 interface Props {
-    sortColumns: SortColumn[];
-    prepare: { current: ((changed?: () => boolean) => void) | null };
+    prepare: { current: PrepareRowMotion | null };
     top: number;
     bottom: number;
 }
@@ -72,7 +72,6 @@ function leavingRow(row: HTMLElement) {
 }
 
 interface Snapshot {
-    expanding: boolean;
     viewport: HTMLElement;
     rows: ReturnType<typeof visibleRows>;
     duration: number;
@@ -84,40 +83,20 @@ export default function SortMotion(props: Props) {
     const layerRef = useRef<HTMLDivElement>(null);
     const exits = new Map<number, HTMLElement>();
     let cancel: (() => void) | undefined;
-    let pending: Snapshot | undefined;
-    let snapshot: Snapshot | null = null;
-    let previous = { ...props };
-
-    function measure(expanding = false): Snapshot | null {
-        const { sortColumns } = props;
-        if (!expanding && sortColumns.length === previous.sortColumns.length && sortColumns.every((sort, i) =>
-            sort.columnName === previous.sortColumns[i].columnName && sort.direction === previous.sortColumns[i].direction)) return null;
+    function measure(): Snapshot | null {
         const layer = layerRef.current;
         const viewport = layer?.parentElement?.querySelector<HTMLElement>('[data-table-viewport]');
         const win = layer?.ownerDocument.defaultView;
-        if (!layer || !viewport || !win || typeof layer.animate !== 'function') return null;
+        if (!layer || !viewport || !win || typeof layer.animate !== 'function'
+            || win.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
         const style = win.getComputedStyle(layer);
         const time = style.transitionDuration;
         const duration = parseFloat(time) * (time.endsWith('ms') ? 1 : 1000);
         if (!(duration > 0)) return null;
-        return { expanding, viewport, rows: visibleRows(viewport, layer, exits), duration, easing: style.transitionTimingFunction };
+        return { viewport, rows: visibleRows(viewport, layer, exits), duration, easing: style.transitionTimingFunction };
     }
 
-    function update(snapshot: Snapshot | null) {
-        if (previous.top !== props.top || previous.bottom !== props.bottom) cancel?.();
-        if (!snapshot) return;
-        cancel?.();
-        pending = snapshot;
-        // 展开行高度在 layout effect 内同步。等同一轮提交完成后再测量排序终点，仍在绘制前启动。
-        queueMicrotask(() => {
-            const layer = layerRef.current;
-            if (!layer || pending !== snapshot) return;
-            pending = undefined;
-            play(layer, snapshot);
-        });
-    }
-
-    function play(layer: HTMLElement, { expanding, viewport, rows, duration, easing }: Snapshot) {
+    function play(layer: HTMLElement, { viewport, rows, duration, easing }: Snapshot, expanding: boolean) {
         const next = visibleRows(viewport, layer);
         const animations: Animation[] = [];
         const media = layer.ownerDocument.defaultView!.matchMedia('(prefers-reduced-motion: reduce)');
@@ -190,30 +169,25 @@ export default function SortMotion(props: Props) {
     let captured: Snapshot | null = null;
     useLayoutEffect(() => {
         const handle = props.prepare;
-        handle.current = changed => {
+        handle.current = resolve => {
             if (captured) return;
-            const before = measure(true);
-            captured = before;
+            const before = measure();
             if (!before) return;
-            queueMicrotask(() => {
-                if (captured !== before) return;
+            captured = before;
+            // Wait for the state update and the virtual window's layout effects.
+            queueMicrotask(() => queueMicrotask(() => {
+                const layer = layerRef.current;
+                if (captured !== before || !layer) return;
                 captured = null;
-                if (!changed || changed()) update(before);
-            });
+                const kind = resolve ? resolve() : 'expand';
+                if (!kind) return;
+                cancel?.();
+                play(layer, before, kind === 'expand');
+            }));
         };
-        return () => { handle.current = null; captured = null; };
+        return () => { handle.current = null; captured = null; cancel?.(); };
     }, []);
-    useBeforeUpdate(() => { snapshot = measure(); });
-    useLayoutEffect(() => {
-        if (snapshot) captured = null;
-        update(snapshot);
-        previous = { ...props };
-        snapshot = null;
-    });
-    useEffect(() => () => {
-        pending = undefined;
-        cancel?.();
-    }, []);
+    useLayoutEffect(() => () => cancel?.(), () => [props.top, props.bottom]);
     return <div className={layerStyle} ref={layerRef} aria-hidden inert dir="ltr"
         style={{ top: `${props.top}px`, bottom: `${props.bottom}px` }} />;
 }

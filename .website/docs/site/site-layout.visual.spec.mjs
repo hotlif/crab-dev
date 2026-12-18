@@ -515,6 +515,37 @@ test('Site Table animates both axes and reuses buffered columns during wheel scr
     expect(vertical.positions.at(-1)).toEqual([360, 360]);
 });
 
+test('Site Table animates employee sorting and respects the motion toggle', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    const grid = await openTableDemo(page, previewOrigin, 'sort');
+    const demo = page.locator('[data-component-demo-id$="/sort.demo.tsx"]').first();
+    const sample = demo.getByText('仅看 10 人', { exact: true });
+    const name = grid.getByRole('columnheader').filter({ hasText: '姓名' });
+    const sort = () => name.evaluate(async header => {
+        const root = header.closest('[role="grid"]');
+        header.querySelector('[role="button"]').click();
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        const rows = [...root.querySelectorAll('[data-row-index]')];
+        return {
+            direction: header.getAttribute('aria-sort'),
+            moving: rows.some(row => row.getAnimations().some(animation =>
+                animation.effect.getKeyframes().some(frame => frame.transform?.startsWith('translateY(')))),
+            exiting: !!root.querySelector('[inert][aria-hidden="true"] > div'),
+        };
+    });
+    await sample.click();
+    await expect(grid.locator('[data-row-index]')).toHaveCount(10);
+    expect(await sort()).toEqual({ direction: 'ascending', moving: true, exiting: false });
+    expect(await sort()).toEqual({ direction: 'descending', moving: true, exiting: false });
+    await settleFiniteAnimations(page);
+    await sample.click();
+    await expect(grid.locator('[data-row-index="10"]')).toBeAttached();
+    expect(await sort()).toEqual({ direction: 'none', moving: true, exiting: true });
+    await settleFiniteAnimations(page);
+    await expect(grid.locator('[inert][aria-hidden="true"] > div')).toHaveCount(0);
+    await demo.getByText('排序动效', { exact: true }).click();
+    expect(await sort()).toEqual({ direction: 'ascending', moving: false, exiting: false });
+});
+
 test('Site Table reorders child and parent headers and preserves fixed columns', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
     const grid = await openTableDemo(page, previewOrigin, 'columnDrag');
     const child = grid.locator('[data-table-group="work"]');

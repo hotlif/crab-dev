@@ -29,15 +29,17 @@ interface TableHeaderCellProps<T extends Row> extends HTMLAttributes<HTMLDivElem
 }
 
 
-const animatedSortIconStyle = css`
+const sortIconStyle = css`
     & > g {
         transform-origin: center;
+    }
+    &[data-animate] > g {
         transition: opacity ${token.motion.rows.transition}, transform ${token.motion.rows.transition};
     }
     &[data-direction="desc"] > g:last-child { transform: rotate(180deg); }
     & > g[opacity="0"] { transform: scale(0.65); }
     @media (prefers-reduced-motion: reduce) {
-        & > g { transition: none; }
+        &[data-animate] > g { transition: none; }
     }
 `;
 
@@ -55,14 +57,12 @@ function SortIcon({ direction, animateSort }: { direction: SortDirection | null;
             strokeWidth="1.5"
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden
-            className={cx(direction != null && sortIconActiveStyle, animateSort && animatedSortIconStyle)}
-            data-direction={animateSort ? direction : undefined}
+            className={cx(sortIconStyle, direction != null && sortIconActiveStyle)}
+            data-direction={direction ?? undefined}
+            data-animate={animateSort ? "" : undefined}
         >
-            {animateSort ? <>
-                <g opacity={direction == null ? 1 : 0}>{idle}</g>
-                <g opacity={direction == null ? 0 : 1}>{ascending}</g>
-            </> : direction == null ? idle : direction === "asc" ? ascending
-                : <><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></>}
+            <g opacity={direction == null ? 1 : 0}>{idle}</g>
+            <g opacity={direction == null ? 0 : 1}>{ascending}</g>
         </svg>
     );
 }

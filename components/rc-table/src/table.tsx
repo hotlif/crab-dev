@@ -35,7 +35,7 @@ import { useTreeData } from "./hooks/useTreeData.js";
 import { useRowEdit } from "./hooks/useRowEdit.js";
 import { useColumnDrag } from "./hooks/useColumnDrag.js";
 import { useColumnSort } from "./hooks/useColumnSort.js";
-import SortMotion from "./sort-motion.js";
+import SortMotion, { type PrepareRowMotion } from "./sort-motion.js";
 import { useCellEditNav } from "./hooks/useCellEditNav.js";
 import type { CellNavDirection } from "./hooks/useCellEditNav.js";
 import { useSummary } from "./hooks/useSummary.js";
@@ -298,16 +298,7 @@ function TableView<T extends Row>({
         showRowNumber, rowNumberColumnFixed, rowNumberColumnWidth, indexed: indexedRows !== undefined,
     });
 
-    const prepareExpansion = useRef<((changed?: () => boolean) => void) | null>(null);
-    // Before-update still exposes the previous controlled values. Snapshot
-    // geometry here and compare the committed inputs before playing.
-    const controlledExpansion = () => [expandedRowKeys, expandedRowIds, expandedGroupIds];
-    useBeforeUpdate(() => {
-        const before = controlledExpansion();
-        if (before.some(keys => keys != null)) {
-            prepareExpansion.current?.(() => controlledExpansion().some((keys, index) => keys !== before[index]));
-        }
-    });
+    const prepareRowMotion = useRef<PrepareRowMotion | null>(null);
     const readExpandColumn = bind<ColumnType<T> | null>(() => {
         if (!expandedRowRender) return null;
         const isFixed = expandColumnFixed !== false;
@@ -332,7 +323,7 @@ function TableView<T extends Row>({
                             type="button"
                             aria-expanded={expanded}
                             aria-label={expanded ? messages.table.collapseRow : messages.table.expandRow}
-                            onClick={(e) => { e.stopPropagation(); prepareExpansion.current?.(); toggleExpandRow(row.id); }}
+                            onClick={(e) => { e.stopPropagation(); prepareRowMotion.current?.(); toggleExpandRow(row.id); }}
                             onMouseDown={(e) => e.stopPropagation()}
                             icon={<svg
                                 width="10"
@@ -369,6 +360,25 @@ function TableView<T extends Row>({
         rows, get columns() { return readEffectiveColumns(); }, sortColumns: sortColumnsProp, defaultSortColumns, onSortColumnsChange,
         sortMode: indexedRows ? 'server' : sortMode,
     });
+
+    // Before-update exposes the previous controlled inputs. Compare after the
+    // commit, before playing, so unchanged inputs never trigger a transition.
+    const controlledExpansion = () => [expandedRowKeys, expandedRowIds, expandedGroupIds];
+    const prepareControlledMotion = () => {
+        const before = controlledExpansion();
+        const order = animateSort ? sortColumnsProp : undefined;
+        if (!order && !before.some(keys => keys != null)) return;
+        prepareRowMotion.current?.(() => {
+            if (order && animateSort && (order.length !== sortColumns.length || order.some((sort, i) =>
+                sort.columnName !== sortColumns[i].columnName || sort.direction !== sortColumns[i].direction))) return 'sort';
+            return controlledExpansion().some((keys, index) => keys !== before[index]) ? 'expand' : null;
+        });
+    };
+    useBeforeUpdate(prepareControlledMotion);
+    const sortFromHeader = (name: string, multi: boolean) => {
+        if (animateSort) prepareRowMotion.current?.(() => 'sort');
+        handleSort(name, multi);
+    };
 
     // ====== 树形数据 ======
     const { flatRows, treeRowMetaMap, isTree, toggleTreeRow } = useTreeData<T>({
@@ -435,7 +445,7 @@ function TableView<T extends Row>({
         if (!meta) return undefined;
         let onTreeToggle = readTreeToggleHandlers().get((row as T).id);
         if (!onTreeToggle) {
-            onTreeToggle = () => { prepareExpansion.current?.(); toggleTreeRow((row as T).id); };
+            onTreeToggle = () => { prepareRowMotion.current?.(); toggleTreeRow((row as T).id); };
             readTreeToggleHandlers().set((row as T).id, onTreeToggle);
         }
         return {
@@ -594,7 +604,7 @@ function TableView<T extends Row>({
     const renderGroupBannerRow = (rowIndex: number, groupRow: InternalGroupRow<T>, columnRange: [number, number],
         { leftSpacer, rightSpacer }: ColumnSpacers, rowVersion: object): Child => {
         const { meta } = groupRow.dataRef;
-        const handleToggle = () => { prepareExpansion.current?.(); toggleGroup(meta.groupId); };
+        const handleToggle = () => { prepareRowMotion.current?.(); toggleGroup(meta.groupId); };
         const valueText = meta.value == null || meta.value === "" ? messages.table.emptyValue : String(meta.value);
 
         const renderBannerContent = (currentColumn: ColumnType<T>, columnIndex: number, isGroupColumn: boolean) => {
@@ -1225,7 +1235,7 @@ function TableView<T extends Row>({
                         isSortable={!isSelectionCol && isLeafColumn && !isSkipCell && isSortable(columnName)}
                         animateSort={animateSort}
                         sortState={!isSelectionCol && isLeafColumn && !isSkipCell ? getSortState(columnName): null}
-                        onSortClick={!isSelectionCol && isLeafColumn && !isSkipCell && isSortable(columnName) ? (isMulti) => handleSort(columnName, isMulti): undefined}
+                        onSortClick={!isSelectionCol && isLeafColumn && !isSkipCell && isSortable(columnName) ? (isMulti) => sortFromHeader(columnName, isMulti): undefined}
                         customContent={selectionHeaderContent}
                         renderVersion={rowVersion}
                     />
@@ -1428,7 +1438,7 @@ function TableView<T extends Row>({
                 {...renderer}
             />
             {(animateSort || isTree || isExpansion || isGrouped) && <SortMotion key="sort-motion"
-                prepare={prepareExpansion} sortColumns={animateSort ? sortColumns : []} top={reservedTopPx} bottom={showSummary ? summaryRowHeight : 0} />}
+                prepare={prepareRowMotion} top={reservedTopPx} bottom={showSummary ? summaryRowHeight : 0} />}
             {pasteError && <div role="alert" className={feedbackStyle}>{pasteError}</div>}
             {errors && <div role="alert" className={feedbackStyle}>
                 {errors.message}
