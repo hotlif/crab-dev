@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { coverage, blockers, levels } from "./stability.mjs";
+
+const facts = { unit: 5, visual: 2, demos: 2, docs: true, coverage: { lines: 90, branches: 85 } };
+const review = {
+    p0: 0, p1: 0, api: "frozen", days: 90, projects: 3,
+    checks: ["engineering", "behavior", "docs", "accessibility", "browsers", "performance", "compatibility", "visual"],
+    revision: "a".repeat(40), evidence: "docs/review.md",
+};
+const entry = { status: "stable", designCoverage: { crab: "verified" }, stability: review };
+
+test("LCOV includes source only, handles Windows paths and never rounds up to a gate", () => {
+    const report = "SF:src\\a.ts\r\nLF:10001\r\nLH:9000\r\nBRF:20\r\nBRH:17\r\nend_of_record\r\n"
+        + "SF:src/__tests__/helper.ts\nLF:400\nLH:400\nend_of_record\nSF:docs/demo.ts\nLF:10\nLH:10\nend_of_record";
+    assert.deepEqual(coverage(report), { lines: 89.99, branches: 85 });
+    assert.equal(coverage(""), null);
+    assert.equal(coverage("SF:src/a.ts\nLF:10\nLH:7\nBRF:0\nBRH:0\nend_of_record").branches, null);
+});
+
+test("no automatic promotion and no missing evidence treated as a pass", () => {
+    assert.deepEqual(levels, ["experimental", "alpha", "beta", "rc", "stable", "deprecated"]);
+    assert.deepEqual(blockers({ ...entry, status: "experimental", stability: null }, facts), []);
+    for (const status of levels.slice(1, 5)) {
+        assert.ok(blockers({ ...entry, status, stability: undefined }, facts).length);
+        assert.deepEqual(blockers({ ...entry, status }, facts), []);
+    }
+    for (const patch of [{ p0: 1 }, { p1: 1 }, { days: 89 }, { projects: 2 }, { api: "partial" }, { checks: [] }, { evidence: "../outside" }, { revision: "" }]) {
+        assert.ok(blockers({ ...entry, stability: { ...review, ...patch } }, facts).length);
+    }
+    assert.ok(blockers({ ...entry, designCoverage: { crab: "partial" } }, facts).length);
+    assert.ok(blockers(entry, { ...facts, coverage: { lines: 99, branches: 84.99 } }).length);
+    assert.ok(blockers(entry, { ...facts, coverage: null }).length);
+    assert.ok(blockers({ ...entry, status: "deprecated" }, facts).length);
+    assert.ok(blockers({ ...entry, status: "unknown" }, facts).length);
+});
+
+test("utility packages skip visual evidence only", () => {
+    const utility = { ...entry, designCoverage: { crab: "not-applicable" }, stability: { ...review, checks: review.checks.slice(0, -1) } };
+    assert.deepEqual(blockers(utility, { ...facts, visual: 0 }), []);
+    assert.ok(blockers(utility, { ...facts, unit: 0 }).length);
+    assert.ok(blockers(utility, { ...facts, docs: false }).length);
+    assert.ok(blockers(utility, { ...facts, coverage: null }).length);
+});
+
+test("alpha and beta gates accept only the evidence required at their stage", () => {
+    const alpha = { ...entry, status: "alpha", stability: { revision: review.revision, evidence: review.evidence, p0: 0, checks: ["engineering", "behavior"] } };
+    const initial = { ...facts, coverage: { lines: 60, branches: null } };
+    assert.deepEqual(blockers(alpha, initial), []);
+    assert.ok(blockers(alpha, { ...initial, coverage: { lines: 59.99 } }).length);
+    const beta = { ...entry, status: "beta", stability: { ...review, days: 14, projects: 1, p1: 2, api: "partial" } };
+    assert.deepEqual(blockers(beta, { ...facts, coverage: { lines: 80, branches: null } }), []);
+    assert.ok(blockers({ ...beta, status: "rc" }, facts).length);
+    assert.deepEqual(blockers({ ...alpha, slug: "rc-token-global" }, { ...facts, coverage: null, unit: 0 }), []);
+});
+
+test("dialog checklist matches the Alpha gate and excludes later requirements", () => {
+    const checks = [];
+    const missing = blockers({ ...entry, status: "alpha", stability: undefined }, facts, checks);
+    assert.deepEqual(checks.filter(([, met]) => !met).map(([label]) => label), missing);
+    assert.ok(checks.some(([label, met]) => label === "行覆盖率 ≥ 60%" && met));
+    assert.ok(!checks.some(([label]) => label.includes("分支覆盖率")));
+});

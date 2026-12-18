@@ -4,7 +4,7 @@ const separateTestScripts = ["test", "test:required"];
 
 /** Public script names are the verification contract for local runs and CI. */
 export const repositoryCheckPlan = [
-    "check:architecture", "check:tokens", "check:generated:local", "lint",
+    "check:architecture", "check:stability", "check:tokens", "check:generated:local", "lint",
     "build:library", "check:exports", "check:consumer", "typecheck",
     ...separateTestScripts, "docs:build",
 ];
