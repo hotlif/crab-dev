@@ -1,7 +1,7 @@
 import { css } from "@crab-dev/css";
 import Button from "@crab-dev/rc-button";
 import { EmptyFeedback, ErrorFeedback } from "./ui/feedback.js";
-import { SpinIndicator } from "@crab-dev/rc-spin";
+import { Loading, block, reveal } from "./ui/loading.js";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import token from "@crab-dev/rc-token-semantic";
 import type { IsolatedBridgeController } from "@crab-dev/wake/federation/dom";
@@ -31,6 +31,8 @@ const loadingStyle = css`
     display: grid;
     width: 100%;
     place-items: center;
+    padding: 16px;
+    box-sizing: border-box;
     background-color: ${token.color.background.elevated};
     color: ${token.color.text.secondary};
     font-size: ${token.font.size.caption};
@@ -314,7 +316,7 @@ export default function ComponentDemo({ demo, presentation = "interactive", onTh
                 </Button>
             ) : (
                 <>
-                    <div key={attempt} ref={host} data-federated-demo tabIndex={-1} aria-busy={!ready} hidden={!!error} />
+                    <div key={attempt} ref={host} className={ready ? reveal : undefined} data-federated-demo tabIndex={-1} aria-busy={!ready} hidden={!!error} />
                     {error && (artwork ? (
                         <div className={loadingStyle} data-density={demo.density}>预览暂时无法显示。</div>
                     ) : (
@@ -328,9 +330,17 @@ export default function ComponentDemo({ demo, presentation = "interactive", onTh
                         }>可以重新加载，或在独立工作台中继续查看。</ErrorFeedback>
                     ))}
                     {!ready && !error && (
-                        <div className={loadingStyle} data-density={demo.density} role="status">
-                            {visible && <SpinIndicator size="medium" />}
-                            {visible ? "正在加载交互演示…" : "演示进入可视区域后加载"}
+                        <div className={loadingStyle} data-density={demo.density}>
+                            {visible ? <Loading kind="demo" label={artwork ? "正在加载快速预览" : "正在加载交互演示"}>
+                                {component === "rc-avatar" ? (
+                                    <div className={avatars}>{[0, 1, 2].map(i => <div key={i}>{block("40px", "40px", "avatar")}</div>)}</div>
+                                ) : <>
+                                    {block("36%", "1rem")}
+                                    {block(component === "rc-button" ? "40%" : "100%", demo.density === "spacious" ? "10rem" : "2.5rem",
+                                        component === "rc-button" ? "button" : "rect")}
+                                </>}
+                                {demo.density !== "compact" && block("70%")}
+                            </Loading> : <Loading kind="idle" />}
                         </div>
                     )}
                 </>

@@ -1,3 +1,4 @@
+import { Loading } from "./loading.js";
 import { cx } from "@crab-dev/css";
 import * as baseStyles from "../styles/base.js";
 import * as responsiveStyles from "../styles/responsive.js";
@@ -38,7 +39,7 @@ export function SearchDialog(props: UI.SearchDialogProps) {
     return bind(() => {
         const module = loaded();
         return module ? <module.SearchDialog {...props} /> : failed() && props.search.open
-            ? <Button onClick={retry}>重新加载搜索</Button> : null;
+            ? <Button onClick={retry}>重新加载搜索</Button> : props.search.open && <Loading kind="search" label="正在加载搜索" />;
     });
 }
 
@@ -55,7 +56,7 @@ export function Page(props: UI.PageProps) {
             </article>
         );
         if (module) return <module.Page {...props} />;
-        return failed() ? <Button onClick={retry}>重新加载文档</Button> : <div role="status">正在加载文档…</div>;
+        return failed() ? <Button onClick={retry}>重新加载文档</Button> : <Loading kind="document" label="正在加载文档" />;
     }, () => [home(), loaded(), failed()]);
 }
 
@@ -63,7 +64,7 @@ export function TableOfContents(props: UI.TableOfContentsProps) {
     const { loaded } = useDocument(() => props.headings.length > 0 && props.route.page?.href !== props.site.homeHref);
     return bind(() => {
         const module = loaded();
-        return module ? <module.TableOfContents {...props} /> : null;
+        return module ? <module.TableOfContents {...props} /> : props.headings.length > 0 && props.route.page?.href !== props.site.homeHref && <Loading kind="navigation" />;
     });
 }
 
@@ -71,7 +72,7 @@ export function CodeBlock(props: UI.CodeBlockProps) {
     const { loaded } = useDocument(() => true);
     return bind(() => {
         const module = loaded();
-        return module ? <module.CodeBlock {...props} /> : null;
+        return module ? <module.CodeBlock {...props} /> : <Loading kind="code" />;
     });
 }
 
@@ -79,7 +80,7 @@ export function Demo(props: UI.DemoProps) {
     const { loaded } = useDocument(() => true);
     return bind(() => {
         const module = loaded();
-        return module ? <module.Demo {...props} /> : null;
+        return module ? <module.Demo {...props} /> : <Loading kind="demo" />;
     });
 }
 
@@ -87,7 +88,7 @@ export function ApiTable(props: UI.ApiTableProps) {
     const { loaded } = useDocument(() => true);
     return bind(() => {
         const module = loaded();
-        return module ? <module.ApiTable {...props} /> : null;
+        return module ? <module.ApiTable {...props} /> : <Loading kind="table" />;
     });
 }
 
@@ -97,7 +98,7 @@ export function Navigation(props: UI.NavigationProps) {
     const { loaded, failed, retry } = useNavigation(() => true);
     return bind(() => {
         const module = loaded();
-        return module ? <module.Navigation {...props} /> : failed() && <Button onClick={retry}>重新加载导航</Button>;
+        return module ? <module.Navigation {...props} /> : failed() ? <Button onClick={retry}>重新加载导航</Button> : <Loading kind="navigation" label="正在加载导航" />;
     });
 }
 
@@ -105,6 +106,6 @@ export function MobileNavigation(props: UI.MobileNavigationProps) {
     const { loaded, failed, retry } = useNavigation(() => props.open);
     return bind(() => {
         const module = loaded();
-        return module ? <module.MobileNavigation {...props} /> : failed() && props.open && <Button onClick={retry}>重新加载菜单</Button>;
+        return module ? <module.MobileNavigation {...props} /> : props.open && (failed() ? <Button onClick={retry}>重新加载菜单</Button> : <Loading kind="menu" label="正在加载菜单" />);
     });
 }

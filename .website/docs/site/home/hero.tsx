@@ -1,3 +1,4 @@
+import { Loading, block } from "../ui/loading.js";
 import { cx } from "@crab-dev/css";
 import * as introStyles from "./intro.styles.js";
 import * as heroStyles from "./hero.styles.js";
@@ -19,9 +20,10 @@ function AnimationStage() {
         <div ref={placeholder} id="hero-preview" className={cx(introStyles.stage, motionStyles.siteEnter, "crab-home-stage crab-site-enter")}>
             {bind(() => {
                 const module = loaded();
-                if (module) return <module.default />;
+                if (module) return <module.default className={heroStyles.heroPreview} />;
                 return <div className={cx(heroStyles.heroPreview, introStyles.stageLoading, "crab-home-hero-preview crab-home-stage-loading")} aria-busy={!failed()}>
-                    {failed() && <Button onClick={retry}>重新加载组合演示</Button>}
+                    {failed() ? <Button onClick={retry}>重新加载组合演示</Button> :
+                        <Loading kind="hero" label="正在加载组合演示">{block("64%", "38px", "button")}{block("100%", "340px")}</Loading>}
                 </div>;
             })}
         </div>

@@ -222,16 +222,6 @@ export const themeCheck = css`
     flex: none;
 `;
 
-export const loadingStatus = css`
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: ${token.space["stack-gap"]};
-    min-height: ${globalToken.space[24]};
-    color: ${token.color.text.secondary};
-    font-size: ${token.font.size.body};
-`;
-
 export const searchIcon = css`
     display: block;
     width: ${globalToken.space[5]};

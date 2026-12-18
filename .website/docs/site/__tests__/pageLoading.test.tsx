@@ -51,7 +51,7 @@ describe("文档加载过渡", () => {
             expect(status.closest('[aria-busy="true"]')).toBeNull();
             expect(status.textContent?.trim()).toBe("");
             expect(article.getAttribute("data-stage")).toBe("waiting");
-            await clock.advanceBy(179);
+            await clock.advanceBy(149);
             flushSync();
             expect(article.getAttribute("data-stage")).toBe("waiting");
             await clock.advanceBy(1);
@@ -61,7 +61,7 @@ describe("文档加载过渡", () => {
             expect(status.textContent).toContain("正在准备“开始使用”的内容");
             expect(article.querySelector('.crab-docs-page-load-body')?.getAttribute("aria-hidden")).toBe("true");
             expect(article.querySelectorAll("a, button, [tabindex]").length).toBe(0);
-            await clock.advanceBy(5820);
+            await clock.advanceBy(5850);
             flushSync();
             expect(article.getAttribute("data-stage")).toBe("slow");
             expect(status.textContent).toContain("准备好后会自动显示");

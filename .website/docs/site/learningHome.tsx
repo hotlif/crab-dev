@@ -1,3 +1,5 @@
+import { PreviewCards } from "./home/previewSkeleton.js";
+import { Loading, block } from "./ui/loading.js";
 import "./homeStyles.js";
 import { cx } from "@crab-dev/css";
 import * as categoriesStyles from "./home/categories.styles.js";
@@ -25,7 +27,7 @@ function DeferredShowcase() {
                     <div id="component-preview" className={cx(categoriesStyles.demo, heroStyles.demo, sectionsStyles.demo, "crab-home-demo")} aria-busy={!failed()}>
                         {failed() ? (
                             <Button onClick={retry}>重新加载组件预览</Button>
-                        ) : <span role="status">正在加载组件预览…</span>}
+                        ) : <Loading kind="showcase" label="正在加载组件预览">{block("22%", "2rem")}{block("100%", "2.5rem")}<PreviewCards /></Loading>}
                     </div>
                 );
             })}

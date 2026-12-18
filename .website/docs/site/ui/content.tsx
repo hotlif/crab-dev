@@ -23,7 +23,7 @@ import Dialog from "@crab-dev/rc-dialog";
 import LineEdit from "@crab-dev/rc-line-edit";
 
 import Segmented from "@crab-dev/rc-segmented";
-import { SpinIndicator } from "@crab-dev/rc-spin";
+import { Loading } from "./loading.js";
 import { useMediaQuery } from "@crab-dev/rc-hooks";
 import { resolveSiteHref } from "../siteContext.js";
 import { PageSections, watchFragment } from "../documentNavigation.js";
@@ -426,9 +426,7 @@ export function Demo(props: UI.DemoProps) {
             <h3>{props.title}</h3>
             <p>{props.description}</p>
             {props.loading && (
-                <div className={baseStyles.loadingStatus} role="status">
-                    <SpinIndicator /> 正在加载示例…
-                </div>
+                <Loading kind="demo" label="正在加载示例" />
             )}
             {props.error && (
                 <ErrorFeedback title="示例加载失败" detail={props.error}>

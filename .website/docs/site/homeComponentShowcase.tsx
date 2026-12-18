@@ -1,3 +1,5 @@
+import { PreviewCards } from "./home/previewSkeleton.js";
+import { Loading } from "./ui/loading.js";
 import { cx } from "@crab-dev/css";
 import * as categoriesStyles from "./home/categories.styles.js";
 import * as heroStyles from "./home/hero.styles.js";
@@ -120,7 +122,7 @@ export default function HomeComponentShowcase() {
                 const module = fields();
                 return module ? <module.default id={id} mode={mode} preview={preview} patch={patch} brandColor={brandColors[preview.brandName]} /> : (
                     <div ref={placeholder} className={showcaseStyles.fieldsPlaceholder} aria-busy={!failed()}>
-                        {failed() ? <Button onClick={retry}>重新加载预览表单</Button> : <span role="status">正在加载预览表单…</span>}
+                        {failed() ? <Button onClick={retry}>重新加载预览表单</Button> : <Loading kind="fields" label="正在加载预览表单"><PreviewCards /></Loading>}
                     </div>
                 );
             }, () => [fields(), failed()])}

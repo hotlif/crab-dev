@@ -16,7 +16,7 @@ import Dialog from "@crab-dev/rc-dialog";
 
 import LineEdit from "@crab-dev/rc-line-edit";
 
-import { SpinIndicator } from "@crab-dev/rc-spin";
+import { Loading } from "./loading.js";
 import { EmptyFeedback, ErrorFeedback } from "./feedback.js";
 
 import { SearchIcon } from "./icons.js";
@@ -274,9 +274,7 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
                 </div>
                 <div className={cx(feedbackStyles.searchScroll, searchStyles.searchScroll, "crab-docs-search-scroll")}>
                     {search.loading && (
-                        <div className={baseStyles.loadingStatus} aria-hidden="true">
-                            <SpinIndicator /> 正在搜索…
-                        </div>
+                        <Loading kind="results" />
                     )}
                     {search.error && (
                         <ErrorFeedback title="搜索暂时不可用" detail={search.error}

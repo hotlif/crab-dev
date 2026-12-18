@@ -1,5 +1,5 @@
 import { css, keyframes } from "@crab-dev/css";
-import { token } from "../../_build/style-tokens.mjs";
+import { token, globalToken } from "../../_build/style-tokens.mjs";
 
 const statusInFrames = keyframes`
     from { opacity:0; } to { opacity:1; }
@@ -562,6 +562,20 @@ export const orderSearch = css`
 `;
 
 export const previewOption = css`
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: ${globalToken.space[3]};
+    & strong {
+        font-size: ${token.font.size.body};
+        font-weight: ${token.font.weight.strong};
+    }
+    & > span > span {
+        display: block;
+        margin-top: ${globalToken.space[1]};
+        font-size: ${token.font.size.caption};
+        color: ${token.color.text.secondary};
+    }
     @container (max-width:310px) {
         & strong + span {
             display:none;
@@ -570,9 +584,65 @@ export const previewOption = css`
 `;
 
 export const ornaments = css`
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    color: ${token.color.brand.primary};
+    z-index: -1;
+    @media (forced-colors: active) {
+        & {
+            display: none;
+        }
+    }
     @media (prefers-reduced-motion:no-preference) {
         & {
             transition:opacity .85s ease;
         }
     }
+`;
+
+export const previewNote = css`
+    background: var(--docs-paper, ${token.color.surface.content});
+    border: 1px solid color-mix(in srgb, ${token.color.brand.primary} 18%, transparent);
+    border-radius: ${token.shape.card};
+    box-shadow: 0 12px 36px -12px color-mix(in srgb, ${token.color.brand.primary} 17%, transparent);
+    & {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: ${globalToken.space[3]};
+    }
+    & {
+        padding: ${globalToken.space[3]} ${globalToken.space[4]};
+        flex-wrap: wrap;
+        font-size: ${token.font.size.caption};
+        color: ${token.color.text.secondary};
+    }
+    & > span {
+        overflow-wrap: anywhere;
+    }
+    @media (max-width: 599px) {
+        & {
+            padding-inline: ${globalToken.space[3]};
+        }
+    }
+    @media (forced-colors: active) {
+        & {
+            border-color: CanvasText;
+        }
+    }
+`;
+
+
+
+export const previewStatus = css`
+    min-height: 1.5em;
+    text-align: center;
+    font-size: ${token.font.size.caption};
+    line-height: 1.5;
+    color: ${token.color.text.secondary};
+    overflow-wrap: anywhere;
 `;

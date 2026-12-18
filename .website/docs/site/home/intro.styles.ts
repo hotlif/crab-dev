@@ -138,27 +138,6 @@ export const stage = css`
 export const stageLoading = css`
     min-height:calc(408px + 3.75rem);
     align-items:center;
-    &[aria-busy=true] {
-        grid-template-rows:38px 1fr;
-    }
-    &[aria-busy=true]::before {
-        content:"";
-        width:min(72%, 270px);
-        height:38px;
-        align-self:start;
-        border-radius:12px;
-        background:color-mix(in srgb, currentColor 7%, transparent);
-    }
-    &[aria-busy=true]::after {
-        content:"";
-        width:min(42%, 180px);
-        height:96px;
-        border-radius:12px;
-        color:color-mix(in srgb, ${token.color.brand.primary} 9%, transparent);
-        background:currentColor;
-        box-shadow:-74px -80px 0 -20px, 76px -92px 0 -28px, 72px 80px 0 -18px, -60px 90px 0 -30px;
-        transform:rotate(-5deg);
-    }
     @media (max-width:599px) {
         & {
             min-height:calc(408px + 3rem);
