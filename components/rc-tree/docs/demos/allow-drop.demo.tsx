@@ -10,7 +10,7 @@ import RcTree, { LoadStateType, NodeType, OverStateEnum, type Node, type TreePro
 
 const buildNodes = (): Node[] => {
     const nodes: Node[] = [];
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= 24; i++) {
         const folder: Node = {
             id: `folder-${i}`,
             type: NodeType.FOLDER,

@@ -53,6 +53,11 @@ export interface TreeProps {
     "width": number;
 
     /**
+     * 平滑处理鼠标滚轮，触控板与减少动态效果模式直接跟随输入。默认开启。
+     */
+    "smoothWheel"?: boolean;
+
+    /**
      * 拖拽放置前的校验回调，返回 false 则阻止此次放置。
      */
     "allowDrop"?: (param: { dragNode: Node; targetNode: Node; position: OverStateEnum; }) => boolean;

@@ -305,3 +305,46 @@ test('Package actions and catalog text fit without ellipsis', { tag: ['@website'
         await assertDocumentWidth(page, testInfo);
     }
 });
+
+test('Site Tree drag survives shadow DOM and virtual scrolling', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openSite(page, previewOrigin, { path: '/components/rc-tree', heading: 'Tree 树形控件' },
+        { designSystem: 'crab', colorMode: 'light' });
+    const demo = page.locator('[data-component-demo-id$="/allow-drop.demo.tsx"]').first();
+    await demo.scrollIntoViewIfNeeded();
+    const grid = demo.locator('[data-tree-viewport]').first();
+    await expect(grid).toBeVisible();
+    await settleFiniteAnimations(page);
+    await grid.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const rows = grid.locator('[data-tree-drag-key]');
+    const handles = grid.locator('[data-grip]');
+    const order = () => rows.evaluateAll(items => items.map(item => item.dataset.treeDragKey));
+    const overlay = page.locator('[data-tree-drag-overlay]');
+    await handles.nth(1).hover();
+    await page.mouse.down();
+    const target = await rows.nth(3).boundingBox();
+    await page.mouse.move(target.x + 100, target.y + target.height * 0.85, { steps: 6 });
+    await page.mouse.up();
+    await expect.poll(async () => (await order()).slice(1, 4)).toEqual([
+        'string:file-1-2', 'string:file-1-3', 'string:file-1-1',
+    ]);
+
+    await handles.first().hover();
+    await page.mouse.down();
+    const box = await grid.boundingBox();
+    await page.mouse.move(box.x + 100, box.y + box.height - 5, { steps: 6 });
+    await expect.poll(() => grid.evaluate(el => el.scrollTop)).toBeGreaterThan(box.height);
+    await expect(grid.locator('[data-tree-drag-key="string:folder-1"]')).toHaveCount(0);
+    await expect(overlay).toBeVisible();
+    await page.mouse.move(box.x + 100, box.y + box.height / 2);
+    const destination = rows.nth(4);
+    const key = await destination.getAttribute('data-tree-drag-key');
+    const rect = await destination.boundingBox();
+    await page.mouse.move(rect.x + 100, rect.y + rect.height * 0.9);
+    await page.mouse.up();
+    await expect(overlay).toHaveCount(0);
+    await expect.poll(async () => {
+        const keys = await order();
+        return keys.indexOf(key) >= 0 && keys[keys.indexOf(key) + 1] === 'string:folder-1';
+    }).toBe(true);
+});

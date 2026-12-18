@@ -5,7 +5,7 @@ import token from "@crab-dev/rc-token-semantic";
 import { treeMeasureStyle } from "../demo-layout.js";
 export const meta = {
     title: "拖拽排序",
-    description: "通过 `draggable` 属性启用拖拽功能，支持节点的拖拽排序和层级调整。",
+    description: "拖动左侧手柄，在行的上、下边缘排序，悬停在文件夹中部可展开并移入。拖至列表边缘可连续滚动。",
 };
 
 import { type Key, useState } from "@crab-dev/aot-dom";
@@ -33,7 +33,7 @@ const DraggableDemo = () => {
     const loadData = (parentNode: Node | null) => {
         if (parentNode === null) {
             const nodes: Node[] = [];
-            for (let i = 1; i < 2; i += 1) {
+            for (let i = 1; i <= 15; i += 1) {
                 nodes.push({
                     id: i,
                     type: NodeType.FOLDER,
