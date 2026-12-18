@@ -285,7 +285,7 @@ describe("NodeItem", () => {
         const rootDiv = container!.firstElementChild as HTMLElement;
         expect(rootDiv.getAttribute("data-disabled")).toBe("true");
     });
-    it("calls onExpanded on mouseEnter when overState is set and folder is collapsed", async () => {
+    it("leaves delayed expansion to the active drag target", async () => {
         const node = createNode("1", { type: NodeType.FOLDER });
         const overState: OverState = { id: "other", state: OverStateEnum.INSIDE };
         const onExpanded = mock.fn();
@@ -299,7 +299,7 @@ describe("NodeItem", () => {
         if (iconSpan) {
             await fireEvent(iconSpan, new MouseEvent("mouseenter"));
         }
-        expect(onExpanded).toHaveBeenCalled();
+        expect(onExpanded).not.toHaveBeenCalled();
     });
     it("does NOT call onExpanded on mouseEnter when overState is null", async () => {
         const node = createNode("1", { type: NodeType.FOLDER });

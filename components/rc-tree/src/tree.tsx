@@ -284,6 +284,10 @@ const Tree: Component<TreeProps> = ({
     const contextMenuDivRef = useRef<HTMLDivElement>(null);
     const drag = useTreeDrag(divRef, () => ({
         treeData, draggable, allowDrop, onDragAbort, onDragPending,
+        rows: () => displayedNodes(), grid: gridRef.current,
+        expand: node => {
+            if (!expandedKeys.includes(node.id) && node.loadState !== LoadStateType.LOADING) onExpanded({ node });
+        },
         onDragStart, onDragMove, onDragOver, onDragEnd, onDragCancel,
     }));
 
@@ -584,13 +588,22 @@ const Tree: Component<TreeProps> = ({
                     position: fixed;
                     z-index: ${token['context-menu']['z-index']};
                     pointer-events: none;
+                    box-sizing: border-box;
+                    display: flex;
+                    align-items: center;
+                    padding-inline: 0.75rem;
+                    overflow: hidden;
+                    white-space: nowrap;
+                    color: ${token.root.color};
+                    background: ${token.node["background-color-selected"]};
+                    opacity: 0.92;
                     border-radius: 4px;
                     box-shadow: ${token["drag-overlay"]["box-shadow"]};
                 `}
                 style={() => ({
-                    top: (drag.bounds()?.top ?? 0) + 'px',
+                    top: ((drag.bounds()?.top ?? 0) + (drag.bounds()?.height ?? 0) + 6) + 'px',
                     left: (drag.bounds()?.left ?? 0) + 'px',
-                    width: width + 'px',
+                    width: Math.min(width, 320) + 'px',
                     height: resolveNodeHeight(drag.active()) + 'px',
                 })}
             >
@@ -603,6 +616,7 @@ const Tree: Component<TreeProps> = ({
     return (
         <div
             ref={divRef}
+            data-tree-root=""
             tabIndex={0}
             dir={restProps.dir}
             role={role}
@@ -713,6 +727,7 @@ const Tree: Component<TreeProps> = ({
             <RcVirtual
                 {...restProps}
                 gridRef={gridRef}
+                data-tree-viewport=""
                 gridTemplateColumns={columns}
                 gridTemplateRows={gridTemplateRows}
                 viewportWidth={width}

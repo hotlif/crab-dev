@@ -194,11 +194,6 @@ const NodeItem: Component<NodeItemProps> = ({
                         event.stopPropagation();
                         onExpanded?.({ node, event });
                     }}
-                    onMouseEnter={(event) => {
-                        if (overState) {
-                            onExpanded?.({ node, event });
-                        }
-                    }}
                 >
                     <ChevronRight />
                 </span>
@@ -242,6 +237,7 @@ const NodeItem: Component<NodeItemProps> = ({
         <span
             key="grip"
             data-grip=""
+            aria-keyshortcuts="Space Enter ArrowUp ArrowDown ArrowLeft ArrowRight Escape"
             role="button"
             tabIndex={() => node.disabled ? -1 : 0}
             aria-disabled={() => Boolean(node.disabled)}
@@ -356,7 +352,7 @@ const NodeItem: Component<NodeItemProps> = ({
                         ? `↑ ${dragBadgeLabels?.above ?? locale.messages.tree.dragAbove}`
                         : `↓ ${dragBadgeLabels?.below ?? locale.messages.tree.dragBelow}`;
                 return (
-                    <span className={cx.call(undefined, dragBadgeBaseStyle, isInside ? dragBadgeInsideStyle : dragBadgeIndicatorStyle)}>
+                    <span role="status" aria-atomic="true" className={cx.call(undefined, dragBadgeBaseStyle, isInside ? dragBadgeInsideStyle : dragBadgeIndicatorStyle)}>
                         {label}
                     </span>
                 );

@@ -137,10 +137,10 @@ export const dragUpwardStyle = css`
     &::before {
         content: '';
         position: absolute;
-        top: -2px;
+        top: -3px;
         left: 0;
         right: 0;
-        height: 2px;
+        height: 6px;
         background:
             radial-gradient(circle 3px at 3px 50%, ${token.node.drag.indicator['background-color']} 100%, transparent 100%)
             no-repeat left center,
@@ -156,10 +156,10 @@ export const dragDownStyle = css`
     &::before {
         content: '';
         position: absolute;
-        bottom: -2px;
+        bottom: -3px;
         left: 0;
         right: 0;
-        height: 2px;
+        height: 6px;
         background:
             radial-gradient(circle 3px at 3px 50%, ${token.node.drag.indicator['background-color']} 100%, transparent 100%)
             no-repeat left center,
