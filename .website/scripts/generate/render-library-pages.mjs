@@ -12,7 +12,7 @@ export function createLibraryNavigation(manifest) {
                 "guides/getting-started", "guides/setup", "guides/first-app", "guides/first-button",
                 "guides/first-interaction", "guides/first-form", "guides/first-theme", "guides/profile-card",
             ] },
-            { id: "reference", title: "进阶参考", pages: ["guides/public-api", "guides/accessibility", "guides/library-architecture", "guides/migration"] },
+            { id: "reference", title: "进阶参考", pages: ["guides/public-api", "guides/accessibility", "guides/library-architecture", "guides/stability", "guides/stability-report", "guides/migration"] },
         ] },
         { id: "design", title: "设计", pages: ["design/index"], sections: [
             { id: "design-prototypes", title: "组件原型", pages: prototypePages },

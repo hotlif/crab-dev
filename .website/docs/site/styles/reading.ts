@@ -14,32 +14,48 @@ export const designLabel = css`
     }
 `;
 
-export const packageInfo = css`
-    display: flex;
+export const packageName = css`
+    display: inline-flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: ${globalToken.space[2]};
-    & {
-        min-width: 0;
-        gap: ${globalToken.space[1]};
-        color: ${token.color.text.secondary};
-        font-size: ${token.font.size.body};
-    }
+    gap: ${globalToken.space[1]};
+    min-width: 0;
     & code {
         font: inherit;
         font-family: ${globalToken.font.family.mono};
         overflow-wrap: anywhere;
+        white-space: normal;
         user-select: all;
     }
-    & button {
+    & > button {
+        flex: none;
         width: ${globalToken.space[8]};
-        height: ${globalToken.space[8]};
         padding: 0;
     }
-    & .crab-docs-install {
-        width: auto;
+`;
+
+export const packageInfo = css`
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: ${globalToken.space[2]};
+    color: ${token.color.text.secondary};
+    font-size: ${token.font.size.caption};
+    & button {
+        height: ${globalToken.space[7]};
+        min-height: ${globalToken.space[7]};
+    }
+    & > button {
+        flex: none;
+        width: max-content;
         padding-inline: ${globalToken.space[2]};
-        font-size: ${token.font.size.caption};
+        font-size: inherit;
+        white-space: nowrap;
+    }
+    @media (pointer: coarse) {
+        & button { min-height: ${token.size["touch-target"]}; }
+        & span > button { min-width: ${token.size["touch-target"]}; }
     }
     & [role="status"]:not(:empty) {
         position: absolute;
@@ -49,14 +65,6 @@ export const packageInfo = css`
         background: ${token.color.surface.content};
         border-radius: ${token.shape.control};
         border: 1px solid ${token.color.border.subtle};
-    }
-    & {
-        position: relative;
-    }
-    @media (max-width: 599px) {
-        & code {
-            font-size: ${token.font.size.caption};
-        }
     }
 `;
 
@@ -218,11 +226,11 @@ export const componentViews = css`
         color: ${token.color.text["on-brand"]};
         box-shadow: 0 1px 3px color-mix(in srgb, ${token.color.brand.primary} 22%, transparent);
     }
-    & .crab-docs-package {
-        font-size: ${token.font.size.caption};
-    }
     & .crab-design-workspace [id] {
         scroll-margin-top: calc(var(--docs-sticky-header, ${docs.header}) + var(--docs-view-height) + ${globalToken.space[4]});
+    }
+    @container (max-width: 64rem) {
+        & .crab-docs-view-tab { padding-inline: ${globalToken.space[3]}; }
     }
     @media (max-width: 479px) {
         & .crab-docs-view-tab {
@@ -310,6 +318,10 @@ export const previewToolbar = css`
 
 export const liveArtworkStage = css`
     display: grid;
+    /* Keep fixed-size canvases scrollable inside the preview on narrow screens. */
+    [data-component-hero="rc-flow-diagram"] & {
+        overflow-x: auto;
+    }
     grid-template-columns: minmax(0,1fr);
     align-items: center;
     min-height: calc(${globalToken.space[16]} * 2);
@@ -658,16 +670,22 @@ export const pageHeading = css`
 `;
 
 export const version = css`
-    white-space: nowrap;
-    padding: ${globalToken.space[1]} ${globalToken.space[2]};
-    font-variant-numeric: tabular-nums;
-    color: ${token.color.text.secondary};
-    background: ${token.color.surface.low};
-    border-radius: ${token.shape.control};
-    font-size: ${token.font.size.caption};
+    &[aria-haspopup] {
+        &:hover, &:focus-visible { color: ${token.color.brand.primary}; background: ${token.color.surface.container}; }
+        white-space: nowrap;
+        padding: ${globalToken.space[1]} ${globalToken.space[2]};
+        font-variant-numeric: tabular-nums;
+        color: ${token.color.text.secondary};
+        background: ${token.color.surface.low};
+        border-radius: ${token.shape.control};
+        font-size: ${token.font.size.caption};
+    }
 `;
 
 export const componentSize = css`
+    display: inline-flex;
+    align-items: center;
+    min-height: ${globalToken.space[7]};
     white-space: nowrap;
     padding: ${globalToken.space[1]} ${globalToken.space[2]};
     font-variant-numeric: tabular-nums;
@@ -732,5 +750,86 @@ export const sourceActions = css`
             min-height: ${token.size["touch-target"]};
             font-size: .8125rem;
         }
+    }
+`;
+
+export const stabilityDialog = css`
+    &[data-theme] { width: 42rem; }
+    @media (min-width: 44rem) {
+        &[data-theme] > div:last-child { padding: ${globalToken.space[7]}; }
+    }
+`;
+
+export const packageMeta = css`
+    font-size: ${token.font.size.caption};
+    overflow-wrap: anywhere;
+`;
+
+export const checkHeading = css`
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: ${globalToken.space[2]};
+    & span { font-size: ${token.font.size.caption}; }
+`;
+
+export const detail = css`
+    display: grid;
+    gap: ${globalToken.space[5]};
+    text-align: start;
+    color: ${token.color.text.secondary};
+    font-size: ${token.font.size.body};
+    line-height: 1.6;
+    & strong, & dd { color: ${token.color.text.primary}; }
+    & ul, & ol, & dl, & dd { margin: 0; padding: 0; list-style: none; }
+    & ol, & nav, & li { display: flex; align-items: center; }
+    & ol { font-size: ${token.font.size.caption}; }
+    & ol li { white-space: nowrap; }
+    & ol li:not(:last-child) { flex: 1 0 auto; }
+    & ol li:not(:last-child)::after {
+        content: "";
+        flex: 1;
+        margin-inline: ${globalToken.space[2]};
+        border-top: 1px solid ${token.color.border.subtle};
+    }
+    & [aria-current="step"] {
+        color: ${token.color.brand.primary};
+        font-weight: 600;
+    }
+    & [aria-current="step"]::before {
+        content: "";
+        width: ${globalToken.space[2]};
+        height: ${globalToken.space[2]};
+        margin-inline-end: ${globalToken.space[1]};
+        background: currentColor;
+        border-radius: 50%;
+    }
+    & dl, & ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: ${globalToken.space[3]} ${globalToken.space[5]}; }
+    & dl {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        background: ${token.color.surface.low};
+        border-radius: ${token.shape.control};
+        padding: ${globalToken.space[4]} ${globalToken.space[5]};
+    }
+    & dt { font-size: ${token.font.size.caption}; }
+    & dd { margin-top: ${globalToken.space[1]}; font-weight: 600; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+    & ul { margin-top: ${globalToken.space[4]}; }
+    & ul li { gap: ${globalToken.space[2]}; color: ${token.color.text.primary}; }
+    & [role="img"] { display: flex; flex: none; color: ${token.color.text.secondary}; }
+    & [data-met="true"] { color: ${token.color.feedback.success.text}; }
+    & nav { flex-wrap: wrap; border-top: 1px solid ${token.color.border.subtle}; padding-top: ${globalToken.space[4]}; gap: ${globalToken.space[2]} ${globalToken.space[5]}; }
+    & a { color: ${token.color.brand.primary}; text-decoration: none; }
+    & a:hover, & a:focus-visible { text-decoration: underline; text-underline-offset: 0.2em; }
+    @media (max-width: 40rem) {
+        gap: ${globalToken.space[4]};
+        & dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        & ul { grid-template-columns: 1fr; }
+        & ol li:not(:last-child)::after { margin-inline: ${globalToken.space[1]}; }
+    }
+    @media (max-width: 23.5rem) {
+        & ol { flex-wrap: wrap; gap: ${globalToken.space[2]}; }
+        & ol li:not(:last-child) { flex: none; }
+        & ol li:not(:last-child)::after { display: none; }
     }
 `;

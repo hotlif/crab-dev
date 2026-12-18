@@ -12,19 +12,8 @@ test('Site header keeps primary links beside search and tools reachable on phone
     for (const width of [1912, 1024, 320]) {
         await page.setViewportSize({ width, height: 800 });
         await expect(search).toBeInViewport({ ratio: 1 });
-        await expect(header.getByText("ALPHA", { exact: true })).toBeInViewport({ ratio: 1 });
-        const notice = page.getByRole("note", { name: "Alpha 预览版" });
-        await expect(notice).toBeInViewport({ ratio: 1 });
-        const bottom = () => notice.evaluate(node => Math.round(node.getBoundingClientRect().bottom));
-        await expect.poll(bottom).toBe(800);
-        await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-        await expect.poll(bottom).toBe(800);
-        await expect.poll(() => page.evaluate(() => {
-            const content = document.querySelector(".crab-docs-content");
-            const warning = document.querySelector(".crab-docs-alpha-note");
-            return content.getBoundingClientRect().bottom <= warning.getBoundingClientRect().top + 1;
-        })).toBe(true);
-        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+        await expect(header.getByText("ALPHA", { exact: true })).toHaveCount(0);
+        await expect(page.getByRole("note", { name: "Alpha 预览版" })).toHaveCount(0);
         if (width === 320) {
             await expect(navigation).toBeHidden();
             await expect(header.getByRole('button', { name: '导航', exact: true })).toBeInViewport({ ratio: 1 });
@@ -105,6 +94,9 @@ test('Site flow diagram preview links to a working keyboard example', { tag: ['@
         { designSystem: 'crab', colorMode: 'light' });
     const hero = page.locator('[data-component-hero]');
     await expect(hero.locator('canvas').first()).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 812 });
+    await settleFiniteAnimations(page);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     await hero.getByRole('link', { name: '全部示例' }).click();
     const example = page.locator('[data-component-demo-id="docs/demos/keyboard.demo.tsx"]');
     const node = example.getByRole('button', { name: '进水监测' });
@@ -288,3 +280,28 @@ for(const config of configurations) for(const environment of viewports) for(cons
         await captureVisual(page,[definition.id,config.designSystem,config.colorMode,environment.id,'viewport'].join('-')+'.png',info,browserName);
     });
 }
+
+test('Package actions and catalog text fit without ellipsis', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }, testInfo) => {
+    await openSite(page, previewOrigin, { path: '/components/rc-dropdown-container', heading: 'DropdownContainer 下拉容器' },
+        { designSystem: 'crab', colorMode: 'light' });
+    const sidebar = page.locator('.crab-docs-sidebar');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // Reserve the space taken by a classic scrollbar even on overlay-scrollbar hosts.
+    const finder = sidebar.locator('.crab-docs-finder');
+    await finder.evaluate(node => { node.style.maxWidth = '230px'; });
+    const name = finder.locator('.crab-docs-nav-name');
+    await expect(name).toHaveText('组件目录');
+    expect(await name.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    const info = page.locator('.crab-docs-package');
+    for (const width of [1440, 1280, 1024, 900, 880, 390, 320]) {
+        await page.setViewportSize({ width, height: 900 });
+        await settleFiniteAnimations(page);
+        await expect(info.getByRole('button', { name: '复制安装命令' })).toBeInViewport({ ratio: 1 });
+        const tabs = page.locator('.crab-docs-component-views > div > [role=tablist]');
+        expect(await tabs.evaluate(node => node.scrollWidth <= node.clientWidth + 1), String(width)).toBe(true);
+        const clipped = await info.locator('button, button span, code').evaluateAll(nodes =>
+            nodes.filter(node => node.clientWidth && node.scrollWidth > node.clientWidth + 1).map(node => node.textContent));
+        expect(clipped, String(width)).toEqual([]);
+        await assertDocumentWidth(page, testInfo);
+    }
+});

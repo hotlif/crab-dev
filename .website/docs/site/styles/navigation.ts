@@ -325,9 +325,12 @@ export const finder = css`
     & > * {
         min-width: 0;
     }
+    & > .crab-docs-nav-page {
+        padding-inline: ${globalToken.space[3]} ${globalToken.space[1]};
+    }
     & .crab-docs-group-mode {
         grid-column: 2;
-        padding-inline: ${globalToken.space[2]};
+        padding-inline: ${globalToken.space[1]};
         font-size: .8125rem;
         gap: ${globalToken.space[1]};
         color: ${token.color.text.secondary};

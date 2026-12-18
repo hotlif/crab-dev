@@ -1,3 +1,4 @@
+import { componentInfo } from "../../_generated/component-info.js";
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
 import { fireEvent, render, renderComponent, screen, waitFor } from "@crab-dev/wake/test/dom";
 import { createContext, useEffect, useState, useContext, flushSync, type Child } from "@crab-dev/aot-dom";
@@ -214,6 +215,18 @@ describe("Wake 文档展示适配器", () => {
         await waitFor(() => expect(screen.getByText(/^\d+\.\d{2} KB gzip$/)).toBeTruthy());
         const size = screen.getByText(/^\d+\.\d{2} KB gzip$/);
         expect(size.previousElementSibling?.textContent).toMatch(/^v\d+\./);
+        const trigger = size.previousElementSibling!;
+        expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
+        await fireEvent.click(trigger);
+        const detail = await screen.findByRole("dialog", { name: /Hooks.*稳定性/ });
+        expect(detail.textContent).toContain("@crab-dev/rc-hooks");
+        expect(detail.textContent).toContain("分支覆盖率");
+        expect(detail.querySelector('[aria-current="step"]')?.textContent).toBe("Experimental");
+        expect(detail.querySelector('[aria-label="已满足"] svg')).toBeTruthy();
+        expect(detail.querySelector('[aria-label="待验证"] svg')).toBeTruthy();
+        expect(detail.querySelectorAll("a").length).toBe(2);
+        expect(detail.querySelector('a[href$="guides/stability-report"]')).toBeTruthy();
+        expect(size.previousElementSibling?.textContent?.toLowerCase()).toContain(componentInfo["rc-hooks"].status);
         expect(size.nextElementSibling).toBe(screen.getByRole("button", { name: "复制安装命令" }));
     });
 
@@ -555,11 +568,8 @@ describe("Wake 文档展示适配器", () => {
                 toggleSection={mock.fn()} onNavigate={state.route.navigate} />,
         });
         const view = await renderComponent(UI.Layout, layout("/guides/getting-started"));
-        expect(screen.getByRole("link", { name: "Crab UI" }).textContent).toContain("ALPHA");
-        const warning = screen.getByRole("note", { name: "Alpha 预览版" });
-        expect(warning.textContent).toContain("当前版本极不稳定");
-        expect(warning.textContent).toContain("API、组件行为及版本号均可能随时发生变化");
-        expect(warning.textContent).toContain("暂不建议用于生产环境");
+        expect(screen.getByRole("link", { name: "Crab UI" }).textContent).not.toContain("ALPHA");
+        expect(screen.queryByRole("note", { name: "Alpha 预览版" })).toBeNull();
         const rail = screen.getByRole("navigation", { name: "主导航" });
         const category = (name: string) => Array.from(rail.querySelectorAll("a")).find(link => link.textContent === name)!;
         const draft = screen.getByRole("textbox", { name: "未提交的内容" });

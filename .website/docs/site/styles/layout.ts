@@ -276,42 +276,6 @@ export const brand = css`
         display: block;
         width: ${globalToken.space[6]};
     }
-    & .crab-docs-alpha {
-        padding: ${globalToken.space["0-5"]} ${globalToken.space["1-5"]};
-        border-radius: ${globalToken.space[1]};
-        color: ${token.color.feedback.warning.text};
-        background: ${token.color.feedback.warning.background};
-        font-size: .6875rem;
-        font-weight: ${token.font.weight.strong};
-        line-height: 1.4;
-        letter-spacing: .06em;
-    }
-`;
-
-export const alphaNote = css`
-    position: sticky;
-    bottom: 0;
-    z-index: 24;
-    padding-block-end: calc(${globalToken.space[2]} + env(safe-area-inset-bottom));
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    gap: ${globalToken.space[2]};
-    padding-block-start: ${globalToken.space[2]};
-    padding-inline: ${globalToken.space[4]};
-    color: ${token.color.feedback.warning.text};
-    background: ${token.color.feedback.warning.background};
-    font-size: .875rem;
-    line-height: 1.5;
-    & svg {
-        flex: none;
-        margin-block-start: .125em;
-        color: ${token.color.feedback.warning.icon};
-    }
-    & strong {
-        margin-inline-end: ${globalToken.space[2]};
-        white-space: nowrap;
-    }
 `;
 
 export const brandDesktop = css`

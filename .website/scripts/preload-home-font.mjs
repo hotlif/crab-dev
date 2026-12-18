@@ -53,7 +53,7 @@ ${critical}</style>`;
     // Some servers use index.html for unknown paths. Never show the home title there.
     const intro = `<div id="crab-first-view" hidden><span class="crab-home-eyebrow">${libraryInventory.count} 个组件与工具包</span><h1>Crab UI</h1><p class="crab-home-headline">${escapeText(designPresentation.headline)}</p><p class="crab-home-lead">${escapeText(designPresentation.introduction)}</p>
 <nav><a href="${prefix}guides/getting-started">开始使用 →</a><a href="${prefix}learn/components">组件目录</a></nav>
-<div role="note"><div><strong>Alpha 预览版</strong>${escapeText(designPresentation.alphaNotice)}</div></div></div>
+</div>
 <script>
 (() => {
     const intro = document.getElementById("crab-first-view");

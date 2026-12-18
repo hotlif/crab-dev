@@ -22,7 +22,7 @@ assert.ok(!preview.includes("formControls"));
 assert.ok(!preloadHomeFont(html + "<body></body>", [...files, "heroPreview.99999999.js"]).includes("heroPreview."));
 
 assert.match(result, /html:has\(#crab-first-view\[data-dark\]\)/);
-assert.ok(result.includes("Alpha 预览版"));
+assert.ok(!result.includes("Alpha 预览版"));
 assert.ok(result.includes('href="/docs/guides/getting-started"'));
 assert.ok(result.includes('href="/docs/learn/components"'));
 

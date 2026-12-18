@@ -172,6 +172,10 @@ jobs:
           SCOPE: '{./components/rc-[a-m]*}'
           PREFIX: ${{ matrix.check.workspaces == 'remaining' && '!' || '' }}
         run: yarn test "--filter=${PREFIX}${SCOPE}"
+      - name: Verify component stability against fresh workspace coverage
+        if: matrix.check.workspaces
+        shell: bash
+        run: yarn check:stability --shard=${{ matrix.check.workspaces }}
       - name: Confirm the verified revision
         shell: bash
         run: test "$(git rev-parse HEAD)" = "$CRAB_CI_SOURCE_SHA"

@@ -1,4 +1,3 @@
-import { designPresentation } from "../designPresentation.js";
 import { bind, useEffect, useLayoutEffect, useId, useRef, useState } from "@crab-dev/aot-dom";
 
 import type * as UI from "@crab-dev/wake/docs";
@@ -133,13 +132,6 @@ export function Layout(props: UI.LayoutProps) {
                                 {props.tableOfContents}
                             </div>
                         </aside>
-                    </div>
-                    <div className={cx(layoutStyles.alphaNote, "crab-docs-alpha-note")} role="note" aria-label="Alpha 预览版">
-                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3zM12 9v4m0 4h.01" />
-                        </svg>
-                        <div><strong>Alpha 预览版</strong>{designPresentation.alphaNotice}</div>
                     </div>
                     <DocumentNavigationContext.Provider value={{ ...navigation, category }}>
                         {props.mobileNavigation}

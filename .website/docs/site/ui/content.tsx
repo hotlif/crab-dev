@@ -13,6 +13,7 @@ import { bind, isMountable, useContext, useEffect, useId, useLayoutEffect, useRe
 
 import type * as UI from "@crab-dev/wake/docs";
 import { componentGzipBytes } from "../../_build/component-sizes.mjs";
+import { stability } from "../../_generated/stability.js";
 import { componentInfo } from "../../_generated/component-info.js";
 import Button from "@crab-dev/rc-button";
 import CodeHighlight, { isCodeHighlightLanguage } from "@crab-dev/rc-code-highlight";
@@ -25,7 +26,7 @@ import LineEdit from "@crab-dev/rc-line-edit";
 import Segmented from "@crab-dev/rc-segmented";
 import { Loading } from "./loading.js";
 import { useMediaQuery } from "@crab-dev/rc-hooks";
-import { resolveSiteHref } from "../siteContext.js";
+import { resolveSiteHref, useSiteHref } from "../siteContext.js";
 import { PageSections, watchFragment } from "../documentNavigation.js";
 
 import SiteIcon from "../siteIcon.js";
@@ -102,9 +103,60 @@ export function TableOfContents({
     );
 }
 
-function PackageName({ slug }: { slug: string }) {
+const phases = ["Experimental", "Alpha", "Beta", "RC", "Stable"];
+const guidance: Record<string, string> = {
+    experimental: "仅供探索和验证。接口与交互仍可能变化，建议在独立示例中试用。",
+    alpha: "适合团队内部试用。升级前请核对接口和核心交互。",
+    beta: "可用于非关键业务。接口已部分冻结，升级前请做回归测试。",
+    rc: "上线候选版本。接口已冻结，建议在目标环境完成上线验证。",
+    stable: "已通过生产验收。可用于生产项目，升级时请查阅变更记录。",
+    deprecated: "已停止推荐使用。请按迁移方案替换现有用法。",
+};
+
+function StabilityDetail({ slug }: { slug: string }) {
+    const href = useSiteHref();
+    const { version, status } = componentInfo[slug];
+    const { lines, branches, passed, visual, next, checks } = stability[slug];
+    const contract = slug === "rc-token-global";
+    const percent = (value: number | null) => value == null ? (contract ? "不适用" : "待测") : value + "%";
+    return <div className={readingStyles.detail}>
+        <div className={readingStyles.packageMeta}>@crab-dev/{slug} · v{version}</div>
+        {status === "deprecated" ? <strong>Deprecated</strong> :
+            <ol aria-label="稳定性阶段">{phases.map(phase =>
+                <li key={phase} aria-current={phase.toLowerCase() === status ? "step" : undefined}>{phase}</li>)}</ol>}
+        <div>{guidance[status]}</div>
+        <dl>
+            <div><dt>行覆盖率</dt><dd>{percent(lines)}</dd></div>
+            <div><dt>分支覆盖率</dt><dd>{percent(branches)}</dd></div>
+            <div><dt>{contract ? "检查方式" : "通过用例"}</dt><dd>{contract ? "令牌契约" : passed ?? "待测"}</dd></div>
+            <div><dt>视觉验收</dt><dd>{visual === "verified" ? "已验收" : visual === "partial" ? "部分覆盖" : "无需独立验收"}</dd></div>
+        </dl>
+        {next && <div>
+            <div className={readingStyles.checkHeading}>
+                <strong>晋级 {next} 的条件</strong>
+                <span>已满足 {checks.filter(([, met]) => met).length} / {checks.length}</span>
+            </div>
+            <ul>{checks.map(([label, met]) => <li key={label}>
+                <span role="img" aria-label={met ? "已满足" : "待验证"} title={met ? "已满足" : "待验证"} data-met={String(met)}>
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d={met ? "m8 12 3 3 5-6" : "M12 7v5l3 2"} />
+                    </svg>
+                </span>{label}
+            </li>)}</ul>
+        </div>}
+        <nav aria-label="稳定性参考">
+            <a href={href("guides/stability")}>稳定性规范</a>
+            <a href={href("guides/stability-report")}>全部组件审计报告</a>
+        </nav>
+    </div>;
+}
+
+function PackageName({ slug, theme }: { slug: string; theme: string }) {
     const name = `@crab-dev/${slug}`;
     const [message, setMessage] = useState("");
+    const [open, setOpen] = useState(false);
+    const { designSystem } = useConfig();
     const info = componentInfo[slug];
     const gzipBytes = componentGzipBytes[slug];
     const install = "yarn add " + name;
@@ -116,11 +168,15 @@ function PackageName({ slug }: { slug: string }) {
             setMessage(text === name ? "请手动复制包名" : install);
         }
     }
-    return <div className={cx(readingStyles.packageInfo, "crab-docs-package")}>
-        <code>{name}</code>
-        <Button appearance="text" size="s" aria-label={`复制包名 ${name}`} title="复制包名"
-            icon={<SiteIcon name="copy" />} onClick={() => copy(name)} />
-        {info && <span className={readingStyles.version} title={info.status}>v{info.version}</span>}
+    return <><div className={cx(readingStyles.packageInfo, "crab-docs-package")}>
+        <span className={readingStyles.packageName}>
+            <code>{name}</code>
+            <Button appearance="text" size="s" aria-label={`复制包名 ${name}`} title="复制包名"
+                icon={<SiteIcon name="copy" />} onClick={() => copy(name)} />
+        </span>
+        {info && <Button appearance="text" size="s" className={readingStyles.version} aria-haspopup="dialog" title="查看组件稳定性详情" onClick={() => setOpen(true)}>
+            v{info.version} · {info.status === "rc" ? "RC" : info.status.charAt(0).toUpperCase() + info.status.slice(1)}
+        </Button>}
         {gzipBytes !== undefined && (
             <span className={readingStyles.componentSize}
                 title="本包 ESM 与公开 CSS 的 gzip 体积，不含外部依赖和额外资源。实际增量取决于打包方式。">
@@ -130,10 +186,16 @@ function PackageName({ slug }: { slug: string }) {
         <Button className="crab-docs-install" appearance="text" size="s" aria-label="复制安装命令"
             title={install} onClick={() => copy(install)}>复制安装命令</Button>
         <span role="status">{message}</span>
-    </div>;
+    </div>
+    {info && <Dialog open={open} onOpenChange={setOpen} footer={null}
+        className={cx(baseStyles.dialog, responsiveStyles.dialog, readingStyles.stabilityDialog)}
+        data-theme={theme} data-crab-design={designSystem}
+        title={info.title + " · 稳定性详情"}>
+        <StabilityDetail slug={slug} />
+    </Dialog>}</>;
 }
 
-export function Page({ page, previous, next, route, site, children }: UI.PageProps) {
+export function Page({ theme, page, previous, next, route, site, children }: UI.PageProps) {
     const { designSystem } = useConfig();
     const recovery = useContext(DocumentRecoveryContext);
     const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -236,7 +298,7 @@ export function Page({ page, previous, next, route, site, children }: UI.PagePro
                 )}
                 {/* Appearance changes update the mounted article. Only a new route replaces its content. */}
                 {bind(() => component ? <ComponentViews key={page.slug} name={packageName} page={page}
-                    packageControl={<PackageName slug={packageName} />}
+                    packageControl={<PackageName slug={packageName} theme={theme.resolved} />}
                     preview={hasFederatedHero && <ComponentHeroPreview key={page.slug} name={packageName} exampleHref={exampleHref} />}>{children}</ComponentViews>
                     : !home && !catalog ? <PageSections key={page.slug} page={page}>{children}</PageSections>
                     : <div className={cx(baseStyles.prose, contentStyles.prose, readingStyles.prose, responsiveStyles.prose, surfacesStyles.prose, "crab-docs-prose")}>{bind(() => children, () => [page.slug])}</div>, () => [page.slug])}

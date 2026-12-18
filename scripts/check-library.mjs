@@ -7,7 +7,9 @@ import { AOT_DOM, isLegacyRuntime, loadAotDomPeerRequirements, requiredAotDomPee
 import { checkComponentVersions } from "./component-versions.mjs";
 import { validateDesignVerification } from "./design-verification.mjs";
 
-const maturity = new Set(["experimental", "stable", "deprecated"]);
+import { levels } from "./stability.mjs";
+
+const maturity = new Set(levels);
 const coverage = new Set(["partial", "verified", "not-applicable"]);
 const allowedFamilies = {
     foundation: new Set(["foundation"]),

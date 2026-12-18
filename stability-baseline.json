@@ -1,0 +1,529 @@
+{
+  "revision": "7e48e988b5088fddcb33af42547275bdb821e291",
+  "packages": {
+    "rc-alert": {
+      "coverage": {
+        "lines": 100,
+        "branches": 30.48
+      },
+      "visual": 2,
+      "browser": 0,
+      "passed": 21
+    },
+    "rc-app-main-layout": {
+      "coverage": {
+        "lines": 94.67,
+        "branches": 42.14
+      },
+      "visual": 5,
+      "browser": 2,
+      "passed": 42
+    },
+    "rc-auto-sizer": {
+      "coverage": {
+        "lines": 100,
+        "branches": 100
+      },
+      "visual": 0,
+      "browser": 0,
+      "passed": 11
+    },
+    "rc-avatar": {
+      "coverage": {
+        "lines": 90.86,
+        "branches": 56.96
+      },
+      "visual": 3,
+      "browser": 2,
+      "passed": 37
+    },
+    "rc-badge": {
+      "coverage": {
+        "lines": 100,
+        "branches": 52.25
+      },
+      "visual": 4,
+      "browser": 1,
+      "passed": 19
+    },
+    "rc-bar-chart": {
+      "coverage": {
+        "lines": 90.15,
+        "branches": 69.65
+      },
+      "visual": 4,
+      "browser": 1,
+      "passed": 85
+    },
+    "rc-breadcrumbs": {
+      "coverage": {
+        "lines": 98.19,
+        "branches": 43.07
+      },
+      "visual": 3,
+      "browser": 0,
+      "passed": 12
+    },
+    "rc-button": {
+      "coverage": {
+        "lines": 100,
+        "branches": 29.05
+      },
+      "visual": 5,
+      "browser": 0,
+      "passed": 49
+    },
+    "rc-canvas": {
+      "coverage": {
+        "lines": 86.83,
+        "branches": 72.34
+      },
+      "visual": 6,
+      "browser": 3,
+      "passed": 153
+    },
+    "rc-card": {
+      "coverage": {
+        "lines": 99.25,
+        "branches": 32.6
+      },
+      "visual": 5,
+      "browser": 2,
+      "passed": 22
+    },
+    "rc-checkbox": {
+      "coverage": {
+        "lines": 100,
+        "branches": 24.03
+      },
+      "visual": 3,
+      "browser": 0,
+      "passed": 25
+    },
+    "rc-code-highlight": {
+      "coverage": {
+        "lines": 100,
+        "branches": 98.83
+      },
+      "visual": 0,
+      "browser": 1,
+      "passed": 12
+    },
+    "rc-color-picker": {
+      "coverage": {
+        "lines": 95.02,
+        "branches": 56.62
+      },
+      "visual": 3,
+      "browser": 1,
+      "passed": 71
+    },
+    "rc-component-preview": {
+      "coverage": {
+        "lines": 95.05,
+        "branches": 28.17
+      },
+      "visual": 4,
+      "browser": 0,
+      "passed": 10
+    },
+    "rc-config-provider": {
+      "coverage": {
+        "lines": 99.44,
+        "branches": 83.33
+      },
+      "visual": 3,
+      "browser": 0,
+      "passed": 24
+    },
+    "rc-cron-picker": {
+      "coverage": {
+        "lines": 94.82,
+        "branches": 73.4
+      },
+      "visual": 3,
+      "browser": 1,
+      "passed": 56
+    },
+    "rc-date-picker": {
+      "coverage": {
+        "lines": 93.49,
+        "branches": 52.41
+      },
+      "visual": 3,
+      "browser": 3,
+      "passed": 121
+    },
+    "rc-dialog": {
+      "coverage": {
+        "lines": 97.72,
+        "branches": 39.25
+      },
+      "visual": 6,
+      "browser": 1,
+      "passed": 31
+    },
+    "rc-divider": {
+      "coverage": {
+        "lines": 100,
+        "branches": 49.15
+      },
+      "visual": 2,
+      "browser": 1,
+      "passed": 12
+    },
+    "rc-drawer": {
+      "coverage": {
+        "lines": 98.11,
+        "branches": 35.71
+      },
+      "visual": 5,
+      "browser": 0,
+      "passed": 21
+    },
+    "rc-dropdown-container": {
+      "coverage": {
+        "lines": 97.64,
+        "branches": 67.94
+      },
+      "visual": 4,
+      "browser": 1,
+      "passed": 30
+    },
+    "rc-empty": {
+      "coverage": {
+        "lines": 100,
+        "branches": 41.02
+      },
+      "visual": 2,
+      "browser": 0,
+      "passed": 15
+    },
+    "rc-flex": {
+      "coverage": null,
+      "visual": 0,
+      "browser": 0,
+      "passed": 5
+    },
+    "rc-flow-diagram": {
+      "coverage": {
+        "lines": 89.52,
+        "branches": 79.71
+      },
+      "visual": 5,
+      "browser": 0,
+      "passed": 33
+    },
+    "rc-form": {
+      "coverage": {
+        "lines": 99.22,
+        "branches": 84.79
+      },
+      "visual": 4,
+      "browser": 1,
+      "passed": 47
+    },
+    "rc-hooks": {
+      "coverage": {
+        "lines": 98.55,
+        "branches": 82.05
+      },
+      "visual": 0,
+      "browser": 2,
+      "passed": 76
+    },
+    "rc-line-chart": {
+      "coverage": {
+        "lines": 87.17,
+        "branches": 58.66
+      },
+      "visual": 0,
+      "browser": 1,
+      "passed": 12
+    },
+    "rc-line-edit": {
+      "coverage": {
+        "lines": 100,
+        "branches": 31.81
+      },
+      "visual": 4,
+      "browser": 1,
+      "passed": 43
+    },
+    "rc-masonry": {
+      "coverage": {
+        "lines": 99.09,
+        "branches": 83.33
+      },
+      "visual": 5,
+      "browser": 1,
+      "passed": 13
+    },
+    "rc-menu": {
+      "coverage": {
+        "lines": 99.32,
+        "branches": 55.97
+      },
+      "visual": 3,
+      "browser": 3,
+      "passed": 40
+    },
+    "rc-message": {
+      "coverage": {
+        "lines": 99.29,
+        "branches": 55.44
+      },
+      "visual": 3,
+      "browser": 0,
+      "passed": 17
+    },
+    "rc-notification": {
+      "coverage": {
+        "lines": 99.49,
+        "branches": 45
+      },
+      "visual": 2,
+      "browser": 1,
+      "passed": 28
+    },
+    "rc-number-edit": {
+      "coverage": {
+        "lines": 94.01,
+        "branches": 72.27
+      },
+      "visual": 4,
+      "browser": 1,
+      "passed": 60
+    },
+    "rc-pagination": {
+      "coverage": {
+        "lines": 97.48,
+        "branches": 24.5
+      },
+      "visual": 3,
+      "browser": 1,
+      "passed": 19
+    },
+    "rc-pdf-editor": {
+      "coverage": {
+        "lines": 95.69,
+        "branches": 69.95
+      },
+      "visual": 5,
+      "browser": 0,
+      "passed": 107
+    },
+    "rc-pie-chart": {
+      "coverage": {
+        "lines": 93.53,
+        "branches": 49.59
+      },
+      "visual": 0,
+      "browser": 1,
+      "passed": 12
+    },
+    "rc-prose": {
+      "coverage": {
+        "lines": 100,
+        "branches": 6.66
+      },
+      "visual": 5,
+      "browser": 1,
+      "passed": 17
+    },
+    "rc-radio": {
+      "coverage": {
+        "lines": 100,
+        "branches": 25.53
+      },
+      "visual": 4,
+      "browser": 0,
+      "passed": 26
+    },
+    "rc-realm": {
+      "coverage": {
+        "lines": 92.24,
+        "branches": 74.43
+      },
+      "visual": 4,
+      "browser": 0,
+      "passed": 62
+    },
+    "rc-router": {
+      "coverage": {
+        "lines": 93.45,
+        "branches": 83.5
+      },
+      "visual": 1,
+      "browser": 1,
+      "passed": 36
+    },
+    "rc-scatter-chart": {
+      "coverage": {
+        "lines": 88.75,
+        "branches": 61.41
+      },
+      "visual": 0,
+      "browser": 1,
+      "passed": 13
+    },
+    "rc-segmented": {
+      "coverage": {
+        "lines": 100,
+        "branches": 36
+      },
+      "visual": 4,
+      "browser": 1,
+      "passed": 26
+    },
+    "rc-select": {
+      "coverage": {
+        "lines": 97.22,
+        "branches": 47.13
+      },
+      "visual": 5,
+      "browser": 1,
+      "passed": 54
+    },
+    "rc-skeleton": {
+      "coverage": {
+        "lines": 98.85,
+        "branches": 37.5
+      },
+      "visual": 3,
+      "browser": 1,
+      "passed": 10
+    },
+    "rc-slider": {
+      "coverage": {
+        "lines": 100,
+        "branches": 25.21
+      },
+      "visual": 3,
+      "browser": 0,
+      "passed": 36
+    },
+    "rc-spin": {
+      "coverage": {
+        "lines": 100,
+        "branches": 27.14
+      },
+      "visual": 3,
+      "browser": 0,
+      "passed": 21
+    },
+    "rc-split-pane": {
+      "coverage": {
+        "lines": 97.56,
+        "branches": 69.13
+      },
+      "visual": 5,
+      "browser": 0,
+      "passed": 12
+    },
+    "rc-switch": {
+      "coverage": {
+        "lines": 100,
+        "branches": 14.66
+      },
+      "visual": 4,
+      "browser": 0,
+      "passed": 18
+    },
+    "rc-table": {
+      "coverage": {
+        "lines": 84.01,
+        "branches": 62.61
+      },
+      "visual": 8,
+      "browser": 6,
+      "passed": 152
+    },
+    "rc-table-pro": {
+      "coverage": {
+        "lines": 84.51,
+        "branches": 52.87
+      },
+      "visual": 6,
+      "browser": 3,
+      "passed": 57
+    },
+    "rc-tabs": {
+      "coverage": {
+        "lines": 94.7,
+        "branches": 46.81
+      },
+      "visual": 3,
+      "browser": 3,
+      "passed": 25
+    },
+    "rc-tag": {
+      "coverage": {
+        "lines": 100,
+        "branches": 35.71
+      },
+      "visual": 3,
+      "browser": 2,
+      "passed": 24
+    },
+    "rc-text-edit": {
+      "coverage": {
+        "lines": 100,
+        "branches": 24.06
+      },
+      "visual": 3,
+      "browser": 1,
+      "passed": 37
+    },
+    "rc-theme": {
+      "coverage": {
+        "lines": 100,
+        "branches": null
+      },
+      "visual": 2,
+      "browser": 0,
+      "passed": 21
+    },
+    "rc-token-global": {
+      "coverage": null,
+      "visual": 2,
+      "browser": 0
+    },
+    "rc-token-semantic": {
+      "coverage": {
+        "lines": 100,
+        "branches": 10.43
+      },
+      "visual": 2,
+      "browser": 0,
+      "passed": 27
+    },
+    "rc-tooltip": {
+      "coverage": {
+        "lines": 99.05,
+        "branches": 60
+      },
+      "visual": 3,
+      "browser": 0,
+      "passed": 22
+    },
+    "rc-tree": {
+      "coverage": {
+        "lines": 89.24,
+        "branches": 59.77
+      },
+      "visual": 7,
+      "browser": 2,
+      "passed": 124
+    },
+    "rc-virtual": {
+      "coverage": {
+        "lines": 93.43,
+        "branches": 83.21
+      },
+      "visual": 0,
+      "browser": 1,
+      "passed": 123
+    }
+  }
+}
