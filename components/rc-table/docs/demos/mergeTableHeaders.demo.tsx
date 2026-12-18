@@ -15,7 +15,8 @@ const columns: ColumnType<BudgetRow>[] = [
         name: "quarter-" + quarter, title: "第" + (quarter + 1) + "季度预算",
         children: leafColumns.slice(6 + quarter * 3, 9 + quarter * 3),
     })),
-    { name: "execution", title: "执行情况（实支截至8月）", children: leafColumns.slice(18) },
+    { name: "execution", title: "执行情况（实支截至8月）", children: leafColumns.slice(18, -1) },
+    { ...leafColumns[leafColumns.length - 1], fixed: "right" },
 ];
 export default function MergeTableHeadersDemo() {
     return <DemoFrame title="2026 年项目预算明细" rows={rows.length} columns={leafColumns.length}

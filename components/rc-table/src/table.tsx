@@ -1223,10 +1223,8 @@ function TableView<T extends Row>({
                 <BodyRow
                     key={`table-header-row-${r}`}
                     role="row"
-                    className={cx.call(undefined, css`
-                        position: sticky;
-                    `, getBottomBorderStyle(r, maxDepth - 1))}
-                    style={{ height: px(headerRowHeight), width: px(actualHeight), top: px(r * headerRowHeight), zIndex: 10 + maxDepth - r }}
+                    className={getBottomBorderStyle(r, maxDepth - 1)}
+                    style={{ height: px(headerRowHeight), width: px(actualHeight) }}
                     renderVersion={rowVersion}
                     virtualWindowKey={`${renderStart}:${columnRange[0]}:${columnRange[1]}`}
                 >
@@ -1247,13 +1245,23 @@ function TableView<T extends Row>({
             );
         }
 
+        // Share one stacking context so pinned cells at every depth cover scrolling spans.
+        const header = (
+            <div key="table-header" role="rowgroup"
+                className={css`position: sticky; top: 0; z-index: 11;`}
+                style={{ width: px(actualHeight) }}
+            >
+                {nodeRows}
+            </div>
+        );
+        const result: Child[] = [header];
         if (isFilterEnabled) {
             const filterCells: Child[] = [];
             for (let columnIndex = columnRange[0]; columnIndex <= columnRange[1]; columnIndex += 1) {
                 if (bottomColumns[columnIndex].fixed === "left" || bottomColumns[columnIndex].fixed === "right") continue;
                 filterCells.push(renderFilterCell(columnIndex));
             }
-            nodeRows.push(
+            result.push(
                 <BodyRow
                     key="table-header-filter-row"
                     data-table-filter-row=""
@@ -1272,7 +1280,7 @@ function TableView<T extends Row>({
             );
         }
 
-        return nodeRows;
+        return result;
     };
 
     const viewRowCount = readIndexedAxis()?.count ?? targetRows.length;

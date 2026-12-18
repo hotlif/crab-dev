@@ -450,6 +450,32 @@ test('Site Table keeps the resize indicator visible outside the header until rel
     await expect.poll(opacity).toBe('0');
 });
 
+for (const [demo, titles] of [['columnDrag', ['工号']], ['mergeTableHeaders', ['预算编号', '预算状态']]]) {
+    test(`Site Table shields pinned headers across virtual scroll in ${demo}`, { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+        const grid = await openTableDemo(page, previewOrigin, demo);
+        const viewport = grid.locator('[data-table-viewport]');
+        const headers = titles.map(title => grid.getByRole('columnheader').filter({ hasText: title }).locator('[data-table-span]'));
+        const initial = await Promise.all(headers.map(header => header.boundingBox()));
+        await grid.hover();
+        for (const [left, top] of [[59, 0], [1300, 720], [0, 0]]) {
+            const delta = await viewport.evaluate(el => [el.scrollLeft, el.scrollTop]);
+            await page.mouse.wheel(left - delta[0], top - delta[1]);
+            await expect.poll(() => viewport.evaluate(el => [el.scrollLeft, el.scrollTop])).toEqual([left, top]);
+            for (const [index, header] of headers.entries()) {
+                expect(await header.boundingBox()).toEqual(initial[index]);
+                expect(await header.evaluate(el => {
+                    const rect = el.getBoundingClientRect();
+                    const style = getComputedStyle(el);
+                    return rect.height === 2 * el.parentElement.offsetHeight
+                        && style.backgroundColor !== 'rgba(0, 0, 0, 0)'
+                        && style.boxShadow.includes(' -1px 0px 0px inset')
+                        && el.contains(el.getRootNode().elementFromPoint(rect.x + rect.width / 2, rect.bottom - 4));
+                })).toBe(true);
+            }
+        }
+    });
+}
+
 test('Site Table reorders child and parent headers and preserves fixed columns', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
     const grid = await openTableDemo(page, previewOrigin, 'columnDrag');
     const child = grid.locator('[data-table-group="work"]');

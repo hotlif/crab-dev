@@ -103,14 +103,14 @@ export const getHeaderCells = <T extends Row>(columns: ColumnType<T>[]): HeaderC
         let currentColumnIndex = startColumnIndex;
         cols.forEach((element) => {
             const bottomColumn = getBottomColumns([element]);
-            const currentMaxDepth = calculateColumnDepth(element, 1);
 
             const rowIndex = depth;
             const colSpan = bottomColumn.length - 1;
             const headerCell = {
                 column: element,
                 colSpan,
-                rowSpan: maxDepth - currentMaxDepth - depth,
+                // Only leaves fill unused levels. A group always has children directly below it.
+                rowSpan: element.children?.length ? 0 : maxDepth - depth - 1,
                 rowIndex,
                 columnIndex: currentColumnIndex,
                 fixed: element.fixed ?? parent?.fixed

@@ -4,7 +4,7 @@ import token from "./token.js";
 import type { Align, ColumnType, MergeCell, Row, SortDirection } from "./types.js";
 import { type HTMLAttributes, type DOMEvent, type Child } from "@crab-dev/aot-dom";
 
-import { draggableStyle, sortableRootStyle, titleInnerBaseStyle, sortTitleInnerStyle, sortIconWrapStyle, sortIconIdleStyle, sortIconActiveStyle, sortBadgeStyle, fixedHeaderBgStyle, fixedRightSpanStyle, fixedRightSpanWithBottomStyle, fixedRightSkipStyle, skipCellStyle } from "./headerCell.styles.js";
+import { draggableStyle, sortableRootStyle, titleInnerBaseStyle, sortTitleInnerStyle, sortIconWrapStyle, sortIconIdleStyle, sortIconActiveStyle, sortBadgeStyle, fixedRightSpanStyle, fixedRightSpanWithBottomStyle, skipCellStyle } from "./headerCell.styles.js";
 interface TableHeaderCellProps<T extends Row> extends HTMLAttributes<HTMLDivElement> {
     columnIndex: number,
     rowIndex: number,
@@ -92,8 +92,10 @@ function TableHeaderCell<T extends Row>({
     const { messages } = useLocale();
 
     const getMergedHeaderCellBorderStyle = () => {
+        const reachesBottom = rowIndex + (mergeCell?.rowSpan ?? 0) === maxRowIndex;
+        if (fixed === 'right') return reachesBottom ? fixedRightSpanWithBottomStyle : fixedRightSpanStyle;
         if (isLastColumn) {
-            if (rowIndex === maxRowIndex) {
+            if (reachesBottom) {
                 return css`
                     box-shadow: inset 0 1px 0 ${token.root["border-color"]},
                                 inset 0 -1px 0 ${token.root["border-color"]};
@@ -103,7 +105,7 @@ function TableHeaderCell<T extends Row>({
                 box-shadow: inset 0 1px 0 ${token.root["border-color"]};
             `;
         }
-        if (rowIndex === maxRowIndex) {
+        if (reachesBottom) {
             return css`
                 box-shadow: inset 0 1px 0 ${token.root["border-color"]},
                             inset -1px 0 0 ${token.cell.separator["border-color"]},
@@ -116,62 +118,8 @@ function TableHeaderCell<T extends Row>({
         `;
     }
 
-    // 固定列跨行时（rowSpan > 0），不使用绝对定位跨行覆盖，
-    // 改为在根 div 上直接添加背景色与边框，避免被后续行 BodyRow stacking context 遮挡。
-    const getFixedHeaderRootStyle = () => {
-        if (!fixed) return '';
-
-        if (!isSkipCell && mergeCell && mergeCell.rowSpan > 0) {
-            if (fixed === 'right') {
-                // 固定右列需要左分隔线（inset 1px 0 0），不能用 getMergedHeaderCellBorderStyle
-                // 因为两个 box-shadow 类无法通过 cx() 叠加（后者覆盖前者）
-                return cx.call(undefined, fixedHeaderBgStyle,
-                    rowIndex === maxRowIndex ? fixedRightSpanWithBottomStyle : fixedRightSpanStyle
-                );
-            }
-            // 固定左列：背景色 + 上边框 + 右分隔线（无底部）
-            return cx.call(undefined, fixedHeaderBgStyle, getMergedHeaderCellBorderStyle());
-        }
-
-        if (isSkipCell) {
-            if (fixed === 'right') {
-                // 固定右列 skip 格：左分隔线 + 底部边框
-                return cx.call(undefined, fixedHeaderBgStyle, fixedRightSkipStyle);
-            }
-            // 固定左列 skip 格：右分隔线 + 底部边框（不加上边框，避免在两行间画多余横线）
-            const skipBorderStyle = isLastColumn
-                ? css`box-shadow: inset 0 -1px 0 ${token.root["border-color"]};`
-                : css`box-shadow: inset -1px 0 0 ${token.cell.separator["border-color"]}, inset 0 -1px 0 ${token.root["border-color"]};`;
-            return cx.call(undefined, fixedHeaderBgStyle, skipBorderStyle);
-        }
-
-        return '';
-    };
-
     const renderChildrenElement = () => {
-        if (isSkipCell) {
-            return null;
-        }
-
-        if (customContent !== undefined) {
-            return (
-                <div
-                    className={cx.call(undefined, css`
-                            position: relative;
-                            display: inline-flex;
-                            align-items: center;
-                            vertical-align: top;
-                            height: 100%;
-                            width: 100%;
-                            background-color: ${token.header['background-color']};
-                        `,
-                    getMergedHeaderCellBorderStyle()
-                    )}
-                >
-                    {customContent}
-                </div>
-            )
-        }
+        if (isSkipCell) return null;
 
         const handleSortKeyDown = (e: DOMEvent<HTMLDivElement, KeyboardEvent>) => {
             if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSortClick?.(e.shiftKey); }
@@ -216,28 +164,7 @@ function TableHeaderCell<T extends Row>({
             </div>
         );
 
-        if (mergeCell) {
-            if (fixed && mergeCell.rowSpan > 0) {
-                // 固定列跨行：绝对定位从根 div 顶部开始，高度覆盖整个跨行区域，
-                // 让标题在整个跨行区域内垂直居中，不受根 div align-items 干扰。
-                // 溢出到后续行的部分靠 table.tsx 中 BodyRow 逆序 z-index 保证可见。
-                return (
-                    <div
-                        className={css`
-                            position: absolute;
-                            top: 0;
-                            left: 0;
-                            right: 0;
-                            height: var(--table-header-span-height, 100%);
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                        `}
-                    >
-                        {titleElement}
-                    </div>
-                );
-            }
+        if (mergeCell || customContent !== undefined) {
             return (
                 <div
                     className={cx.call(undefined, css`
@@ -254,7 +181,7 @@ function TableHeaderCell<T extends Row>({
                     `, getMergedHeaderCellBorderStyle())}
                     data-table-span=""
                 >
-                    {titleElement}
+                    {customContent !== undefined ? customContent : titleElement}
                 </div>
             );
         }
@@ -280,7 +207,6 @@ function TableHeaderCell<T extends Row>({
             isSortable && sortableRootStyle,
 
             isSkipCell && skipCellStyle,
-            getFixedHeaderRootStyle(),
             className)}
             data-column-index={columnIndex}
             data-table-column={dragName}
