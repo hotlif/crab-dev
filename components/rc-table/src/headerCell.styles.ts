@@ -58,20 +58,12 @@ export const sortBadgeStyle = css`
     font-variant-numeric: tabular-nums;
 `;
 
-export const fixedHeaderBgStyle = css`
-    background-color: ${token.header['background-color']};
-`;
-
 export const fixedRightSpanStyle = css`
     box-shadow: inset 0 1px 0 ${token.root["border-color"]}, inset 1px 0 0 ${token.cell.separator["border-color"]};
 `;
 
 export const fixedRightSpanWithBottomStyle = css`
     box-shadow: inset 0 1px 0 ${token.root["border-color"]}, inset 1px 0 0 ${token.cell.separator["border-color"]}, inset 0 -1px 0 ${token.root["border-color"]};
-`;
-
-export const fixedRightSkipStyle = css`
-    box-shadow: inset 1px 0 0 ${token.cell.separator["border-color"]}, inset 0 -1px 0 ${token.root["border-color"]};
 `;
 
 export const skipCellStyle = css`

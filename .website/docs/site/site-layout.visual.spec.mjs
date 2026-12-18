@@ -426,6 +426,126 @@ for (const mode of ['light', 'dark']) {
     });
 }
 
+test('Site Table keeps the resize indicator visible outside the header until release', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    const grid = await openTableDemo(page, previewOrigin, 'columnResize');
+    const handle = grid.getByRole('columnheader').filter({ hasText: '商品编码' }).getByRole('separator');
+    const opacity = () => handle.evaluate(node => getComputedStyle(node, '::after').opacity);
+    await handle.hover();
+    await expect.poll(opacity).toBe('1');
+    await page.mouse.down();
+    const box = await handle.boundingBox();
+    for (const offset of [150, -50, 120]) {
+        await page.mouse.move(box.x + offset, box.y + box.height + 40);
+        await expect(handle).toHaveAttribute('data-resizing', '');
+        expect(await opacity()).toBe('1');
+    }
+    await page.mouse.up();
+    await expect.poll(opacity).toBe('0');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await handle.hover();
+    await expect.poll(opacity).toBe('1');
+    expect(await handle.evaluate(node => getComputedStyle(node, '::after').transitionDuration)).toBe('0s');
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect.poll(opacity).toBe('0');
+});
+
+for (const [demo, titles] of [['columnDrag', ['工号']], ['mergeTableHeaders', ['预算编号', '预算状态']]]) {
+    test(`Site Table shields pinned headers across virtual scroll in ${demo}`, { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+        const grid = await openTableDemo(page, previewOrigin, demo);
+        const viewport = grid.locator('[data-table-viewport]');
+        const headers = titles.map(title => grid.getByRole('columnheader').filter({ hasText: title }).locator('[data-table-span]'));
+        const initial = await Promise.all(headers.map(header => header.boundingBox()));
+        await grid.hover();
+        for (const [left, top] of [[59, 0], [1300, 720], [0, 0]]) {
+            const delta = await viewport.evaluate(el => [el.scrollLeft, el.scrollTop]);
+            await page.mouse.wheel(left - delta[0], top - delta[1]);
+            await expect.poll(() => viewport.evaluate(el => [el.scrollLeft, el.scrollTop])).toEqual([left, top]);
+            for (const [index, header] of headers.entries()) {
+                expect(await header.boundingBox()).toEqual(initial[index]);
+                expect(await header.evaluate(el => {
+                    const rect = el.getBoundingClientRect();
+                    const style = getComputedStyle(el);
+                    return rect.height === 2 * el.parentElement.offsetHeight
+                        && style.backgroundColor !== 'rgba(0, 0, 0, 0)'
+                        && style.boxShadow.includes(' -1px 0px 0px inset')
+                        && el.contains(el.getRootNode().elementFromPoint(rect.x + rect.width / 2, rect.bottom - 4));
+                })).toBe(true);
+            }
+        }
+    });
+}
+
+test('Site Table animates both axes and reuses buffered columns during wheel scrolling', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    const grid = await openTableDemo(page, previewOrigin, 'columnDrag');
+    const viewport = grid.locator('[data-table-viewport]');
+    await grid.hover();
+    const sample = async (left, top) => {
+        const recording = await viewport.evaluateHandle((el, targetTop) => {
+            const first = el.querySelector('[data-row-index="0"]');
+            const cells = Array.from(first.children);
+            const started = performance.now();
+            const positions = [];
+            const done = new Promise(resolve => {
+                const tick = () => {
+                    const position = [el.scrollLeft, el.scrollTop];
+                    positions.push(position);
+                    if ((position[0] === 360 && position[1] === targetTop) || performance.now() - started > 1500) {
+                        resolve({ positions, retained: first.isConnected && cells.length === first.children.length
+                            && cells.every((cell, index) => cell === first.children[index]) });
+                    } else requestAnimationFrame(tick);
+                };
+                tick();
+            });
+            return { done };
+        }, top);
+        try {
+            await page.mouse.wheel(left, top);
+            return await recording.evaluate(record => record.done);
+        } finally {
+            await recording.dispose();
+        }
+    };
+    const horizontal = await sample(360, 0);
+    expect(horizontal.retained).toBe(true);
+    expect(horizontal.positions.some(([x]) => x > 0 && x < 360)).toBe(true);
+    expect(horizontal.positions.at(-1)).toEqual([360, 0]);
+    const vertical = await sample(0, 360);
+    expect(vertical.positions.some(([, y]) => y > 0 && y < 360)).toBe(true);
+    expect(vertical.positions.at(-1)).toEqual([360, 360]);
+});
+
+test('Site Table animates employee sorting and respects the motion toggle', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    const grid = await openTableDemo(page, previewOrigin, 'sort');
+    const demo = page.locator('[data-component-demo-id$="/sort.demo.tsx"]').first();
+    const sample = demo.getByText('仅看 10 人', { exact: true });
+    const name = grid.getByRole('columnheader').filter({ hasText: '姓名' });
+    const sort = () => name.evaluate(async header => {
+        const root = header.closest('[role="grid"]');
+        header.querySelector('[role="button"]').click();
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        const rows = [...root.querySelectorAll('[data-row-index]')];
+        return {
+            direction: header.getAttribute('aria-sort'),
+            moving: rows.some(row => row.getAnimations().some(animation =>
+                animation.effect.getKeyframes().some(frame => frame.transform?.startsWith('translateY(')))),
+            exiting: !!root.querySelector('[inert][aria-hidden="true"] > div'),
+        };
+    });
+    await sample.click();
+    await expect(grid.locator('[data-row-index]')).toHaveCount(10);
+    expect(await sort()).toEqual({ direction: 'ascending', moving: true, exiting: false });
+    expect(await sort()).toEqual({ direction: 'descending', moving: true, exiting: false });
+    await settleFiniteAnimations(page);
+    await sample.click();
+    await expect(grid.locator('[data-row-index="10"]')).toBeAttached();
+    expect(await sort()).toEqual({ direction: 'none', moving: true, exiting: true });
+    await settleFiniteAnimations(page);
+    await expect(grid.locator('[inert][aria-hidden="true"] > div')).toHaveCount(0);
+    await demo.getByText('排序动效', { exact: true }).click();
+    expect(await sort()).toEqual({ direction: 'ascending', moving: false, exiting: false });
+});
+
 test('Site Table reorders child and parent headers and preserves fixed columns', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
     const grid = await openTableDemo(page, previewOrigin, 'columnDrag');
     const child = grid.locator('[data-table-group="work"]');

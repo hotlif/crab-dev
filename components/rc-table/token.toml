@@ -33,6 +33,7 @@ filter-cell.control.min-height = "$ref(field.control.min-height)"
 # ─── 拖拽调整列宽手柄 ────────────────────────────────────────────────────────
 resize-handle.width = "8px"
 resize-handle.indicator.width = "2px"
+resize-handle.indicator.transition = "opacity $ref(motion.spatial.fast), transform $ref(motion.spatial.fast)"
 resize-handle.color = "$ref(color.focus.ring)"
 
 # 固定列边缘与常驻滚动条：滚动方向不再依赖 hover 才可发现。

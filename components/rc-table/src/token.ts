@@ -26,6 +26,7 @@ export const vars = defineTokens({
     'filter-cell.control.min-height': '--table-filter-cell-control-min-height',
     'resize-handle.width': '--table-resize-handle-width',
     'resize-handle.indicator.width': '--table-resize-handle-indicator-width',
+    'resize-handle.indicator.transition': '--table-resize-handle-indicator-transition',
     'resize-handle.color': '--table-resize-handle-color',
     'fixed-edge.width': '--table-fixed-edge-width',
     'fixed-edge.color': '--table-fixed-edge-color',
@@ -143,7 +144,8 @@ const token = defineTokens({
     'resize-handle': {
         'width': `var(${vars['resize-handle.width']}, 8px)`,
         'indicator': {
-            'width': `var(${vars['resize-handle.indicator.width']}, 2px)`
+            'width': `var(${vars['resize-handle.indicator.width']}, 2px)`,
+            'transition': `var(${vars['resize-handle.indicator.transition']}, opacity var(--token-semantic-motion-spatial-fast, var(--token-global-duration-150, 150ms) var(--token-global-easing-out, cubic-bezier(0, 0, 0.2, 1))), transform var(--token-semantic-motion-spatial-fast, var(--token-global-duration-150, 150ms) var(--token-global-easing-out, cubic-bezier(0, 0, 0.2, 1))))`
         },
         'color': `var(${vars['resize-handle.color']}, var(--token-semantic-color-focus-ring, var(--token-semantic-color-border-focus, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`
     },

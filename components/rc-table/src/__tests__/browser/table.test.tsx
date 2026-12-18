@@ -307,6 +307,32 @@ function getFixedCells(container: HTMLElement): HTMLElement[] {
 }
 
 describe('Table fixed columns with real CSS and browser layout', () => {
+    it('keeps shallow pinned groups above scrolling three-level headers', async () => {
+        const fields: ColumnType<Row>[] = [
+            { name: 'left', title: 'Left', fixed: 'left', children: [{ name: 'id', title: 'ID', width: 100 }] },
+            ...Array.from({ length: 18 }, (_, i) => ({ name: 'field' + i, title: 'Field ' + i, width: 120 })),
+            { name: 'deep', title: 'Deep', children: [
+                { name: 'group', title: 'Group', children: [{ name: 'leaf', title: 'Leaf', width: 100 }] }
+            ] },
+            { name: 'right', title: 'Right', fixed: 'right', width: 110 },
+        ];
+        const { container } = await render(<><style>{compiledCss}</style><Table width={600} height={240}
+            headerRowHeight={32} rows={fixedRows} columns={fields} /></>);
+        const viewport = requiredElement<HTMLElement>(container, '[data-table-viewport]');
+        for (const left of [59, 1040, 0]) {
+            await fireEvent(viewport, new WheelEvent('wheel', { deltaX: left - viewport.scrollLeft, bubbles: true, cancelable: true }));
+            await settleWheel(viewport, 'scrollLeft', left);
+            const spans = Array.from(container.querySelectorAll<HTMLElement>('[data-table-span]'));
+            for (const [title, height, offset] of [['Left', 32, 0], ['ID', 64, 32], ['Right', 96, 0]] as const) {
+                const span = spans.find(node => node.textContent === title)!;
+                const rect = span.getBoundingClientRect();
+                expect(rect.height).toBe(height);
+                expect(rect.top).toBeCloseTo(viewport.getBoundingClientRect().top + offset, 1);
+                expect(getComputedStyle(span).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+            }
+        }
+    });
+
     it('pins both header and body columns throughout horizontal virtualization', async () => {
         const { container } = await render(<><style>{compiledCss}</style><Table width={600} height={200} rows={fixedRows} columns={fixedColumns} /></>);
         await settleLayout();
