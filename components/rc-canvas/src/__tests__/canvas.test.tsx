@@ -1,4 +1,6 @@
-import { bind } from '@crab-dev/aot-dom';
+import Viewport from '../viewport.js';
+import Rect from '../shapes/rect.js';
+import { bind, useState } from '@crab-dev/aot-dom';
 import { flushSync } from '@crab-dev/aot-dom';
 import { describe, it, expect, beforeEach, afterEach, mock } from '@crab-dev/wake/test';
 import { fireEvent, render, renderComponent, screen } from '@crab-dev/wake/test/dom';
@@ -28,6 +30,48 @@ afterEach(() => {
     mock.restoreAll();
 });
 describe('Canvas', () => {
+    it('keeps a captured drag across controlled scene redraws until pointer release', async () => {
+        const end = mock.fn();
+        const moves: number[] = [];
+        function Scene() {
+            const [x, setX] = useState(0);
+            return <Canvas width={100} height={100}>
+                <Viewport zoom={2} panX={0} panY={0}>
+                    {bind(() => <Rect x={x} y={0} width={30} height={30} draggable
+                        onDrag={({ localDx }) => {
+                            moves.push(localDx);
+                            setX(previous => previous + localDx);
+                        }} onDragEnd={end} />, () => [x])}
+                </Viewport>
+            </Canvas>;
+        }
+        const view = await render(<Scene />);
+        const canvas = view.container.querySelector('canvas')!;
+        Object.defineProperties(canvas, {
+            getBoundingClientRect: { value: () => ({ left: 0, top: 0, width: 100, height: 100 }) },
+            setPointerCapture: { value: mock.fn() },
+            releasePointerCapture: { value: mock.fn() },
+        });
+        async function pointer(type: string, clientX: number) {
+            await fireEvent(canvas, new PointerEvent(type, { clientX, clientY: 10, pointerId: 4, bubbles: true }));
+        }
+        await pointer('pointerdown', 10);
+        await pointer('pointermove', 15);
+        await pointer('pointermove', 23);
+        await pointer('pointermove', 40);
+        await pointer('pointerup', 40);
+        await pointer('pointermove', 48);
+        expect(moves).toEqual([2.5, 4, 8.5]);
+        expect(end).toHaveBeenCalledTimes(1);
+        for (const reason of ['pointercancel', 'lostpointercapture']) {
+            await pointer('pointerdown', 40);
+            await pointer(reason, 40);
+            await pointer('pointermove', 50);
+            await pointer('pointerup', 50);
+        }
+        expect(moves).toEqual([2.5, 4, 8.5]);
+        expect(end).toHaveBeenCalledTimes(3);
+    });
     it('连续点击分别激活当前扇区，取消触摸不触发点击', async () => {
         const left = mock.fn();
         const right = mock.fn();
