@@ -29,6 +29,7 @@ export function offsetsFor(sizes: readonly number[]): number[] {
 type ScrollTarget = { rowId: Key } | { rowIndex: number };
 
 interface PendingScroll {
+    smooth: boolean;
     destination: ScrollTarget;
     align: TableScrollToRowOptions['align'];
     resolve: (found: boolean) => void;
@@ -56,6 +57,38 @@ export function useTableHandle<T extends Row>({ ref, rootRef, virtualRef, displa
     const mounted = useRef(false);
     const position = useRef({ left: 0, top: 0 });
     const lastFocus = useRef<HTMLElement | null>(null);
+    const animation = useRef<number | null>(null);
+    const stop = () => {
+        if (animation.current !== null) cancelAnimationFrame(animation.current);
+        animation.current = null;
+    };
+    const move = (target: { top: number; left?: number }, smooth: boolean, done?: () => void) => {
+        stop();
+        const from = position.current;
+        const media = rootRef.current?.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
+        const dx = (target.left ?? from.left) - from.left;
+        const dy = target.top - from.top;
+        if (!smooth || media?.matches || !media || (!dx && !dy)) {
+            virtualRef.current?.scrollTo(target);
+            done?.();
+            return;
+        }
+        virtualRef.current?.scrollTo({ top: from.top, left: from.left });
+        const start = performance.now();
+        const tick = (now: number) => {
+            const t = media.matches ? 1 : Math.max(0, Math.min(1, (now - start) / (done ? 220 : 110)));
+            const k = 1 - (1 - t) ** 3;
+            virtualRef.current?.scrollTo({ top: from.top + dy * k, left: target.left == null ? undefined : from.left + dx * k });
+            animation.current = t < 1 ? requestAnimationFrame(tick) : null;
+            if (t === 1) done?.();
+        };
+        animation.current = requestAnimationFrame(tick);
+    };
+    const interrupt = () => {
+        stop();
+        pending.current?.reject(new globalThis.DOMException('Scroll interrupted', 'AbortError'));
+        pending.current = null;
+    };
     const [commit, requestCommit] = useState(0);
     // latest-ref 例外：公开方法保持稳定，读取最近提交的 DOM 容器。
     const latestRoot = useRef(rootRef);
@@ -63,8 +96,14 @@ export function useTableHandle<T extends Row>({ ref, rootRef, virtualRef, displa
 
     useLayoutEffect(() => {
         mounted.current = true;
+        const root = rootRef.current;
+        root?.addEventListener('wheel', interrupt, true);
+        root?.addEventListener('pointerdown', interrupt, true);
         return () => {
             mounted.current = false;
+            root?.removeEventListener('wheel', interrupt, true);
+            root?.removeEventListener('pointerdown', interrupt, true);
+            stop();
             pending.current?.reject(new globalThis.DOMException('Table was unmounted', 'AbortError'));
             pending.current = null;
             lastFocus.current = null;
@@ -74,9 +113,10 @@ export function useTableHandle<T extends Row>({ ref, rootRef, virtualRef, displa
     // 稳定命令例外：调用方可保存 handle，查询和布局更新不改变命令身份。
     const scrollTo = (destination: ScrollTarget, scrollOptions?: TableScrollToRowOptions): Promise<boolean> => {
         if (!mounted.current) return Promise.reject(new globalThis.DOMException('Table is unmounted', 'AbortError'));
+        stop();
         pending.current?.reject(new globalThis.DOMException('Scroll was superseded', 'AbortError'));
         return new Promise<boolean>((resolve, reject) => {
-            pending.current = { destination, align: scrollOptions?.align, resolve, reject };
+            pending.current = { destination, smooth: scrollOptions?.behavior === "smooth", align: scrollOptions?.align, resolve, reject };
             // 先完成一次 DOM 提交，再读取行布局，支持 await refresh() 后立即定位新数据。
             requestCommit(version => version + 1);
         });
@@ -90,7 +130,7 @@ export function useTableHandle<T extends Row>({ ref, rootRef, virtualRef, displa
         if (previous?.isConnected && root.contains(previous) && previous.closest('[role="grid"]') === root
             && !previous.matches(':disabled') && !previous.closest('[hidden], [inert], [aria-hidden="true"], [aria-disabled="true"]')) {
             previous.focus({ preventScroll: true });
-            if (root.ownerDocument.activeElement === previous) return;
+            if ((root.getRootNode() as Document | ShadowRoot).activeElement === previous) return;
         }
         root.focus({ preventScroll: true });
     };
@@ -115,11 +155,12 @@ export function useTableHandle<T extends Row>({ ref, rootRef, virtualRef, displa
         const count = indexedAxis?.count ?? targetRows.length;
         const viewport = viewportHeight - reservedTopHeight - reservedBottomHeight;
         if (index < 0 || index >= count || viewport <= 0 || !Number.isFinite(viewport) || !virtualRef.current) {
+            stop();
             pending.current = null;
             command.resolve(false);
             return;
         }
-        // 动画 Hook 在 layout effect 中同步新数据；等旧显示序列跟上目标布局。
+        // 目标行与虚拟视口几何一致时才开始定位。
         if (!indexedAxis && (displayRows.length !== count || displayRows.some((row, i) => row.id !== targetRows[i].id))) return;
         const layout = indexedAxis ?? rowHeights;
         const offsets = indexedAxis ? undefined : offsetsFor(rowHeights);
@@ -127,6 +168,7 @@ export function useTableHandle<T extends Row>({ ref, rootRef, virtualRef, displa
         const start = offsets ? offsets[index] : index * size;
         const total = offsets ? offsets[count] : count * size;
         if (!(size > 0) || !Number.isFinite(total)) {
+            stop();
             pending.current = null;
             command.resolve(false);
             return;
@@ -139,6 +181,14 @@ export function useTableHandle<T extends Row>({ ref, rootRef, virtualRef, displa
         }
         command.layout = layout;
         command.target = target;
+        if (command.smooth) {
+            if (animation.current !== null) return;
+            move({ top: target }, true, () => {
+                command.smooth = false;
+                requestCommit(version => version + 1);
+            });
+            return;
+        }
         virtualRef.current.scrollTo({ top: target });
         // 再提交一次：即使位置未变，也等子级虚拟列表的布局 effect 完成后兑现 Promise。
         requestCommit(version => version + 1);
@@ -146,6 +196,10 @@ export function useTableHandle<T extends Row>({ ref, rootRef, virtualRef, displa
 
     return {
         get position() { return position; },
+        reveal(target: { top: number; left: number }, smooth: boolean) {
+            interrupt();
+            move(target, smooth);
+        },
         onScrollPositionChange: (next: { left: number; top: number }) => { position.current = next; },
         rememberFocus: (element: HTMLElement) => {
             if (element.closest('[role="grid"]') === rootRef.current) lastFocus.current = element;

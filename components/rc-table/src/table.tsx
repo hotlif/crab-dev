@@ -477,6 +477,10 @@ function TableView<T extends Row>({
         editing: currentEditingRowId != null || editingCellPos != null,
         isCovered: (r, c) => skipCellSet.has(getCellKey(r, c)),
         onNavigate: (r, c) => revealCell(r, c),
+        selectionViewport: () => ({
+            virtual: virtualRef.current, left: readFixedLeftWidth(), right: readFixedRightWidth(),
+            top: reservedTopPx, bottom: showSummary ? summaryRowHeight : 0,
+        }),
         onPasteRecords: onCellsChange ? pasteRecords : undefined,
         onCtrlY: handleRedo,
         onCopy, onCtrlZ: handleUndo, isInteractionActive, rootRef: interactionRootRef
@@ -576,7 +580,8 @@ function TableView<T extends Row>({
                 actualHeight - readFixedLeftWidth() - readFixedRightWidth(), 'nearest');
         }
         // 键盘导航即使没有离开视口，也要终止未完成的滚轮缓动。
-        if (smoothWheel || left !== position.left || top !== position.top) virtualRef.current?.scrollTo({ left, top });
+        const nearby = Math.abs(top - position.top) <= viewport / 2 && Math.abs(left - position.left) <= width / 2;
+        tableHandle.reveal({ left, top }, smoothWheel && nearby);
     }
 
     // RcVirtual 补充视口中的行列时会调用 renderWindow，沿用本次 Table 渲染的状态。

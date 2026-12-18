@@ -37,9 +37,9 @@ export function useTableInteractionScope(): TableInteractionScope {
             if (target instanceof NodeConstructor && root.contains(target)) return;
             activeTableOwners.delete(document);
         };
-        const handleMouseDown = (event: MouseEvent) => clearWhenOutside(event.target);
-        const handlePointerDown = (event: PointerEvent) => clearWhenOutside(event.target);
-        const handleFocusIn = (event: FocusEvent) => clearWhenOutside(event.target);
+        const handleMouseDown = (event: MouseEvent) => clearWhenOutside(event.composedPath?.()[0] ?? event.target);
+        const handlePointerDown = (event: PointerEvent) => clearWhenOutside(event.composedPath?.()[0] ?? event.target);
+        const handleFocusIn = (event: FocusEvent) => clearWhenOutside(event.composedPath?.()[0] ?? event.target);
 
         document.addEventListener("mousedown", handleMouseDown, true);
         document.addEventListener("pointerdown", handlePointerDown, true);

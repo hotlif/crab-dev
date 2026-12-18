@@ -1,4 +1,6 @@
 import { bind, useLayoutEffect, type Key, type DOMEvent, type Ref, useEffect, useId, useRef, useState } from "@crab-dev/aot-dom";
+import type { VirtualHandle } from '@crab-dev/rc-virtual';
+import { edgeSpeed } from './useColumnDrag.js';
 import { getPasteRecords } from '../clipboard.js';
 import type { CellEditRecord, CellSelectionState, ColumnType, MergeCell, Row } from "../types.js";
 import { KEY_SEP, isInternalRow, makeSelectKey } from "../util.js";
@@ -44,6 +46,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
     displayRows: Array<T | InternalGroupRow<T> | InternalExpandedRow<T>>
     indexedRows?: ReadonlyMap<number, T>
     indexedRowCount?: number
+    selectionViewport?: () => { virtual: VirtualHandle | null; left: number; right: number; top: number; bottom: number }
     findBrowseStart?: () => number
     bottomColumnsRef: Ref<ColumnType<T>[]>
     rootRef?: Ref<HTMLElement | null>
@@ -190,6 +193,8 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
         }
     }, () => [anchorCell, readRowIdToIndex(), committedSelectCells, emitSelectCells]);
 
+    const activeElement = (doc: Document) =>
+        ((rootRef?.current?.getRootNode?.() as ShadowRoot | undefined)?.activeElement ?? doc.activeElement) as HTMLElement | null;
     const handleCellMouseDown = (rowIndex: number, columnIndex: number, event: DOMEvent<HTMLDivElement, MouseEvent>) => {
         if (event.button !== 0) return;
         const row = getRow(rowIndex);
@@ -218,7 +223,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
             isDraggingRef.current = true;
         }
         const document = event.currentTarget?.ownerDocument ?? rootRef?.current?.ownerDocument ?? globalThis.document;
-        (document.activeElement as HTMLElement | null)?.blur?.();
+        activeElement(document)?.blur?.();
         event.preventDefault();
     };
 
@@ -257,7 +262,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
         bottomColumnsRef.current[columnIndex]?.selectable !== false && !params.isCovered(rowIndex, columnIndex);
     const canBrowse = () => {
         const root = rootRef?.current;
-        const active = root?.ownerDocument.activeElement;
+        const active = root && activeElement(root.ownerDocument);
         return root && isInteractionActive() && !params.editing
             && (!active || active === root || active === root.ownerDocument.body);
     };
@@ -325,32 +330,118 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
         emitSelectCells(buildRectKeys(displayRows, indexedRows, a, b, selectable));
 
     useLayoutEffect(() => {
-        const document = rootRef?.current?.ownerDocument ?? globalThis.document;
-        const target = document.defaultView ?? document;
-        const handleMouseUp = () => {
+        const root = rootRef?.current;
+        const doc = root?.ownerDocument ?? globalThis.document;
+        const win = doc.defaultView!;
+        const scope = root?.getRootNode() as Document | ShadowRoot;
+        let x = 0, y = 0, frame = 0, last = 0;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        let touch = false;
+        const cellAt = () => {
+            const el = scope?.elementFromPoint?.(x, y)?.closest('[role=gridcell]');
+            const row = el?.closest<HTMLElement>('[data-row-index]');
+            if (!row || row.closest('[role=grid]') !== root) return;
+            const rowIndex = Number(row.dataset.rowIndex);
+            const columnIndex = Number(el?.getAttribute('aria-colindex')) - 1;
+            if (columnIndex >= 0 && selectable(rowIndex, columnIndex)) return { rowIndex, columnIndex };
+        };
+        function tick(now: number) {
+            frame = 0;
+            if (!isDraggingRef.current || !root || !params.selectionViewport) return;
+            const bounds = root.getBoundingClientRect();
+            const { left, right, top, bottom, virtual } = params.selectionViewport();
+            const dx = edgeSpeed(x - bounds.left - left, bounds.width - left - right);
+            const dy = edgeSpeed(y - bounds.top - top, bounds.height - top - bottom);
+            const view = root.querySelector<HTMLElement>('[data-table-viewport]');
+            const horizontal = view && (dx < 0 ? view.scrollLeft > 0 : dx > 0 && view.scrollLeft + view.clientWidth < view.scrollWidth);
+            const vertical = view && (dy < 0 ? view.scrollTop > 0 : dy > 0 && view.scrollTop + view.clientHeight < view.scrollHeight);
+            if (view && (horizontal || vertical) && x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom) {
+                const dt = (last ? Math.min(now - last, 32) : 16) / 1000;
+                virtual?.scrollTo({ left: view.scrollLeft + dx * dt, top: view.scrollTop + dy * dt });
+                last = now;
+                frame = win.requestAnimationFrame(tick);
+            } else last = 0;
+            const end = cellAt();
+            if (end && (touch || dx || dy)) scheduleDragEnd(end);
+        }
+        function move(point: MouseEvent | Touch) {
+            if (!isDraggingRef.current) return;
+            x = point.clientX;
+            y = point.clientY;
+            if (!frame) frame = win.requestAnimationFrame(tick);
+        }
+        function finish() {
+            clearTimeout(timer);
+            touch = false;
+            if (frame) win.cancelAnimationFrame(frame);
+            frame = last = 0;
             if (!isDraggingRef.current) return;
             isDraggingRef.current = false;
-            const pendingEnd = pendingDragEndRef.current;
-            const currentRect = dragRectRef.current;
-            const finalRect = currentRect && pendingEnd
-                ? { anchor: currentRect.anchor, end: pendingEnd }
-                : currentRect;
+            const rect = dragRectRef.current;
+            if (rect) finishRange(rect.anchor, pendingDragEndRef.current ?? rect.end);
             cancelDragFrame();
             pendingDragEndRef.current = null;
-            if (finalRect) {
-                finishRange(finalRect.anchor, finalRect.end);
-            }
             dragRectRef.current = null;
             setDragRect(null);
+        }
+        // A normal swipe still scrolls. Reserve touch selection for a deliberate hold.
+        function startTouch(e: TouchEvent) {
+            clearTimeout(timer);
+            if (e.touches.length !== 1 || !(e.target instanceof Element)
+                || e.target.closest('input,button,textarea,a,[contenteditable], [role=separator]')) return;
+            x = e.touches[0].clientX;
+            y = e.touches[0].clientY;
+            const anchor = cellAt();
+            if (!anchor) return;
+            timer = setTimeout(() => {
+                const row = getRow(anchor.rowIndex);
+                if (!row || isInternalRow(row) || params.editing) return;
+                touch = true;
+                setAnchorCell({ rowId: row.id, columnIndex: anchor.columnIndex });
+                dragRectRef.current = { anchor, end: anchor };
+                setDragRect(dragRectRef.current);
+                isDraggingRef.current = true;
+            }, 350);
+        }
+        function moveTouch(e: TouchEvent) {
+            if (!touch) {
+                const point = e.touches[0];
+                if (!point || Math.hypot(point.clientX - x, point.clientY - y) > 6) clearTimeout(timer);
+                return;
+            }
+            if (e.cancelable) e.preventDefault();
+            if (e.touches.length) move(e.touches[0]);
+        }
+        win.addEventListener('mousemove', move);
+        win.addEventListener('mouseup', finish);
+        win.addEventListener('blur', finish);
+        root?.addEventListener('touchstart', startTouch, { passive: true });
+        root?.addEventListener('touchmove', moveTouch, { passive: false });
+        root?.addEventListener('touchend', finish);
+        root?.addEventListener('touchcancel', finish);
+        return () => {
+            clearTimeout(timer);
+            if (frame) win.cancelAnimationFrame(frame);
+            win.removeEventListener('mousemove', move);
+            win.removeEventListener('mouseup', finish);
+            win.removeEventListener('blur', finish);
+            root?.removeEventListener('touchstart', startTouch);
+            root?.removeEventListener('touchmove', moveTouch);
+            root?.removeEventListener('touchend', finish);
+            root?.removeEventListener('touchcancel', finish);
         };
+    }, []);
 
+    useLayoutEffect(() => {
+        const document = rootRef?.current?.ownerDocument ?? globalThis.document;
+        const target = document.defaultView ?? document;
         const handleKeyDown = (event: KeyboardEvent) => {
             if (!isInteractionActive() || event.defaultPrevented || event.isComposing || handleBrowseKey(event)) return;
             const isMod = event.ctrlKey || event.metaKey;
 
             // Ctrl/Cmd+Z：撤销
             if (isMod && !event.shiftKey && event.key === "z") {
-                const tag = (document.activeElement as HTMLElement | null)?.tagName?.toLowerCase();
+                const tag = activeElement(document)?.tagName?.toLowerCase();
                 if (tag !== "input" && tag !== "textarea" && tag !== "select") {
                     if (onCtrlZRef.current?.()) event.preventDefault();
                     return;
@@ -359,7 +450,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
 
             // Ctrl/Cmd+C：复制选区数据
             if (isMod && !event.shiftKey && event.key === "c") {
-                const tag = (document.activeElement as HTMLElement | null)?.tagName?.toLowerCase();
+                const tag = activeElement(document)?.tagName?.toLowerCase();
                 if (tag !== "input" && tag !== "textarea" && tag !== "select") {
                     if (committedSelectCells.length > 0 && onCopyRef.current) {
                         const cells = committedSelectCells.flatMap((key) => {
@@ -401,11 +492,9 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
         };
 
         target.addEventListener('paste', handlePaste as EventListener);
-        target.addEventListener("mouseup", handleMouseUp);
         target.addEventListener("keydown", handleKeyDown as EventListener);
         return () => {
             target.removeEventListener('paste', handlePaste as EventListener);
-            target.removeEventListener("mouseup", handleMouseUp);
             target.removeEventListener("keydown", handleKeyDown as EventListener);
         };
     }, () => [rootRef, indexedRows, emitSelectCells, committedSelectCells, anchorCell, readSerializedRowMap(), bottomColumnsRef, isInteractionActive, cancelDragFrame]);
