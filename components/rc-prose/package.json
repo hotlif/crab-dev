@@ -65,6 +65,6 @@
         "docsDependencies": []
     },
     "peerDependencies": {
-        "@crab-dev/aot-dom": "^0.4.2"
+        "@crab-dev/aot-dom": "^0.4.3"
     }
 }
