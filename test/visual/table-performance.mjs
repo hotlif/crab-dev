@@ -27,15 +27,15 @@ async function sample(page, session, grid, action, sign) {
     const start = await metrics();
     await page.evaluate(resize => {
         let released;
-        if (resize) window.addEventListener('pointerup', () => { released = performance.now(); }, { capture: true, once: true });
+        if (resize) globalThis.addEventListener('pointerup', () => { released = performance.now(); }, { capture: true, once: true });
         const times = [];
         const tick = () => {
             times.push(performance.now());
-            id = requestAnimationFrame(tick);
+            id = globalThis.requestAnimationFrame(tick);
         };
-        let id = requestAnimationFrame(tick);
-        window.finishSample = () => {
-            cancelAnimationFrame(id);
+        let id = globalThis.requestAnimationFrame(tick);
+        globalThis.finishSample = () => {
+            globalThis.cancelAnimationFrame(id);
             const intervals = times.slice(1).map((t, i) => t - times[i]).sort((a, b) => a - b);
             return {
                 ...(released === undefined ? {} : {
@@ -48,7 +48,7 @@ async function sample(page, session, grid, action, sign) {
             };
         };
     }, action === 'resize');
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
+    await page.evaluate(() => new Promise(resolve => globalThis.requestAnimationFrame(() => resolve())));
     if (action === 'resize') {
         await page.mouse.down();
         await page.mouse.move(x + sign * 110, y, { steps: 32 });
@@ -63,7 +63,7 @@ async function sample(page, session, grid, action, sign) {
     }
     // Include the smooth scroll tail and the pointer-up commit.
     await page.waitForTimeout(400);
-    const frames = await page.evaluate(() => window.finishSample());
+    const frames = await page.evaluate(() => globalThis.finishSample());
     const end = await metrics();
     if (action === 'resize') assert.ok(Math.abs((await handle.boundingBox()).x - box.x - sign * 110) < 1);
     else if (action === 'sort') assert.equal(await header.getAttribute('aria-sort'), sign > 0 ? 'ascending' : 'descending');
