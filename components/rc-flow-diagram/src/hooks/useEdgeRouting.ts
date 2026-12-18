@@ -10,7 +10,7 @@
  */
 
 import {
-    anchorPoint, assignPorts, connectThroughWaypoints, withTerminalStubs, routeOrthogonal, routeEdge,
+    inflateRect, polylineClearOf, anchorPoint, assignPorts, connectThroughWaypoints, withTerminalStubs, routeOrthogonal, routeEdge,
 } from '@crab-dev/rc-canvas';
 import type { Pt, RoutingRect, Side, EdgeAnchor, AvoidOptions, RoutableEdge } from '@crab-dev/rc-canvas';
 
@@ -47,16 +47,59 @@ export interface UseEdgeRoutingOptions extends AvoidOptions {
 /** 返回值：每条边的折线顶点（含两端，world 坐标）。 */
 export type EdgeRoutes = Record<string, { points: Pt[] }>;
 
+interface CachedRoute {
+    source: string;
+    target: string;
+    anchor: EdgeAnchor;
+    route: EdgeRoutes[string];
+    manual?: { waypoints: Pt[]; terminalStub: number };
+}
+
+function sameAnchor(a: EdgeAnchor, b: EdgeAnchor): boolean {
+    return a.exitSide === b.exitSide && a.entrySide === b.entrySide
+        && a.exit.x === b.exit.x && a.exit.y === b.exit.y && a.entry.x === b.entry.x && a.entry.y === b.entry.y;
+}
+
+// One generation per diagram. Reassign ports globally: a moved neighbour can
+// change the slot of another edge even when both its endpoints stayed still.
+export function createEdgeRouter(): typeof useEdgeRouting {
+    let previous: Record<string, RoutingRect> = {};
+    let cached = new Map<string, CachedRoute>();
+    let clearance: number | undefined;
+    return (nodes: Record<string, RoutingRect>, edges: RoutableEdge[], options: UseEdgeRoutingOptions = {}) => {
+        const margin = options.avoidNodes === false ? undefined : options.margin ?? 12;
+        const moved: RoutingRect[] = [];
+        if (margin !== undefined && margin === clearance && cached.size) {
+            for (const [id, rect] of Object.entries(nodes)) {
+                const old = previous[id];
+                if (!old || old.x !== rect.x || old.y !== rect.y || old.width !== rect.width || old.height !== rect.height) {
+                    moved.push(inflateRect(rect, margin));
+                }
+            }
+        }
+        const next = new Map<string, CachedRoute>();
+        const routes = computeRoutes(nodes, edges, options, {
+            previous: clearance === margin ? cached : new Map(), moved, next,
+        });
+        previous = nodes;
+        clearance = margin;
+        cached = next;
+        return routes;
+    };
+}
+
 function computeRoutes(
     nodes: Record<string, RoutingRect>,
     edges: RoutableEdge[],
     options: UseEdgeRoutingOptions,
+    cache?: { previous: Map<string, CachedRoute>; moved: RoutingRect[]; next: Map<string, CachedRoute> },
 ): EdgeRoutes {
     const { avoidNodes = true, manualRoutes, terminalStub = 0, ...avoid } = options;
     const anchors = assignPorts(nodes, edges);
     const result: EdgeRoutes = {};
 
     for (const e of edges) {
+        const old = cache?.previous.get(e.id);
         const manual = manualRoutes?.[e.id];
         if (manual) {
             const sNode = nodes[manual.source];
@@ -68,20 +111,50 @@ function computeRoutes(
                 entry: anchorPoint(tNode, manual.targetPort.side, manual.targetPort.t),
                 entrySide: manual.targetPort.side,
             };
+            if (cache && old?.manual && old.manual.terminalStub === terminalStub && sameAnchor(old.anchor, anchor)
+                && old.manual.waypoints.length === manual.waypoints.length
+                && old.manual.waypoints.every((pt, i) => pt.x === manual.waypoints[i].x && pt.y === manual.waypoints[i].y)) {
+                result[e.id] = old.route;
+                cache.next.set(e.id, old);
+                continue;
+            }
             const pts = connectThroughWaypoints(anchor, manual.waypoints);
             result[e.id] = { points: terminalStub > 0 ? withTerminalStubs(pts, terminalStub) : pts };
+            cache?.next.set(e.id, {
+                source: manual.source, target: manual.target, anchor, route: result[e.id],
+                manual: { waypoints: manual.waypoints.map(({ x, y }) => ({ x, y })), terminalStub },
+            });
             continue;
         }
 
         const anchor = anchors[e.id];
         if (!anchor?.exit || !anchor?.entry) continue;
+        if (cache && old && !old.manual && old.source === e.source && old.target === e.target
+            && sameAnchor(old.anchor, anchor) && polylineClearOf(old.route.points, cache.moved)) {
+            result[e.id] = old.route;
+            cache.next.set(e.id, old);
+            continue;
+        }
         if (avoidNodes) {
             const obstacles: RoutingRect[] = [];
             for (const id in nodes) if (id !== e.source && id !== e.target) obstacles.push(nodes[id]);
-            result[e.id] = { points: routeEdge(anchor, obstacles, avoid) };
+            // Never cache a detour or a blocked fallback. Removing an obstacle
+            // can open a shorter path without touching the current polyline.
+            if (cache) {
+                const points = routeOrthogonal(anchor);
+                if (polylineClearOf(points, obstacles.map(rect => inflateRect(rect, avoid.margin ?? 12)))) {
+                    result[e.id] = { points };
+                } else {
+                    result[e.id] = { points: routeEdge(anchor, obstacles, avoid) };
+                    continue;
+                }
+            } else {
+                result[e.id] = { points: routeEdge(anchor, obstacles, avoid) };
+            }
         } else {
             result[e.id] = { points: routeOrthogonal(anchor) };
         }
+        cache?.next.set(e.id, { source: e.source, target: e.target, anchor, route: result[e.id] });
     }
     return result;
 }
