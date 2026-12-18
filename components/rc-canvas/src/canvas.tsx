@@ -719,8 +719,8 @@ function Canvas({
                     ref={containerDivRef}
                     className={className}
                     style={fillParent
-                        ? { position: 'relative', width: '100%', height: '100%', ...style }
-                        : { position: 'relative', display: 'inline-block', ...style }}
+                        ? { position: 'relative', isolation: 'isolate', width: '100%', height: '100%', ...style }
+                        : { position: 'relative', isolation: 'isolate', display: 'inline-block', ...style }}
                     tabIndex={tabIndex}
                 >
                     <span

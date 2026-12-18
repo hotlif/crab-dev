@@ -10,7 +10,7 @@ import type { ColumnType, Row } from '../../types.js';
 // prepared by test:browser. Source CSS mocks cannot expose inline baselines.
 import Table from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
-import { flushSync } from "@crab-dev/aot-dom";
+import { flushSync, useState } from "@crab-dev/aot-dom";
 
 interface GeometryRow extends Row { dataRef: Record<string, string>; }
 const ROW_COUNT = 200;
@@ -306,7 +306,133 @@ function getFixedCells(container: HTMLElement): HTMLElement[] {
         .filter(cell => cell.style.left !== '' || cell.style.right !== '');
 }
 
+describe('Table sortable header layout', () => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+        it(`keeps sort icons on the right and narrow labels visible in ${dir}`, async () => {
+            const columns: ColumnType<Row>[] = [
+                { name: '$.count', title: '件数', width: 75, align: 'right', sortable: true },
+                { name: '$.days', title: '工龄（年）', width: 110, align: ['center', 'right'], sortable: true },
+                { name: '$.name', title: '姓名', width: 140, align: 'left', sortable: true },
+            ];
+            const { container } = await render(<><style>{compiledCss}</style>
+                <Table dir={dir} width={325} height={180} columns={columns} rows={fixedRows} resizable />
+            </>);
+            await settleLayout();
+            const measure = () => columns.map((column, index) => {
+                const header = requiredElement<HTMLElement>(container, `[role="columnheader"][aria-colindex="${index + 1}"]`);
+                const title = requiredElement<HTMLElement>(header, 'span[title]');
+                const icon = header.querySelector("svg")!;
+                const handle = requiredElement<HTMLElement>(header, '[role="separator"]');
+                expect(title.textContent).toBe(column.title);
+                expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
+                expect(getComputedStyle(title).textAlign).toBe(['right', 'center', 'left'][index]);
+                expect(icon.getBoundingClientRect().left).toBeGreaterThanOrEqual(title.getBoundingClientRect().right);
+                expect(icon.getBoundingClientRect().right).toBeLessThanOrEqual(handle.getBoundingClientRect().left);
+                return icon.getBoundingClientRect().left;
+            });
+            const initial = measure();
+            for (const state of ['ascending', 'descending', 'none']) {
+                await fireEvent.click(requiredElement<HTMLElement>(container, '[aria-colindex="1"] [role="button"]'));
+                await settleLayout();
+                expect(requiredElement<HTMLElement>(container, '[role="columnheader"]').getAttribute('aria-sort')).toBe(state);
+                expect(measure()).toEqual(initial);
+            }
+        });
+    }
+});
+
 describe('Table fixed columns with real CSS and browser layout', () => {
+    it('keeps pinned cells and virtual scrollbars below a sticky page toolbar', async () => {
+        const { container } = await render(<>
+            <style>{compiledCss}</style>
+            <div data-page="" style={{ height: '180px', width: '620px', overflow: 'auto' }}>
+                <div data-toolbar="" style={{ position: 'sticky', top: 0, height: '48px', zIndex: 1 }}>Toolbar</div>
+                <Table width={600} height={240} rows={fixedRows} columns={fixedColumns} />
+            </div>
+        </>);
+        await settleLayout();
+        const page = requiredElement<HTMLElement>(container, '[data-page]');
+        const toolbar = requiredElement<HTMLElement>(container, '[data-toolbar]');
+        const grid = requiredElement<HTMLElement>(page, '[role="grid"]');
+        const viewport = requiredElement<HTMLElement>(page, '[data-table-viewport]');
+        expect(getComputedStyle(grid).isolation).toBe('isolate');
+        expect(getComputedStyle(viewport.parentElement!).isolation).toBe('isolate');
+        for (const offset of [48, 96]) {
+            page.scrollTop = offset;
+            await settleLayout();
+            const rect = toolbar.getBoundingClientRect();
+            expect(page.scrollTop).toBe(offset);
+            for (const x of [40, 240, 540, 596]) {
+                expect(document.elementFromPoint(rect.left + x, rect.top + 16)).toBe(toolbar);
+            }
+        }
+    });
+
+    it('previews flat column widths locally and rolls back on blur', async () => {
+        const resized = mock.fn();
+        const fields = [{ name: 'name', width: 120, title: 'Name' }, { name: 'more', width: 300, title: 'More' }];
+        const { container } = await render(<><style>{compiledCss}</style>
+            <Table width={300} height={180} rows={fixedRows} columns={fields} resizable onColumnResize={resized} /></>);
+        await settleLayout();
+        const handle = requiredElement<HTMLElement>(container, '[role="separator"]');
+        const cell = requiredElement<HTMLElement>(container, '[data-row-index="0"] [aria-colindex="1"]');
+        await fireEvent(handle, new MouseEvent('mousedown', { bubbles: true, clientX: 100 }));
+        await fireEvent(document.body, new MouseEvent('mousemove', { bubbles: true, clientX: 160 }));
+        await settleLayout();
+        expect(cell.getBoundingClientRect().width).toBe(180);
+        expect(handle.parentElement!.getBoundingClientRect().width).toBe(180);
+        expect(resized).not.toHaveBeenCalled();
+        window.dispatchEvent(new Event('blur'));
+        await settleLayout();
+        expect(cell.getBoundingClientRect().width).toBe(120);
+        expect(resized).not.toHaveBeenCalled();
+    });
+
+    for (const controlled of [false, true]) {
+        it(`commits a preview once with a ${controlled ? 'controlled' : 'notification-only'} resize callback`, async () => {
+            const resized = mock.fn();
+            function Fixture() {
+                const [width, setWidth] = useState(120);
+                const fields = [{ name: 'name', title: 'Name', width }, { name: 'more', title: 'More', width: 300 }];
+                return <Table width={300} height={180} rows={fixedRows} columns={fields} resizable
+                    onColumnResize={(name, next) => {
+                        resized(name, next);
+                        if (controlled) setWidth(Math.min(next, 160));
+                    }} />;
+            }
+            const { container } = await render(<><style>{compiledCss}</style><Fixture /></>);
+            await settleLayout();
+            const handle = requiredElement<HTMLElement>(container, '[role="separator"]');
+            await fireEvent(handle, new MouseEvent('mousedown', { bubbles: true, clientX: 100 }));
+            await fireEvent(document.body, new MouseEvent('mousemove', { bubbles: true, clientX: 160 }));
+            await settleLayout();
+            await fireEvent(document.body, new MouseEvent('mouseup', { bubbles: true, clientX: 160 }));
+            await settleLayout();
+            expect(resized).toHaveBeenCalledTimes(1);
+            expect(resized).toHaveBeenCalledWith('name', 180);
+            for (const selector of ['[role="columnheader"]', '[data-row-index="0"] [aria-colindex="1"]']) {
+                expect(requiredElement<HTMLElement>(container, selector).getBoundingClientRect().width).toBe(controlled ? 160 : 180);
+            }
+        });
+    }
+
+    it('updates only the resized width and refreshes changed values in retained cells', async () => {
+        const props = (width: number, more: string) => ({
+            width: 300, height: 180, resizable: true,
+            rows: [{ id: 1, dataRef: { name: "One", more } }],
+            columns: [{ name: "$.name", title: "Name", width }, { name: "$.more", title: "More", width: 300 }],
+        });
+        const { container, updateProps } = await renderComponent(Table<Row>, props(120, "Old"));
+        const cell = () => requiredElement<HTMLElement>(container, '[data-row-index="0"] [aria-colindex="2"]');
+        const original = cell();
+        await updateProps(props(160, "Old"));
+        expect(cell()).toBe(original);
+        expect(cell().style.width).toBe("300px");
+        expect(requiredElement<HTMLElement>(container, '[data-row-index="0"] [aria-colindex="1"]').style.width).toBe("160px");
+        await updateProps(props(160, "New"));
+        expect(cell().textContent).toContain("New");
+    });
+
     it('keeps shallow pinned groups above scrolling three-level headers', async () => {
         const fields: ColumnType<Row>[] = [
             { name: 'left', title: 'Left', fixed: 'left', children: [{ name: 'id', title: 'ID', width: 100 }] },

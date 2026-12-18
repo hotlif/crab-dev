@@ -66,6 +66,30 @@ async function wheel(grid: HTMLElement, deltaY: number, deltaX = 0) {
 }
 
 describe("Million-row browser layout", () => {
+    it("retains covered rows for wheel frames and refills once the buffer is crossed", async () => {
+        const starts: number[] = [];
+        const { container } = await render(
+            <Virtual data-row-window="" gridTemplateRows={{ count: 100, itemSize: 20 }}
+                gridTemplateColumns={[100]} viewportWidth={100} viewportHeight={100} overscanRowCount={3}
+                renderWindow={([start, end], _, padding) => {
+                    starts.push(start);
+                    return <div style={{ paddingTop: padding.top + "px", paddingBottom: padding.bottom + "px" }}>
+                        {Array.from({ length: end - start + 1 }, (_, index) =>
+                            <div key={index + start} style={{ height: "20px" }}>{index + start}</div>)}
+                    </div>;
+                }} />
+        );
+        const grid = container.querySelector<HTMLElement>("[data-row-window]")!;
+        grid.style.overflow = "hidden";
+        const initial = starts.length;
+        await wheel(grid, 40);
+        expect(grid.scrollTop).toBe(40);
+        expect(starts.length).toBe(initial);
+        await wheel(grid, 120);
+        expect(grid.scrollTop).toBe(160);
+        expect(starts[starts.length - 1]).toBeGreaterThan(0);
+    });
+
     it("positions a wide horizontal wheel step before replacing the mounted columns", async () => {
         const gridRef = ({ current: null as VirtualHandle | null });
         const { container } = await render(

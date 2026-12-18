@@ -3,6 +3,7 @@ import { containerStyle as scrollbarContainerStyle } from "./scrollbar.style.js"
 import token from "../token.js";
 
 export const containerStyle = css`
+	isolation: isolate;
 	position: relative;
 	background-color: inherit;
 	& > .${scrollbarContainerStyle} {

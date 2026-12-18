@@ -7,6 +7,7 @@ import { ROW_BG_VAR, ROW_BG_TRANSITION } from "./rowBg.js";
 
 export const tableRootStyle = css`
     --table-row-motion: ${token.motion.rows.transition};
+    isolation: isolate;
     position: relative;
     width: fit-content;
     font-family: ${token.root['font-family']};

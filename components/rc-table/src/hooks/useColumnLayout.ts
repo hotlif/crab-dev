@@ -104,16 +104,29 @@ export function useColumnLayout<T extends Row>({
         () => [readMaxDepth(), headerRowHeight]
     );
 
+    // Preserve axis identity across controlled updates that only replace column objects.
+    let previousWidths: number[] | undefined;
     const readGridTemplateColumns = bind(() => {
         const cols = readBottomColumns();
-        const getEffectiveWidth = (col: ColumnType<T>) => resizedWidths[col.name] ?? col.width;
-        const fixedWidthTotal = cols.reduce((acc, col) => {
-            const w = getEffectiveWidth(col);
-            return acc + (w != null ? w : 0);
-        }, 0);
-        const autoColCount = cols.filter(col => getEffectiveWidth(col) == null).length;
-        const autoColWidth = autoColCount > 0 ? Math.max(0, (width - fixedWidthTotal) / autoColCount): 0;
-        return cols.map((column) => getEffectiveWidth(column) ?? autoColWidth);
+        const widths = new Array<number>(cols.length);
+        const auto: number[] = [];
+        let total = 0;
+        for (let i = 0; i < cols.length; i++) {
+            const col = cols[i];
+            const value = resizedWidths[col.name] ?? col.width;
+            if (value == null) auto.push(i);
+            else {
+                widths[i] = value;
+                total += value;
+            }
+        }
+        if (auto.length) {
+            const share = Math.max(0, (width - total) / auto.length);
+            for (const i of auto) widths[i] = share;
+        }
+        if (previousWidths?.length === widths.length && widths.every((w, i) => w === previousWidths?.[i])) return previousWidths;
+        previousWidths = widths;
+        return widths;
     }, () => [readBottomColumns(), width, resizedWidths]);
 
     const readFixedLeftColumnsLayout = bind(() => {
@@ -138,25 +151,35 @@ export function useColumnLayout<T extends Row>({
         () => [readGridTemplateColumns()]
     );
 
-    const readStickyLeftOffsets = bind(() => {
-        const offsets: number[] = [];
-        let offset = 0;
-        for (let i = 0; i < readGridTemplateColumns().length; i += 1) {
-            offsets[i] = offset;
-            offset += readGridTemplateColumns()[i];
-        }
-        return offsets;
-    }, () => [readGridTemplateColumns()]);
-
-    const readStickyRightOffsets = bind(() => {
-        const offsets: number[] = Array.from({ length: readGridTemplateColumns().length }, () => 0);
-        let offset = 0;
-        for (let i = readGridTemplateColumns().length - 1; i >= 0; i -= 1) {
-            offsets[i] = offset;
-            offset += readGridTemplateColumns()[i];
-        }
-        return offsets;
-    }, () => [readGridTemplateColumns()]);
+    // Stop at the innermost pinned leaf. A group may mix fixed and ordinary
+    // children, so include any intervening widths in the prefix/suffix.
+    const stickyOffsets = (side: "left" | "right") => {
+        let previous: number[] = [];
+        return bind(() => {
+            const layout = readFixedLeftColumnsLayout();
+            const indices = side === "left" ? layout.fixedLeftColumnsIdx : layout.fixedRightColumnsIdx;
+            const widths = readGridTemplateColumns();
+            const offsets: number[] = [];
+            const step = side === "left" ? 1 : -1;
+            let cursor = step === 1 ? 0 : widths.length - 1;
+            let offset = 0;
+            let changed = false;
+            for (let i = 0; i < indices.length; i++) {
+                const index = indices[step === 1 ? i : indices.length - 1 - i];
+                while (cursor !== index) {
+                    offset += widths[cursor];
+                    cursor += step;
+                }
+                offsets[index] = offset;
+                if (previous[index] !== offset) changed = true;
+            }
+            if (!changed && previous.length === offsets.length) return previous;
+            previous = offsets;
+            return offsets;
+        }, () => [readGridTemplateColumns(), readFixedLeftColumnsLayout()]);
+    };
+    const readStickyLeftOffsets = stickyOffsets("left");
+    const readStickyRightOffsets = stickyOffsets("right");
 
     const readColumnByName = bind(() => {
         const map = new Map<string, ColumnType<T>>();

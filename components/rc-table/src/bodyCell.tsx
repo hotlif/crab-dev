@@ -19,7 +19,7 @@ import { getDataValueAccessor } from "./valueAccess.js";
 
 // 选区底色画在内容下方，并由固定列和合并单元格共同读取。
 // 前景覆盖层只描边，避免不透明填充遮住文字、图标和自定义渲染内容。
-const selectedCellStyle = css`
+export const selectedCellStyle: string = css`
     ${ROW_BG_VAR}: ${token.selection['background-color']};
     background-color: var(${ROW_BG_VAR});
 
@@ -48,6 +48,16 @@ const activeHighlightMarkStyle = css`
     font-style: normal;
 `;
 
+const cellContentStyle = css`
+    display: inline-flex;
+    height: 100%;
+    width: 100%;
+    min-width: 0;
+    padding-inline: ${token.cell['padding-inline']};
+    align-items: center;
+    box-sizing: border-box;
+`;
+
 const cellTextStyle = css`
     overflow: hidden;
     text-overflow: ellipsis;
@@ -55,11 +65,26 @@ const cellTextStyle = css`
     min-width: 0;
 `;
 
-const plainCellPaddingStyle = css`
+// Renderers that replace the value entirely should not pay for path lookup or default markup.
+export function renderReadOnlyContent<T extends Row>({ row, column, rowIndex, columnIndex, align, keyword }: {
+    row: T; column: ColumnType<T>; rowIndex: number; columnIndex: number; align: string; keyword?: string;
+}): Child {
+    let original: Child;
+    return column.render?.({
+        row, column, rowIndex, columnIndex, keyword, activeOccurrenceInCell: undefined,
+        get originalElement() {
+            return original ??= <div className={cellContentStyle} style={{ justifyContent: align }}>
+                <div className={cellTextStyle}>{getDataValueAccessor(column.name).getAll(row.dataRef) as Child}</div>
+            </div>;
+        },
+    });
+}
+
+export const plainCellPaddingStyle: string = css`
     padding-inline: ${token.cell['padding-inline']};
 `;
 
-const directTextCellStyle = css`
+export const directTextCellStyle: string = css`
     display: inline-block;
     line-height: var(--rc-table-row-line-height);
     overflow: hidden;
@@ -68,7 +93,7 @@ const directTextCellStyle = css`
     white-space: nowrap;
 `;
 
-const flexCellStyle = css`
+export const flexCellStyle: string = css`
     display: inline-flex;
     align-items: center;
 `;
@@ -158,6 +183,72 @@ const mapping = {
     "center": "center",
     "right": "right",
 } as const;
+
+export const baseCellStyle: string = css`
+    box-sizing: border-box;
+    vertical-align: top;
+    height: 100%;
+    font-size: inherit;
+`;
+export function getBorderStyle(fixed?: "left" | "right", isLastColumn?: boolean): string {
+    if (fixed === "right") {
+        // 固定右列的右边框被该列自身的 sticky 背景覆盖不可见，改用左边框分隔
+        return css`
+            box-shadow: inset 1px 0 0 ${token.cell.separator["border-color"]},
+                        inset 0 -1px 0 ${token.cell["border-color"]};
+        `;
+    }
+    if (isLastColumn) {
+        return css`
+            box-shadow: inset 0 -1px 0 ${token.cell["border-color"]};
+        `;
+    }
+    return css`
+        box-shadow: inset -1px 0 0 ${token.cell.separator["border-color"]},
+                    inset 0 -1px 0 ${token.cell["border-color"]};
+    `;
+}
+
+export function selectionOutline(selection: CellSelectionState, overlaySize?: { width: number; height: number } | null): Child {
+    // 用 inset box-shadow 模拟 Excel 风格的选区边框：相邻已选单元格之间不画线，仅在选区外缘描边
+    // 这样不会占用布局空间，避免单元格出现 1~2px 尺寸抖动
+    const color = token.selection['border-color'];
+    const bw = token.selection['border-width'];
+    const shadows: string[] = [];
+    if (selection.edgeTop) shadows.push(`inset 0 ${bw} 0 0 ${color}`);
+    if (selection.edgeBottom) shadows.push(`inset 0 calc(-1 * ${bw}) 0 0 ${color}`);
+    if (selection.edgeLeft) shadows.push(`inset ${bw} 0 0 0 ${color}`);
+    if (selection.edgeRight) shadows.push(`inset calc(-1 * ${bw}) 0 0 0 ${color}`);
+    return (
+        <div
+            aria-hidden
+            data-table-selection-outline=""
+            className={css`
+                position: absolute;
+                pointer-events: none;
+                z-index: 2;
+                top: 0;
+                left: 0;
+                /* 前景只描边：显式清空背景，任何选区填充都必须留在内容下方。 */
+                background: transparent;
+                @media (forced-colors: active) {
+                    /* 系统高对比模式默认移除 box-shadow；保留使用系统色的选区外框。 */
+                    forced-color-adjust: none;
+                    ${vars['selection.border-color']}: Highlight;
+                }
+            `}
+            style={{
+                // 合并单元格用显式 width/height；普通单元格用 right/bottom 让浏览器自动撑满，
+                // 两种模式互斥，避免同时设置导致冲突
+                right: px(overlaySize ? undefined : 0),
+                bottom: px(overlaySize ? undefined : 0),
+                width: px(overlaySize ? overlaySize.width : undefined),
+                height: px(overlaySize ? overlaySize.height : undefined),
+                boxShadow: shadows.length > 0 ? shadows.join(", "): undefined
+            }}
+        />
+    );
+}
 
 function TableCell<T extends Row>({
     row,
@@ -251,25 +342,6 @@ function TableCell<T extends Row>({
 
     dataValueForNavRef.current = readDataValue();
 
-    const getBorderStyle = () => {
-        if (fixed === "right") {
-            // 固定右列的右边框被该列自身的 sticky 背景覆盖不可见，改用左边框分隔
-            return css`
-                box-shadow: inset 1px 0 0 ${token.cell.separator["border-color"]},
-                            inset 0 -1px 0 ${token.cell["border-color"]};
-            `;
-        }
-        if (isLastColumn) {
-            return css`
-                box-shadow: inset 0 -1px 0 ${token.cell["border-color"]};
-            `;
-        }
-        return css`
-            box-shadow: inset -1px 0 0 ${token.cell.separator["border-color"]},
-                        inset 0 -1px 0 ${token.cell["border-color"]};
-        `;
-    };
-
     const getMergedContentBorderStyle = () => {
         if (isLastColumn) {
             return css`
@@ -340,15 +412,7 @@ function TableCell<T extends Row>({
 
         let renderElement = (
             <div
-                className={css`
-                    display: inline-flex;
-                    height: 100%;
-                    width: 100%;
-                    min-width: 0;
-                    padding-inline: ${token.cell['padding-inline']};
-                    align-items: center;
-                    box-sizing: border-box;
-                `}
+                className={cellContentStyle}
                 style={{
                     justifyContent: treeNode ? 'flex-start' : getJustifyContent()
                 }}
@@ -524,7 +588,7 @@ function TableCell<T extends Row>({
                                 font-size: inherit;
                                 font-family: inherit;
                             }
-                        `, getBorderStyle())}
+                        `, getBorderStyle(fixed, isLastColumn))}
                         style={{
                             width: px(mergedSize.width),
                             height: px(mergedSize.height)
@@ -596,50 +660,13 @@ function TableCell<T extends Row>({
         if (isSkipCell || !selection?.selected) {
             return null;
         }
-        // 用 inset box-shadow 模拟 Excel 风格的选区边框：相邻已选单元格之间不画线，仅在选区外缘描边
-        // 这样不会占用布局空间，避免单元格出现 1~2px 尺寸抖动
-        const color = token.selection['border-color'];
-        const bw = token.selection['border-width'];
-        const shadows: string[] = [];
-        if (selection.edgeTop) shadows.push(`inset 0 ${bw} 0 0 ${color}`);
-        if (selection.edgeBottom) shadows.push(`inset 0 calc(-1 * ${bw}) 0 0 ${color}`);
-        if (selection.edgeLeft) shadows.push(`inset ${bw} 0 0 0 ${color}`);
-        if (selection.edgeRight) shadows.push(`inset calc(-1 * ${bw}) 0 0 0 ${color}`);
         // 合并单元格主格的视觉尺寸跨多格，overlay 必须按合并后的宽高铺开，
         // 否则只会覆盖单格大小、出现裸露的"漏色"区域
         const overlaySize = mergeCell
             ? getMergedCellSize({ gridTemplateRows, gridTemplateColumns, mergeCell })
             : null;
 
-        return (
-            <div
-                aria-hidden
-                data-table-selection-outline=""
-                className={css`
-                    position: absolute;
-                    pointer-events: none;
-                    z-index: 2;
-                    top: 0;
-                    left: 0;
-                    /* 前景只描边：显式清空背景，任何选区填充都必须留在内容下方。 */
-                    background: transparent;
-                    @media (forced-colors: active) {
-                        /* 系统高对比模式默认移除 box-shadow；保留使用系统色的选区外框。 */
-                        forced-color-adjust: none;
-                        ${vars['selection.border-color']}: Highlight;
-                    }
-                `}
-                style={{
-                    // 合并单元格用显式 width/height；普通单元格用 right/bottom 让浏览器自动撑满，
-                    // 两种模式互斥，避免同时设置导致冲突
-                    right: px(overlaySize ? undefined : 0),
-                    bottom: px(overlaySize ? undefined : 0),
-                    width: px(overlaySize ? overlaySize.width : undefined),
-                    height: px(overlaySize ? overlaySize.height : undefined),
-                    boxShadow: shadows.length > 0 ? shadows.join(", "): undefined
-                }}
-            />
-        );
+        return selectionOutline(selection, overlaySize);
     }
 
     // 虚拟窗口前后重叠时复用调用方已渲染的内容。编辑器与选区分别更新。
@@ -655,13 +682,8 @@ function TableCell<T extends Row>({
 
     return (
         <div
-            className={cx(css`
-                box-sizing: border-box;
-                vertical-align: top;
-                height: 100%;
-                font-size: inherit;
-            `, directText ? directTextCellStyle : flexCellStyle, fixed ? css`position: sticky;` : css`position: relative;`,
-            getBorderStyle(), !isSkipCell && selection?.selected && !selection.isAnchor && selectedCellStyle,
+            className={cx(baseCellStyle, directText ? directTextCellStyle : flexCellStyle, fixed ? css`position: sticky;` : css`position: relative;`,
+            getBorderStyle(fixed, isLastColumn), !isSkipCell && selection?.selected && !selection.isAnchor && selectedCellStyle,
             plainCell && plainCellPaddingStyle, isRowEditing && rowEditingCellStyle, isRowEditActive && rowEditActiveCellStyle, className)}
             style={cellStyle}
             onDoubleClick={(e) => {

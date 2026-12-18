@@ -75,6 +75,7 @@ describe('Tree published selected node icon foreground', () => {
                 const view = await renderComponent(Content, { selectedKeys: [] });
                 try {
                     const tree = requiredElement<HTMLElement>(view.container, '[role="tree"]');
+                    expect(getComputedStyle(tree).isolation).toBe('isolate');
                     const settleColors = async () => {
                         await settleLayout();
                         // Let the actual published CSS transitions finish naturally.

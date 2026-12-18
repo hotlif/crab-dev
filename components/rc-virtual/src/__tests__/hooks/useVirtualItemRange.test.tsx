@@ -8,6 +8,18 @@ const renderVirtualItemRange = async (params: Parameters<typeof useVirtualItemRa
 };
 
 describe('useVirtualItemRange', () => {
+    it('buffers the data viewport without counting sticky bands twice', async () => {
+        const read = (top: number) => renderVirtualItemRange({
+            viewportHeight: 200, viewportWidth: 120, reservedTopHeight: 60, reservedBottomHeight: 20,
+            gridTemplateRows: { count: 100, itemSize: 20 }, gridTemplateColumns: [120],
+            currentScrollPositionTop: top, currentScrollPositionLeft: 0, overscanRowCount: 2, rowWindowAnchor: 0,
+        });
+        expect((await read(0)).rowRange).toEqual([0, 7]);
+        expect((await read(40)).rowRange).toEqual([0, 7]);
+        expect((await read(41)).rowRange).toEqual([0, 10]);
+        expect((await read(2000)).rowRange).toEqual([92, 99]);
+    });
+
     it('handles billion-item uniform axes without allocating per-item metrics', async () => {
         const { result, rerender } = await renderHook(
             (props: { count: number; itemSize: number }) => useVirtualItemRange({
