@@ -307,6 +307,32 @@ function getFixedCells(container: HTMLElement): HTMLElement[] {
 }
 
 describe('Table fixed columns with real CSS and browser layout', () => {
+    it('keeps pinned cells and virtual scrollbars below a sticky page toolbar', async () => {
+        const { container } = await render(<>
+            <style>{compiledCss}</style>
+            <div data-page="" style={{ height: '180px', width: '620px', overflow: 'auto' }}>
+                <div data-toolbar="" style={{ position: 'sticky', top: 0, height: '48px', zIndex: 1 }}>Toolbar</div>
+                <Table width={600} height={240} rows={fixedRows} columns={fixedColumns} />
+            </div>
+        </>);
+        await settleLayout();
+        const page = requiredElement<HTMLElement>(container, '[data-page]');
+        const toolbar = requiredElement<HTMLElement>(container, '[data-toolbar]');
+        const grid = requiredElement<HTMLElement>(page, '[role="grid"]');
+        const viewport = requiredElement<HTMLElement>(page, '[data-table-viewport]');
+        expect(getComputedStyle(grid).isolation).toBe('isolate');
+        expect(getComputedStyle(viewport.parentElement!).isolation).toBe('isolate');
+        for (const offset of [48, 96]) {
+            page.scrollTop = offset;
+            await settleLayout();
+            const rect = toolbar.getBoundingClientRect();
+            expect(page.scrollTop).toBe(offset);
+            for (const x of [40, 240, 540, 596]) {
+                expect(document.elementFromPoint(rect.left + x, rect.top + 16)).toBe(toolbar);
+            }
+        }
+    });
+
     it('keeps shallow pinned groups above scrolling three-level headers', async () => {
         const fields: ColumnType<Row>[] = [
             { name: 'left', title: 'Left', fixed: 'left', children: [{ name: 'id', title: 'ID', width: 100 }] },

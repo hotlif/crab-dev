@@ -37,6 +37,7 @@ export const tipStyle = css`
 `;
 
 export const containerStyle = css`
+    isolation: isolate;
     position: relative;
 `;
 

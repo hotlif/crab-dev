@@ -124,9 +124,11 @@ describe('Canvas', () => {
         const canvas = view.container.querySelector('canvas')!;
         const host = canvas.parentElement!;
         expect(host.style.marginLeft).toBe('8px');
+        expect(host.style.isolation).toBe('isolate');
         await view.updateProps({ fillParent: true, style: { marginTop: '3px' } });
         expect(view.container.querySelector('canvas')).toBe(canvas);
         expect(host.style.width).toBe('100%');
+        expect(host.style.isolation).toBe('isolate');
         expect(host.style.height).toBe('100%');
         expect(host.style.marginLeft).toBe('');
         expect(host.style.marginTop).toBe('3px');

@@ -666,6 +666,7 @@ const Tree: Component<TreeProps> = ({
             aria-activedescendant={() => selectedId() != null && selectedIndex() >= 0 ? `${nodeId}-${encodeURIComponent(String(selectedId()))}` : undefined}
             className={() => cx(densityStyles[density()], css`
                 display: inline-block;
+                isolation: isolate;
                 position: relative;
                 --tree-row-motion: ${token.motion.rows.transition};
                 color: ${token.root.color};
