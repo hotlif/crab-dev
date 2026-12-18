@@ -9,9 +9,9 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import type { DemoProps as RemoteProps } from "./demoLifecycle.js";
 import type { ComponentDemoRecord } from "./componentDemos.js";
 import { useSiteHref } from "./siteContext.js";
-import { createDemoLoader, demoGroup, isStandaloneDemo } from "./demoDelivery.mjs";
+import { demoGroup, isStandaloneDemo, scheduleDemoAssets } from "./demoDelivery.mjs";
 
-const loadDemo = createDemoLoader(() => import("./demoRuntime.js"), (url, init) => fetch(url, init));
+import { loadDemo, preloadDistance } from "./demoPreload.js";
 
 export type ComponentDemoCodeTheme = "light" | "dark";
 export type ComponentDemoDescriptor = Pick<ComponentDemoRecord, "id" | "title" | "previewPath" | "density">
@@ -40,11 +40,14 @@ const loadingStyle = css`
     &[data-density="spacious"] { min-height: 300px; }
 `;
 
+const avatars = css`display: flex; gap: 8px;`;
+
 type VisibilityCallback = () => void;
 
 interface DemoVisibility {
     readonly callbacks: Map<Element, VisibilityCallback>;
     observer?: IntersectionObserver;
+    stop?: () => void;
 }
 
 const inViewport: DemoVisibility = { callbacks: new Map() };
@@ -68,17 +71,14 @@ function releaseVisibilityObserver(visibility: DemoVisibility) {
     if (visibility.callbacks.size > 0) return;
     visibility.observer?.disconnect();
     delete visibility.observer;
+    visibility.stop?.();
+    delete visibility.stop;
 }
 
-function observeVisibility(element: Element, callback: VisibilityCallback, allowPreload: boolean): () => void {
-    if (typeof IntersectionObserver === "undefined") {
-        callback();
-        return () => {};
-    }
-
-    const visibility = allowPreload ? nearViewport : inViewport;
+function resetObserver(visibility: DemoVisibility, margin: number) {
     const { callbacks } = visibility;
-    visibility.observer ??= new IntersectionObserver((entries, observer) => {
+    visibility.observer?.disconnect();
+    visibility.observer = new IntersectionObserver((entries, observer) => {
         if (visibility.observer !== observer) return;
         for (const entry of entries) {
             if (!entry.isIntersecting) continue;
@@ -89,10 +89,51 @@ function observeVisibility(element: Element, callback: VisibilityCallback, allow
             nextCallback();
         }
         releaseVisibilityObserver(visibility);
-    }, { rootMargin: allowPreload ? "300px" : "0px" });
+    }, { rootMargin: margin + "px" });
+    for (const target of callbacks.keys()) visibility.observer.observe(target);
+}
 
+// One passive listener for the whole group, no layout reads or component
+// updates. Expand the lookahead only for a burst of fast scrolling.
+function watchScrollSpeed(visibility: DemoVisibility) {
+    let y = window.scrollY;
+    let time = performance.now();
+    let timer: number | undefined;
+    const scroll = () => {
+        const now = performance.now();
+        const delta = Math.abs(window.scrollY - y);
+        const fast = delta > 1.2 * Math.max(8, now - time);
+        time = now;
+        y = window.scrollY;
+        if (!fast) return;
+        if (timer === undefined) resetObserver(visibility, preloadDistance(true));
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+            timer = undefined;
+            resetObserver(visibility, preloadDistance());
+        }, 220);
+    };
+    window.addEventListener("scroll", scroll, { passive: true });
+    return () => {
+        clearTimeout(timer);
+        window.removeEventListener("scroll", scroll);
+    };
+}
+
+function observeVisibility(element: Element, callback: VisibilityCallback, allowPreload: boolean): () => void {
+    if (typeof IntersectionObserver === "undefined") {
+        callback();
+        return () => {};
+    }
+
+    const visibility = allowPreload ? nearViewport : inViewport;
+    const { callbacks } = visibility;
+    if (!visibility.observer) {
+        resetObserver(visibility, allowPreload ? preloadDistance() : 0);
+        if (allowPreload && preloadDistance()) visibility.stop = watchScrollSpeed(visibility);
+    }
     callbacks.set(element, callback);
-    visibility.observer.observe(element);
+    visibility.observer?.observe(element);
 
     return () => {
         if (callbacks.get(element) !== callback) return;
@@ -217,13 +258,14 @@ export default function ComponentDemo({ demo, presentation = "interactive", onTh
         if (!visible || standalone || !element) return;
         let cancelled = false;
         let bridge: DemoBridge | undefined;
+        let stopWarmup: (() => void) | undefined;
         const reportError = (event: Event) => {
             const message = (event as CustomEvent<{ message: string }>).detail?.message;
             if (typeof message === "string") setError(message);
         };
         element.addEventListener("crab:demo-error", reportError);
         const mount = async () => {
-            const { runtime, createFederatedIsolatedBridge, remoteName } = await loadDemo(lockHref);
+            const { runtime, createFederatedIsolatedBridge, remoteName, warmExamples } = await loadDemo(lockHref);
             if (cancelled) return;
             bridge = await createFederatedIsolatedBridge<RemoteProps>(runtime, remoteName + "/demo", { dev: false });
             if (cancelled) return;
@@ -234,6 +276,11 @@ export default function ComponentDemo({ demo, presentation = "interactive", onTh
             if (remoteProps.current !== initial) await bridge.update(remoteProps.current);
             if (cancelled) return;
             setReady(true);
+            if (artwork) {
+                const controller = new AbortController();
+                const cancel = scheduleDemoAssets(window, () => warmExamples(component, controller.signal));
+                stopWarmup = () => { cancel(); controller.abort(); };
+            }
             if (document.activeElement === container.current) element.focus({ preventScroll: true });
         };
         void mount().catch((cause: unknown) => {
@@ -241,6 +288,7 @@ export default function ComponentDemo({ demo, presentation = "interactive", onTh
         });
         return () => {
             cancelled = true;
+            stopWarmup?.();
             element.removeEventListener("crab:demo-error", reportError);
             currentBridge.current = null;
             if (bridge) void bridge.unmount().catch(console.error);

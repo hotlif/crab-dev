@@ -5,6 +5,10 @@ import * as baseStyles from "../styles/base.js";
 import * as responsiveStyles from "../styles/responsive.js";
 import { bind, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type Child, type DOMEvent } from "@crab-dev/aot-dom";
 import LineEdit from "@crab-dev/rc-line-edit";
+import { componentPreviews } from "../../_generated/component-previews.js";
+import { demoGroup, isStandaloneDemo } from "../demoDelivery.mjs";
+import { menuIntent, preloadDistance } from "../demoPreload.js";
+import { useSiteHref } from "../siteContext.js";
 import { componentInfo } from "../../_generated/component-info.js";
 
 import type * as UI from "@crab-dev/wake/docs";
@@ -188,6 +192,39 @@ export function Navigation({ groups, current, toggleSection, onNavigate, site }:
         return () => {
             cancelAnimationFrame(frame);
             desktop.removeEventListener("change", reveal);
+        };
+    }, () => [current]);
+    const href = useSiteHref();
+    useLayoutEffect(() => {
+        const nav = root.current;
+        if (!nav || !preloadDistance()) return;
+        const intent = (event: PointerEvent | FocusEvent) => {
+            if ("pointerType" in event && event.pointerType === "touch") return;
+            const anchor = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a[href]");
+            if (!anchor || anchor.hasAttribute("aria-current")) return;
+            if (event.relatedTarget instanceof Node && anchor.contains(event.relatedTarget)) return;
+            const slug = /\/components\/([\w-]+)\/?$/.exec(new URL(anchor.href).pathname)?.[1];
+            if (!slug || !Object.hasOwn(componentPreviews, slug)) return;
+            const preview = componentPreviews[slug as keyof typeof componentPreviews];
+            if (!isStandaloneDemo(slug + "/" + preview.id)) {
+                menuIntent.schedule(href("/federated-demos/" + demoGroup(slug) + "/lock.json"));
+            }
+        };
+        const leave = (event: PointerEvent | FocusEvent) => {
+            const anchor = event.target instanceof Element && event.target.closest("a");
+            if (anchor && event.relatedTarget instanceof Node && anchor.contains(event.relatedTarget)) return;
+            menuIntent.cancel();
+        };
+        nav.addEventListener("pointerover", intent);
+        nav.addEventListener("pointerout", leave);
+        nav.addEventListener("focusin", intent);
+        nav.addEventListener("focusout", leave);
+        return () => {
+            menuIntent.cancel();
+            nav.removeEventListener("pointerover", intent);
+            nav.removeEventListener("pointerout", leave);
+            nav.removeEventListener("focusin", intent);
+            nav.removeEventListener("focusout", leave);
         };
     }, () => [current]);
     const link = (page: UI.PageLink) => (
