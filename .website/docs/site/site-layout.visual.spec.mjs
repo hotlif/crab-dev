@@ -94,6 +94,9 @@ test('Site flow diagram preview links to a working keyboard example', { tag: ['@
         { designSystem: 'crab', colorMode: 'light' });
     const hero = page.locator('[data-component-hero]');
     await expect(hero.locator('canvas').first()).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 812 });
+    await settleFiniteAnimations(page);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     await hero.getByRole('link', { name: '全部示例' }).click();
     const example = page.locator('[data-component-demo-id="docs/demos/keyboard.demo.tsx"]');
     const node = example.getByRole('button', { name: '进水监测' });

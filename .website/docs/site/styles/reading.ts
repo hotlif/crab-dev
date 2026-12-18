@@ -310,6 +310,10 @@ export const previewToolbar = css`
 
 export const liveArtworkStage = css`
     display: grid;
+    /* Keep fixed-size canvases scrollable inside the preview on narrow screens. */
+    [data-component-hero="rc-flow-diagram"] & {
+        overflow-x: auto;
+    }
     grid-template-columns: minmax(0,1fr);
     align-items: center;
     min-height: calc(${globalToken.space[16]} * 2);
