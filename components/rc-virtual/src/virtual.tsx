@@ -499,6 +499,23 @@ const Virtual = ({
                     moved,
                 };
             };
+            // Refill a nearly exhausted buffer after the final wheel frame has painted.
+            // A subsequent step can then move within the mounted columns without a mid-frame rebuild.
+            let refillFrame: number | null = null;
+            const refillColumnBuffer = (motion: WheelMotion) => {
+                const dx = motion.to.left - motion.from.left;
+                const layout = scrollLayoutRef.current;
+                if (!dx || !layout?.retainColumns || overscanColumnCount < 2) return;
+                const { left, maxLeft } = logicalScrollRef.current;
+                const next = Math.min(maxLeft, Math.max(0, left + dx));
+                if (next >= layout.minLeft && next <= layout.maxLeft) return;
+                if (refillFrame !== null) cancelScrollFrame(refillFrame);
+                refillFrame = requestScrollFrame(() => {
+                    refillFrame = null;
+                    if (wheelMotionRef.current || pendingScrollPositionRef.current || logicalScrollRef.current.left !== left) return;
+                    setColumnWindowAnchor(left);
+                });
+            };
             const commitPendingScrollPosition = (timestamp: number) => {
                 scrollAnimationFrameRef.current = null;
                 if ((!pendingScrollPositionRef.current && !wheelMotionRef.current) || !divGridRef.current) {
@@ -520,6 +537,7 @@ const Virtual = ({
                     }
                     wheelMotionRef.current = null;
                     applyScrollTarget(motion.to.left, motion.to.top, true);
+                    refillColumnBuffer(motion);
                     return;
                 }
                 applyScrollTarget(pendingPosition.left, pendingPosition.top, true);
@@ -599,6 +617,7 @@ const Virtual = ({
             grid.addEventListener("scroll", onNativeScroll);
             return () => {
                 // 卸载时可能已清空 ref，必须从绑定时的节点移除监听。
+                if (refillFrame !== null) cancelScrollFrame(refillFrame);
                 grid.removeEventListener("wheel", onWheel);
                 grid.removeEventListener("scroll", onNativeScroll);
                 if (scrollAnimationFrameRef.current != null && scrollAnimationFrameRef.current !== -1) {

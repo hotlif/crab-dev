@@ -737,10 +737,12 @@ function TableView<T extends Row>({
         );
     };
 
+    // Cached only for this render version and the currently mounted rows/columns.
+    type MountedRow = { element: Child; cells: Map<number, Child>; window: object };
     // ====== 渲染：body ======
     const generateBodyElement = (
         rowRange: [number, number], columnRange: [number, number], padding: VirtualPadding, spacers: ColumnSpacers, rowVersion: object,
-        rowElements: Map<number, Child>,
+        rowElements: Map<number, MountedRow>, columnWindow: object,
     ) => {
         const mergeIntersectsRenderedColumns = (mergeCell: MergeCell) => {
             const mergeEnd = mergeCell.columnIndex + mergeCell.colSpan;
@@ -808,8 +810,8 @@ function TableView<T extends Row>({
         }
         for (let rowIndex = renderStart; rowIndex <= rowRange[1]; rowIndex += 1) {
             const retained = rowElements.get(rowIndex);
-            if (retained !== undefined) {
-                bodyRows.push(retained);
+            if (retained?.window === columnWindow && !hasMergeCells) {
+                bodyRows.push(retained.element);
                 continue;
             }
             const currentRow = getDisplayRow(rowIndex);
@@ -871,12 +873,20 @@ function TableView<T extends Row>({
 
             const activeCellProps = (c: number) => anchorCell?.rowId === currentRow.id && anchorCell.columnIndex === c
                 ? { id: cellIdPrefix + '-' + rowIndex + '-' + c, ref: activeCellRef } : undefined;
+            const cells = new Map<number, Child>();
+            const reuse = hasMergeCells ? undefined : retained?.cells;
             const tableCells: Child[] = [];
             for (const { columnIndex, column, key, style, isLastColumn } of windowColumns) {
+                const existing = reuse?.get(columnIndex);
+                if (existing !== undefined) {
+                    cells.set(columnIndex, existing);
+                    tableCells.push(existing);
+                    continue;
+                }
                 const currentCellKey = hasMergeCells ? getCellKey(rowIndex, columnIndex) : undefined;
                 const isSkipCell = currentCellKey !== undefined && skipCellSet.has(currentCellKey);
                 const mergeCell = currentCellKey === undefined ? undefined : mergeCellMap.get(currentCellKey);
-                tableCells.push(
+                const cell = (
                     <TableBodyCell
                         key={key}
                         dir={direction}
@@ -908,13 +918,20 @@ function TableView<T extends Row>({
                         {...getCellNavProps(rowIndex, columnIndex)}
                     />
                 );
+                cells.set(columnIndex, cell);
+                tableCells.push(cell);
             }
 
             const makeFixedBodyCell = (column: ColumnType<T>, columnIndex: number, fixed: "left" | "right") => {
+                const existing = reuse?.get(columnIndex);
+                if (existing !== undefined) {
+                    cells.set(columnIndex, existing);
+                    return existing;
+                }
                 const currentCellKey = hasMergeCells ? getCellKey(rowIndex, columnIndex) : undefined;
                 const isSkipCell = currentCellKey !== undefined && skipCellSet.has(currentCellKey);
                 const mergeCell = currentCellKey === undefined ? undefined : mergeCellMap.get(currentCellKey);
-                return (
+                const cell = (
                     <TableBodyCell
                         className={cx.call(undefined, !isSkipCell && (isEditingThisRow ? fixedCellRowEditBgStyle : fixedCellBgWithRowVar))}
                         dir={direction}
@@ -952,6 +969,8 @@ function TableView<T extends Row>({
                         {...getCellNavProps(rowIndex, columnIndex)}
                     />
                 );
+                cells.set(columnIndex, cell);
+                return cell;
             };
 
             const rowHeight = readIndexedAxis()?.itemSize ?? gridTemplateRows[rowIndex];
@@ -1033,7 +1052,7 @@ function TableView<T extends Row>({
                     )}
                 </BodyRow>
             );
-            rowElements.set(rowIndex, rowElement);
+            rowElements.set(rowIndex, { element: rowElement, cells, window: columnWindow });
             bodyRows.push(rowElement);
         }
 
@@ -1288,30 +1307,40 @@ function TableView<T extends Row>({
         ? (empty === undefined ? <Empty /> : empty)
         : null, () => [readIndexedAxis()?.count ?? rows.length, empty]);
 
+    // Budget roughly one scrollable viewport per side, bounded even for very narrow columns.
+    const columnBuffer = () => {
+        const pinned = readFixedLeftWidth() + readFixedRightWidth();
+        const count = bottomColumns.length - fixedLeftColumnsIdx.length - fixedRightColumnsIdx.length;
+        const extent = actualHeight - pinned;
+        if (!smoothWheel || extent <= 0 || count <= 0) return 1;
+        return Math.max(1, Math.min(8, Math.round((width - pinned) * count / extent)));
+    };
+
     const readWindowRenderer = bind<VirtualWindowProps["renderWindow"]>(() => {
         const rowVersion = virtualRenderVersion();
-        const rowElements = new Map<number, Child>();
+        const rowElements = new Map<number, MountedRow>();
+        let headers: Child[] = [];
         let previousColumns: readonly number[] | undefined;
         return (rowRange, columnRange, windowPadding) => {
             // Rows already span the full width. Only trailing controls need an explicit right gap.
             const padding = { ...windowPadding, left: windowPadding.left - readFixedLeftWidth(), right: windowPadding.right - readFixedRightWidth() };
             const window = [columnRange[0], columnRange[1], padding.left, padding.right];
-            if (mergeCellMap.size || window.some((value, index) => value !== previousColumns?.[index])) {
-                rowElements.clear();
-                previousColumns = window;
-            }
             const spacers = {
                 leftSpacer: horizontalSpacer("left", padding.left),
                 rightSpacer: fixedRightColumnsIdx.length > 0 || editType === "row"
                     ? horizontalSpacer("right", padding.right) : null,
             };
+            if (!previousColumns || window.some((value, index) => value !== previousColumns?.[index])) {
+                previousColumns = window;
+                headers = generateHeaderElement(columnRange, padding.left, spacers, rowVersion);
+            }
             return [
                 indexedRows?.onRangeChange && rowRange[1] >= rowRange[0] && height > reservedTopPx + (showSummary ? summaryRowHeight : 0)
                     ? <ReportRowRange key="table-row-range" startIndex={rowRange[0]} endIndex={rowRange[1] + 1}
                         onChange={indexedRows.onRangeChange} />
                     : null,
-                ...generateHeaderElement(columnRange, padding.left, spacers, rowVersion),
-                ...generateBodyElement(rowRange, columnRange, padding, spacers, rowVersion, rowElements),
+                ...headers,
+                ...generateBodyElement(rowRange, columnRange, padding, spacers, rowVersion, rowElements, previousColumns),
                 generateSummaryElement({ columnRange, ...spacers }),
             ].filter(child => child != null && child !== false);
         };
@@ -1395,7 +1424,7 @@ function TableView<T extends Row>({
                 reservedTopHeight={reservedTopPx}
                 reservedBottomHeight={showSummary ? summaryRowHeight : 0}
                 overscanRowCount={4}
-                overscanColumnCount={1}
+                overscanColumnCount={columnBuffer()}
                 {...renderer}
             />
             {(animateSort || isTree || isExpansion || isGrouped) && <SortMotion key="sort-motion"

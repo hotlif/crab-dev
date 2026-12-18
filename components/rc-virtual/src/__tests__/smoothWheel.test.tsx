@@ -11,7 +11,7 @@ afterEach(() => {
     else Reflect.deleteProperty(window, "matchMedia");
 });
 
-async function renderGrid() {
+async function renderGrid(recordColumns?: (end: number) => void) {
     let now = 0;
     const frames = new Map<number, FrameRequestCallback>();
     let id = 0;
@@ -21,7 +21,11 @@ async function renderGrid() {
     });
     mock.spyOn(globalThis, "cancelAnimationFrame").implement(handle => { frames.delete(handle); });
     const gridRef = ({ current: null as VirtualHandle | null });
-    const Subject = (props: { count: number }) => <Virtual smoothWheel gridRef={gridRef}
+    const Subject = (props: { count: number }) => recordColumns ? <Virtual smoothWheel gridRef={gridRef}
+        gridTemplateRows={{ count: props.count, itemSize: 40 }} gridTemplateColumns={{ count: 20, itemSize: 100 }}
+        viewportHeight={200} viewportWidth={300} overscanColumnCount={3}
+        renderWindow={(_, columns) => { recordColumns(columns[1]); return null; }} />
+        : <Virtual smoothWheel gridRef={gridRef}
         gridTemplateRows={{ count: props.count, itemSize: 40 }} gridTemplateColumns={{ count: 20, itemSize: 100 }}
         viewportHeight={200} viewportWidth={300} renderRows={() => null} />;
     const view = await renderComponent(Subject, { count: 100 });
@@ -169,3 +173,23 @@ for (const input of ["scrollTo", "scrollToCell", "native", "drag"] as const) {
         expect(frames.size).toBe(0);
     });
 }
+
+it("refills the horizontal buffer after easing and cancels queued work on unmount", async () => {
+    const ends: number[] = [];
+    const { grid, wheel, advance, frames, unmount } = await renderGrid(end => ends.push(end));
+    expect(ends.at(-1)).toBe(5);
+    await wheel(0, { deltaX: 240 });
+    await advance(70);
+    expect(grid.scrollLeft).toBe(210);
+    await advance(70);
+    expect(grid.scrollLeft).toBe(240);
+    expect(ends.at(-1)).toBe(5);
+    await advance(16);
+    expect(ends.at(-1)).toBe(8);
+    await wheel(0, { deltaX: 240 });
+    await advance(140);
+    expect(grid.scrollLeft).toBe(480);
+    expect(frames.size).toBe(1);
+    await unmount();
+    expect(frames.size).toBe(0);
+});

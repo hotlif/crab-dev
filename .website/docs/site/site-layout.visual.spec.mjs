@@ -476,6 +476,45 @@ for (const [demo, titles] of [['columnDrag', ['工号']], ['mergeTableHeaders', 
     });
 }
 
+test('Site Table animates both axes and reuses buffered columns during wheel scrolling', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    const grid = await openTableDemo(page, previewOrigin, 'columnDrag');
+    const viewport = grid.locator('[data-table-viewport]');
+    await grid.hover();
+    const sample = async (left, top) => {
+        const recording = await viewport.evaluateHandle((el, targetTop) => {
+            const first = el.querySelector('[data-row-index="0"]');
+            const cells = Array.from(first.children);
+            const started = performance.now();
+            const positions = [];
+            const done = new Promise(resolve => {
+                const tick = () => {
+                    const position = [el.scrollLeft, el.scrollTop];
+                    positions.push(position);
+                    if ((position[0] === 360 && position[1] === targetTop) || performance.now() - started > 1500) {
+                        resolve({ positions, retained: first.isConnected && cells.length === first.children.length
+                            && cells.every((cell, index) => cell === first.children[index]) });
+                    } else requestAnimationFrame(tick);
+                };
+                tick();
+            });
+            return { done };
+        }, top);
+        try {
+            await page.mouse.wheel(left, top);
+            return await recording.evaluate(record => record.done);
+        } finally {
+            await recording.dispose();
+        }
+    };
+    const horizontal = await sample(360, 0);
+    expect(horizontal.retained).toBe(true);
+    expect(horizontal.positions.some(([x]) => x > 0 && x < 360)).toBe(true);
+    expect(horizontal.positions.at(-1)).toEqual([360, 0]);
+    const vertical = await sample(0, 360);
+    expect(vertical.positions.some(([, y]) => y > 0 && y < 360)).toBe(true);
+    expect(vertical.positions.at(-1)).toEqual([360, 360]);
+});
+
 test('Site Table reorders child and parent headers and preserves fixed columns', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
     const grid = await openTableDemo(page, previewOrigin, 'columnDrag');
     const child = grid.locator('[data-table-group="work"]');
