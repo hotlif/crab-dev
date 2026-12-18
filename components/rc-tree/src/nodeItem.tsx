@@ -177,31 +177,29 @@ const NodeItem: Component<NodeItemProps> = ({
     };
 
     const renderIcon = bind(() => {
-        if (loading) {
-            return (
-                <span className={loadingIconStyle} data-loading-indicator="">
-                    <SpinIndicator />
-                </span>
-            );
-        }
-
-        if (node.type === NodeType.FOLDER) {
+        if (node.type === NodeType.FOLDER || loading) {
             return (
                 <span
                     className={expandIconStyle}
                     data-expanded={expanded}
+                    aria-busy={loading}
                     onPointerUp={(event) => {
                         event.stopPropagation();
-                        onExpanded?.({ node, event });
+                        if (!node.disabled && !isSorting) onExpanded?.({ node, event });
                     }}
                 >
                     <ChevronRight />
+                    {() => loading ? (
+                        <span className={loadingIconStyle} data-loading-indicator="">
+                            <SpinIndicator />
+                        </span>
+                    ) : null}
                 </span>
             );
         }
 
         return <span className={fileIconPlaceholderStyle} />;
-    }, () => [loading, node.type]);
+    }, () => [node.type, loading && node.type !== NodeType.FOLDER]);
 
     const getDragStyle = () => {
         if (overState?.id === node.id) {
@@ -333,7 +331,7 @@ const NodeItem: Component<NodeItemProps> = ({
                 if (node.disabled === true || isEditing()) return;
                 if (isSorting) return;
                 onTitleClick?.(e);
-                if (expandOnTitleClick && node.type === NodeType.FOLDER && !loading) {
+                if (expandOnTitleClick && node.type === NodeType.FOLDER) {
                     onExpanded?.({ node, event: e });
                 }
             }}

@@ -2,7 +2,7 @@ import { ConfigBoundary, useConfig, componentDensityMetrics, densityStyles, type
 import { bind, createPortal, useEffect, useLayoutEffect, useState, useRef, useId } from "@crab-dev/aot-dom";
 import type { Key, Component, Child, HTMLAttributes, DOMEvent, SetStateAction, Dispatch } from "@crab-dev/aot-dom";
 import { css, cx } from "@crab-dev/css";
-import { useTreeDrag } from './tree-drag.js';
+import { dragKey, useTreeDrag } from './tree-drag.js';
 import type { TreeDragAbortEvent, TreeDragCancelEvent, TreeDragContext, TreeDragEndEvent, TreeDragMoveEvent, TreeDragOverEvent, TreeDragPendingEvent, TreeDragStartEvent } from './drag-types.js';
 import RcVirtual, { type VirtualHandle } from "@crab-dev/rc-virtual";
 import { useAnimatedRows, useKeyDown, useMediaQuery, useControllableValue } from "@crab-dev/rc-hooks";
@@ -346,14 +346,49 @@ const Tree: Component<TreeProps> = ({
         return getDisplayedNodes(_displayedNodes);
     }, () => [treeData, expandedKeys, filterTreeNode]);
 
+    // A lazy expansion becomes visible when its children arrive. Keep pending
+    // keys out of the motion trigger so unrelated data updates stay immediate.
+    const readyExpanded = bind(() => {
+        const pending = new Set(treeData.filter(node => node.loadState === LoadStateType.LOADING).map(node => node.id));
+        return expandedKeys.filter((key): key is Node['id'] => typeof key !== 'bigint' && !pending.has(key));
+    }, () => [treeData, expandedKeys]);
+    const expansionTrigger = bind(() => JSON.stringify(readyExpanded()), () => [readyExpanded()]);
     const motionRows = useAnimatedRows(displayedNodes, {
         keyFor: node => node.id,
         sizeFor: resolveNodeHeight,
-        get trigger() { return JSON.stringify(expandedKeys); },
+        get trigger() { return expansionTrigger(); },
         rootRef: divRef,
         motionProperty: '--tree-row-motion',
         get enabled() { return drag.active() === null && !filterTreeNode; },
     });
+    // During drag and large expansions the virtual grid commits final sizes
+    // immediately. Fade only mounted children, leaving hit rectangles stable.
+    const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+    const previousExpanded = useRef(new Set(readyExpanded()));
+    useLayoutEffect(() => {
+        const previous = previousExpanded.current;
+        previousExpanded.current = new Set(readyExpanded());
+        if (filterTreeNode || reducedMotion()) return;
+        const added = new Set(readyExpanded().filter(key => !previous.has(key)).map(dragKey));
+        if (!added.size) return;
+        const animations: Animation[] = [];
+        // Let the virtual grid commit its rows before paint, without waiting a frame.
+        let cancelled = false;
+        queueMicrotask(() => {
+            if (cancelled) return;
+            const rows = divRef.current?.querySelectorAll<HTMLElement>('[data-tree-parent]:not([data-moving])');
+            rows?.forEach(row => {
+                if (added.has(row.dataset.treeParent!) && row.closest('[data-tree-root]') === divRef.current && row.animate) {
+                    animations.push(row.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' }));
+                }
+            });
+        });
+        return () => {
+            cancelled = true;
+            animations.forEach(animation => animation.cancel());
+        };
+    }, () => [expansionTrigger(), reducedMotion(), filterTreeNode]);
+
     const selectedId = () => selectedKeys[selectedKeys.length - 1];
     const selectedIndex = () => displayedNodes().findIndex(node => node.id === selectedId());
     useLayoutEffect(() => {
@@ -551,6 +586,7 @@ const Tree: Component<TreeProps> = ({
             nodes.push(
                 <div
                     key={node.id}
+                    data-tree-parent={node.parent ? dragKey(node.parent.id) : undefined}
                     inert={motionRow.exiting}
                     aria-hidden={motionRow.exiting || undefined}
                     data-moving={motionRow.exiting || motionRow.size !== resolveNodeHeight(node) || undefined}

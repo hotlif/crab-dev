@@ -134,16 +134,22 @@ describe("NodeItem", () => {
         await render(<NodeItem node={node} overState={null} expanded={false} loading={false}/>);
         expect(screen.getByText("Node 1")).toBeTruthy();
     });
-    it("renders loading spinner when loading=true", async () => {
+    it("keeps the expansion control usable while children load", async () => {
         const node = createNode("1");
-        let container: HTMLElement;
-        await (async () => {
-            const result = await render(<NodeItem node={node} overState={null} expanded={false} loading={true}/>);
-            container = result.container;
-        })(); flushSync();
-        // 加载中渲染 rc-spin 的指示环（SVG）
-        const svgs = container!.querySelectorAll("svg");
-        expect(svgs.length).toBeGreaterThanOrEqual(1);
+        const onExpanded = mock.fn();
+        const props = { node, overState: null, expanded: true, loading: true, onExpanded };
+        const view = await renderComponent(NodeItem, props);
+        const control = view.container.querySelector('[data-expanded]');
+        const spinner = view.container.querySelector('[data-loading-indicator]');
+        expect(control?.getAttribute('aria-busy')).toBe('true');
+        expect(spinner?.querySelector('svg')).toBeTruthy();
+        await fireEvent(spinner!, new PointerEvent('pointerup', { bubbles: true }));
+        expect(onExpanded).toHaveBeenCalledWith(expect.objectContaining({ node }));
+        await view.updateProps({ ...props, loading: false, expanded: false });
+        flushSync();
+        expect(view.container.querySelector('[data-loading-indicator]')).toBeNull();
+        expect(view.container.querySelector('[data-expanded]')).toBe(control);
+        expect(control?.getAttribute('data-expanded')).toBe('false');
     });
     it("renders ChevronRight icon for collapsed folder", async () => {
         const node = createNode("1", { type: NodeType.FOLDER });

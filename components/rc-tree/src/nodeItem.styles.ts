@@ -5,6 +5,7 @@ import { TokenVars as spinVars } from '@crab-dev/rc-spin';
 import token from "./token.js";
 
 export const expandIconStyle = css`
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -21,7 +22,11 @@ export const expandIconStyle = css`
 
     > svg {
         display: block;
-        transition: transform ${token.motion.arrow.transition};
+        transition: transform ${token.motion.arrow.transition}, opacity ${token.root.transition};
+    }
+
+    &[aria-busy="true"] > svg {
+        opacity: 0;
     }
 
     &:dir(rtl) > svg {
@@ -38,13 +43,11 @@ export const expandIconStyle = css`
 `;
 
 export const loadingIconStyle = css`
+    position: absolute;
+    inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
-    margin-inline-start: calc(2 * var(--styleify-margin-space, 0.25rem));
     color: ${token.node.icon["color-loading"]};
     --rc-spin-size: 1em;
     ${spinVars['ring.indicator.stroke']}: currentColor;

@@ -348,3 +348,38 @@ test('Site Tree drag survives shadow DOM and virtual scrolling', { tag: ['@websi
         return keys.indexOf(key) >= 0 && keys[keys.indexOf(key) + 1] === 'string:folder-1';
     }).toBe(true);
 });
+
+test('Site Tree animates the first lazy expansion and respects a pending collapse', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await openSite(page, previewOrigin, { path: '/components/rc-tree', heading: 'Tree 树形控件' },
+        { designSystem: 'crab', colorMode: 'light' });
+    const demo = page.locator('[data-component-demo-id$="/basic.demo.tsx"]').first();
+    await demo.scrollIntoViewIfNeeded();
+    const tree = demo.locator('[data-tree-root]').first();
+    const rows = tree.getByRole('treeitem');
+    await expect(rows).toHaveCount(5);
+    const first = rows.first();
+    await first.locator('[data-expanded]').click();
+    await expect(first.locator('[data-loading-indicator]')).toBeVisible();
+    const animated = await tree.evaluate(el => new Promise(resolve => {
+        const start = performance.now();
+        const sample = () => {
+            const items = el.querySelectorAll('[role=treeitem]');
+            if (items.length > 5) {
+                const height = items[1].getBoundingClientRect().height;
+                if (height > 0 && height < items[0].getBoundingClientRect().height) return resolve(true);
+            }
+            if (performance.now() - start > 1500) return resolve(false);
+            requestAnimationFrame(sample);
+        };
+        sample();
+    }));
+    expect(animated).toBe(true);
+    await expect(rows).toHaveCount(8);
+    const second = rows.nth(4);
+    await second.locator('[data-expanded]').click();
+    await second.locator('[data-loading-indicator]').click();
+    await expect(second).toHaveAttribute('aria-expanded', 'false');
+    await expect(second.locator('[data-loading-indicator]')).toHaveCount(0);
+    await expect(rows).toHaveCount(8);
+});
