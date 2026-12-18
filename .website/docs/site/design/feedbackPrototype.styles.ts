@@ -1,18 +1,39 @@
-import { globalStyle } from "@crab-dev/css";
+import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
 
-globalStyle`
-.crab-feedback-prototype { max-inline-size: 60rem; margin-inline: auto; }
-.crab-feedback-prototype .crab-design-hero {
-    min-height: auto;
-    padding: .75rem clamp(.5rem, 2vw, 1.65rem) 0;
-    border: 0;
-    background: transparent;
-}
-.crab-feedback-prototype .crab-design-hero > div:first-child { max-inline-size: 100%; }
-.crab-feedback-prototype :is(.crab-design-hero-art, .crab-design-status) { display: none; }
-.crab-feedback-prototype .crab-design-body { container-type: inline-size; }
-.crab-feedback-panel {
+export const feedbackPrototype = css`
+    max-inline-size: 60rem;
+    margin-inline: auto;
+    & .crab-design-hero {
+        min-height: auto;
+        padding: .75rem clamp(.5rem, 2vw, 1.65rem) 0;
+        border: 0;
+        background: transparent;
+    }
+    & .crab-design-hero > div:first-child {
+        max-inline-size: 100%;
+    }
+    & :is(.crab-design-hero-art, .crab-design-status) {
+        display: none;
+    }
+    & .crab-design-body {
+        container-type: inline-size;
+    }
+    &[data-prototype-design="crab"] .crab-feedback-panel {
+        background: ${token.color.surface.low};
+        border-color: transparent;
+    }
+    &[data-prototype-design="crab"] .crab-feedback-toast-location {
+        justify-items: center;
+    }
+    @media (forced-colors: active) {
+        &[data-prototype-design="crab"] .crab-feedback-panel {
+            border-color: CanvasText;
+        }
+    }
+`;
+
+export const feedbackPanel = css`
     display: grid;
     gap: .85rem;
     padding: clamp(.8rem, 2.4cqi, 1.35rem);
@@ -20,60 +41,113 @@ globalStyle`
     border: 1px solid ${token.color.border.subtle};
     border-radius: ${token.shape.card};
     background: ${token.color.surface.content};
-}
-.crab-feedback-form { display: grid; gap: .65rem; }
-.crab-feedback-notice-list {
+    & > :is(button, a) {
+        justify-self: start;
+    }
+    & :is(h3, p) {
+        margin: 0;
+    }
+`;
+
+export const feedbackForm = css`
+    display: grid;
+    gap: .65rem;
+`;
+
+export const feedbackNoticeList = css`
     display: grid;
     justify-items: start;
     gap: .18rem;
     margin: 0;
     padding: 0;
     list-style: none;
-}
-.crab-feedback-notice-actions { margin-block-start: .45rem; }
-.crab-feedback-message-preview { grid-template-rows: auto 1fr; align-items: end; }
-.crab-feedback-panel > :is(button, a) { justify-self: start; }
-.crab-feedback-panel :is(h3, p) { margin: 0; }
-.crab-feedback-actions, .crab-feedback-toast-content {
+`;
+
+export const feedbackNoticeActions = css`
+    margin-block-start: .45rem;
+`;
+
+export const feedbackMessagePreview = css`
+    grid-template-rows: auto 1fr;
+    align-items: end;
+`;
+
+export const feedbackActions = css`
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: .45rem .65rem;
-}
-.crab-feedback-support, .crab-feedback-rules dd {
+`;
+
+export const feedbackToastContent = css`
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .45rem .65rem;
+`;
+
+export const feedbackSupport = css`
     color: ${token.color.text.secondary};
     font-size: .875rem;
     overflow-wrap: anywhere;
-}
-.crab-feedback-rules { display: grid; gap: .48rem; margin: 0; }
-.crab-feedback-rules > div {
-    display: grid;
-    grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr);
-    align-items: baseline;
-    gap: .22rem .8rem;
-}
-.crab-feedback-rules dd { margin: 0; }
-.crab-feedback-visible-status {
+`;
+
+export const feedbackRules = css`
+    & dd {
+        color: ${token.color.text.secondary};
+        font-size: .875rem;
+        overflow-wrap: anywhere;
+    }
+    & {
+        display: grid;
+        gap: .48rem;
+        margin: 0;
+    }
+    & > div {
+        display: grid;
+        grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr);
+        align-items: baseline;
+        gap: .22rem .8rem;
+    }
+    & dd {
+        margin: 0;
+    }
+    @container (max-width: 24rem) {
+        & > div {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+`;
+
+export const feedbackVisibleStatus = css`
     padding-block: .65rem 0;
     border-block-start: 1px solid ${token.color.border.subtle};
     font-size: .875rem;
     overflow-wrap: anywhere;
-}
-.crab-feedback-sr {
+`;
+
+export const feedbackSr = css`
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
     clip-path: inset(50%);
     overflow: hidden;
     white-space: nowrap;
-}
-.crab-feedback-two-col {
+`;
+
+export const feedbackTwoCol = css`
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(12rem, 1fr);
     align-items: start;
     gap: .8rem;
-}
-.crab-feedback-preview {
+    @container (max-width: 37rem) {
+        & {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+`;
+
+export const feedbackPreview = css`
     display: grid;
     align-items: start;
     gap: .6rem;
@@ -82,19 +156,28 @@ globalStyle`
     padding: .65rem;
     border: 1px solid ${token.color.border.subtle};
     border-radius: ${token.shape.card};
-}
-.crab-feedback-notice-stack, .crab-feedback-toast-location {
+    @media (forced-colors: active) {
+        & {
+            border-color: CanvasText;
+        }
+    }
+`;
+
+export const feedbackNoticeStack = css`
     display: grid;
     justify-items: start;
     min-inline-size: 0;
     padding-block-end: .65rem;
-}
-.crab-feedback-prototype[data-prototype-design="crab"] .crab-feedback-panel {
-    background: ${token.color.surface.low};
-    border-color: transparent;
-}
-.crab-feedback-prototype[data-prototype-design="crab"] .crab-feedback-toast-location { justify-items: center; }
-.crab-feedback-truncated {
+`;
+
+export const feedbackToastLocation = css`
+    display: grid;
+    justify-items: start;
+    min-inline-size: 0;
+    padding-block-end: .65rem;
+`;
+
+export const feedbackTruncated = css`
     display: block;
     inline-size: 100%;
     max-inline-size: 15rem;
@@ -103,24 +186,19 @@ globalStyle`
     white-space: nowrap;
     text-align: start;
     font-family: monospace;
-}
-.crab-feedback-path-button { min-inline-size: 0; max-inline-size: 100%; justify-self: start; }
-.crab-feedback-full-path {
+`;
+
+export const feedbackPathButton = css`
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    justify-self: start;
+`;
+
+export const feedbackFullPath = css`
     margin: 0;
     padding: .5rem;
     border: 1px solid ${token.color.border.subtle};
     border-radius: ${token.radius.md};
     font-family: monospace;
     overflow-wrap: anywhere;
-}
-@container (max-width: 37rem) {
-    .crab-feedback-two-col { grid-template-columns: minmax(0, 1fr); }
-}
-@container (max-width: 24rem) {
-    .crab-feedback-rules > div { grid-template-columns: minmax(0, 1fr); }
-}
-@media (forced-colors: active) {
-    .crab-feedback-prototype[data-prototype-design="crab"] .crab-feedback-panel,
-    .crab-feedback-preview { border-color: CanvasText; }
-}
 `;

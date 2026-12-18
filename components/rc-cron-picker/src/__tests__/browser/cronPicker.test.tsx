@@ -3,7 +3,7 @@ import { describe, expect, it, mock } from '@crab-dev/wake/test';
 import { render, renderComponent, userEvent } from '@crab-dev/wake/test/dom';
 import ConfigProvider from '@crab-dev/rc-config-provider';
 // Geometry exception: published ESM + compiled CSS, with real Floating UI.
-// The DOM suite's positioning substitute cannot prove text remains uncovered.
+// The DOM suite's positioning substitute cannot verify the gap after validation changes.
 import CronPicker from '../../../esm/index.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
 
@@ -17,34 +17,10 @@ function requiredElement<T extends Element>(root: ParentNode, selector: string):
     return element;
 }
 
-function expectDescriptionOutsidePanel(input: HTMLInputElement, dialog: HTMLElement) {
-    const field = input.closest('[data-field-root]');
-    if (!(field instanceof HTMLElement)) throw new Error('Missing complete field');
-    const description = requiredElement<HTMLElement>(field, '[data-field-support] > span');
-    const fieldRect = field.getBoundingClientRect();
-    const panelRect = dialog.getBoundingClientRect();
-    expect(fieldRect.height).toBeGreaterThan(0);
-    expect(panelRect.height).toBeGreaterThan(0);
-    expect(panelRect.top).toBeGreaterThanOrEqual(fieldRect.bottom);
-    const range = document.createRange();
-    range.selectNodeContents(description);
-    const textRects = Array.from(range.getClientRects());
-    expect(textRects.length).toBeGreaterThan(0);
-    for (const rect of textRects) {
-        expect(rect.height).toBeGreaterThan(0);
-        expect(rect.bottom).toBeLessThanOrEqual(panelRect.top);
-    }
-    // Check the actual paint hit, not only the description's own DOMRect.
-    const last = textRects[textRects.length - 1];
-    const hit = document.elementFromPoint(last.left + Math.min(2, last.width / 2), last.top + last.height / 2);
-    expect(hit === description || description.contains(hit)).toBe(true);
-    return description;
-}
-
 describe('CronPicker published validation placement', () => {
     for (const designSystem of ['crab'] as const) {
         for (const locale of ['zh-CN', 'en-US'] as const) {
-            it(`keeps ${designSystem} ${locale} field text visible while an invalid draft preserves the committed plan`, async () => {
+            it(`keeps ${designSystem} ${locale} panel anchored while an invalid draft preserves the committed plan`, async () => {
                 const changed = mock.fn();
                 const view = await render(<ConfigProvider designSystem={designSystem} locale={locale}>
                     <style>{compiledCss}</style>
@@ -61,7 +37,11 @@ describe('CronPicker published validation placement', () => {
                 const dialog = requiredElement<HTMLElement>(document, '[role="dialog"]');
                 const control = input.closest('[data-field-control]')!;
                 const panel = dialog.closest('[data-state="open"]')!;
-                expect(Math.abs(panel.getBoundingClientRect().top - control.getBoundingClientRect().bottom - 6)).toBeLessThanOrEqual(0.5);
+                const expectControlGap = () => {
+                    expect(panel.isConnected).toBe(true);
+                    expect(Math.abs(panel.getBoundingClientRect().top - control.getBoundingClientRect().bottom - 6)).toBeLessThanOrEqual(0.5);
+                };
+                expectControlGap();
                 // Exercise the browser input path rather than changing the DOM
                 // value from script and manufacturing one input event.
                 await flushSync(async () => {
@@ -71,7 +51,9 @@ describe('CronPicker published validation placement', () => {
                 await settleLayout();
                 expect(input.value).toBe('invalid-cron');
                 expect(input.getAttribute('aria-invalid')).toBe('true');
-                const error = expectDescriptionOutsidePanel(input, dialog);
+                expectControlGap();
+                const error = requiredElement<HTMLElement>(view.container, '[data-field-support] > span');
+                expect(getComputedStyle(error.parentElement!).opacity).toBe('0');
                 expect(error.getAttribute('role')).toBe('alert');
                 expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(error.id);
                 const expressionLabel = locale === 'zh-CN' ? '生成的 Cron 表达式' : 'Generated Cron expression';
@@ -79,7 +61,8 @@ describe('CronPicker published validation placement', () => {
                 await user.keyboard('{Enter}');
                 expect(input.value).toBe('invalid-cron');
                 expect(changed).not.toHaveBeenCalled();
-                expectDescriptionOutsidePanel(input, dialog);
+                await settleLayout();
+                expectControlGap();
             });
         }
     }

@@ -41,10 +41,10 @@
         "./package.json": "./package.json"
     },
     "devDependencies": {
-        "@crab-dev/aot-dom": "0.4.1",
+        "@crab-dev/aot-dom": "0.4.3",
         "@crab-dev/rc-theme": "workspace:*",
         "@crab-dev/standards-typescript-preset": "workspace:^",
-        "@crab-dev/wake": "0.4.1",
+        "@crab-dev/wake": "0.4.3",
         "@types/node": "^26.6.6",
         "typescript": "7.0.2"
     },
@@ -52,7 +52,7 @@
         "node": ">=22"
     },
     "dependencies": {
-        "@crab-dev/css": "0.4.1",
+        "@crab-dev/css": "0.4.3",
         "@crab-dev/rc-button": "workspace:*",
         "@crab-dev/rc-checkbox": "workspace:*",
         "@crab-dev/rc-config-provider": "workspace:*",
@@ -71,6 +71,6 @@
         ]
     },
     "peerDependencies": {
-        "@crab-dev/aot-dom": "^0.4.1"
+        "@crab-dev/aot-dom": "^0.4.3"
     }
 }

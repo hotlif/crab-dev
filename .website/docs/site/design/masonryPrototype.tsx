@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as layoutPrototypeStyles from "./layoutPrototype.styles.js";
 import { useLayoutEffect, useState } from "@crab-dev/aot-dom";
 import AutoSizer from "@crab-dev/rc-auto-sizer";
 import Button from "@crab-dev/rc-button";
@@ -45,12 +47,12 @@ export default function MasonryPrototype() {
             ["阅读顺序", "快照按采集时间从新到旧进入 DOM。按视觉顶端位置排列，键盘与读屏沿相同顺序经过设备。"],
             ["加载失败", "摘要和操作仍可读，重新模拟加载可重试图片。"],
         ]}>
-        <div className="crab-layout-actions crab-layout-snapshot-toolbar">
+        <div className={cx(layoutPrototypeStyles.layoutActions, layoutPrototypeStyles.layoutSnapshotToolbar, "crab-layout-actions")}>
             <Button appearance="outlined" size="s" loading={phase === "loading"} onClick={() => {
                 setRequest(value => value + 1);
                 setPhase("loading");
             }}>重新模拟图片加载</Button>
-            <p role="status" className="crab-layout-secondary" data-snapshot-status>{
+            <p role="status" className={layoutPrototypeStyles.layoutSecondary} data-snapshot-status>{
                 phase === "loading" ? "图片载入中…" : phase === "failed" ? "图片载入失败，可以重试。" : "设备图片已载入。"
             }</p>
         </div>
@@ -58,17 +60,17 @@ export default function MasonryPrototype() {
             {({ width }) => {
                 const columns = width < 410 ? 1 : width < 720 ? 2 : 3;
                 return <Masonry columns={columns} data-snapshot-columns={columns} aria-label="设备快照">
-                    {snapshots.map(item => <article className="crab-layout-snapshot" key={item.id} data-snapshot={item.id}>
-                        <div className="crab-layout-snapshot-image" data-load-state={phase}
+                    {snapshots.map(item => <article className={layoutPrototypeStyles.layoutSnapshot} key={item.id} data-snapshot={item.id}>
+                        <div className={layoutPrototypeStyles.layoutSnapshotImage} data-load-state={phase}
                             role={phase === "ready" ? "img" : undefined} aria-label={phase === "ready" ? item.title + "设备照片" : undefined}
                             style={{ backgroundImage: phase === "ready" ? `url("${asset}")` : undefined, backgroundPosition: item.position }} />
-                        <h3>{item.title}</h3><p className="crab-layout-secondary">{item.id} · {item.time}</p><p>{item.detail}</p>
+                        <h3>{item.title}</h3><p className={layoutPrototypeStyles.layoutSecondary}>{item.id} · {item.time}</p><p>{item.detail}</p>
                         <Button appearance="text" size="s" aria-label={`查看 ${item.id} 快照`} aria-pressed={selected === item.id}
                             onClick={() => setSelected(item.id)}>查看快照</Button>
                     </article>)}
                 </Masonry>;
             }}
         </AutoSizer>
-        {active && <p role="status" className="crab-layout-secondary" data-active-snapshot>当前快照 {active.title} · {active.time}</p>}
+        {active && <p role="status" className={layoutPrototypeStyles.layoutSecondary} data-active-snapshot>当前快照 {active.title} · {active.time}</p>}
     </LayoutPrototype>;
 }

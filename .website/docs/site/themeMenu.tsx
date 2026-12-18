@@ -1,3 +1,7 @@
+import { cx } from "@crab-dev/css";
+import * as designStyles from "./designStyles.js";
+import * as baseStyles from "./styles/base.js";
+import * as responsiveStyles from "./styles/responsive.js";
 import { useContext, useEffect, useId, useLayoutEffect, useRef, type Ref } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import DropdownContainer, { useDropdownContext } from "@crab-dev/rc-dropdown-container";
@@ -11,7 +15,7 @@ type TriggerRef = Ref<HTMLButtonElement | null>;
 function ThemeTrigger({ theme, menuId, trigger }: { theme: Theme; menuId: string; trigger: TriggerRef }) {
     const { state, dispatch, refs } = useDropdownContext<HTMLSpanElement>();
     useLayoutEffect(() => { trigger.current?.focus({ preventScroll: true }); }, []);
-    return <span className="crab-docs-theme-control" ref={refs.setReference}>
+    return <span className={baseStyles.themeControl} ref={refs.setReference}>
         <ThemeButton theme={theme} trigger={trigger} menuId={menuId} open={state.open}
             setOpen={open => dispatch({ type: "setOpen", payload: open })} />
     </span>;
@@ -43,7 +47,7 @@ function ThemeOptions({ theme, menuId, trigger }: { theme: Theme; menuId: string
         dispatch({ type: "setOpen", payload: false });
         trigger.current?.focus({ preventScroll: true });
     };
-    return <div ref={menu} id={menuId} role="menu" aria-label="文档外观" className="crab-docs-theme-options"
+    return <div ref={menu} id={menuId} role="menu" aria-label="文档外观" className={cx(designStyles.themeOptions, baseStyles.themeOptions, responsiveStyles.themeOptions)}
         onKeyDown={event => {
             if (isSearchShortcut(event)) {
                 if (searchReturnFocus) searchReturnFocus.current = true;
@@ -60,14 +64,14 @@ function ThemeOptions({ theme, menuId, trigger }: { theme: Theme; menuId: string
             if (next !== undefined) { event.preventDefault(); options[next]?.focus(); }
         }}>
         <div role="group" aria-label="明暗模式">
-            <span className="crab-docs-theme-group-label" aria-hidden="true">明暗模式</span>
+            <span className={baseStyles.themeGroupLabel} aria-hidden="true">明暗模式</span>
             {modes.map(mode => <Button key={mode} appearance="text" className="crab-docs-theme-option" role="menuitemradio" aria-checked={theme.theme === mode}
                 tabIndex={-1}
                 onClick={() => { theme.setTheme(mode); close(); }}>
-                <span className="crab-docs-theme-option-content">
+                <span className={baseStyles.themeOptionContent}>
                     <ThemeIcon mode={mode} />
-                    <span className="crab-docs-theme-option-label">{names[mode]}</span>
-                    <span className="crab-docs-theme-check" aria-hidden="true">{theme.theme === mode ? "✓" : ""}</span>
+                    <span className={cx(baseStyles.themeOptionLabel, "crab-docs-theme-option-label")}>{names[mode]}</span>
+                    <span className={baseStyles.themeCheck} aria-hidden="true">{theme.theme === mode ? "✓" : ""}</span>
                 </span>
             </Button>)}
         </div>
@@ -78,7 +82,7 @@ export default function ThemeMenu({ theme }: { theme: Theme }) {
     const menuId = useId();
     // DOM reference for menu dismissal and focus restoration; never read during render.
     const trigger = useRef<HTMLButtonElement>(null);
-    const popupProps = { className: "crab-docs-theme-popup", "data-crab-design": DEFAULT_SITE_DESIGN, get "data-theme"() { return theme.resolved; } };
+    const popupProps = { className: cx(baseStyles.themePopup, "crab-docs-theme-popup"), "data-crab-design": DEFAULT_SITE_DESIGN, get "data-theme"() { return theme.resolved; } };
     return <DropdownContainer className="crab-docs-theme-switch" defaultOpen closeOnFocusOut
         floatingContainerProps={popupProps}
         overlay={<ThemeOptions theme={theme} menuId={menuId} trigger={trigger} />}>

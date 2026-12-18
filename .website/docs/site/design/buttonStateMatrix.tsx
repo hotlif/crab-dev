@@ -1,3 +1,7 @@
+import { cx } from "@crab-dev/css";
+import * as buttonMotionStyles from "./buttonMotion.styles.js";
+import * as engineeringStyles from "./engineering.styles.js";
+import * as prototypeStyles from "./styles.js";
 import { bind, useState, type CSSProperties } from "@crab-dev/aot-dom";
 import { buttonStateOpacity } from "../../_generated/button-state.js";
 import Button from "@crab-dev/rc-button";
@@ -6,7 +10,7 @@ import { buttonActions, buttonAppearances, buttonExamples, describeButton, hasAs
 import { buttonDesigns } from "./buttonDesigns.js";
 import { SampleButton } from "./buttonMotion.js";
 import ButtonSpecimen from "./buttonSpecimen.js";
-import "./buttonStateMatrix.styles.js";
+import * as buttonStateMatrixStyles from "./buttonStateMatrix.styles.js";
 
 const sampleDefaults = {
     "--crab-sample-focus": buttonStateOpacity.focus,
@@ -24,9 +28,9 @@ function StateRow({ kind, selected }: { kind: ButtonKind; selected?: boolean }) 
     const cells = bind(() => states.map(([state, name]) => {
         const label = state === "busy" ? sample.busy : sample.label;
         return <td key={state} role="cell">
-            <span className="crab-design-cell-label" aria-hidden="true">{name}</span>
-            {state === "busy" && !hasAsyncExample(kind) ? <span className="crab-design-immediate">即时完成</span>
-                : <span role="img" aria-label={label} className="crab-design-swatch" data-state={state} data-kind={kind}>
+            <span className={buttonStateMatrixStyles.cellLabel} aria-hidden="true">{name}</span>
+            {state === "busy" && !hasAsyncExample(kind) ? <span className={engineeringStyles.immediate}>即时完成</span>
+                : <span role="img" aria-label={label} className={cx(buttonMotionStyles.swatch, buttonStateMatrixStyles.swatch, engineeringStyles.swatch, "crab-design-swatch")} data-state={state} data-kind={kind}>
                 <span inert aria-hidden="true"><SampleButton kind={kind} selected={selected}
                     busy={state === "busy"} disabled={state === "disabled"}>{label}</SampleButton></span>
             </span>}
@@ -42,20 +46,20 @@ export default function ButtonStateMatrix() {
     const { designSystem } = useConfig();
     const [activeKind, setActiveKind] = useState<ButtonKind>("primary");
     function choices(label: string, kinds: readonly ButtonKind[]) {
-        return <div role="group" aria-label={label} className="crab-design-kind-group">
+        return <div role="group" aria-label={label} className={engineeringStyles.kindGroup}>
             <h3>{label}</h3><div>{kinds.map(kind => <Button key={kind} appearance={buttonExamples[kind].appearance} danger={kind === "danger"}
                 aria-pressed={kind === activeKind} aria-controls="button-kind-details" onClick={() => setActiveKind(kind)}>
                 {describeButton(kind, designSystem).title}
             </Button>)}</div>
         </div>;
     }
-    return <section id="button-states" className="crab-design-matrix" aria-labelledby="button-states-heading">
-        <div className="crab-design-section-head"><h2 id="button-states-heading">按钮类型与状态</h2></div>
-        <div className="crab-design-kind-picker">{choices("操作层级", buttonAppearances)}{choices("操作示例", buttonActions)}</div>
+    return <section id="button-states" className={cx(buttonStateMatrixStyles.matrix, engineeringStyles.matrix)} aria-labelledby="button-states-heading">
+        <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="button-states-heading">按钮类型与状态</h2></div>
+        <div className={engineeringStyles.kindPicker}>{choices("操作层级", buttonAppearances)}{choices("操作示例", buttonActions)}</div>
         <div id="button-kind-details">
             <ButtonSpecimen kind={activeKind} />
             <p className="crab-design-swatch-note">下表以默认尺寸定格展示状态。{buttonDesigns[designSystem].stateNote}实际交互可在上方样本中体验。</p>
-            <table id="button-state-samples" style={sampleDefaults} role="table" aria-labelledby="button-states-heading" className="crab-design-states">
+            <table id="button-state-samples" style={sampleDefaults} role="table" aria-labelledby="button-states-heading" className={cx(buttonStateMatrixStyles.states, "crab-design-states")}>
                 <thead role="rowgroup"><tr role="row">
                     <th role="columnheader" scope="col">按钮类型</th>
                     {states.map(([state, name]) => <th key={state} role="columnheader" scope="col">{name}</th>)}

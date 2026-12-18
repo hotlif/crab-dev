@@ -39,3 +39,39 @@ export function createDemoLoader(importRuntime, request) {
         return pending.get(url);
     };
 }
+
+export function demoMargin(connection, fast) {
+    if (connection?.saveData || ["slow-2g", "2g"].includes(connection?.effectiveType)) return 0;
+    if (connection?.effectiveType === "3g") return fast ? 450 : 200;
+    return fast ? 800 : 300;
+}
+
+export function createDemoIntent(warm) {
+    const warmed = new Set();
+    let timer;
+    const cancel = () => clearTimeout(timer);
+    return {
+        cancel,
+        schedule(key) {
+            cancel();
+            if (warmed.has(key)) return;
+            timer = setTimeout(() => {
+                warmed.add(key);
+                void warm(key).catch(() => warmed.delete(key));
+            }, 160);
+        },
+    };
+}
+
+// Scheduling is best effort. A visible card still uses the normal verified loader.
+export function scheduleDemoAssets(env, warm) {
+    const allowed = () => !env.document.hidden && demoMargin(env.navigator.connection, false) >= 300;
+    if (!allowed()) return () => {};
+    const run = () => { if (allowed()) warm(); };
+    if (env.requestIdleCallback) {
+        const handle = env.requestIdleCallback(run, { timeout: 500 });
+        return () => env.cancelIdleCallback(handle);
+    }
+    const handle = env.setTimeout(run, 50);
+    return () => env.clearTimeout(handle);
+}

@@ -1,10 +1,14 @@
+import { cx } from "@crab-dev/css";
+import * as engineeringStyles from "./engineering.styles.js";
+import * as prototypeStyles from "./styles.js";
+import * as systemStyles from "./systemStyles.js";
 import { useRef, useState, type DOMEvent } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
 import TextEdit from "@crab-dev/rc-text-edit";
 import { useSiteHref } from "../siteContext.js";
 import { DesignHero } from "./hero.js";
-import "./textEditPrototype.styles.js";
+import * as textEditPrototypeStyles from "./textEditPrototype.styles.js";
 
 const savedNote = "夜班交接\n北区 2 号泵运行正常，下一班复查入口滤网。";
 const exampleNote = "上午巡检\n已完成北区设备巡检，2 号泵滤网已清洁。\n下班前复测入口压差。";
@@ -68,19 +72,19 @@ export default function TextEditPrototype() {
         setResult("saved");
     }
 
-    return <div className="crab-design-workspace" data-text-edit-prototype data-prototype-design={designSystem}>
+    return <div className={cx(engineeringStyles.workspace, prototypeStyles.workspace, systemStyles.workspace, textEditPrototypeStyles.workspace, "crab-design-workspace")} data-text-edit-prototype data-prototype-design={designSystem}>
         <DesignHero section="组件原型" title="TextEdit 多行输入框" description="编写运行交接备注，试用换行、校验、长文本和只读复核。">
-            <nav className="crab-text-edit-jump" aria-label="原型章节">
+            <nav className={textEditPrototypeStyles.textEditJump} aria-label="原型章节">
                 <a href="#text-edit-note">运行备注</a>
                 <a href="#text-edit-height">高度与滚动</a>
                 <a href="#text-edit-rules">交互规则</a>
             </nav>
         </DesignHero>
-        <div className="crab-design-body">
+        <div className={cx(engineeringStyles.body, prototypeStyles.body, "crab-design-body")}>
             <section id="text-edit-note" aria-labelledby="text-edit-note-title">
-                <div className="crab-design-section-head"><h2 id="text-edit-note-title">运行交接备注</h2></div>
-                <div className="crab-text-edit-workspace">
-                    <form className="crab-text-edit-panel crab-text-edit-editor" aria-label="编辑交接备注" onSubmit={save} noValidate>
+                <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="text-edit-note-title">运行交接备注</h2></div>
+                <div className={textEditPrototypeStyles.textEditWorkspace}>
+                    <form className={cx(textEditPrototypeStyles.textEditPanel, textEditPrototypeStyles.textEditEditor, "crab-text-edit-panel")} aria-label="编辑交接备注" onSubmit={save} noValidate>
                         <TextEdit ref={editor} label="交接备注" name="note" required size={design.size}
                             rows={5} resize="none" maxLength={noteLimit} showCount allowClear value={draft}
                             placeholder="例如：滤网已清洁，下一班复测入口压差。"
@@ -92,27 +96,27 @@ export default function TextEditPrototype() {
                                 setDraft(value);
                                 setResult(current => current === "invalid" && !value.trim() ? "invalid" : "idle");
                             }} />
-                        <div className="crab-text-edit-footer">
+                        <div className={textEditPrototypeStyles.textEditFooter}>
                             <p role="status" data-result={result}>
                                 {result === "failed" && "保存失败，草稿已保留。可以再次保存。"}
                                 {result === "saved" && "备注已保存。"}
                                 {result === "idle" && nextSaveFails && "下一次保存将模拟失败。"}
                             </p>
-                            <div className="crab-design-actions">
+                            <div className={cx(prototypeStyles.actions, "crab-design-actions")}>
                                 <Button type="button" appearance="text" onClick={() => loadDraft(saved)}>恢复已保存版本</Button>
                                 <Button type="submit" appearance="primary">保存备注</Button>
                             </div>
                         </div>
                     </form>
-                    <aside className="crab-text-edit-panel crab-text-edit-presets" aria-label="试用数据">
+                    <aside className={cx(textEditPrototypeStyles.textEditPanel, "crab-text-edit-panel crab-text-edit-presets")} aria-label="试用数据">
                         <h3>试用数据</h3>
-                        <div className="crab-text-edit-preset-actions">
+                        <div className={textEditPrototypeStyles.textEditPresetActions}>
                             <Button appearance="outlined" size="s" onClick={() => loadDraft("")}>载入空白</Button>
                             <Button appearance="outlined" size="s" onClick={() => loadDraft(exampleNote)}>载入示例</Button>
                             <Button appearance="outlined" size="s" onClick={() => loadDraft(longNote)}>载入长备注</Button>
                             <Button appearance="outlined" size="s" onClick={() => loadDraft(exampleNote, true)}>模拟保存失败</Button>
                         </div>
-                        <figure className="crab-text-edit-saved">
+                        <figure className={textEditPrototypeStyles.textEditSaved}>
                             <figcaption>上次保存</figcaption>
                             <p tabIndex={0}>{saved}</p>
                         </figure>
@@ -121,32 +125,32 @@ export default function TextEditPrototype() {
             </section>
 
             <section id="text-edit-height" aria-labelledby="text-edit-height-title">
-                <div className="crab-design-section-head">
+                <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}>
                     <h2 id="text-edit-height-title">高度与滚动</h2>
-                    <div className="crab-design-actions">
+                    <div className={cx(prototypeStyles.actions, "crab-design-actions")}>
                         <Button appearance="text" size="s" onClick={() => setComparison(exampleNote)}>恢复短文</Button>
                         <Button appearance="outlined" size="s" onClick={() => setComparison(longNote)}>比较长文</Button>
                     </div>
                 </div>
-                <div className="crab-text-edit-comparison">
-                    <div className="crab-text-edit-panel">
+                <div className={textEditPrototypeStyles.textEditComparison}>
+                    <div className={cx(textEditPrototypeStyles.textEditPanel, "crab-text-edit-panel")}>
                         <TextEdit label="固定四行" size={design.size} rows={4} resize="none"
                             value={comparison} onValueChange={setComparison} supportingText="表单高度保持稳定，超出的内容在框内滚动。" />
                     </div>
-                    <div className="crab-text-edit-panel crab-text-edit-grow">
+                    <div className={cx(textEditPrototypeStyles.textEditPanel, textEditPrototypeStyles.textEditGrow, "crab-text-edit-panel")}>
                         <TextEdit label="随内容增长" size={design.size} rows={3} autoSize
                             value={comparison} onValueChange={setComparison} supportingText="从三行增长到八行，超过八行后在框内滚动。" />
                     </div>
-                    <div className="crab-text-edit-panel crab-text-edit-resize">
+                    <div className={cx(textEditPrototypeStyles.textEditPanel, textEditPrototypeStyles.textEditResize, "crab-text-edit-panel crab-text-edit-resize")}>
                         <TextEdit ref={resizeEditor} label="手动调整高度" size={design.size} rows={4} resize="vertical"
                             value={comparison} onValueChange={setComparison}
                             supportingText="上下拖动右下角，在三到十行之间调整。也可用下方按钮设置高度。" />
-                        <div className="crab-design-actions" role="group" aria-label="调整编辑区高度">
+                        <div className={cx(prototypeStyles.actions, "crab-design-actions")} role="group" aria-label="调整编辑区高度">
                             <Button appearance="outlined" size="s" onClick={() => setExampleHeight("8lh")}>设为八行</Button>
                             <Button appearance="text" size="s" onClick={() => setExampleHeight("")}>恢复四行</Button>
                         </div>
                     </div>
-                    <div className="crab-text-edit-panel">
+                    <div className={cx(textEditPrototypeStyles.textEditPanel, "crab-text-edit-panel")}>
                         <TextEdit label="只读长记录" size={design.size} rows={4} resize="none"
                             readOnly value={longNote} supportingText="可用 Page Down 或滚动查看后续内容，也可选择复制。" />
                     </div>
@@ -154,8 +158,8 @@ export default function TextEditPrototype() {
             </section>
 
             <section id="text-edit-rules" aria-labelledby="text-edit-rules-title">
-                <div className="crab-design-section-head"><h2 id="text-edit-rules-title">交互规则</h2></div>
-                <div className="crab-text-edit-panel crab-text-edit-rules">
+                <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="text-edit-rules-title">交互规则</h2></div>
+                <div className={cx(textEditPrototypeStyles.textEditPanel, textEditPrototypeStyles.textEditRules, "crab-text-edit-panel")}>
                     <p>{design.decision}</p>
                     <dl>
                         <dt>何时使用</dt><dd>备注、描述或交接记录可以换行。名称和编号使用 LineEdit。长篇或富文本编辑使用专门的编辑器。</dd>

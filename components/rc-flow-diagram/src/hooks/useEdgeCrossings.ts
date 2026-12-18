@@ -25,38 +25,65 @@ function segIntersect(p1: Pt, p2: Pt, p3: Pt, p4: Pt): Pt | null {
     return null;
 }
 
-/**
- * 计算所有边之间的交叉点，返回每条边需要"让路"的位置。
- *
- * 交叉点计算由 FlowDiagram 在几何数据变化时调用。
- */
-export function useEdgeCrossings(routes: EdgeRoutes): Record<string, Pt[]> {
-    const ids = Object.keys(routes);
-    const result: Record<string, Pt[]> = {};
-    for (const id of ids) result[id] = [];
+function intersections(a: Pt[], b: Pt[]): Pt[] {
+    const points: Pt[] = [];
+    for (let i = 1; i < a.length; i++) {
+        for (let j = 1; j < b.length; j++) {
+            const pt = segIntersect(a[i - 1], a[i], b[j - 1], b[j]);
+            if (pt) points.push(pt);
+        }
+    }
+    return points;
+}
 
-    for (let i = 0; i < ids.length; i++) {
-        for (let j = i + 1; j < ids.length; j++) {
-            const idA = ids[i];
-            const idB = ids[j];
-            const ptsA = routes[idA]?.points ?? [];
-            const ptsB = routes[idB]?.points ?? [];
-            for (let a = 0; a < ptsA.length - 1; a++) {
-                for (let b = 0; b < ptsB.length - 1; b++) {
-                    const pt = segIntersect(ptsA[a], ptsA[a + 1], ptsB[b], ptsB[b + 1]);
-                    if (pt) {
-                        // 字典序较大的 id 让路（留缺口）
-                        if (idA < idB) {
-                            result[idB].push(pt);
-                        } else {
-                            result[idA].push(pt);
-                        }
-                    }
+/** Cache only intersecting pairs, keyed by their indices in the current edge order. */
+export function createCrossingResolver(): typeof useEdgeCrossings {
+    let order: string[] = [];
+    let previous: EdgeRoutes = {};
+    const pairs = new Map<number, Map<number, Pt[]>>();
+    let result: Record<string, Pt[]> = {};
+    return (routes: EdgeRoutes) => {
+        const ids = Object.keys(routes);
+        const reset = order.length !== ids.length || ids.some((id, i) => id !== order[i]);
+        if (reset) pairs.clear();
+        const changed = new Set<number>();
+        ids.forEach((id, i) => {
+            if (reset || previous[id] !== routes[id]) changed.add(i);
+        });
+        if (!reset && !changed.size) return result;
+        const dirty = new Set(changed);
+        for (const i of changed) {
+            for (let j = 0; j < ids.length; j++) {
+                if (i === j || (j < i && changed.has(j))) continue;
+                const a = Math.min(i, j), b = Math.max(i, j);
+                const target = ids[a] < ids[b] ? b : a;
+                const other = target === a ? b : a;
+                const points = intersections(routes[ids[a]].points, routes[ids[b]].points);
+                let row = pairs.get(target);
+                if (points.length) {
+                    if (!row) pairs.set(target, row = new Map());
+                    row.set(other, points);
+                    dirty.add(target);
+                } else if (row?.delete(other)) {
+                    dirty.add(target);
                 }
             }
         }
-    }
-    return result;
+        const next: Record<string, Pt[]> = reset ? {} : { ...result };
+        for (const i of dirty) {
+            const row = pairs.get(i);
+            next[ids[i]] = row ? [...row.keys()].sort((a, b) => a - b).flatMap(j => row.get(j)!) : [];
+        }
+        previous = routes;
+        order = ids;
+        result = next;
+        return result;
+    };
+}
+
+/** 计算每条边需要让路的交叉点。 */
+export function useEdgeCrossings(routes: EdgeRoutes): Record<string, Pt[]> {
+    return createCrossingResolver()(routes);
 }
 
 export default useEdgeCrossings;

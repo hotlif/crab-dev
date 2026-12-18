@@ -5,11 +5,6 @@ import ConfigProvider from '@crab-dev/rc-config-provider';
 import type { SelectChangeDetails } from '../types.js';
 import { flushSync } from "@crab-dev/aot-dom";
 import { renderComponent } from "@crab-dev/wake/test/dom";
-// Positioning geometry is verified by the published-CSS browser suite; this
-// lightweight suite deliberately replaces the entire dropdown renderer.
-mock.module('@crab-dev/rc-dropdown-container/internal', () => ({
-    useDropdownPositionReference: () => () => {},
-}));
 let virtualRowHeights: number[] = [];
 let virtualColumnWidths: number[] = [];
 beforeAll(() => {
@@ -40,6 +35,8 @@ mock.module('@crab-dev/rc-virtual', () => ({
         }}</div>;
     },
 }));
+// Positioning geometry is verified by the published-CSS browser suite; this
+// lightweight suite deliberately replaces the entire dropdown renderer.
 mock.module('@crab-dev/rc-dropdown-container', async () => {
     const dom = await mock.actual<typeof import("@crab-dev/aot-dom")>("@crab-dev/aot-dom");
     type MockDropdownContextValue = {

@@ -66,6 +66,7 @@ export async function checkHomePaint(browser, url, viewport) {
         await stage.waitFor();
         const pending = await stage.boundingBox();
         assert.equal(await page.locator('.crab-home-stage-loading').count(), 1);
+        assert.ok(await stage.locator('[data-loading=hero] [aria-busy=true]').count() > 0);
         preview.resolve();
         await page.locator('.crab-build').waitFor();
         await page.waitForLoadState('networkidle');

@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as pickerPrototypeStyles from "./pickerPrototype.styles.js";
 import { useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -73,9 +75,9 @@ export default function ColorPickerPrototype() {
             ["透明度", "0% 完全透明，100% 完全不透明。两张图表使用同一颜色，文本同时记录颜色值和透明度。"],
         ]} summary={<>
             <h3>应用效果</h3>
-            <div className="crab-picker-color-previews">
+            <div className={pickerPrototypeStyles.pickerColorPreviews}>
                 {["浅色图表", "深色图表"].map((title, index) => <figure key={title}
-                    className="crab-picker-chart" data-chart-mode={index === 0 ? "light" : "dark"}>
+                    className={cx(pickerPrototypeStyles.pickerChart, "crab-picker-chart")} data-chart-mode={index === 0 ? "light" : "dark"}>
                     <figcaption>{title}</figcaption>
                     <ul role="list" aria-label="进水流量时段">
                         {samples.map(sample => <li key={sample.time} aria-label={`${sample.time}，${sample.value} 立方米每小时`}>
@@ -87,7 +89,7 @@ export default function ColorPickerPrototype() {
                 </figure>)}
             </div>
         </>}>
-        <div className="crab-picker-heading">
+        <div className={cx(pickerPrototypeStyles.pickerHeading, "crab-picker-heading")}>
             <h3>进水流量</h3>
             <ColorPicker aria-label="选择进水流量颜色" size={size}
                 value={value} onValueChange={applyColor} presets={presets} showAlpha showEyeDropper={false} allowClear
@@ -100,7 +102,7 @@ export default function ColorPickerPrototype() {
             }
             setPrecise(!precise);
         }}>{precise ? "收起精确输入" : "精确输入 OKLCH"}</Button>
-        {precise && <div className="crab-picker-manual">
+        {precise && <div className={pickerPrototypeStyles.pickerManual}>
             <LineEdit ref={input} autoFocus label="OKLCH 数值" value={draft} size={size} appearance="outlined"
                 supportingText="例如 56% 0.158 256 / 85%" errorText={message || undefined}
                 style={{ [lineEditTokens["field.outlined.box-shadow-error"]]: "none" }}
@@ -108,7 +110,7 @@ export default function ColorPickerPrototype() {
                 onKeyDown={event => { if (event.key === "Enter" && !event.isComposing) applyPrecision(); }} />
             <Button size="s" appearance="primary" onClick={applyPrecision}>应用数值</Button>
         </div>}
-        <dl className="crab-picker-rules" aria-live="polite">
+        <dl className={pickerPrototypeStyles.pickerRules} aria-live="polite">
             <div><dt>已应用 OKLCH</dt><dd data-applied-color>{colorText}</dd></div>
             <div><dt>不透明度</dt><dd data-applied-opacity>{Math.round(alpha * 100)}%</dd></div>
         </dl>

@@ -1,18 +1,36 @@
-import { globalStyle } from "@crab-dev/css";
+import { css } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
 
-globalStyle`
-.crab-data-prototype { max-inline-size: 72rem; margin-inline: auto; }
-.crab-data-prototype .crab-design-hero {
-    min-height: auto;
-    padding: .75rem clamp(.5rem, 2vw, 1.65rem) 0;
-    border: 0;
-    background: transparent;
-}
-.crab-data-prototype .crab-design-hero > div:first-child { max-inline-size: 100%; }
-.crab-data-prototype :is(.crab-design-hero-art, .crab-design-status) { display: none; }
-.crab-data-prototype .crab-design-body { container-type: inline-size; }
-.crab-data-stage {
+export const dataPrototype = css`
+    max-inline-size: 72rem;
+    margin-inline: auto;
+    & .crab-design-hero {
+        min-height: auto;
+        padding: .75rem clamp(.5rem, 2vw, 1.65rem) 0;
+        border: 0;
+        background: transparent;
+    }
+    & .crab-design-hero > div:first-child {
+        max-inline-size: 100%;
+    }
+    & :is(.crab-design-hero-art, .crab-design-status) {
+        display: none;
+    }
+    & .crab-design-body {
+        container-type: inline-size;
+    }
+    &[data-prototype-design="crab"] .crab-data-stage {
+        border-color: transparent;
+        background: ${token.color.surface.low};
+    }
+    @media (forced-colors: active) {
+        &[data-prototype-design="crab"] .crab-data-stage {
+            border-color: CanvasText;
+        }
+    }
+`;
+
+export const dataStage = css`
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: .7rem;
@@ -21,28 +39,86 @@ globalStyle`
     border: 1px solid ${token.color.border.subtle};
     border-radius: ${token.shape.card};
     background: ${token.color.surface.content};
-}
-.crab-data-stage > :is(button, a) { justify-self: start; }
-.crab-data-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .65rem; }
-.crab-data-status, .crab-data-rules dd { margin: 0; color: ${token.color.text.secondary}; font-size: .875rem; overflow-wrap: anywhere; }
-.crab-data-status { min-block-size: 1.45rem; }
-.crab-data-rules { display: grid; gap: .5rem; margin: 0; }
-.crab-data-rules > div { display: grid; grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr); gap: .25rem .75rem; align-items: baseline; }
-.crab-data-viewport {
+    & > :is(button, a) {
+        justify-self: start;
+    }
+`;
+
+export const dataActions = css`
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem .65rem;
+`;
+
+export const dataStatus = css`
+    margin: 0;
+    color: ${token.color.text.secondary};
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+    & {
+        min-block-size: 1.45rem;
+    }
+`;
+
+export const dataRules = css`
+    & dd {
+        margin: 0;
+        color: ${token.color.text.secondary};
+        font-size: .875rem;
+        overflow-wrap: anywhere;
+    }
+    & {
+        display: grid;
+        gap: .5rem;
+        margin: 0;
+    }
+    & > div {
+        display: grid;
+        grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr);
+        gap: .25rem .75rem;
+        align-items: baseline;
+    }
+    @container (max-width: 24rem) {
+        & > div {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+`;
+
+export const dataViewport = css`
     inline-size: 100%;
     min-inline-size: 0;
     border: 1px solid ${token.color.border.subtle};
     border-radius: ${token.radius.md};
-}
-.crab-data-table-pro { inline-size: 100%; block-size: 31rem; min-inline-size: 0; }
-.crab-data-table-value { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.crab-data-chart { padding: .6rem; min-inline-size: 0; }
-.crab-data-chart-unit { margin: 0 0 .25rem; color: ${token.color.text.secondary}; font-size: .75rem; text-align: end; }
-.crab-data-prototype[data-prototype-design="crab"] .crab-data-stage { border-color: transparent; background: ${token.color.surface.low}; }
-@container (max-width: 24rem) {
-    .crab-data-rules > div { grid-template-columns: minmax(0, 1fr); }
-}
-@media (forced-colors: active) {
-    .crab-data-prototype[data-prototype-design="crab"] .crab-data-stage, .crab-data-viewport { border-color: CanvasText; }
-}
+    @media (forced-colors: active) {
+        & {
+            border-color: CanvasText;
+        }
+    }
+`;
+
+export const dataTablePro = css`
+    inline-size: 100%;
+    block-size: 31rem;
+    min-inline-size: 0;
+`;
+
+export const dataTableValue = css`
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+`;
+
+export const dataChart = css`
+    padding: .6rem;
+    min-inline-size: 0;
+`;
+
+export const dataChartUnit = css`
+    margin: 0 0 .25rem;
+    color: ${token.color.text.secondary};
+    font-size: .75rem;
+    text-align: end;
 `;

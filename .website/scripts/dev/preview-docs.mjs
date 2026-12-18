@@ -1,3 +1,4 @@
+import { selectFederationResponse } from "@crab-dev/wake/federation/delivery";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { promisify } from "node:util";
@@ -33,7 +34,7 @@ function chooseEncoding(header = "") {
     return gz > 0 ? "gzip" : undefined;
 }
 
-async function sendFile(request, response, relative, body) {
+async function sendFile(request, response, relative, body, file) {
     const ext = path.extname(relative);
     const immutable = /\.[a-f0-9]{8,}\.(?:m?js|css|woff2)$/.test(relative)
         || /^federated-demos\/(?:[a-z]+\/)?sha384-[a-f0-9]{32}\//.test(relative);
@@ -41,6 +42,21 @@ async function sendFile(request, response, relative, body) {
         "Content-Type": types[ext] ?? "application/octet-stream",
         "Cache-Control": immutable ? "private, max-age=31536000, immutable" : "no-store",
     };
+    if (/^federated-demos\/[a-z]+\/sha384-[a-f0-9]{32}\//.test(relative)) {
+        const optional = async suffix => {
+            try {
+                return await readFile(file + suffix);
+            } catch (error) {
+                if (error.code !== "ENOENT") throw error;
+            }
+        };
+        const [br, gzip] = await Promise.all([optional(".br"), optional(".gz")]);
+        const selected = selectFederationResponse(
+            { mime: headers["Content-Type"], identity: body, br, gzip }, request.headers["accept-encoding"],
+        );
+        if (!selected) return response.writeHead(406, { Vary: "Accept-Encoding" }).end();
+        return response.writeHead(200, { ...headers, ...selected.headers }).end(selected.body);
+    }
     if (body.length >= 1024 && /\.(?:html|m?js|css|json|svg|wasm)$/.test(relative)) {
         headers.Vary = "Accept-Encoding";
         const encoding = chooseEncoding(request.headers["accept-encoding"]);
@@ -81,7 +97,7 @@ export function createDocsPreview({ root = path.resolve(websiteRoot, process.env
             file = path.join(root, "index.html");
             return readFile(file);
         });
-        await sendFile(request, response, path.relative(root, file).split(path.sep).join("/"), body);
+        await sendFile(request, response, path.relative(root, file).split(path.sep).join("/"), body, file);
     } catch {
         response
             .writeHead(404, { "Content-Type": "text/plain; charset=utf-8" })

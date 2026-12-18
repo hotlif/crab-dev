@@ -1,3 +1,4 @@
+import * as editorPrototypeStyles from "./editorPrototype.styles.js";
 import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Alert from "@crab-dev/rc-alert";
 import Button from "@crab-dev/rc-button";
@@ -110,7 +111,7 @@ export default function PdfEditorPrototype() {
             ["文件保护", "无法读取的文件给出错误说明。当前文档有更改时，打开其他文档前先确认是否保留。"],
             ["保存与导出", "首次保存模拟失败，保留未保存状态。重试后校验实际 PDF 输出并显示下载入口，输出绑定到保存时的版本。"],
         ]}>
-        <div className="crab-editor-modebar">
+        <div className={editorPrototypeStyles.editorModebar}>
             <Button size="s" appearance={readOnly ? "tonal" : "text"} aria-pressed={readOnly} onClick={() => setReadOnly(true)}>预览模式</Button>
             <Button size="s" appearance={!readOnly ? "tonal" : "text"} aria-pressed={!readOnly} onClick={() => setReadOnly(false)}>编辑模式</Button>
             <Button size="s" appearance="outlined" disabled={!document || document.currentPageIndex >= document.pageCount - 1}
@@ -118,7 +119,7 @@ export default function PdfEditorPrototype() {
             <Button size="s" appearance="text" disabled={!document || document.currentPageIndex === 0}
                 onClick={() => { if (document) editor.current?.goToPage(document.currentPageIndex - 1); }}>上一页</Button>
         </div>
-        <div className="crab-editor-actions">
+        <div className={editorPrototypeStyles.editorActions}>
             <Button size="s" appearance="primary" disabled={!document || !ready} loading={busy}
                 onClick={(event) => execute(event.currentTarget, (ref) => ref.save())}>保存交接单</Button>
             <Button size="s" appearance="outlined" disabled={!ready || busy} onClick={(event) => execute(event.currentTarget, (ref) => ref.open({
@@ -128,7 +129,7 @@ export default function PdfEditorPrototype() {
                 id: "invalid-sample", fileName: "unreadable.pdf", source: new Blob(["invalid pdf"], { type: "application/pdf" }),
             }))}>模拟打开损坏文件</Button>
         </div>
-        <p className="crab-editor-status" role="status" data-pdf-prototype-status data-pdf-dirty={document?.dirty ?? false}>
+        <p className={editorPrototypeStyles.editorStatus} role="status" data-pdf-prototype-status data-pdf-dirty={document?.dirty ?? false}>
             {state?.status === "failed" ? "编辑器初始化失败。" : !document ? "正在加载示例 PDF…" : <>
                 {document.fileName} · 第 {document.currentPageIndex + 1}/{document.pageCount} 页 · {document.dirty ? "有未保存修改" : "无未保存修改"}
             </>}
@@ -137,15 +138,15 @@ export default function PdfEditorPrototype() {
             setError("");
             operationTrigger.current?.focus({ preventScroll: true });
         }}>{error}</Alert>}
-        <div className="crab-editor-pdf-shell" aria-label="PDF 操作区" role="region">
-            <PdfEditor ref={editor} className="crab-editor-pdf-editor" runtime={runtime} initialDocument={initialDocument}
+        <div className={editorPrototypeStyles.editorPdfShell} aria-label="PDF 操作区" role="region">
+            <PdfEditor ref={editor} className={editorPrototypeStyles.editorPdfEditor} runtime={runtime} initialDocument={initialDocument}
                 toolbar={toolbar} readOnly={readOnly} onStateChange={setState} onError={(reason) => setError(reason.message)}
                 beforeDocumentChange={beforeChange} onSave={save} />
         </div>
-        <p className="crab-editor-status" role="status" data-pdf-result>{notice}</p>
+        <p className={editorPrototypeStyles.editorStatus} role="status" data-pdf-result>{notice}</p>
         {download && downloadUrl && <a href={downloadUrl} download={download.fileName}>下载已保存 PDF</a>}
         <Dialog open={guard} onOpenChange={(open) => { if (!open) resolveGuard(false); }} title="保留当前文档的修改"
-            footer={<div className="crab-editor-actions">
+            footer={<div className={editorPrototypeStyles.editorActions}>
                 <Button appearance="text" onClick={() => resolveGuard(false)}>继续编辑</Button>
                 <Button appearance="primary" danger onClick={() => resolveGuard(true)}>放弃修改并打开</Button>
             </div>}>

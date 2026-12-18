@@ -1,32 +1,145 @@
-import { globalStyle } from "@crab-dev/css";
+import { css } from "@crab-dev/css";
 import { token, globalToken } from "../../_build/style-tokens.mjs";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-expressions
-globalStyle`
-@media (max-width: 1279px) {
-    .crab-docs-inline-toc { display: block; margin-bottom: ${token["space"]["section-gap"]}; }
-    .crab-docs-inline-toc { padding-block: ${token.space["component-gap"]}; border-block: 1px solid ${token.color.border.subtle}; font-size: ${token.font.size.body}; }
-    .crab-docs-inline-toc summary { display: flex; align-items: center; justify-content: space-between; min-height: 2.5rem; list-style: none; color: ${token.color.text.secondary}; }
-    .crab-docs-inline-toc summary::-webkit-details-marker { display: none; }
-    .crab-docs-inline-toc nav { display: grid; justify-items: start; }
-    .crab-docs-prose > :is(h2,h3,h4), .crab-docs-page [id] { scroll-margin-top: ${globalToken.space[24]}; }
-    .crab-docs-page-heading h1 { font-size: ${token.typography.headline.large["font-size"]}; line-height: ${token.typography.headline.large["line-height"]}; }
-    .crab-docs-properties > div { grid-template-columns: minmax(0,1fr); gap: ${token["space"]["component-gap"]}; }
-    .crab-docs-mobile-primary { display: flex; flex-wrap: wrap; gap: ${token.space["component-gap"]}; padding-bottom: ${token.space["group-gap"]}; }
-    .crab-docs-mobile-primary a { min-height: ${token.size.control}; }
-    .crab-docs-mobile-navigation :is(.crab-docs-nav-page, .crab-docs-section-toggle) { min-height: ${token.size.control}; }
-}
-@media (pointer: coarse) {
-    .crab-docs-navigation :is(.crab-docs-nav-page, .crab-docs-section-toggle), .crab-docs-theme-options button { min-height: ${token.size['touch-target']}; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .crab-docs *, .crab-docs-dialog * { scroll-behavior: auto; }
-    .crab-docs-section-collapse, .crab-docs-section-chevron,
-    .crab-docs-outline-toggle svg { transition: none; }
-}
-@media (forced-colors: active) {
-    /* System colors suppress box shadows; retain an explicit keyboard outline in previews too. */
-    .crab-docs :focus-visible, .crab-docs-dialog :focus-visible, .crab-docs [aria-current], .crab-docs [aria-pressed="true"] { outline: 2px solid Highlight; }
-    .crab-docs-code, .crab-docs-properties > div, .crab-docs-topbar { border-color: CanvasText; }
-}
+export const prose = css`
+    @media (max-width: 1279px) {
+        & > :is(h2,h3,h4) {
+            scroll-margin-top: ${globalToken.space[24]};
+        }
+    }
+`;
+
+export const page = css`
+    @media (max-width: 1279px) {
+        & [id] {
+            scroll-margin-top: ${globalToken.space[24]};
+        }
+    }
+`;
+
+export const pageHeading = css`
+    @media (max-width: 1279px) {
+        & h1 {
+            font-size: ${token.typography.headline.large["font-size"]};
+            line-height: ${token.typography.headline.large["line-height"]};
+        }
+    }
+`;
+
+export const properties = css`
+    @media (max-width: 1279px) {
+        & > div {
+            grid-template-columns: minmax(0,1fr);
+            gap: ${token["space"]["component-gap"]};
+        }
+    }
+    @media (forced-colors: active) {
+        & > div {
+            border-color: CanvasText;
+        }
+    }
+`;
+
+export const mobilePrimary = css`
+    @media (max-width: 1279px) {
+        & {
+            display: flex;
+            flex-wrap: wrap;
+            gap: ${token.space["component-gap"]};
+            padding-bottom: ${token.space["group-gap"]};
+        }
+        & a {
+            min-height: ${token.size.control};
+        }
+    }
+`;
+
+export const mobileNavigation = css`
+    @media (max-width: 1279px) {
+        & :is(.crab-docs-nav-page, .crab-docs-section-toggle) {
+            min-height: ${token.size.control};
+        }
+    }
+`;
+
+export const navigation = css`
+    @media (pointer: coarse) {
+        & :is(.crab-docs-nav-page, .crab-docs-section-toggle) {
+            min-height: ${token.size['touch-target']};
+        }
+    }
+`;
+
+export const themeOptions = css`
+    @media (pointer: coarse) {
+        & button {
+            min-height: ${token.size['touch-target']};
+        }
+    }
+`;
+
+export const docsRoot = css`
+    @media (prefers-reduced-motion: reduce) {
+        & * {
+            scroll-behavior: auto;
+        }
+    }
+    @media (forced-colors: active) {
+        & :focus-visible, & [aria-current], & [aria-pressed="true"] {
+            outline: 2px solid Highlight;
+        }
+    }
+`;
+
+export const dialog = css`
+    @media (prefers-reduced-motion: reduce) {
+        & * {
+            scroll-behavior: auto;
+        }
+    }
+    @media (forced-colors: active) {
+        & :focus-visible {
+            outline: 2px solid Highlight;
+        }
+    }
+`;
+
+export const sectionCollapse = css`
+    @media (prefers-reduced-motion: reduce) {
+        & {
+            transition: none;
+        }
+    }
+`;
+
+export const sectionChevron = css`
+    @media (prefers-reduced-motion: reduce) {
+        & {
+            transition: none;
+        }
+    }
+`;
+
+export const outlineToggle = css`
+    @media (prefers-reduced-motion: reduce) {
+        & svg {
+            transition: none;
+        }
+    }
+`;
+
+export const code = css`
+    @media (forced-colors: active) {
+        & {
+            border-color: CanvasText;
+        }
+    }
+`;
+
+export const topbar = css`
+    @media (forced-colors: active) {
+        & {
+            border-color: CanvasText;
+        }
+    }
 `;

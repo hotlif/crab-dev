@@ -1,3 +1,6 @@
+import { cx } from "@crab-dev/css";
+import * as feedbackStyles from "../styles/feedback.js";
+import * as surfacesStyles from "../styles/surfaces.js";
 import { useContext, useId, type Child } from "@crab-dev/aot-dom";
 import type { NotFoundProps, PageErrorProps } from "@crab-dev/wake/docs";
 import Button from "@crab-dev/rc-button";
@@ -13,14 +16,14 @@ function DocumentState({ label, title, description, actions, detail, error = fal
     readonly error?: boolean;
 }) {
     const titleId = useId();
-    return <section className="crab-docs-document-state" aria-labelledby={titleId}>
-        <div className="crab-docs-document-state-panel">
-            <div className="crab-docs-document-state-message" role={error ? "alert" : undefined}>
-                <span className="crab-docs-document-state-label">{label}</span>
+    return <section className={cx(feedbackStyles.documentState, "crab-docs-document-state")} aria-labelledby={titleId}>
+        <div className={cx(feedbackStyles.documentStatePanel, surfacesStyles.documentStatePanel)}>
+            <div className={feedbackStyles.documentStateMessage} role={error ? "alert" : undefined}>
+                <span className={feedbackStyles.documentStateLabel}>{label}</span>
                 <h1 id={titleId}>{title}</h1>
                 <p>{description}</p>
             </div>
-            <div className="crab-docs-feedback-actions">{actions}</div>
+            <div className={cx(feedbackStyles.feedbackActions, "crab-docs-feedback-actions")}>{actions}</div>
             <ErrorDetails detail={detail} />
         </div>
     </section>;

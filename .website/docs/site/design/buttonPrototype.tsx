@@ -1,3 +1,10 @@
+import { cx } from "@crab-dev/css";
+import * as buttonMotionStyles from "./buttonMotion.styles.js";
+import * as buttonSpecimenStyles from "./buttonSpecimen.styles.js";
+import * as buttonStateMatrixStyles from "./buttonStateMatrix.styles.js";
+import * as engineeringStyles from "./engineering.styles.js";
+import * as prototypeStyles from "./styles.js";
+import * as systemStyles from "./systemStyles.js";
 import { useEffect, useRef, useState, type DOMEvent } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -82,11 +89,11 @@ export default function ButtonPrototype({ scenario = false }: { scenario?: boole
 
     const sceneTitle = engineering ? "工作区配置" : "保存个人资料";
     const scene = <section key="scenario" id="button-scenario" aria-label="异步保存体验">
-        <div className="crab-design-section-head">
+        <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}>
             <div>{!engineering && <small>{scenario ? "应用场景" : "Button 应用场景"}</small>}<h2>{scenario && !engineering ? "资料编辑表单" : sceneTitle}</h2></div>
         </div>
-        <div className="crab-design-experiment">
-            <div className="crab-design-stage">
+        <div className={cx(engineeringStyles.experiment, prototypeStyles.experiment)}>
+            <div className={cx(engineeringStyles.stage, prototypeStyles.stage)}>
                 <form onSubmit={submit} aria-label={engineering ? "编辑工作区配置" : "编辑个人资料"} data-phase={phase} onKeyDown={event => {
                     if (mac && event.metaKey && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "s") {
                         event.preventDefault();
@@ -94,40 +101,40 @@ export default function ButtonPrototype({ scenario = false }: { scenario?: boole
                     }
                 }}>
                     <h3>{engineering && <SiteIcon name="tools" />}{design.formTitle}</h3>
-                    <div className="crab-design-form-field">
+                    <div className={cx(engineeringStyles.formField, systemStyles.formField)}>
                         <LineEdit ref={nameInput} label="显示名称" value={draft} readOnly={busy} onValueChange={value => { setDraft(value); setPhase("idle"); }} />
-                        {engineering && <div className="crab-design-start-view"><span>启动视图</span>
+                        {engineering && <div className={engineeringStyles.startView}><span>启动视图</span>
                             <Segmented aria-label="启动视图" disabled={busy} value={startView} options={views}
                                 onValueChange={value => { setStartView(String(value)); setPhase("idle"); }} /></div>}
                     </div>
-                    {engineering && <dl className="crab-design-applied"><dt>已生效配置</dt><dd>{saved} · {savedView}</dd></dl>}
-                    <div className="crab-design-form-footer">
-                        <div className="crab-design-actions">{mac || engineering ? [cancel, save] : [save, cancel]}</div>
+                    {engineering && <dl className={engineeringStyles.applied}><dt>已生效配置</dt><dd>{saved} · {savedView}</dd></dl>}
+                    <div className={cx(engineeringStyles.formFooter, systemStyles.formFooter)}>
+                        <div className={cx(buttonMotionStyles.actions, prototypeStyles.actions, "crab-design-actions")}>{mac || engineering ? [cancel, save] : [save, cancel]}</div>
                         <MotionFeedback phase={phase}>{messages[phase]}</MotionFeedback>
                     </div>
                 </form>
             </div>
-            <div className="crab-design-settings">
+            <div className={cx(engineeringStyles.settings, prototypeStyles.settings)}>
                 <h3>{!engineering && <SiteIcon name="tools" />}{engineering ? "模拟请求" : "场景设置"}</h3>
                 <Select label="响应速度" value={String(delay)} options={speeds} allowClear={false} onValueChange={(value: string | null) => { if (value) setDelay(Number(value)); }} />
-                <div className="crab-design-failure"><span>下次保存失败</span><Switch aria-label="下次保存失败" checked={failNext} onCheckedChange={setFailNext} /></div>
+                <div className={prototypeStyles.failure}><span>下次保存失败</span><Switch aria-label="下次保存失败" checked={failNext} onCheckedChange={setFailNext} /></div>
                 <Button appearance="text" onClick={reset}>重置场景</Button>
-                {!engineering && <div className="crab-design-notes"><strong>观察重点</strong>
+                {!engineering && <div className={prototypeStyles.notes}><strong>观察重点</strong>
                     <p>{design.observation}</p>
                 </div>}
             </div>
         </div>
     </section>;
-    return <div className="crab-design-workspace" data-button-prototype data-prototype-design={designSystem}>
+    return <div className={cx(buttonMotionStyles.workspace, buttonSpecimenStyles.workspace, buttonStateMatrixStyles.workspace, engineeringStyles.workspace, prototypeStyles.workspace, systemStyles.workspace, "crab-design-workspace")} data-button-prototype data-prototype-design={designSystem}>
         <DesignHero section={scenario ? "应用场景" : "组件原型"} title={scenario ? (engineering ? "保存工作区配置" : sceneTitle) : "Button 按钮"}
             description={scenario ? design.scenario : design.prototype}>
-            {!scenario && <nav aria-label="原型章节" className="crab-design-jump-links">
+            {!scenario && <nav aria-label="原型章节" className={cx(buttonMotionStyles.jumpLinks, engineeringStyles.jumpLinks, "crab-design-jump-links")}>
                 <a href="#button-scenario">{engineering ? "工作区配置" : "体验保存场景"}</a>
                 <a href="#button-motion">按钮动效</a><a href="#button-states">按钮类型与状态</a>
                 <a href="#button-composition">按钮组合与布局</a>
             </nav>}
         </DesignHero>
-        <div className="crab-design-body">
+        <div className={cx(engineeringStyles.body, prototypeStyles.body, "crab-design-body")}>
             {scene}
             {!scenario && [<MotionPreview key="motion" />, <ButtonStateMatrix key="states" />, <ButtonComposition key="composition" />]}
             <div>{scenario ? <Button appearance="text" href={href("design/button#button-motion")}>查看 Button 动效与状态 →</Button>

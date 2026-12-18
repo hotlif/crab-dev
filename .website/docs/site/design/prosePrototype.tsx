@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as contentPrototypeStyles from "./contentPrototype.styles.js";
 import { useId, useState } from "@crab-dev/aot-dom";
 import Prose, { type ProseSize } from "@crab-dev/rc-prose";
 import Segmented from "@crab-dev/rc-segmented";
@@ -23,13 +25,13 @@ export default function ProsePrototype() {
             ["行宽", "正文保持适合阅读的列宽。放大字号时行数自然变化，段落内容完整可见。"],
             ["窄屏", "目录移到正文上方。宽表和代码分别在自己的区域滚动，可通过 Tab 进入并用方向键查看后半段。"],
         ]}>
-        <div className="crab-content-actions">
+        <div className={contentPrototypeStyles.contentActions}>
             <Segmented aria-label="阅读字号" options={readingSizes} value={size} onValueChange={(next) => {
                 if (next === "base" || next === "lg") setSize(next);
             }} />
         </div>
-        <div className="crab-content-reader-layout">
-            <nav className="crab-content-toc" aria-label="手册目录">
+        <div className={contentPrototypeStyles.contentReaderLayout}>
+            <nav className={contentPrototypeStyles.contentToc} aria-label="手册目录">
                 {steps.map(({ key, title }) => <a key={key} href={`#${sectionId(key)}`} onClick={(event) => {
                     event.currentTarget.ownerDocument.getElementById(sectionId(key))?.focus({ preventScroll: true });
                 }}>{title}</a>)}
@@ -44,7 +46,7 @@ export default function ProsePrototype() {
                 </ol>
                 <blockquote><p>发现读数和历史趋势不一致时，记录现场观察及时间，便于下一班对照。</p></blockquote>
                 <h3 id={sectionId("readings")} tabIndex={-1} data-content-focus>采样检查表</h3>
-                <div className="crab-content-scroll" tabIndex={0} role="region" aria-label="横向滚动采样检查表">
+                <div className={cx(contentPrototypeStyles.contentScroll, "crab-content-scroll")} tabIndex={0} role="region" aria-label="横向滚动采样检查表">
                     <table>
                         <caption>示例记录</caption>
                         <thead><tr><th scope="col">设备</th><th scope="col">巡检项目</th><th scope="col">时间</th><th scope="col">记录状态</th></tr></thead>
@@ -56,7 +58,7 @@ export default function ProsePrototype() {
                 </div>
                 <h3 id={sectionId("report")} tabIndex={-1} data-content-focus>记录格式</h3>
                 <p>使用 <code>recordId</code> 区分各次巡检，使历史记录能回到原设备。</p>
-                <div className="crab-content-scroll" tabIndex={0} role="region" aria-label="横向滚动记录代码">
+                <div className={cx(contentPrototypeStyles.contentScroll, "crab-content-scroll")} tabIndex={0} role="region" aria-label="横向滚动记录代码">
                     <pre><code>{'{\n  "recordId": "NORTH-INTAKE-PUMP-STATION-P104-INSPECTION-2026-11-24",\n  "result": "checked"\n}'}</code></pre>
                 </div>
                 <p><a href={`#${sectionId("safe")}`} onClick={(event) => {

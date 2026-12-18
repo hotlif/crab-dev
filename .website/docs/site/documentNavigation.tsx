@@ -1,3 +1,9 @@
+import { cx } from "@crab-dev/css";
+import * as baseStyles from "./styles/base.js";
+import * as contentStyles from "./styles/content.js";
+import * as readingStyles from "./styles/reading.js";
+import * as responsiveStyles from "./styles/responsive.js";
+import * as surfacesStyles from "./styles/surfaces.js";
 import { bind, createContext, useCell, useEffect, useId, useLayoutEffect, useRef, useState, type Child } from "@crab-dev/aot-dom";
 import type { NavigationProps, PageProps } from "@crab-dev/wake/docs";
 import Button from "@crab-dev/rc-button";
@@ -142,24 +148,24 @@ export function PageSections({ page, preview, children }: Pick<PageProps, "page"
         if (item.top < box.top) outline.scrollTop += item.top - box.top;
         else if (item.bottom > box.bottom) outline.scrollTop += item.bottom - box.bottom;
     }, () => [active, wide, expanded]);
-    const outline = headings.length > 0 && <aside key="outline" className="crab-docs-page-outline"
+    const outline = headings.length > 0 && <aside key="outline" className={cx(readingStyles.pageOutline, "crab-docs-page-outline")}
         onKeyDown={event => {
             if (wide || !expanded || event.key !== "Escape") return;
             event.preventDefault();
             setExpanded(false);
             event.currentTarget.querySelector("button")?.focus({ preventScroll: true });
         }}>
-        {wide ? <p className="crab-docs-outline-label">本页内容</p> :
-            <Button key="toggle" appearance="text" className="crab-docs-outline-toggle" aria-label="本页内容" aria-expanded={expanded} aria-controls={outlineId}
+        {wide ? <p className={readingStyles.outlineLabel}>本页内容</p> :
+            <Button key="toggle" appearance="text" className={cx(readingStyles.outlineToggle, responsiveStyles.outlineToggle, "crab-docs-outline-toggle")} aria-label="本页内容" aria-expanded={expanded} aria-controls={outlineId}
                 icon={<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>}
                 onClick={() => setExpanded(current => !current)}>
-                本页内容{component && <span className="crab-docs-current-section">{() => entries().find(item => item.id === active)?.title}</span>}
+                本页内容{component && <span className={readingStyles.currentSection}>{() => entries().find(item => item.id === active)?.title}</span>}
             </Button>}
-        <div className="crab-docs-section-collapse" data-expanded={wide || expanded} inert={!wide && !expanded} aria-hidden={!wide && !expanded}>
-            <div className="crab-docs-section-clip">
-                <nav ref={outlineRef} id={outlineId} className="crab-docs-page-sections" role="navigation" aria-label="章节导航" aria-hidden={!wide && !expanded}>
-                    {() => entries().map(item => <div key={item.id} className="crab-docs-outline-entry" data-example={item.demo}>
-                        {item.group && <Button className="crab-docs-demo-group" appearance="text"
+        <div className={cx(baseStyles.sectionCollapse, responsiveStyles.sectionCollapse, "crab-docs-section-collapse")} data-expanded={wide || expanded} inert={!wide && !expanded} aria-hidden={!wide && !expanded}>
+            <div className={baseStyles.sectionClip}>
+                <nav ref={outlineRef} id={outlineId} className={cx(readingStyles.pageSections, "crab-docs-page-sections")} role="navigation" aria-label="章节导航" aria-hidden={!wide && !expanded}>
+                    {() => entries().map(item => <div key={item.id} className={cx(readingStyles.outlineEntry, "crab-docs-outline-entry")} data-example={item.demo}>
+                        {item.group && <Button className={cx(readingStyles.demoGroup, "crab-docs-demo-group")} appearance="text"
                             aria-expanded={!collapsed.includes(item.group)} iconAfter={<NavigationChevron />}
                             onClick={() => toggleGroup(item.group!)}>{item.group}</Button>}
                         <Button appearance="text" href={item.href}
@@ -186,12 +192,12 @@ export function PageSections({ page, preview, children }: Pick<PageProps, "page"
             </div>
         </div>
         </aside>;
-    return <div className="crab-docs-reading-body" data-wide={wide && headings.length > 0}>
+    return <div className={cx(readingStyles.readingBody, "crab-docs-reading-body")} data-wide={wide && headings.length > 0}>
             {outline}
             {preview}
             {/* Keep the article in place: moving a keyed ancestor still removes
                 native dialogs from the top layer. CSS places the wide outline. */}
-            <div key="content" className="crab-docs-prose"><DemoIndexContext.Provider value={example ? setDemos : null}>
+            <div key="content" className={cx(baseStyles.prose, contentStyles.prose, readingStyles.prose, responsiveStyles.prose, surfacesStyles.prose, "crab-docs-prose")}><DemoIndexContext.Provider value={example ? setDemos : null}>
                 {bind(() => children, () => [page.slug])}
             </DemoIndexContext.Provider></div>
         </div>;

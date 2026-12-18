@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as loadingPrototypeStyles from "./loadingPrototype.styles.js";
 import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import Segmented from "@crab-dev/rc-segmented";
@@ -58,31 +60,31 @@ export default function SpinPrototype() {
             ["等待范围", "按钮内仅拦住重复提交。面板等待保留其他区块操作，整页等待覆盖当前工作区内容。"],
             ["键盘与播报", "提交和取消使用可达的独立操作。完成与取消由同一状态区礼貌播报，指示器在减少动画时依然可辨识。"],
         ]}>
-        <div className="crab-loading-actions">
+        <div className={loadingPrototypeStyles.loadingActions}>
             <Segmented aria-label="等待范围" options={placements} value={placement} disabled={Boolean(request)} onValueChange={(value) => {
                 if (value === "button" || value === "panel" || value === "page") setPlacement(value);
             }} />
         </div>
-        <div className="crab-loading-actions">
+        <div className={loadingPrototypeStyles.loadingActions}>
             <Button appearance="primary" loading={showInline} onClick={(event) => start(4200, event.currentTarget)}>模拟慢请求</Button>
             <Button appearance="outlined" onClick={(event) => start(180, event.currentTarget)}>模拟快速响应</Button>
             <Button ref={cancelRef} appearance="text" disabled={!request} onClick={cancel}>取消同步</Button>
         </div>
-        <p role="status" className="crab-loading-support crab-loading-status" data-spin-result>{status}</p>
+        <p role="status" className={cx(loadingPrototypeStyles.loadingSupport, loadingPrototypeStyles.loadingStatus)} data-spin-result>{status}</p>
         <Spin role="region" aria-label="设备工作区" data-spin-page delay={displayDelay} size="large" variant={variant}
             spinning={request?.placement === "page"} tip="正在同步整个工作区">
-            <div className="crab-loading-content">
+            <div className={loadingPrototypeStyles.loadingContent}>
                 <Spin role="region" aria-label="设备面板" data-spin-panel delay={displayDelay} variant={variant}
                     spinning={request?.placement === "panel"} tip="正在读取设备列表">
-                    <div className="crab-loading-surface">
+                    <div className={loadingPrototypeStyles.loadingSurface}>
                         <h3>设备台账</h3>
-                        <p className="crab-loading-support">北区输水泵 · P-104</p>
+                        <p className={loadingPrototypeStyles.loadingSupport}>北区输水泵 · P-104</p>
                         <Button appearance="text" size="s" aria-pressed={pinned} onClick={() => setPinned(!pinned)}>{pinned ? "取消固定设备" : "固定设备"}</Button>
                     </div>
                 </Spin>
-                <div className="crab-loading-surface">
+                <div className={loadingPrototypeStyles.loadingSurface}>
                     <h3>检查记录</h3>
-                    <p className="crab-loading-support">{inspect ? "上次巡检 · 09:20 · 正常" : "3 条可浏览记录"}</p>
+                    <p className={loadingPrototypeStyles.loadingSupport}>{inspect ? "上次巡检 · 09:20 · 正常" : "3 条可浏览记录"}</p>
                     <Button appearance="text" size="s" aria-expanded={inspect} onClick={() => setInspect(!inspect)}>最近巡检</Button>
                 </div>
             </div>

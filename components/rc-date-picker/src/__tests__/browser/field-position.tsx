@@ -39,7 +39,7 @@ const variants: PickerFieldProps[] = [
     { label: '预约日期与时间', supportingText: '说明文字自动换行。Long supporting text remains readable beside neighboring fields. '.repeat(2) },
     { label: '预约日期与时间', warningText: 'Check the date.' },
     { label: '预约日期与时间', errorText: '请选择有效日期或时间。Choose an available date or time.' },
-    { label: '预约日期与时间', appearance: 'filled', errorText: 'Filled field error remains outside the popup.' },
+    { label: '预约日期与时间', appearance: 'filled', errorText: 'Filled field with a multi-line validation error.' },
     {},
 ];
 
@@ -48,7 +48,7 @@ export function testFieldPosition(designSystem: ConfigDesignSystem) {
         for (const kind of ['date', 'datetime', 'time'] as const) {
             for (const colorMode of ['light', 'dark'] as const) {
                 for (const side of ['below', 'above'] as const) {
-                    it(`${kind} anchors to control and clears validation ${side} (${designSystem}/${colorMode})`, async () => {
+                    it(`${kind} anchors to control regardless of validation ${side} (${designSystem}/${colorMode})`, async () => {
                         const inputRef: { current: HTMLInputElement | null } = { current: null };
                         const Fixture = ({ field, open }: { field: PickerFieldProps; open: boolean }) => <>
                             <style>{compiledCss}</style>
@@ -87,16 +87,16 @@ export function testFieldPosition(designSystem: ConfigDesignSystem) {
                             expect(input.closest('[data-own-picker]')?.contains(popup)).toBe(false);
                             expect(popup.getAttribute('data-crab-design')).toBe(designSystem);
                             expect(popup.getAttribute('data-theme')).toBe(colorMode);
-                            const bounds = field.getBoundingClientRect();
                             const floating = popup.getBoundingClientRect();
                             expect(floating.width).toBeGreaterThan(0);
                             // The label column can end at a fractional CSS pixel.
                             // Floating UI rounds the panel translation to the nearest device pixel.
                             expect(Math.abs(floating.left - control.getBoundingClientRect().left))
                                 .toBeLessThanOrEqual(0.5 / window.devicePixelRatio);
+                            const support = field.querySelector(':scope > [data-field-support]');
+                            if (support) expect(getComputedStyle(support).opacity).toBe(side === 'below' ? '0' : '1');
                             const anchor = control.getBoundingClientRect();
-                            const bottom = fieldProps.errorText || fieldProps.warningText ? bounds.bottom : anchor.bottom;
-                            const gap = side === 'below' ? floating.top - bottom : anchor.top - floating.bottom;
+                            const gap = side === 'below' ? floating.top - anchor.bottom : anchor.top - floating.bottom;
                             expect(Math.abs(gap - 6)).toBeLessThanOrEqual(0.5 / window.devicePixelRatio);
                             expect(input.getAttribute('aria-expanded')).toBe('true');
                         }

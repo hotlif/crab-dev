@@ -1,3 +1,4 @@
+import * as overlayPrototypeStyles from "./overlayPrototype.styles.js";
 import { useId, useState, createPortal } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { ConfigBoundary, useConfig } from "@crab-dev/rc-config-provider";
@@ -27,7 +28,7 @@ function Trigger({ id, fixed }: { id: string; fixed: boolean }) {
 function Inspector({ id, draft, update }: { id: string; draft: string; update: (next: string) => void }) {
     const { state, dispatch } = useDropdownContext();
     const field = usePositionedFocus<HTMLInputElement>(state.open);
-    return <div className="crab-overlay-inspector">
+    return <div className={overlayPrototypeStyles.overlayInspector}>
         <h3>巡检工具</h3>
         <LineEdit ref={field} label="临时筛选词" value={draft} onValueChange={update} size="small" allowClear />
         <p>滚动或缩窄窗口。浮层会根据可用空间翻转，筛选词保留。</p>
@@ -65,18 +66,18 @@ export default function DropdownPrototype() {
             ["语义边界", "容器负责位置和关闭条件，面板自己声明角色。命令项的键盘语义由 Menu 决定，选值语义由 Select 决定。"],
         ]}>
         <p>常规位置便于滚动测试。选择一个角落后，触发按钮固定到对应视口边缘。</p>
-        <div className="crab-overlay-actions" role="group" aria-label="触发器位置">
+        <div className={overlayPrototypeStyles.overlayActions} role="group" aria-label="触发器位置">
             <Button size="s" appearance="outlined" aria-pressed={edge === null} onClick={() => setEdge(null)}>常规位置</Button>
             {edges.map(position => <Button key={position.key} size="s" appearance="outlined" aria-pressed={edge?.key === position.key}
                 onClick={event => setEdge({ key: position.key, host: event.currentTarget.ownerDocument.body })}>{position.text}</Button>)}
         </div>
-        <div className="crab-overlay-edge-slot">
+        <div className={overlayPrototypeStyles.overlayEdgeSlot}>
             {edge
-                ? createPortal(<ConfigBoundary className="crab-overlay-edge-wrapper" data-edge={edge.key}>{tools}</ConfigBoundary>, edge.host)
+                ? createPortal(<ConfigBoundary className={overlayPrototypeStyles.overlayEdgeWrapper} data-edge={edge.key}>{tools}</ConfigBoundary>, edge.host)
                 : tools}
-            {edge && <p className="crab-overlay-support">触发器位于{edges.find(position => position.key === edge.key)?.text}。</p>}
+            {edge && <p className={overlayPrototypeStyles.overlaySupport}>触发器位于{edges.find(position => position.key === edge.key)?.text}。</p>}
         </div>
         <Button size="s" appearance="text" onClick={() => setMessage("浮层外的操作已执行。")}>浮层外操作</Button>
-        <p className="crab-overlay-support" role="status">{message}</p>
+        <p className={overlayPrototypeStyles.overlaySupport} role="status">{message}</p>
     </OverlayPrototype>;
 }

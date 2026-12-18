@@ -1,3 +1,4 @@
+import * as navigationPrototypeStyles from "./navigationPrototype.styles.js";
 import { useId, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
 import AutoSizer from "@crab-dev/rc-auto-sizer";
 import Breadcrumbs from "@crab-dev/rc-breadcrumbs";
@@ -56,19 +57,19 @@ export default function BreadcrumbsPrototype() {
         </AutoSizer>
         {index > 1 && <Button size="s" appearance="text" aria-expanded={expanded} aria-controls={expanded ? fullPathId : undefined}
             onClick={() => setExpanded(!expanded)}>{expanded ? "收起完整路径" : "查看完整路径"}</Button>}
-        {expanded && <ol id={fullPathId} className="crab-navigation-list" aria-label="完整项目路径">
+        {expanded && <ol id={fullPathId} className={navigationPrototypeStyles.navigationList} aria-label="完整项目路径">
             {path.slice(0, index + 1).map((entry, position) => <li key={entry.id}>
                 {position === index ? <span aria-current="page">{entry.name}</span> :
                     <Button appearance="text" size="s" onClick={() => navigate(position)}>
-                        <span className="crab-navigation-wrap-label">{entry.name}</span>
+                        <span className={navigationPrototypeStyles.navigationWrapLabel}>{entry.name}</span>
                     </Button>}
             </li>)}
         </ol>}
-        <div className="crab-navigation-tab-body">
+        <div className={navigationPrototypeStyles.navigationTabBody}>
             <h3 tabIndex={-1} ref={heading} data-project-place>{active.name}</h3>
             <p>{active.detail}</p>
             {index < path.length - 1 && <Button appearance="outlined" size="s" onClick={() => navigate(index + 1)}>
-                <span className="crab-navigation-wrap-label">打开{path[index + 1].name}</span>
+                <span className={navigationPrototypeStyles.navigationWrapLabel}>打开{path[index + 1].name}</span>
             </Button>}
         </div>
     </NavigationPrototype>;

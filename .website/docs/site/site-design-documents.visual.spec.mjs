@@ -268,14 +268,14 @@ for (const failed of [false, true]) {
             });
 
             expect(await placeBelowViewport(entered)).toBeGreaterThan(0);
-            await expect(entered.getByText('演示进入可视区域后加载', { exact: true })).toBeVisible();
+            await expect(entered.locator('[data-loading=idle]')).toHaveCount(1);
             await entered.scrollIntoViewIfNeeded();
-            await expect(entered.getByText('正在加载交互演示…', { exact: true })).toBeVisible();
+            await expect(entered.locator('[data-loading=demo] [aria-busy=true]').first()).toBeVisible();
 
             const distance = await placeBelowViewport(nearby);
             expect(distance).toBeGreaterThan(0);
             expect(distance).toBeLessThan(300);
-            await expect(nearby.getByText('演示进入可视区域后加载', { exact: true })).toBeVisible();
+            await expect(nearby.locator('[data-loading=idle]')).toHaveCount(1);
             lock.resolve();
             if (failed) {
                 await expect(hero.getByText('预览暂时无法显示。', { exact: true })).toBeVisible();

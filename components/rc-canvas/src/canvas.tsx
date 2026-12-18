@@ -462,17 +462,17 @@ function Canvas({
             const drag = dragStateRef.current;
             if (drag && e.pointerId === drag.pointerId) {
                 const { lx, ly } = toLogical(e);
-                drag.entry.onDragEnd?.({ canvasX: lx, canvasY: ly, nativeEvent: e });
-                node.releasePointerCapture(e.pointerId);
-                node.style.cursor = '';
                 dragStateRef.current = null;
+                node.style.cursor = '';
+                if (e.type !== 'lostpointercapture') node.releasePointerCapture(e.pointerId);
+                drag.entry.onDragEnd?.({ canvasX: lx, canvasY: ly, nativeEvent: e });
             }
 
             // click / dblclick 判断
             const click = clickStateRef.current;
             if (click && e.pointerId === click.pointerId) {
                 const { lx, ly } = toLogical(e);
-                if (e.type !== 'pointercancel' && Math.hypot(lx - click.startLx, ly - click.startLy) < 4) {
+                if (e.type === 'pointerup' && Math.hypot(lx - click.startLx, ly - click.startLy) < 4) {
                     const hit = click.hitId === null ? undefined : hitRegistryRef.current.get(click.hitId);
                     const now = performance.now();
                     const last = lastClickRef.current;
@@ -514,6 +514,7 @@ function Canvas({
         node.addEventListener('pointermove', onPointerMove);
         node.addEventListener('pointerup', onPointerUp);
         node.addEventListener('pointercancel', onPointerUp);
+        node.addEventListener('lostpointercapture', onPointerUp);
         node.addEventListener('pointerleave', onPointerLeave);
 
         return () => {
@@ -527,10 +528,13 @@ function Canvas({
             // 同步释放上下文配额，避免新缩略图挤掉仍在使用的主画布。
             gl.getExtension('WEBGL_lose_context')?.loseContext();
             node.removeEventListener('wheel', onWheel);
+            dragStateRef.current = null;
+            clickStateRef.current = null;
             node.removeEventListener('pointerdown', onPointerDown);
             node.removeEventListener('pointermove', onPointerMove);
             node.removeEventListener('pointerup', onPointerUp);
             node.removeEventListener('pointercancel', onPointerUp);
+            node.removeEventListener('lostpointercapture', onPointerUp);
             node.removeEventListener('pointerleave', onPointerLeave);
         };
     }, []);
@@ -644,9 +648,9 @@ function Canvas({
             },
             unregisterHit(id) {
                 hitRegistryRef.current.delete(id);
-                if (dragStateRef.current?.entryId === id) {
-                    dragStateRef.current = null;
-                }
+                // Capture belongs to the canvas, not to a draw command. Controlled
+                // scenes can replace the command on every move. Keep the captured
+                // handler and transform until release, cancellation or capture loss.
                 if (hoveredIdRef.current === id) {
                     hoveredIdRef.current = null;
                 }

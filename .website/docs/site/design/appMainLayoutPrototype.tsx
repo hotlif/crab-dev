@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as layoutPrototypeStyles from "./layoutPrototype.styles.js";
 import { useState } from "@crab-dev/aot-dom";
 import AppMainLayout, { AppMainLayoutProvider, useAppMainLayoutTabs, type TabItem } from "@crab-dev/rc-app-main-layout";
 import Button from "@crab-dev/rc-button";
@@ -28,10 +30,10 @@ const notes = {
 
 function DevicePage() {
     const [selected, setSelected] = useState(devices[0]);
-    return <div className="crab-layout-page">
+    return <div className={layoutPrototypeStyles.layoutPage}>
         <h3>设备台账</h3>
-        <div className="crab-layout-workspace-columns">
-            <ul className="crab-layout-list" role="list" aria-label="可查看设备">
+        <div className={layoutPrototypeStyles.layoutWorkspaceColumns}>
+            <ul className={layoutPrototypeStyles.layoutList} role="list" aria-label="可查看设备">
                 {devices.map(device => <li key={device.id}>
                     <Button size="s" appearance={selected.id === device.id ? "tonal" : "text"}
                         aria-pressed={selected.id === device.id} onClick={() => setSelected(device)}>
@@ -39,13 +41,13 @@ function DevicePage() {
                     </Button>
                 </li>)}
             </ul>
-            <section className="crab-layout-detail" aria-label="当前设备详情">
+            <section className={layoutPrototypeStyles.layoutDetail} aria-label="当前设备详情">
                 <h4>{selected.label}</h4>
                 <p>{selected.state} · {selected.note}</p>
             </section>
         </div>
         <h4>运行快照</h4>
-        <ul className="crab-layout-list" role="list" aria-label="运行快照">
+        <ul className={layoutPrototypeStyles.layoutList} role="list" aria-label="运行快照">
             {times.map(time => <li key={time}>{time} · {selected.id} 状态采样</li>)}
         </ul>
     </div>;
@@ -53,11 +55,11 @@ function DevicePage() {
 
 const pages: TabItem[] = [
     { key: "devices", title: "设备台账", closable: false, children: <DevicePage /> },
-    { key: "jobs", title: "巡检任务", children: <div className="crab-layout-page">
+    { key: "jobs", title: "巡检任务", children: <div className={layoutPrototypeStyles.layoutPage}>
         <h3>巡检任务</h3><p>下一次复测将在夜间交接后开始。</p>
         <LineEdit label="巡检备注" appearance="outlined" defaultValue="检查入口压差" />
     </div> },
-    { key: "settings", title: "工作区设置", children: <div className="crab-layout-page">
+    { key: "settings", title: "工作区设置", children: <div className={layoutPrototypeStyles.layoutPage}>
         <h3>工作区设置</h3><LineEdit label="工作区名称" appearance="outlined" defaultValue="北区泵站" />
     </div> },
 ];
@@ -82,7 +84,7 @@ export default function AppMainLayoutPrototype() {
             ["宽度断点", "宽屏保留侧栏。视口宽度低于 768 像素时，导航通过顶部按钮打开。详情移到设备列表下方。"],
             ["焦点与草稿", "导航可以用键盘进入与退出。切换已打开的页签，巡检备注仍可继续编辑。"],
         ]}>
-        <div className="crab-layout-workspace">
+        <div className={cx(layoutPrototypeStyles.layoutWorkspace, "crab-layout-workspace")}>
             <AppMainLayoutProvider initialTabs={[pages[0]]}><Workspace /></AppMainLayoutProvider>
         </div>
     </LayoutPrototype>;

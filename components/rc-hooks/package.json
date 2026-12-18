@@ -41,10 +41,10 @@
         }
     },
     "devDependencies": {
-        "@crab-dev/aot-dom": "0.4.1",
+        "@crab-dev/aot-dom": "0.4.3",
         "@crab-dev/rc-button": "workspace:*",
         "@crab-dev/standards-typescript-preset": "workspace:^",
-        "@crab-dev/wake": "0.4.1",
+        "@crab-dev/wake": "0.4.3",
         "@types/node": "^26.6.6",
         "typescript": "7.0.2"
     },
@@ -60,6 +60,6 @@
         ]
     },
     "peerDependencies": {
-        "@crab-dev/aot-dom": "^0.4.1"
+        "@crab-dev/aot-dom": "^0.4.3"
     }
 }

@@ -13,7 +13,7 @@ import { useControllableOpen, type ControlledOpenProps, usePresence } from '@cra
 import type { DropdownAction } from './reducer.js';
 import { DropdownContext } from './context.js';
 import { BranchContext, useBranch } from './branch.js';
-import { DropdownPositionReference, type FieldReference } from './position-reference.js';
+import { DropdownPositionReference } from './position-reference.js';
 import token from './token.js';
 
 export interface DropdownOpenChangeDetails {
@@ -46,6 +46,13 @@ export type DropdownContainerProps = DropdownContainerBaseProps & ControlledOpen
 
 const containerStyle = css`
     position: relative;
+    /* Keep the description in layout and in the accessibility tree while covered.
+       Select wraps its control in a row. LineEdit places it beside the message. */
+    & [data-dropdown-below] + [data-field-support],
+    & :has(> [data-dropdown-below]) + [data-field-support] {
+        opacity: 0;
+        pointer-events: none;
+    }
 `;
 
 const floatingContainerStyle = css`
@@ -145,7 +152,7 @@ function DropdownContainer(props: DropdownContainerProps) {
     const presence = usePresence<HTMLDivElement>(() => state.open);
     const [root, setRoot] = useCell<HTMLDivElement | null>(null);
     const [reference, setReference] = useCell<HTMLElement | null>(null);
-    const [positionReference, setPositionReference] = useCell<FieldReference | null>(null);
+    const [positionReference, setPositionReference] = useCell<HTMLElement | null>(null);
     const [floating, setFloating] = useCell<HTMLDivElement | null>(null);
     const attach = mergeRefs<HTMLDivElement>(setFloating, presence.ref);
     const branch = useBranch(root, floating);
@@ -170,8 +177,7 @@ function DropdownContainer(props: DropdownContainerProps) {
 
     useLayoutEffect(() => {
         const panel = floating();
-        const field = positionReference();
-        const anchor = field ?? reference() ?? root();
+        const anchor = positionReference() ?? reference() ?? root();
         if (!panel || !anchor) return;
         let revision = 0;
         const middleware = positioning();
@@ -183,12 +189,16 @@ function DropdownContainer(props: DropdownContainerProps) {
                     if (current !== revision || !panel.isConnected) return;
                     panel.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
                     panel.dataset.placement = placement;
+                    anchor.toggleAttribute('data-dropdown-below', placement.startsWith('bottom'));
                     panel.dataset.positioned = 'true';
                 });
         };
         const stop = autoUpdate(anchor, panel, update);
-        const stopValidation = field?.observeValidation(update);
-        return () => { ++revision; stopValidation?.(); stop(); };
+        return () => {
+            ++revision;
+            stop();
+            anchor.removeAttribute('data-dropdown-below');
+        };
     }, () => [floating(), positionReference(), reference(), root()]);
 
     useLayoutEffect(() => {

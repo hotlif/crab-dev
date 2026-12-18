@@ -1,3 +1,7 @@
+import { cx } from "@crab-dev/css";
+import * as engineeringStyles from "./engineering.styles.js";
+import * as prototypeStyles from "./styles.js";
+import * as systemStyles from "./systemStyles.js";
 import { useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -6,7 +10,7 @@ import LineEdit, { TokenVars as lineEditTokens } from "@crab-dev/rc-line-edit";
 import Select from "@crab-dev/rc-select";
 import { useSiteHref } from "../siteContext.js";
 import { DesignHero } from "./hero.js";
-import "./fieldWorkflow.styles.js";
+import * as fieldWorkflowStyles from "./fieldWorkflow.styles.js";
 
 interface Configuration {
     name: string;
@@ -72,19 +76,19 @@ export default function FormPrototype() {
         saved: "配置已保存。",
     }[phase];
 
-    return <div className="crab-design-workspace crab-field-workflow" data-form-prototype data-prototype-design={designSystem}>
+    return <div className={cx(engineeringStyles.workspace, prototypeStyles.workspace, systemStyles.workspace, fieldWorkflowStyles.fieldWorkflow, "crab-design-workspace")} data-form-prototype data-prototype-design={designSystem}>
         <DesignHero section="组件原型" title="Form 表单"
             description="更新设备采样配置，检查字段校验、保存进度和请求失败后的恢复。" />
-        <div className="crab-design-body">
+        <div className={cx(engineeringStyles.body, prototypeStyles.body, "crab-design-body")}>
             <section aria-labelledby="form-workflow-title">
-                <div className="crab-design-section-head"><h2 id="form-workflow-title">泵站采样配置</h2></div>
-                <div className="crab-field-workflow-layout">
-                    <div className="crab-field-workflow-panel crab-field-workflow-scene">
-                        <div className="crab-field-workflow-heading">
+                <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="form-workflow-title">泵站采样配置</h2></div>
+                <div className={fieldWorkflowStyles.fieldWorkflowLayout}>
+                    <div className={cx(fieldWorkflowStyles.fieldWorkflowPanel, "crab-field-workflow-panel crab-field-workflow-scene")}>
+                        <div className={fieldWorkflowStyles.fieldWorkflowHeading}>
                             <h3>采样规则</h3>
-                            <span className="crab-field-workflow-support" data-form-dirty>{dirty ? "有未保存修改" : "与已保存配置一致"}</span>
+                            <span className={fieldWorkflowStyles.fieldWorkflowSupport} data-form-dirty>{dirty ? "有未保存修改" : "与已保存配置一致"}</span>
                         </div>
-                        <p className="crab-field-workflow-support">设备编号 P-104。配置名称至少 3 个字符。</p>
+                        <p className={fieldWorkflowStyles.fieldWorkflowSupport}>设备编号 P-104。配置名称至少 3 个字符。</p>
                         <Form form={form} defaultValue={initialConfiguration} className="crab-field-workflow-form"
                             aria-label="采样规则" onFieldValueChange={(_changed, values) => setDraft(values)}
                             onSubmitSuccess={save} onSubmitFailed={() => {
@@ -107,7 +111,7 @@ export default function FormPrototype() {
                                     size={design.size}
                                 />}
                             </Item>
-                            <div className="crab-field-workflow-form-footer">
+                            <div className={fieldWorkflowStyles.fieldWorkflowFormFooter}>
                                 <Button type="button" appearance={"text"} size="s"
                                     disabled={!dirty || saving} onClick={() => {
                                         form.reinitialize(saved);
@@ -120,31 +124,31 @@ export default function FormPrototype() {
                                 </Button>
                             </div>
                         </Form>
-                        <div className="crab-field-workflow-submission">
-                            <p role="status" aria-atomic="true" className="crab-field-workflow-support">{status}</p>
-                            {phase === "failed" && <div role="alert" className="crab-field-workflow-error">
+                        <div className={fieldWorkflowStyles.fieldWorkflowSubmission}>
+                            <p role="status" aria-atomic="true" className={fieldWorkflowStyles.fieldWorkflowSupport}>{status}</p>
+                            {phase === "failed" && <div role="alert" className={fieldWorkflowStyles.fieldWorkflowError}>
                                 <strong>保存失败</strong><p>服务暂时不可用。已保留修改，请再次保存。</p>
                             </div>}
                         </div>
                     </div>
-                    <aside className="crab-field-workflow-panel crab-field-workflow-aside" aria-labelledby="form-saved-title">
+                    <aside className={cx(fieldWorkflowStyles.fieldWorkflowPanel, fieldWorkflowStyles.fieldWorkflowAside, "crab-field-workflow-panel")} aria-labelledby="form-saved-title">
                         <h3 id="form-saved-title">已保存配置</h3>
-                        <dl className="crab-field-workflow-record">
+                        <dl className={fieldWorkflowStyles.fieldWorkflowRecord}>
                             <dt>配置名称</dt><dd data-saved-name>{saved.name}</dd>
                             <dt>采样频率</dt><dd data-saved-interval>{intervals.find(variant => variant.value === saved.interval)?.label}</dd>
                             <dt>本次会话请求数</dt><dd data-form-attempts>{attempts}</dd>
                         </dl>
                         <Button size="s" appearance="outlined" aria-pressed={failNextSave}
                             onClick={() => setFailNextSave(!failNextSave)}>下次保存返回错误</Button>
-                        <p role="status" className="crab-field-workflow-support">
+                        <p role="status" className={fieldWorkflowStyles.fieldWorkflowSupport}>
                             {failNextSave ? "下次通过字段校验的提交会失败。" : "保存只更新本页的模拟记录。"}
                         </p>
                     </aside>
                 </div>
             </section>
             <section aria-labelledby="form-rules-title">
-                <div className="crab-design-section-head"><h2 id="form-rules-title">交互规则</h2></div>
-                <div className="crab-field-workflow-panel crab-field-workflow-rules">
+                <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="form-rules-title">交互规则</h2></div>
+                <div className={cx(fieldWorkflowStyles.fieldWorkflowPanel, fieldWorkflowStyles.fieldWorkflowRules, "crab-field-workflow-panel")}>
                     <p>{design.note}</p>
                     <dl>
                         <dt>适用场景</dt><dd>相关字段共同保存。需要即时生效的单个设置，使用开关一类的独立控件。</dd>

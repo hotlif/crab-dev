@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as contentPrototypeStyles from "./contentPrototype.styles.js";
 import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Avatar, { AvatarGroup } from "@crab-dev/rc-avatar";
 import Button from "@crab-dev/rc-button";
@@ -40,28 +42,28 @@ export default function AvatarPrototype() {
             ["尺寸与密度", "同一行的照片和回退内容用相同宽高。紧凑模式只减少间距和头像尺寸，长姓名可以换行。"],
             ["键盘与名称", "列表中的头像和旁边姓名只播报一遍。成员组的额外人数可通过键盘展开，收起后焦点返回入口。"],
         ]}>
-        <div className="crab-content-actions">
+        <div className={contentPrototypeStyles.contentActions}>
             <Button size="s" appearance={photo === "portrait" ? "tonal" : "text"} aria-pressed={photo === "portrait"} onClick={() => setPhoto("portrait")}>正常照片</Button>
             <Button size="s" appearance={photo === "initials" ? "tonal" : "text"} aria-pressed={photo === "initials"} onClick={() => setPhoto("initials")}>未上传照片</Button>
             <Button size="s" appearance={photo === "failed" ? "tonal" : "text"} aria-pressed={photo === "failed"} onClick={() => setPhoto("failed")}>模拟图片失败</Button>
             <Button size="s" appearance="outlined" aria-pressed={dense} onClick={() => setDense(!dense)}>密集显示</Button>
         </div>
-        <div ref={group} className="crab-content-actions">
+        <div ref={group} className={contentPrototypeStyles.contentActions}>
             <AvatarGroup size={size} shape={shape} max={2} aria-label="当班成员概览" onExtraClick={() => {
                 if (expanded) details.current?.focus({ preventScroll: true });
                 else setExpanded(true);
             }} items={roster.map(member => ({ key: member.id, "aria-label": member.name, src: member.id === "op-01" && photo === "portrait" ? portrait : undefined, children: member.initials }))} />
-            <span className="crab-content-caption">当班 {roster.length} 人</span>
+            <span className={cx(contentPrototypeStyles.contentCaption, "crab-content-caption")}>当班 {roster.length} 人</span>
         </div>
-        <div className="crab-content-region">
+        <div className={contentPrototypeStyles.contentRegion}>
             <h3 tabIndex={-1} ref={details} data-content-focus>{expanded ? "全部当班人员" : "当前岗位"}</h3>
-            <ul className="crab-content-roster" role="list" aria-label="操作员列表" data-dense={dense}>
+            <ul className={contentPrototypeStyles.contentRoster} role="list" aria-label="操作员列表" data-dense={dense}>
                 {rosterRows.map((member) => <li key={member.id} data-member-id={member.id}>
                     <Avatar aria-hidden="true" data-roster-avatar size={size} shape={shape} bordered={false}
                         variant={member.id === "op-01" ? "primary" : "default"}
                         src={member.id === "op-01" ? photo === "portrait" ? portrait : photo === "failed" ? brokenPhoto : undefined : undefined}
                         alt="">{member.initials}</Avatar>
-                    <div><strong>{member.name}</strong><span className="crab-content-caption">{member.role}</span></div>
+                    <div><strong>{member.name}</strong><span className={cx(contentPrototypeStyles.contentCaption, "crab-content-caption")}>{member.role}</span></div>
                 </li>)}
             </ul>
             {expanded && <Button appearance="text" size="s" onClick={closeRoster}>收起当班名单</Button>}

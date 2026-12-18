@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as navigationPrototypeStyles from "./navigationPrototype.styles.js";
 import { useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -39,7 +41,7 @@ export default function PaginationPrototype() {
             ["加载与焦点", "加载中保留已有结果并给出提示。新的请求覆盖旧请求，分页操作保持键盘可用。"],
             ["末页删除", "删除最后一条导致当前页不存在时，切到最后一个有效页，并在提示区报告新的结果范围。"],
         ]}>
-        <div className="crab-navigation-heading">
+        <div className={navigationPrototypeStyles.navigationHeading}>
             <h3>泵站巡检</h3>
             <Button size="s" appearance="text" danger disabled={busy || request.page !== lastPage || request.count === 0}
                 onClick={() => {
@@ -48,11 +50,11 @@ export default function PaginationPrototype() {
                     setRequest({ ...request, count, page: Math.min(request.page, Math.max(1, Math.ceil(count / request.pageSize))) });
                 }}>删除末条记录</Button>
         </div>
-        <p role="status" aria-atomic="true" ref={status} tabIndex={-1} className="crab-navigation-status" data-pagination-result>
+        <p role="status" aria-atomic="true" ref={status} tabIndex={-1} className={navigationPrototypeStyles.navigationStatus} data-pagination-result>
             {busy ? "正在读取巡检结果…" : rows.length === 0 ? "没有巡检结果。" :
                 `共 ${current.count} 条。第 ${current.page} 页，显示 ${start + 1}–${start + rows.length} 条。`}
         </p>
-        <ul role="list" className="crab-navigation-list crab-navigation-results" aria-label="当前页结果" aria-busy={busy}>
+        <ul role="list" className={cx(navigationPrototypeStyles.navigationList, navigationPrototypeStyles.navigationResults)} aria-label="当前页结果" aria-busy={busy}>
             {rows.map(row => <li key={row.id}><span>{row.id}</span><strong>{row.name}</strong></li>)}
         </ul>
         <Pagination value={request.page} total={request.count} pageSize={request.pageSize}

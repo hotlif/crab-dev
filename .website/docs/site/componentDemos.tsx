@@ -1,3 +1,4 @@
+import * as readingStyles from "./styles/reading.js";
 import { css } from "@crab-dev/css";
 import Preview from "@crab-dev/rc-component-preview";
 import token, { type DesignSystem } from "@crab-dev/rc-token-semantic";
@@ -130,7 +131,7 @@ export default function ComponentDemos({ demos }: ComponentDemosProps) {
     }, () => [groups(), publish]);
     return (
         <div className={collectionStyle} data-design-examples={config.designSystem}>
-            {() => chapters().length > 1 && <nav role="navigation" className="crab-example-index" aria-label="示例分组">
+            {() => chapters().length > 1 && <nav role="navigation" className={readingStyles.exampleIndex} aria-label="示例分组">
                 {chapters().map(group => <a key={group.title!} href={"#" + encodeURIComponent(demoTarget(group.demos))}>{group.title}</a>)}
             </nav>}
             {() => groups().length ? groups().map((group) => (

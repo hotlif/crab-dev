@@ -1,4 +1,10 @@
-import "./home/showcase.styles.js";
+import { PreviewCards } from "./home/previewSkeleton.js";
+import { Loading } from "./ui/loading.js";
+import { cx } from "@crab-dev/css";
+import * as categoriesStyles from "./home/categories.styles.js";
+import * as heroStyles from "./home/hero.styles.js";
+import * as sectionsStyles from "./home/sections.styles.js";
+import * as showcaseStyles from "./home/showcase.styles.js";
 import Button from "@crab-dev/rc-button";
 import type { ConfigSize, ConfigColorMode } from "@crab-dev/rc-config-provider";
 import Segmented, { type SegmentedValue } from "@crab-dev/rc-segmented";
@@ -28,9 +34,9 @@ function toSize(value: SegmentedValue): ConfigSize {
     return value === "small" || value === "large" ? value : "medium";
 }
 
-export default function HomeComponentShowcase() {
+export default function HomeComponentShowcase({ previewStart }: { previewStart?: number | null }) {
     const id = useId();
-    const { placeholder, loaded: fields, failed, retry } = usePreviewModule(() => import("./home/showcaseFields.js"), 16);
+    const { placeholder, startedAt, loaded: fields, failed, retry } = usePreviewModule(() => import("./home/showcaseFields.js"), 16);
     const [preview, setPreview] = useState<Preview>(initialPreview());
     const patch = (change: Partial<Preview>) => setPreview(current => ({ ...current, ...change }));
     const root = useRef<HTMLElement>(null);
@@ -48,15 +54,15 @@ export default function HomeComponentShowcase() {
     };
 
     return (
-        <section id="component-preview" ref={root} className="crab-home-demo" data-tour={mode} aria-labelledby={`${id}-title`}>
-            <header className="crab-home-section-heading crab-home-demo-heading">
+        <section id="component-preview" ref={root} className={cx(categoriesStyles.demo, heroStyles.demo, sectionsStyles.demo, "crab-home-demo")} data-tour={mode} aria-labelledby={`${id}-title`}>
+            <header className={cx(heroStyles.sectionHeading, sectionsStyles.sectionHeading, categoriesStyles.demoHeading, sectionsStyles.demoHeading, "crab-home-section-heading crab-home-demo-heading")}>
                 <h2 id={`${id}-title`}>组件预览</h2>
                 <Button type="button" size="s" appearance="text" onClick={resetAppearance}
                     disabled={!preview.theme && preview.size === "medium" && preview.brandName === "默认"}>
                     重置外观
                 </Button>
             </header>
-            <div className="crab-tour-controls" role="group" aria-label="演示控制">
+            <div className={cx(showcaseStyles.tourControls, "crab-tour-controls")} role="group" aria-label="演示控制">
                 <span role="status">{mode === "manual" ? "你正在控制" : mode === "paused" ? "已暂停" : "自动演示中"}</span>
                 <Button type="button" size="xs" appearance="primary" onClick={() => tour.current?.control()}>
                     {mode === "manual" ? "释放控制" : "获取控制"}
@@ -74,7 +80,7 @@ export default function HomeComponentShowcase() {
                     </svg>
                 </Button>
             </div>
-            <div className="crab-home-theme-controls" role="group" aria-label="预览外观">
+            <div className={showcaseStyles.themeControls} role="group" aria-label="预览外观">
                 <div>
                     <span id={`${id}-theme`}>主题</span>
                     <Segmented block
@@ -101,8 +107,8 @@ export default function HomeComponentShowcase() {
                         aria-labelledby={`${id}-brand`}
                         size="small"
                         options={(Object.keys(brandColors) as BrandName[]).map(key => ({
-                            label: <span className="crab-home-swatch-label">
-                                <span aria-hidden="true" className="crab-home-swatch" style={{ backgroundColor: brandColors[key] ?? undefined }} />
+                            label: <span className={showcaseStyles.swatchLabel}>
+                                <span aria-hidden="true" className={showcaseStyles.swatch} style={{ backgroundColor: brandColors[key] ?? undefined }} />
                                 {key}
                             </span>,
                             value: key,
@@ -115,13 +121,13 @@ export default function HomeComponentShowcase() {
             {bind(() => {
                 const module = fields();
                 return module ? <module.default id={id} mode={mode} preview={preview} patch={patch} brandColor={brandColors[preview.brandName]} /> : (
-                    <div ref={placeholder} className="crab-home-fields-placeholder" aria-busy={!failed()}>
-                        {failed() ? <Button onClick={retry}>重新加载预览表单</Button> : <span role="status">正在加载预览表单…</span>}
+                    <div ref={placeholder} className={showcaseStyles.fieldsPlaceholder} aria-busy={!failed()}>
+                        {failed() ? <Button onClick={retry}>重新加载预览表单</Button> : <Loading kind="fields" startedAt={previewStart ?? startedAt()} label="正在加载预览表单"><PreviewCards /></Loading>}
                     </div>
                 );
             }, () => [fields(), failed()])}
-            <div className="crab-tour-overlay" aria-hidden="true">
-                <div className="crab-tour-pointer">
+            <div className={showcaseStyles.tourOverlay} aria-hidden="true">
+                <div className={cx(showcaseStyles.tourPointer, "crab-tour-pointer")}>
                     <svg viewBox="0 0 28 32" width="28" height="32">
                         <path d="M3 4Q2.6 1.5 5 3L24 16Q26 17.6 23 18.2L15.6 19.7Q14.4 20 13.8 21L10 28Q8.6 30.5 8 27.8Z" fill="currentColor" stroke="white" strokeWidth="1.9" strokeLinejoin="round" />
                     </svg>

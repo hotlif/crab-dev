@@ -3,8 +3,8 @@ import { Canvas, Viewport, InfiniteGrid } from '@crab-dev/rc-canvas';
 import type { ViewportState, Pt } from '@crab-dev/rc-canvas';
 import { useFlowDiagramControls, type FlowDiagramControls } from './hooks/useFlowDiagramControls.js';
 import { useElkLayout } from './hooks/useElkLayout.js';
-import { useEdgeRouting } from './hooks/useEdgeRouting.js';
-import { useEdgeCrossings } from './hooks/useEdgeCrossings.js';
+import { createEdgeRouter } from './hooks/useEdgeRouting.js';
+import { createCrossingResolver } from './hooks/useEdgeCrossings.js';
 import type { ElkLayoutNode, ElkLayoutEdge } from './hooks/useElkLayout.js';
 import type { UseEdgeRoutingOptions, EdgeRoutes, ManualRoute } from './hooks/useEdgeRouting.js';
 import { FlowDiagramPaletteContext } from './palette-context.js';
@@ -87,6 +87,9 @@ export interface FlowDiagramProps {
     /** 点击空白区域时触发 */
     onEmptyClick?: () => void;
 
+    /** 保留场景实例。位置更新时请通过 bind(() => ctx.nodeRects[id].x) 等读取最新几何，避免解构快照。 */
+    stableScene?: boolean;
+
     /** render prop：在画布上下文中渲染流程图内容 */
     children: (ctx: FlowDiagramRenderContext) => Child;
 }
@@ -101,9 +104,22 @@ function FlowDiagramInner(props: {
     host: () => HTMLDivElement | null;
 }) {
     const controls = useFlowDiagramControls(() => props.scene.nodeRects);
+    const live: FlowDiagramRenderContext = {
+        controls,
+        get nodeRects() { return props.scene.nodeRects; },
+        get routes() { return props.scene.routes; },
+        get crossings() { return props.scene.crossings; },
+        get zoom() { return props.scene.zoom; },
+        get loading() { return props.scene.loading; },
+        get error() { return props.scene.error; },
+        get palette() { return props.scene.palette; },
+    };
     return <>
-        {bind(() => props.diagram.children({ ...props.scene, controls }),
-            () => [props.diagram.children, props.scene])}
+        {bind(() => props.diagram.children(props.diagram.stableScene ? live : { ...props.scene, controls }),
+            () => props.diagram.stableScene
+                ? [props.diagram.children, props.diagram.nodes, props.diagram.edges, live.loading, live.error,
+                    JSON.stringify(Object.keys(live.nodeRects)), JSON.stringify(Object.keys(live.routes))]
+                : [props.diagram.children, props.scene])}
         {bind(() => {
             const host = props.host();
             if (!host || !props.diagram.keyboard) return null;
@@ -125,16 +141,23 @@ export default function FlowDiagram(props: FlowDiagramProps) {
     });
 
     // 平移、缩放和键盘焦点变化不会改变世界坐标，也不应重新计算正交线和交叉点。
+    const route = createEdgeRouter();
+    const crossings = createCrossingResolver();
+    let previous: Record<string, FlowNodeRect> = {};
     const geometry = bind(() => {
         const nodeRects: Record<string, FlowNodeRect> = {};
         for (const node of props.nodes) {
             const position = props.nodePositions?.[node.id] ?? (props.layoutMode === 'manual' ? undefined : layout.layout?.nodes[node.id]);
             if (position || props.layoutMode === 'manual') {
-                nodeRects[node.id] = { x: position?.x ?? 0, y: position?.y ?? 0, width: node.width, height: node.height };
+                const x = position?.x ?? 0, y = position?.y ?? 0;
+                const old = previous[node.id];
+                nodeRects[node.id] = old && old.x === x && old.y === y && old.width === node.width && old.height === node.height
+                    ? old : { x, y, width: node.width, height: node.height };
             }
         }
-        const routes = useEdgeRouting(nodeRects, props.edges, { ...props.routingOptions, manualRoutes: props.manualRoutes });
-        return { nodeRects, routes, crossings: useEdgeCrossings(routes) };
+        previous = nodeRects;
+        const routes = route(nodeRects, props.edges, { ...props.routingOptions, manualRoutes: props.manualRoutes });
+        return { nodeRects, routes, crossings: crossings(routes) };
     }, () => [props.nodes, props.edges, props.layoutMode, layout.layout, props.nodePositions, props.routingOptions, props.manualRoutes]);
     const scene = bind<Scene>(() => ({
         ...geometry(), zoom: viewport().zoom, loading: layout.loading, error: layout.error, palette: palette(),

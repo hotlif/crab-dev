@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as layoutPrototypeStyles from "./layoutPrototype.styles.js";
 import { useState } from "@crab-dev/aot-dom";
 import AutoSizer from "@crab-dev/rc-auto-sizer";
 import Button from "@crab-dev/rc-button";
@@ -38,19 +40,19 @@ export default function SplitPanePrototype() {
                 const initial = compact ? defaultHeight : defaultWidth;
                 const setSize = compact ? setTopHeight : setLeftWidth;
                 const size = Math.min(max, Math.max(min, compact ? topHeight : leftWidth));
-                return <div className="crab-layout-split-scope" data-split-direction={compact ? "vertical" : "horizontal"}>
-                    <div className="crab-layout-actions">
-                        <p className="crab-layout-secondary" data-split-reading>列表{compact ? "高度" : "宽度"} {size} px</p>
+                return <div className={layoutPrototypeStyles.layoutSplitScope} data-split-direction={compact ? "vertical" : "horizontal"}>
+                    <div className={cx(layoutPrototypeStyles.layoutActions, "crab-layout-actions")}>
+                        <p className={layoutPrototypeStyles.layoutSecondary} data-split-reading>列表{compact ? "高度" : "宽度"} {size} px</p>
                         <Button size="s" appearance="text" onClick={() => setSize(initial)}>恢复默认</Button>
                     </div>
                     <SplitPane className="crab-layout-split-frame" direction={compact ? "vertical" : "horizontal"}
                         size={size} defaultSize={initial} min={min} max={max} step={design.step} onSizeChange={setSize}
                         aria-label="调整设备列表大小">
-                        <div className="crab-layout-page"><h3>设备列表</h3><ul className="crab-layout-list" role="list">
+                        <div className={layoutPrototypeStyles.layoutPage}><h3>设备列表</h3><ul className={layoutPrototypeStyles.layoutList} role="list">
                             {entries.map(entry => <li key={entry.id}><Button size="s" appearance="text"
                                 aria-pressed={selected.id === entry.id} onClick={() => setSelected(entry)}>{entry.name}</Button></li>)}
                         </ul></div>
-                        <div className="crab-layout-page"><h3>{selected.name}</h3><p>{selected.id} · {selected.value}</p><p>{selected.detail}</p></div>
+                        <div className={layoutPrototypeStyles.layoutPage}><h3>{selected.name}</h3><p>{selected.id} · {selected.value}</p><p>{selected.detail}</p></div>
                     </SplitPane>
                 </div>;
             }}

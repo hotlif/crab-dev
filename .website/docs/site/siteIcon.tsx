@@ -1,8 +1,10 @@
+import { cx } from "@crab-dev/css";
+import * as layoutStyles from "./styles/layout.js";
 type IconName = "home" | "start" | "components" | "design" | "learn" | "tools" | "code" | "overview" | "up" | "close" | "refresh" | "copy" | "prototype" | "preview";
 
 /** Small, decorative icons; their containing controls provide the accessible names. */
 export default function SiteIcon({ name }: { name: IconName }) {
-    return <svg viewBox="0 0 24 24" className="crab-docs-site-icon" aria-hidden="true" focusable="false">
+    return <svg viewBox="0 0 24 24" className={cx(layoutStyles.siteIcon, "crab-docs-site-icon")} aria-hidden="true" focusable="false">
         {name === "home" && <><circle cx="12" cy="12" r="9" /><path d="M15 8a5 5 0 1 0 0 8" /></>}
         {name === "start" && <>{[5, 12, 19].flatMap(x => [5, 12, 19].map(y => <circle key={`${x}-${y}`} cx={x} cy={y} r="1" />))}</>}
         {name === "components" && <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /><path d="M17.5 2 22 6.5 17.5 11 13 6.5Z" /></>}

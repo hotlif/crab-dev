@@ -1,3 +1,5 @@
+import { cx } from "@crab-dev/css";
+import * as contentPrototypeStyles from "./contentPrototype.styles.js";
 import { useState } from "@crab-dev/aot-dom";
 import Badge from "@crab-dev/rc-badge";
 import Button from "@crab-dev/rc-button";
@@ -18,16 +20,16 @@ export default function BadgePrototype() {
             ["准确数量", "导航按钮的可访问名称包含准确数字。角标装饰与导航共享同一入口，避免读屏重复读数。"],
             ["状态点", "有连接状态时在列表内容显示文字。状态点与文字一起呈现，颜色变化不会成为唯一线索。"],
         ]}>
-        <div className="crab-content-actions" aria-label="模拟未读计数">
+        <div className={contentPrototypeStyles.contentActions} aria-label="模拟未读计数">
             {counts.map((value) => <Button key={value} size="s" appearance={count === value ? "tonal" : "text"}
                 aria-pressed={count === value} onClick={() => setCount(value)}>{value}</Button>)}
             <Button size="s" appearance="outlined" aria-pressed={zero} onClick={() => setZero(!zero)}>显示零值</Button>
         </div>
-        <nav className="crab-content-nav" aria-label="任务和设备">
-            <Button className="crab-content-unread-tab" appearance={active === "tasks" ? "primary" : "outlined"}
+        <nav className={contentPrototypeStyles.contentNav} aria-label="任务和设备">
+            <Button className={contentPrototypeStyles.contentUnreadTab} appearance={active === "tasks" ? "primary" : "outlined"}
                 aria-current={active === "tasks" ? "page" : undefined} aria-label={`巡检任务，未读 ${count} 条`}
                 onClick={() => setActive("tasks")}>
-                <span className="crab-content-actions">巡检任务
+                <span className={contentPrototypeStyles.contentActions}>巡检任务
                     <Badge count={count} overflowCount={99} showZero={zero} size={"default"}
                         aria-hidden="true" data-task-badge />
                 </span>
@@ -35,9 +37,9 @@ export default function BadgePrototype() {
             <Button appearance={active === "devices" ? "primary" : "outlined"} aria-current={active === "devices" ? "page" : undefined}
                 aria-label={`设备中心，${status}`} onClick={() => setActive("devices")}>设备中心</Button>
         </nav>
-        <div className="crab-content-region" aria-label={active === "tasks" ? "任务详情" : "设备详情"} role="region">
+        <div className={contentPrototypeStyles.contentRegion} aria-label={active === "tasks" ? "任务详情" : "设备详情"} role="region">
             <h3>{active === "tasks" ? "待处理巡检" : "泵站网关"}</h3>
-            {active === "tasks" ? <p className="crab-content-status" role="status">当前未读 {count} 条</p>
+            {active === "tasks" ? <p className={cx(contentPrototypeStyles.contentStatus, "crab-content-status")} role="status">当前未读 {count} 条</p>
                 : <>
                     <Badge status={online ? "success" : "error"} text={status} />
                     <Button appearance="text" size="s" onClick={() => setOnline(!online)}>模拟{online ? "离线" : "恢复在线"}</Button>

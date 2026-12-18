@@ -1,9 +1,6 @@
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
 import { fireEvent, render, screen } from "@crab-dev/wake/test/dom";
 import type { Child } from "@crab-dev/aot-dom";
-mock.module('@crab-dev/rc-dropdown-container/internal', () => ({
-    useDropdownPositionReference: () => () => {},
-}));
 // ─────────────────────────────────────────────────────────────────────────────
 // 回归测试:锁定「严重问题」清单里 3 个已修复 bug 的正确行为,防止回退。
 //

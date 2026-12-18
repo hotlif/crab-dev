@@ -1,5 +1,14 @@
+import { cx } from "@crab-dev/css";
+import * as designStyles from "../designStyles.js";
+import * as paletteStyles from "../paletteStyles.js";
+import * as baseStyles from "../styles/base.js";
+import * as responsiveStyles from "../styles/responsive.js";
 import { bind, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type Child, type DOMEvent } from "@crab-dev/aot-dom";
 import LineEdit from "@crab-dev/rc-line-edit";
+import { componentPreviews } from "../../_generated/component-previews.js";
+import { demoGroup, isStandaloneDemo } from "../demoDelivery.mjs";
+import { menuIntent, preloadDistance } from "../demoPreload.js";
+import { useSiteHref } from "../siteContext.js";
 import { componentInfo } from "../../_generated/component-info.js";
 
 import type * as UI from "@crab-dev/wake/docs";
@@ -9,7 +18,7 @@ import { useConfig } from "@crab-dev/rc-config-provider";
 import Drawer from "@crab-dev/rc-drawer";
 
 import { follow, primaryCategories } from "./header.js";
-import "../styles/navigation.js";
+import * as navigationStyles from "../styles/navigation.js";
 
 import { groupsForCategory } from "../documentNavigation.js";
 import { categoryForPath, DocumentNavigationContext } from "../navigationCategories.js";
@@ -38,9 +47,9 @@ export function NavigationLabel({ page }: { page: UI.PageLink }) {
         ? /^([A-Za-z][A-Za-z0-9]*(?: Tokens)?)\s+(?=.*[\u3400-\u9fff])(.+)$/u.exec(page.title)
         : null;
     const catalog = page.slug === "/learn/components";
-    return <span className={catalog ? "crab-docs-nav-label crab-docs-nav-catalog" : "crab-docs-nav-label"}>
-        <span className="crab-docs-nav-name">{catalog && <SiteIcon name="components" />}{bilingual?.[1] ?? page.title}</span>
-        {bilingual && <span className="crab-docs-nav-translation">{bilingual[2]}</span>}
+    return <span className={catalog ? cx(navigationStyles.navLabel, navigationStyles.navCatalog, "crab-docs-nav-label") : cx(navigationStyles.navLabel, "crab-docs-nav-label")}>
+        <span className={cx(navigationStyles.navName, "crab-docs-nav-name")}>{catalog && <SiteIcon name="components" />}{bilingual?.[1] ?? page.title}</span>
+        {bilingual && <span className={cx(navigationStyles.navTranslation, "crab-docs-nav-translation")}>{bilingual[2]}</span>}
     </span>;
 }
 
@@ -54,11 +63,11 @@ function NavigationSection({ section, id, toggleSection, link }: {
     link: PageRenderer;
 }) {
     return (
-        <div className="crab-docs-nav-section">
-            <h3 className="crab-docs-section-heading">
+        <div className={cx(navigationStyles.navSection, "crab-docs-nav-section")}>
+            <h3 className={navigationStyles.sectionHeading}>
                 <Button
                     appearance="text"
-                    className="crab-docs-section-toggle"
+                    className={cx(navigationStyles.sectionToggle, "crab-docs-section-toggle")}
                     aria-expanded={section.expanded}
                     aria-controls={id}
                     onClick={() => toggleSection(section.id)}
@@ -68,9 +77,9 @@ function NavigationSection({ section, id, toggleSection, link }: {
                 </Button>
             </h3>
             <div id={id} inert={!section.expanded} aria-hidden={!section.expanded}
-                data-expanded={section.expanded} className="crab-docs-section-collapse">
-                <div className="crab-docs-section-clip">
-                    <div className="crab-docs-section-pages">
+                data-expanded={section.expanded} className={cx(baseStyles.sectionCollapse, responsiveStyles.sectionCollapse, "crab-docs-section-collapse")}>
+                <div className={baseStyles.sectionClip}>
+                    <div className={cx(navigationStyles.sectionPages, "crab-docs-section-pages")}>
                         {section.pages.map(link)}
                     </div>
                 </div>
@@ -123,9 +132,9 @@ function NavigationGroup({ group, showTitle, id, toggleSection, link }: {
             {showTitle && <h2>{group.title}</h2>}
             {group.pages.filter(page => group.id !== "components" || page.slug !== "/learn/components").map(link)}
             {group.id === "components" && <>
-                <div className="crab-docs-finder">
+                <div className={cx(navigationStyles.finder, "crab-docs-finder")}>
                     {group.pages.filter(page => page.slug === "/learn/components").map(link)}
-                    <Button size="s" className="crab-docs-group-mode" appearance="text" aria-pressed={purpose}
+                    <Button size="s" className={cx(navigationStyles.groupMode, "crab-docs-group-mode")} appearance="text" aria-pressed={purpose}
                         aria-label="按用途分类" title={purpose ? "恢复默认分类" : "按用途分类"} icon={<SiteIcon name="tools" />}
                         onClick={() => { setPurpose(value => !value); setCollapsed([]); }}>按用途</Button>
                     <Button size="s" className="crab-docs-filter-toggle" appearance="text"
@@ -133,7 +142,7 @@ function NavigationGroup({ group, showTitle, id, toggleSection, link }: {
                         aria-label={filtering ? "关闭筛选" : "筛选组件"} title={filtering ? "关闭筛选 (Esc)" : "筛选组件"}
                         icon={filtering ? <SiteIcon name="close" /> : <SearchIcon />}
                         onClick={() => filtering ? closeFilter() : setFiltering(true)} />
-                    <div id={id + "-filter"} hidden={!filtering} className="crab-docs-filter-field">
+                    <div id={id + "-filter"} hidden={!filtering} className={cx(navigationStyles.filterField, "crab-docs-filter-field")}>
                         {filtering && <LineEdit className="crab-docs-filter-input" ref={node => { input.current = node; }} size="small" bordered={false} allowClear
                             prefix={<SearchIcon />} aria-label="筛选组件" placeholder="输入名称或用途" value={query}
                             onKeyDown={event => {
@@ -145,7 +154,7 @@ function NavigationGroup({ group, showTitle, id, toggleSection, link }: {
                             onValueChange={value => { setQuery(value); setCollapsed([]); }} />}
                     </div>
                 </div>
-                {() => (purpose || Boolean(query.trim())) && !sections().length && <p className="crab-docs-no-matches" role="status">没有匹配的组件</p>}
+                {() => (purpose || Boolean(query.trim())) && !sections().length && <p className={navigationStyles.noMatches} role="status">没有匹配的组件</p>}
                 {() => sections().map(section => <NavigationSection key={section.id} id={id + "-" + section.id}
                     section={section} link={link} toggleSection={() => {
                         setCollapsed(names => names.includes(section.title)
@@ -154,7 +163,7 @@ function NavigationGroup({ group, showTitle, id, toggleSection, link }: {
             </>}
             {!purpose && !query.trim() && <div>
                 {group.sections.map(section => group.id === "design" ? (
-                    <div key={section.id} className="crab-design-nav-section">
+                    <div key={section.id} className={navigationStyles.designNavSection}>
                         <h3>{section.title}</h3>
                         {section.pages.map(link)}
                     </div>
@@ -185,11 +194,44 @@ export function Navigation({ groups, current, toggleSection, onNavigate, site }:
             desktop.removeEventListener("change", reveal);
         };
     }, () => [current]);
+    const href = useSiteHref();
+    useLayoutEffect(() => {
+        const nav = root.current;
+        if (!nav || !preloadDistance()) return;
+        const intent = (event: PointerEvent | FocusEvent) => {
+            if ("pointerType" in event && event.pointerType === "touch") return;
+            const anchor = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a[href]");
+            if (!anchor || anchor.hasAttribute("aria-current")) return;
+            if (event.relatedTarget instanceof Node && anchor.contains(event.relatedTarget)) return;
+            const slug = /\/components\/([\w-]+)\/?$/.exec(new URL(anchor.href).pathname)?.[1];
+            if (!slug || !Object.hasOwn(componentPreviews, slug)) return;
+            const preview = componentPreviews[slug as keyof typeof componentPreviews];
+            if (!isStandaloneDemo(slug + "/" + preview.id)) {
+                menuIntent.schedule(href("/federated-demos/" + demoGroup(slug) + "/lock.json"));
+            }
+        };
+        const leave = (event: PointerEvent | FocusEvent) => {
+            const anchor = event.target instanceof Element && event.target.closest("a");
+            if (anchor && event.relatedTarget instanceof Node && anchor.contains(event.relatedTarget)) return;
+            menuIntent.cancel();
+        };
+        nav.addEventListener("pointerover", intent);
+        nav.addEventListener("pointerout", leave);
+        nav.addEventListener("focusin", intent);
+        nav.addEventListener("focusout", leave);
+        return () => {
+            menuIntent.cancel();
+            nav.removeEventListener("pointerover", intent);
+            nav.removeEventListener("pointerout", leave);
+            nav.removeEventListener("focusin", intent);
+            nav.removeEventListener("focusout", leave);
+        };
+    }, () => [current]);
     const link = (page: UI.PageLink) => (
         <Button
             key={page.slug}
             appearance="text"
-            className="crab-docs-nav-page"
+            className={cx(navigationStyles.navPage, "crab-docs-nav-page")}
             href={page.href}
             title={page.title}
             aria-label={page.title}
@@ -204,25 +246,25 @@ export function Navigation({ groups, current, toggleSection, onNavigate, site }:
             toggleSection={toggleSection} link={link} />
     ));
     return (
-        <nav ref={root} className="crab-docs-navigation" aria-label={navigation ? "站点导航" : "文档分类"} onKeyDown={moveNavigationFocus}>
+        <nav ref={root} className={cx(designStyles.navigation, navigationStyles.navigation, responsiveStyles.navigation, "crab-docs-navigation")} aria-label={navigation ? "站点导航" : "文档分类"} onKeyDown={moveNavigationFocus}>
             {navigation && navigation.presentation !== "mobile" ? (
                 navigation.category && renderGroups(groupsForCategory(groups, navigation.category))
             ) : navigation ? <>
-                <Button appearance="text" className="crab-docs-nav-page" href={site.homeHref}
+                <Button appearance="text" className={cx(navigationStyles.navPage, "crab-docs-nav-page")} href={site.homeHref}
                     aria-current={current === "/" ? "page" : undefined}
                     onClick={event => follow(event, "/", onNavigate)}>首页</Button>
                 {primaryCategories.map(item => <section className="crab-docs-category" key={item.id} data-expanded={navigation.category === item.id}>
                     <h2 className="crab-docs-category-heading">
-                        <Button appearance="text" className="crab-docs-section-toggle"
+                        <Button appearance="text" className={cx(navigationStyles.sectionToggle, "crab-docs-section-toggle")}
                             aria-expanded={navigation.category === item.id} aria-controls={`${id}-${item.id}`}
                             onClick={() => navigation.select(navigation.category === item.id ? null : item.id)}
                             iconAfter={<NavigationChevron />}>{item.title}</Button>
                     </h2>
-                    <div id={`${id}-${item.id}`} className="crab-docs-section-collapse"
+                    <div id={`${id}-${item.id}`} className={cx(baseStyles.sectionCollapse, responsiveStyles.sectionCollapse, "crab-docs-section-collapse")}
                         data-expanded={navigation.category === item.id}
                         inert={navigation.category !== item.id} aria-hidden={navigation.category !== item.id}>
-                        <div className="crab-docs-section-clip">
-                            <div className="crab-docs-category-content">{renderGroups(groupsForCategory(groups, item.id))}</div>
+                        <div className={baseStyles.sectionClip}>
+                            <div className={navigationStyles.categoryContent}>{renderGroups(groupsForCategory(groups, item.id))}</div>
                         </div>
                     </div>
                 </section>)}
@@ -315,7 +357,7 @@ export function MobileNavigation({
             }}
         >
             <Drawer
-                className="crab-docs-dialog crab-docs-mobile-drawer"
+                className={cx(paletteStyles.dialog, baseStyles.dialog, responsiveStyles.dialog, navigationStyles.mobileDrawer, "crab-docs-dialog crab-docs-mobile-drawer")}
                 data-theme={theme.resolved}
                 data-crab-design={design}
                 title={title}
@@ -341,7 +383,7 @@ export function MobileNavigation({
                     setOpen(true);
                 }}
             >
-                {!navigationState && <nav className="crab-docs-mobile-primary" role="navigation" aria-label="主导航">
+                {!navigationState && <nav className={responsiveStyles.mobilePrimary} role="navigation" aria-label="主导航">
                     {[["首页", "/"]].map(([label, slug]) => (
                         <Button key={slug} appearance="text" href={route.href(slug)} onClick={(event: DOMEvent<HTMLAnchorElement, MouseEvent>) => {
                             follow(event, slug, route.navigate);
@@ -350,7 +392,7 @@ export function MobileNavigation({
                     ))}
                 </nav>}
                 <DocumentNavigationContext.Provider value={navigationState ? { ...navigationState, presentation: "mobile" } : null}>
-                    <div className="crab-docs-mobile-navigation">{navigation}</div>
+                    <div className={responsiveStyles.mobileNavigation}>{navigation}</div>
                 </DocumentNavigationContext.Provider>
             </Drawer>
         </div>

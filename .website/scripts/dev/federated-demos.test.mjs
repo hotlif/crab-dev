@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { buildDemoRemote } from "../federation/build.mjs";
+import { buildDemoRemote, publishDelivery } from "../federation/build.mjs";
 
 test("repeat demo builds publish only the isolated remote and skip the site's public tree", async (t) => {
     const root = await mkdtemp(path.join(tmpdir(), "crab-remote-"));
@@ -26,6 +26,12 @@ test("repeat demo builds publish only the isolated remote and skip the site's pu
     await writeFile(path.join(previous, "new.js"), "throw Error('public assets must not enter the remote')");
     assert.equal(await buildDemoRemote(root, "ac"), outdir);
     assert.equal(await readFile(manifestPath, "utf8"), first);
+    const lock = await publishDelivery(outdir, previous);
+    assert.equal(lock.manifestText, first);
+    const { brotliDecompressSync, gunzipSync } = await import("node:zlib");
+    const published = path.join(previous, lock.buildId, "wake-federation.json");
+    assert.equal(brotliDecompressSync(await readFile(published + ".br")).toString(), first);
+    assert.equal(gunzipSync(await readFile(published + ".gz")).toString(), first);
     const entries = await readdir(outdir);
     for (const name of ["index.html", "bundle.js", "federated-demos"]) assert.equal(entries.includes(name), false, name);
 });
@@ -53,4 +59,64 @@ test("运行时与发布信息并行读取，同组共享请求，失败后可�
     await load("/a/lock.json");
     await load("/b/lock.json");
     assert.equal(calls.filter(value => value === "lock").length, 3);
+});
+
+test("demo preloading respects data saver, slow networks and scroll speed", async () => {
+    const { demoMargin } = await import("../../docs/site/demoDelivery.mjs");
+    assert.equal(demoMargin({ saveData: true }, true), 0);
+    assert.equal(demoMargin({ effectiveType: "2g" }, false), 0);
+    assert.equal(demoMargin(undefined, false), 300);
+    assert.ok(demoMargin(undefined, true) > demoMargin(undefined, false));
+    assert.ok(demoMargin({ effectiveType: "3g" }, true) < demoMargin(undefined, true));
+});
+
+test("menu intent ignores flyovers, shares a warmed group and retries failures", async t => {
+    const { createDemoIntent } = await import("../../docs/site/demoDelivery.mjs");
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const calls = [];
+    const intent = createDemoIntent(async key => {
+        calls.push(key);
+        if (calls.length === 1) throw Error("offline");
+    });
+    intent.schedule("ac");
+    intent.cancel();
+    t.mock.timers.tick(250);
+    assert.deepEqual(calls, []);
+    intent.schedule("di");
+    t.mock.timers.tick(250);
+    await Promise.resolve();
+    intent.schedule("di");
+    t.mock.timers.tick(250);
+    intent.schedule("di");
+    t.mock.timers.tick(250);
+    assert.deepEqual(calls, ["di", "di"]);
+});
+
+test("idle demo downloads cancel on navigation and avoid hidden or metered pages", async () => {
+    const { scheduleDemoAssets } = await import("../../docs/site/demoDelivery.mjs");
+    let queued;
+    let runs = 0;
+    const env = {
+        navigator: { connection: {} }, document: { hidden: false },
+        requestIdleCallback(fn) { queued = fn; return 1; },
+        cancelIdleCallback() { queued = undefined; },
+    };
+    const schedule = () => scheduleDemoAssets(env, () => runs++);
+    schedule()();
+    assert.equal(queued, undefined);
+    schedule();
+    env.document.hidden = true;
+    queued();
+    assert.equal(runs, 0);
+    env.document.hidden = false;
+    for (const connection of [{ saveData: true }, { effectiveType: "2g" }, { effectiveType: "3g" }]) {
+        queued = undefined;
+        env.navigator.connection = connection;
+        schedule();
+        assert.equal(queued, undefined);
+    }
+    env.navigator.connection = {};
+    schedule();
+    queued();
+    assert.equal(runs, 1);
 });

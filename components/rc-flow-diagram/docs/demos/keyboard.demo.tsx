@@ -1,5 +1,5 @@
 import { css } from '@crab-dev/css';
-import { useState } from '@crab-dev/aot-dom';
+import { bind, useState } from '@crab-dev/aot-dom';
 import Button from '@crab-dev/rc-button';
 import FlowDiagram, { FlowEdge, FlowNode } from '../../src/index.js';
 
@@ -20,7 +20,7 @@ export default function FlowKeyboardDemo() {
     const [readOnly, setReadOnly] = useState(false);
     return <div className={scene}>
         <Button size="s" appearance="text" isSelected={readOnly} onClick={() => setReadOnly(value => !value)}>只读模式</Button>
-        <FlowDiagram nodes={nodes} edges={edge} width={276} height={220} layoutMode="manual"
+        <FlowDiagram stableScene nodes={nodes} edges={edge} width={276} height={220} layoutMode="manual"
             nodePositions={positions} keyboard={{
                 label: '巡检节点',
                 getNodeLabel: id => labels[id],
@@ -28,9 +28,10 @@ export default function FlowKeyboardDemo() {
                 onSelectNode: setSelected,
                 onMoveNode: readOnly ? undefined : (id, point) => setPositions(previous => ({ ...previous, [id]: point })),
             }}>
-            {({ nodeRects, routes }) => <>
-                {routes.signal && <FlowEdge points={routes.signal.points} />}
-                {nodes.map(({ id }) => <FlowNode key={id} {...nodeRects[id]} label={labels[id]}
+            {ctx => <>
+                {bind(() => ctx.routes.signal && <FlowEdge points={ctx.routes.signal.points} />, () => [ctx.routes.signal])}
+                {nodes.map(({ id }) => <FlowNode key={id} width={90} height={42}
+                    x={bind(() => ctx.nodeRects[id].x)} y={bind(() => ctx.nodeRects[id].y)} label={labels[id]}
                     strokeWidth={selected === id ? 3 : 1} draggable={!readOnly} onClick={() => setSelected(id)}
                     onDrag={(dx, dy) => setPositions(previous => {
                         const point = previous[id as keyof typeof previous];

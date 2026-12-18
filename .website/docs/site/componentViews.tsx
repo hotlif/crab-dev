@@ -1,3 +1,11 @@
+import { cx } from "@crab-dev/css";
+import * as baseStyles from "./styles/base.js";
+import * as contentStyles from "./styles/content.js";
+import * as layoutStyles from "./styles/layout.js";
+import * as pageLoadingStyles from "./styles/page-loading.js";
+import * as readingStyles from "./styles/reading.js";
+import * as responsiveStyles from "./styles/responsive.js";
+import * as surfacesStyles from "./styles/surfaces.js";
 import { bind, useCell, useLayoutEffect, useRef, useState, type Child } from "@crab-dev/aot-dom";
 import Tabs from "@crab-dev/rc-tabs";
 import { useMediaQuery } from "@crab-dev/rc-hooks";
@@ -19,7 +27,7 @@ export default function ComponentViews({ name, page, packageControl, preview, ch
     const api = page.headings.find(item => item.depth === 2 && item.title === "API");
     const content = <PageSections page={{ ...page, headings: page.headings.filter(item => item !== api) }}
         preview={preview}>{children}</PageSections>;
-    if (!load && !api) return <><div className="crab-docs-page-hero">{packageControl}</div>{content}</>;
+    if (!load && !api) return <><div className={cx(pageLoadingStyles.pageHero, "crab-docs-page-hero")}>{packageControl}</div>{content}</>;
 
     const compact = useMediaQuery("(max-width: 879px)");
     const frame = useRef<HTMLDivElement>(null);
@@ -57,18 +65,18 @@ export default function ComponentViews({ name, page, packageControl, preview, ch
     }, []);
     const items = [
         ...(load ? [{
-            key: "prototype", className: "crab-docs-view-tab", label: "设计原型", icon: <SiteIcon name="prototype" />,
+            key: "prototype", className: cx(readingStyles.viewTab, "crab-docs-view-tab"), label: "设计原型", icon: <SiteIcon name="prototype" />,
             children: <InlinePrototypeContext.Provider value={prototypePaths[name]}>
                 {bind(() => visited() && <InlineExample load={load} />, () => [visited()])}
             </InlinePrototypeContext.Provider>,
         }] : []),
-        { key: "preview", className: "crab-docs-view-tab", label: "组件预览", icon: <SiteIcon name="preview" />, children: content },
-        ...(api ? [{ key: "api", className: "crab-docs-view-tab", label: "API", icon: <SiteIcon name="code" />, children: <div className="crab-docs-prose" ref={setHost} /> }] : []),
+        { key: "preview", className: cx(readingStyles.viewTab, "crab-docs-view-tab"), label: "组件预览", icon: <SiteIcon name="preview" />, children: content },
+        ...(api ? [{ key: "api", className: cx(readingStyles.viewTab, "crab-docs-view-tab"), label: "API", icon: <SiteIcon name="code" />, children: <div className={cx(baseStyles.prose, contentStyles.prose, readingStyles.prose, responsiveStyles.prose, surfacesStyles.prose, "crab-docs-prose")} ref={setHost} /> }] : []),
     ];
     return <ApiPanelHost.Provider value={host}>
-        {compact() && <div className="crab-docs-page-hero">{packageControl}</div>}
-        <div ref={frame} className="crab-docs-view-frame">
-            <Tabs aria-label="组件文档" type="pill" className="crab-docs-component-views"
+        {compact() && <div className={cx(pageLoadingStyles.pageHero, "crab-docs-page-hero")}>{packageControl}</div>}
+        <div ref={frame} className={cx(layoutStyles.viewFrame, readingStyles.viewFrame, "crab-docs-view-frame")}>
+            <Tabs aria-label="组件文档" type="pill" className={cx(readingStyles.componentViews, "crab-docs-component-views")}
                 items={items} value={view} tabBarExtraContent={compact() ? undefined : { right: packageControl }}
                 onValueChange={key => {
                     const node = frame.current;

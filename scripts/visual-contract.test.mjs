@@ -13,7 +13,7 @@ import { visualCaptureScope } from './visual/argument-intent.mjs';
 import { prepareFirefoxDisplay } from './visual/firefox-display.mjs';
 import { linuxVisualImage } from './visual/environment.mjs';
 import { createHash } from 'node:crypto';
-import { mkdtemp, mkdir, readFile, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { glob, mkdtemp, mkdir, readFile, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { workbenchCatalog } from '../components/rc-theme/docs/workbench-catalog.mjs';
@@ -346,4 +346,23 @@ test("component visual axes require real demos, distinct cases and explained exc
     const spec = { schemaVersion: 1, demo: "basic.demo.tsx", sizes: ["s"], densities: ["standard"], states: ["default"], notApplicable: { error: "No error state" } };
     assert.deepEqual(validateVisualSpec(spec, ["basic.demo.tsx"]), []);
     for (const invalid of [{ demo: "missing.demo.tsx" }, { sizes: [] }, { states: ["default", "default"] }, { densities: ["dense"] }, { notApplicable: { error: "" } }]) assert.ok(validateVisualSpec({ ...spec, ...invalid }, ["basic.demo.tsx"]).length > 0);
+});
+
+function hasGlobalClass(source) {
+    for (const [, body] of source.matchAll(/\bglobalStyle\s*`([^`]*)`/g)) {
+        const css = body.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\$\{[^}]*\}/g, 'value');
+        if (/(?:^|[{};])[^{};]*\.[a-zA-Z_-][^{};]*\{/.test(css)) return true;
+    }
+    return false;
+}
+
+test('global styles reserve class selectors for scoped css', async () => {
+    assert.equal(hasGlobalClass('globalStyle`:root { --gap: ${token.space.sm}; opacity: .5; }`'), false);
+    assert.equal(hasGlobalClass('globalStyle`@media (width > 40rem) { main .panel:hover { color: red; } }`'), true);
+    assert.equal(hasGlobalClass('globalStyle`.${panel} { display: grid; }`'), true);
+    const violations = [];
+    for await (const file of glob(['components/*/{src,docs}/**/*.{ts,tsx}', '.website/docs/site/**/*.{ts,tsx}'])) {
+        if (hasGlobalClass(await readFile(file, 'utf8'))) violations.push(file);
+    }
+    assert.deepEqual(violations, [], 'Use css and bind the generated class in the owning component');
 });

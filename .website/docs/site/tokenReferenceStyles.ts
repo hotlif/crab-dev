@@ -1,4 +1,4 @@
-import { css, defineTokens, globalStyle } from "@crab-dev/css";
+import { css, defineTokens } from "@crab-dev/css";
 import token from "@crab-dev/rc-token-semantic";
 import globalToken from "@crab-dev/rc-token-global";
 
@@ -6,12 +6,9 @@ import globalToken from "@crab-dev/rc-token-global";
 const stage = defineTokens({ column: "128px", rowLabel: "144px", touch: "44px", swatch: "56px", sample: "64px", line: "8px", detail: "176px", layerWidth: "144px", layerHeight: "72px", scene: "176px", stroke: "1px", focus: "2px" });
 
 // Reference chapters need extra separation between complete token catalogues.
-// eslint-disable-next-line @typescript-eslint/no-unused-expressions
-globalStyle`
-    .crab-docs-prose:has(.tgr-item) > h2 { margin-top: ${globalToken.space[12]}; }
-`;
 
 export const referenceStyle = css`
+    .crab-docs-prose:has(&) > h2 { margin-top: ${globalToken.space[12]}; }
     min-width: 0;
     margin-block: ${token.space["group-gap"]};
     color: ${token.color.text.primary};

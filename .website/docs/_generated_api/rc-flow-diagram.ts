@@ -116,6 +116,11 @@ export interface FlowDiagramProps {
     "onEmptyClick"?: () => void;
 
     /**
+     * 保留场景实例。位置更新时请通过 bind(() => ctx.nodeRects[id].x) 等读取最新几何，避免解构快照。
+     */
+    "stableScene"?: boolean;
+
+    /**
      * render prop：在画布上下文中渲染流程图内容
      */
     "children": (ctx: FlowDiagramRenderContext) => Child;

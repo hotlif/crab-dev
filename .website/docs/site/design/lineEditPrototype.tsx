@@ -1,3 +1,7 @@
+import { cx } from "@crab-dev/css";
+import * as engineeringStyles from "./engineering.styles.js";
+import * as prototypeStyles from "./styles.js";
+import * as systemStyles from "./systemStyles.js";
 import { useId, useRef, useState, type DOMEvent } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
@@ -5,7 +9,7 @@ import LineEdit, { type LineEditProps } from "@crab-dev/rc-line-edit";
 import { useSiteHref } from "../siteContext.js";
 import SiteIcon from "../siteIcon.js";
 import { DesignHero } from "./hero.js";
-import "./lineEditPrototype.styles.js";
+import * as lineEditPrototypeStyles from "./lineEditPrototype.styles.js";
 
 const initial = "北区巡检工作区";
 const reserved = "系统默认";
@@ -57,12 +61,12 @@ function CountedNameField({ value, label, supportingText, errorText, onValueChan
             event.currentTarget.ownerDocument.getElementById(inputId)?.focus();
             onValueChange?.("", { reason: "clear", event });
         }} /> : undefined;
-    return <div className="crab-line-edit-counted">
+    return <div className={lineEditPrototypeStyles.lineEditCounted}>
         <LineEdit {...props} id={inputId} label={label} value={value} onValueChange={onValueChange}
             suffix={clear} errorText={errorText} supportingText={supportingText}
             aria-describedby={`${id}-count`} />
-        <div className="crab-line-edit-field-support">
-            <span id={`${id}-count`} className="crab-line-edit-count" aria-label={`已输入 ${count} 个字符，最多 ${limit} 个字符`}>{count}/{limit}</span>
+        <div className={cx(lineEditPrototypeStyles.lineEditFieldSupport, "crab-line-edit-field-support")}>
+            <span id={`${id}-count`} className={cx(lineEditPrototypeStyles.lineEditCount, "crab-line-edit-count")} aria-label={`已输入 ${count} 个字符，最多 ${limit} 个字符`}>{count}/{limit}</span>
         </div>
     </div>;
 }
@@ -123,22 +127,22 @@ export default function LineEditPrototype() {
         }
     }
 
-    return <div className="crab-design-workspace" data-line-edit-prototype data-prototype-design={designSystem}>
+    return <div className={cx(engineeringStyles.workspace, lineEditPrototypeStyles.workspace, prototypeStyles.workspace, systemStyles.workspace, "crab-design-workspace")} data-line-edit-prototype data-prototype-design={designSystem}>
         <DesignHero section="组件原型" title="LineEdit 单行输入框" description={design.description}>
-            <nav className="crab-design-jump-links" aria-label="原型章节">
+            <nav className={cx(engineeringStyles.jumpLinks, "crab-design-jump-links")} aria-label="原型章节">
                 <a href="#line-edit-scenario">编辑工作区名称</a>
                 {<a href="#line-edit-placeholder">试用空值提示</a>}
                 <a href="#line-edit-states">{statesTitle}</a>
                 <a href="#line-edit-rules">交互规则</a>
             </nav>
         </DesignHero>
-        <div className="crab-design-body">
+        <div className={cx(engineeringStyles.body, prototypeStyles.body, "crab-design-body")}>
             <section id="line-edit-scenario" aria-labelledby="line-edit-scenario-title">
-                <div className="crab-design-section-head"><h2 id="line-edit-scenario-title">编辑工作区名称</h2></div>
-                <div className="crab-line-edit-board">
-                    <form className="crab-line-edit-form" aria-label="编辑工作区名称" onSubmit={submit} noValidate>
+                <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="line-edit-scenario-title">编辑工作区名称</h2></div>
+                <div className={lineEditPrototypeStyles.lineEditBoard}>
+                    <form className={lineEditPrototypeStyles.lineEditForm} aria-label="编辑工作区名称" onSubmit={submit} noValidate>
                         <h3>{design.title}</h3>
-                        <div className="crab-line-edit-fields">
+                        <div className={lineEditPrototypeStyles.lineEditFields}>
                             <CountedNameField ref={input} name="workspaceName" label="工作区名称" required
                                 autoComplete="off" appearance="outlined" size={design.size} placeholder="例如北区设备巡检"
                                 value={draft} supportingText={design.hint} errorText={error} onValueChange={edit}
@@ -146,27 +150,27 @@ export default function LineEditPrototype() {
                                 onCompositionEnd={event => { composing.current = false; edit(event.currentTarget.value); }}
                                 onKeyDown={handleInputKey} />
                         </div>
-                        <div className="crab-line-edit-footer">
+                        <div className={lineEditPrototypeStyles.lineEditFooter}>
                             <p role="status">{announcement}</p>
-                            <div className="crab-design-actions">
+                            <div className={cx(prototypeStyles.actions, "crab-design-actions")}>
                                 <Button type="button" appearance="text" onClick={restore}>{design.restore}</Button>
                                 <Button type="submit" appearance="primary">{design.save}</Button>
                             </div>
                         </div>
                     </form>
-                    <aside className="crab-line-edit-controls" aria-label="试用设置">
+                    <aside className={lineEditPrototypeStyles.lineEditControls} aria-label="试用设置">
                         <h3>载入试用值</h3>
-                        <div className="crab-design-actions">
+                        <div className={cx(prototypeStyles.actions, "crab-design-actions")}>
                             {examples.map(example => <Button key={example.label} appearance="outlined"
                                 onClick={() => { loadDraft(example.value); input.current?.focus(); }}>{example.label}</Button>)}
                         </div>
-                        <dl className="crab-line-edit-readout"><dt>已保存名称</dt><dd>{saved}</dd></dl>
+                        <dl className={cx(lineEditPrototypeStyles.lineEditReadout, "crab-line-edit-readout")}><dt>已保存名称</dt><dd>{saved}</dd></dl>
                     </aside>
                 </div>
             </section>
             <section id="line-edit-states" aria-labelledby="line-edit-states-title">
-                <div className="crab-design-section-head"><h2 id="line-edit-states-title">{statesTitle}</h2></div>
-                <div className="crab-line-edit-samples">
+                <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="line-edit-states-title">{statesTitle}</h2></div>
+                <div className={cx(lineEditPrototypeStyles.lineEditSamples, "crab-line-edit-samples")}>
                     <div id="line-edit-placeholder">
                         <h3>空值与占位提示</h3>
                         <LineEdit label="待编辑名称" size={design.size} placeholder="例如北区巡检"
@@ -200,14 +204,14 @@ export default function LineEditPrototype() {
                     <div>
                         <h3>长路径与后缀</h3>
                         <LineEdit label="工作区路径" defaultValue="/workspaces/north-inspection-and-equipment-monitoring"
-                            suffix={<span className="crab-line-edit-affix">内部</span>}
+                            suffix={<span className={lineEditPrototypeStyles.lineEditAffix}>内部</span>}
                             size={"large"} supportingText="可全选复制完整路径。窄屏可用方向键查看后面的文字。" />
                     </div>
                 </div>
             </section>
             <section id="line-edit-rules" aria-labelledby="line-edit-rules-title">
-                <div className="crab-design-section-head"><h2 id="line-edit-rules-title">交互规则</h2></div>
-                <div className="crab-line-edit-rules">
+                <div className={cx(engineeringStyles.sectionHead, prototypeStyles.sectionHead)}><h2 id="line-edit-rules-title">交互规则</h2></div>
+                <div className={lineEditPrototypeStyles.lineEditRules}>
                     <p>{design.decision}</p>
                     <dl>
                         <dt>标签与说明</dt><dd>上方标签标明用途。下方先显示错误，再显示建议，恢复后重新显示填写说明。</dd>

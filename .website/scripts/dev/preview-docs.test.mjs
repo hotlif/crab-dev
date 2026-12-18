@@ -106,3 +106,21 @@ test("大文本协商 Brotli 或 gzip，解压后的内容和原文一致", asyn
         assert.equal(await response.text(), content);
     }
 });
+
+test("版本化演示按客户端权重选择预压缩资源", async context => {
+    const origin = await preview(context);
+    const file = "federated-demos/ac/sha384-" + "b".repeat(32) + "/demo.js";
+    const { gzipSync, brotliCompressSync } = await import("node:zlib");
+    const content = "short";
+    await mkdir(path.dirname(path.join(root, file)), { recursive: true });
+    await writeFile(path.join(root, file), content);
+    await writeFile(path.join(root, file + ".gz"), gzipSync(content));
+    await writeFile(path.join(root, file + ".br"), brotliCompressSync(content));
+    for (const [accept, expected] of [["br, gzip", "br"], ["br;q=0.2, gzip", "gzip"], ["identity", null]]) {
+        const response = await fetch(origin + "/" + file, { headers: { "Accept-Encoding": accept } });
+        assert.equal(response.headers.get("content-encoding"), expected);
+        assert.equal(await response.text(), content);
+    }
+    const rejected = await fetch(origin + "/" + file, { headers: { "Accept-Encoding": "*;q=0" } });
+    assert.equal(rejected.status, 406);
+});

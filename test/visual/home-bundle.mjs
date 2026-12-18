@@ -1,3 +1,4 @@
+import { checkDemoRequests } from './demo-requests.mjs';
 import { configureBrowserEnvironment } from '../../scripts/visual/browser-environment.mjs';
 import { checkHomePaint } from './home-paint.mjs';
 import assert from 'node:assert/strict';
@@ -111,6 +112,8 @@ try {
         name + ' exceeds budget: ' + actual + ' > ' + limit + ' (+' + (actual - limit) + ')').join('\n'));
     await page.close();
     await checkDeferredStyles(browser, url);
+    await checkDemoPreload(browser, url);
+    await checkDemoRequests(browser, server);
     for (const viewport of [{ width: 390, height: 844 }, { width: 824, height: 841 }, { width: 1440, height: 900 }]) {
         await checkHomePaint(browser, url, viewport);
     }
@@ -147,5 +150,35 @@ async function checkDeferredStyles(browser, url) {
         assert.equal(width, 272, 'Mobile drawer should use the site width on first open');
     }
     assert.deepEqual(searchAssets, [], 'Opening navigation should not load search');
+    await page.close();
+}
+
+// Guard the request chain instead of wall-clock timings on shared CI machines.
+async function checkDemoPreload(browser, url) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const followUp = page.waitForResponse(response =>
+        response.url().includes('/validation.demo.') && response.url().endsWith('.js')
+        && response.request().resourceType() === 'fetch' && response.ok()
+    );
+    await page.goto(url + 'components/rc-form');
+    await page.locator('[data-component-hero="rc-form"] [data-federated-demo][aria-busy="false"]').waitFor();
+    const hints = await page.locator('link[rel=preload][as=fetch][href*="/federated-demos/"]').evaluateAll(
+        links => links.map(link => new URL(link.href).pathname)
+    );
+    assert.ok(hints.length <= 33, 'Too many speculative demo requests');
+    assert.equal(new Set(hints).size, hints.length, 'Duplicate demo preload');
+    assert.ok(hints.every(path => path.startsWith('/federated-demos/di/')));
+    assert.ok(!hints.some(path => path.endsWith('/wake-federation.json')));
+    const lock = await (await page.request.get(url + 'federated-demos/di/lock.json')).json();
+    const manifest = JSON.parse(lock.manifestText);
+    const demo = manifest.exposes['./demo'];
+    const startup = [manifest.remoteEntry, demo.entry, ...demo.css, ...demo.synchronousAssets];
+    assert.ok(!startup.some(asset => hints.some(path => path.endsWith(asset.url.slice(1)))),
+        'Wake already downloads startup assets');
+    assert.ok(hints.some(path => path.includes('/base.demo') && path.endsWith('.js')));
+    assert.ok(!hints.some(path => path.includes('/validation.demo')));
+    await followUp;
+    assert.equal(await page.locator('[data-component-demo-id] [data-federated-demo][aria-busy="false"]').count(), 0,
+        'Idle downloads should not mount offscreen form demos');
     await page.close();
 }

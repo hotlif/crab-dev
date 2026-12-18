@@ -1,3 +1,4 @@
+import * as feedbackStyles from "./styles/feedback.js";
 import { useContext, useEffect, useId, useState, createPortal, type ComponentType } from "@crab-dev/aot-dom";
 import { TutorialDirectoryContext } from "./siteContext.js";
 import { css } from "@crab-dev/css";
@@ -30,6 +31,9 @@ export interface TutorialRecord {
 }
 
 const lessonStyle = css`
+    container-type: inline-size;
+    & :is(section,article,figure) { min-width: 0; }
+    & pre { tab-size: 4; }
     display: grid;
     overflow-anchor: none;
     gap: ${token.space["group-gap"]};
@@ -164,6 +168,8 @@ const canvasStyle = css`
     }
 `;
 const directoryStyle = css`
+    & > strong { margin-bottom: ${token.space["component-gap"]}; font-size: ${token.font.size.caption}; font-weight: ${token.font.weight.label}; letter-spacing: .04em; color: ${token.color.text.secondary}; }
+    & [aria-current="step"] { font-weight: ${token.typography.title.large.emphasized['font-weight']}; color: ${token.color.selection.foreground}; background: var(--crab-docs-nav-selected); box-shadow: none; }
     display: grid;
     gap: ${token.space["component-gap"]};
     font-size: ${token.font.size.body};
@@ -351,7 +357,7 @@ export default function Tutorial({ tutorial }: { readonly tutorial: TutorialReco
                         )}
                     </div>
                 </Preview>
-                {copyError && <p className="crab-docs-copy-feedback" role="status">{copyError}</p>}
+                {copyError && <p className={feedbackStyles.copyFeedback} role="status">{copyError}</p>}
                 <nav className={actionsStyle} aria-label="教程翻页">
                     <Button disabled={index === 0} onClick={() => select(index - 1)}>
                         上一步

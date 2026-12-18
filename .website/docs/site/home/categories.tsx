@@ -1,3 +1,7 @@
+import { cx } from "@crab-dev/css";
+import * as categoriesStyles from "./categories.styles.js";
+import * as heroStyles from "./hero.styles.js";
+import * as sectionsStyles from "./sections.styles.js";
 import Button from "@crab-dev/rc-button";
 import type { HomeSectionProps } from "./hero.js";
 
@@ -12,22 +16,22 @@ const categories = [
 
 export default function HomeCategories({ href }: HomeSectionProps) {
     return (
-        <section className="crab-home-section crab-home-categories-section" id="components" aria-labelledby="component-title">
-            <header className="crab-home-section-heading">
+        <section className={cx(heroStyles.section, sectionsStyles.section, categoriesStyles.categoriesSection)} id="components" aria-labelledby="component-title">
+            <header className={cx(heroStyles.sectionHeading, sectionsStyles.sectionHeading, "crab-home-section-heading")}>
                 <h2 id="component-title">按用途查找组件</h2>
-                <Button appearance="text" aria-label="查看全部组件" className="crab-home-catalog-action" href={href("learn/components")}>查看全部组件 <span aria-hidden="true">→</span></Button>
+                <Button appearance="text" aria-label="查看全部组件" className={sectionsStyles.catalogAction} href={href("learn/components")}>查看全部组件 <span aria-hidden="true">→</span></Button>
             </header>
-            <div className="crab-home-categories">
+            <div className={categoriesStyles.categories}>
                 {categories.map((category) => (
-                    <article className="crab-home-category" id={category.id} aria-labelledby={`${category.id}-title`} key={category.id}>
-                        <div className="crab-home-category-panel">
+                    <article className={categoriesStyles.category} id={category.id} aria-labelledby={`${category.id}-title`} key={category.id}>
+                        <div className={cx(categoriesStyles.categoryPanel, "crab-home-category-panel")}>
                             <h3 id={`${category.id}-title`}>
                                 <svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                     <path d={category.path} />
                                 </svg>
                                 {category.title}
                             </h3>
-                            <nav className="crab-home-component-links" aria-label={`${category.title}组件`}>
+                            <nav className={cx(categoriesStyles.componentLinks, "crab-home-component-links")} aria-label={`${category.title}组件`}>
                                 {category.items.map(([label, slug]) => (
                                     <a key={slug} className="crab-home-category-link" href={href(`components/rc-${slug}`)}>{label}</a>
                                 ))}

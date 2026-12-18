@@ -1,3 +1,4 @@
+import { createPreviewHints } from "./federation/preview-assets.mjs";
 import { readFileSync } from "node:fs";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -68,14 +69,35 @@ ${critical}</style>`;
     return html.replace(sheet[0], () => head).replace("<body>", () => "<body>\n" + intro + "\n" + sheet[0]);
 }
 
-export function preloadDemo(html, files, slug, id) {
+export function preloadDemo(html, files, slug, id, hints = []) {
     if (isStandaloneDemo(slug + "/" + id) || html.includes("data-demo-preload")) return html;
     const scripts = files.filter(file => /^demoRuntime\.[a-f0-9]+\.js$/.test(file));
     const sheet = html.match(/<link rel="stylesheet" href="([^"]+)">/);
     if (!sheet || scripts.length !== 1) return html;
     const prefix = sheet[1].slice(0, sheet[1].lastIndexOf("/") + 1);
+    const link = path => `<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="${prefix}federated-demos/${path}">`;
+    // The lock embeds the manifest. Let text paint before competing with critical
+    // scripts and styles for the remaining connections.
+    const deferred = !hints.length ? "" : `<template data-demo-assets>
+${hints.map(link).join("\n")}
+</template>
+<script>
+(() => {
+    const assets = document.currentScript.previousElementSibling;
+    if (navigator.connection?.saveData || !window.PerformanceObserver?.supportedEntryTypes?.includes("paint")) return;
+    const page = location.pathname;
+    const observer = new PerformanceObserver(entries => {
+        if (!entries.getEntriesByName("first-contentful-paint").length) return;
+        observer.disconnect();
+        if (page === location.pathname) document.head.append(assets.content);
+        assets.remove();
+    });
+    observer.observe({ type: "paint", buffered: true });
+})();
+</script>`;
     return html.replace("</head>", () => `<link data-demo-preload rel="preload" as="script" href="${prefix}${scripts[0]}">
 <link rel="preload" as="fetch" crossorigin href="${prefix}federated-demos/${demoGroup(slug)}/lock.json">
+${deferred}
 </head>`);
 }
 
@@ -83,10 +105,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const index = resolve(process.argv[2] ?? "docs-dist", "index.html");
     const files = await readdir(dirname(index));
     await writeFile(index, preloadHomeFont(await readFile(index, "utf8"), files));
+    const hints = createPreviewHints(dirname(index));
     await Promise.all(Object.entries(componentPreviews).map(async ([slug, preview]) => {
         const page = resolve(dirname(index), "components", slug, "index.html");
         const html = await readFile(page, "utf8");
-        const updated = preloadDemo(html, files, slug, preview.id);
+        const updated = preloadDemo(html, files, slug, preview.id, await hints(slug, preview));
         if (updated !== html) await writeFile(page, updated);
     }));
 }

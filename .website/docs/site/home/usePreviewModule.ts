@@ -3,9 +3,11 @@ import { useEffect, useRef, useCell } from "@crab-dev/aot-dom";
 export function usePreviewModule<T extends object>(load: () => Promise<T>, margin: number, anchor = "#component-preview") {
     const placeholder = useRef<HTMLDivElement>(null);
     const [loaded, setLoaded] = useCell<T>();
+    const [startedAt, setStartedAt] = useCell<number | null>(null);
     const [failed, setFailed] = useCell(false);
     const [attempt, setAttempt] = useCell(0);
     const retry = () => {
+        setStartedAt(null);
         setFailed(false);
         setAttempt(value => value + 1);
     };
@@ -16,6 +18,7 @@ export function usePreviewModule<T extends object>(load: () => Promise<T>, margi
         let observer: IntersectionObserver | undefined;
         const start = () => {
             observer?.disconnect();
+            setStartedAt(performance.now());
             void load().then(module => {
                 if (active) setLoaded(module);
             }, () => {
@@ -35,5 +38,5 @@ export function usePreviewModule<T extends object>(load: () => Promise<T>, margi
             observer?.disconnect();
         };
     });
-    return { placeholder, loaded, failed, retry };
+    return { placeholder, startedAt, loaded, failed, retry };
 }

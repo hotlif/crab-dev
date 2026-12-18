@@ -1,6 +1,6 @@
 import { ErrorBoundary, bind, useCell, useLayoutEffect, type Child, type ComponentType } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
-import Spin from "@crab-dev/rc-spin";
+import { Loading, block } from "./ui/loading.js";
 import { ErrorFeedback } from "./ui/feedback.js";
 
 export type ExampleLoader = () => Promise<{ default: ComponentType }>;
@@ -55,7 +55,7 @@ export function InlineExample({
     // Reset only the live instance. Import the module again on explicit retry.
     return bind(() => {
         const loaded = result();
-        if (!loaded) return <Spin tip="正在加载当前步骤" />;
+        if (!loaded) return <Loading kind="prototype" label="正在加载当前步骤">{block("60%", "40px")}{block("100%", "18rem")}{block("70%")}</Loading>;
         if ("error" in loaded) return <PreviewFailure error={loaded.error} onRetry={retry} />;
         const Example = loaded.component;
         return (

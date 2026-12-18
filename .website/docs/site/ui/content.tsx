@@ -1,6 +1,14 @@
-import "../styles/content.js";
-import "../styles/preview.js";
-import "../styles/reading.js";
+import { cx } from "@crab-dev/css";
+import * as paletteStyles from "../paletteStyles.js";
+import * as baseStyles from "../styles/base.js";
+import * as feedbackStyles from "../styles/feedback.js";
+import * as navigationStyles from "../styles/navigation.js";
+import * as pageLoadingStyles from "../styles/page-loading.js";
+import * as responsiveStyles from "../styles/responsive.js";
+import * as surfacesStyles from "../styles/surfaces.js";
+import * as contentStyles from "../styles/content.js";
+import * as previewStyles from "../styles/preview.js";
+import * as readingStyles from "../styles/reading.js";
 import { bind, isMountable, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type DOMEvent } from "@crab-dev/aot-dom";
 
 import type * as UI from "@crab-dev/wake/docs";
@@ -15,7 +23,7 @@ import Dialog from "@crab-dev/rc-dialog";
 import LineEdit from "@crab-dev/rc-line-edit";
 
 import Segmented from "@crab-dev/rc-segmented";
-import { SpinIndicator } from "@crab-dev/rc-spin";
+import { Loading } from "./loading.js";
 import { useMediaQuery } from "@crab-dev/rc-hooks";
 import { resolveSiteHref } from "../siteContext.js";
 import { PageSections, watchFragment } from "../documentNavigation.js";
@@ -77,7 +85,7 @@ export function TableOfContents({
         : activeId;
     if (!visible.length) return null;
     return (
-        <nav className="crab-docs-toc" role="navigation" data-variant={variant} aria-label="本页目录">
+        <nav className={cx(contentStyles.toc, navigationStyles.toc)} role="navigation" data-variant={variant} aria-label="本页目录">
             <strong>本页内容</strong>
             {visible.map((heading) => (
                 <Button
@@ -108,13 +116,13 @@ function PackageName({ slug }: { slug: string }) {
             setMessage(text === name ? "请手动复制包名" : install);
         }
     }
-    return <div className="crab-docs-package">
+    return <div className={cx(readingStyles.packageInfo, "crab-docs-package")}>
         <code>{name}</code>
         <Button appearance="text" size="s" aria-label={`复制包名 ${name}`} title="复制包名"
             icon={<SiteIcon name="copy" />} onClick={() => copy(name)} />
-        {info && <span className="crab-docs-version" title={info.status}>v{info.version}</span>}
+        {info && <span className={readingStyles.version} title={info.status}>v{info.version}</span>}
         {gzipBytes !== undefined && (
-            <span className="crab-docs-component-size"
+            <span className={readingStyles.componentSize}
                 title="本包 ESM 与公开 CSS 的 gzip 体积，不含外部依赖和额外资源。实际增量取决于打包方式。">
                 {(gzipBytes / 1000).toFixed(2)} KB gzip
             </span>
@@ -174,17 +182,17 @@ export function Page({ page, previous, next, route, site, children }: UI.PagePro
     const hasFederatedHero = component && preview !== undefined && !isStandaloneDemo(`${packageName}/${preview.id}`);
     const exampleHref = page.headings.find(item => item.depth === 2 && (item.title === "示例" || item.title === "工作台示例"))?.href;
     const pageTail = !home && <>
-        <nav className="crab-docs-pager" role="navigation" aria-label="文档翻页">
+        <nav className={cx(contentStyles.pager, readingStyles.pager)} role="navigation" aria-label="文档翻页">
             {previous && <Button appearance="text" href={previous.href}
                 onClick={(event) => follow(event, previous.slug, route.navigate)}>
-                <span className="crab-docs-pager-label">← 上一篇</span><strong>{previous.title}</strong>
+                <span className={readingStyles.pagerLabel}>← 上一篇</span><strong>{previous.title}</strong>
             </Button>}
             {next && <Button appearance="text" href={next.href}
                 onClick={(event) => follow(event, next.slug, route.navigate)}>
-                <span className="crab-docs-pager-label">下一篇 →</span><strong>{next.title}</strong>
+                <span className={readingStyles.pagerLabel}>下一篇 →</span><strong>{next.title}</strong>
             </Button>}
         </nav>
-        <footer className="crab-docs-footer">
+        <footer className={readingStyles.footer}>
             <div><strong>Crab UI</strong><p>{designPresentation.footer}</p></div>
             <nav aria-label="页脚导航">
                 <Button appearance="text" href={route.href("guides/getting-started")}>开始使用</Button>
@@ -198,19 +206,19 @@ export function Page({ page, previous, next, route, site, children }: UI.PagePro
                 }} />
         </footer>
     </>;
-    if (designWorkspace) return <article ref={article} className="crab-docs-page" data-reading="true">
+    if (designWorkspace) return <article ref={article} className={cx(baseStyles.page, contentStyles.page, readingStyles.page, responsiveStyles.page, "crab-docs-page")} data-reading="true">
         {bind(() => children, () => [page.slug])}
         {pageTail}
     </article>;
     return (
-        <article ref={article} className="crab-docs-page" data-home={home} data-component={component} data-reading={!home && !catalog}
+        <article ref={article} className={cx(baseStyles.page, contentStyles.page, readingStyles.page, responsiveStyles.page, "crab-docs-page")} data-home={home} data-component={component} data-reading={!home && !catalog}
             onFocusCapture={revealDocumentLink}>
             <ComponentDemoScope key={page.slug} hasHero={hasFederatedHero}>
-            <div className="crab-docs-page-main">
+            <div className={cx(readingStyles.pageMain, "crab-docs-page-main")}>
                 {!home && (
-                    <div className="crab-docs-page-hero">
-                        <header className="crab-docs-page-heading">
-                            {!component && <div className="crab-docs-design-label">
+                    <div className={cx(pageLoadingStyles.pageHero, "crab-docs-page-hero")}>
+                        <header className={cx(contentStyles.pageHeading, readingStyles.pageHeading, responsiveStyles.pageHeading, "crab-docs-page-heading")}>
+                            {!component && <div className={cx(readingStyles.designLabel, "crab-docs-design-label")}>
                                 <SiteIcon name={catalog ? "components" : "learn"} />
                                 {designSystemRegistry[designSystem].fullName + " 文档"}
                             </div>}
@@ -231,7 +239,7 @@ export function Page({ page, previous, next, route, site, children }: UI.PagePro
                     packageControl={<PackageName slug={packageName} />}
                     preview={hasFederatedHero && <ComponentHeroPreview key={page.slug} name={packageName} exampleHref={exampleHref} />}>{children}</ComponentViews>
                     : !home && !catalog ? <PageSections key={page.slug} page={page}>{children}</PageSections>
-                    : <div className="crab-docs-prose">{bind(() => children, () => [page.slug])}</div>, () => [page.slug])}
+                    : <div className={cx(baseStyles.prose, contentStyles.prose, readingStyles.prose, responsiveStyles.prose, surfacesStyles.prose, "crab-docs-prose")}>{bind(() => children, () => [page.slug])}</div>, () => [page.slug])}
                 {pageTail}
             </div>
             </ComponentDemoScope>
@@ -245,7 +253,7 @@ function OtherCode({ code, children }: Pick<UI.CodeBlockProps, "code" | "childre
     const highlighted = Array.isArray(rendered) ? rendered : rendered == null ? [] : [rendered];
     const content = highlighted.length === lines.length ? highlighted : lines;
     return <pre tabIndex={0}><code>
-        {content.map((line, index) => <span className="crab-docs-code-line" key={index}>{line || "\n"}</span>)}
+        {content.map((line, index) => <span className={cx(contentStyles.codeLine, "crab-docs-code-line")} key={index}>{line || "\n"}</span>)}
     </code></pre>;
 }
 
@@ -258,7 +266,7 @@ export function CodeBlock({
     copyStatus,
 }: UI.CodeBlockProps) {
     return (
-        <figure className="crab-docs-code">
+        <figure className={cx(contentStyles.code, responsiveStyles.code, surfacesStyles.code, "crab-docs-code")}>
             <figcaption>
                 <span>{title || language || "代码"}</span>
                 <Button size="s" appearance="text" onClick={copy}>
@@ -272,7 +280,7 @@ export function CodeBlock({
             {isCodeHighlightLanguage(language ?? "")
                 ? <CodeHighlight code={code} aria-label={title || language || "代码"} />
                 : <OtherCode code={code}>{children}</OtherCode>}
-            {copyStatus === "error" && <p className="crab-docs-copy-feedback" role="status">复制失败，请重试或手动选择代码。</p>}
+            {copyStatus === "error" && <p className={feedbackStyles.copyFeedback} role="status">复制失败，请重试或手动选择代码。</p>}
         </figure>
     );
 }
@@ -311,8 +319,8 @@ export function ApiTable(props: Pick<UI.ApiTableProps, "symbol" | "description" 
     }, () => [props.symbol]);
     const sections = bind(() => groupApiProperties(props.symbol, props.properties), () => [props.symbol, props.properties]);
     return (
-        <section role="region" id={anchor} className="crab-docs-api" aria-label={`${props.symbol} 属性参考`}>
-            <div className="crab-docs-api-heading">
+        <section role="region" id={anchor} className={cx(contentStyles.api, "crab-docs-api")} aria-label={`${props.symbol} 属性参考`}>
+            <div className={cx(contentStyles.apiHeading, "crab-docs-api-heading")}>
                 <strong><a href={"#" + anchor}>{props.symbol}</a></strong>
                 <span>
                     {props.properties.length} / {props.total} 项属性
@@ -320,7 +328,7 @@ export function ApiTable(props: Pick<UI.ApiTableProps, "symbol" | "description" 
             </div>
             {props.description && <p>{props.description}</p>}
             <LineEdit
-                className="crab-docs-api-filter"
+                className={contentStyles.apiFilter}
                 ref={filterInput}
                 aria-label="筛选 API 属性"
                 placeholder="筛选属性…"
@@ -334,9 +342,9 @@ export function ApiTable(props: Pick<UI.ApiTableProps, "symbol" | "description" 
                 </ErrorFeedback>
             )}
             {() => sections().map(([kind, items]) => (
-                <div key={kind} className="crab-docs-api-group">
+                <div key={kind} className={contentStyles.apiGroup}>
                     <strong>{kind}</strong>
-                    <dl className="crab-docs-properties" aria-label={kind}>
+                    <dl className={cx(contentStyles.properties, responsiveStyles.properties, "crab-docs-properties")} aria-label={kind}>
                         {items.map(property => {
                             const id = anchor + "-" + property.name;
                             return <div key={property.name} id={id}>
@@ -348,8 +356,8 @@ export function ApiTable(props: Pick<UI.ApiTableProps, "symbol" | "description" 
                                 <dd>
                                     {property.description && !/^暂无说明。?$/.test(property.description) && <p>{property.description}</p>}
                                     <code>{property.type_text}</code>
-                                    {kind === "属性" && property.default_value != null && <span className="crab-docs-muted">默认值：<code>{property.default_value}</code></span>}
-                                    {property.since && <span className="crab-docs-muted"> 自 {property.since}</span>}
+                                    {kind === "属性" && property.default_value != null && <span className={cx(contentStyles.muted, "crab-docs-muted")}>默认值：<code>{property.default_value}</code></span>}
+                                    {property.since && <span className={cx(contentStyles.muted, "crab-docs-muted")}> 自 {property.since}</span>}
                                 </dd>
                             </div>;
                         })}
@@ -404,7 +412,7 @@ export function Demo(props: UI.DemoProps) {
     const inDialog = props.fullscreen || dialogSurface;
     const preview = (
         <div
-            className="crab-docs-demo-viewport"
+            className={previewStyles.demoViewport}
             data-viewport={props.viewport}
             data-background={props.background}
             data-padding={props.padding === "0" || props.padding === "0px" ? "none" : "default"}
@@ -414,13 +422,11 @@ export function Demo(props: UI.DemoProps) {
         </div>
     );
     return (
-        <section className="crab-docs-demo" aria-busy={props.loading}>
+        <section className={cx(previewStyles.demo, surfacesStyles.demo)} aria-busy={props.loading}>
             <h3>{props.title}</h3>
             <p>{props.description}</p>
             {props.loading && (
-                <div className="crab-docs-loading-status" role="status">
-                    <SpinIndicator /> 正在加载示例…
-                </div>
+                <Loading kind="demo" label="正在加载示例" />
             )}
             {props.error && (
                 <ErrorFeedback title="示例加载失败" detail={props.error}>
@@ -428,7 +434,7 @@ export function Demo(props: UI.DemoProps) {
                 </ErrorFeedback>
             )}
             {!inDialog && preview}
-            <div className="crab-docs-actions">
+            <div className={cx(baseStyles.actions, "crab-docs-actions")}>
                 <Button
                     aria-expanded={props.codeOpen}
                     aria-controls={codeId}
@@ -453,13 +459,13 @@ export function Demo(props: UI.DemoProps) {
                 <Button onClick={() => props.setFullscreen(true)}>全屏</Button>
                 <Button onClick={props.copy}>{props.copied ? "已复制" : "复制源码"}</Button>
             </div>
-            <div id={codeId} hidden={!props.codeOpen} className="crab-docs-code">
+            <div id={codeId} hidden={!props.codeOpen} className={cx(contentStyles.code, responsiveStyles.code, surfacesStyles.code, "crab-docs-code")}>
                 {props.codeOpen && (isCodeHighlightLanguage(props.sourceLanguage ?? "tsx")
                     ? <CodeHighlight code={props.source} aria-label={props.title} />
                     : <pre tabIndex={0}><code>{props.highlightedSource || props.source}</code></pre>)}
             </div>
             <Dialog
-                className="crab-docs-dialog crab-docs-fullscreen"
+                className={cx(paletteStyles.dialog, baseStyles.dialog, responsiveStyles.dialog, previewStyles.fullscreen, "crab-docs-dialog")}
                 data-theme={props.theme.resolved}
                 data-crab-design={design}
                 title={props.title}

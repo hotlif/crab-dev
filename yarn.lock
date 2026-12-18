@@ -500,17 +500,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@crab-dev/aot-dom@npm:0.4.1":
-  version: 0.4.1
-  resolution: "@crab-dev/aot-dom@npm:0.4.1"
-  checksum: 10c0/d152c063b7d4f861ae5a5647d6f0e02278297d1f8b0c52e57d93feff4ca2aa0efdf590f40eaacd4c449080b8e154328a9b3c41461c2c5357a1890e96353ae213
+"@crab-dev/aot-dom@npm:0.4.3":
+  version: 0.4.3
+  resolution: "@crab-dev/aot-dom@npm:0.4.3"
+  checksum: 10c0/d80e149389bc1a35d36a32883588860d8d23a9c111fe78b0c5f46d6025908188fcb24331cdeed9c9f00911c1cfc08a3d99b8cf7c6964657edfc9976b964dc4ef
   languageName: node
   linkType: hard
 
-"@crab-dev/css@npm:0.4.1":
-  version: 0.4.1
-  resolution: "@crab-dev/css@npm:0.4.1"
-  checksum: 10c0/c5e1cd2b9b580e1b9207f271ab2e03a1aaa111818d97370d70c22cccec13e5fb002422f988a10803e37d7032de1321b27b4d4418a4bdc3a0d31deec54411f9cd
+"@crab-dev/css@npm:0.4.3":
+  version: 0.4.3
+  resolution: "@crab-dev/css@npm:0.4.3"
+  checksum: 10c0/f7b3aa75b1a41c1d6e1b656759dc03199d14b4c830bc4e0ff01dd7040171d3c6749ddc2038adcc35daa1a937f8414301a66d03c9b98e95586297789c052090ba
   languageName: node
   linkType: hard
 
@@ -518,18 +518,18 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-alert@workspace:components/rc-alert"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -537,8 +537,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-app-main-layout@workspace:components/rc-app-main-layout"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-avatar": "workspace:*"
     "@crab-dev/rc-breadcrumbs": "workspace:*"
     "@crab-dev/rc-button": "workspace:*"
@@ -551,12 +551,12 @@ __metadata:
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@floating-ui/dom": "npm:^1.8.0"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -564,15 +564,15 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-auto-sizer@workspace:components/rc-auto-sizer"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -580,19 +580,19 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-avatar@workspace:components/rc-avatar"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-badge": "workspace:*"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -600,18 +600,18 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-badge@workspace:components/rc-badge"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -619,8 +619,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-bar-chart@workspace:components/rc-bar-chart"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-auto-sizer": "workspace:*"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-canvas": "workspace:*"
@@ -629,11 +629,11 @@ __metadata:
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -641,17 +641,17 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-breadcrumbs@workspace:components/rc-breadcrumbs"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -659,18 +659,18 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-button@workspace:components/rc-button"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-spin": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -678,17 +678,17 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-canvas@workspace:components/rc-canvas"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -696,8 +696,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-card@workspace:components/rc-card"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-avatar": "workspace:*"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
@@ -706,12 +706,12 @@ __metadata:
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -719,18 +719,18 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-checkbox@workspace:components/rc-checkbox"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -738,15 +738,15 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-code-highlight@workspace:components/rc-code-highlight"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -754,8 +754,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-color-picker@workspace:components/rc-color-picker"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-dropdown-container": "workspace:*"
@@ -765,12 +765,12 @@ __metadata:
     "@crab-dev/rc-slider": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -778,19 +778,19 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-component-preview@workspace:components/rc-component-preview"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-code-highlight": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     mdast-util-from-markdown: "npm:^2.0.0"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -798,17 +798,17 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-config-provider@workspace:components/rc-config-provider"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -816,8 +816,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-cron-picker@workspace:components/rc-cron-picker"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-dropdown-container": "workspace:*"
@@ -831,12 +831,12 @@ __metadata:
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -844,8 +844,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-date-picker@workspace:components/rc-date-picker"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-dropdown-container": "workspace:*"
@@ -855,13 +855,13 @@ __metadata:
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@floating-ui/dom": "npm:^1.8.0"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -869,8 +869,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-dialog@workspace:components/rc-dialog"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-date-picker": "workspace:*"
@@ -879,11 +879,11 @@ __metadata:
     "@crab-dev/rc-line-edit": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -891,19 +891,19 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-divider@workspace:components/rc-divider"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -911,8 +911,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-drawer@workspace:components/rc-drawer"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-dropdown-container": "workspace:*"
@@ -920,11 +920,11 @@ __metadata:
     "@crab-dev/rc-select": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -932,21 +932,21 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-dropdown-container@workspace:components/rc-dropdown-container"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-line-edit": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@floating-ui/dom": "npm:^1.8.0"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -954,18 +954,18 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-empty@workspace:components/rc-empty"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -973,8 +973,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-flex@workspace:components/rc-flex"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-auto-sizer": "workspace:*"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-card": "workspace:*"
@@ -985,11 +985,11 @@ __metadata:
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/rc-virtual": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -997,20 +997,20 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-flow-diagram@workspace:components/rc-flow-diagram"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-canvas": "workspace:*"
     "@crab-dev/rc-select": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/rc-tooltip": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     elkjs: "npm:^0.12.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1018,8 +1018,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-form@workspace:components/rc-form"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-checkbox": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
@@ -1034,11 +1034,11 @@ __metadata:
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/rc-tooltip": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1046,14 +1046,14 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-hooks@workspace:components/rc-hooks"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1061,19 +1061,19 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-line-chart@workspace:components/rc-line-chart"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-auto-sizer": "workspace:*"
     "@crab-dev/rc-canvas": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-empty": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1081,19 +1081,19 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-line-edit@workspace:components/rc-line-edit"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1101,19 +1101,19 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-masonry@workspace:components/rc-masonry"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-checkbox": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-select": "workspace:*"
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1121,8 +1121,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-menu@workspace:components/rc-menu"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-dropdown-container": "workspace:*"
@@ -1130,12 +1130,12 @@ __metadata:
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@floating-ui/dom": "npm:^1.8.0"
     "@types/node": "npm:26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1143,19 +1143,19 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-message@workspace:components/rc-message"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-spin": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1163,8 +1163,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-notification@workspace:components/rc-notification"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
@@ -1173,11 +1173,11 @@ __metadata:
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1185,8 +1185,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-number-edit@workspace:components/rc-number-edit"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
@@ -1194,12 +1194,12 @@ __metadata:
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1207,8 +1207,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-pagination@workspace:components/rc-pagination"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
@@ -1217,11 +1217,11 @@ __metadata:
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1229,8 +1229,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-pdf-editor@workspace:components/rc-pdf-editor"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-auto-sizer": "workspace:*"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-canvas": "workspace:*"
@@ -1249,12 +1249,12 @@ __metadata:
     "@crab-dev/rc-tree": "workspace:*"
     "@crab-dev/rc-virtual": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@embedpdf/pdfium": "npm:2.15.1"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1262,19 +1262,19 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-pie-chart@workspace:components/rc-pie-chart"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-auto-sizer": "workspace:*"
     "@crab-dev/rc-canvas": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-empty": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1282,18 +1282,18 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-prose@workspace:components/rc-prose"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-global": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1301,18 +1301,18 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-radio@workspace:components/rc-radio"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1320,8 +1320,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-realm@workspace:components/rc-realm"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-alert": "workspace:*"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
@@ -1329,12 +1329,12 @@ __metadata:
     "@crab-dev/rc-spin": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1342,15 +1342,15 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-router@workspace:components/rc-router"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-line-edit": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1358,19 +1358,19 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-scatter-chart@workspace:components/rc-scatter-chart"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-auto-sizer": "workspace:*"
     "@crab-dev/rc-canvas": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-empty": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1378,19 +1378,19 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-segmented@workspace:components/rc-segmented"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1398,8 +1398,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-select@workspace:components/rc-select"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-checkbox": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
@@ -1412,11 +1412,11 @@ __metadata:
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/rc-virtual": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1424,18 +1424,18 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-skeleton@workspace:components/rc-skeleton"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1443,17 +1443,17 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-slider@workspace:components/rc-slider"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1461,19 +1461,19 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-spin@workspace:components/rc-spin"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-switch": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1481,18 +1481,18 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-split-pane@workspace:components/rc-split-pane"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1500,19 +1500,19 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-switch@workspace:components/rc-switch"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1520,8 +1520,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-table-pro@workspace:components/rc-table-pro"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-auto-sizer": "workspace:*"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-checkbox": "workspace:*"
@@ -1536,11 +1536,11 @@ __metadata:
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/rc-tree": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1548,8 +1548,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-table@workspace:components/rc-table"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-auto-sizer": "workspace:*"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-checkbox": "workspace:*"
@@ -1566,13 +1566,13 @@ __metadata:
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/rc-virtual": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@faker-js/faker": "npm:^10.6.0"
     "@types/node": "npm:^26.6.6"
     jsonpath-plus: "npm:^11.3.0"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1580,19 +1580,19 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-tabs@workspace:components/rc-tabs"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1600,19 +1600,19 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-tag@workspace:components/rc-tag"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1620,20 +1620,20 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-text-edit@workspace:components/rc-text-edit"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1641,12 +1641,12 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-theme@workspace:components/rc-theme"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-token-global": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
@@ -1657,10 +1657,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-token-global@workspace:components/rc-token-global"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
@@ -1671,11 +1671,11 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-token-semantic@workspace:components/rc-token-semantic"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-token-global": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     prettier: "npm:^3.10.1"
     typescript: "npm:7.0.2"
@@ -1686,19 +1686,19 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-tooltip@workspace:components/rc-tooltip"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@floating-ui/dom": "npm:^1.8.0"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1706,8 +1706,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-tree@workspace:components/rc-tree"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-auto-sizer": "workspace:*"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-checkbox": "workspace:*"
@@ -1719,12 +1719,12 @@ __metadata:
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/rc-virtual": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     decimal.js: "npm:^10.6.0"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1732,17 +1732,17 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-virtual@workspace:components/rc-virtual"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-auto-sizer": "workspace:*"
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
-    "@crab-dev/aot-dom": ^0.4.1
+    "@crab-dev/aot-dom": ^0.4.3
   languageName: unknown
   linkType: soft
 
@@ -1750,8 +1750,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/standards-eslint-preset@workspace:standards/eslint-preset"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/wake": "npm:0.4.3"
     "@eslint/js": "npm:9.39.5"
     "@typescript-eslint/eslint-plugin": "npm:^8.73.0"
     "@typescript-eslint/parser": "npm:^8.73.0"
@@ -1769,59 +1769,59 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@crab-dev/standards-typescript-preset@workspace:standards/typescript-preset"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   languageName: unknown
   linkType: soft
 
-"@crab-dev/wake-darwin-arm64@npm:0.4.1":
-  version: 0.4.1
-  resolution: "@crab-dev/wake-darwin-arm64@npm:0.4.1"
+"@crab-dev/wake-darwin-arm64@npm:0.4.3":
+  version: 0.4.3
+  resolution: "@crab-dev/wake-darwin-arm64@npm:0.4.3"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"@crab-dev/wake-darwin-x64@npm:0.4.1":
-  version: 0.4.1
-  resolution: "@crab-dev/wake-darwin-x64@npm:0.4.1"
+"@crab-dev/wake-darwin-x64@npm:0.4.3":
+  version: 0.4.3
+  resolution: "@crab-dev/wake-darwin-x64@npm:0.4.3"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"@crab-dev/wake-linux-arm64-gnu@npm:0.4.1":
-  version: 0.4.1
-  resolution: "@crab-dev/wake-linux-arm64-gnu@npm:0.4.1"
+"@crab-dev/wake-linux-arm64-gnu@npm:0.4.3":
+  version: 0.4.3
+  resolution: "@crab-dev/wake-linux-arm64-gnu@npm:0.4.3"
   conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@crab-dev/wake-linux-x64-gnu@npm:0.4.1":
-  version: 0.4.1
-  resolution: "@crab-dev/wake-linux-x64-gnu@npm:0.4.1"
+"@crab-dev/wake-linux-x64-gnu@npm:0.4.3":
+  version: 0.4.3
+  resolution: "@crab-dev/wake-linux-x64-gnu@npm:0.4.3"
   conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@crab-dev/wake-win32-x64-msvc@npm:0.4.1":
-  version: 0.4.1
-  resolution: "@crab-dev/wake-win32-x64-msvc@npm:0.4.1"
+"@crab-dev/wake-win32-x64-msvc@npm:0.4.3":
+  version: 0.4.3
+  resolution: "@crab-dev/wake-win32-x64-msvc@npm:0.4.3"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
 
-"@crab-dev/wake@npm:0.4.1":
-  version: 0.4.1
-  resolution: "@crab-dev/wake@npm:0.4.1"
+"@crab-dev/wake@npm:0.4.3":
+  version: 0.4.3
+  resolution: "@crab-dev/wake@npm:0.4.3"
   dependencies:
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
-    "@crab-dev/wake-darwin-arm64": "npm:0.4.1"
-    "@crab-dev/wake-darwin-x64": "npm:0.4.1"
-    "@crab-dev/wake-linux-arm64-gnu": "npm:0.4.1"
-    "@crab-dev/wake-linux-x64-gnu": "npm:0.4.1"
-    "@crab-dev/wake-win32-x64-msvc": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
+    "@crab-dev/wake-darwin-arm64": "npm:0.4.3"
+    "@crab-dev/wake-darwin-x64": "npm:0.4.3"
+    "@crab-dev/wake-linux-arm64-gnu": "npm:0.4.3"
+    "@crab-dev/wake-linux-x64-gnu": "npm:0.4.3"
+    "@crab-dev/wake-win32-x64-msvc": "npm:0.4.3"
     clipboardy: "npm:5.3.2"
     open: "npm:11.0.4"
     string-width: "npm:9.0.0"
@@ -1838,7 +1838,7 @@ __metadata:
       optional: true
   bin:
     wake: dist/bin/wake.mjs
-  checksum: 10c0/49b8eabde108c5397192d008a5ad0838f27743e7e7dc7b6486312789bdd273aa165a396b4fa048b2398a66c4c107d2725be6e7896227d29ac371ac2f87299110
+  checksum: 10c0/06f2bf1d0b4be9033ddfdf20a8d866bae9df8ce8afba33ce9fe1f2b25d5ef1f36cb7b8383f21e58a523aca9723cf82c9fc01f25cec47a7b85c1a1165bdad6e47
   languageName: node
   linkType: hard
 
@@ -1847,8 +1847,8 @@ __metadata:
   resolution: "@crab-dev/website@workspace:.website"
   dependencies:
     "@babel/parser": "npm:^8.1.2"
-    "@crab-dev/aot-dom": "npm:0.4.1"
-    "@crab-dev/css": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
     "@crab-dev/rc-alert": "workspace:*"
     "@crab-dev/rc-app-main-layout": "workspace:*"
     "@crab-dev/rc-auto-sizer": "workspace:*"
@@ -1909,7 +1909,7 @@ __metadata:
     "@crab-dev/rc-tree": "workspace:*"
     "@crab-dev/rc-virtual": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     "@typescript/old": "patch:typescript@npm%3A6.0.2#optional!builtin<compat/typescript>"
     globals: "npm:^17.14.0"
@@ -5924,9 +5924,9 @@ __metadata:
     "@changesets/read": "npm:^1.0.1"
     "@commitlint/cli": "npm:^21.2.4"
     "@commitlint/config-conventional": "npm:^21.2.4"
-    "@crab-dev/aot-dom": "npm:0.4.1"
+    "@crab-dev/aot-dom": "npm:0.4.3"
     "@crab-dev/standards-typescript-preset": "workspace:^"
-    "@crab-dev/wake": "npm:0.4.1"
+    "@crab-dev/wake": "npm:0.4.3"
     "@manypkg/get-packages": "npm:^3.1.0"
     "@playwright/test": "npm:1.65.1"
     "@types/node": "npm:^26.6.6"
