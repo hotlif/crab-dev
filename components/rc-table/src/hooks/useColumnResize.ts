@@ -6,12 +6,27 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
     onColumnResize?: (columnName: string, width: number) => void
 }): {
     resizedWidths: Record<string, number>;
+    syncColumnWidths: (columns: { name: string; width?: number }[]) => void;
     handleResizeMouseDown: (columnIndex: number, e: DOMEvent<HTMLDivElement, MouseEvent>) => void;
     handleResizeKeyDown: (columnIndex: number, delta: number) => void;
     gridTemplateColumnsRef: Ref<number[]>;
 } {
 
     const [resizedWidths, setResizedWidths] = useState<Record<string, number>>({});
+    // Drop local overrides only when the owner changes the declared width.
+    const declaredWidths = useRef(new Map<string, number | undefined>());
+    const syncColumnWidths = (columns: { name: string; width?: number }[]) => {
+        const previous = declaredWidths.current;
+        const next = new Map(columns.map(column => [column.name, column.width] as const));
+        declaredWidths.current = next;
+        const changed = Object.keys(resizedWidths).filter(name => previous.get(name) !== next.get(name));
+        if (!changed.length) return;
+        setResizedWidths(current => {
+            const remaining = { ...current };
+            for (const name of changed) delete remaining[name];
+            return remaining;
+        });
+    };
     const resizeDragRef = useRef<{ columnName: string; startX: number; startWidth: number } | null>(null);
     const gridTemplateColumnsRef = useRef<number[]>([]) as Ref<number[]>;
     const pointer = useRef<number | null>(null);
@@ -117,5 +132,5 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
         };
     }, []);
 
-    return { get resizedWidths() { return resizedWidths; }, get handleResizeMouseDown() { return handleResizeMouseDown; }, get handleResizeKeyDown() { return handleResizeKeyDown; }, get gridTemplateColumnsRef() { return gridTemplateColumnsRef; } };
+    return { syncColumnWidths, get resizedWidths() { return resizedWidths; }, get handleResizeMouseDown() { return handleResizeMouseDown; }, get handleResizeKeyDown() { return handleResizeKeyDown; }, get gridTemplateColumnsRef() { return gridTemplateColumnsRef; } };
 }
