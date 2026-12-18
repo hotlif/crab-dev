@@ -15,7 +15,7 @@ export interface HomeSectionProps {
 }
 
 function AnimationStage() {
-    const { placeholder, loaded, failed, retry } = usePreviewModule(() => import("./heroPreview.js"), 120, "#hero-preview");
+    const { placeholder, startedAt, loaded, failed, retry } = usePreviewModule(() => import("./heroPreview.js"), 120, "#hero-preview");
     return (
         <div ref={placeholder} id="hero-preview" className={cx(introStyles.stage, motionStyles.siteEnter, "crab-home-stage crab-site-enter")}>
             {bind(() => {
@@ -23,7 +23,7 @@ function AnimationStage() {
                 if (module) return <module.default className={heroStyles.heroPreview} />;
                 return <div className={cx(heroStyles.heroPreview, introStyles.stageLoading, "crab-home-hero-preview crab-home-stage-loading")} aria-busy={!failed()}>
                     {failed() ? <Button onClick={retry}>重新加载组合演示</Button> :
-                        <Loading kind="hero" label="正在加载组合演示">{block("64%", "38px", "button")}{block("100%", "340px")}</Loading>}
+                        <Loading kind="hero" startedAt={startedAt()} label="正在加载组合演示">{block("64%", "38px", "button")}{block("100%", "340px")}</Loading>}
                 </div>;
             })}
         </div>

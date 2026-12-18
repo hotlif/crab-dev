@@ -1,7 +1,9 @@
-import type { Child } from "@crab-dev/aot-dom";
+import { useCell, useEffect, type Child } from "@crab-dev/aot-dom";
 import { css, keyframes } from "@crab-dev/css";
 import Skeleton, { type SkeletonVariant } from "@crab-dev/rc-skeleton";
 import { token } from "../../_build/style-tokens.mjs";
+
+export const loadingDelay = 300;
 
 const appear = keyframes`
     from { opacity: 0; }
@@ -20,8 +22,7 @@ const layout = css`
     min-width: 0;
     gap: 16px;
     align-content: center;
-    animation: ${appear} 120ms ease-out 150ms backwards;
-    &[data-loading=fields], &[data-loading=idle] { animation: none; }
+    &[data-shown="true"]:not([data-loading=fields]) { animation: ${appear} 120ms ease-out; }
     &[data-loading=menu], &[data-loading=search] {
         position: fixed;
         z-index: 100;
@@ -35,7 +36,7 @@ const layout = css`
         pointer-events: none;
     }
     @media (prefers-reduced-motion: reduce) {
-        & { animation-duration: 0s; }
+        &[data-shown="true"]:not([data-loading=fields]) { animation: none; }
     }
 `;
 
@@ -46,14 +47,29 @@ export function block(width = "100%", height = "1rem", variant: SkeletonVariant 
 }
 
 type Kind = "hero" | "fields" | "showcase" | "search" | "menu" | "navigation" | "document" | "code" | "table"
-    | "demo" | "prototype" | "results" | "idle";
+    | "demo" | "prototype" | "results";
 
-export function Loading({ kind, label, children }: { kind: Kind; label?: string; children?: Child }) {
-    return <div className={layout} data-loading={kind} role={label ? "status" : undefined}
-        aria-label={label} aria-hidden={!label}>
-        {children ?? (kind === "idle" ? <Skeleton active={false} role="presentation" aria-live="off" rows={2} /> : <>
+export function Loading({ kind, label, children, startedAt }: {
+    kind: Kind;
+    label?: string;
+    children?: Child;
+    /** null while a lazy import is still waiting for the viewport. */
+    startedAt?: number | null;
+}) {
+    const [shown, show] = useCell(false);
+    useEffect(() => {
+        if (startedAt === null) return;
+        const delay = startedAt === undefined ? loadingDelay : loadingDelay - (performance.now() - startedAt);
+        if (delay <= 0) { show(true); return; }
+        const timer = window.setTimeout(() => show(true), delay);
+        return () => window.clearTimeout(timer);
+    });
+    return <div className={layout} data-loading={kind} data-shown={shown()}
+        style={{ visibility: shown() ? "visible" : "hidden" }}
+        role={shown() && label ? "status" : undefined} aria-label={label} aria-hidden={!shown() || !label}>
+        {children ?? <>
             {block("38%", "1.25rem")}
             {block("100%", ".875rem", "text", kind === "navigation" ? 10 : kind === "code" ? 6 : 3)}
-        </>)}
+        </>}
     </div>;
 }

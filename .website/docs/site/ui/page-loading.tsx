@@ -4,7 +4,7 @@ import * as responsiveStyles from "../styles/responsive.js";
 import { bind, useEffect, useId, useState } from "@crab-dev/aot-dom";
 import type { PageLoadingProps } from "@crab-dev/wake/docs";
 import Skeleton from "@crab-dev/rc-skeleton";
-import { block } from "./loading.js";
+import { block, loadingDelay } from "./loading.js";
 
 function DocumentPlaceholder({ route, site }: PageLoadingProps) {
     const [stage, setStage] = useState<"waiting" | "loading" | "slow">("waiting");
@@ -19,7 +19,7 @@ function DocumentPlaceholder({ route, site }: PageLoadingProps) {
         // A new document starts at the top; Wake restores its final heading or
         // fragment focus when the real page is ready. Keep focus on navigation.
         window.scrollTo({ top: 0, behavior: "instant" });
-        const reveal = window.setTimeout(() => setStage("loading"), 150);
+        const reveal = window.setTimeout(() => setStage("loading"), loadingDelay);
         const slow = window.setTimeout(() => setStage("slow"), 6000);
         return () => {
             window.clearTimeout(reveal);

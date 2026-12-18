@@ -340,7 +340,7 @@ export default function ComponentDemo({ demo, presentation = "interactive", onTh
                                         component === "rc-button" ? "button" : "rect")}
                                 </>}
                                 {demo.density !== "compact" && block("70%")}
-                            </Loading> : <Loading kind="idle" />}
+                            </Loading> : <div data-loading="idle" aria-hidden="true" />}
                         </div>
                     )}
                 </>

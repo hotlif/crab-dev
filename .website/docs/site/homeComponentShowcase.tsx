@@ -34,9 +34,9 @@ function toSize(value: SegmentedValue): ConfigSize {
     return value === "small" || value === "large" ? value : "medium";
 }
 
-export default function HomeComponentShowcase() {
+export default function HomeComponentShowcase({ previewStart }: { previewStart?: number | null }) {
     const id = useId();
-    const { placeholder, loaded: fields, failed, retry } = usePreviewModule(() => import("./home/showcaseFields.js"), 16);
+    const { placeholder, startedAt, loaded: fields, failed, retry } = usePreviewModule(() => import("./home/showcaseFields.js"), 16);
     const [preview, setPreview] = useState<Preview>(initialPreview());
     const patch = (change: Partial<Preview>) => setPreview(current => ({ ...current, ...change }));
     const root = useRef<HTMLElement>(null);
@@ -122,7 +122,7 @@ export default function HomeComponentShowcase() {
                 const module = fields();
                 return module ? <module.default id={id} mode={mode} preview={preview} patch={patch} brandColor={brandColors[preview.brandName]} /> : (
                     <div ref={placeholder} className={showcaseStyles.fieldsPlaceholder} aria-busy={!failed()}>
-                        {failed() ? <Button onClick={retry}>重新加载预览表单</Button> : <Loading kind="fields" label="正在加载预览表单"><PreviewCards /></Loading>}
+                        {failed() ? <Button onClick={retry}>重新加载预览表单</Button> : <Loading kind="fields" startedAt={previewStart ?? startedAt()} label="正在加载预览表单"><PreviewCards /></Loading>}
                     </div>
                 );
             }, () => [fields(), failed()])}

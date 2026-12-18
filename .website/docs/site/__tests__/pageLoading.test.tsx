@@ -1,6 +1,7 @@
 import { clock, describe, expect, it, mock } from "@crab-dev/wake/test";
 import { renderComponent, screen } from "@crab-dev/wake/test/dom";
 import type { PageLoadingProps } from "@crab-dev/wake/docs";
+import { Loading } from "../ui/loading.js";
 import PageLoading from "../ui/page-loading.js";
 import { flushSync } from "@crab-dev/aot-dom";
 
@@ -21,6 +22,27 @@ function props(title = "开始使用", slug = "/guides/getting-started"): PageLo
 const loadingArticle = () => screen.getByRole("heading", { level: 1 }).closest("article")!;
 
 describe("文档加载过渡", () => {
+    it("快速预览不显示或播报骨架，持续等待 300ms 才显示", async () => {
+        await clock.fake();
+        try {
+            const preview = await renderComponent(Loading, { kind: "demo", label: "预览" });
+            await clock.advanceBy(299);
+            flushSync();
+            expect(screen.queryByRole("status")).toBeNull();
+            await preview.unmount();
+            const fields = await renderComponent(Loading, { kind: "fields", label: "表单" });
+            await clock.advanceBy(299);
+            flushSync();
+            expect(screen.queryByRole("status")).toBeNull();
+            await clock.advanceBy(1);
+            flushSync();
+            expect(screen.getByRole("status").getAttribute("aria-label")).toBe("表单");
+            await fields.unmount();
+        } finally {
+            await clock.restore();
+        }
+    });
+
     it("已有首屏正文时只保留首页原有标题，文档路由仍显示加载状态", async () => {
         const intro = document.createElement("div");
         intro.id = "crab-first-view";
@@ -51,7 +73,7 @@ describe("文档加载过渡", () => {
             expect(status.closest('[aria-busy="true"]')).toBeNull();
             expect(status.textContent?.trim()).toBe("");
             expect(article.getAttribute("data-stage")).toBe("waiting");
-            await clock.advanceBy(149);
+            await clock.advanceBy(299);
             flushSync();
             expect(article.getAttribute("data-stage")).toBe("waiting");
             await clock.advanceBy(1);
@@ -61,7 +83,7 @@ describe("文档加载过渡", () => {
             expect(status.textContent).toContain("正在准备“开始使用”的内容");
             expect(article.querySelector('.crab-docs-page-load-body')?.getAttribute("aria-hidden")).toBe("true");
             expect(article.querySelectorAll("a, button, [tabindex]").length).toBe(0);
-            await clock.advanceBy(5850);
+            await clock.advanceBy(5700);
             flushSync();
             expect(article.getAttribute("data-stage")).toBe("slow");
             expect(status.textContent).toContain("准备好后会自动显示");

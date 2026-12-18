@@ -16,18 +16,18 @@ import { SiteReveal } from "./siteMotion.js";
 export { HomeHero, HomeCategories };
 
 function DeferredShowcase() {
-    const { placeholder, loaded: showcase, failed, retry } = usePreviewModule(() => import("./homeComponentShowcase.js"), 64);
+    const { placeholder, startedAt, loaded: showcase, failed, retry } = usePreviewModule(() => import("./homeComponentShowcase.js"), 64);
 
     // Keep the keyboard position stable if Tab reaches the section during import.
     return (
         <div ref={placeholder} tabIndex={showcase() || failed() ? -1 : 0} role="group" aria-label="组件预览区">
             {bind(() => {
                 const module = showcase();
-                return module ? <module.default /> : (
+                return module ? <module.default previewStart={startedAt()} /> : (
                     <div id="component-preview" className={cx(categoriesStyles.demo, heroStyles.demo, sectionsStyles.demo, "crab-home-demo")} aria-busy={!failed()}>
                         {failed() ? (
                             <Button onClick={retry}>重新加载组件预览</Button>
-                        ) : <Loading kind="showcase" label="正在加载组件预览">{block("22%", "2rem")}{block("100%", "2.5rem")}<PreviewCards /></Loading>}
+                        ) : <Loading kind="showcase" startedAt={startedAt()} label="正在加载组件预览">{block("22%", "2rem")}{block("100%", "2.5rem")}<PreviewCards /></Loading>}
                     </div>
                 );
             })}
