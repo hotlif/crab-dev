@@ -14,6 +14,7 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
     const [resizedWidths, setResizedWidths] = useState<Record<string, number>>({});
     const resizeDragRef = useRef<{ columnName: string; startX: number; startWidth: number } | null>(null);
     const gridTemplateColumnsRef = useRef<number[]>([]) as Ref<number[]>;
+    const pointer = useRef<number | null>(null);
     const resizeFrameRef = useRef<number | null>(null);
     const pendingResizeRef = useRef<{ columnName: string; width: number } | null>(null);
     const previousBodyStyleRef = useRef<{ body: HTMLElement; cursor: string; userSelect: string } | null>(null);
@@ -40,6 +41,7 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
                 userSelect: body.style.userSelect,
             };
         }
+        pointer.current = 'pointerId' in e ? Number(e.pointerId) : null;
         resizeDragRef.current = {
             columnName: column.name,
             startX: e.clientX,
@@ -88,9 +90,23 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
             resizeDragRef.current = null;
             restoreBodyStyles();
         };
+        const pointerMove = (event: Event) => {
+            if ((event as PointerEvent).pointerId === pointer.current) onMouseMove(event as PointerEvent);
+        };
+        const pointerEnd = (event: Event) => {
+            if ((event as PointerEvent).pointerId !== pointer.current) return;
+            onMouseUp(event as PointerEvent);
+            pointer.current = null;
+        };
+        target.addEventListener('pointermove', pointerMove);
+        target.addEventListener('pointerup', pointerEnd);
+        target.addEventListener('pointercancel', pointerEnd);
         target.addEventListener("mousemove", onMouseMove as EventListener);
         target.addEventListener("mouseup", onMouseUp as EventListener);
         return () => {
+            target.removeEventListener('pointermove', pointerMove);
+            target.removeEventListener('pointerup', pointerEnd);
+            target.removeEventListener('pointercancel', pointerEnd);
             target.removeEventListener("mousemove", onMouseMove as EventListener);
             target.removeEventListener("mouseup", onMouseUp as EventListener);
             if (resizeFrameRef.current !== null) cancelAnimationFrame(resizeFrameRef.current);
@@ -99,7 +115,7 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef }: {
             resizeDragRef.current = null;
             restoreBodyStyles();
         };
-    });
+    }, []);
 
     return { get resizedWidths() { return resizedWidths; }, get handleResizeMouseDown() { return handleResizeMouseDown; }, get handleResizeKeyDown() { return handleResizeKeyDown; }, get gridTemplateColumnsRef() { return gridTemplateColumnsRef; } };
 }

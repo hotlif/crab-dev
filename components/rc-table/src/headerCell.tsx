@@ -5,8 +5,8 @@ import token from "./token.js";
 import type { Align, ColumnType, MergeCell, Row, SortDirection } from "./types.js";
 import { getMergedCellSize } from "./util.js";
 import { type HTMLAttributes, type DOMEvent, type Child } from "@crab-dev/aot-dom";
-import type { DropSide } from "./hooks/useColumnDrag.js";
-import { draggableStyle, sortableRootStyle, titleInnerBaseStyle, sortTitleInnerStyle, sortIconWrapStyle, sortIconIdleStyle, sortIconActiveStyle, sortBadgeStyle, fixedHeaderBgStyle, fixedRightSpanStyle, fixedRightSpanWithBottomStyle, fixedRightSkipStyle, draggingStyle, skipCellStyle, dropLineBaseStyle, dropLineLeftStyle, dropLineRightStyle } from "./headerCell.styles.js";
+
+import { draggableStyle, sortableRootStyle, titleInnerBaseStyle, sortTitleInnerStyle, sortIconWrapStyle, sortIconIdleStyle, sortIconActiveStyle, sortBadgeStyle, fixedHeaderBgStyle, fixedRightSpanStyle, fixedRightSpanWithBottomStyle, fixedRightSkipStyle, skipCellStyle } from "./headerCell.styles.js";
 interface TableHeaderCellProps<T extends Row> extends HTMLAttributes<HTMLDivElement> {
     columnIndex: number,
     rowIndex: number,
@@ -20,8 +20,8 @@ interface TableHeaderCellProps<T extends Row> extends HTMLAttributes<HTMLDivElem
     isLastColumn?: boolean
     onResizeMouseDown?: (e: DOMEvent<HTMLDivElement, MouseEvent>) => void
     onResizeKeyboard?: (delta: number) => void
-    isDragging?: boolean
-    dropIndicatorSide?: DropSide | null
+    dragName?: string
+    dragGroup?: string | null
     isSortable?: boolean
     animateSort?: boolean
     sortState?: { direction: SortDirection; priority: number } | null
@@ -85,8 +85,8 @@ function TableHeaderCell<T extends Row>({
     isLastColumn,
     onResizeMouseDown,
     onResizeKeyboard,
-    isDragging,
-    dropIndicatorSide,
+    dragName,
+    dragGroup,
     isSortable,
     animateSort,
     sortState,
@@ -254,12 +254,6 @@ function TableHeaderCell<T extends Row>({
                 gridTemplateColumns,
                 mergeCell
             });
-            // drop 指示器放在合并 div 内，相对于整个分组/列的总宽度定位：
-            // 分组列头的根 div 只有第一个子列的宽度，合并 div 才覆盖全部子列宽度，
-            // 指示器在合并 div 内才能正确显示在分组的左/右边界（与 ag-grid 行为一致）。
-            // drag 事件也下沉到此 div：根 div 宽度仅为第一子列，超出部分的拖拽命中
-            // 此绝对定位 div，由此 div 直接处理并 stopPropagation 防止根 div 重复触发；
-            // e.currentTarget 为此 div 时 resolveDropSide 可用完整合并宽度正确计算 side。
             return (
                 <div
                     className={cx.call(undefined, css`
@@ -273,22 +267,9 @@ function TableHeaderCell<T extends Row>({
                         background-color: ${token.header['background-color']};
                     `, getMergedHeaderCellBorderStyle())}
                     style={{ width: px(width), height: px(height) }}
-                    draggable={isDraggable || undefined}
-                    onDragStart={restProps.onDragStart ? (e) => { e.stopPropagation(); restProps.onDragStart!(e); } : undefined}
-                    onDragOver={restProps.onDragOver ? (e) => { e.stopPropagation(); restProps.onDragOver!(e); } : undefined}
-                    onDrop={restProps.onDrop ? (e) => { e.stopPropagation(); restProps.onDrop!(e); } : undefined}
-                    onDragEnd={restProps.onDragEnd ? (e) => { e.stopPropagation(); restProps.onDragEnd!(e); } : undefined}
-                    onDragLeave={restProps.onDragLeave ? (e) => { e.stopPropagation(); restProps.onDragLeave!(e); } : undefined}
+                    data-table-span=""
                 >
                     {titleElement}
-                    {dropIndicatorSide && (
-                        <div
-                            aria-hidden
-                            className={cx.call(undefined, dropLineBaseStyle,
-                                dropIndicatorSide === 'left' ? dropLineLeftStyle : dropLineRightStyle
-                            )}
-                        />
-                    )}
                 </div>
             );
         }
@@ -296,7 +277,7 @@ function TableHeaderCell<T extends Row>({
         return titleElement;
     }
 
-    const isDraggable = !!restProps.draggable && !isSkipCell;
+    const isDraggable = dragName != null && !isSkipCell;
 
     return (
         <div
@@ -312,11 +293,15 @@ function TableHeaderCell<T extends Row>({
             fixed ? css`position: sticky;` : css`position: relative;`,
             isDraggable && draggableStyle,
             isSortable && sortableRootStyle,
-            isDragging && draggingStyle,
+
             isSkipCell && skipCellStyle,
             getFixedHeaderRootStyle(),
             className)}
             data-column-index={columnIndex}
+            data-table-column={dragName}
+            data-table-group={dragGroup ?? undefined}
+            tabIndex={isDraggable ? 0 : undefined}
+            aria-keyshortcuts={isDraggable ? "Space Enter ArrowLeft ArrowRight Escape" : undefined}
             {...restProps}
             role={isSkipCell ? undefined : "columnheader"}
             aria-hidden={isSkipCell || undefined}
@@ -333,6 +318,7 @@ function TableHeaderCell<T extends Row>({
                         height: 100%;
                         width: ${token['resize-handle'].width};
                         cursor: col-resize;
+                        touch-action: none;
                         z-index: 1;
                         &::after {
                             content: '';
@@ -351,6 +337,9 @@ function TableHeaderCell<T extends Row>({
                         }
                     `}
                     onMouseDown={onResizeMouseDown}
+                    onPointerDown={event => {
+                        if (event.pointerType !== 'mouse' && event.isPrimary) onResizeMouseDown(event);
+                    }}
                     role="separator"
                     aria-orientation="vertical"
                     aria-label={messages.table.resizeColumn(typeof column?.title === 'string' ? column.title : messages.table.currentColumn)}
@@ -362,8 +351,6 @@ function TableHeaderCell<T extends Row>({
                         const step = event.shiftKey ? 1 : 10;
                         onResizeKeyboard?.(event.key === "ArrowLeft" ? -step : step);
                     }}
-                    // 阻止 drag 事件，避免 resize handle 触发列拖拽
-                    draggable={false}
                     onDragStart={e => e.stopPropagation()}
                 />
             )}

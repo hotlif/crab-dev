@@ -416,12 +416,6 @@ function TableView<T extends Row>({
     // 供 handleResizeMouseDown 读取当前列宽
     useLayoutEffect(() => { gridTemplateColumnsRef.current = gridTemplateColumns; }, () => [gridTemplateColumns]);
 
-    // ====== 列拖拽排序 ======
-    const {
-        draggingColumnName, draggingGroupName, dropIndicator,
-        handleDragStart, handleDragOver, handleDrop, handleDragEnd, handleDragLeave
-    } = useColumnDrag({ sColumns, onColumnOrderChange, onGroupColumnOrderChange });
-
     // ====== 树形列解析 ======
     const readResolvedTreeColumn = bind(() => {
         if (!isTree) return undefined;
@@ -545,6 +539,12 @@ function TableView<T extends Row>({
         get indexedAxis() { return readIndexedAxis(); }, indexedRows: indexedData,
         viewportHeight: height, reservedTopHeight: reservedTopPx, reservedBottomHeight: showSummary ? summaryRowHeight : 0,
     });
+
+    useColumnDrag(interactionRootRef, () => ({
+        enabled: draggableColumns, columns: sColumns, widths: gridTemplateColumns, virtual: virtualRef.current,
+        left: readFixedLeftWidth(), right: readFixedRightWidth(),
+        onColumnOrderChange, onGroupColumnOrderChange,
+    }));
 
     const cellIdPrefix = useId();
     // Only a mounted virtual cell can be the grid's active descendant.
@@ -1152,40 +1152,6 @@ function TableView<T extends Row>({
                 const isChildDraggable = draggableColumns && r === 1 && !isSkipCell && !topLevelFixed
                     && !!(topLevelCell?.column?.children?.length);
 
-                // Drop 目标：所有行的非固定、非跳过单元格（scope 匹配由 handleDragOver 内部校验）
-                const isDropTarget = draggableColumns && !isSkipCell && !topLevelFixed;
-
-                // 当前是否正在被拖拽（顶层或子列）
-                const isDragging = draggingColumnName === columnName && draggingGroupName === currentScope;
-
-                // 顶层拖拽时 r>0 的单元格作为传播点：使用顶层列名和 null scope
-                // 子列拖拽时 r>0 的单元格作为真实 drop 目标：使用自身列名和父分组 scope
-                const isDragTopLevel = draggingGroupName === null;
-                const effectiveColumnName = isDragTopLevel && r > 0 ? topLevelColumnName : columnName;
-                const effectiveScope = isDragTopLevel && r > 0 ? null : currentScope;
-                const isSubCellPropagation = isDragTopLevel && r > 0;
-
-                // Drop 指示器显示条件：
-                //   顶层拖拽时 → 仅在 r=0 的顶层列头上显示（代表整个分组/列的边界）
-                //   子列拖拽时 → 仅在 r>0 的同一父分组内的子列上显示
-                const dropIndicatorSide = (() => {
-                    if (!isDropTarget || !dropIndicator) return null;
-                    if (draggingGroupName === null) {
-                        // 顶层拖拽：r=0 且列名匹配
-                        return r === 0 && dropIndicator.columnName === columnName ? dropIndicator.side : null;
-                    }
-                    // 子列拖拽：r>0 且在相同父分组内且列名匹配
-                    return r > 0 && draggingGroupName === topLevelColumnName && dropIndicator.columnName === columnName
-                        ? dropIndicator.side
-                        : null;
-                })();
-
-                const onDragStart = isTopLevelDraggable
-                    ? (e: Parameters<typeof handleDragStart>[2]) => handleDragStart(columnName, null, e)
-                    : isChildDraggable
-                        ? (e: Parameters<typeof handleDragStart>[2]) => handleDragStart(columnName, topLevelColumnName, e)
-                        : undefined;
-
                 const isSelectionCol = cell?.column?.name === SELECTION_COLUMN_NAME;
                 const selectionHeaderContent = (() => {
                     if (indexedRows || !isSelectionCol || isSkipCell || rowSelection?.type !== 'checkbox') return undefined;
@@ -1205,7 +1171,7 @@ function TableView<T extends Row>({
                 return (
                     <TableHeaderCell
                         dir={direction}
-                        key={`table-header-cell-${r}-${columnIndex}`}
+                        key={`table-header-cell-${r}-${columnIndex}-${columnName}`}
                         className={extraClassName}
                         columnIndex={columnIndex}
                         rowIndex={r}
@@ -1220,14 +1186,8 @@ function TableView<T extends Row>({
                         onResizeMouseDown={showResizeHandle ? (e) => handleResizeMouseDown(columnIndex, e): undefined}
                         onResizeKeyboard={showResizeHandle ? (delta) => handleResizeKeyDown(columnIndex, delta): undefined}
                         style={{ width: px(gridTemplateColumns[columnIndex]), ...extraStyle }}
-                        draggable={(isTopLevelDraggable || isChildDraggable) || undefined}
-                        isDragging={isDragging}
-                        dropIndicatorSide={dropIndicatorSide}
-                        onDragStart={onDragStart}
-                        onDragOver={isDropTarget ? (e) => handleDragOver(effectiveColumnName, effectiveScope, e, isSubCellPropagation): undefined}
-                        onDrop={isDropTarget ? (e) => handleDrop(effectiveColumnName, effectiveScope, e): undefined}
-                        onDragEnd={(isTopLevelDraggable || isChildDraggable) ? handleDragEnd : undefined}
-                        onDragLeave={isDropTarget ? handleDragLeave : undefined}
+                        dragName={isTopLevelDraggable || isChildDraggable ? columnName : undefined}
+                        dragGroup={isChildDraggable ? currentScope : undefined}
                         isSortable={!isSelectionCol && isLeafColumn && !isSkipCell && isSortable(columnName)}
                         animateSort={animateSort}
                         sortState={!isSelectionCol && isLeafColumn && !isSkipCell ? getSortState(columnName): null}
@@ -1390,6 +1350,7 @@ function TableView<T extends Row>({
         >
             <RcVirtual
                 gridRef={virtualRef}
+                data-table-viewport=""
                 data-table-sort-viewport={animateSort || undefined}
                 smoothWheel={smoothWheel}
                 onScrollPositionChange={tableHandle.onScrollPositionChange}
