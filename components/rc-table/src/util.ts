@@ -342,6 +342,16 @@ export function buildGroupedDisplayRows<T extends Row>(params: {
     const allPossibleGroupIds: Key[] = [];
     const displayRows: Array<T | InternalGroupRow<T>> = [];
 
+    // Separate runs of the same value are distinct groups. Use the same order
+    // when traversing collapsed branches so their controlled keys stay stable.
+    const occurrences = new Map<string, number>();
+    function groupKey(parent: string, level: number, value: string | null) {
+        const path = parent ? `${parent}>>>${value}` : `${GROUP_ROW_ID_PREFIX}::${level}::${value}`;
+        const run = occurrences.get(path) ?? 0;
+        occurrences.set(path, run + 1);
+        return run ? `${GROUP_ROW_ID_PREFIX}::run:${run}:${path}` : path;
+    }
+
     const isExpanded = (groupId: string) => {
         if (expandedSet == null) return defaultExpanded;
         return expandedSet.has(groupId);
@@ -362,9 +372,7 @@ export function buildGroupedDisplayRows<T extends Row>(params: {
 
         const flush = () => {
             if (currentBucket.length === 0) return;
-            const groupIdStr = ctx.parentGroupId === ""
-                ? `${GROUP_ROW_ID_PREFIX}::${ctx.level}::${currentKey}`
-                : `${ctx.parentGroupId}>>>${currentKey}`;
+            const groupIdStr = groupKey(ctx.parentGroupId, ctx.level, currentKey);
             const expanded = isExpanded(groupIdStr);
             const meta: GroupRowMeta<T> = {
                 groupId: groupIdStr,
@@ -442,9 +450,7 @@ export function buildGroupedDisplayRows<T extends Row>(params: {
         let currentBucket: T[] = [];
         const flushOne = () => {
             if (currentBucket.length === 0) return;
-            const id = parentId === ""
-                ? `${GROUP_ROW_ID_PREFIX}::${level}::${currentKey}`
-                : `${parentId}>>>${currentKey}`;
+            const id = groupKey(parentId, level, currentKey);
             allPossibleGroupIds.push(id);
             if (level < groupBy.length - 1) {
                 collectPossibleGroupIds(currentBucket, level + 1, id);

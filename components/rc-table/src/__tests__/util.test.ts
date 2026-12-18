@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@crab-dev/wake/test";
 import type { ColumnType, Row } from "../types.js";
 
-import { sortColumns, buildMergeCellLookup, getMergedCellSize, getMaxDepth, calculateColumnDepth, getBottomColumns, getHeaderCells, setValueByJsonPath } from "../util.js";
+import { buildGroupedDisplayRows, sortColumns, buildMergeCellLookup, getMergedCellSize, getMaxDepth, calculateColumnDepth, getBottomColumns, getHeaderCells, setValueByJsonPath } from "../util.js";
 
 describe("setValueByJsonPath", () => {
     it("updates nested objects and array elements without creating missing parents", () => {
@@ -718,5 +718,17 @@ describe("getHeaderCells", () => {
                 columnIndex: 2
             }
         ]);
+    });
+});
+
+describe("non-contiguous row groups", () => {
+    it("keeps repeated group paths distinct and stable across collapse", () => {
+        const rows = ["A", "B", "A"].map((region, id) => ({ id, dataRef: { region, dept: "HQ" } }));
+        const layout = (defaultExpanded: boolean) => buildGroupedDisplayRows({
+            rows, groupBy: ["$.region", "$.dept"], expandedSet: null, defaultExpanded,
+        });
+        const open = layout(true);
+        expect(new Set(open.allGroupIds).size).toBe(6);
+        expect(layout(false).allPossibleGroupIds).toEqual(open.allGroupIds);
     });
 });
