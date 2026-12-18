@@ -185,63 +185,27 @@ export class TreeDataUtil {
             const dragNode = newTreeData.find(element => element.id === dragNodeId);
             const targetNode = newTreeData.find(element => element.id === targetNodeId);
 
-            if (dragNode == null) {
-                return newTreeData;
-            }
-            if (targetNode == null) {
-                return newTreeData;
-            }
-            if (belongsToNode(dragNode, targetNode)) {
-                return newTreeData;
-            }
+            if (!dragNode || !targetNode || !canMoveNode(dragNode, targetNode, position)) return newTreeData;
 
-            const dragNodeIndex = newTreeData.findIndex(element => element.id === dragNode?.id);
-   
-            const targetNodes = newTreeData.filter(element => (element?.parent?.id ?? null) === (targetNode?.parent?.id ?? null)).sort(sortRules);
+            const inside = position === OverStateEnum.INSIDE;
+            const parent = inside ? targetNode : targetNode.parent;
+            const siblings = newTreeData.filter(node => node !== dragNode && (node.parent?.id ?? null) === (parent?.id ?? null)).sort(sortRules);
+            const index = inside ? siblings.length
+                : siblings.indexOf(targetNode) + (position === OverStateEnum.DOWN ? 1 : 0);
+            const before = siblings[index - 1];
+            const after = siblings[index];
+            const low = before?.priority ?? 0;
+            const high = after?.priority ?? 0;
+            const priority = !after ? low + 1 : !before && high <= 0 ? high - 1
+                : new Decimal(low).plus(high).div(2).toNumber();
 
-            let previousNode: Node | null = null;
-            let nextNode: Node | null = null;
-
-            const targetIndex = targetNodes.findIndex(element => element.id === targetNode?.id);
-
-            if (targetIndex === -1) {
-                throw new Error(`[TreeDataUtil::moveNodeOnDrag]: target node not found in the tree data.`);
-            }
-
-            if (targetIndex < targetNodes.length - 1) {
-                nextNode = targetNodes[targetIndex + 1];
-            }
-
-            if (targetIndex > 0) {
-                previousNode = targetNodes[targetIndex - 1];
-            }
-
-            if (position === OverStateEnum.UPWARD) {
-                newTreeData[dragNodeIndex].parent = targetNode?.parent ?? null;
-                if (previousNode != null) {
-                    newTreeData[dragNodeIndex].priority = new Decimal(previousNode?.priority ?? 0)
-                        .plus(new Decimal(targetNodes[targetIndex].priority ?? 0))
-                        .div(2).toNumber();
-                } else {
-                    if (targetNodes.length === 0) {
-                        newTreeData[dragNodeIndex].priority = 1;
-                    } else {
-                        newTreeData[dragNodeIndex].priority = new Decimal(targetNodes[0].priority ?? 0).div(2).toNumber();
-                    }
-                }
-
-            } else if (position === OverStateEnum.DOWN) {
-                newTreeData[dragNodeIndex].parent = targetNode?.parent ?? null;
-                if (nextNode != null) {
-                    newTreeData[dragNodeIndex].priority = new Decimal(nextNode?.priority ?? 0)
-                        .plus(new Decimal(targetNodes[targetIndex].priority ?? 0))
-                        .div(2).toNumber();
-                } else {
-                    newTreeData[dragNodeIndex].priority = (targetNodes[targetIndex].priority ?? 0) + 1;
-                }
-            } else if (position === OverStateEnum.INSIDE) {
-                newTreeData[dragNodeIndex]!.parent = targetNode ?? null;
-                newTreeData[dragNodeIndex]!.priority = newTreeData.filter(element => element?.parent?.id === (targetNode?.id ?? null)).length + 1;
+            dragNode.parent = parent;
+            if ((!before || priority > low) && (!after || priority < high)) {
+                dragNode.priority = priority;
+            } else {
+                // Equal or exhausted numeric gaps need a stable order within this sibling group.
+                siblings.splice(index, 0, dragNode);
+                siblings.forEach((node, i) => { node.priority = i + 1; });
             }
             return newTreeData.slice();
         })
@@ -362,4 +326,11 @@ export const loadDataFunc = async ({
     } else {
         return [];
     }
+}
+
+
+export function canMoveNode(source: Node, target: Node, position: OverStateEnum): boolean {
+    return !source.disabled && !target.disabled && source.id !== target.id
+        && (position !== OverStateEnum.INSIDE || target.type === NodeType.FOLDER)
+        && !belongsToNode(source, target);
 }

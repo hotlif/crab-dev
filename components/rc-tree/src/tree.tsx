@@ -2,7 +2,7 @@ import { ConfigBoundary, useConfig, componentDensityMetrics, densityStyles, type
 import { bind, createPortal, useEffect, useLayoutEffect, useState, useRef, useId } from "@crab-dev/aot-dom";
 import type { Key, Component, Child, HTMLAttributes, DOMEvent, SetStateAction, Dispatch } from "@crab-dev/aot-dom";
 import { css, cx } from "@crab-dev/css";
-import { useTreeDrag } from './tree-drag.js';
+import { dragKey, useTreeDrag } from './tree-drag.js';
 import type { TreeDragAbortEvent, TreeDragCancelEvent, TreeDragContext, TreeDragEndEvent, TreeDragMoveEvent, TreeDragOverEvent, TreeDragPendingEvent, TreeDragStartEvent } from './drag-types.js';
 import RcVirtual, { type VirtualHandle } from "@crab-dev/rc-virtual";
 import { useAnimatedRows, useKeyDown, useMediaQuery, useControllableValue } from "@crab-dev/rc-hooks";
@@ -50,6 +50,9 @@ interface TreeBaseProps extends Omit<
      * 设置节点可拖拽
      */
     draggable?: boolean
+
+    /** 平滑处理鼠标滚轮，触控板与减少动态效果模式直接跟随输入。默认开启。 */
+    smoothWheel?: boolean
 
     /**
      * 拖拽放置前的校验回调，返回 false 则阻止此次放置。
@@ -215,6 +218,7 @@ const Tree: Component<TreeProps> = ({
     selectedKeys: selectedKeysProp,
     defaultSelectedKeys,
     draggable = false,
+    smoothWheel = true,
     showLine,
     size: sizeProp,
     density: densityProp,
@@ -284,6 +288,10 @@ const Tree: Component<TreeProps> = ({
     const contextMenuDivRef = useRef<HTMLDivElement>(null);
     const drag = useTreeDrag(divRef, () => ({
         treeData, draggable, allowDrop, onDragAbort, onDragPending,
+        rows: () => displayedNodes(), grid: gridRef.current,
+        expand: node => {
+            if (!expandedKeys.includes(node.id) && node.loadState !== LoadStateType.LOADING) onExpanded({ node });
+        },
         onDragStart, onDragMove, onDragOver, onDragEnd, onDragCancel,
     }));
 
@@ -338,14 +346,49 @@ const Tree: Component<TreeProps> = ({
         return getDisplayedNodes(_displayedNodes);
     }, () => [treeData, expandedKeys, filterTreeNode]);
 
+    // A lazy expansion becomes visible when its children arrive. Keep pending
+    // keys out of the motion trigger so unrelated data updates stay immediate.
+    const readyExpanded = bind(() => {
+        const pending = new Set(treeData.filter(node => node.loadState === LoadStateType.LOADING).map(node => node.id));
+        return expandedKeys.filter((key): key is Node['id'] => typeof key !== 'bigint' && !pending.has(key));
+    }, () => [treeData, expandedKeys]);
+    const expansionTrigger = bind(() => JSON.stringify(readyExpanded()), () => [readyExpanded()]);
     const motionRows = useAnimatedRows(displayedNodes, {
         keyFor: node => node.id,
         sizeFor: resolveNodeHeight,
-        get trigger() { return JSON.stringify(expandedKeys); },
+        get trigger() { return expansionTrigger(); },
         rootRef: divRef,
         motionProperty: '--tree-row-motion',
         get enabled() { return drag.active() === null && !filterTreeNode; },
     });
+    // During drag and large expansions the virtual grid commits final sizes
+    // immediately. Fade only mounted children, leaving hit rectangles stable.
+    const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+    const previousExpanded = useRef(new Set(readyExpanded()));
+    useLayoutEffect(() => {
+        const previous = previousExpanded.current;
+        previousExpanded.current = new Set(readyExpanded());
+        if (filterTreeNode || reducedMotion()) return;
+        const added = new Set(readyExpanded().filter(key => !previous.has(key)).map(dragKey));
+        if (!added.size) return;
+        const animations: Animation[] = [];
+        // Let the virtual grid commit its rows before paint, without waiting a frame.
+        let cancelled = false;
+        queueMicrotask(() => {
+            if (cancelled) return;
+            const rows = divRef.current?.querySelectorAll<HTMLElement>('[data-tree-parent]:not([data-moving])');
+            rows?.forEach(row => {
+                if (added.has(row.dataset.treeParent!) && row.closest('[data-tree-root]') === divRef.current && row.animate) {
+                    animations.push(row.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' }));
+                }
+            });
+        });
+        return () => {
+            cancelled = true;
+            animations.forEach(animation => animation.cancel());
+        };
+    }, () => [expansionTrigger(), reducedMotion(), filterTreeNode]);
+
     const selectedId = () => selectedKeys[selectedKeys.length - 1];
     const selectedIndex = () => displayedNodes().findIndex(node => node.id === selectedId());
     useLayoutEffect(() => {
@@ -543,6 +586,7 @@ const Tree: Component<TreeProps> = ({
             nodes.push(
                 <div
                     key={node.id}
+                    data-tree-parent={node.parent ? dragKey(node.parent.id) : undefined}
                     inert={motionRow.exiting}
                     aria-hidden={motionRow.exiting || undefined}
                     data-moving={motionRow.exiting || motionRow.size !== resolveNodeHeight(node) || undefined}
@@ -584,13 +628,22 @@ const Tree: Component<TreeProps> = ({
                     position: fixed;
                     z-index: ${token['context-menu']['z-index']};
                     pointer-events: none;
+                    box-sizing: border-box;
+                    display: flex;
+                    align-items: center;
+                    padding-inline: 0.75rem;
+                    overflow: hidden;
+                    white-space: nowrap;
+                    color: ${token.root.color};
+                    background: ${token.node["background-color-selected"]};
+                    opacity: 0.92;
                     border-radius: 4px;
                     box-shadow: ${token["drag-overlay"]["box-shadow"]};
                 `}
                 style={() => ({
-                    top: (drag.bounds()?.top ?? 0) + 'px',
+                    top: ((drag.bounds()?.top ?? 0) + (drag.bounds()?.height ?? 0) + 6) + 'px',
                     left: (drag.bounds()?.left ?? 0) + 'px',
-                    width: width + 'px',
+                    width: Math.min(width, 320) + 'px',
                     height: resolveNodeHeight(drag.active()) + 'px',
                 })}
             >
@@ -603,6 +656,7 @@ const Tree: Component<TreeProps> = ({
     return (
         <div
             ref={divRef}
+            data-tree-root=""
             tabIndex={0}
             dir={restProps.dir}
             role={role}
@@ -713,6 +767,8 @@ const Tree: Component<TreeProps> = ({
             <RcVirtual
                 {...restProps}
                 gridRef={gridRef}
+                data-tree-viewport=""
+                smoothWheel={smoothWheel}
                 gridTemplateColumns={columns}
                 gridTemplateRows={gridTemplateRows}
                 viewportWidth={width}

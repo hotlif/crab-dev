@@ -212,10 +212,20 @@ describe("TreeDataUtil", () => {
             const moved = treeData.find((n) => n.id === "other");
             expect(moved?.parent?.id).toBe("parent");
         });
-        it("throws when target node not in filtered target nodes", () => {
-            // This is hard to trigger normally since targetNode is from the same data,
-            // but if targetNodes filtered by parent doesn't include it, it throws
-            // We'll rely on normal coverage from the findIndex === -1 path
+        it("rejects self, disabled targets and insertion into files", () => {
+            child2.type = NodeType.FILE;
+            util.moveNodeOnDrag("c1", "c2", OverStateEnum.INSIDE);
+            expect(child1.parent).toBe(parent);
+            util.moveNodeOnDrag("c1", "c1", OverStateEnum.INSIDE);
+            expect(child1.parent).toBe(parent);
+            child2.disabled = true;
+            util.moveNodeOnDrag("c1", "c2", OverStateEnum.DOWN);
+            expect(child1.priority).toBe(1);
+        });
+        it("preserves insertion order for equal priorities", () => {
+            child1.priority = child2.priority = child3.priority = 0;
+            util.moveNodeOnDrag("c3", "c2", OverStateEnum.UPWARD);
+            expect(getLoadReadyTreeNodeData(parent, treeData).map(node => node.id)).toEqual(["c1", "c3", "c2"]);
         });
         it("handles nodes with undefined priority (defaults to 0)", () => {
             child1.priority = undefined;
@@ -231,14 +241,9 @@ describe("TreeDataUtil", () => {
             treeData = [parent, child1, child2, child3];
             util.moveNodeOnDrag("c1", "c3", OverStateEnum.DOWN);
             const moved = treeData.find((n) => n.id === "c1");
-            // c3 has undefined priority → sorted to front (priority 0), so
-            // nextNode exists (c2 with priority 2), result = (0 + 2) / 2 = 1
-            // But c1 is dragged onto c3 DOWN, and c3 sorts first (priority 0)
-            // nextNode is c2 (priority 2): (0 + 2) / 2 = 1
-            // Actually: sortRules sorts by priority ascending, undefined → 0,
-            // so sorted order is [c3(0), c1(1), c2(2)]. targetIndex of c3 = 0
-            // nextNode = c1(1). result = (0 + 1) / 2 = 0.5
-            expect(moved?.priority).toBe(0.5);
+            // Exclude c1 itself when choosing the gap between c3 (0) and c2 (2).
+            expect(moved?.priority).toBe(1);
+            expect(getLoadReadyTreeNodeData(parent, treeData).map(node => node.id)).toEqual(["c3", "c1", "c2"]);
         });
     });
 });

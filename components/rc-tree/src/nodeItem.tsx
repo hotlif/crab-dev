@@ -177,36 +177,29 @@ const NodeItem: Component<NodeItemProps> = ({
     };
 
     const renderIcon = bind(() => {
-        if (loading) {
-            return (
-                <span className={loadingIconStyle} data-loading-indicator="">
-                    <SpinIndicator />
-                </span>
-            );
-        }
-
-        if (node.type === NodeType.FOLDER) {
+        if (node.type === NodeType.FOLDER || loading) {
             return (
                 <span
                     className={expandIconStyle}
                     data-expanded={expanded}
+                    aria-busy={loading}
                     onPointerUp={(event) => {
                         event.stopPropagation();
-                        onExpanded?.({ node, event });
-                    }}
-                    onMouseEnter={(event) => {
-                        if (overState) {
-                            onExpanded?.({ node, event });
-                        }
+                        if (!node.disabled && !isSorting) onExpanded?.({ node, event });
                     }}
                 >
                     <ChevronRight />
+                    {() => loading ? (
+                        <span className={loadingIconStyle} data-loading-indicator="">
+                            <SpinIndicator />
+                        </span>
+                    ) : null}
                 </span>
             );
         }
 
         return <span className={fileIconPlaceholderStyle} />;
-    }, () => [loading, node.type]);
+    }, () => [node.type, loading && node.type !== NodeType.FOLDER]);
 
     const getDragStyle = () => {
         if (overState?.id === node.id) {
@@ -242,6 +235,7 @@ const NodeItem: Component<NodeItemProps> = ({
         <span
             key="grip"
             data-grip=""
+            aria-keyshortcuts="Space Enter ArrowUp ArrowDown ArrowLeft ArrowRight Escape"
             role="button"
             tabIndex={() => node.disabled ? -1 : 0}
             aria-disabled={() => Boolean(node.disabled)}
@@ -337,7 +331,7 @@ const NodeItem: Component<NodeItemProps> = ({
                 if (node.disabled === true || isEditing()) return;
                 if (isSorting) return;
                 onTitleClick?.(e);
-                if (expandOnTitleClick && node.type === NodeType.FOLDER && !loading) {
+                if (expandOnTitleClick && node.type === NodeType.FOLDER) {
                     onExpanded?.({ node, event: e });
                 }
             }}
@@ -356,7 +350,7 @@ const NodeItem: Component<NodeItemProps> = ({
                         ? `↑ ${dragBadgeLabels?.above ?? locale.messages.tree.dragAbove}`
                         : `↓ ${dragBadgeLabels?.below ?? locale.messages.tree.dragBelow}`;
                 return (
-                    <span className={cx.call(undefined, dragBadgeBaseStyle, isInside ? dragBadgeInsideStyle : dragBadgeIndicatorStyle)}>
+                    <span role="status" aria-atomic="true" className={cx.call(undefined, dragBadgeBaseStyle, isInside ? dragBadgeInsideStyle : dragBadgeIndicatorStyle)}>
                         {label}
                     </span>
                 );

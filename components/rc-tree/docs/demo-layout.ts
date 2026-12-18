@@ -24,8 +24,8 @@ export const checkedSummaryStyle = css`
 `;
 
 export const demoStackStyle = css`
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: ${token.space["stack-gap"]};
 `;
 
