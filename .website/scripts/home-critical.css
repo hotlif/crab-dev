@@ -42,15 +42,7 @@ html:has(#crab-first-view[data-dark]), body:has(> #crab-first-view[data-dark]) {
     content:"Crab UI"; position:fixed; inset:0 0 auto; padding-left:60px;
     font:bold 20px/63px Roboto,sans-serif; border-bottom:1px solid #8892;
 }
-#crab-first-view [role=note] {
-    position:fixed; inset:auto 0 0; padding:8px 16px calc(8px + env(safe-area-inset-bottom));
-    display:flex; justify-content:center; line-height:1.5; z-index:1; color:#804000; background:#fff9e9;
-}
-#crab-first-view [role=note]::before { content:"⚠"; flex:none; width:26px; }
-#crab-first-view strong { margin-right:8px; white-space:nowrap; }
-#crab-first-view[data-dark] [role=note] { color:#ffda90; background:#302413; }
-body:has(.crab-docs-topbar) #crab-first-view::before,
-body:has(.crab-docs-alpha-note) #crab-first-view [role=note] { display:none; }
+body:has(.crab-docs-topbar) #crab-first-view::before { display:none; }
 #crab-first-view nav { position:absolute; top:100%; display:flex; gap:12px; margin-top:24px; }
 #crab-first-view a {
     text-align:center; text-decoration:none; color:inherit; padding:0 24px; line-height:46px;

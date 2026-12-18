@@ -555,11 +555,8 @@ describe("Wake 文档展示适配器", () => {
                 toggleSection={mock.fn()} onNavigate={state.route.navigate} />,
         });
         const view = await renderComponent(UI.Layout, layout("/guides/getting-started"));
-        expect(screen.getByRole("link", { name: "Crab UI" }).textContent).toContain("ALPHA");
-        const warning = screen.getByRole("note", { name: "Alpha 预览版" });
-        expect(warning.textContent).toContain("当前版本极不稳定");
-        expect(warning.textContent).toContain("API、组件行为及版本号均可能随时发生变化");
-        expect(warning.textContent).toContain("暂不建议用于生产环境");
+        expect(screen.getByRole("link", { name: "Crab UI" }).textContent).not.toContain("ALPHA");
+        expect(screen.queryByRole("note", { name: "Alpha 预览版" })).toBeNull();
         const rail = screen.getByRole("navigation", { name: "主导航" });
         const category = (name: string) => Array.from(rail.querySelectorAll("a")).find(link => link.textContent === name)!;
         const draft = screen.getByRole("textbox", { name: "未提交的内容" });
