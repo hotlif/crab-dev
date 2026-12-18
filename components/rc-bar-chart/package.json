@@ -43,7 +43,7 @@
         "./package.json": "./package.json"
     },
     "dependencies": {
-        "@crab-dev/css": "0.4.2",
+        "@crab-dev/css": "0.4.3",
         "@crab-dev/rc-auto-sizer": "workspace:*",
         "@crab-dev/rc-canvas": "workspace:*",
         "@crab-dev/rc-config-provider": "workspace:*",
@@ -51,11 +51,11 @@
         "@crab-dev/rc-hooks": "workspace:*"
     },
     "devDependencies": {
-        "@crab-dev/aot-dom": "0.4.2",
+        "@crab-dev/aot-dom": "0.4.3",
         "@crab-dev/rc-button": "workspace:*",
         "@crab-dev/rc-token-semantic": "workspace:*",
         "@crab-dev/standards-typescript-preset": "workspace:^",
-        "@crab-dev/wake": "0.4.2",
+        "@crab-dev/wake": "0.4.3",
         "@types/node": "^26.6.6",
         "typescript": "7.0.2"
     },
