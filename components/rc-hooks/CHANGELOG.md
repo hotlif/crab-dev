@@ -1,5 +1,22 @@
 # @crab-dev/rc-hooks
 
+## 4.0.0
+
+### Major Changes
+
+- [#138](https://github.com/hotlif/crab-dev/pull/138) [`fdc024a`](https://github.com/hotlif/crab-dev/commit/fdc024afc52e1137ca64a4b7b85ad8c9300d6f17) Thanks [@hotlif](https://github.com/hotlif)! - 组件使用 Wake 和 Crab CSS 0.4.3 构建。使用 AOT DOM 的组件要求宿主安装 `@crab-dev/aot-dom@^0.4.3`，请同步更新远程模块共享配置，确保宿主和组件共用一份运行时。
+  日期和时间选择器移除了内置 Temporal 兼容实现。使用前请确认宿主提供 `globalThis.Temporal`，不支持的环境需要由应用提供兼容实现。
+
+### Patch Changes
+
+- [#149](https://github.com/hotlif/crab-dev/pull/149) [`a0a8ba7`](https://github.com/hotlif/crab-dev/commit/a0a8ba73c07c47dd74c6752ea168836dd737bf6b) Thanks [@hotlif](https://github.com/hotlif)! - Allow Tree to recover from failed lazy loads, report errors and cancel obsolete requests. Bound column and color caches and redraw the Canvas minimap only after changes.
+
+- [#152](https://github.com/hotlif/crab-dev/pull/152) [`2eaa1fd`](https://github.com/hotlif/crab-dev/commit/2eaa1fdf986ea858a69df113a3cf0cd2a91bcc7b) Thanks [@hotlif](https://github.com/hotlif)! - 修复 Button 在异步操作期间重复提交表单或跳转、useCountdown 到期后重复通知和剩余时间错误、AutoSizer 动态切换测量轴后尺寸滞留，以及 Spin 提示文字未成为无障碍名称的问题。
+
+- [#151](https://github.com/hotlif/crab-dev/pull/151) [`9cbc0fc`](https://github.com/hotlif/crab-dev/commit/9cbc0fc4eae75086a9dc78a80c167340e3264140) Thanks [@hotlif](https://github.com/hotlif)! - 卡片内的附加操作不再触发整卡，带附加操作的可点击卡片使用独立主按钮接收键盘焦点。搜索选择器和浮层保留输入法选词按键。分页器优先响应用户点击的目标，跳转控件消失后将焦点交给当前页。
+
+- [#151](https://github.com/hotlif/crab-dev/pull/151) [`1acb9ef`](https://github.com/hotlif/crab-dev/commit/1acb9ef303bad73140f655b2e9f917da2f939d54) Thanks [@hotlif](https://github.com/hotlif)! - 修复按钮在独立加载时因缺少 Spin 样式而显示黑色实心圆的问题，恢复异步对话框和重新加载按钮的指示环。Spin 通过独立入口使用已有的 useTimeout，避免额外引入整套 Hooks。
+
 ## 3.0.1
 
 ### Major Changes

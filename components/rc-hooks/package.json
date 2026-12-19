@@ -1,7 +1,7 @@
 {
     "name": "@crab-dev/rc-hooks",
     "description": "复用状态、事件、尺寸测量和定时器等通用 AOT DOM 逻辑",
-    "version": "3.0.1",
+    "version": "4.0.0",
     "repository": {
         "type": "git",
         "url": "https://github.com/hotlif/crab-dev.git",
