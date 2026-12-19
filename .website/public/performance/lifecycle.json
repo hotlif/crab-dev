@@ -1,0 +1,1629 @@
+{
+  "revision": "655e4f6042ef1512e7a87ad6381a25252aa5bc96",
+  "dirty": true,
+  "date": "2026-12-19T08:19:00.174Z",
+  "browser": "156.0.8078.79",
+  "rounds": 10,
+  "results": [
+    {
+      "slug": "rc-alert",
+      "id": "closable",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 168,
+          "listeners": 61,
+          "heap": 3310
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 168,
+          "listeners": 61,
+          "heap": 3405
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 168,
+          "listeners": 61,
+          "heap": 3518
+        }
+      ]
+    },
+    {
+      "slug": "rc-app-main-layout",
+      "id": "base",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 255,
+          "listeners": 82,
+          "heap": 3971
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 255,
+          "listeners": 82,
+          "heap": 4039
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 255,
+          "listeners": 82,
+          "heap": 4395
+        }
+      ]
+    },
+    {
+      "slug": "rc-auto-sizer",
+      "id": "with-virtual",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 59,
+          "listeners": 49,
+          "heap": 2567
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 59,
+          "listeners": 49,
+          "heap": 2584
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 59,
+          "listeners": 49,
+          "heap": 2685
+        }
+      ]
+    },
+    {
+      "slug": "rc-avatar",
+      "id": "group",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 348,
+          "listeners": 57,
+          "heap": 3841
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 348,
+          "listeners": 57,
+          "heap": 3949
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 348,
+          "listeners": 57,
+          "heap": 4114
+        }
+      ]
+    },
+    {
+      "slug": "rc-badge",
+      "id": "visual-matrix",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 207,
+          "listeners": 59,
+          "heap": 2933
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 207,
+          "listeners": 59,
+          "heap": 3024
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 207,
+          "listeners": 59,
+          "heap": 3198
+        }
+      ]
+    },
+    {
+      "slug": "rc-bar-chart",
+      "id": "live-update",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 220,
+          "listeners": 88,
+          "heap": 4775
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 220,
+          "listeners": 88,
+          "heap": 5061
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 220,
+          "listeners": 88,
+          "heap": 5372
+        }
+      ]
+    },
+    {
+      "slug": "rc-breadcrumbs",
+      "id": "collapsed-path",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 112,
+          "listeners": 63,
+          "heap": 2972
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 112,
+          "listeners": 63,
+          "heap": 3025
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 112,
+          "listeners": 63,
+          "heap": 3192
+        }
+      ]
+    },
+    {
+      "slug": "rc-button",
+      "id": "selected",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 106,
+          "listeners": 63,
+          "heap": 3289
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 106,
+          "listeners": 63,
+          "heap": 3412
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 106,
+          "listeners": 63,
+          "heap": 3551
+        }
+      ]
+    },
+    {
+      "slug": "rc-canvas",
+      "id": "draggable",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 54,
+          "listeners": 67,
+          "heap": 3496
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 54,
+          "listeners": 67,
+          "heap": 3563
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 54,
+          "listeners": 67,
+          "heap": 3769
+        }
+      ]
+    },
+    {
+      "slug": "rc-card",
+      "id": "composition",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 102,
+          "listeners": 67,
+          "heap": 3084
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 102,
+          "listeners": 67,
+          "heap": 3160
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 102,
+          "listeners": 67,
+          "heap": 3327
+        }
+      ]
+    },
+    {
+      "slug": "rc-checkbox",
+      "id": "group",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 82,
+          "listeners": 58,
+          "heap": 2867
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 82,
+          "listeners": 58,
+          "heap": 2918
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 82,
+          "listeners": 58,
+          "heap": 3065
+        }
+      ]
+    },
+    {
+      "slug": "rc-code-highlight",
+      "id": "counter",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 109,
+          "listeners": 45,
+          "heap": 2851
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 109,
+          "listeners": 45,
+          "heap": 2890
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 109,
+          "listeners": 45,
+          "heap": 2936
+        }
+      ]
+    },
+    {
+      "slug": "rc-color-picker",
+      "id": "colorPicker",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 123,
+          "listeners": 65,
+          "heap": 4146
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 123,
+          "listeners": 65,
+          "heap": 4285
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 123,
+          "listeners": 65,
+          "heap": 4456
+        }
+      ]
+    },
+    {
+      "slug": "rc-component-preview",
+      "id": "base",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 286,
+          "listeners": 69,
+          "heap": 3732
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 286,
+          "listeners": 69,
+          "heap": 3782
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 286,
+          "listeners": 69,
+          "heap": 3908
+        }
+      ]
+    },
+    {
+      "slug": "rc-config-provider",
+      "id": "nested",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 63,
+          "listeners": 45,
+          "heap": 2824
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 63,
+          "listeners": 45,
+          "heap": 2864
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 63,
+          "listeners": 45,
+          "heap": 2927
+        }
+      ]
+    },
+    {
+      "slug": "rc-cron-picker",
+      "id": "basic",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 84,
+          "listeners": 61,
+          "heap": 4130
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 84,
+          "listeners": 61,
+          "heap": 4247
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 84,
+          "listeners": 61,
+          "heap": 4446
+        }
+      ]
+    },
+    {
+      "slug": "rc-date-picker",
+      "id": "datePicker",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 121,
+          "listeners": 79,
+          "heap": 3852
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 121,
+          "listeners": 79,
+          "heap": 3972
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 121,
+          "listeners": 79,
+          "heap": 4218
+        }
+      ]
+    },
+    {
+      "slug": "rc-dialog",
+      "id": "dismiss",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 62,
+          "listeners": 56,
+          "heap": 3235
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 62,
+          "listeners": 56,
+          "heap": 3338
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 62,
+          "listeners": 56,
+          "heap": 3530
+        }
+      ]
+    },
+    {
+      "slug": "rc-dialog",
+      "id": "open",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 62,
+          "listeners": 56,
+          "heap": 3235
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 62,
+          "listeners": 56,
+          "heap": 3338
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 62,
+          "listeners": 56,
+          "heap": 3530
+        }
+      ]
+    },
+    {
+      "slug": "rc-divider",
+      "id": "visual-matrix",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 184,
+          "listeners": 52,
+          "heap": 3063
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 184,
+          "listeners": 52,
+          "heap": 3106
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 184,
+          "listeners": 52,
+          "heap": 3150
+        }
+      ]
+    },
+    {
+      "slug": "rc-drawer",
+      "id": "basic",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 59,
+          "listeners": 55,
+          "heap": 3022
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 59,
+          "listeners": 55,
+          "heap": 3146
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 59,
+          "listeners": 55,
+          "heap": 3320
+        }
+      ]
+    },
+    {
+      "slug": "rc-dropdown-container",
+      "id": "base",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 61,
+          "listeners": 56,
+          "heap": 3173
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 61,
+          "listeners": 56,
+          "heap": 3266
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 61,
+          "listeners": 56,
+          "heap": 3429
+        }
+      ]
+    },
+    {
+      "slug": "rc-empty",
+      "id": "preset",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 98,
+          "listeners": 49,
+          "heap": 2988
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 98,
+          "listeners": 49,
+          "heap": 3033
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 98,
+          "listeners": 49,
+          "heap": 3068
+        }
+      ]
+    },
+    {
+      "slug": "rc-flex",
+      "id": "virtual-list",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 289,
+          "listeners": 80,
+          "heap": 3656
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 289,
+          "listeners": 80,
+          "heap": 3770
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 289,
+          "listeners": 80,
+          "heap": 3956
+        }
+      ]
+    },
+    {
+      "slug": "rc-flow-diagram",
+      "id": "editing",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 87,
+          "listeners": 82,
+          "heap": 3984
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 87,
+          "listeners": 82,
+          "heap": 4130
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 87,
+          "listeners": 82,
+          "heap": 4430
+        }
+      ]
+    },
+    {
+      "slug": "rc-form",
+      "id": "validation",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 243,
+          "listeners": 91,
+          "heap": 4100
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 243,
+          "listeners": 91,
+          "heap": 4158
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 243,
+          "listeners": 91,
+          "heap": 4404
+        }
+      ]
+    },
+    {
+      "slug": "rc-hooks",
+      "id": "use-event-callback",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 67,
+          "listeners": 53,
+          "heap": 2843
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 67,
+          "listeners": 53,
+          "heap": 2928
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 67,
+          "listeners": 53,
+          "heap": 3028
+        }
+      ]
+    },
+    {
+      "slug": "rc-line-chart",
+      "id": "daily-range",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 317,
+          "listeners": 95,
+          "heap": 4319
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 317,
+          "listeners": 95,
+          "heap": 4399
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 317,
+          "listeners": 95,
+          "heap": 4684
+        }
+      ]
+    },
+    {
+      "slug": "rc-line-edit",
+      "id": "show-count",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 88,
+          "listeners": 61,
+          "heap": 2991
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 88,
+          "listeners": 61,
+          "heap": 3057
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 88,
+          "listeners": 61,
+          "heap": 3167
+        }
+      ]
+    },
+    {
+      "slug": "rc-masonry",
+      "id": "columns",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 129,
+          "listeners": 64,
+          "heap": 3844
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 129,
+          "listeners": 64,
+          "heap": 4026
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 129,
+          "listeners": 64,
+          "heap": 4273
+        }
+      ]
+    },
+    {
+      "slug": "rc-menu",
+      "id": "collapsed",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 112,
+          "listeners": 63,
+          "heap": 3232
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 112,
+          "listeners": 63,
+          "heap": 3323
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 112,
+          "listeners": 63,
+          "heap": 3517
+        }
+      ]
+    },
+    {
+      "slug": "rc-message",
+      "id": "queue",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 77,
+          "listeners": 65,
+          "heap": 3136
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 77,
+          "listeners": 65,
+          "heap": 3190
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 77,
+          "listeners": 65,
+          "heap": 3304
+        }
+      ]
+    },
+    {
+      "slug": "rc-notification",
+      "id": "stack",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 134,
+          "listeners": 69,
+          "heap": 3317
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 134,
+          "listeners": 69,
+          "heap": 3450
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 134,
+          "listeners": 69,
+          "heap": 3601
+        }
+      ]
+    },
+    {
+      "slug": "rc-number-edit",
+      "id": "range",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 137,
+          "listeners": 97,
+          "heap": 3403
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 137,
+          "listeners": 97,
+          "heap": 3488
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 137,
+          "listeners": 97,
+          "heap": 3614
+        }
+      ]
+    },
+    {
+      "slug": "rc-pagination",
+      "id": "many-pages",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 196,
+          "listeners": 69,
+          "heap": 3433
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 196,
+          "listeners": 69,
+          "heap": 3504
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 196,
+          "listeners": 69,
+          "heap": 3665
+        }
+      ]
+    },
+    {
+      "slug": "rc-pdf-editor",
+      "id": "basic",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 633,
+          "listeners": 226,
+          "heap": 6515
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 633,
+          "listeners": 226,
+          "heap": 6734
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 633,
+          "listeners": 226,
+          "heap": 7190
+        }
+      ]
+    },
+    {
+      "slug": "rc-pie-chart",
+      "id": "storage",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 124,
+          "listeners": 75,
+          "heap": 3545
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 124,
+          "listeners": 75,
+          "heap": 3605
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 124,
+          "listeners": 75,
+          "heap": 3958
+        }
+      ]
+    },
+    {
+      "slug": "rc-prose",
+      "id": "table",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 99,
+          "listeners": 47,
+          "heap": 2774
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 99,
+          "listeners": 47,
+          "heap": 2825
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 99,
+          "listeners": 47,
+          "heap": 2877
+        }
+      ]
+    },
+    {
+      "slug": "rc-radio",
+      "id": "group",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 77,
+          "listeners": 73,
+          "heap": 2783
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 77,
+          "listeners": 73,
+          "heap": 2846
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 77,
+          "listeners": 73,
+          "heap": 2988
+        }
+      ]
+    },
+    {
+      "slug": "rc-realm",
+      "id": "basic",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 86,
+          "listeners": 57,
+          "heap": 3065
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 86,
+          "listeners": 57,
+          "heap": 3121
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 86,
+          "listeners": 57,
+          "heap": 3286
+        }
+      ]
+    },
+    {
+      "slug": "rc-router",
+      "id": "workflow",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 79,
+          "listeners": 52,
+          "heap": 3409
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 79,
+          "listeners": 52,
+          "heap": 3469
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 79,
+          "listeners": 52,
+          "heap": 3618
+        }
+      ]
+    },
+    {
+      "slug": "rc-scatter-chart",
+      "id": "selection",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 196,
+          "listeners": 75,
+          "heap": 3925
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 196,
+          "listeners": 75,
+          "heap": 4046
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 196,
+          "listeners": 75,
+          "heap": 4347
+        }
+      ]
+    },
+    {
+      "slug": "rc-segmented",
+      "id": "controlled",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 85,
+          "listeners": 65,
+          "heap": 2865
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 85,
+          "listeners": 65,
+          "heap": 2932
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 85,
+          "listeners": 65,
+          "heap": 3076
+        }
+      ]
+    },
+    {
+      "slug": "rc-select",
+      "id": "searchable",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 76,
+          "listeners": 64,
+          "heap": 3801
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 76,
+          "listeners": 64,
+          "heap": 3975
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 76,
+          "listeners": 64,
+          "heap": 4238
+        }
+      ]
+    },
+    {
+      "slug": "rc-skeleton",
+      "id": "loaded",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 58,
+          "listeners": 51,
+          "heap": 2910
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 58,
+          "listeners": 51,
+          "heap": 3016
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 58,
+          "listeners": 51,
+          "heap": 3217
+        }
+      ]
+    },
+    {
+      "slug": "rc-slider",
+      "id": "base",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 65,
+          "listeners": 58,
+          "heap": 2665
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 65,
+          "listeners": 58,
+          "heap": 2710
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 65,
+          "listeners": 58,
+          "heap": 2878
+        }
+      ]
+    },
+    {
+      "slug": "rc-spin",
+      "id": "wrapper",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 96,
+          "listeners": 57,
+          "heap": 2962
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 96,
+          "listeners": 57,
+          "heap": 3041
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 96,
+          "listeners": 57,
+          "heap": 3191
+        }
+      ]
+    },
+    {
+      "slug": "rc-split-pane",
+      "id": "basic",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 55,
+          "listeners": 52,
+          "heap": 2784
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 55,
+          "listeners": 52,
+          "heap": 2814
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 55,
+          "listeners": 52,
+          "heap": 2967
+        }
+      ]
+    },
+    {
+      "slug": "rc-switch",
+      "id": "basic",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 50,
+          "listeners": 50,
+          "heap": 2639
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 50,
+          "listeners": 50,
+          "heap": 2689
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 50,
+          "listeners": 50,
+          "heap": 2804
+        }
+      ]
+    },
+    {
+      "slug": "rc-table-pro",
+      "id": "pagination",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 778,
+          "listeners": 337,
+          "heap": 7164
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 778,
+          "listeners": 337,
+          "heap": 7394
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 778,
+          "listeners": 337,
+          "heap": 8080
+        }
+      ]
+    },
+    {
+      "slug": "rc-table",
+      "id": "x",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 1060,
+          "listeners": 575,
+          "heap": 14959
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 1060,
+          "listeners": 575,
+          "heap": 15012
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 1060,
+          "listeners": 575,
+          "heap": 15568
+        }
+      ]
+    },
+    {
+      "slug": "rc-table",
+      "id": "y",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 1060,
+          "listeners": 575,
+          "heap": 14930
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 1060,
+          "listeners": 575,
+          "heap": 15045
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 1060,
+          "listeners": 575,
+          "heap": 15574
+        }
+      ]
+    },
+    {
+      "slug": "rc-tabs",
+      "id": "basic",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 96,
+          "listeners": 60,
+          "heap": 3126
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 96,
+          "listeners": 60,
+          "heap": 3204
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 96,
+          "listeners": 60,
+          "heap": 3360
+        }
+      ]
+    },
+    {
+      "slug": "rc-tag",
+      "id": "checkable",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 84,
+          "listeners": 61,
+          "heap": 3028
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 84,
+          "listeners": 61,
+          "heap": 3099
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 84,
+          "listeners": 61,
+          "heap": 3241
+        }
+      ]
+    },
+    {
+      "slug": "rc-text-edit",
+      "id": "auto-size",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 57,
+          "listeners": 57,
+          "heap": 2773
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 57,
+          "listeners": 57,
+          "heap": 2818
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 57,
+          "listeners": 57,
+          "heap": 2985
+        }
+      ]
+    },
+    {
+      "slug": "rc-theme",
+      "id": "light-dark",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 59,
+          "listeners": 45,
+          "heap": 2717
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 59,
+          "listeners": 45,
+          "heap": 2769
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 59,
+          "listeners": 45,
+          "heap": 2823
+        }
+      ]
+    },
+    {
+      "slug": "rc-tooltip",
+      "id": "basic",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 66,
+          "listeners": 68,
+          "heap": 3132
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 66,
+          "listeners": 68,
+          "heap": 3170
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 66,
+          "listeners": 68,
+          "heap": 3340
+        }
+      ]
+    },
+    {
+      "slug": "rc-tree",
+      "id": "collapse",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 127,
+          "listeners": 82,
+          "heap": 4217
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 127,
+          "listeners": 82,
+          "heap": 4317
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 127,
+          "listeners": 82,
+          "heap": 4571
+        }
+      ]
+    },
+    {
+      "slug": "rc-tree",
+      "id": "expand",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 127,
+          "listeners": 82,
+          "heap": 4198
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 127,
+          "listeners": 82,
+          "heap": 4321
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 127,
+          "listeners": 82,
+          "heap": 4572
+        }
+      ]
+    },
+    {
+      "slug": "rc-virtual",
+      "id": "jump",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 121,
+          "listeners": 62,
+          "heap": 3085
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 121,
+          "listeners": 62,
+          "heap": 3197
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 121,
+          "listeners": 62,
+          "heap": 3402
+        }
+      ]
+    }
+  ]
+}

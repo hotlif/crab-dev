@@ -74,3 +74,22 @@ test('publish creates once, updates its own comment, ignores stale commits and h
     await send();
     assert.match(comments[1].body, /crab-performance:42:2/);
 });
+
+test('PR lifecycle evidence must belong to this head and cannot inject untrusted labels', () => {
+    const lifecycle = { revision: head, rounds: 10, results: [{ slug: '@someone', id: 'bad' }] };
+    const body = buildComment({ ...meta, lifecycle }, data);
+    assert.match(body, /生命周期检测.*10 轮.*0 \/ \d+/);
+    assert.doesNotMatch(body, /@someone/);
+    assert.match(buildComment({ ...meta, lifecycle: { ...lifecycle, revision: base } }, data), /生命周期检测.*未完成/);
+});
+
+test('the comment includes the lifecycle verdict for every browser scenario', async () => {
+    const { scenarios } = await import('./config.mjs');
+    const results = scenarios.filter(s => !s.static).map(({ slug, id }) => ({
+        slug, id, points: [4, 6, 10].map(round => ({ round, nodes: 10, roots: 0, listeners: 2, heap: 30 })),
+    }));
+    const lifecycle = { revision: head, rounds: 10, results };
+    assert.match(buildComment({ ...meta, lifecycle }, data), /未发现旧根残留或监听持续增长/);
+    results[0].points[2].roots = 1;
+    assert.match(buildComment({ ...meta, lifecycle, status: 'failure' }, data), /旧根残留/);
+});

@@ -56,14 +56,22 @@ jobs:
         working-directory: current
         run: yarn test:performance
       - name: Measure base with the current scenarios
+        id: base
         working-directory: current
         run: yarn performance --build --root=../reference --measure-only --trace --out=.tmp/performance-base
       - name: Enforce absolute budgets and regression limits
         working-directory: current
         run: yarn performance --build --baseline=.tmp/performance-base/report.json --trace --record
+      - name: Check same-document component lifecycles
+        if: "!cancelled() && steps.base.outcome == 'success'"
+        working-directory: current
+        run: yarn performance:memory
       - name: Publish metrics
         if: always()
         run: |
+          if test -f current/.tmp/performance/lifecycle.md; then
+            cat current/.tmp/performance/lifecycle.md >> "$GITHUB_STEP_SUMMARY"
+          fi
           for report in current/.tmp/performance{,-base}/summary.md; do
             if test -f "$report"; then
               cat "$report" >> "$GITHUB_STEP_SUMMARY"
@@ -87,6 +95,9 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           mkdir -p pr-report
+          if test -f current/.tmp/performance/lifecycle.json; then
+            cp current/.tmp/performance/lifecycle.json pr-report/
+          fi
           printf '{"number":%s,"base":"%s"}' "$PR_NUMBER" "$BASE_SHA" > pr-report/request.json
           for report in current/.tmp/performance{,-base}/comment.json; do
             if test -f "$report"; then

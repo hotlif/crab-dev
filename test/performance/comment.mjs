@@ -1,3 +1,4 @@
+import { lifecycleSummary } from './lifecycle-policy.mjs';
 import { evaluate } from './policy.mjs';
 
 // Only transfer data across the read-only PR / writable workflow boundary.
@@ -31,10 +32,11 @@ function compare(row) {
     return { group, pass, delta: Math.abs(change ?? 0), line: '| ' + cells.join(' | ') + ' |' };
 }
 
-export function buildComment({ head, base, url, artifact, status }, data) {
+export function buildComment({ head, base, url, artifact, status, lifecycle }, data) {
     const link = artifact ? ' · [完整报告与 Trace](' + artifact + ')' : '';
     const header = '## ⚡ Crab UI 性能对比报告\n\n基线 `' + base.slice(0, 8) + '` → 当前 `' + head.slice(0, 8)
-        + '` · [Actions 日志](' + url + ')' + link;
+        + '` · [Actions 日志](' + url + ')' + link
+        + '\n\n' + lifecycleSummary(lifecycle?.revision === head ? lifecycle : null);
     const incomplete = header + '\n\n⚠️ **性能检查未完成**，本次没有可用的完整对比结果。请查看运行日志。';
     if (!data || data.revision !== head || data.base !== base) return incomplete;
     if (!Array.isArray(data.rows) || !data.rows.length) {

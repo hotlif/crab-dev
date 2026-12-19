@@ -33,3 +33,12 @@ status = "experimental"
 - 使用 `--baseline=文件路径` 指定同环境的基线 JSON。CI 把报告写入工作流摘要，在 Actions 的 performance 构件中提供 JSON 和 Trace。下载后可用 Playwright Trace Viewer 查看。
 - 在干净的组件源码提交上运行 `yarn performance --build --record` 记录全量样本，再运行 `yarn workspace @crab-dev/website generate:docs`。官网保留最近十次不同提交的记录。首次测试不推算历史趋势。
 - 发布 CI 数据时，核对 Actions 构件中当前版本的 `history.json` 与被测提交，再用它更新 `test/performance/history.json` 并重新生成文档。CI 不直接改写仓库。
+
+## 生命周期与内存
+
+性能采样衡量一次交互的成本。生命周期检测在同一文档中反复操作、卸载和重挂载，避免刷新页面掩盖残留。PR 跑 10 轮，夜间任务跑 40 轮。没有运行时挂载的令牌包只测产物体积。
+
+- 第 4 轮、中后段和末轮分别静置并强制回收两次。通过弱引用检查旧演示根节点，同时记录页面监听器、DOM 节点和 JS 堆。PDF 使用原生文件对象，避免文件选择器自动化句柄干扰计数。
+- 旧根残留、监听器连续两段增长、场景异常或未完成会使 CI 失败。JS 堆比第 4 轮增加超过 2 MiB、节点增加超过 20 个或末段监听器增加，会标为需复测。趋势需结合独立复测和堆快照定位，单次波动不足以判定泄漏。
+- 在仓库根执行 `yarn performance --build --build-only` 后运行 `yarn performance:memory`，附加 `--stress` 可执行长循环。核对构件里的 `lifecycle.json` 与被测代码后，更新 `.website/public/performance/lifecycle.json` 并运行 `yarn workspace @crab-dev/website generate:docs`。官网独立显示内存与性能的采样日期。
+- 结果只覆盖已登记的交互，不代表所有闭包、GPU、Worker、WASM 或原生资源均已释放。

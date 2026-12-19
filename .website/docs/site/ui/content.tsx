@@ -129,6 +129,7 @@ function PerformanceDetail({ slug }: { slug: string }) {
     return <div className={readingStyles.detail}>
         {data ? <>
             <div className={readingStyles.packageMeta}>@crab-dev/{slug} · {data.date} UTC</div>
+            <p>生命周期检测 · {data.lifecycle}</p>
             <dl>
                 <div><dt>指标达标率</dt><dd>{Math.round(data.passed * 100 / data.total)}%</dd></div>
                 <div><dt>达标指标</dt><dd>{data.passed} / {data.total}</dd></div>

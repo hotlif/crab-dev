@@ -14,66 +14,68 @@ status = "experimental"
 
 [测试规范与晋级门槛](/guides/performance) · [组件稳定性审计](/guides/stability-report) · [原始样本 JSON](/performance/samples.json)
 
+生命周期检测独立采样。静态令牌包不涉及挂载。[查看生命周期记录](/performance/lifecycle.json) · 2026-12-19 · 本地工作区
+
 ## 已测试组件
 
-| 组件 | 场景 | 达标指标 | 结果 |
-| --- | --- | --- | --- |
-| [Alert 警告提示](/guides/performance-detail#rc-alert) | 1 | 2 / 2 | 全部达标 |
-| [AppMainLayout 布局](/guides/performance-detail#rc-app-main-layout) | 1 | 2 / 2 | 全部达标 |
-| [AutoSizer 自适应容器](/guides/performance-detail#rc-auto-sizer) | 1 | 2 / 2 | 全部达标 |
-| [Avatar 头像](/guides/performance-detail#rc-avatar) | 1 | 2 / 2 | 全部达标 |
-| [Badge 徽标数](/guides/performance-detail#rc-badge) | 1 | 2 / 2 | 全部达标 |
-| [BarChart 柱状图](/guides/performance-detail#rc-bar-chart) | 1 | 2 / 2 | 全部达标 |
-| [Breadcrumbs 面包屑导航](/guides/performance-detail#rc-breadcrumbs) | 1 | 2 / 2 | 全部达标 |
-| [Button 按钮](/guides/performance-detail#rc-button) | 1 | 2 / 2 | 全部达标 |
-| [Canvas WebGL 画布](/guides/performance-detail#rc-canvas) | 1 | 2 / 2 | 全部达标 |
-| [Card 卡片](/guides/performance-detail#rc-card) | 1 | 2 / 2 | 全部达标 |
-| [Checkbox 复选框](/guides/performance-detail#rc-checkbox) | 1 | 2 / 2 | 全部达标 |
-| [CodeHighlight 代码高亮](/guides/performance-detail#rc-code-highlight) | 1 | 2 / 2 | 全部达标 |
-| [ColorPicker 颜色选择器](/guides/performance-detail#rc-color-picker) | 1 | 2 / 2 | 全部达标 |
-| [ComponentPreview 组件预览](/guides/performance-detail#rc-component-preview) | 1 | 2 / 2 | 全部达标 |
-| [ConfigProvider 全局配置](/guides/performance-detail#rc-config-provider) | 1 | 2 / 2 | 全部达标 |
-| [CronPicker Cron 表达式选择器](/guides/performance-detail#rc-cron-picker) | 1 | 2 / 2 | 全部达标 |
-| [DatePicker 日期选择器](/guides/performance-detail#rc-date-picker) | 1 | 2 / 2 | 全部达标 |
-| [Dialog 对话框](/guides/performance-detail#rc-dialog) | 2 | 2 / 2 | 全部达标 |
-| [Divider 分割线](/guides/performance-detail#rc-divider) | 1 | 2 / 2 | 全部达标 |
-| [Drawer 抽屉](/guides/performance-detail#rc-drawer) | 1 | 2 / 2 | 全部达标 |
-| [DropdownContainer 下拉容器](/guides/performance-detail#rc-dropdown-container) | 1 | 2 / 2 | 全部达标 |
-| [Empty 空状态](/guides/performance-detail#rc-empty) | 1 | 2 / 2 | 全部达标 |
-| [Flex 弹性布局](/guides/performance-detail#rc-flex) | 1 | 2 / 2 | 全部达标 |
-| [FlowDiagram 流程图](/guides/performance-detail#rc-flow-diagram) | 1 | 2 / 2 | 全部达标 |
-| [Form 表单](/guides/performance-detail#rc-form) | 1 | 2 / 2 | 全部达标 |
-| [Hooks 通用钩子](/guides/performance-detail#rc-hooks) | 1 | 2 / 2 | 全部达标 |
-| [LineChart 折线图](/guides/performance-detail#rc-line-chart) | 1 | 2 / 2 | 全部达标 |
-| [LineEdit 单行输入框](/guides/performance-detail#rc-line-edit) | 1 | 2 / 2 | 全部达标 |
-| [Masonry 瀑布流](/guides/performance-detail#rc-masonry) | 1 | 2 / 2 | 全部达标 |
-| [Menu 菜单](/guides/performance-detail#rc-menu) | 1 | 2 / 2 | 全部达标 |
-| [Message 全局提示](/guides/performance-detail#rc-message) | 1 | 2 / 2 | 全部达标 |
-| [Notification 通知提醒](/guides/performance-detail#rc-notification) | 1 | 2 / 2 | 全部达标 |
-| [NumberEdit 数字输入框](/guides/performance-detail#rc-number-edit) | 1 | 2 / 2 | 全部达标 |
-| [Pagination 分页](/guides/performance-detail#rc-pagination) | 1 | 2 / 2 | 全部达标 |
-| [PdfEditor PDF 编辑器](/guides/performance-detail#rc-pdf-editor) | 1 | 2 / 2 | 全部达标 |
-| [PieChart 饼图](/guides/performance-detail#rc-pie-chart) | 1 | 2 / 2 | 全部达标 |
-| [Prose 长文本排版](/guides/performance-detail#rc-prose) | 1 | 2 / 2 | 全部达标 |
-| [Radio 单选框](/guides/performance-detail#rc-radio) | 1 | 2 / 2 | 全部达标 |
-| [Realm 远程模块](/guides/performance-detail#rc-realm) | 1 | 2 / 2 | 全部达标 |
-| [Router 路由](/guides/performance-detail#rc-router) | 1 | 2 / 2 | 全部达标 |
-| [ScatterChart 散点图](/guides/performance-detail#rc-scatter-chart) | 1 | 2 / 2 | 全部达标 |
-| [Segmented 分段控制器](/guides/performance-detail#rc-segmented) | 1 | 2 / 2 | 全部达标 |
-| [Select 选择器](/guides/performance-detail#rc-select) | 1 | 2 / 2 | 全部达标 |
-| [Skeleton 骨架屏](/guides/performance-detail#rc-skeleton) | 1 | 2 / 2 | 全部达标 |
-| [Slider 滑块](/guides/performance-detail#rc-slider) | 1 | 2 / 2 | 全部达标 |
-| [Spin 加载中](/guides/performance-detail#rc-spin) | 1 | 2 / 2 | 全部达标 |
-| [SplitPane 分栏面板](/guides/performance-detail#rc-split-pane) | 1 | 2 / 2 | 全部达标 |
-| [Switch 开关](/guides/performance-detail#rc-switch) | 1 | 2 / 2 | 全部达标 |
-| [Table 表格](/guides/performance-detail#rc-table) | 2 | 10 / 10 | 全部达标 |
-| [TablePro 高级表格](/guides/performance-detail#rc-table-pro) | 1 | 2 / 2 | 全部达标 |
-| [Tabs 标签页](/guides/performance-detail#rc-tabs) | 1 | 2 / 2 | 全部达标 |
-| [Tag 标签](/guides/performance-detail#rc-tag) | 1 | 2 / 2 | 全部达标 |
-| [TextEdit 多行文本输入框](/guides/performance-detail#rc-text-edit) | 1 | 2 / 2 | 全部达标 |
-| [Theme 主题样式](/guides/performance-detail#rc-theme) | 1 | 2 / 2 | 全部达标 |
-| [Global Tokens 全局令牌](/guides/performance-detail#rc-token-global) | 1 | 1 / 1 | 全部达标 |
-| [Semantic Tokens 语义令牌](/guides/performance-detail#rc-token-semantic) | 1 | 1 / 1 | 全部达标 |
-| [Tooltip 文字提示](/guides/performance-detail#rc-tooltip) | 1 | 2 / 2 | 全部达标 |
-| [Tree 树形控件](/guides/performance-detail#rc-tree) | 2 | 2 / 2 | 全部达标 |
-| [Virtual 虚拟滚动](/guides/performance-detail#rc-virtual) | 1 | 3 / 3 | 全部达标 |
+| 组件 | 场景 | 达标指标 | 结果 | 生命周期 |
+| --- | --- | --- | --- | --- |
+| [Alert 警告提示](/guides/performance-detail#rc-alert) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [AppMainLayout 布局](/guides/performance-detail#rc-app-main-layout) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [AutoSizer 自适应容器](/guides/performance-detail#rc-auto-sizer) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Avatar 头像](/guides/performance-detail#rc-avatar) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Badge 徽标数](/guides/performance-detail#rc-badge) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [BarChart 柱状图](/guides/performance-detail#rc-bar-chart) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Breadcrumbs 面包屑导航](/guides/performance-detail#rc-breadcrumbs) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Button 按钮](/guides/performance-detail#rc-button) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Canvas WebGL 画布](/guides/performance-detail#rc-canvas) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Card 卡片](/guides/performance-detail#rc-card) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Checkbox 复选框](/guides/performance-detail#rc-checkbox) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [CodeHighlight 代码高亮](/guides/performance-detail#rc-code-highlight) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [ColorPicker 颜色选择器](/guides/performance-detail#rc-color-picker) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [ComponentPreview 组件预览](/guides/performance-detail#rc-component-preview) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [ConfigProvider 全局配置](/guides/performance-detail#rc-config-provider) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [CronPicker Cron 表达式选择器](/guides/performance-detail#rc-cron-picker) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [DatePicker 日期选择器](/guides/performance-detail#rc-date-picker) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Dialog 对话框](/guides/performance-detail#rc-dialog) | 2 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Divider 分割线](/guides/performance-detail#rc-divider) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Drawer 抽屉](/guides/performance-detail#rc-drawer) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [DropdownContainer 下拉容器](/guides/performance-detail#rc-dropdown-container) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Empty 空状态](/guides/performance-detail#rc-empty) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Flex 弹性布局](/guides/performance-detail#rc-flex) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [FlowDiagram 流程图](/guides/performance-detail#rc-flow-diagram) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Form 表单](/guides/performance-detail#rc-form) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Hooks 通用钩子](/guides/performance-detail#rc-hooks) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [LineChart 折线图](/guides/performance-detail#rc-line-chart) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [LineEdit 单行输入框](/guides/performance-detail#rc-line-edit) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Masonry 瀑布流](/guides/performance-detail#rc-masonry) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Menu 菜单](/guides/performance-detail#rc-menu) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Message 全局提示](/guides/performance-detail#rc-message) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Notification 通知提醒](/guides/performance-detail#rc-notification) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [NumberEdit 数字输入框](/guides/performance-detail#rc-number-edit) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Pagination 分页](/guides/performance-detail#rc-pagination) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [PdfEditor PDF 编辑器](/guides/performance-detail#rc-pdf-editor) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [PieChart 饼图](/guides/performance-detail#rc-pie-chart) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Prose 长文本排版](/guides/performance-detail#rc-prose) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Radio 单选框](/guides/performance-detail#rc-radio) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Realm 远程模块](/guides/performance-detail#rc-realm) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Router 路由](/guides/performance-detail#rc-router) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [ScatterChart 散点图](/guides/performance-detail#rc-scatter-chart) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Segmented 分段控制器](/guides/performance-detail#rc-segmented) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Select 选择器](/guides/performance-detail#rc-select) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Skeleton 骨架屏](/guides/performance-detail#rc-skeleton) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Slider 滑块](/guides/performance-detail#rc-slider) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Spin 加载中](/guides/performance-detail#rc-spin) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [SplitPane 分栏面板](/guides/performance-detail#rc-split-pane) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Switch 开关](/guides/performance-detail#rc-switch) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Table 表格](/guides/performance-detail#rc-table) | 2 | 10 / 10 | 全部达标 | 通过 · 10 轮 |
+| [TablePro 高级表格](/guides/performance-detail#rc-table-pro) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Tabs 标签页](/guides/performance-detail#rc-tabs) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Tag 标签](/guides/performance-detail#rc-tag) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [TextEdit 多行文本输入框](/guides/performance-detail#rc-text-edit) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Theme 主题样式](/guides/performance-detail#rc-theme) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Global Tokens 全局令牌](/guides/performance-detail#rc-token-global) | 1 | 1 / 1 | 全部达标 | 不适用 |
+| [Semantic Tokens 语义令牌](/guides/performance-detail#rc-token-semantic) | 1 | 1 / 1 | 全部达标 | 不适用 |
+| [Tooltip 文字提示](/guides/performance-detail#rc-tooltip) | 1 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Tree 树形控件](/guides/performance-detail#rc-tree) | 2 | 2 / 2 | 全部达标 | 通过 · 10 轮 |
+| [Virtual 虚拟滚动](/guides/performance-detail#rc-virtual) | 1 | 3 / 3 | 全部达标 | 通过 · 10 轮 |

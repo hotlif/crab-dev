@@ -43,6 +43,11 @@ if (args.includes('--build')) {
     }
 }
 
+if (args.includes('--build-only')) {
+    if (!args.includes('--build')) throw Error('Use --build-only with --build');
+    process.exit(0);
+}
+
 async function sample(browser, scenario) {
     const { slug, demo, id, metrics } = scenario;
     if (scenario.static) {

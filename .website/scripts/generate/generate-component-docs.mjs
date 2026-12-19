@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { loadTutorial, validateTeachingInventory, createLearningMap, createHomeExample } from "./generate-tutorials.mjs";
 import { createTokenReferenceData, readButtonStateTokens, readGlobalTokens } from "./generate-token-reference.mjs";
 import { buildPerformancePages } from "./render-performance.mjs";
-import { readPerformanceHistory } from "../../../scripts/stability.mjs";
+import { readPerformanceHistory, readLifecycleReport } from "../../../scripts/stability.mjs";
 import { createStabilityReport } from "./render-stability.mjs";
 import { loadLibraryManifest } from "../../../scripts/library-manifest.mjs";
 import { inspectLibrary } from "../../../scripts/library-graph.mjs";
@@ -102,7 +102,7 @@ async function generateDocsBatch({ check: checkOnly = false } = {}) {
     const readmePath = path.join(repositoryRoot, "README.md");
     outputs.push({ filePath: readmePath, content: updateReadmeInventory(await readFile(readmePath, "utf8"), manifest) });
     const history = await readPerformanceHistory();
-    const performance = buildPerformancePages(manifest.packages, history);
+    const performance = buildPerformancePages(manifest.packages, history, await readLifecycleReport());
     outputs.push({ filePath: path.join(websiteDocsDirectory, "../public/performance/samples.json"), content: JSON.stringify(history) + "\n" });
     outputs.push({ filePath: path.join(websiteDocsDirectory, "guides/performance-report.mdx"), content: performance.overview });
     for (const [slug, content] of performance.bookmarks) {
@@ -119,7 +119,7 @@ export const reports: Partial<Record<string, {
 ` });
     outputs.push({ filePath: path.join(generatedDataDirectory, "performance.ts"), content: `// ${GENERATED_MARKER}
 export const performanceSummary: Partial<Record<string, {
-    passed: number; total: number; count: number; regressions: number; compared: boolean; date: string;
+    lifecycle: string; passed: number; total: number; count: number; regressions: number; compared: boolean; date: string;
     rows: { label: string; value: string; limit: string; result: string; change: string }[];
 }>> = ${JSON.stringify(performance.summary)};
 ` });
