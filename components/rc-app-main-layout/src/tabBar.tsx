@@ -149,6 +149,9 @@ const TabBar: Component<TabBarProps> = ({
 
     useLayoutEffect(() => {
         if (!dragView) {
+            // A tab can disappear before the drag threshold, taking its capture listener with it.
+            const press = dragRef.current;
+            if (press && items[press.originIndex]?.key !== press.key) dragRef.current = null;
             motions.current.forEach(motion => motion.animation.cancel());
             motions.current.clear();
             return;
