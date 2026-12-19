@@ -30,6 +30,7 @@ export const demoStackStyle = css`
 `;
 
 export const demoNoteStyle = css`
+    & kbd { color: ${token.color.text.primary}; background: ${token.color.surface.container}; }
     margin: 0;
     font-size: ${token.font.size.body};
     color: ${token.color.text.secondary};
@@ -37,6 +38,7 @@ export const demoNoteStyle = css`
 `;
 
 export const keyboardHelpStyle = css`
+    & kbd { color: ${token.color.text.primary}; background: ${token.color.surface.container}; }
     padding: ${token.space["control-padding-y"]} ${token.space["control-padding-x"]};
     border-radius: ${token.shape.card};
     background: ${token.color.surface.container};

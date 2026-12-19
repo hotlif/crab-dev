@@ -16,6 +16,30 @@ beforeAll(async () => {
     TimePicker = (await mock.import<typeof import('../timePicker/timePicker.js')>('../timePicker/timePicker.js')).default;
 });
 describe('TimePicker dropdown interaction', () => {
+    it('focuses the compact editor directly when opening on a short or narrow screen', async () => {
+        const original = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+        Object.defineProperty(window, 'matchMedia', { configurable: true, value: () => ({
+            matches: true, addEventListener() {}, removeEventListener() {},
+        }) });
+        const focused: EventTarget[] = [];
+        const track = (event: FocusEvent) => { if (event.target) focused.push(event.target); };
+        try {
+            await render(<TimePicker aria-label="时间" defaultValue={{ hour: 9, minute: 30, second: 0 }} />);
+            const field = screen.getByRole('textbox', { name: '时间' });
+            flushSync(() => field.focus());
+            document.addEventListener('focusin', track);
+            await fireEvent.keyDown(field, { key: 'ArrowDown' });
+            await settleFocusChange();
+            const hour = screen.getByRole('textbox', { name: '小时' });
+            expect(focused[0]).toBe(hour);
+            expect(document.activeElement).toBe(hour);
+            expect(field.getAttribute('data-expanded')).toBe('true');
+        } finally {
+            document.removeEventListener('focusin', track);
+            if (original) Object.defineProperty(window, 'matchMedia', original);
+            else Reflect.deleteProperty(window, 'matchMedia');
+        }
+    });
     it('supports default value and default open without rereading changed defaults', async () => {
         const changed = mock.fn();
         const view = await renderComponent(TimePicker, { "aria-label": "时间", defaultOpen: true, defaultValue: { hour: 9, minute: 30, second: 0 }, panelProps: { defaultMode: "input" }, onValueChange: changed });
@@ -85,6 +109,10 @@ describe('TimePicker dropdown interaction', () => {
         expect(popup.tagName).toBe('DIV');
         expect(popup.getAttribute('aria-modal')).toBe('false');
         expect(document.querySelector('dialog')).toBeNull();
+        expect(screen.getByRole('textbox', { name: '时间' }).getAttribute('aria-expanded')).toBeNull();
+        const action = screen.getByRole('button', { name: '选择时间' });
+        expect(action.getAttribute('aria-expanded')).toBe('true');
+        expect(action.getAttribute('aria-controls')).toBe(popup.id);
         expect(screen.getByRole('textbox', { name: '时间' }).getAttribute('aria-controls')).toBe(popup.id);
         const outside = screen.getByRole('button', { name: '其他操作' });
         expect(outside.closest('[inert]')).toBeNull();

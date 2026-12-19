@@ -17,7 +17,7 @@ const CardFooter = ({ children, className, ref, ...restProps }: CardFooterProps)
     };
 
     return (
-        <div {...restProps} ref={ref} className={cx(footerStyle, className)} onClick={stopBubble}>
+        <div {...restProps} ref={ref} className={cx(footerStyle, className)} data-card-secondary="" onClick={stopBubble}>
             {children}
         </div>
     );

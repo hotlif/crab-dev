@@ -83,3 +83,13 @@ test("lifecycle evidence is required for runtime packages only", () => {
     assert.ok(blockers(entry, { ...facts, lifecycle: { passed: true } }).includes("40 轮生命周期压力测试通过"));
     assert.deepEqual(blockers({ ...entry, slug: "rc-token-global" }, missing), []);
 });
+
+test("registered demo regressions gate every promotion, without promoting experimental components", () => {
+    const label = "官网交互回归通过";
+    for (const status of ["alpha", "beta", "rc", "stable"]) {
+        const product = { ...entry, status };
+        assert.ok(blockers(product, { ...facts, regression: { total: 2, passed: 1 } }).includes(label));
+        assert.deepEqual(blockers(product, { ...facts, regression: { total: 2, passed: 2 } }), []);
+    }
+    assert.deepEqual(blockers({ ...entry, status: "experimental" }, { ...facts, regression: { total: 2, passed: 0 } }), []);
+});

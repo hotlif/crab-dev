@@ -34,19 +34,26 @@ const DateTimePickerOverlay = ({
 
     return (
         <>
-            <DateTimePickerPanel
-                {...restProps}
-                value={value}
-                selectValues={selectValues}
-                selectTimeValue={selectTimeValue}
-                onSelectTimeValueChange={setSelectTimeValue}
-                onTimeValidityChange={setTimeValid}
-                onSelect={(elements) => {
-                    onSelectValuesChange?.(elements);
-                }}
-            />
+            <div className={css`
+                overflow: auto;
+                min-height: 0;
+                overscroll-behavior: contain;
+            `}>
+                <DateTimePickerPanel
+                    {...restProps}
+                    value={value}
+                    selectValues={selectValues}
+                    selectTimeValue={selectTimeValue}
+                    onSelectTimeValueChange={setSelectTimeValue}
+                    onTimeValidityChange={setTimeValid}
+                    onSelect={(elements) => {
+                        onSelectValuesChange?.(elements);
+                    }}
+                />
+            </div>
             <div
                 className={css`
+                    flex-shrink: 0;
                     margin-top: ${token.action.bar["margin-top"]};
                     display: flex;
                     justify-content: flex-end;

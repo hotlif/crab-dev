@@ -22,6 +22,20 @@ interface LevelDrawerProps {
     onOpenChange: (open: boolean) => void;
 }
 
+// Keep the footer mounted while the nested drawer opens and closes.
+const LevelActions = ({ level, close, openChild }: {
+    level: number;
+    close: () => void;
+    openChild: () => void;
+}) => (
+    <>
+        <Button onClick={close}>关闭当前层</Button>
+        {level < TOTAL_LEVELS && (
+            <Button appearance="primary" onClick={openChild}>打开第 {level + 1} 层</Button>
+        )}
+    </>
+);
+
 const LevelDrawer = ({ level, open, onOpenChange }: LevelDrawerProps) => {
     const [childOpen, setChildOpen] = useState(false);
     const hasChild = level < TOTAL_LEVELS;
@@ -33,14 +47,12 @@ const LevelDrawer = ({ level, open, onOpenChange }: LevelDrawerProps) => {
                 title={`第 ${level} 层抽屉`}
                 size={getSize(level)}
                 footer={
-                    <>
-                        <Button onClick={() => onOpenChange(false)}>关闭当前层</Button>
-                        {hasChild && (
-                            <Button appearance="primary" onClick={() => setChildOpen(true)}>
-                                打开第 {level + 1} 层
-                            </Button>
-                        )}
-                    </>
+                    <LevelActions
+                        key="actions"
+                        level={level}
+                        close={() => onOpenChange(false)}
+                        openChild={() => setChildOpen(true)}
+                    />
                 }
             >
                 <p>当前层级：{level} / {TOTAL_LEVELS}</p>
@@ -52,6 +64,7 @@ const LevelDrawer = ({ level, open, onOpenChange }: LevelDrawerProps) => {
             </Drawer>
             {hasChild && (
                 <LevelDrawer
+                    key="child"
                     level={level + 1}
                     open={childOpen}
                     onOpenChange={setChildOpen}
@@ -66,7 +79,7 @@ const NestedDemo = () => {
     return (
         <>
             <Button onClick={() => setRootOpen(true)}>打开第 1 层</Button>
-            <LevelDrawer level={1} open={rootOpen} onOpenChange={setRootOpen} />
+            <LevelDrawer key="root" level={1} open={rootOpen} onOpenChange={setRootOpen} />
         </>
     );
 };

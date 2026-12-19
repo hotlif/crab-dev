@@ -108,6 +108,9 @@ function Tooltip(props: TooltipProps) {
         return () => observer.disconnect();
     }, () => [host()]);
 
+    // Hover spans both the trigger and its portal. Either input can keep the hint open.
+    let hovered = false;
+    let focused = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const cancel = () => { clearTimeout(timer); timer = undefined; };
     useEffect(() => cancel, []);
@@ -122,7 +125,9 @@ function Tooltip(props: TooltipProps) {
     }
     function hover(next: boolean, event: MouseEvent) {
         cancel();
-        if (contains(event.relatedTarget) || next === control[0]) return;
+        if (contains(event.relatedTarget)) return;
+        hovered = next;
+        if ((!next && focused) || next === control[0]) return;
         const delay = next ? props.mouseEnterDelay ?? 100 : props.mouseLeaveDelay ?? 1500;
         if (delay <= 0) request(next, 'hover', event);
         else timer = setTimeout(() => request(next, 'hover', event), delay);
@@ -132,9 +137,14 @@ function Tooltip(props: TooltipProps) {
     useLayoutEffect(() => {
         const element = reference();
         if (!element) return;
-        const focus = (event: FocusEvent) => request(true, 'focus', event);
+        const focus = (event: FocusEvent) => {
+            focused = true;
+            request(true, 'focus', event);
+        };
         const blur = (event: FocusEvent) => {
-            if (!contains(event.relatedTarget)) request(false, 'focus', event);
+            if (contains(event.relatedTarget)) return;
+            focused = false;
+            if (!hovered) request(false, 'focus', event);
         };
         element.addEventListener('mouseover', enter);
         element.addEventListener('mouseout', leave);
@@ -142,6 +152,8 @@ function Tooltip(props: TooltipProps) {
         element.addEventListener('focusout', blur);
         return () => {
             cancel();
+            hovered = false;
+            focused = false;
             element.removeEventListener('mouseover', enter);
             element.removeEventListener('mouseout', leave);
             element.removeEventListener('focusin', focus);

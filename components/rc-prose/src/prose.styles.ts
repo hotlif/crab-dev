@@ -63,13 +63,12 @@ export const baseStyle = css`
     /* ── 链接 ── */
     & :where(a):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
         color: ${token.link.color};
-        text-decoration: none;
+        text-decoration: underline;
         font-weight: ${token['a']['font-weight']};
         transition: ${token.link.transition};
 
         &:hover {
             color: ${token.link['color-hover']};
-            text-decoration: underline;
         }
 
         &:focus-visible {

@@ -120,12 +120,17 @@ test.describe('Desktop field actions', () => {
     test('Clicking a visible calendar opens it without clearing the date', async ({ page, previewOrigin }) => {
         const demo = await preview(page, previewOrigin, 'date-picker');
         const field = demo.locator('input').first();
+        await field.focus();
+        await expect(page.getByRole('dialog', { name: '选择日期' })).toBeVisible();
+        await field.press('ArrowRight');
+        await field.press('Enter');
         await expect(field).not.toHaveValue('');
         const value = await field.inputValue();
         await page.mouse.move(1, 1);
         await demo.getByRole('button', { name: '打开日历' }).click();
         await expect(field).toHaveValue(value);
-        await expect(field).toHaveAttribute('aria-expanded', 'true');
+        await expect(field).not.toHaveAttribute('aria-expanded');
+        await expect(demo.locator('button[aria-haspopup="dialog"]').first()).toHaveAttribute('aria-expanded', 'true');
         await page.keyboard.press('Escape');
         await field.hover();
         await demo.getByRole('button', { name: '清除日期' }).click();

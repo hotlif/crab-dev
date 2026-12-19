@@ -27,8 +27,9 @@ for (const designSystem of designIds) {
             await expect(main).toBeFocused();
             const end = page.getByRole('textbox', { name: '结束日期' });
             await end.focus();
-            await expect(end).toHaveAttribute('aria-expanded', 'true');
+            await expect(end).not.toHaveAttribute('aria-expanded');
             const endCalendar = page.locator(`[id="${await end.getAttribute('aria-controls')}"]`);
+            await expect(endCalendar).toBeVisible();
             await expect(endCalendar.getByRole('button', { name: '2026-11-19', exact: true })).toBeDisabled();
             await endCalendar.getByRole('button', { name: '下个月' }).click();
             await expect(endCalendar.getByRole('button', { name: '2026-12-16', exact: true })).toBeDisabled();

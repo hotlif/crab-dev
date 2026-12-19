@@ -1,3 +1,4 @@
+import { css, cx } from '@crab-dev/css';
 import type { DropdownOpenChangeDetails } from '@crab-dev/rc-dropdown-container';
 import { nowZonedDateTime } from '../temporal.js';
 import { useControllableValue, useControllableOpen } from '@crab-dev/rc-hooks';
@@ -13,6 +14,10 @@ import type { DateTimePickerPanelProps } from "../panels/dateTimePickerPanel.js"
 import type { DatePickerPanelInstance } from '../panels/datePickerPanel.js';
 import { popupContentStyle, popupFrameStyle } from '../panels/popup.style.js';
 import type { PickerFieldProps, PickerValueProps, PickerOpenProps, PickerValueChangeDetails } from '../types.js';
+
+// Pass the floating frame's measured height down to the scrollable editor.
+const frame = css`display: flex; flex-direction: column;`;
+const content = css`display: flex; flex-direction: column; min-height: 0;`;
 
 interface DateTimePickerBaseProps extends PickerFieldProps {
     /** 只传给面板，内部选择草稿和实例不对外暴露。 */
@@ -90,8 +95,8 @@ const DateTimePicker = ({
             closeOnFocusOut
             open={isOpen}
             onOpenChange={setOpen}
-            floatingContainerProps={{ id: popupId, role: 'dialog', 'aria-label': messages.chooseDateTime, 'aria-modal': false, className: popupFrameStyle }}
-            overlayClassName={popupContentStyle}
+            floatingContainerProps={{ id: popupId, role: 'dialog', 'aria-label': messages.chooseDateTime, 'aria-modal': false, className: cx(popupFrameStyle, frame) }}
+            overlayClassName={cx(popupContentStyle, content)}
             overlay={(
                 <DateTimePickerOverlay
                     {...panelProps}

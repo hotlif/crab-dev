@@ -14,16 +14,43 @@ function pick(source, ...keys) {
 }
 
 const { color, typography } = semantic;
+const textMetrics = (style) => pick(style, "font-size", "line-height");
 const token = {
-    ...pick(semantic, "font", "motion", "radius", "shape", "size", "space", "state", "z-index"),
+    ...pick(semantic, "font", "radius", "space", "state", "z-index"),
+    motion: pick(semantic.motion, "interaction", "spatial", "effects"),
+    shape: pick(semantic.shape, "card", "control", "overlay"),
+    size: pick(semantic.size, "control", "navigation", "touch-target", "32", "36", "40", "48"),
     navigation: pick(semantic.navigation, "item"),
     color: {
-        ...pick(color, "background", "border", "brand", "focus", "secondary", "selection", "surface", "text"),
-        feedback: pick(color.feedback, "success", "warning"),
+        background: pick(color.background, "surface", "elevated", "hover-subtle", "selected"),
+        border: pick(color.border, "default", "subtle"),
+        brand: pick(color.brand, "primary"),
+        focus: pick(color.focus, "ring"),
+        secondary: pick(color.secondary, "container"),
+        selection: pick(color.selection, "foreground"),
+        surface: pick(color.surface, "canvas", "content", "container", "low"),
+        text: pick(color.text, "primary", "secondary", "tertiary", "on-brand", "link"),
+        feedback: {
+            success: pick(color.feedback.success, "text", "background"),
+            warning: pick(color.feedback.warning, "text", "background"),
+        },
     },
     typography: {
-        ...pick(typography, "body", "caption", "headline", "label"),
-        title: pick(typography.title, "large", "medium"),
+        body: { ...pick(typography.body, "font-family", "line-height"), large: textMetrics(typography.body.large) },
+        caption: pick(typography.caption, "line-height"),
+        headline: {
+            large: textMetrics(typography.headline.large),
+            medium: pick(typography.headline.medium, "font-size", "font-weight", "line-height"),
+            small: textMetrics(typography.headline.small),
+        },
+        label: {
+            large: textMetrics(typography.label.large),
+            medium: pick(typography.label.medium, "font-size"),
+        },
+        title: {
+            large: { emphasized: pick(typography.title.large.emphasized, "font-weight") },
+            medium: textMetrics(typography.title.medium),
+        },
     },
 };
 const globalToken = { ...pick(global, "space", "white"), font: { family: pick(global.font.family, "mono") } };

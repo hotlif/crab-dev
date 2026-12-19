@@ -3,36 +3,6 @@ import { token, globalToken } from "../../_build/style-tokens.mjs";
 
 export const categoriesSection = css`
     container: home-categories / inline-size;
-    & > .crab-home-section-heading {
-        flex-direction: row;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: ${globalToken.space[2]};
-        margin-bottom: ${globalToken.space[4]};
-    }
-    & .crab-home-section-heading h2 {
-        margin: 0;
-        font-size: ${token.typography.headline.small["font-size"]};
-        line-height: ${token.typography.headline.small["line-height"]};
-    }
-`;
-
-export const demo = css`
-    & > .crab-home-demo-heading {
-        flex-direction: row;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: ${globalToken.space[2]};
-        margin-bottom: ${globalToken.space[4]};
-    }
-`;
-
-export const demoHeading = css`
-    .crab-home-demo & h2 {
-        margin: 0;
-        font-size: ${token.typography.headline.small["font-size"]};
-        line-height: ${token.typography.headline.small["line-height"]};
-    }
 `;
 
 export const categories = css`

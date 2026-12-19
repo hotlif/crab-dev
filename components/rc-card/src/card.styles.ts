@@ -90,7 +90,7 @@ export const liftStyle = css`
         transition: ${token['state-layer'].transition};
     }
     &:hover::after { opacity: ${token['state-layer']['opacity-hover']}; }
-    &:focus-visible::after { opacity: ${token['state-layer']['opacity-focus']}; }
+    &:focus-visible::after, &:has(> [data-card-primary]:focus-visible)::after { opacity: ${token['state-layer']['opacity-focus']}; }
     &:active::after { opacity: ${token['state-layer']['opacity-pressed']}; }
 
     &:hover {
@@ -110,9 +110,20 @@ export const liftStyle = css`
 `;
 
 export const outlinedInteractiveStyle = css`
-    &:focus-visible {
+    &:focus-visible, &:has(> [data-card-primary]:focus-visible) {
         border-color: ${token.outlined['border-color-focus']};
     }
+`;
+
+export const primaryStyle = css`
+    position: absolute;
+    inset: 0;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    pointer-events: none;
+    /* The full card paints the focus indicator, including forced colors. */
+    &:focus-visible { outline: none; }
 `;
 
 export const clickableStyle = css`
@@ -120,9 +131,10 @@ export const clickableStyle = css`
     -webkit-tap-highlight-color: transparent;
 
     /* 键盘焦点意符（forced-colors 下 outline 保留） */
-    &:focus-visible {
-        outline: 2px solid ${token.ring['color-focus']};
-        outline-offset: 2px;
+    &:focus-visible, &:has(> [data-card-primary]:focus-visible) {
+        outline: ${token.interaction['outline-width-focus']} solid ${token.ring['color-focus']};
+        outline-offset: ${token.interaction['outline-offset-focus']};
+        @media (forced-colors: active) { outline-color: Highlight; }
     }
 
     /* 按压回落，短促过渡更跟手 */

@@ -18,7 +18,10 @@ const referenceStyle = css`
 const suffixStyle = css`
     display: inline-flex;
     align-items: center;
+    border: none;
+    background: transparent;
     color: ${token.describe.color};
+    &:disabled { cursor: default; }
     cursor: pointer;
     padding: 5px;
     margin: -5px;
@@ -156,9 +159,12 @@ const CronPickerInput = ({
                 spellCheck={false}
                 autoComplete="off"
                 suffix={
-                    <span className={suffixStyle} onClick={openPanel}>
+                    <button type="button" className={suffixStyle} disabled={disabled}
+                        aria-label={messages.panel} aria-haspopup="dialog" aria-expanded={open}
+                        aria-controls={open ? overlayId : undefined}
+                        onMouseDown={event => event.preventDefault()} onClick={openPanel}>
                         <ClockIcon />
-                    </span>
+                    </button>
                 }
                 onValueChange={(next) => { if (!disabled && !readOnly) setDraft(next); }}
                 onChange={onChange}
@@ -169,7 +175,7 @@ const CronPickerInput = ({
                 onFocus={onFocus}
                 aria-label={ariaLabel}
                 aria-haspopup="dialog"
-                aria-expanded={open}
+                data-expanded={open ? "true" : "false"}
                 aria-controls={open ? overlayId : undefined}
                 aria-invalid={draftInvalid || invalid ? true : ariaInvalid}
             />

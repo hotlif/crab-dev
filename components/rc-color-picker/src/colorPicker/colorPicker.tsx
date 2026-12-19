@@ -21,7 +21,6 @@ import ColorPickerInput from './colorPickerInput.js';
 import ColorPickerOverlay from './colorPickerOverlay.js';
 import type { Locale, OKLCHValue, ColorEditorOptions, ColorValueChangeDetails } from '../types.js';
 import { DEFAULT_COLOR, sameColor } from '../utils/color.js';
-import token from '../token.js';
 
 interface ColorPickerBaseProps
     extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'>, ColorEditorOptions {
@@ -54,11 +53,10 @@ const floatingStyle = css`
     flex-direction: column;
 `;
 
-const overlayPaddingStyle = css`
+const overlayStyle = css`
     min-height: 0;
     display: flex;
     flex-direction: column;
-    padding: ${token.panel['padding-block']} ${token.panel['padding-inline']};
 `;
 
 const ColorPicker = ({
@@ -150,7 +148,7 @@ const ColorPicker = ({
                 />
             }
             floatingContainerProps={{ className: floatingStyle }}
-            overlayClassName={overlayPaddingStyle}
+            overlayClassName={overlayStyle}
         >
             <ColorPickerInput
                 value={current}

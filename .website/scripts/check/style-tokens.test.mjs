@@ -17,3 +17,9 @@ assert.equal(token.navigation.item.radius, semantic.navigation.item.radius);
 assert.equal(globalToken.space[6], palette.space[6]);
 assert.ok(!("picker" in token));
 assert.ok(!("blue" in globalToken));
+
+// Only the roles used in the initial shell should enter the runtime token map.
+assert.deepEqual(Object.keys(token.color.brand), ["primary"]);
+assert.deepEqual(Object.keys(token.color.feedback.warning).sort(), ["background", "text"]);
+assert.deepEqual(Object.keys(token.typography.body.large).sort(), ["font-size", "line-height"]);
+assert.deepEqual(Object.keys(token.typography.label.medium), ["font-size"]);

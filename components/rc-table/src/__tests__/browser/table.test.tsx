@@ -381,10 +381,14 @@ describe('Table fixed columns with real CSS and browser layout', () => {
         await settleLayout();
         expect(cell.getBoundingClientRect().width).toBe(180);
         expect(handle.parentElement!.getBoundingClientRect().width).toBe(180);
+        expect(handle.getAttribute('aria-valuenow')).toBe('180');
+        expect(handle.getAttribute('aria-valuemax')).toBe('480');
         expect(resized).not.toHaveBeenCalled();
         window.dispatchEvent(new Event('blur'));
         await settleLayout();
         expect(cell.getBoundingClientRect().width).toBe(120);
+        expect(handle.getAttribute('aria-valuenow')).toBe('120');
+        expect(handle.getAttribute('aria-valuemax')).toBe('420');
         expect(resized).not.toHaveBeenCalled();
     });
 
@@ -410,6 +414,7 @@ describe('Table fixed columns with real CSS and browser layout', () => {
             await settleLayout();
             expect(resized).toHaveBeenCalledTimes(1);
             expect(resized).toHaveBeenCalledWith('name', 180);
+            expect(handle.getAttribute('aria-valuenow')).toBe(controlled ? '160' : '180');
             for (const selector of ['[role="columnheader"]', '[data-row-index="0"] [aria-colindex="1"]']) {
                 expect(requiredElement<HTMLElement>(container, selector).getBoundingClientRect().width).toBe(controlled ? 160 : 180);
             }
@@ -724,4 +729,65 @@ describe('Table physical data axis and RTL content boundaries', () => {
             expect(parent.getAttribute('data-context-direction')).toBe(parentDirection);
         }
     });
+});
+
+describe('Keyboard resizing with pinned columns', () => {
+    const fields: ColumnType<Row>[] = [
+        { name: 'id', title: 'Record', width: 160, fixed: 'left', resizable: false },
+        { name: 'code', title: 'Code', width: 160 },
+        { name: 'title', title: 'Title', width: 310 },
+        { name: 'more', title: 'More', width: 300 },
+    ];
+    it('exposes the actual resized width to assistive technology', async () => {
+        const { container } = await render(<><style>{compiledCss}</style>
+            <Table width={500} height={180} rows={fixedRows} columns={fields} resizable /></>);
+        await settleLayout();
+        const handle = requiredElement<HTMLElement>(container, '[aria-colindex="2"] [role="separator"]');
+        expect(handle.getAttribute('aria-valuenow')).toBe('160');
+        expect(handle.getAttribute('aria-valuemin')).toBe('30');
+        expect(handle.getAttribute('aria-valuemax')).toBe('930');
+        await fireEvent.keyDown(handle, { key: 'ArrowRight' });
+        await settleLayout();
+        expect(handle.getAttribute('aria-valuenow')).toBe('170');
+        expect(handle.getAttribute('aria-valuemax')).toBe('940');
+        expect(handle.getAttribute('aria-valuetext')).toContain('170');
+    });
+
+    it('reveals a grouped handle behind the pinned right edge on reverse focus', async () => {
+        const columns: ColumnType<Row>[] = [
+            { name: 'details', title: 'Details', children: fields.slice(1) },
+            { name: 'id', title: 'Record', fixed: 'right', width: 160 },
+        ];
+        const { container } = await render(<><style>{compiledCss}</style>
+            <Table width={288} height={180} rows={fixedRows} columns={columns} resizable /></>);
+        await settleLayout();
+        const right = requiredElement<HTMLElement>(container, '[role="columnheader"][aria-colindex="4"]');
+        const handle = requiredElement<HTMLElement>(container, '[aria-colindex="2"] [role="separator"]');
+        requiredElement<HTMLElement>(right, '[role="separator"]').focus();
+        handle.focus();
+        await settleLayout();
+        const bounds = handle.getBoundingClientRect();
+        expect(bounds.right).toBeLessThanOrEqual(right.getBoundingClientRect().left);
+        expect(document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2)).toBe(handle);
+    });
+    for (const dir of ['ltr', 'rtl'] as const) {
+        it('reveals the keyboard resize handle beyond the pinned edge in ' + dir, async () => {
+            const { container } = await render(<><style>{compiledCss}</style>
+                <Table dir={dir} width={288} height={180} rows={fixedRows} columns={fields} resizable /></>);
+            await settleLayout();
+            const handle = requiredElement<HTMLElement>(container, '[aria-colindex="3"] [role="separator"]');
+            handle.focus();
+            await settleLayout();
+            const visible = () => {
+                const bounds = handle.getBoundingClientRect();
+                const pinned = requiredElement(container, '[role="columnheader"][aria-colindex="1"]').getBoundingClientRect();
+                expect(bounds.left).toBeGreaterThanOrEqual(pinned.right);
+                expect(document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2)).toBe(handle);
+            };
+            visible();
+            await fireEvent.keyDown(handle, { key: 'ArrowLeft' });
+            await settleLayout();
+            visible();
+        });
+    }
 });

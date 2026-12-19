@@ -35,7 +35,7 @@ for (const config of configurations) {
         
 
         
-        const action = target;
+        const action = target.getByRole('button', { name: /季度运营报告/ });
         await action.scrollIntoViewIfNeeded();
         await expect(action).toBeVisible();
         await expect(action).toBeEnabled();

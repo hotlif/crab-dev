@@ -23,7 +23,7 @@ const ClosableDemo = () => {
         const nextItems = items.filter(item => item.key !== key);
         setItems(nextItems);
         if (key === activeKey && nextItems.length > 0) {
-            const fallback = nextItems[Math.max(0, index - 1)] ?? nextItems[0]!;
+            const fallback = nextItems[index] ?? nextItems[nextItems.length - 1]!;
             setActiveKey(fallback.key);
         }
     };

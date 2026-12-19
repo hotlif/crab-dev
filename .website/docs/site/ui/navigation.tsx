@@ -21,7 +21,7 @@ import { follow, primaryCategories } from "./header.js";
 import * as navigationStyles from "../styles/navigation.js";
 
 import { groupsForCategory } from "../documentNavigation.js";
-import { categoryForPath, DocumentNavigationContext } from "../navigationCategories.js";
+import { categoryForPath, DocumentNavigationContext, NavigationSource } from "../navigationCategories.js";
 
 import SiteIcon from "../siteIcon.js";
 
@@ -56,28 +56,39 @@ export function NavigationLabel({ page }: { page: UI.PageLink }) {
 type SidebarGroup = UI.NavigationProps["groups"][number];
 type PageRenderer = (page: UI.PageLink) => Child;
 
-function NavigationSection({ section, id, toggleSection, link }: {
+function NavigationSection({ section, id, toggleSection, link, drawer }: {
+    drawer?: Set<string>;
     section: SidebarGroup["sections"][number];
     id: string;
     toggleSection: UI.NavigationProps["toggleSection"];
     link: PageRenderer;
 }) {
+    // Keep the drawer accordion local. Updating the desktop slot would also
+    // rebuild the drawer categories and detach the focused button.
+    const [open, setOpen] = useState(section.expanded || !!drawer?.has(section.id));
+    const expanded = () => drawer ? open : section.expanded;
+    const toggle = () => {
+        if (!drawer) return toggleSection(section.id);
+        if (open) drawer.delete(section.id);
+        else drawer.add(section.id);
+        setOpen(!open);
+    };
     return (
         <div className={cx(navigationStyles.navSection, "crab-docs-nav-section")}>
             <h3 className={navigationStyles.sectionHeading}>
                 <Button
                     appearance="text"
                     className={cx(navigationStyles.sectionToggle, "crab-docs-section-toggle")}
-                    aria-expanded={section.expanded}
+                    aria-expanded={expanded()}
                     aria-controls={id}
-                    onClick={() => toggleSection(section.id)}
+                    onClick={toggle}
                     icon={<NavigationChevron />}
                 >
                     {section.title}
                 </Button>
             </h3>
-            <div id={id} inert={!section.expanded} aria-hidden={!section.expanded}
-                data-expanded={section.expanded} className={cx(baseStyles.sectionCollapse, responsiveStyles.sectionCollapse, "crab-docs-section-collapse")}>
+            <div id={id} inert={!expanded()} aria-hidden={!expanded()}
+                data-expanded={expanded()} className={cx(baseStyles.sectionCollapse, responsiveStyles.sectionCollapse, "crab-docs-section-collapse")}>
                 <div className={baseStyles.sectionClip}>
                     <div className={cx(navigationStyles.sectionPages, "crab-docs-section-pages")}>
                         {section.pages.map(link)}
@@ -95,12 +106,17 @@ function NavigationGroup({ group, showTitle, id, toggleSection, link }: {
     toggleSection: UI.NavigationProps["toggleSection"];
     link: PageRenderer;
 }) {
-    const [query, setQuery] = useState("");
-    const [filtering, setFiltering] = useState(false);
+    const navigation = useContext(DocumentNavigationContext);
+    const saved = group.id === "components" && navigation?.presentation === "mobile" ? navigation.mobileFinder : undefined;
+    const [query, setQuery] = useState(saved?.query ?? "");
+    const [filtering, setFiltering] = useState(saved?.filtering ?? false);
     const trigger = useRef<HTMLElement>(null);
     const input = useRef<HTMLInputElement>(null);
-    const [purpose, setPurpose] = useState(false);
-    const [collapsed, setCollapsed] = useState<string[]>([]);
+    const [purpose, setPurpose] = useState(saved?.purpose ?? false);
+    const [collapsed, setCollapsed] = useState<string[]>(saved?.collapsed ?? []);
+    useLayoutEffect(() => {
+        if (saved) Object.assign(saved, { query, filtering, purpose, collapsed });
+    }, () => [query, filtering, purpose, collapsed]);
     const closeFilter = () => {
         setQuery("");
         setFiltering(false);
@@ -169,6 +185,7 @@ function NavigationGroup({ group, showTitle, id, toggleSection, link }: {
                     </div>
                 ) : (
                     <NavigationSection key={section.id} id={`${id}-${section.id}`}
+                        drawer={navigation?.presentation === "mobile" ? navigation.mobileExpanded : undefined}
                         section={section} toggleSection={toggleSection} link={link} />
                 ))}
             </div>}
@@ -176,15 +193,27 @@ function NavigationGroup({ group, showTitle, id, toggleSection, link }: {
     );
 }
 
-export function Navigation({ groups, current, toggleSection, onNavigate, site }: UI.NavigationProps) {
+export function Navigation(props: UI.NavigationProps) {
+    const publish = useContext(NavigationSource);
+    useLayoutEffect(() => {
+        publish?.({ ...props });
+    }, () => [props.current, props.groups]);
+    return publish ? null : <NavigationView {...props} />;
+}
+
+function NavigationView({ groups, current, toggleSection, onNavigate, site }: UI.NavigationProps) {
     const id = useId();
     const navigation = useContext(DocumentNavigationContext);
     const root = useRef<HTMLElement>(null);
+    const revealed = useRef(false);
     useLayoutEffect(() => {
         if (!navigation || navigation.presentation === "mobile") return;
         const reveal = () => {
             const selected = root.current?.querySelector<HTMLElement>('a[aria-current="page"]');
-            if (selected?.getClientRects().length) selected.scrollIntoView({ block: "nearest" });
+            if (!selected?.getClientRects().length || selected.closest("[inert]")) return;
+            const smooth = revealed.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            selected.scrollIntoView({ block: "nearest", behavior: smooth ? "smooth" : "instant" });
+            revealed.current = true;
         };
         const desktop = window.matchMedia("(min-width: 1280px)");
         const frame = requestAnimationFrame(reveal);

@@ -158,6 +158,9 @@ jobs:
           args=(--shard "$SHARD")
           if [[ -n "$BROWSER_SHARD" ]]; then args+=(--browser-shard "$BROWSER_SHARD"); fi
           yarn test:required "${args[@]}"
+      - name: Test UI regressions in production component demos
+        if: matrix.check.project == 'docs'
+        run: yarn test:ui-regression --built
       - name: Check production homepage JavaScript and CSS budgets
         if: matrix.check.project == 'docs'
         run: yarn node test/visual/home-bundle.mjs
@@ -201,6 +204,7 @@ jobs:
           include-hidden-files: true
           path: |
             .cache/visual/ci-source-build.json
+            .tmp/ui-regression/
             components/*/.cache/forced-colors/**/*.json
             components/*/.cache/forced-colors/**/*.png
             components/*/.cache/focus-colors/**/*.json

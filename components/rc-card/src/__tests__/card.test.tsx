@@ -1,5 +1,5 @@
 import { describe, expect, it, mock, fireEvent, render, renderComponent, screen } from "@crab-dev/wake/test/dom";
-import { useContext, useEffect, type CSSProperties } from "@crab-dev/aot-dom";
+import { useContext, useEffect, useState, type CSSProperties } from "@crab-dev/aot-dom";
 import { TokenVars as skeletonVars } from '@crab-dev/rc-skeleton';
 import Card from '../card.js';
 import { CardContext } from '../context.js';
@@ -132,6 +132,51 @@ describe('Card', () => {
         expect(onAction).toHaveBeenCalledTimes(1);
         expect(onCard).not.toHaveBeenCalled();
     });
+    it('keeps a keyed action focused when it updates the card body', async () => {
+        const onCard = mock.fn();
+        const Fixture = () => {
+            const [count, setCount] = useState(0);
+            return <Card clickable title="Project" onClick={onCard}
+                actions={[<button key="edit" type="button" onClick={() => setCount(n => n + 1)}>Edit</button>]}>
+                <span role="status">{count}</span>
+            </Card>;
+        };
+        await render(<Fixture />);
+        const edit = screen.getByRole('button', { name: 'Edit' });
+        edit.focus();
+        await fireEvent.click(edit);
+        expect(screen.getByRole('status').textContent).toBe('1');
+        expect(onCard).not.toHaveBeenCalled();
+        expect(screen.getByRole('button', { name: 'Edit' })).toBe(edit);
+        expect(document.activeElement).toBe(edit);
+    });
+    it('ignores a secondary action even when its click removes the footer', async () => {
+        const onCard = mock.fn();
+        const Fixture = () => {
+            const [editing, setEditing] = useState(false);
+            return <Card clickable onClick={onCard}
+                actions={editing ? [] : [<button key="edit" type="button" onClick={() => setEditing(true)}>Edit</button>]}>
+                {editing ? 'Editing' : 'View'}
+            </Card>;
+        };
+        await render(<Fixture />);
+        await fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+        expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+        expect(onCard).not.toHaveBeenCalled();
+    });
+    it('keeps secondary actions outside the primary button semantics', async () => {
+        const onCard = mock.fn();
+        await render(<Card clickable onClick={onCard} title="Project" extra={<button type="button">More</button>}
+            actions={[<button key="edit" type="button">Edit</button>]}>Content</Card>);
+        const primary = screen.getByRole('button', { name: 'Project' });
+        expect(primary.tabIndex).toBe(0);
+        expect(primary.contains(screen.getByRole('button', { name: 'More' }))).toBe(false);
+        expect(primary.contains(screen.getByRole('button', { name: 'Edit' }))).toBe(false);
+        await fireEvent.click(primary);
+        expect(onCard).toHaveBeenCalledTimes(1);
+        await fireEvent.click(screen.getByText('Content'));
+        expect(onCard).toHaveBeenCalledTimes(2);
+    });
     it('leaves nested extra and footer keyboard activation to their controls', async () => {
         const onCard = mock.fn();
         await render(<Card clickable onClick={onCard}
@@ -261,10 +306,12 @@ describe('Card', () => {
         expect(root.querySelector('[data-loading-cover]')).toBeNull();
         expect(root.querySelector('[data-loading-body]')).toBeNull();
         expect(root.getAttribute('aria-busy')).toBeNull();
-        expect(root.getAttribute('tabindex')).toBe('0');
+        const primary = screen.getByRole('button');
+        expect(primary.tabIndex).toBe(0);
+        expect(root.getAttribute('tabindex')).toBeNull();
         expect(root.querySelector('[data-card-context]')?.getAttribute('data-size')).toBe('small');
         expect(root.querySelector('[data-card-context]')?.getAttribute('data-clickable')).toBe('true');
-        await fireEvent.keyDown(root, { key: 'Enter' });
+        await fireEvent.click(primary);
         expect(onClick).toHaveBeenCalledTimes(1);
 
         await view.updateProps({ loading: true });

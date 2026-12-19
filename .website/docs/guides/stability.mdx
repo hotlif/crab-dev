@@ -17,6 +17,14 @@ Alpha 需要完整的性能测试样本，Beta 要求全部指标达标且无显
 
 有运行时的组件从 Alpha 起还需通过全部生命周期场景，缺失或待复测的记录不能作为通过证据。RC 和 Stable 还需干净版本的 40 轮压力测试通过。
 
+## 官网交互回归
+
+已经登记专项场景的包从 Alpha 起必须通过全部官网交互回归。逐包审计列出实测数量，组件页的稳定性详情同步展示下一阶段的检查结果。实验阶段的失败同样会阻断 CI。未登记场景的包仍需满足原有的功能、浏览器和无障碍要求。
+
+- 运行 `yarn test:ui-regression` 构建已登记组件的官网演示并在 Chromium 中执行专项场景。用 `yarn test:browser:install` 准备浏览器。CI 在 Linux 和 Windows 的官网构建后用 `--built` 复用同一批产物。
+- 修复问题时先在 `test/ui-regression/` 补上能复现的操作，验证实际输入结果、焦点、可见区域或辅助技术所需的属性。每个场景使用独立页面。
+- 要刷新评级记录，执行 `yarn test:ui-regression --record`。全部通过后检查 `test/ui-regression/evidence.json` 并运行 `yarn workspace @crab-dev/website generate:docs`。场景、受测示例或相关组件源码改变时，旧记录失效。失败详情和截图位于 `.tmp/ui-regression/`。
+
 ## 晋级条件
 
 | 阶段 | 适用范围 | 行覆盖率 | 分支覆盖率 | 真实项目 | 连续观察 |

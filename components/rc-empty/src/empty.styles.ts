@@ -43,6 +43,7 @@ export const descriptionStyle = css`
 
 export const actionStyle = css`
     display: flex;
+    max-inline-size: 100%;
     align-items: center;
     justify-content: center;
     gap: ${token.action.gap};

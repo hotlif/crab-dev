@@ -49,6 +49,12 @@ test("稳定性详情覆盖每个包，缺失指标保留待测状态", async ()
     assert.equal(details["rc-token-global"].passed, null);
     assert.equal(details["rc-alert"].passed, 12);
 });
+test("稳定性审计区分已验证、证据缺失与未登记的交互回归", async () => {
+    const { regressionSummary } = await import("./render-stability.mjs");
+    assert.equal(regressionSummary({ total: 3, passed: 3 }), "3 / 3");
+    assert.equal(regressionSummary({ total: 3, passed: 0 }), "待复测");
+    assert.equal(regressionSummary(undefined), "—");
+});
 test("性能报告区分未测和回退，保留每个场景及同环境趋势", async () => {
     const { buildPerformancePages } = await import("./render-performance.mjs");
     const packages = [{ slug: "rc-dialog", title: "Dialog" }, { slug: "rc-button", title: "Button" }];

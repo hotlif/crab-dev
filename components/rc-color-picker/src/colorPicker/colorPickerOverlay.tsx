@@ -23,12 +23,18 @@ const dialogStyle = css`
     display: flex;
     flex-direction: column;
     min-height: 0;
+    border-radius: inherit;
+
+    &:focus-visible {
+        outline: ${token.trigger.ring['width-focus']} solid ${token.trigger.ring['color-focus']};
+        outline-offset: calc(-1 * ${token.trigger.ring['width-focus']});
+        @media (forced-colors: active) { outline-color: Highlight; }
+    }
 `;
 const scrollStyle = css`
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: ${token.panel['padding-block']} ${token.panel['padding-inline']};
-    margin: calc(-1 * ${token.panel['padding-block']}) calc(-1 * ${token.panel['padding-inline']}) 0;
 `;
 const footerStyle = css`
     display: flex;
@@ -37,7 +43,8 @@ const footerStyle = css`
     align-items: center;
     flex-shrink: 0;
     background-color: ${token.panel.surface['background-color']};
-    padding-top: ${token.footer['margin-top']};
+    margin-inline: ${token.panel['padding-inline']};
+    padding-block: ${token.footer['margin-top']} ${token.panel['padding-block']};
     border-block-start: 1px solid ${token.panel.divider['border-color']};
     gap: ${token.footer.gap};
 `;

@@ -278,7 +278,11 @@ const Tree: Component<TreeProps> = ({
         defaultValue: defaultExpandedKeys ?? [],
         onValueChange: (keys, details) => onExpandedKeysChange?.(keys, details),
     });
+    // Clearing selection must not discard the keyboard cursor. A new controlled
+    // selection takes precedence over the last locally deselected item.
+    const [deselected, setDeselected] = useState<{ id: Key; keys: Key[] } | null>(null);
     const onSelect = (details: { event?: DOMEvent<HTMLElement>; selectedKeys: Key[]; node: Node; isSelect: boolean }) => {
+        setDeselected(details.isSelect ? null : { id: details.node.id, keys: details.selectedKeys });
         setSelectedKeys(details.selectedKeys, { reason: 'select', node: details.node, event: details.event, selected: details.isSelect });
     };
     const nodeId = useId();
@@ -417,12 +421,29 @@ const Tree: Component<TreeProps> = ({
         };
     }, () => [expansionTrigger(), reducedMotion(), filterTreeNode]);
 
-    const selectedId = () => selectedKeys[selectedKeys.length - 1];
-    const selectedIndex = () => displayedNodes().findIndex(node => node.id === selectedId());
+    const activeIndex = bind(() => {
+        // Controlled owners may copy the next selection before publishing it.
+        const retained = deselected && deselected.keys.length === selectedKeys.length
+            && deselected.keys.every((key, index) => selectedKeys[index] === key);
+        const requested = retained ? deselected.id : selectedKeys[selectedKeys.length - 1];
+        if (requested == null) return -1;
+        const visible = displayedNodes();
+        const index = visible.findIndex(item => item.id === requested);
+        if (index >= 0 && !visible[index].disabled) return index;
+        // A collapsed subtree can hide the logical cursor. Use an enabled ancestor.
+        let ancestor = treeData.find(item => item.id === requested)?.parent;
+        while (ancestor) {
+            const parentIndex = visible.findIndex(item => item.id === ancestor?.id);
+            if (parentIndex >= 0 && !visible[parentIndex].disabled) return parentIndex;
+            ancestor = ancestor.parent;
+        }
+        return -1;
+    }, () => [deselected, selectedKeys, displayedNodes(), treeData]);
+    const activeId = () => displayedNodes()[activeIndex()]?.id;
     useLayoutEffect(() => {
-        const rowIndex = motionRows().findIndex(row => row.key === selectedId() && !row.exiting);
+        const rowIndex = motionRows().findIndex(row => row.key === activeId() && !row.exiting);
         if (height > 0 && rowIndex >= 0) gridRef.current?.scrollToCell({ rowIndex });
-    }, () => [height, selectedIndex(), selectedId()]);
+    }, () => [height, activeIndex(), activeId()]);
 
     const onExpanded: NonNullable<NodeItemProps["onExpanded"]> = (e) => {
         if (e.node.loadState === LoadStateType.UNLOADED && !expandedKeys?.includes(e.node.id)) {
@@ -517,6 +538,7 @@ const Tree: Component<TreeProps> = ({
                     isDragging={drag.active()?.id === node.id}
                     isSorting={drag.active() !== null}
                     selectedKeys={selectedKeys}
+                    active={activeId() === node.id}
                     size={size()}
                     loading={node.loadState === LoadStateType.LOADING}
                     expanded={expandedKeys?.includes(node.id) === true}
@@ -629,7 +651,7 @@ const Tree: Component<TreeProps> = ({
             />
         )
         return nodes;
-    }, () => [motionRows(), selectedKeys, expandedKeys, checkedKeys, checkable, treeData,
+    }, () => [motionRows(), activeId(), selectedKeys, expandedKeys, checkedKeys, checkable, treeData,
         size(), draggable, showLine, drag.active(), drag.over(), renderEditInput, onEditEnd, dragBadgeLabels]);
     const renderer = { get renderRows() { return renderRows(); } };
     const overlay = createPortal(
@@ -676,7 +698,6 @@ const Tree: Component<TreeProps> = ({
             aria-label={ariaLabel}
             aria-labelledby={ariaLabelledby}
             aria-describedby={ariaDescribedby}
-            aria-activedescendant={() => selectedId() != null && selectedIndex() >= 0 ? `${nodeId}-${encodeURIComponent(String(selectedId()))}` : undefined}
             className={() => cx(densityStyles[density()], css`
                 display: inline-block;
                 isolation: isolate;
@@ -685,6 +706,11 @@ const Tree: Component<TreeProps> = ({
                 color: ${token.root.color};
                 font-family: ${token.root['font-family']};
                 &:focus-visible { outline: ${token.root['outline-width-focus']} solid ${token.root['outline-color-focus']}; outline-offset: ${token.root['outline-offset-focus']}; }
+                &:focus-visible [data-tree-active="true"][aria-selected="false"] {
+                    outline: ${token.root['outline-width-focus']} solid ${token.root['outline-color-focus']};
+                    outline-offset: calc(-1 * ${token.root['outline-width-focus']});
+                    @media (forced-colors: active) { outline-color: Highlight; }
+                }
                 /* Paint above positioned selected rows without changing the measured box. */
                 &:focus-visible::after {
                     content: '';
@@ -711,10 +737,7 @@ const Tree: Component<TreeProps> = ({
                 // Use the rendered direction, including native dir overrides
                 // and the current Document, so keys follow the visible hierarchy.
                 const isRtl = e.currentTarget.ownerDocument.defaultView?.getComputedStyle(e.currentTarget).direction === 'rtl';
-                const focusedId = selectedKeys[selectedKeys.length - 1];
-                const focusedIndex = focusedId != null
-                    ? nodes.findIndex(n => n.id === focusedId)
-                    : -1;
+                const focusedIndex = activeIndex();
 
                 if (e.key === "ArrowDown") {
                     e.preventDefault();
@@ -750,7 +773,7 @@ const Tree: Component<TreeProps> = ({
                             onExpanded({ node: n, event: e });
                         } else if (n.parent != null) {
                             const parentIndex = nodes.findIndex(p => p.id === n.parent!.id);
-                            if (parentIndex >= 0) {
+                            if (parentIndex >= 0 && !nodes[parentIndex].disabled) {
                                 const parent = nodes[parentIndex];
                                 onSelect?.({ event: e, selectedKeys: [parent.id], node: parent, isSelect: true });
                             }
@@ -762,7 +785,8 @@ const Tree: Component<TreeProps> = ({
                         const n = nodes[focusedIndex];
                         if (!n.disabled) {
                             const isSelect = !selectedKeys.includes(n.id);
-                            onSelect?.({ event: e, selectedKeys: isSelect ? [n.id] : [], node: n, isSelect });
+                            const keys = isSelect ? [...selectedKeys, n.id] : selectedKeys.filter(key => key !== n.id);
+                            onSelect({ event: e, selectedKeys: keys, node: n, isSelect });
                         }
                     }
                 }

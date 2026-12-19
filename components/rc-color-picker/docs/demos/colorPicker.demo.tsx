@@ -6,7 +6,7 @@ export const meta = {
 import { css } from '@crab-dev/css';
 import { useState } from '@crab-dev/aot-dom';
 import token from '@crab-dev/rc-token-semantic';
-import ColorPicker, { type ColorPreset, type OKLCHValue } from '../../src/index.js';
+import ColorPicker, { type ColorPreset, type OKLCHValue } from '@crab-dev/rc-color-picker';
 
 const rowStyle = css`
     display: flex;
@@ -18,6 +18,13 @@ const rowStyle = css`
         font-size: ${token.typography.body.medium['font-size']};
         color: ${token.color.text.secondary};
     }
+`;
+
+const sizesStyle = css`
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: ${token.space['component-gap']};
 `;
 
 const presets: ColorPreset[] = [
@@ -70,17 +77,19 @@ const ColorPickerDemo = () => {
 
             <div className={rowStyle}>
                 <span>不同尺寸</span>
-                <ColorPicker
-                    aria-label="小号色块"
-                    defaultValue={{ lightness: 0.7, chroma: 0.16, hue: 145 }}
-                    size="small"
-                />
-                <ColorPicker aria-label="中号色块" defaultValue={value} size="medium" />
-                <ColorPicker
-                    aria-label="大号色块"
-                    defaultValue={{ lightness: 0.68, chroma: 0.2, hue: 25 }}
-                    size="large"
-                />
+                <div className={sizesStyle}>
+                    <ColorPicker
+                        aria-label="小号色块"
+                        defaultValue={{ lightness: 0.7, chroma: 0.16, hue: 145 }}
+                        size="small"
+                    />
+                    <ColorPicker aria-label="中号色块" defaultValue={value} size="medium" />
+                    <ColorPicker
+                        aria-label="大号色块"
+                        defaultValue={{ lightness: 0.68, chroma: 0.2, hue: 25 }}
+                        size="large"
+                    />
+                </div>
             </div>
 
             <div className={rowStyle}>

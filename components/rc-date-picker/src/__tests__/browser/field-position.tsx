@@ -98,7 +98,7 @@ export function testFieldPosition(designSystem: ConfigDesignSystem) {
                             const anchor = control.getBoundingClientRect();
                             const gap = side === 'below' ? floating.top - anchor.bottom : anchor.top - floating.bottom;
                             expect(Math.abs(gap - 6)).toBeLessThanOrEqual(0.5 / window.devicePixelRatio);
-                            expect(input.getAttribute('aria-expanded')).toBe('true');
+                            expect(input.getAttribute('data-expanded')).toBe('true');
                         }
                     });
                 }
@@ -129,7 +129,7 @@ export function testFieldPosition(designSystem: ConfigDesignSystem) {
                     await flushSync(async () => { input.focus(); });
                     await fireEvent(input, new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
                     await settle();
-                    expect(input.getAttribute('aria-expanded')).toBe('false');
+                    expect(input.getAttribute('data-expanded')).toBe('false');
                     expect(document.activeElement).toBe(input);
                     expect(changed).toHaveBeenCalledTimes(0);
                     // Focus is on the original suffix button, not a field wrapper.
@@ -147,7 +147,7 @@ export function testFieldPosition(designSystem: ConfigDesignSystem) {
                     expect(nativeInput).toHaveBeenCalledTimes(0);
                     expect(nativeChange).toHaveBeenCalledTimes(0);
                     expect(input.value).toBe('');
-                    expect(input.getAttribute('aria-expanded')).toBe('false');
+                    expect(input.getAttribute('data-expanded')).toBe('false');
                     expect(document.activeElement).toBe(input);
                     expect(inputRef.current).toBe(input);
                     expect(control.getBoundingClientRect().width).toBeCloseTo(width, 1);

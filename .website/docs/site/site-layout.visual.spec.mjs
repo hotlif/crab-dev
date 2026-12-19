@@ -646,3 +646,55 @@ test('Site Table animates the first controlled collapse from the tree toolbar', 
     await expect(grid.locator('[aria-expanded]').first()).toHaveAttribute('aria-expanded', 'false');
     expect(await motion).toBe(true);
 });
+
+for (const width of [1440, 390]) {
+    test('Site directory motion and keyboard continuity at ' + width, { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+        await page.setViewportSize({ width, height: 850 });
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await openSite(page, previewOrigin, { path: '/components/rc-avatar', heading: 'Avatar 头像' },
+            { designSystem: 'crab', colorMode: 'light' });
+        if (width < 1280) await page.getByRole('button', { name: '导航', exact: true }).click();
+        const nav = width < 1280 ? page.getByRole('dialog', { name: '文档导航' }) : page.locator('.crab-docs-sidebar');
+        const toggle = nav.getByRole('button', { name: '基础支撑' });
+        await toggle.focus();
+        const events = await toggle.evaluateHandle(button => {
+            const properties = [];
+            button.closest('.crab-docs-nav-section').addEventListener('transitionrun', event => properties.push(event.propertyName));
+            return properties;
+        });
+        await page.keyboard.press('Enter');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(toggle).toBeFocused({ timeout: 1500 });
+        await expect.poll(() => events.jsonValue()).toEqual(expect.arrayContaining(['grid-template-rows', 'transform']));
+        await page.keyboard.press('ArrowDown');
+        await expect(nav.getByRole('link', { name: 'AutoSizer 自适应容器' })).toBeFocused();
+        await toggle.focus();
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Enter');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(toggle).toBeFocused();
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.keyboard.press('Enter');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        expect(await toggle.evaluate(button => {
+            const panel = document.getElementById(button.getAttribute('aria-controls'));
+            return [panel.offsetHeight, panel.inert, getComputedStyle(panel).transitionDuration,
+                getComputedStyle(button.querySelector('svg')).transitionDuration];
+        })).toEqual([0, true, '0s', '0s']);
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        const mode = nav.getByRole('button', { name: '按用途分类' });
+        await mode.click();
+        await nav.getByRole('button', { name: '筛选组件', exact: true }).click();
+        const input = nav.getByRole('textbox', { name: '筛选组件' });
+        await input.fill('Alert');
+        await nav.getByRole('link', { name: 'Alert 警告提示' }).click();
+        await expect(page).toHaveURL(/\/components\/rc-alert\/?$/);
+        if (width < 1280) {
+            await expect(nav).toBeHidden();
+            await page.getByRole('button', { name: '导航', exact: true }).click();
+        }
+        await expect(mode).toHaveAttribute('aria-pressed', 'true');
+        await expect(input).toHaveValue('Alert');
+        await expect(nav.getByRole('link', { name: 'Alert 警告提示' })).toHaveAttribute('aria-current', 'page');
+    });
+}

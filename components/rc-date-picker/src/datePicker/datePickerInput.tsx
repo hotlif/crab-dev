@@ -136,10 +136,10 @@ const DatePickerInput = ({
                 : undefined)}
             placeholder={restProps.placeholder ?? (textEntry ? "YYYY-MM-DD" : messages.chooseDate)}
             aria-haspopup="dialog"
-            aria-expanded={state.open}
+            data-expanded={state.open ? "true" : "false"}
             aria-controls={popupId}
             readOnly={!textEntry}
-            suffix={<PickerInputActions locale={locale}
+            suffix={<PickerInputActions popupId={popupId} locale={locale}
                 hasValue={hasValue}
                 hovered={hovered}
                 disabled={disabled}

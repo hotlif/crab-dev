@@ -38,7 +38,7 @@ describe('Picker focus branches in a browser', () => {
             const activePopups = document.querySelectorAll('[role="dialog"]:not([inert])');
             expect(activePopups.length).toBe(field === fields[2] ? 0 : 1);
             for (const previous of fields.slice(0, fields.indexOf(field))) {
-                expect(previous.getAttribute('aria-expanded')).toBe('false');
+                expect(previous.getAttribute('data-expanded')).toBe('false');
             }
         }
         expect(changed).not.toHaveBeenCalled();

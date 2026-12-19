@@ -175,6 +175,20 @@ function Pagination({
         commitChange(nextPage, 'page', event);
     };
 
+    const handleJumpClick = (nextPage: number) => (event: DOMEvent<HTMLButtonElement, MouseEvent>) => {
+        const source = event.currentTarget;
+        const owner = source.ownerDocument;
+        const keyboard = event.detail === 0 && owner.activeElement === source;
+        handlePageClick(nextPage)(event);
+        if (!keyboard) return;
+        // The ellipsis disappears at either boundary. Only transfer focus if the
+        // action removed the active button and the caller has not moved focus.
+        queueMicrotask(() => {
+            if (source.isConnected || owner.activeElement !== owner.body || !pages.current?.isConnected) return;
+            pages.current.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ preventScroll: true });
+        });
+    };
+
     const handleJumperChange = (event: DOMEvent<HTMLInputElement>) => {
         const raw = event.currentTarget.value.replace(/[^0-9]/g, "");
         setQuickJumperValue(raw);
@@ -219,7 +233,15 @@ function Pagination({
                 value={quickJumperValue}
                 onInput={handleJumperChange}
                 onKeyDown={handleJumperKeyDown}
-                onBlur={commitQuickJumper}
+                onBlur={event => {
+                    const destination = event.relatedTarget;
+                    const rail = pages.current?.parentElement;
+                    if (destination instanceof Node && rail?.contains(destination)) {
+                        setQuickJumperValue("");
+                        return;
+                    }
+                    commitQuickJumper(event);
+                }}
                 disabled={disabled}
                 inputMode="numeric"
                 aria-label={messages.pagination.jump}
@@ -275,7 +297,7 @@ function Pagination({
                                     <Button key="page" appearance="text" size="s"
                                         type="button"
                                         className={cx(ellipsisStyle, ellipsisSizeClass)}
-                                        onClick={handlePageClick(jumpTarget)}
+                                        onClick={handleJumpClick(jumpTarget)}
                                         disabled={disabled}
                                         aria-label={isPrev ? messages.pagination.jumpBackward : messages.pagination.jumpForward}
                                         data-testid="pagination-ellipsis"

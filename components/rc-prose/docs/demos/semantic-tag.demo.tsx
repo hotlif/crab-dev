@@ -4,7 +4,8 @@ export const meta = {
 };
 
 import { css } from '@crab-dev/css';
-import Prose from '../../src/index.js';
+import token from '@crab-dev/rc-token-semantic';
+import Prose from '@crab-dev/rc-prose';
 
 const wrapperStyle = css`
     display: flex;
@@ -16,7 +17,7 @@ const labelStyle = css`
     margin-bottom: 0.25rem;
     font-size: 0.75rem;
     font-family: monospace;
-    opacity: 0.5;
+    color: ${token.color.text.secondary};
 `;
 
 const tags = ['div', 'article', 'section', 'main'] as const;

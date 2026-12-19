@@ -78,16 +78,19 @@ function ValidationDemo() {
     const [result, setResult] = useState("提交或单独校验账号后，在这里查看结果。");
     // Mutable operation identity: ignore validation feedback invalidated by reset or a newer run.
     const validationRun = useRef(0);
+    const registration = useRef<HTMLFormElement>(null);
 
     return (
         <Form
             className={formStyle}
             form={form}
+            ref={registration}
             defaultValue={{ account: "", password: "", confirm: "", region: "cn" }}
             onSubmitSuccess={async (values) => {
                 setResult(`校验通过：${values.account}，部署区域 ${values.region}。此演示不会创建真实账号。`);
             }}
             onSubmitFailed={async () => {
+                registration.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
                 setResult("校验未通过，请修正字段下方显示的错误后重试。");
             }}
         >
@@ -142,7 +145,7 @@ function ValidationDemo() {
             </Item>
 
             <div className={actionRowStyle}>
-                <Button type="button" appearance="primary" onClick={async () => { await form.submit(); }}>
+                <Button type="submit" appearance="primary">
                     注册
                 </Button>
                 <Button type="button" onClick={async () => {

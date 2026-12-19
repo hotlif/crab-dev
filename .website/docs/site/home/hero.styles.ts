@@ -31,30 +31,3 @@ export const heroPreview = css`
         }
     }
 `;
-
-export const section = css`
-    padding-inline: 0;
-    padding-block: ${globalToken.space[10]};
-    @media (max-width: 599px) {
-        & {
-            padding-block: ${globalToken.space[8]};
-        }
-    }
-`;
-
-export const demo = css`
-    padding-inline: 0;
-    padding-block: ${globalToken.space[10]};
-    @media (max-width: 599px) {
-        & {
-            padding-block: ${globalToken.space[8]};
-        }
-    }
-`;
-
-export const sectionHeading = css`
-    & h2 {
-        font-size: ${token.typography.headline.medium["font-size"]};
-        font-weight: ${token.font.weight.strong};
-    }
-`;

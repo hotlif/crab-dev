@@ -1,3 +1,4 @@
+import type { NavigationProps } from "@crab-dev/wake/docs";
 import { createContext } from "@crab-dev/aot-dom";
 
 export const navigationCategories = [
@@ -11,9 +12,12 @@ export type NavigationCategory = typeof navigationCategories[number]["id"];
 export interface DocumentNavigationState {
     category: NavigationCategory | null;
     sidebarId: string;
+    mobileExpanded?: Set<string>;
+    mobileFinder?: { query: string; filtering: boolean; purpose: boolean; collapsed: string[] };
     presentation?: "desktop" | "mobile";
     select: (category: NavigationCategory | null) => void;
 }
+export const NavigationSource = createContext<((value: NavigationProps) => void) | null>(null);
 export const DocumentNavigationContext = createContext<DocumentNavigationState | null>(null);
 
 export function categoryForPath(path: string): NavigationCategory | null {

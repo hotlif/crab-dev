@@ -1,7 +1,7 @@
 import { describe, expect, it, mock } from '@crab-dev/wake/test';
 import { fireEvent, render, renderComponent } from "@crab-dev/wake/test/dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
-import { useState } from "@crab-dev/aot-dom";
+import { type Key, useState } from "@crab-dev/aot-dom";
 import type { Node } from '../../type.js';
 // Layout exception: use the actual published ESM and compiled component/theme
 // CSS. Source CSS mocks cannot prove spacer, indentation or caret geometry.
@@ -579,5 +579,93 @@ describe('Tree drag handles in a real layout', () => {
         await pointer(document.body, 'pointerup');
         expect(ended).toHaveBeenCalledTimes(2);
         expect(document.querySelector('[data-tree-drag-overlay]')).toBeNull();
+    });
+});
+
+describe('Tree keyboard active descendant', () => {
+    it('retains a controlled cursor when the owner copies the selection array', async () => {
+        const nodes = createNodes().slice(0, 4);
+        function Controlled() {
+            const [selection, setSelection] = useState<Key[]>(['row-1']);
+            return <Tree treeData={nodes} width={320} height={HEIGHT} onTreeNodeChange={() => {}}
+                selectedKeys={selection} onSelectedKeysChange={keys => setSelection([...keys])} />;
+        }
+        const { container } = await render(<><style>{compiledCss}</style><Controlled /></>);
+        const tree = requiredElement<HTMLElement>(container, '[role="tree"]');
+        tree.focus();
+        await fireEvent.keyDown(tree, { key: 'Enter' });
+        expect(tree.getAttribute('aria-activedescendant')).toBe(requiredElement(tree, '[id$="-row-1"]').id);
+        await fireEvent.keyDown(tree, { key: 'ArrowDown' });
+        expect(tree.getAttribute('aria-activedescendant')).toBe(requiredElement(tree, '[id$="-row-2"]').id);
+    });
+
+    it('keeps the active node when selection is cleared and resumes at the next enabled item', async () => {
+        const nodes = createNodes().slice(0, 4);
+        nodes[2].disabled = true;
+        const { container } = await render(<><style>{compiledCss}</style>
+            <Tree treeData={nodes} width={320} height={HEIGHT} onTreeNodeChange={() => {}} /></>);
+        const tree = requiredElement<HTMLElement>(container, '[role="tree"]');
+        tree.focus();
+        const press = (key: string) => fireEvent.keyDown(tree, { key });
+        await press('ArrowDown');
+        await press('ArrowDown');
+        const second = requiredElement<HTMLElement>(tree, '[id$="-row-1"]');
+        expect(tree.getAttribute('aria-activedescendant')).toBe(second.id);
+        await press('Enter');
+        expect(second.getAttribute('aria-selected')).toBe('false');
+        expect(tree.getAttribute('aria-activedescendant')).toBe(second.id);
+        expect(getComputedStyle(second).outlineStyle).toBe('solid');
+        expect(parseFloat(getComputedStyle(second).outlineWidth)).toBeGreaterThan(0);
+        await press('Enter');
+        expect(second.getAttribute('aria-selected')).toBe('true');
+        await press('ArrowDown');
+        expect(tree.getAttribute('aria-activedescendant')).toBe(requiredElement(tree, '[id$="-row-3"]').id);
+    });
+
+    it('only references mounted items when the active row leaves and re-enters the virtual window', async () => {
+        const treeData = createNodes();
+        const view = await renderComponent(Fixture, { treeData, selectedKeys: ['row-0'] });
+        const tree = requiredElement<HTMLElement>(view.container, '[role="tree"]');
+        const grid = requiredElement<HTMLElement>(tree, '[data-testid="geometry-grid"]');
+        tree.focus();
+        await settleLayout();
+        const first = requiredElement(tree, '[id$="-row-0"]').id;
+        expect(tree.getAttribute('aria-activedescendant')).toBe(first);
+        grid.scrollTop = 1200;
+        await fireEvent(grid, new Event('scroll'));
+        await settleLayout();
+        expect(tree.querySelector('[id$="-row-0"]')).toBeNull();
+        expect(tree.getAttribute('aria-activedescendant')).toBeNull();
+        await view.updateProps({ treeData: [...treeData], selectedKeys: ['row-0'] });
+        await settleLayout();
+        expect(grid.scrollTop).toBe(1200);
+        expect(grid.querySelectorAll('[role="treeitem"]').length).toBeLessThan(20);
+        expect(tree.getAttribute('aria-activedescendant')).toBeNull();
+        grid.scrollTop = 0;
+        await fireEvent(grid, new Event('scroll'));
+        await settleLayout();
+        expect(tree.getAttribute('aria-activedescendant')).toBe(first);
+        expect(document.getElementById(first)).toBeTruthy();
+    });
+
+    it('retains the other selections and moves the cursor to a collapsed parent', async () => {
+        const nodes = createNodes().slice(0, 3);
+        nodes[1].type = NodeType.FOLDER;
+        nodes[2].parent = nodes[1];
+        function Group({ expanded }: { expanded: boolean }) {
+            return <><style>{compiledCss}</style>
+                <Tree treeData={nodes} width={320} height={HEIGHT} onTreeNodeChange={() => {}}
+                    expandedKeys={expanded ? ['row-1'] : []} defaultSelectedKeys={['row-0', 'row-2']} /></>;
+        }
+        const view = await renderComponent(Group, { expanded: true });
+        const tree = requiredElement<HTMLElement>(view.container, '[role="tree"]');
+        tree.focus();
+        await fireEvent.keyDown(tree, { key: 'Enter' });
+        expect(requiredElement(tree, '[id$="-row-0"]').getAttribute('aria-selected')).toBe('true');
+        expect(requiredElement(tree, '[id$="-row-2"]').getAttribute('aria-selected')).toBe('false');
+        expect(tree.getAttribute('aria-activedescendant')).toBe(requiredElement(tree, '[id$="-row-2"]').id);
+        await view.updateProps({ expanded: false });
+        await settleLayout();
+        expect(tree.getAttribute('aria-activedescendant')).toBe(requiredElement(tree, '[id$="-row-1"]').id);
     });
 });

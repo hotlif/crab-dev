@@ -266,7 +266,7 @@ describe('CronPicker', () => {
             const openProps = mode === 'controlled' ? { open: true } : { defaultOpen: true };
             await render(<CronPicker {...openProps} defaultValue="0 9 * * *" onOpenChange={onOpenChange} />);
             expect(screen.getByRole('dialog')).toBeTruthy();
-            expect(getInput().getAttribute('aria-expanded')).toBe('true');
+            expect(screen.getByRole('button', { name: 'Cron 表达式编辑面板' }).getAttribute('aria-expanded')).toBe('true');
             expect(onOpenChange).not.toHaveBeenCalled();
         });
     }
@@ -276,7 +276,7 @@ describe('CronPicker', () => {
         await render(<CronPicker open onOpenChange={onOpenChange} />);
         await fireEvent.keyDown(getInput(), { key: 'Escape' });
         expect(screen.getByRole('dialog')).toBeTruthy();
-        expect(getInput().getAttribute('aria-expanded')).toBe('true');
+        expect(screen.getByRole('button', { name: 'Cron 表达式编辑面板' }).getAttribute('aria-expanded')).toBe('true');
         expect(onOpenChange).toHaveBeenCalledTimes(1);
         expect(onOpenChange).toHaveBeenCalledWith(false, { reason: 'escape', event: expect.any(KeyboardEvent) });
     });
@@ -472,4 +472,15 @@ describe('CronPicker', () => {
         await render(<CronPicker value="not a cron"/>);
         expect(getInput().getAttribute('aria-invalid')).toBe('true');
     });
+});
+
+it('exposes dialog expansion on the keyboard-accessible clock action, not on the textbox', async () => {
+    await render(<CronPicker />);
+    const input = getInput();
+    expect(input.getAttribute('aria-expanded')).toBeNull();
+    const clock = screen.getByRole('button', { name: 'Cron 表达式编辑面板' });
+    expect(clock.getAttribute('aria-expanded')).toBe('false');
+    await fireEvent.click(clock);
+    expect(clock.getAttribute('aria-expanded')).toBe('true');
+    expect(clock.getAttribute('aria-controls')).toBe(screen.getByRole('dialog').id);
 });

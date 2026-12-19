@@ -17,7 +17,12 @@ const frameStyle = css`
     background-color: ${token.color.background.surface};
 `;
 const rowStyle = css`display: flex; flex-wrap: wrap; gap: ${token.space['component-gap']}; align-items: center; min-width: 0;`;
-const sceneStyle = css`display: grid; min-width: 0; gap: ${token.space['stack-gap']};`;
+const sceneStyle = css`
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: ${token.space['stack-gap']};
+`;
 
 
 export default function VisualMatrixDemo() {

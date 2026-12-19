@@ -118,6 +118,14 @@ export const actions = css`
         padding-inline: ${globalToken.space[6]};
         font-size: ${token.font.size.body};
     }
+    @media (max-width: 359px) {
+        & {
+            width: 100%;
+        }
+        & > a {
+            width: 100%;
+        }
+    }
 `;
 
 export const quickLinks = css`

@@ -68,7 +68,24 @@ export const navigation = css`
         background: transparent;
         box-shadow: none;
         gap: ${token.space["stack-gap"]};
-        transition: background ${token.motion.interaction}, color ${token.motion.interaction};
+        transition: background-color 160ms ease-out, color 160ms ease-out;
+    }
+    & :is(.crab-docs-nav-page, .crab-docs-section-toggle):hover:not([aria-current="page"]) {
+        transition-duration: 120ms;
+    }
+    & .crab-docs-section-chevron {
+        transition-duration: 180ms;
+    }
+    & .crab-docs-section-collapse {
+        transition-duration: 180ms;
+    }
+    & .crab-docs-section-collapse[data-expanded="true"] {
+        transition-duration: 220ms;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        & :is(.crab-docs-nav-page, .crab-docs-section-toggle, .crab-docs-section-chevron, .crab-docs-section-collapse) {
+            transition: none !important;
+        }
     }
     & :is(.crab-docs-nav-page, .crab-docs-section-toggle) > span {
         min-width: 0;

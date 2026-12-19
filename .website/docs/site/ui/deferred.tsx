@@ -1,9 +1,10 @@
+import { NavigationSource } from "../navigationCategories.js";
 import { Loading } from "./loading.js";
 import { cx } from "@crab-dev/css";
 import * as baseStyles from "../styles/base.js";
 import * as responsiveStyles from "../styles/responsive.js";
 import * as surfacesStyles from "../styles/surfaces.js";
-import { bind, useCell, useLayoutEffect } from "@crab-dev/aot-dom";
+import { bind, useCell, useLayoutEffect, type Child } from "@crab-dev/aot-dom";
 import type * as UI from "@crab-dev/wake/docs";
 import Button from "@crab-dev/rc-button";
 
@@ -93,6 +94,16 @@ export function ApiTable(props: UI.ApiTableProps) {
 }
 
 const useNavigation = moduleLoader(() => import("./navigation.js"));
+
+// Wake replaces its slot on every route and expansion change. Keep the view
+// beside the slot so those replacements only publish new navigation data.
+export function NavigationHost({ children }: { children: Child }) {
+    const [source, publish] = useCell<UI.NavigationProps | null>(null);
+    return <>
+        <NavigationSource.Provider value={publish}>{children}</NavigationSource.Provider>
+        {bind(() => source() && <Navigation {...source()!} />, () => [!!source()])}
+    </>;
+}
 
 export function Navigation(props: UI.NavigationProps) {
     const { loaded, failed, retry } = useNavigation(() => true);
