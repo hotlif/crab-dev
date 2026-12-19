@@ -1,5 +1,28 @@
 # @crab-dev/rc-table-pro
 
+## 4.0.0
+
+### Major Changes
+
+- [#138](https://github.com/hotlif/crab-dev/pull/138) [`fdc024a`](https://github.com/hotlif/crab-dev/commit/fdc024afc52e1137ca64a4b7b85ad8c9300d6f17) Thanks [@hotlif](https://github.com/hotlif)! - 组件使用 Wake 和 Crab CSS 0.4.3 构建。使用 AOT DOM 的组件要求宿主安装 `@crab-dev/aot-dom@^0.4.3`，请同步更新远程模块共享配置，确保宿主和组件共用一份运行时。
+  日期和时间选择器移除了内置 Temporal 兼容实现。使用前请确认宿主提供 `globalThis.Temporal`，不支持的环境需要由应用提供兼容实现。
+
+### Patch Changes
+
+- [#130](https://github.com/hotlif/crab-dev/pull/130) [`f54501e`](https://github.com/hotlif/crab-dev/commit/f54501efa03f6bcef976cfb9517bb6575fc6541a) Thanks [@hotlif](https://github.com/hotlif)! - 修复桌面端触控最小尺寸覆盖控件规格的问题。ColorPicker 触发器按三档字段高度显示，AvatarGroup 可点击的剩余人数按钮跟随头像尺寸，TablePro 搜索、刷新及重试按钮恢复按钮自身规格。粗指针设备仍保留至少 48px 的操作区域。
+- Updated dependencies [[`a0a8ba7`](https://github.com/hotlif/crab-dev/commit/a0a8ba73c07c47dd74c6752ea168836dd737bf6b), [`cd661a4`](https://github.com/hotlif/crab-dev/commit/cd661a4266f20bacb5b8ff16c4be6617901d7d91), [`2eaa1fd`](https://github.com/hotlif/crab-dev/commit/2eaa1fdf986ea858a69df113a3cf0cd2a91bcc7b), [`9cbc0fc`](https://github.com/hotlif/crab-dev/commit/9cbc0fc4eae75086a9dc78a80c167340e3264140), [`401e721`](https://github.com/hotlif/crab-dev/commit/401e7215a23f7638f82632b82643785197f28125), [`f868e30`](https://github.com/hotlif/crab-dev/commit/f868e308d7117fd529ba7d9fa554231203a1544d), [`1acb9ef`](https://github.com/hotlif/crab-dev/commit/1acb9ef303bad73140f655b2e9f917da2f939d54), [`cc76650`](https://github.com/hotlif/crab-dev/commit/cc766509bf4bbae2a84bb6650e97b9de281dba33), [`1d4065b`](https://github.com/hotlif/crab-dev/commit/1d4065b73871d954da2742b2c71c50d967430508), [`b19c93d`](https://github.com/hotlif/crab-dev/commit/b19c93da05d7d05608aa93d6ecbb6000ac2cf6dc), [`418739c`](https://github.com/hotlif/crab-dev/commit/418739c37b4586397d0938ee233c596863187f5f), [`1cfd996`](https://github.com/hotlif/crab-dev/commit/1cfd99663f05c1ccd7982378c78f66b43fea2cee), [`c63f5ce`](https://github.com/hotlif/crab-dev/commit/c63f5cea76b4277de53c89e766c82e9eefb845fb), [`07c2b0b`](https://github.com/hotlif/crab-dev/commit/07c2b0b2d3b17d3a263b25e3dfcf7dd6ee7593ce), [`6e7cab3`](https://github.com/hotlif/crab-dev/commit/6e7cab3bbdbc7224039bb2d5f9c9954bee8bfdd6), [`c529bfe`](https://github.com/hotlif/crab-dev/commit/c529bfed14f68edcfb58cfe506b0aaddfae6c57e), [`606ddb7`](https://github.com/hotlif/crab-dev/commit/606ddb79413e192be3d0359e463f7c6fd76be76b), [`fae498b`](https://github.com/hotlif/crab-dev/commit/fae498b81b496542d71a0816b242a9eb5b63f545), [`fdc024a`](https://github.com/hotlif/crab-dev/commit/fdc024afc52e1137ca64a4b7b85ad8c9300d6f17)]:
+  - @crab-dev/rc-tree@4.0.0
+  - @crab-dev/rc-table@4.0.0
+  - @crab-dev/rc-spin@4.0.0
+  - @crab-dev/rc-button@4.0.0
+  - @crab-dev/rc-auto-sizer@4.0.0
+  - @crab-dev/rc-pagination@4.0.0
+  - @crab-dev/rc-date-picker@4.0.0
+  - @crab-dev/rc-dropdown-container@4.0.0
+  - @crab-dev/rc-checkbox@4.0.0
+  - @crab-dev/rc-config-provider@4.0.0
+  - @crab-dev/rc-line-edit@4.0.0
+
 ## 3.0.1
 
 ### Major Changes

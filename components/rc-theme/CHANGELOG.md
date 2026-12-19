@@ -1,5 +1,17 @@
 # @crab-dev/rc-theme
 
+## 4.0.0
+
+### Patch Changes
+
+- [#145](https://github.com/hotlif/crab-dev/pull/145) [`1d4065b`](https://github.com/hotlif/crab-dev/commit/1d4065b73871d954da2742b2c71c50d967430508) Thanks [@hotlif](https://github.com/hotlif)! - 修复调整列宽后表头背景与列宽不同步的问题，确保外部更新列宽时可恢复默认值，减淡表头底色和分隔线，提高标题文字对比度。
+
+- [#138](https://github.com/hotlif/crab-dev/pull/138) [`fdc024a`](https://github.com/hotlif/crab-dev/commit/fdc024afc52e1137ca64a4b7b85ad8c9300d6f17) Thanks [@hotlif](https://github.com/hotlif)! - 组件使用 Wake 和 Crab CSS 0.4.3 构建。使用 AOT DOM 的组件要求宿主安装 `@crab-dev/aot-dom@^0.4.3`，请同步更新远程模块共享配置，确保宿主和组件共用一份运行时。
+  日期和时间选择器移除了内置 Temporal 兼容实现。使用前请确认宿主提供 `globalThis.Temporal`，不支持的环境需要由应用提供兼容实现。
+- Updated dependencies [[`fdc024a`](https://github.com/hotlif/crab-dev/commit/fdc024afc52e1137ca64a4b7b85ad8c9300d6f17)]:
+  - @crab-dev/rc-token-global@4.0.0
+  - @crab-dev/rc-token-semantic@4.0.0
+
 ## 3.0.1
 
 ### Major Changes
