@@ -16,6 +16,27 @@ async function settleLayout() {
 }
 
 describe('Pagination disabled current location with published CSS', () => {
+    it('does not commit a pending jump when disabling the focused field', async () => {
+        const onValueChange = mock.fn();
+        const Fixture = ({ disabled }: { disabled: boolean }) => (
+            <Pagination total={80} showQuickJumper disabled={disabled} onValueChange={onValueChange} />
+        );
+        const view = await renderComponent(Fixture, { disabled: false });
+        const input = view.container.querySelector('input')!;
+        input.focus();
+        input.value = '5';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        flushSync();
+        expect(document.activeElement).toBe(input);
+        await view.updateProps({ disabled: true });
+        await settleLayout();
+        expect(input.disabled).toBe(true);
+        expect(onValueChange).not.toHaveBeenCalled();
+        expect(view.container.querySelector('[aria-current="page"]')?.textContent).toBe('1');
+        await view.updateProps({ disabled: false });
+        expect(input.value).toBe('');
+    });
+
     for (const designSystem of ['crab'] as const) {
         for (const colorMode of ['light', 'dark'] as const) {
             it(`keeps a neutral visible marker without enabling navigation (${designSystem}/${colorMode})`, async () => {

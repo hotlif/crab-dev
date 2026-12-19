@@ -286,6 +286,15 @@ describe("Tree component", () => {
         expect(tree.getAttribute('tabindex')).toBe('0');
         expect(tree.getAttribute('aria-activedescendant')).toBe(view.container.querySelector('[role="treeitem"]')?.id);
     });
+    it('keeps numeric and string keys distinct when identifying the selected tree item', async () => {
+        const nodes = [createNode(1, { title: 'Numeric' }), createNode('1', { title: 'Text' })];
+        const view = await render(<Tree treeData={nodes} selectedKeys={['1']} width={400} height={300} onTreeNodeChange={mock.fn()} />);
+        const tree = view.container.querySelector('[role="tree"]')!;
+        const [numeric, text] = tree.querySelectorAll('[role="treeitem"]');
+        expect(numeric.id).not.toBe(text.id);
+        expect(tree.getAttribute('aria-activedescendant')).toBe(text.id);
+        expect(text.getAttribute('aria-selected')).toBe('true');
+    });
     it("preserves node and default explicit heights before adaptive density or coarse defaults", async () => {
         const treeData = [createNode('one', { priority: 1 }), createNode('two', { priority: 2, height: 24 }), createNode('three', { priority: 3, height: 60 })];
         const onTreeNodeChange = mock.fn();

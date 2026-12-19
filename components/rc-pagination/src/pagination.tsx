@@ -93,6 +93,7 @@ function Pagination({
     prevLabel,
     nextLabel,
     pageLabel,
+    'aria-label': ariaLabel,
     className,
     dir,
     ...restProps
@@ -236,7 +237,7 @@ function Pagination({
                 onBlur={event => {
                     const destination = event.relatedTarget;
                     const rail = pages.current?.parentElement;
-                    if (destination instanceof Node && rail?.contains(destination)) {
+                    if (event.currentTarget.disabled || (destination instanceof Node && rail?.contains(destination))) {
                         setQuickJumperValue("");
                         return;
                     }
@@ -270,7 +271,7 @@ function Pagination({
             dir={dir}
             className={cx(rootStyle, className)}
             role="navigation"
-            aria-label={messages.pagination.label}
+            aria-label={ariaLabel ?? messages.pagination.label}
             data-size={size}
             data-disabled={disabled ? "true" : undefined}
         >
