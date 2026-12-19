@@ -7,3 +7,4 @@ export { getComposedParentElement } from './composed-tree.js';
 export { useNativeRadioFocus } from './useNativeRadioFocus.js';
 export { isVerticalWheelStep } from './wheel.js';
 export { FieldMessage } from './fieldMessage.js';
+export { createFrameTask, createLruCache, createRequestScope } from './resources.js';
