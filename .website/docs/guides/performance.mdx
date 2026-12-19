@@ -1,0 +1,35 @@
++++
+title = "组件性能测试规范"
+description = "在真实浏览器里测量组件交互，按场景预算和基线变化判断回退。"
+kind = "guide"
+status = "experimental"
++++
+
+# 组件性能测试规范
+
+[全部组件性能报告](/guides/performance-report) · [稳定性晋级标准](/guides/stability)
+
+## 如何读报告
+
+报告在 Chromium 中使用 1440 × 900 视口打开独立工作台。每个浏览器场景预热一次，再采集五次，取中位数。数据来自该次构建对应的提交。暂无数据表示没有完整样本，无基线表示没有可比较的历史数据。
+
+- 常规交互在独立示例中触发，检查实际结果后等待下一次帧回调。重复采样前重置示例，页面加载不计入交互耗时。按钮和 Hooks 连续操作 20 次，Canvas 与分隔条拖动 20 步，静态展示类示例连续重挂载 5 次。
+- Form 校验场景包含演示中 500 ms 模拟请求，预算为复杂交互的 600 ms 加固定等待 500 ms。原始样本和版本对比保留等待时间。
+- 全局令牌和语义令牌只检查发布目录中全部 ESM 模块的未压缩体积。每次构建各测一次，预算分别为 40 KiB 和 200 KiB。
+- Dialog 打开、Tree 展开和 Virtual 定位从触发操作计时，直到目标可见后的下一次帧回调，包含浏览器自动化开销。关闭和折叠计时到内容隐藏后的下一次帧回调，包含退场动画。
+- Table 用 1,000 行、1,000 列的营业报表分别往返滚动。一次输入 12 个滚轮事件，横向共 1,800 px，纵向共 2,880 px，另观察 400 ms 的平滑滚动尾段。每次核对最终位置。
+- 帧率越高越好。P95 取单次操作中第 95 百分位帧间隔。长任务按浏览器 Long Tasks API 计数。挂载行数统计渲染窗口中的数据行。JS 堆占用取操作结束时的已用堆，不代表内存泄漏或峰值。
+
+## 回退判定
+
+任一场景超出绝对预算会使性能检查失败。同一运行环境对比时，指标向不利方向变化超过 25%，且绝对差值超过该指标的噪声容限，也会失败。基线为零时只使用绝对容限。不同浏览器版本、视口或系统之间不计算回退。原始样本保留异常值。
+
+## 接入组件
+
+在 `test/performance/config.mjs` 登记组件、工作台示例、场景、指标和预算，在 `catalog.mjs` 注册示例操作和结果断言，需往返测试的场景使用 `scenarios.mjs`。压测场景需标明数据规模。所有产品包都须登记检查任务，缺少任务会阻止合并。
+
+- 首次使用前运行 `yarn build:library` 和 `yarn test:browser:install`。使用 `yarn performance --build --package=rc-button` 单独测试一个包。单包运行不能覆盖全量记录。
+- 运行 `yarn performance --build --trace`，在 `.tmp/performance` 查看报告和每个场景的 Playwright Trace。追踪单独执行，不计入样本。
+- 使用 `--baseline=文件路径` 指定同环境的基线 JSON。CI 把报告写入工作流摘要，在 Actions 的 performance 构件中提供 JSON 和 Trace。下载后可用 Playwright Trace Viewer 查看。
+- 在干净的组件源码提交上运行 `yarn performance --build --record` 记录全量样本，再运行 `yarn workspace @crab-dev/website generate:docs`。官网保留最近十次不同提交的记录。首次测试不推算历史趋势。
+- 发布 CI 数据时，核对 Actions 构件中当前版本的 `history.json` 与被测提交，再用它更新 `test/performance/history.json` 并重新生成文档。CI 不直接改写仓库。

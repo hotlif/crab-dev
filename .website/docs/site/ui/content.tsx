@@ -13,6 +13,7 @@ import { bind, isMountable, useContext, useEffect, useId, useLayoutEffect, useRe
 
 import type * as UI from "@crab-dev/wake/docs";
 import { componentGzipBytes } from "../../_build/component-sizes.mjs";
+import { performanceSummary } from "../../_generated/performance.js";
 import { stability } from "../../_generated/stability.js";
 import { componentInfo } from "../../_generated/component-info.js";
 import Button from "@crab-dev/rc-button";
@@ -113,6 +114,42 @@ const guidance: Record<string, string> = {
     deprecated: "已停止推荐使用。请按迁移方案替换现有用法。",
 };
 
+function QualityDetail({ slug }: { slug: string }) {
+    const [view, setView] = useState("stability");
+    return <div className={readingStyles.quality}>
+        <Segmented aria-label="质量详情" size="small" value={view} onValueChange={value => setView(String(value))}
+            options={[{ label: "稳定性详情", value: "stability" }, { label: "性能报告", value: "performance" }]} />
+        {view === "performance" ? <PerformanceDetail slug={slug} /> : <StabilityDetail slug={slug} />}
+    </div>;
+}
+
+function PerformanceDetail({ slug }: { slug: string }) {
+    const href = useSiteHref();
+    const data = performanceSummary[slug];
+    return <div className={readingStyles.detail}>
+        {data ? <>
+            <div className={readingStyles.packageMeta}>@crab-dev/{slug} · {data.date} UTC</div>
+            <dl>
+                <div><dt>指标达标率</dt><dd>{Math.round(data.passed * 100 / data.total)}%</dd></div>
+                <div><dt>达标指标</dt><dd>{data.passed} / {data.total}</dd></div>
+                <div><dt>测试场景</dt><dd>{data.count}</dd></div>
+                <div><dt>性能回退</dt><dd>{data.compared ? data.regressions : "无基线"}</dd></div>
+            </dl>
+            <div className={readingStyles.performanceRows}>
+                {data.rows.map(row => <div key={row.label}>
+                    <span>{row.label}<small>预算 {row.limit}{row.change === "—" ? "" : " · 变化 " + row.change}</small></span>
+                    <strong>{row.value}</strong><span data-met={String(row.result === "达标")}>{row.result}</span>
+                </div>)}
+            </div>
+        </> : <div><strong>暂无数据</strong><div>该组件尚无完整的性能测试记录。</div></div>}
+        <nav aria-label="性能参考">
+            {data && <a href={href("guides/performance-detail#" + slug)}>查看完整性能报告</a>}
+            <a href={href("guides/performance-report")}>全部组件性能报告</a>
+            <a href={href("guides/performance")}>测试规范</a>
+        </nav>
+    </div>;
+}
+
 function StabilityDetail({ slug }: { slug: string }) {
     const href = useSiteHref();
     const { version, status } = componentInfo[slug];
@@ -174,7 +211,7 @@ function PackageName({ slug, theme }: { slug: string; theme: string }) {
             <Button appearance="text" size="s" aria-label={`复制包名 ${name}`} title="复制包名"
                 icon={<SiteIcon name="copy" />} onClick={() => copy(name)} />
         </span>
-        {info && <Button appearance="text" size="s" className={readingStyles.version} aria-haspopup="dialog" title="查看组件稳定性详情" onClick={() => setOpen(true)}>
+        {info && <Button appearance="text" size="s" className={readingStyles.version} aria-haspopup="dialog" title="查看稳定性与性能报告" onClick={() => setOpen(true)}>
             v{info.version} · {info.status === "rc" ? "RC" : info.status.charAt(0).toUpperCase() + info.status.slice(1)}
         </Button>}
         {gzipBytes !== undefined && (
@@ -190,8 +227,8 @@ function PackageName({ slug, theme }: { slug: string; theme: string }) {
     {info && <Dialog open={open} onOpenChange={setOpen} footer={null}
         className={cx(baseStyles.dialog, responsiveStyles.dialog, readingStyles.stabilityDialog)}
         data-theme={theme} data-crab-design={designSystem}
-        title={info.title + " · 稳定性详情"}>
-        <StabilityDetail slug={slug} />
+        title={info.title + " · 质量详情"}>
+        <QualityDetail slug={slug} />
     </Dialog>}</>;
 }
 
@@ -237,7 +274,7 @@ export function Page({ theme, page, previous, next, route, site, children }: UI.
     const home = page.href === site.homeHref;
     const catalog = page.slug.replace(/^\//, "") === "learn/components";
     const designWorkspace = /^\/?design(?:\/|$)/.test(page.slug);
-    const component = page.slug.replace(/^\//, "").startsWith("components/");
+    const component = /^\/?components\/[^/]+$/.test(page.slug);
     const packageName = page.slug.split("/").at(-1) ?? "";
     const previews: Readonly<Partial<Record<string, ComponentPreviewRecord>>> = componentPreviews;
     const preview = previews[packageName]?.designs?.[designSystem] ?? previews[packageName];

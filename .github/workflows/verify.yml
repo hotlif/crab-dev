@@ -4,7 +4,7 @@ on:
   push:
     branches: ["canary"]
   pull_request:
-    branches: ["canary"]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 concurrency:
   group: test-${{ github.workflow }}-${{ github.ref }}
@@ -24,9 +24,87 @@ jobs:
       os: ${{ matrix.os }}
       revision: ${{ github.event.pull_request.head.sha || github.sha }}
 
+  performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CRAB_TEST_BROWSER_PATH: /usr/bin/google-chrome
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: current
+          lfs: true
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          path: reference
+          lfs: true
+          ref: ${{ env.BASE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Prepare both revisions on the same runner
+        run: |
+          corepack enable
+          for directory in reference current; do
+            (cd "$directory" && corepack install && yarn install --immutable && yarn build:library)
+          done
+      - name: Require a performance task for every product package
+        working-directory: current
+        run: yarn test:performance
+      - name: Measure base with the current scenarios
+        working-directory: current
+        run: yarn performance --build --root=../reference --measure-only --trace --out=.tmp/performance-base
+      - name: Enforce absolute budgets and regression limits
+        working-directory: current
+        run: yarn performance --build --baseline=.tmp/performance-base/report.json --trace --record
+      - name: Publish metrics
+        if: always()
+        run: |
+          for report in current/.tmp/performance{,-base}/summary.md; do
+            if test -f "$report"; then
+              cat "$report" >> "$GITHUB_STEP_SUMMARY"
+              break
+            fi
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: performance-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            current/.tmp/performance/
+            current/.tmp/performance-base/
+          include-hidden-files: true
+          retention-days: 30
+          overwrite: true
+
+      - name: Collect PR comparison even when a build or scenario failed
+        if: always() && github.event_name == 'pull_request'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir -p pr-report
+          printf '{"number":%s,"base":"%s"}' "$PR_NUMBER" "$BASE_SHA" > pr-report/request.json
+          for report in current/.tmp/performance{,-base}/comment.json; do
+            if test -f "$report"; then
+              cp "$report" pr-report/comment.json
+              break
+            fi
+          done
+      - uses: actions/upload-artifact@v7
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: pr-performance-${{ github.run_attempt }}
+          path: pr-report/*.json
+          retention-days: 7
+          overwrite: true
+
   # Retain the existing status check names. Every gate requires all matrix jobs.
   verify:
-    needs: checks
+    needs: [checks, performance]
     if: always()
     name: verify (${{ matrix.os }})
     strategy:
@@ -35,9 +113,10 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ubuntu-latest
     steps:
-      - run: test "$RESULT" = success
+      - run: test "$RESULT" = success && test "$PERFORMANCE" = success
         env:
           RESULT: ${{ needs.checks.result }}
+          PERFORMANCE: ${{ needs.performance.result }}
   test:
     needs: verify
     if: always()

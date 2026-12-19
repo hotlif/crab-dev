@@ -4,6 +4,12 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { loadLibraryManifest, repositoryRoot } from "./library-manifest.mjs";
 
+import { performanceFacts } from "../test/performance/policy.mjs";
+
+export async function readPerformanceHistory() {
+    return JSON.parse(await readFile(resolve(repositoryRoot, "test/performance/history.json"), "utf8"));
+}
+
 export const levels = ["experimental", "alpha", "beta", "rc", "stable", "deprecated"];
 const gates = {
     alpha: { lines: 60, projects: 0, days: 0 },
@@ -42,6 +48,11 @@ export function blockers(entry, facts, checks = []) {
     const candidate = status === "rc" || status === "stable";
     const visual = Object.values(entry.designCoverage).some(value => value !== "not-applicable");
     check("文档及演示", facts.docs && facts.demos);
+    const tokens = entry.slug === "rc-token-global" || entry.slug === "rc-token-semantic";
+    check(tokens ? "令牌产物已测量" : "性能场景已实测", facts.performance?.measured);
+    if (status !== "alpha") check("性能预算达标", facts.performance?.passed);
+    if (candidate) check(tokens ? "令牌体积与基线对比" : "压力测试与基线对比", facts.performance?.stress);
+    if (status === "stable") check("最近三个提交性能持续达标", facts.performance?.sustained);
     if (!tokenOnly(entry)) {
         check("组件测试", facts.unit);
         check("行覆盖率 ≥ " + gate.lines + "%", facts.coverage?.lines >= gate.lines);
@@ -94,9 +105,11 @@ async function inventory(entry) {
 }
 
 export async function audit(packages, baseline, live = false) {
+    const history = await readPerformanceHistory();
     return Promise.all(packages.map(async entry => {
         const { slug, status, title, directory } = entry;
         const facts = await inventory(entry);
+        facts.performance = performanceFacts(slug, history);
         const errors = [];
         const saved = baseline.packages[slug];
         if (live && !tokenOnly(entry)) {

@@ -49,6 +49,38 @@ test("稳定性详情覆盖每个包，缺失指标保留待测状态", async ()
     assert.equal(details["rc-token-global"].passed, null);
     assert.equal(details["rc-alert"].passed, 12);
 });
+test("性能报告区分未测和回退，保留每个场景及同环境趋势", async () => {
+    const { buildPerformancePages } = await import("./render-performance.mjs");
+    const packages = [{ slug: "rc-dialog", title: "Dialog" }, { slug: "rc-button", title: "Button" }];
+    const history = [40, 130].map((value, index) => ({
+        environment: "Chromium", date: "2026-01-01T00:00:00Z", revision: String(index + 1).repeat(40), base: "a".repeat(40),
+        results: [
+            { slug: "rc-dialog", id: "open", samples: { latency: Array(5).fill(value) }, baseline: { latency: 40 } },
+            { slug: "rc-dialog", id: "dismiss", samples: { close: Array(5).fill(300) }, baseline: { close: 300 } },
+        ],
+    }));
+    const { details, overview, summary } = buildPerformancePages(packages, history);
+    assert.equal(Object.keys(details).length, 1);
+    assert.equal(summary["rc-dialog"].regressions, 1);
+    assert.match(overview, /暂无数据.*Button/s);
+    assert.match(overview, /guides\/performance-detail#rc-dialog/);
+    assert.match(JSON.stringify(details["rc-dialog"]), /40 → 130/);
+    assert.match(JSON.stringify(details["rc-dialog"]), /按 Esc 关闭/);
+});
+test("令牌性能报告显示构建体积，不承诺浏览器采样或不存在的演示链接", async () => {
+    const { buildPerformancePages } = await import("./render-performance.mjs");
+    const slug = "rc-token-global";
+    const { details, overview, summary } = buildPerformancePages([{ slug, title: "全局令牌" }], [{
+        environment: "Linux", date: "2026-01-01T00:00:00Z", revision: "a".repeat(40),
+        results: [{ slug, id: "esm", samples: { globalBytes: [42000] } }],
+    }]);
+    assert.match(JSON.stringify(details[slug]), /静态检查.*每次构建测量一次/);
+    assert.match(JSON.stringify(details[slug]), /42000 B.*超限/);
+    assert.doesNotMatch(JSON.stringify(details[slug]), /#demo-|undefined/);
+    assert.doesNotMatch(overview, /暂无数据/);
+    assert.equal(summary[slug].compared, false);
+});
+
 test("导航元数据不携带搜索专用的属性和示例索引", async () => {
     const info = await readFile(new URL("../../docs/_generated/component-info.ts", import.meta.url), "utf8");
     assert.equal(/apiOwners|propertyGroups|exampleIds/.test(info), false);
@@ -265,7 +297,7 @@ test("开始按练习顺序串联可访问的指南，参考资料单独分组",
         "guides/getting-started", "guides/setup", "guides/first-app", "guides/first-button",
         "guides/first-interaction", "guides/first-form", "guides/first-theme", "guides/profile-card",
     ]);
-    assert.deepEqual(section("reference"), ["guides/public-api", "guides/accessibility", "guides/library-architecture", "guides/stability", "guides/stability-report", "guides/migration"]);
+    assert.deepEqual(section("reference"), ["guides/public-api", "guides/accessibility", "guides/library-architecture", "guides/stability", "guides/stability-report", "guides/performance", "guides/performance-report", "guides/migration"]);
     for (const [index, slug] of lessons.entries()) {
         const source = await readFile(new URL(`../../docs/${slug}.mdx`, import.meta.url), "utf8");
         if (lessons[index + 1]) assert.ok(source.includes(`(/${lessons[index + 1]})`), slug);

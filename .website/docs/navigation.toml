@@ -19,7 +19,7 @@ pages = ["guides/getting-started","guides/setup","guides/first-app","guides/firs
 [[group.section]]
 id = "reference"
 title = "进阶参考"
-pages = ["guides/public-api","guides/accessibility","guides/library-architecture","guides/stability","guides/stability-report","guides/migration"]
+pages = ["guides/public-api","guides/accessibility","guides/library-architecture","guides/stability","guides/stability-report","guides/performance","guides/performance-report","guides/migration"]
 
 [[group]]
 id = "design"

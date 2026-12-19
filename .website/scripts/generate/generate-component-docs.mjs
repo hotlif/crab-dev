@@ -15,6 +15,8 @@ import { fileURLToPath } from "node:url";
 
 import { loadTutorial, validateTeachingInventory, createLearningMap, createHomeExample } from "./generate-tutorials.mjs";
 import { createTokenReferenceData, readButtonStateTokens, readGlobalTokens } from "./generate-token-reference.mjs";
+import { buildPerformancePages } from "./render-performance.mjs";
+import { readPerformanceHistory } from "../../../scripts/stability.mjs";
 import { createStabilityReport } from "./render-stability.mjs";
 import { loadLibraryManifest } from "../../../scripts/library-manifest.mjs";
 import { inspectLibrary } from "../../../scripts/library-graph.mjs";
@@ -99,6 +101,28 @@ async function generateDocsBatch({ check: checkOnly = false } = {}) {
     const outputs = [{ filePath: path.join(websiteDocsDirectory, "navigation.toml"), content: navigation }];
     const readmePath = path.join(repositoryRoot, "README.md");
     outputs.push({ filePath: readmePath, content: updateReadmeInventory(await readFile(readmePath, "utf8"), manifest) });
+    const history = await readPerformanceHistory();
+    const performance = buildPerformancePages(manifest.packages, history);
+    outputs.push({ filePath: path.join(websiteDocsDirectory, "../public/performance/samples.json"), content: JSON.stringify(history) + "\n" });
+    outputs.push({ filePath: path.join(websiteDocsDirectory, "guides/performance-report.mdx"), content: performance.overview });
+    for (const [slug, content] of performance.bookmarks) {
+        outputs.push({ filePath: path.join(generatedPagesDirectory, slug, "performance.mdx"), content });
+    }
+    outputs.push({ filePath: path.join(websiteDocsDirectory, "guides/performance-detail.mdx"), content: performance.detailPage });
+    outputs.push({ filePath: path.join(generatedDataDirectory, "performance-details.ts"), content: `// ${GENERATED_MARKER}
+export const environment = ${JSON.stringify(history.at(-1)?.environment ?? "")};
+export const date = ${JSON.stringify(history.at(-1)?.date ?? "")};
+export const reports: Partial<Record<string, {
+    title: string; status: string; passed: number; total: number; base: string | null; revisions: string[]; trend: string[];
+    sections: { name: string; href: string; link: string; method: string; rows: string[][] }[];
+}>> = ${JSON.stringify(performance.details)};
+` });
+    outputs.push({ filePath: path.join(generatedDataDirectory, "performance.ts"), content: `// ${GENERATED_MARKER}
+export const performanceSummary: Partial<Record<string, {
+    passed: number; total: number; count: number; regressions: number; compared: boolean; date: string;
+    rows: { label: string; value: string; limit: string; result: string; change: string }[];
+}>> = ${JSON.stringify(performance.summary)};
+` });
     const { report, details } = await createStabilityReport(manifest);
     outputs.push({ filePath: path.join(generatedDataDirectory, "stability.ts"), content: `// ${GENERATED_MARKER}
 export const stability: Record<string, {

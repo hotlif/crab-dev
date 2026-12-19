@@ -218,7 +218,7 @@ describe("Wake 文档展示适配器", () => {
         const trigger = size.previousElementSibling!;
         expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
         await fireEvent.click(trigger);
-        const detail = await screen.findByRole("dialog", { name: /Hooks.*稳定性/ });
+        const detail = await screen.findByRole("dialog", { name: /Hooks.*质量详情/ });
         expect(detail.textContent).toContain("@crab-dev/rc-hooks");
         expect(detail.textContent).toContain("分支覆盖率");
         expect(detail.querySelector('[aria-current="step"]')?.textContent).toBe("Experimental");
@@ -226,6 +226,12 @@ describe("Wake 文档展示适配器", () => {
         expect(detail.querySelector('[aria-label="待验证"] svg')).toBeTruthy();
         expect(detail.querySelectorAll("a").length).toBe(2);
         expect(detail.querySelector('a[href$="guides/stability-report"]')).toBeTruthy();
+        await fireEvent.click(screen.getByText("性能报告"));
+        expect(detail.textContent).toContain("交替更新闭包并调用回调");
+        expect(detail.querySelector('a[href$="guides/performance-detail#rc-hooks"]')).toBeTruthy();
+        expect(detail.querySelector('a[href$="guides/performance-report"]')).toBeTruthy();
+        await fireEvent.click(screen.getByText("稳定性详情"));
+        expect(detail.textContent).toContain("分支覆盖率");
         expect(size.previousElementSibling?.textContent?.toLowerCase()).toContain(componentInfo["rc-hooks"].status);
         expect(size.nextElementSibling).toBe(screen.getByRole("button", { name: "复制安装命令" }));
     });
