@@ -1,0 +1,32 @@
+# Masonry 瀑布流 · Alpha 验收
+
+**Alpha，限内部试用。** 工程验收对应被测提交 [af69e5d5b50ac33d6680df33f04c16a8231f8749](https://github.com/hotlif/crab-dev/commit/af69e5d5b50ac33d6680df33f04c16a8231f8749)。[该版本 CI](https://github.com/hotlif/crab-dev/actions/runs/50523698803) 的 27 项作业全部通过，包括 Linux 与 Windows 的构建、类型、lint、令牌、公开导出、独立安装和测试。
+
+逐包比较全库基线提交 `344cb37c` 与 CI 被测提交，核对了 Git 目录对象 `cb0f1002480072820386942e2e125b5ecba0779a`。包内源码、测试、文档、依赖声明及令牌文件均与被测提交相同，包的运行时不依赖其他 Crab UI 组件。[当时的基线](https://github.com/hotlif/crab-dev/blob/c6f618a1c6f4557add18ee32a5faba01d68bd767/stability-baseline.json)记录主套件 13 项通过、行覆盖 99.09%。本地另行复跑了该包的浏览器套件及下列场景。此后本包仅更新文档中的评级并添加本验收记录。新增的全库检查尚未运行远端 CI。
+
+## 核心行为
+
+最短列与顺序排列、动态列数、密度间距、双向布局、子项重排和观察器清理。
+
+按容器宽度和实际子项高度重算布局，显式零间距优先于密度。浏览器用例在 330 像素容器中核对不同高度卡片的列宽、镜像位置和总高度，重排时保留带键节点。
+
+核对用例包括 [masonry.test.tsx](../src/__tests__/masonry.test.tsx)、[masonry.test.tsx](../src/__tests__/browser/masonry.test.tsx)。审查范围内未发现尚未解决的数据丢失、安全事故或核心功能不可用问题。已知 P0 为 0。
+
+## 本地复测
+
+Codex 于 2026-12-19 UTC 在 Debian 13、Node.js 26.15.0、Yarn 4.18.0、Wake 0.4.3 和 Chromium 156.0.8078.79 上复测。本轮源码版本为 `344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9`，仅检查内部试用条件，无生产项目或连续观察记录。
+
+[主套件](../../../stability-baseline.json)通过 13 项。Wake 已采集源码的行覆盖率为 99.09%，分支覆盖为 83.33%。在 390 × 844 深色触摸模拟与 1280 × 900 浅色桌面逐一加载 4 个演示，核对挂载、页面脚本错误和文档水平溢出。[官网专项回归](../../../test/ui-regression/evidence.json)通过 1 项。
+
+- [键盘切换瀑布流列数后所有卡片重新排布且不重叠](demos/columns.demo.tsx)
+
+[性能采样](../../../test/performance/history.json)按场景预热后测量五次，下列为中位数。[生命周期检查](../../../.website/public/performance/lifecycle.json)对 columns 执行 10 轮重挂载，通过全部检查点。
+
+- 瀑布流切换列数，复杂交互耗时 372 ms，通过。
+- 瀑布流切换列数，JS 堆占用 10 MiB，通过。
+
+## 限制
+
+动态增删和重排依赖同层稳定的唯一键。大量图片异步加载时的重排开销仍需真实画廊验证。
+
+按[稳定性规范](../../../.website/docs/guides/stability.mdx)复查时，需同时核实后续源码变更及相关依赖。上述结果不覆盖完整的跨浏览器、人工视觉、读屏或生产项目验收。

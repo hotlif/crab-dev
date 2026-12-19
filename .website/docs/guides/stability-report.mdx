@@ -9,13 +9,13 @@ status = "experimental"
 
 # 组件稳定性审计
 
-59 个包 · Experimental 51 · Alpha 8 · Beta 0 · RC 0 · Stable 0 · Deprecated 0
+59 个包 · Experimental 46 · Alpha 13 · Beta 0 · RC 0 · Stable 0 · Deprecated 0
 
 [查看晋级标准与验收流程](/guides/stability) · [组件性能报告](/guides/performance-report)
 
 ## 覆盖基线
 
-基线提交 [af69e5d5](https://github.com/hotlif/crab-dev/commit/af69e5d5b50ac33d6680df33f04c16a8231f8749)。有 57 个包提供了源码行覆盖数据，3 个同时达到行覆盖率 90% 和分支覆盖率 85% 的目标。通过这两项仍需审查功能、兼容性和生产记录。
+基线提交 [344cb37c](https://github.com/hotlif/crab-dev/commit/344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9)。有 58 个包提供了源码行覆盖数据，5 个同时达到行覆盖率 90% 和分支覆盖率 85% 的目标。通过这两项仍需审查功能、兼容性和生产记录。
 
 表中的覆盖率来自该次 Wake 测试报告。待测表示未取得可计算的分母。测试列为当前源码中的测试文件总数和其中按浏览器目录组织的文件数，演示列为示例文件数。文件数量不能证明测试通过。查看[视觉验收依据](/guides/design-coverage)。
 
@@ -26,61 +26,61 @@ status = "experimental"
 | 包 | 阶段 | 行 | 分支 | 测试 / 浏览器目录 | 演示 | 交互回归 | 视觉 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [Alert 警告提示](/components/rc-alert) | Experimental | 100% | 30.48% | 2 / 0 | 4 | 1 / 1 | 部分覆盖 |
-| [AppMainLayout 布局](/components/rc-app-main-layout) | Experimental | 94.67% | 42.14% | 7 / 2 | 3 | — | 部分覆盖 |
+| [AppMainLayout 布局](/components/rc-app-main-layout) | Experimental | 94.68% | 42.78% | 7 / 2 | 3 | 1 / 1 | 部分覆盖 |
 | [AutoSizer 自适应容器](/components/rc-auto-sizer) | Alpha | 100% | 100% | 1 / 0 | 2 | 1 / 1 | 无独立视觉 |
-| [Avatar 头像](/components/rc-avatar) | Experimental | 90.86% | 56.96% | 4 / 2 | 7 | — | 部分覆盖 |
-| [Badge 徽标数](/components/rc-badge) | Experimental | 100% | 52.25% | 2 / 1 | 6 | — | 部分覆盖 |
-| [BarChart 柱状图](/components/rc-bar-chart) | Experimental | 90.16% | 69.65% | 6 / 1 | 9 | — | 部分覆盖 |
-| [Breadcrumbs 面包屑导航](/components/rc-breadcrumbs) | Experimental | 98.19% | 43.07% | 2 / 0 | 6 | — | 部分覆盖 |
-| [Button 按钮](/components/rc-button) | Alpha | 100% | 29.53% | 7 / 0 | 15 | 7 / 7 | 部分覆盖 |
-| [Canvas WebGL 画布](/components/rc-canvas) | Experimental | 86.77% | 72.34% | 19 / 3 | 17 | — | 部分覆盖 |
+| [Avatar 头像](/components/rc-avatar) | Experimental | 90.86% | 56.96% | 4 / 2 | 7 | 1 / 1 | 部分覆盖 |
+| [Badge 徽标数](/components/rc-badge) | Experimental | 100% | 52.25% | 2 / 1 | 6 | 1 / 1 | 部分覆盖 |
+| [BarChart 柱状图](/components/rc-bar-chart) | Experimental | 90.16% | 69.65% | 6 / 1 | 9 | 1 / 1 | 部分覆盖 |
+| [Breadcrumbs 面包屑导航](/components/rc-breadcrumbs) | Experimental | 98.19% | 41.53% | 2 / 0 | 6 | 1 / 1 | 部分覆盖 |
+| [Button 按钮](/components/rc-button) | Alpha | 100% | 36.99% | 7 / 0 | 15 | 7 / 7 | 部分覆盖 |
+| [Canvas WebGL 画布](/components/rc-canvas) | Experimental | 86.77% | 72.34% | 19 / 3 | 17 | 1 / 1 | 部分覆盖 |
 | [Card 卡片](/components/rc-card) | Experimental | 99.28% | 40.37% | 4 / 2 | 9 | 3 / 3 | 部分覆盖 |
-| [Checkbox 复选框](/components/rc-checkbox) | Experimental | 100% | 24.03% | 1 / 0 | 8 | — | 部分覆盖 |
-| [CodeHighlight 代码高亮](/components/rc-code-highlight) | Experimental | 100% | 98.83% | 4 / 1 | 1 | — | 部分覆盖 |
+| [Checkbox 复选框](/components/rc-checkbox) | Experimental | 100% | 24.03% | 1 / 0 | 8 | 1 / 1 | 部分覆盖 |
+| [CodeHighlight 代码高亮](/components/rc-code-highlight) | Alpha | 100% | 98.83% | 4 / 1 | 1 | 1 / 1 | 部分覆盖 |
 | [ColorPicker 颜色选择器](/components/rc-color-picker) | Experimental | 95.02% | 56.47% | 6 / 1 | 4 | 3 / 3 | 部分覆盖 |
-| [ComponentPreview 组件预览](/components/rc-component-preview) | Experimental | 95.05% | 28.17% | 2 / 0 | 2 | — | 部分覆盖 |
-| [ConfigProvider 全局配置](/components/rc-config-provider) | Alpha | 99.44% | 83.33% | 2 / 0 | 3 | 1 / 1 | 部分覆盖 |
-| [CronPicker Cron 表达式选择器](/components/rc-cron-picker) | Experimental | 94.84% | 73.69% | 3 / 1 | 5 | 1 / 1 | 部分覆盖 |
-| [DatePicker 日期选择器](/components/rc-date-picker) | Experimental | 93.52% | 53.28% | 16 / 3 | 12 | 4 / 4 | 部分覆盖 |
-| [Dialog 对话框](/components/rc-dialog) | Experimental | 97.72% | 39.25% | 2 / 1 | 4 | 2 / 2 | 部分覆盖 |
-| [Divider 分割线](/components/rc-divider) | Experimental | 100% | 49.15% | 2 / 1 | 7 | 1 / 1 | 部分覆盖 |
-| [Drawer 抽屉](/components/rc-drawer) | Experimental | 98.13% | 37.93% | 1 / 0 | 6 | 1 / 1 | 部分覆盖 |
-| [DropdownContainer 下拉容器](/components/rc-dropdown-container) | Experimental | 97.64% | 67.94% | 5 / 1 | 2 | — | 部分覆盖 |
+| [ComponentPreview 组件预览](/components/rc-component-preview) | Experimental | 95.05% | 28.17% | 2 / 0 | 2 | 1 / 1 | 部分覆盖 |
+| [ConfigProvider 全局配置](/components/rc-config-provider) | Alpha | 100% | 88.88% | 2 / 0 | 3 | 1 / 1 | 部分覆盖 |
+| [CronPicker Cron 表达式选择器](/components/rc-cron-picker) | Experimental | 94.84% | 73.77% | 3 / 1 | 5 | 1 / 1 | 部分覆盖 |
+| [DatePicker 日期选择器](/components/rc-date-picker) | Experimental | 93.52% | 53.61% | 16 / 3 | 12 | 4 / 4 | 部分覆盖 |
+| [Dialog 对话框](/components/rc-dialog) | Experimental | 97.75% | 41.96% | 2 / 1 | 4 | 2 / 2 | 部分覆盖 |
+| [Divider 分割线](/components/rc-divider) | Alpha | 100% | 49.15% | 2 / 1 | 7 | 1 / 1 | 部分覆盖 |
+| [Drawer 抽屉](/components/rc-drawer) | Experimental | 98.17% | 42.7% | 1 / 0 | 6 | 1 / 1 | 部分覆盖 |
+| [DropdownContainer 下拉容器](/components/rc-dropdown-container) | Experimental | 97.64% | 67.94% | 5 / 1 | 2 | 1 / 1 | 部分覆盖 |
 | [Empty 空状态](/components/rc-empty) | Experimental | 100% | 41.02% | 3 / 0 | 5 | 1 / 1 | 部分覆盖 |
-| [Flex 弹性布局](/components/rc-flex) | Experimental | 待测 | 待测 | 1 / 0 | 7 | — | 部分覆盖 |
-| [FlowDiagram 流程图](/components/rc-flow-diagram) | Experimental | 89.52% | 79.71% | 7 / 0 | 8 | — | 部分覆盖 |
+| [Flex 弹性布局](/components/rc-flex) | Experimental | 98.76% | 83.33% | 2 / 0 | 7 | 1 / 1 | 部分覆盖 |
+| [FlowDiagram 流程图](/components/rc-flow-diagram) | Experimental | 89.52% | 79.71% | 7 / 0 | 8 | 1 / 1 | 部分覆盖 |
 | [Form 表单](/components/rc-form) | Experimental | 99.23% | 84.23% | 12 / 1 | 6 | 1 / 1 | 部分覆盖 |
-| [Hooks 通用钩子](/components/rc-hooks) | Alpha | 96.88% | 82.92% | 17 / 3 | 16 | 1 / 1 | 无独立视觉 |
-| [LineChart 折线图](/components/rc-line-chart) | Experimental | 87.17% | 58.66% | 3 / 1 | 3 | — | 部分覆盖 |
-| [LineEdit 单行输入框](/components/rc-line-edit) | Experimental | 100% | 31.81% | 2 / 1 | 10 | — | 部分覆盖 |
-| [Masonry 瀑布流](/components/rc-masonry) | Experimental | 99.09% | 83.33% | 2 / 1 | 4 | — | 部分覆盖 |
-| [Menu 菜单](/components/rc-menu) | Experimental | 99.32% | 55.97% | 5 / 3 | 6 | — | 部分覆盖 |
-| [Message 全局提示](/components/rc-message) | Experimental | 99.29% | 55.44% | 3 / 0 | 6 | — | 部分覆盖 |
-| [Notification 通知提醒](/components/rc-notification) | Experimental | 99.49% | 45% | 4 / 1 | 5 | — | 部分覆盖 |
-| [NumberEdit 数字输入框](/components/rc-number-edit) | Experimental | 94.01% | 72.27% | 4 / 1 | 7 | — | 部分覆盖 |
-| [Pagination 分页](/components/rc-pagination) | Experimental | 97.79% | 27.38% | 2 / 1 | 9 | 3 / 3 | 部分覆盖 |
-| [PdfEditor PDF 编辑器](/components/rc-pdf-editor) | Experimental | 95.69% | 69.95% | 13 / 0 | 7 | — | 部分覆盖 |
-| [PieChart 饼图](/components/rc-pie-chart) | Experimental | 93.53% | 49.59% | 3 / 1 | 3 | — | 部分覆盖 |
+| [Hooks 通用钩子](/components/rc-hooks) | Alpha | 99.11% | 87.27% | 17 / 3 | 16 | 1 / 1 | 无独立视觉 |
+| [LineChart 折线图](/components/rc-line-chart) | Experimental | 87.17% | 58.66% | 3 / 1 | 3 | 1 / 1 | 部分覆盖 |
+| [LineEdit 单行输入框](/components/rc-line-edit) | Experimental | 100% | 31.81% | 2 / 1 | 10 | 1 / 1 | 部分覆盖 |
+| [Masonry 瀑布流](/components/rc-masonry) | Alpha | 99.09% | 83.33% | 2 / 1 | 4 | 1 / 1 | 部分覆盖 |
+| [Menu 菜单](/components/rc-menu) | Experimental | 99.32% | 55.97% | 5 / 3 | 6 | 1 / 1 | 部分覆盖 |
+| [Message 全局提示](/components/rc-message) | Experimental | 99.29% | 55.44% | 3 / 0 | 6 | 1 / 1 | 部分覆盖 |
+| [Notification 通知提醒](/components/rc-notification) | Experimental | 99.49% | 45% | 4 / 1 | 5 | 1 / 1 | 部分覆盖 |
+| [NumberEdit 数字输入框](/components/rc-number-edit) | Experimental | 94.01% | 72.27% | 4 / 1 | 7 | 1 / 1 | 部分覆盖 |
+| [Pagination 分页](/components/rc-pagination) | Experimental | 97.79% | 27.84% | 2 / 1 | 9 | 3 / 3 | 部分覆盖 |
+| [PdfEditor PDF 编辑器](/components/rc-pdf-editor) | Experimental | 95.7% | 70.06% | 13 / 0 | 7 | 1 / 1 | 部分覆盖 |
+| [PieChart 饼图](/components/rc-pie-chart) | Experimental | 93.53% | 49.59% | 3 / 1 | 3 | 1 / 1 | 部分覆盖 |
 | [Prose 长文本排版](/components/rc-prose) | Experimental | 100% | 6.66% | 3 / 1 | 8 | 3 / 3 | 部分覆盖 |
-| [Radio 单选框](/components/rc-radio) | Experimental | 100% | 25.53% | 1 / 0 | 6 | — | 部分覆盖 |
-| [Realm 远程模块](/components/rc-realm) | Experimental | 92.24% | 74.43% | 7 / 0 | 7 | — | 部分覆盖 |
-| [Router 路由](/components/rc-router) | Experimental | 93.45% | 83.5% | 7 / 1 | 2 | — | 无独立视觉 |
-| [ScatterChart 散点图](/components/rc-scatter-chart) | Experimental | 88.75% | 61.41% | 3 / 1 | 3 | — | 部分覆盖 |
-| [Segmented 分段控制器](/components/rc-segmented) | Experimental | 100% | 36% | 2 / 1 | 8 | — | 部分覆盖 |
+| [Radio 单选框](/components/rc-radio) | Experimental | 100% | 25.53% | 1 / 0 | 6 | 1 / 1 | 部分覆盖 |
+| [Realm 远程模块](/components/rc-realm) | Experimental | 92.24% | 74.43% | 7 / 0 | 7 | 3 / 3 | 部分覆盖 |
+| [Router 路由](/components/rc-router) | Alpha | 93.45% | 83.5% | 7 / 1 | 2 | 1 / 1 | 无独立视觉 |
+| [ScatterChart 散点图](/components/rc-scatter-chart) | Experimental | 88.75% | 61.41% | 3 / 1 | 3 | 1 / 1 | 部分覆盖 |
+| [Segmented 分段控制器](/components/rc-segmented) | Experimental | 100% | 36% | 2 / 1 | 8 | 1 / 1 | 部分覆盖 |
 | [Select 选择器](/components/rc-select) | Experimental | 97.23% | 47.56% | 3 / 1 | 12 | 1 / 1 | 部分覆盖 |
-| [Skeleton 骨架屏](/components/rc-skeleton) | Experimental | 98.85% | 37.5% | 3 / 1 | 6 | 2 / 2 | 部分覆盖 |
-| [Slider 滑块](/components/rc-slider) | Experimental | 100% | 25.21% | 2 / 0 | 4 | — | 部分覆盖 |
-| [Spin 加载中](/components/rc-spin) | Alpha | 100% | 32% | 4 / 0 | 8 | 1 / 1 | 部分覆盖 |
-| [SplitPane 分栏面板](/components/rc-split-pane) | Experimental | 97.56% | 69.13% | 1 / 0 | 5 | — | 部分覆盖 |
-| [Switch 开关](/components/rc-switch) | Experimental | 100% | 14.66% | 1 / 0 | 6 | — | 部分覆盖 |
+| [Skeleton 骨架屏](/components/rc-skeleton) | Experimental | 98.85% | 39.39% | 3 / 1 | 6 | 2 / 2 | 部分覆盖 |
+| [Slider 滑块](/components/rc-slider) | Experimental | 100% | 26.49% | 2 / 0 | 4 | 1 / 1 | 部分覆盖 |
+| [Spin 加载中](/components/rc-spin) | Alpha | 100% | 41.97% | 4 / 0 | 8 | 1 / 1 | 部分覆盖 |
+| [SplitPane 分栏面板](/components/rc-split-pane) | Experimental | 97.56% | 69.13% | 1 / 0 | 5 | 1 / 1 | 部分覆盖 |
+| [Switch 开关](/components/rc-switch) | Experimental | 100% | 14.66% | 1 / 0 | 6 | 1 / 1 | 部分覆盖 |
 | [Table 表格](/components/rc-table) | Experimental | 80.26% | 64.01% | 20 / 6 | 25 | 1 / 1 | 部分覆盖 |
 | [TablePro 高级表格](/components/rc-table-pro) | Experimental | 84.51% | 52.87% | 9 / 3 | 15 | 2 / 2 | 部分覆盖 |
 | [Tabs 标签页](/components/rc-tabs) | Experimental | 99.09% | 51.31% | 7 / 3 | 9 | 1 / 1 | 部分覆盖 |
-| [Tag 标签](/components/rc-tag) | Experimental | 100% | 35.71% | 4 / 2 | 8 | — | 部分覆盖 |
-| [TextEdit 多行文本输入框](/components/rc-text-edit) | Experimental | 100% | 24.06% | 2 / 1 | 10 | — | 部分覆盖 |
+| [Tag 标签](/components/rc-tag) | Experimental | 99.74% | 38.63% | 4 / 2 | 8 | 1 / 1 | 部分覆盖 |
+| [TextEdit 多行文本输入框](/components/rc-text-edit) | Experimental | 100% | 24.06% | 2 / 1 | 10 | 1 / 1 | 部分覆盖 |
 | [Theme 主题样式](/components/rc-theme) | Alpha | 100% | 待测 | 2 / 0 | 2 | 1 / 1 | 部分覆盖 |
 | [Global Tokens 全局令牌](/components/rc-token-global) | Alpha | 令牌契约 | — | 0 / 0 | 1 | 1 / 1 | 部分覆盖 |
-| [Semantic Tokens 语义令牌](/components/rc-token-semantic) | Alpha | 100% | 8.7% | 5 / 0 | 2 | 1 / 1 | 部分覆盖 |
+| [Semantic Tokens 语义令牌](/components/rc-token-semantic) | Alpha | 100% | 9.07% | 5 / 0 | 2 | 1 / 1 | 部分覆盖 |
 | [Tooltip 文字提示](/components/rc-tooltip) | Experimental | 99.54% | 67.12% | 1 / 0 | 4 | 1 / 1 | 部分覆盖 |
 | [Tree 树形控件](/components/rc-tree) | Experimental | 86.13% | 60.71% | 10 / 2 | 12 | 4 / 4 | 部分覆盖 |
-| [Virtual 虚拟滚动](/components/rc-virtual) | Experimental | 94.49% | 86.7% | 6 / 1 | 2 | — | 无独立视觉 |
+| [Virtual 虚拟滚动](/components/rc-virtual) | Alpha | 94.49% | 86.7% | 6 / 1 | 2 | 1 / 1 | 无独立视觉 |

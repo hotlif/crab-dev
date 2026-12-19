@@ -80,7 +80,7 @@ export const componentInfo: Record<string, { title: string; description: string;
     "rc-code-highlight": {
         "title": "CodeHighlight 代码高亮",
         "version": "3.0.1",
-        "status": "experimental",
+        "status": "alpha",
         "category": "数据展示",
         "description": "只读展示 TSX AOT DOM 源码，区分类型、标签、绑定与事件。"
     },
@@ -129,7 +129,7 @@ export const componentInfo: Record<string, { title: string; description: string;
     "rc-divider": {
         "title": "Divider 分割线",
         "version": "3.0.1",
-        "status": "experimental",
+        "status": "alpha",
         "category": "布局",
         "description": "分隔相邻内容与区块，帮助识别信息结构和阅读顺序。"
     },
@@ -199,7 +199,7 @@ export const componentInfo: Record<string, { title: string; description: string;
     "rc-masonry": {
         "title": "Masonry 瀑布流",
         "version": "3.0.1",
-        "status": "experimental",
+        "status": "alpha",
         "category": "布局",
         "description": "将高度不同的内容分列排布，适用于图片与卡片信息流。"
     },
@@ -276,7 +276,7 @@ export const componentInfo: Record<string, { title: string; description: string;
     "rc-router": {
         "title": "Router 路由",
         "version": "3.0.1",
-        "status": "experimental",
+        "status": "alpha",
         "category": "导航",
         "description": "将地址与页面关联，管理页面跳转、嵌套路由与导航状态。"
     },
@@ -409,7 +409,7 @@ export const componentInfo: Record<string, { title: string; description: string;
     "rc-virtual": {
         "title": "Virtual 虚拟滚动",
         "version": "3.0.1",
-        "status": "experimental",
+        "status": "alpha",
         "category": "数据展示",
         "description": "只渲染可见区域附近的列表或网格内容，降低长列表渲染开销。"
     }

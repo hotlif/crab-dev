@@ -2,7 +2,7 @@
   "browser": "Chromium 156.0.8078.79",
   "packages": {
     "rc-card": {
-      "fingerprint": "3b1a8de5866f1ece664bb4292c4ea7970b1b192c979671ae1477e7af359c67c0",
+      "fingerprint": "038376dd785dfcbe97c9090b2f51fef94169686db60a3df6c2cdb1725efdb716",
       "results": [
         {
           "demo": "clickable",
@@ -22,7 +22,7 @@
       ]
     },
     "rc-select": {
-      "fingerprint": "f1ac97f3dd2c34bf5a887c16d822d9382df20c0148eadfa5a97e32ae99d74868",
+      "fingerprint": "3703b31b4b0cc152389199842410488c1fc1103086b94306fc043a08162f2c46",
       "results": [
         {
           "demo": "searchable",
@@ -32,7 +32,7 @@
       ]
     },
     "rc-pagination": {
-      "fingerprint": "af574d6f26aa79fd66428a4f7be641e9007854580c09716c70ef993fd3e9763c",
+      "fingerprint": "99f4d7122711488808b4ab286474b7a214799744792a13130aef580709d6c96d",
       "results": [
         {
           "demo": "quick-jumper",
@@ -52,7 +52,7 @@
       ]
     },
     "rc-cron-picker": {
-      "fingerprint": "4756de2e79ea886acc213b8332a3ec24bb959624fdf04c032c97aae3042e835e",
+      "fingerprint": "d73df26a2bb2b87745a46ff7e6e366f2b009f87d315ec8621b8905c75a5b6749",
       "results": [
         {
           "demo": "basic",
@@ -62,7 +62,7 @@
       ]
     },
     "rc-date-picker": {
-      "fingerprint": "babdb3aee181cb62cd47da12c9a1bbc101f5f743606d2772f4cf07eaf8f671bc",
+      "fingerprint": "3510180e44ecb6be3eae8dc633790cbb51c8bbfcbf87f8341033bc872f9388c3",
       "results": [
         {
           "demo": "datePicker",
@@ -87,7 +87,7 @@
       ]
     },
     "rc-form": {
-      "fingerprint": "d2e604fc2eb4a915875cf21ffa6d790a259dadd3529cf097f4af24fb3103a785",
+      "fingerprint": "b03edb2a1ad547aeffb6edadb7352f5c7f5fdc6e91161907b022c14a4484e7bd",
       "results": [
         {
           "demo": "validation",
@@ -97,7 +97,7 @@
       ]
     },
     "rc-tree": {
-      "fingerprint": "9041408d5cd84debaac9706bbf1899431b69c97bbe39783afba8994d746d4d3b",
+      "fingerprint": "7a7e56385ccedddc5b3202ee728833a24ba90cc41a87e8a017c888dda3aa2057",
       "results": [
         {
           "demo": "keyboard",
@@ -122,7 +122,7 @@
       ]
     },
     "rc-table": {
-      "fingerprint": "44ef3d1ae706c4e89a70bfbcc2e9b07a02783cb93cae63faac1a6e7846e1c3b6",
+      "fingerprint": "17215574cf0dce62c25724746687bff533e6f4ce3e3f5e1b86bc9baba44d5796",
       "results": [
         {
           "demo": "columnResize",
@@ -132,7 +132,7 @@
       ]
     },
     "rc-table-pro": {
-      "fingerprint": "c321b74aa14d67fd2cd32a4808c9218d72153ef614a0ff01748f5834e55db23c",
+      "fingerprint": "8cdefe19f09ed2c486b34c1e824705318d4559b54c359982826228cdb52f9709",
       "results": [
         {
           "demo": "order-operations",
@@ -147,7 +147,7 @@
       ]
     },
     "rc-tooltip": {
-      "fingerprint": "5e5d9aaacf1745275e6aa4f7ea5a17b0896da8c048a8470c696b3cbabcc360e7",
+      "fingerprint": "e2aa6a098139ee36b5924ea6efcde7c3c43b6a37f77710342edb5a2321594188",
       "results": [
         {
           "demo": "basic",
@@ -157,7 +157,7 @@
       ]
     },
     "rc-drawer": {
-      "fingerprint": "5d2195c95b2ffdf41bd4e84ad11b98c22a62ec2d0b648f7c5c31f7ed1b177de2",
+      "fingerprint": "331031c88828896959c99d753de8b3c21353378699403fc5bc4cc8e0cb351321",
       "results": [
         {
           "demo": "nested",
@@ -167,7 +167,7 @@
       ]
     },
     "rc-tabs": {
-      "fingerprint": "cfe43c7f69aefe4bd40303db94c3d9b4f2d0b34629542adeba7243410cd4cbf7",
+      "fingerprint": "20a93961d301ddbed88d92be7a38ec7a0afa6f00d8f8554be288f872197be644",
       "results": [
         {
           "demo": "closable",
@@ -177,7 +177,7 @@
       ]
     },
     "rc-empty": {
-      "fingerprint": "28fec4f83effe2650567c94c3904b3082e94575f3f9454524c34fd6a6d4a7f02",
+      "fingerprint": "4bec467ecc7cb217ba05ee48a1f85b34d5983fd2751ff4fdb042d219fe4efe41",
       "results": [
         {
           "demo": "visual-matrix",
@@ -187,7 +187,7 @@
       ]
     },
     "rc-alert": {
-      "fingerprint": "18388271aa2a3a7dc0d65ce2570620136a7656700b57bbf53da89be39947cdee",
+      "fingerprint": "576b80a847be4219efae5c84aaa5b52e4eddd5ce14caa235cee27b9f90523a00",
       "results": [
         {
           "demo": "visual-matrix",
@@ -197,7 +197,7 @@
       ]
     },
     "rc-divider": {
-      "fingerprint": "061631a83c25fa5d47902a423d1cd6749c24e3cb5ffe4bda3e45e52f63eede18",
+      "fingerprint": "f3216a99606a740c03037f6bff2e95d51fda09f9d49d7035e7c05e952f388a2b",
       "results": [
         {
           "demo": "visual-matrix",
@@ -207,7 +207,7 @@
       ]
     },
     "rc-skeleton": {
-      "fingerprint": "20c25457ac05058e487d2dee987ef1aa5a3af861f9e1756f3533b0d1741ee1a8",
+      "fingerprint": "026b8d858f8f376ccc66c7220c131f27f755acaee70eecf4e6db615bac290702",
       "results": [
         {
           "demo": "visual-matrix",
@@ -222,7 +222,7 @@
       ]
     },
     "rc-color-picker": {
-      "fingerprint": "ff98c9740cdfccefee81fd23136f6574129878ff754f00db8ab0de5e8366dc06",
+      "fingerprint": "e8ed1cabc5e8ba3e29f1b002fb21c3c4b22f33750b62160eb8c0221c4dff359e",
       "results": [
         {
           "demo": "colorPicker",
@@ -242,7 +242,7 @@
       ]
     },
     "rc-prose": {
-      "fingerprint": "119cff8bdb4f1cce46edcab9990757191b5116542518c2fe207edb99cada74bd",
+      "fingerprint": "10696a518d014a2ca2b5d6356310c6422b0305b6cd1ed7188ab9ad25776af30c",
       "results": [
         {
           "demo": "basic",
@@ -262,7 +262,7 @@
       ]
     },
     "rc-button": {
-      "fingerprint": "187c07ede418cefcc334f32bb26bcda327de65202136c90961e2023717ca43fb",
+      "fingerprint": "6958de7f4499f5eaa0fdaa926b183f0b9b04236a38b663b24d68827ba2f955be",
       "results": [
         {
           "demo": "loading",
@@ -302,7 +302,7 @@
       ]
     },
     "rc-dialog": {
-      "fingerprint": "bc4bf632b991ae2c19c8c144cd67e40981c94d073f833557a9c3da9f157a3227",
+      "fingerprint": "e55a56ad280365521e6fa1d54d87221777185dac9a4e55a96b81e14a24f5947d",
       "results": [
         {
           "demo": "visual-matrix",
@@ -317,7 +317,7 @@
       ]
     },
     "rc-spin": {
-      "fingerprint": "1880ab682795089f20958e195653758a12da0fe6dec72633eb9157764c7156fe",
+      "fingerprint": "35ffc58a7003b31dc933c50e073fd3fdc43249a689ac70d180b65d223ab6f4d7",
       "results": [
         {
           "demo": "wrapper",
@@ -327,7 +327,7 @@
       ]
     },
     "rc-hooks": {
-      "fingerprint": "260e10b9c0ed5445bfc33875147bcf8423dd5bd2d38d76b6a3a0fd5a6a874098",
+      "fingerprint": "f86b7a36e16a70a7f4f68d1d1cbab43747d5482eec98b7cea4f40368074922b4",
       "results": [
         {
           "demo": "use-countdown",
@@ -337,7 +337,7 @@
       ]
     },
     "rc-config-provider": {
-      "fingerprint": "6e2632b22e5f3e9e815b06ad7a437ff8bf9f408b12b08b1a93dcc91458f8a424",
+      "fingerprint": "2c38a3c15063c19535e62c789b6a559356234ac59b42dec042a74c46bf7464eb",
       "results": [
         {
           "demo": "nested",
@@ -347,7 +347,7 @@
       ]
     },
     "rc-auto-sizer": {
-      "fingerprint": "437be8ed99b2c96a126f88c3f2c1dade32809f05fb0a52545db557496cb090c2",
+      "fingerprint": "afbef3ca078bb31c70716d704dec2e48d12e7d0c0e78d3ac91b5b674b11c3e68",
       "results": [
         {
           "demo": "basic",
@@ -357,7 +357,7 @@
       ]
     },
     "rc-theme": {
-      "fingerprint": "bc86535479debbfdc63663fd13888c518db9b224e30b458d865d3487e5a8d727",
+      "fingerprint": "2705035b7c69285a650f45fc1e4e66a95a12220d1aa12a046203a7001eacdc7f",
       "results": [
         {
           "demo": "light-dark",
@@ -367,7 +367,7 @@
       ]
     },
     "rc-token-global": {
-      "fingerprint": "f24ef7628c033057685c934880361b97f0152b311b94d107b4d04af184f04078",
+      "fingerprint": "dbaf4f969ed068334d3acac89f60742b7455fe4558f746d4c4b9c419bdd53ec7",
       "results": [
         {
           "demo": "base",
@@ -377,7 +377,7 @@
       ]
     },
     "rc-token-semantic": {
-      "fingerprint": "09228c70aad2ba963b0552f15878fd1f4d5c8fca08f123f07e03997872bb3739",
+      "fingerprint": "d9b0f88b5dea2e7af4a17bbcbbb60c7deef3206325f725d8c28ab0e1aa299057",
       "results": [
         {
           "demo": "base",
@@ -387,7 +387,7 @@
       ]
     },
     "rc-bar-chart": {
-      "fingerprint": "0640fc15d589e9103b6e4c8e7a95b300b1cdd97a20c610ff94fb95aeeb06e17a",
+      "fingerprint": "0b6d190d4341e6732c9a71eeafeddd4e37918ce3caad51e24b9f44a8b96c4429",
       "results": [
         {
           "demo": "live-update",
@@ -397,7 +397,7 @@
       ]
     },
     "rc-line-chart": {
-      "fingerprint": "04de01b31197c7bc7afd76d5f1b00b48a5463967bee9f2564bf280800ad21dd0",
+      "fingerprint": "57d68aa6a7753f27867fdd80af4a39c2890d8e38089c695f0d81591ae195b40f",
       "results": [
         {
           "demo": "missing-data",
@@ -407,7 +407,7 @@
       ]
     },
     "rc-pie-chart": {
-      "fingerprint": "767a894817277c2a78407df7a34c6bbe81d076400be835366d95ae9cf3a8c214",
+      "fingerprint": "2fac1ac7bfaf656ad0f7819643d0982a5e88d26ce4f4d7b82b9211b4230892ff",
       "results": [
         {
           "demo": "requests",
@@ -417,7 +417,7 @@
       ]
     },
     "rc-scatter-chart": {
-      "fingerprint": "c20ba8e7542cd22ef2627c5ebc494dbd25cd473007ea2bfa083a01e7a104203a",
+      "fingerprint": "70b959347bb459a224c31721434e4119b6516c64a6dac05e7b750ee4004ba0c9",
       "results": [
         {
           "demo": "selection",
@@ -427,7 +427,7 @@
       ]
     },
     "rc-virtual": {
-      "fingerprint": "1cb2dfe8766cd6c98b7fb6b28ce73108104c2998ecce89e7077c6f58df2976ff",
+      "fingerprint": "e236a4cfcf1ed01b409f13dc0e5c3ed006e84417b0bf3f8eafc5fbfe86350840",
       "results": [
         {
           "demo": "million",
@@ -437,7 +437,7 @@
       ]
     },
     "rc-avatar": {
-      "fingerprint": "895fb424a8ce30df3384e5efbfc0b6d437aeb71dd96fda69c9eefa872dd76428",
+      "fingerprint": "2533293b5e0e3e6ae7c186baed57bde07bbc1fd795254153027e6e69458b4807",
       "results": [
         {
           "demo": "action",
@@ -447,7 +447,7 @@
       ]
     },
     "rc-badge": {
-      "fingerprint": "295a9be8100dd09c4b3c46fd6452beadf89775e680e6cd0623beb0b0da69b0d4",
+      "fingerprint": "13a6f7646db91dc2fcd4974866a7dab5f62c5de95825d531df120c61ce819b6d",
       "results": [
         {
           "demo": "wrapped",
@@ -457,7 +457,7 @@
       ]
     },
     "rc-breadcrumbs": {
-      "fingerprint": "9f8c65b93cf4e8de977bd1c404e076874dc37387f6efdac77ad36067a4896939",
+      "fingerprint": "9f94d531b4de580ebccb2f8ba9f6b588a444268235ce7c8bf173335a35862ebe",
       "results": [
         {
           "demo": "collapsed-path",
@@ -467,7 +467,7 @@
       ]
     },
     "rc-code-highlight": {
-      "fingerprint": "9b33d0460afcdaa6bc702a3309d9cd070f2f8cee6aecb0428708cc095d1beb2c",
+      "fingerprint": "240e0b33f1e4a9ce7d4f5a2a7e5a7aaeb4e578025be48328330badc8740b8a4b",
       "results": [
         {
           "demo": "counter",
@@ -477,7 +477,7 @@
       ]
     },
     "rc-tag": {
-      "fingerprint": "a36aaf402e115a5cc079de8a59e1fcf06d733b95bdd94c8e9d1d79117926ccdf",
+      "fingerprint": "45f9369934f3bab26670aff703b438aac7b10a78fd83252af0d58d364da5237f",
       "results": [
         {
           "demo": "checkable",
@@ -487,7 +487,7 @@
       ]
     },
     "rc-checkbox": {
-      "fingerprint": "8aba067410aaa0cc4451331e459eb9396c7bd98a3939b7be7d6ed8031be77a49",
+      "fingerprint": "4d1791a40f943a1408ecd95313b18f3213bcfab71f1352350b51bbda42f1357c",
       "results": [
         {
           "demo": "group",
@@ -497,7 +497,7 @@
       ]
     },
     "rc-radio": {
-      "fingerprint": "e9e834d79825e46c27eb77694060e401fc7d400c0cd042ef6b4bbde6635443f8",
+      "fingerprint": "6bb13d3a099669e074c4fd737dd2f30e5e9a074d2638479869d1fb1098d08314",
       "results": [
         {
           "demo": "group",
@@ -507,7 +507,7 @@
       ]
     },
     "rc-switch": {
-      "fingerprint": "d93e6d1d0b4c6b44a4bffe66e829b879327bb6740d9a17712022b1874885da1e",
+      "fingerprint": "6aa4812e406406b8aef209f14392a21f314b2aca7f14684cbd2265af4066061e",
       "results": [
         {
           "demo": "basic",
@@ -517,7 +517,7 @@
       ]
     },
     "rc-slider": {
-      "fingerprint": "6fb67fb9faa851a48463f37a0e15e38727ddb4be3a0d56339442ba5c8c1b5daa",
+      "fingerprint": "9865574c5ba06ad48097f4fa853fec2e1cfbad234a263dfceb9c4c5cdf2d0f7b",
       "results": [
         {
           "demo": "base",
@@ -527,7 +527,7 @@
       ]
     },
     "rc-line-edit": {
-      "fingerprint": "34f9c66a32fd370e3425e3cb1215f9d19969775319595671da5f28ec20d5bd08",
+      "fingerprint": "51c19a496a9a67cf215e8d5fba3648d8ecec24f90080ef659f6cb9f0e2216bbe",
       "results": [
         {
           "demo": "allow-clear",
@@ -537,7 +537,7 @@
       ]
     },
     "rc-number-edit": {
-      "fingerprint": "c52c30fd3389f458b25f3ebb3d8fe09b114197e9f845b0cf29e1fae89dd96fa3",
+      "fingerprint": "c6648e400d8819b14fdc70903b3217209590c9a2b430f549c0f5457150625e69",
       "results": [
         {
           "demo": "commit",
@@ -547,7 +547,7 @@
       ]
     },
     "rc-text-edit": {
-      "fingerprint": "99524a79e839567fb834c891fa8b8c606a21112324e429ce99cba69a92dde76e",
+      "fingerprint": "27426a3a1a99660ff0a0d58ef1db2325eb5ea3b3cc1ff4858f96ff19a503dc10",
       "results": [
         {
           "demo": "allow-clear",
@@ -557,7 +557,7 @@
       ]
     },
     "rc-dropdown-container": {
-      "fingerprint": "d2ccf87b2b35e633e5fb9293934181b4949ac568768d737b77422cf3112622ed",
+      "fingerprint": "a977585a8bc2a29ae52b718c82b065fcfff2861386172cfd3ed7e14c125712bb",
       "results": [
         {
           "demo": "base",
@@ -567,7 +567,7 @@
       ]
     },
     "rc-menu": {
-      "fingerprint": "8500a607511ecf9a5266a0296387764922d05dce2d4c6a6643b572ef59bd8272",
+      "fingerprint": "971c6a537913ab21b30e6399f5119a849adeae9b45754dbebffaec124b94a843",
       "results": [
         {
           "demo": "commands",
@@ -577,7 +577,7 @@
       ]
     },
     "rc-message": {
-      "fingerprint": "087f37fe10040ceb04d1ddbb3584e50e9056d75af7e491460de682a49d2b8cd0",
+      "fingerprint": "29f5a23f87a35b23e77b29f86b47a5637d4501a5ebd53ba55c5f036320196c0b",
       "results": [
         {
           "demo": "queue",
@@ -587,7 +587,7 @@
       ]
     },
     "rc-notification": {
-      "fingerprint": "df680e25fc0d7a28213cabedcf7fbeb6abadeb0f8ac00092f176231fb6cc7a7d",
+      "fingerprint": "f1e5f3de82eef226ed74f9b2581b2f59145856a40e8296d0ff31943e43ee1cc6",
       "results": [
         {
           "demo": "tasks",
@@ -597,7 +597,7 @@
       ]
     },
     "rc-segmented": {
-      "fingerprint": "ac4daa7242fe55a5c720074c88907eab3b5b1a37a399fcf2ce284a76d90d44c3",
+      "fingerprint": "f2a02a21704730854c8d2aae0134a78d8dd6553655a53d01ec5158a98c13fa1d",
       "results": [
         {
           "demo": "disabled",
@@ -607,7 +607,7 @@
       ]
     },
     "rc-app-main-layout": {
-      "fingerprint": "4ae5ee623c97a7f7d8803fa425186a27db0dc8f3981c2febf0a54ccd7117181a",
+      "fingerprint": "052d5be4dee00805afbc9f97f8de2761264a581b9f9cb40c7e206e57f29b63e1",
       "results": [
         {
           "demo": "base",
@@ -617,7 +617,7 @@
       ]
     },
     "rc-flex": {
-      "fingerprint": "64f3c1d2ba419c595037e03dbf44f54c5f3f8b74b1279962f0cd46b35b0551a1",
+      "fingerprint": "c6d0d6421bb0faaccd4511c23ca8567fecdd4b99e79f8280ce7f8194a6e50b9c",
       "results": [
         {
           "demo": "virtual-list",
@@ -627,7 +627,7 @@
       ]
     },
     "rc-masonry": {
-      "fingerprint": "f9dcf7c7a4adddcb91159df1a4fd8817bd7657ab65d970ef778153dbb989747e",
+      "fingerprint": "4c87eb55c7f3bf07d89f10db9ae0774af5cb6d8afd823183c0c4b5039630b8a6",
       "results": [
         {
           "demo": "columns",
@@ -637,7 +637,7 @@
       ]
     },
     "rc-router": {
-      "fingerprint": "c5019dc864f66a1c729507cffd2b588b9305b7059b164d234efa09894ecd5d2b",
+      "fingerprint": "d98efa6a269672a3dbf94998d24ed3c61915e40611be52b10a7ae88a06c18b61",
       "results": [
         {
           "demo": "workflow",
@@ -647,7 +647,7 @@
       ]
     },
     "rc-split-pane": {
-      "fingerprint": "c5b5f375eae68eac6fa4311154bb588ef010dc02a1751d78c9150055bb1cdf21",
+      "fingerprint": "3b24c6bfc8a31054a014cc1c68ddaf063407b0c5246983da7912009a65b18875",
       "results": [
         {
           "demo": "basic",
@@ -657,7 +657,7 @@
       ]
     },
     "rc-component-preview": {
-      "fingerprint": "32836a91c36adea810157f5cb20fc38e17ae5319d8e13bda41baf1d29b803b7c",
+      "fingerprint": "d7389797755b7b338f74d24eeb537bd097d4a5c739ad4442886292882917d893",
       "results": [
         {
           "demo": "base",
@@ -667,17 +667,27 @@
       ]
     },
     "rc-realm": {
-      "fingerprint": "31dde2df997ada1b1ceeed03fed7ace242783d618d7757447c4ec75de7cb1615",
+      "fingerprint": "4fbd8998c57c631c74db2d9d14199ac552da354a45b75aa3876de7e9281c08bf",
       "results": [
         {
           "demo": "basic",
           "name": "更新宿主消息时保留远程组件的计数",
           "passed": true
+        },
+        {
+          "demo": "script-entry",
+          "name": "独立工作台按部署目录加载脚本并渲染宿主消息",
+          "passed": true
+        },
+        {
+          "demo": "network-web-component",
+          "name": "两种远程入口更新属性时保留 Shadow DOM 草稿，卸载时清除实例",
+          "passed": true
         }
       ]
     },
     "rc-flow-diagram": {
-      "fingerprint": "b1fcec74d7322a294ad9939580198306400ba6e31df0544e79ba2e4d74a69a43",
+      "fingerprint": "f782741e37ed7a77c17b6410c6a4757e69db77f7397ff5eed1960d28de1f4015",
       "results": [
         {
           "demo": "editing",
@@ -687,7 +697,7 @@
       ]
     },
     "rc-pdf-editor": {
-      "fingerprint": "f516ef5e5224ada7847023e7733d6bc9a6088953454a004c14b435528c5a7d9b",
+      "fingerprint": "1e6978b68d6b48d7740e71c4497ee75d1265a0876718c17b70d3293f5672e8ba",
       "results": [
         {
           "demo": "basic",
@@ -697,7 +707,7 @@
       ]
     },
     "rc-canvas": {
-      "fingerprint": "0e2a671924e2c22c4599282b4213bcf1f1a5fa9230b56f501d7357fe35c2a666",
+      "fingerprint": "0e76e91fd120f901182370c24d41b8f9984d2f303de5e65c2835d6b128ad5976",
       "results": [
         {
           "demo": "draggable",

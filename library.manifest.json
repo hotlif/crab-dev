@@ -85,6 +85,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -96,6 +104,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "d70481b3681b222262326912e0ff146e241c68c3",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -127,6 +143,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -138,6 +162,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -149,6 +181,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -160,6 +200,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -191,6 +239,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -202,6 +258,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -213,6 +277,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -221,9 +293,18 @@
             "title": "CodeHighlight 代码高亮",
             "family": "devtool",
             "category": "data-display",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "af69e5d5b50ac33d6680df33f04c16a8231f8749",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "engineering",
+                    "behavior"
+                ]
             }
         },
         {
@@ -235,6 +316,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -246,6 +335,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -277,6 +374,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -288,6 +393,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -299,6 +412,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -307,9 +428,18 @@
             "title": "Divider 分割线",
             "family": "base",
             "category": "layout",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "af69e5d5b50ac33d6680df33f04c16a8231f8749",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "engineering",
+                    "behavior"
+                ]
             }
         },
         {
@@ -321,6 +451,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -332,6 +470,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -343,6 +489,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -354,6 +508,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -365,6 +527,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -376,6 +546,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -407,6 +585,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -418,6 +604,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -426,9 +620,18 @@
             "title": "Masonry 瀑布流",
             "family": "base",
             "category": "layout",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "af69e5d5b50ac33d6680df33f04c16a8231f8749",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "engineering",
+                    "behavior"
+                ]
             }
         },
         {
@@ -440,6 +643,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -451,6 +662,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -462,6 +681,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -473,6 +700,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -484,6 +719,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -495,6 +738,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -506,6 +757,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -517,6 +776,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -528,6 +795,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -539,6 +814,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -547,9 +830,18 @@
             "title": "Router 路由",
             "family": "integration",
             "category": "navigation",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "not-applicable"
+            },
+            "stability": {
+                "revision": "af69e5d5b50ac33d6680df33f04c16a8231f8749",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "engineering",
+                    "behavior"
+                ]
             }
         },
         {
@@ -561,6 +853,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -572,6 +872,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -583,6 +891,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -594,6 +910,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -605,6 +929,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -636,6 +968,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -647,6 +987,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -658,6 +1006,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -669,6 +1025,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -680,6 +1044,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -691,6 +1063,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -702,6 +1082,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -773,6 +1161,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -784,6 +1180,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -792,9 +1196,18 @@
             "title": "Virtual 虚拟滚动",
             "family": "foundation",
             "category": "data-display",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "not-applicable"
+            },
+            "stability": {
+                "revision": "af69e5d5b50ac33d6680df33f04c16a8231f8749",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "engineering",
+                    "behavior"
+                ]
             }
         }
     ],

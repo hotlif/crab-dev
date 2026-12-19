@@ -1,5 +1,5 @@
 {
-  "revision": "af69e5d5b50ac33d6680df33f04c16a8231f8749",
+  "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
   "packages": {
     "rc-alert": {
       "coverage": {
@@ -12,12 +12,12 @@
     },
     "rc-app-main-layout": {
       "coverage": {
-        "lines": 94.67,
-        "branches": 42.14
+        "lines": 94.68,
+        "branches": 42.78
       },
       "visual": 5,
       "browser": 2,
-      "passed": 42
+      "passed": 43
     },
     "rc-auto-sizer": {
       "coverage": {
@@ -26,7 +26,7 @@
       },
       "visual": 0,
       "browser": 0,
-      "passed": 18
+      "passed": 19
     },
     "rc-avatar": {
       "coverage": {
@@ -58,20 +58,20 @@
     "rc-breadcrumbs": {
       "coverage": {
         "lines": 98.19,
-        "branches": 43.07
+        "branches": 41.53
       },
       "visual": 3,
       "browser": 0,
-      "passed": 12
+      "passed": 13
     },
     "rc-button": {
       "coverage": {
         "lines": 100,
-        "branches": 29.53
+        "branches": 36.99
       },
       "visual": 5,
       "browser": 0,
-      "passed": 54
+      "passed": 58
     },
     "rc-canvas": {
       "coverage": {
@@ -129,17 +129,17 @@
     },
     "rc-config-provider": {
       "coverage": {
-        "lines": 99.44,
-        "branches": 83.33
+        "lines": 100,
+        "branches": 88.88
       },
       "visual": 3,
       "browser": 0,
-      "passed": 28
+      "passed": 34
     },
     "rc-cron-picker": {
       "coverage": {
         "lines": 94.84,
-        "branches": 73.69
+        "branches": 73.77
       },
       "visual": 3,
       "browser": 1,
@@ -148,20 +148,20 @@
     "rc-date-picker": {
       "coverage": {
         "lines": 93.52,
-        "branches": 53.28
+        "branches": 53.61
       },
       "visual": 3,
       "browser": 3,
-      "passed": 122
+      "passed": 124
     },
     "rc-dialog": {
       "coverage": {
-        "lines": 97.72,
-        "branches": 39.25
+        "lines": 97.75,
+        "branches": 41.96
       },
       "visual": 6,
       "browser": 1,
-      "passed": 31
+      "passed": 33
     },
     "rc-divider": {
       "coverage": {
@@ -174,12 +174,12 @@
     },
     "rc-drawer": {
       "coverage": {
-        "lines": 98.13,
-        "branches": 37.93
+        "lines": 98.17,
+        "branches": 42.7
       },
       "visual": 5,
       "browser": 0,
-      "passed": 22
+      "passed": 24
     },
     "rc-dropdown-container": {
       "coverage": {
@@ -200,10 +200,13 @@
       "passed": 15
     },
     "rc-flex": {
-      "coverage": null,
+      "coverage": {
+        "lines": 98.76,
+        "branches": 83.33
+      },
       "visual": 0,
       "browser": 0,
-      "passed": 5
+      "passed": 9
     },
     "rc-flow-diagram": {
       "coverage": {
@@ -225,12 +228,12 @@
     },
     "rc-hooks": {
       "coverage": {
-        "lines": 96.88,
-        "branches": 82.92
+        "lines": 99.11,
+        "branches": 87.27
       },
       "visual": 0,
       "browser": 3,
-      "passed": 86
+      "passed": 94
     },
     "rc-line-chart": {
       "coverage": {
@@ -298,20 +301,20 @@
     "rc-pagination": {
       "coverage": {
         "lines": 97.79,
-        "branches": 27.38
+        "branches": 27.84
       },
       "visual": 3,
       "browser": 1,
-      "passed": 23
+      "passed": 24
     },
     "rc-pdf-editor": {
       "coverage": {
-        "lines": 95.69,
-        "branches": 69.95
+        "lines": 95.7,
+        "branches": 70.06
       },
       "visual": 5,
       "browser": 0,
-      "passed": 107
+      "passed": 110
     },
     "rc-pie-chart": {
       "coverage": {
@@ -388,29 +391,29 @@
     "rc-skeleton": {
       "coverage": {
         "lines": 98.85,
-        "branches": 37.5
+        "branches": 39.39
       },
       "visual": 3,
       "browser": 1,
-      "passed": 10
+      "passed": 11
     },
     "rc-slider": {
       "coverage": {
         "lines": 100,
-        "branches": 25.21
+        "branches": 26.49
       },
       "visual": 3,
       "browser": 0,
-      "passed": 36
+      "passed": 38
     },
     "rc-spin": {
       "coverage": {
         "lines": 100,
-        "branches": 32
+        "branches": 41.97
       },
       "visual": 3,
       "browser": 0,
-      "passed": 27
+      "passed": 32
     },
     "rc-split-pane": {
       "coverage": {
@@ -419,7 +422,7 @@
       },
       "visual": 5,
       "browser": 0,
-      "passed": 12
+      "passed": 13
     },
     "rc-switch": {
       "coverage": {
@@ -459,12 +462,12 @@
     },
     "rc-tag": {
       "coverage": {
-        "lines": 100,
-        "branches": 35.71
+        "lines": 99.74,
+        "branches": 38.63
       },
       "visual": 3,
       "browser": 2,
-      "passed": 24
+      "passed": 25
     },
     "rc-text-edit": {
       "coverage": {
@@ -492,11 +495,11 @@
     "rc-token-semantic": {
       "coverage": {
         "lines": 100,
-        "branches": 8.7
+        "branches": 9.07
       },
       "visual": 2,
       "browser": 0,
-      "passed": 32
+      "passed": 36
     },
     "rc-tooltip": {
       "coverage": {
@@ -514,7 +517,7 @@
       },
       "visual": 7,
       "browser": 2,
-      "passed": 128
+      "passed": 129
     },
     "rc-virtual": {
       "coverage": {
