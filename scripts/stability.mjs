@@ -54,9 +54,7 @@ export function blockers(entry, facts, checks = []) {
     const candidate = status === "rc" || status === "stable";
     const visual = Object.values(entry.designCoverage).some(value => value !== "not-applicable");
     check("文档及演示", facts.docs && facts.demos);
-    if (facts.regression) {
-        check("官网交互回归通过", facts.regression.total > 0 && facts.regression.passed === facts.regression.total);
-    }
+    check("官网交互回归通过", facts.regression?.total > 0 && facts.regression.passed === facts.regression.total);
     const tokens = entry.slug === "rc-token-global" || entry.slug === "rc-token-semantic";
     check(tokens ? "令牌产物已测量" : "性能场景已实测", facts.performance?.measured);
     if (!tokens) {

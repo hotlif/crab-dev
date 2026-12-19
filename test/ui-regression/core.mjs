@@ -1,14 +1,6 @@
 import { expect } from '@playwright/test';
 import { measureTextContrast } from '../visual/text-contrast.mjs';
-
-function scenario(slug, demo, name, verify) {
-    return {
-        slug, demo, name, checkSite: true,
-        run(page, root = page.locator('.demo-default-preview')) {
-            return verify(root, page);
-        },
-    };
-}
+import { scenario } from './scenario.mjs';
 
 async function checkContrast(surface) {
     const { samples, failures } = await surface.evaluate(measureTextContrast);

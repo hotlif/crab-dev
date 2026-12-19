@@ -46,17 +46,16 @@ async function fingerprint(root, files) {
 // Scope evidence to the exercised demos, production sources and their workspace dependencies.
 // A docs rebuild or a version-only release must not invalidate a captured result.
 export async function regressionInputs() {
-    const { actions } = await import('./actions.mjs');
-    const { navigation } = await import('./navigation.mjs');
-    const { layout } = await import('./layout.mjs');
-    const { loading } = await import('./loading.mjs');
-    const { core } = await import('./core.mjs');
-    const plans = groupCases([...actions, ...navigation, ...layout, ...loading, ...core]);
+    const suites = ['actions', 'navigation', 'layout', 'loading', 'core', 'data',
+        'display', 'fields', 'overlays', 'structure', 'tools'];
+    const cases = await Promise.all(suites.map(async name => (await import('./' + name + '.mjs'))[name]));
+    const plans = groupCases(cases.flat());
     const { packages } = await loadLibraryManifest();
     const products = new Map(packages.map(entry => [entry.name, entry]));
     const suite = await fingerprint(repositoryRoot, [
-        'test/ui-regression/actions.mjs', 'test/ui-regression/navigation.mjs', 'test/ui-regression/layout.mjs',
-        'test/ui-regression/core.mjs', 'test/ui-regression/loading.mjs', 'test/ui-regression/run.mjs', 'test/ui-regression/policy.mjs', 'test/visual/text-contrast.mjs',
+        ...suites.map(name => 'test/ui-regression/' + name + '.mjs'),
+        'test/ui-regression/scenario.mjs', 'test/ui-regression/run.mjs',
+        'test/ui-regression/policy.mjs', 'test/visual/text-contrast.mjs',
     ]);
     const sources = new Map();
     async function component(entry) {

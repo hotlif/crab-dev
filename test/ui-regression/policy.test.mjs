@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { access } from 'node:fs/promises';
+import { join } from 'node:path';
 import { regressionFacts } from './policy.mjs';
 
 test('promotion requires fresh, complete, unique and successful browser results for each package', () => {
@@ -37,5 +39,18 @@ test('the eight core packages exercise both the workbench and the deployed demo'
     const plans = await regressionInputs();
     for (const name of ['button', 'spin', 'hooks', 'config-provider', 'auto-sizer', 'theme', 'token-global', 'token-semantic']) {
         assert.ok(plans.get('rc-' + name)?.plan.some(item => item.checkSite), 'Missing site interaction for ' + name);
+    }
+});
+
+test('every product package exercises a real demo in the UI suite', async () => {
+    const { loadLibraryManifest } = await import('../../scripts/library-manifest.mjs');
+    const { regressionInputs } = await import('./policy.mjs');
+    const { packages } = await loadLibraryManifest();
+    const plans = await regressionInputs();
+    assert.deepEqual([...plans.keys()].sort(), packages.map(entry => entry.slug).sort());
+    for (const { slug, directory } of packages) {
+        for (const { demo } of plans.get(slug).plan) {
+            await access(join(directory, 'docs', 'demos', demo + '.demo.tsx'));
+        }
     }
 });
