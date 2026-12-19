@@ -169,8 +169,14 @@ function Dialog(props: DialogProps) {
     });
     const visible = () => presence.present || props.shouldResetContent === false;
 
+    // An external close can interrupt a confirmation before its promise settles.
+    let opening = 0;
     useLayoutEffect(() => {
-        if (!open()) return;
+        if (!open()) {
+            opening++;
+            setPendingAction(null);
+            return;
+        }
         const node = dialogRef.current;
         if (!node) return;
         restoreScroll.current ??= acquireScrollLock(node);
@@ -200,14 +206,15 @@ function Dialog(props: DialogProps) {
     ) => {
         // 回调在途时忽略再次触发（ESC / 遮罩点击不受按钮 disabled 保护）
         if (pending() || disposed || !open()) return;
+        const startedIn = opening;
         setPendingAction(action);
         try {
             const result = await handler?.(event);
-            if (result !== false && !disposed && open()) {
+            if (result !== false && !disposed && startedIn === opening && open()) {
                 control[1](false, { reason, event: nativeEvent ?? event });
             }
         } finally {
-            setPendingAction(null);
+            if (!disposed && startedIn === opening) setPendingAction(null);
         }
     }
 
@@ -273,7 +280,8 @@ function Dialog(props: DialogProps) {
             // 兜底：Chrome 对连续第二次 ESC 的关闭不可取消（preventDefault 无效），
             // DOM 已关闭而 open 仍为 true 时在此同步受控状态，避免之后无法再次打开。
             onClose={(event) => {
-                if (event.target !== event.currentTarget) return;
+                // Native close events are queued and may arrive after a new showModal().
+                if (event.target !== event.currentTarget || event.currentTarget.open) return;
                 if (open()) {
                     control[1](false, { reason: "native-close", event: event });
                 }

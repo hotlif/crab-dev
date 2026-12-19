@@ -152,10 +152,15 @@ function Drawer(props: DrawerProps) {
         focusedContent.current = null;
     });
 
+    let pendingClose: symbol | undefined;
     // Enter the top layer before painting so the panel and mask start together.
     useLayoutEffect(() => {
+        if (!open()) {
+            pendingClose = undefined;
+            return;
+        }
         const node = dialogRef.current;
-        if (!node || !open()) return;
+        if (!node) return;
         restoreScroll.current ??= acquireScrollLock(node);
         layer.current ??= registerOverlayLayer(node);
         if (!node.open) node.showModal();
@@ -174,28 +179,33 @@ function Drawer(props: DrawerProps) {
         layer.current = null;
     }, []);
 
-    const requestClose = (event: Event, reason: DrawerOpenChangeDetails["reason"]) => {
-        const result = props.onClose?.(event);
-        Promise.resolve(result).then((resolved) => {
-            if (disposed || resolved === false || !open()) return;
+    const requestClose = async (event: Event, reason: DrawerOpenChangeDetails["reason"]) => {
+        if (disposed || pendingClose || !open()) return;
+        const request = Symbol();
+        pendingClose = request;
+        try {
+            const resolved = await props.onClose?.(event);
+            if (disposed || pendingClose !== request || resolved === false || !open()) return;
             control[1](false, { reason, event });
-        });
+        } finally {
+            if (pendingClose === request) pendingClose = undefined;
+        }
     };
 
     const handleMaskClick = (event: DOMEvent<HTMLDivElement, MouseEvent>) => {
         if (props.maskClosable === false) return;
-        if (layer.current?.isTop()) requestClose(event, "outside-press");
+        if (layer.current?.isTop()) void requestClose(event, "outside-press");
     };
 
     const handleCloseButtonClick = (event: DOMEvent<HTMLButtonElement, MouseEvent>) => {
-        requestClose(event, "close-button");
+        void requestClose(event, "close-button");
     };
 
     const handleDialogCancel = (event: DOMEvent<HTMLDialogElement>) => {
         if (event.target !== event.currentTarget) return;
         // 原生 dialog 在 ESC 键下触发 cancel 事件；拦截后走统一关闭流程，保留动画
         event.preventDefault();
-        if (layer.current?.isTop()) requestClose(event, "escape");
+        if (layer.current?.isTop()) void requestClose(event, "escape");
     };
 
     const visible = () => presence.present || props.shouldResetContent === false;
