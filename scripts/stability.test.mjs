@@ -95,3 +95,16 @@ test("demo regressions gate every promotion, without promoting experimental comp
     }
     assert.deepEqual(blockers({ ...entry, status: "experimental" }, { ...facts, regression: { total: 2, passed: 0 } }), []);
 });
+
+test("an experimental package cannot claim partial review credit without matching evidence", async () => {
+    const { loadLibraryManifest } = await import("./library-manifest.mjs");
+    const { audit, readBaseline } = await import("./stability.mjs");
+    const { packages } = await loadLibraryManifest();
+    const candidate = {
+        ...packages[0], status: "experimental",
+        stability: { ...review, checks: ["behavior"], evidence: "docs/missing-review.md" },
+    };
+    const [row] = await audit([candidate], await readBaseline());
+    assert.ok(row.errors.includes("验收记录缺失或提交不匹配"));
+    assert.ok(row.gaps.includes("验收记录"));
+});
