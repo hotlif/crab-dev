@@ -10,6 +10,11 @@ export async function createStabilityReport(manifest) {
     return { report: renderReport(manifest, baseline, rows), details: stabilityDetails(manifest, baseline, rows) };
 }
 
+export function regressionSummary(regression) {
+    if (!regression) return "—";
+    return regression.passed === regression.total ? regression.passed + " / " + regression.total : "待复测";
+}
+
 function renderReport(manifest, baseline, rows) {
     const totals = Object.entries(labels).map(([key, label]) => label + " " + rows.filter(row => row.status === key).length).join(" · ");
     const measured = rows.filter(row => row.coverage);
@@ -18,7 +23,7 @@ function renderReport(manifest, baseline, rows) {
     const table = rows.map((row, i) => {
         const { slug, title, status, coverage, unit, browser, demos } = row;
         const metrics = slug === "rc-token-global" ? "令牌契约 | —" : percent(coverage?.lines) + " | " + percent(coverage?.branches);
-        return `| [${title}](/components/${slug}) | ${labels[status]} | ${metrics} | ${unit} / ${browser} | ${demos} | ${visual[manifest.packages[i].designCoverage.crab]} |`;
+        return `| [${title}](/components/${slug}) | ${labels[status]} | ${metrics} | ${unit} / ${browser} | ${demos} | ${regressionSummary(row.regression)} | ${visual[manifest.packages[i].designCoverage.crab]} |`;
     });
     return `+++
 title = "组件稳定性审计"
@@ -41,10 +46,12 @@ ${rows.length} 个包 · ${totals}
 
 表中的覆盖率来自该次 Wake 测试报告。待测表示未取得可计算的分母。测试列为当前源码中的测试文件总数和其中按浏览器目录组织的文件数，演示列为示例文件数。文件数量不能证明测试通过。查看[视觉验收依据](/guides/design-coverage)。
 
+交互回归列记录官网生产演示的通过数和登记数。待复测表示场景未全部通过、证据缺失或相关源码已变化。破折号表示尚未登记专项场景。详见[回归测试与晋级条件](/guides/stability#官网交互回归)。
+
 ## 逐包结果
 
-| 包 | 阶段 | 行 | 分支 | 测试 / 浏览器目录 | 演示 | 视觉 |
-| --- | --- | --- | --- | --- | --- | --- |
+| 包 | 阶段 | 行 | 分支 | 测试 / 浏览器目录 | 演示 | 交互回归 | 视觉 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
 ${table.join("\n")}
 `;
 }

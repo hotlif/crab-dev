@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { loadLibraryManifest, repositoryRoot } from "./library-manifest.mjs";
 
+import { recordedRegressions } from "../test/ui-regression/policy.mjs";
 import { lifecycleFacts } from "../test/performance/lifecycle-policy.mjs";
 import { performanceFacts } from "../test/performance/policy.mjs";
 
@@ -53,6 +54,9 @@ export function blockers(entry, facts, checks = []) {
     const candidate = status === "rc" || status === "stable";
     const visual = Object.values(entry.designCoverage).some(value => value !== "not-applicable");
     check("文档及演示", facts.docs && facts.demos);
+    if (facts.regression) {
+        check("官网交互回归通过", facts.regression.total > 0 && facts.regression.passed === facts.regression.total);
+    }
     const tokens = entry.slug === "rc-token-global" || entry.slug === "rc-token-semantic";
     check(tokens ? "令牌产物已测量" : "性能场景已实测", facts.performance?.measured);
     if (!tokens) {
@@ -116,9 +120,11 @@ async function inventory(entry) {
 export async function audit(packages, baseline, live = false) {
     const history = await readPerformanceHistory();
     const lifecycle = await readLifecycleReport();
+    const regressions = await recordedRegressions();
     return Promise.all(packages.map(async entry => {
         const { slug, status, title, directory } = entry;
         const facts = await inventory(entry);
+        facts.regression = regressions.get(slug);
         facts.performance = performanceFacts(slug, history);
         const memory = lifecycleFacts(slug, lifecycle);
         facts.lifecycle = { passed: memory.passed, stress: memory.passed && lifecycle.rounds >= 40 && lifecycle.dirty === false };
