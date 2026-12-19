@@ -1,5 +1,5 @@
 {
-  "revision": "af69e5d5b50ac33d6680df33f04c16a8231f8749",
+  "revision": "04ac7a580ee240b137c752772f7e3a9945fb5f04",
   "packages": {
     "rc-alert": {
       "coverage": {
@@ -147,12 +147,12 @@
     },
     "rc-date-picker": {
       "coverage": {
-        "lines": 93.52,
-        "branches": 53.28
+        "lines": 94.17,
+        "branches": 56.29
       },
       "visual": 3,
-      "browser": 3,
-      "passed": 122
+      "browser": 4,
+      "passed": 132
     },
     "rc-dialog": {
       "coverage": {
@@ -232,6 +232,15 @@
       "browser": 3,
       "passed": 86
     },
+    "rc-icon": {
+      "coverage": {
+        "lines": 100,
+        "branches": 26.78
+      },
+      "visual": 0,
+      "browser": 0,
+      "passed": 8
+    },
     "rc-line-chart": {
       "coverage": {
         "lines": 87.17,
@@ -270,7 +279,7 @@
     },
     "rc-message": {
       "coverage": {
-        "lines": 99.29,
+        "lines": 99.25,
         "branches": 55.44
       },
       "visual": 3,
@@ -321,6 +330,15 @@
       "visual": 0,
       "browser": 1,
       "passed": 12
+    },
+    "rc-progress": {
+      "coverage": {
+        "lines": 100,
+        "branches": 56.33
+      },
+      "visual": 0,
+      "browser": 1,
+      "passed": 9
     },
     "rc-prose": {
       "coverage": {
@@ -515,6 +533,15 @@
       "visual": 7,
       "browser": 2,
       "passed": 128
+    },
+    "rc-upload": {
+      "coverage": {
+        "lines": 99.07,
+        "branches": 73.33
+      },
+      "visual": 0,
+      "browser": 0,
+      "passed": 15
     },
     "rc-virtual": {
       "coverage": {

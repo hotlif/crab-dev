@@ -13,6 +13,8 @@ status = "experimental"
 
 ## 使用注意事项
 
+将 `Upload` 放入 `Item` 时用 `adapter="value"` 绑定附件列表，初始值设为空数组。未配置上传地址或请求时，提交得到的是本地文件。需要先完成上传的表单应另行校验每项的上传状态。
+
 `labelPlacement="external"` 由 Form 对齐外部标签。设为 `control` 时字段占满整行，由支持标签的控件呈现名称、说明和错误，避免两处重复标注。
 
 直接放在 `Item` 中的单个 JSX 编辑器会保留原节点、焦点、已有事件与无障碍名称，并在字段重置或校验时收到新属性。需要包装结构时，请使用渲染函数并显式转发字段属性。渲染函数在挂载时执行一次，使用 `field => …` 保留字段对象，并用 `bind(() => field.supportingText)` 等读取当前值。在参数里解构或复制字段对象会得到当时的值。原生文本输入使用 `adapter="native"` 并监听 `input`，原生复选框使用 `nativeChecked` 并监听 `change`。

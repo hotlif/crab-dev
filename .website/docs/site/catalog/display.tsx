@@ -7,6 +7,14 @@ export const displayPreviews = {
     "rc-card": <><Box x={47} y={21} w={146} h={112} r={12} /><Box x={57} y={31} w={126} h={40} tone="soft" /><Label x={61} y={93} anchor="start">项目概览</Label><Line x={61} y={112} w={105} /></>,
     "rc-divider": <><Line x={48} y={38} w={144} /><Line x={48} y={54} w={95} /><path d="M35 77h170" className="cc-stroke cc-border" /><Line x={48} y={101} w={144} /><Line x={48} y={117} w={95} /></>,
     "rc-empty": <><path d="m90 46 12-17h36l12 17v35H90z" className="cc-surface" /><path d="M90 48h18l5 10h14l5-10h18" className="cc-stroke cc-border" /><Label y={106}>暂无数据</Label><Label y={131} tone="brand">＋ 创建项目</Label></>,
+    "rc-icon": <>
+        {[32, 96, 160].map(x => <Box key={x} x={x} y={54} w={48} h={48} tone="soft" r={12} />)}
+        <g className="cc-stroke cc-brand cc-thick">
+            <circle cx={53} cy={75} r={9} /><path d="m60 82 8 8" />
+            <path d="M108 71h24v19h-24zM108 77h24m-18-10v7m12-7v7" />
+            <path d="M184 66v16m-7-7 7 7 7-7m-19 7v7h24v-7" />
+        </g>
+    </>,
     "rc-skeleton": <><circle cx={64} cy={48} r={17} className="cc-soft" /><Line x={96} y={42} w={79} tone="border" /><Line x={96} y={57} w={47} tone="border" /><Line x={48} y={85} w={144} tone="border" /><Line x={48} y={103} w={144} tone="border" /><Line x={48} y={121} w={102} tone="border" /></>,
     "rc-tag": <><Box x={32} y={38} w={82} h={32} tone="soft" r={8} /><Label x={73} y={58} tone="brand">设计系统</Label><Box x={124} y={38} w={82} h={32} r={8} /><Label x={165} y={58}>产品设计</Label><Box x={76} y={87} w={88} h={32} tone="soft" r={8} /><Check x={86} y={102} tone="text" /><Label x={130} y={107}>已完成</Label></>,
 };
@@ -18,6 +26,11 @@ export const feedbackPreviews = {
     "rc-dropdown-container": <><Box x={52} y={18} w={136} h={27} /><Label y={37}>更多操作 ⌄</Label><path d="m120 45 0 11" className="cc-stroke cc-border" /><Box x={52} y={57} w={136} h={77} />{["复制链接", "移动项目", "归档项目"].map((label, i) => <Label key={label} x={70} y={78 + i * 22} anchor="start">{label}</Label>)}</>,
     "rc-message": <><Box x={44} y={56} w={152} h={41} /><circle cx={68} cy={76} r={10} className="cc-brand" /><Check x={62} y={77} /><Label x={88} y={81} anchor="start">保存成功</Label></>,
     "rc-notification": <Window><Line x={36} y={100} w={58} /><Line x={36} y={115} w={90} /><Box x={74} y={48} w={132} h={66} /><circle cx={88} cy={66} r={5} className="cc-brand" /><Label x={101} y={71} anchor="start">项目已更新</Label><Line x={86} y={88} w={106} /><Line x={86} y={101} w={68} /></Window>,
+    "rc-progress": <>
+        <Label x={30} y={66} anchor="start">生成报告</Label><Label x={192} y={66} tone="brand">65%</Label>
+        <Box x={30} y={82} w={180} h={12} r={6} tone="soft" />
+        <Box x={30} y={82} w={117} h={12} r={6} tone="brand" />
+    </>,
     "rc-spin": <><circle cx={120} cy={64} r={22} className="cc-stroke cc-border" /><path d="M120 42a22 22 0 0 1 22 22" className="cc-stroke cc-brand cc-thick" /><Label y={118}>正在加载…</Label></>,
     "rc-tooltip": <><Box x={53} y={30} w={134} h={32} tone="brand" /><path d="m114 61 6 7 6-7" className="cc-brand" /><Label y={52} tone="on-brand">查看完整说明</Label><Box x={76} y={81} w={88} h={33} /><Label y={103}>提示内容</Label></>,
 };

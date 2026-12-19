@@ -52,6 +52,7 @@
         "@crab-dev/css": "0.4.3",
         "@crab-dev/rc-config-provider": "workspace:*",
         "@crab-dev/rc-hooks": "workspace:*",
+        "@crab-dev/rc-icon": "workspace:*",
         "@crab-dev/rc-spin": "workspace:*"
     },
     "engines": {

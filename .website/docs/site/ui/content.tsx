@@ -134,8 +134,10 @@ function PerformanceDetail({ slug }: { slug: string }) {
                 <div><dt>指标达标率</dt><dd>{Math.round(data.passed * 100 / data.total)}%</dd></div>
                 <div><dt>达标指标</dt><dd>{data.passed} / {data.total}</dd></div>
                 <div><dt>测试场景</dt><dd>{data.count}</dd></div>
-                <div><dt>性能回退</dt><dd>{data.compared ? data.regressions : "无基线"}</dd></div>
+                <div><dt>性能回退</dt><dd>{data.baselineCount ? data.regressions : "无基线"}</dd></div>
             </dl>
+            {data.baselineCount > 0 && data.baselineCount < data.total &&
+                <p>{data.baselineCount} / {data.total} 项指标有历史基线，其余仅检查预算。</p>}
             <div className={readingStyles.performanceRows}>
                 {data.rows.map(row => <div key={row.label}>
                     <span>{row.label}<small>预算 {row.limit}{row.change === "—" ? "" : " · 变化 " + row.change}</small></span>

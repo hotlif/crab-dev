@@ -1,6 +1,6 @@
 +++
 title = "组件目录"
-description = "59 个组件与工具包，按场景查阅用法、示例和 API。"
+description = "62 个组件与工具包，按场景查阅用法、示例和 API。"
 kind = "guide"
 status = "experimental"
 +++
@@ -9,7 +9,7 @@ status = "experimental"
 
 import { CatalogIntro, CatalogItem } from "../site/componentCatalog.js";
 
-<CatalogIntro categories={[{"title":"基础组件","count":30},{"title":"组合组件","count":10},{"title":"专业扩展","count":8},{"title":"基础支撑","count":7},{"title":"可选集成","count":2},{"title":"开发支持","count":2}]} />
+<CatalogIntro categories={[{"title":"基础组件","count":32},{"title":"组合组件","count":11},{"title":"专业扩展","count":8},{"title":"基础支撑","count":7},{"title":"可选集成","count":2},{"title":"开发支持","count":2}]} />
 
 <section className="crab-catalog-section">
 
@@ -17,7 +17,7 @@ import { CatalogIntro, CatalogItem } from "../site/componentCatalog.js";
 
 ## 基础组件
 
-<div className="crab-catalog-count">30 个</div>
+<div className="crab-catalog-count">32 个</div>
 
 </div>
 
@@ -49,6 +49,8 @@ import { CatalogIntro, CatalogItem } from "../site/componentCatalog.js";
 
 <CatalogItem item={{"href":"/components/rc-flex","name":"Flex","label":"弹性布局","description":"沿主轴排列和对齐子元素，为大量等高记录或卡片按可见行渲染。","preview":"rc-flex","category":"布局"}} />
 
+<CatalogItem item={{"href":"/components/rc-icon","name":"Icon","label":"图标","description":"用统一的 SVG 图标标记操作与状态，支持按需导入和自定义路径。","preview":"rc-icon","category":"通用"}} />
+
 <CatalogItem item={{"href":"/components/rc-line-edit","name":"LineEdit","label":"单行输入框","description":"输入或编辑单行文本，适用于名称、关键词等简短内容。","preview":"rc-line-edit","category":"数据录入"}} />
 
 <CatalogItem item={{"href":"/components/rc-masonry","name":"Masonry","label":"瀑布流","description":"将高度不同的内容分列排布，适用于图片与卡片信息流。","preview":"rc-masonry","category":"布局"}} />
@@ -58,6 +60,8 @@ import { CatalogIntro, CatalogItem } from "../site/componentCatalog.js";
 <CatalogItem item={{"href":"/components/rc-message","name":"Message","label":"全局提示","description":"以短暂的全局消息反馈操作结果，适用于轻量成功或失败提示。","preview":"rc-message","category":"反馈"}} />
 
 <CatalogItem item={{"href":"/components/rc-notification","name":"Notification","label":"通知提醒","description":"展示包含标题和详细说明的通知，适用于需要关注的事件。","preview":"rc-notification","category":"反馈"}} />
+
+<CatalogItem item={{"href":"/components/rc-progress","name":"Progress","label":"进度条","description":"用线形、环形或分段进度条展示任务进度和处理结果。","preview":"rc-progress","category":"反馈"}} />
 
 <CatalogItem item={{"href":"/components/rc-prose","name":"Prose","label":"长文本排版","description":"统一标题、段落、列表与代码等长文样式，改善文档阅读体验。","preview":"rc-prose","category":"数据展示"}} />
 
@@ -93,7 +97,7 @@ import { CatalogIntro, CatalogItem } from "../site/componentCatalog.js";
 
 ## 组合组件
 
-<div className="crab-catalog-count">10 个</div>
+<div className="crab-catalog-count">11 个</div>
 
 </div>
 
@@ -105,7 +109,7 @@ import { CatalogIntro, CatalogItem } from "../site/componentCatalog.js";
 
 <CatalogItem item={{"href":"/components/rc-cron-picker","name":"CronPicker Cron","label":"表达式选择器","description":"配置周期和执行时间，将定时任务规则转换为 Cron 表达式。","preview":"rc-cron-picker","category":"数据录入"}} />
 
-<CatalogItem item={{"href":"/components/rc-date-picker","name":"DatePicker","label":"日期选择器","description":"选择日期、时间或完整日期时间，支持时区与可选日期范围约束。","preview":"rc-date-picker","category":"数据录入"}} />
+<CatalogItem item={{"href":"/components/rc-date-picker","name":"DatePicker","label":"日期选择器","description":"按业务时区选择日期、时间或日期时间，用 RangePicker 选取日期区间。","preview":"rc-date-picker","category":"数据录入"}} />
 
 <CatalogItem item={{"href":"/components/rc-form","name":"Form","label":"表单","description":"组织字段、收集表单值并执行校验，集中管理提交反馈。","preview":"rc-form","category":"数据录入"}} />
 
@@ -118,6 +122,8 @@ import { CatalogIntro, CatalogItem } from "../site/componentCatalog.js";
 <CatalogItem item={{"href":"/components/rc-table","name":"Table","label":"表格","description":"按行列展示结构化数据，支持列配置、行选择与固定区域。","preview":"rc-table","category":"数据展示"}} />
 
 <CatalogItem item={{"href":"/components/rc-tree","name":"Tree","label":"树形控件","description":"以可展开的层级结构展示数据，适用于目录、组织与资源列表。","preview":"rc-tree","category":"导航"}} />
+
+<CatalogItem item={{"href":"/components/rc-upload","name":"Upload","label":"上传","description":"选择、拖放或粘贴文件，校验附件并跟踪上传进度，失败后可重试。","preview":"rc-upload","category":"数据录入"}} />
 
 </div>
 

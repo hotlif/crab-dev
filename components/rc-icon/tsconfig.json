@@ -1,0 +1,7 @@
+{
+    "extends": "@crab-dev/standards-typescript-preset/tsconfig.browser.aot-dom.json",
+    "compilerOptions": {
+        "declaration": true,
+        "declarationDir": "esm"
+    }
+}

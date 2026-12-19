@@ -39,6 +39,15 @@ import {
 
 const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "crab-docs-generator-"));
 const tests = [];
+test("区间选择可从日期组件目录找到，报告交付相关原型均可独立导航", async () => {
+    const overview = JSON.parse(await readFile(new URL("../../content/catalog/overview.json", import.meta.url), "utf8"));
+    assert.match(overview["rc-date-picker"], /RangePicker/);
+    const navigation = createLibraryNavigation(await loadLibraryManifest());
+    for (const route of ["date-picker", "icon", "progress", "upload"]) {
+        assert.ok(navigation.includes(`"design/${route}"`), route);
+    }
+});
+
 test("Wake 页面元数据兼容六个生命周期，正文示例保持原样", () => {
     for (const [status, expected] of Object.entries({
         experimental: "experimental", alpha: "experimental", beta: "beta", rc: "beta", stable: "stable", deprecated: "deprecated",
@@ -94,10 +103,32 @@ test("性能报告区分未测和回退，保留每个场景及同环境趋势",
     const { details, overview, summary } = buildPerformancePages(packages, history);
     assert.equal(Object.keys(details).length, 1);
     assert.equal(summary["rc-dialog"].regressions, 1);
+    assert.equal(summary["rc-dialog"].baselineCount, 2);
     assert.match(overview, /暂无数据.*Button/s);
     assert.match(overview, /guides\/performance-detail#rc-dialog/);
     assert.match(JSON.stringify(details["rc-dialog"]), /40 → 130/);
     assert.match(JSON.stringify(details["rc-dialog"]), /按 Esc 关闭/);
+});
+test("新增场景只缺自己的基线，旧场景仍显示对比提交、回退与历史趋势", async () => {
+    const { buildPerformancePages } = await import("./render-performance.mjs");
+    const slug = "rc-dialog";
+    const base = "b".repeat(40);
+    const environment = "Chromium";
+    const open = value => ({ slug, id: "open", samples: { latency: Array(5).fill(value) } });
+    const { details, summary } = buildPerformancePages([{ slug, title: "Dialog" }], [
+        { environment, revision: base, results: [open(40)] },
+        { environment, revision: "a".repeat(40), base, date: "2026-01-01T00:00:00Z", results: [
+            { ...open(130), baseline: { latency: 40 } },
+            { slug, id: "dismiss", samples: { close: Array(5).fill(300) } },
+        ] },
+    ]);
+    assert.equal(summary[slug].baselineCount, 1);
+    assert.equal(summary[slug].regressions, 1);
+    assert.equal(summary[slug].total, 2);
+    assert.equal(details[slug].base, base);
+    assert.match(details[slug].trend[0], /40 → 130/);
+    assert.match(details[slug].trend[1], /仅有一次/);
+    assert.equal(details[slug].sections[1].rows[0][3], "—");
 });
 test("令牌性能报告显示构建体积，不承诺浏览器采样或不存在的演示链接", async () => {
     const { buildPerformancePages } = await import("./render-performance.mjs");
@@ -110,7 +141,8 @@ test("令牌性能报告显示构建体积，不承诺浏览器采样或不存�
     assert.match(JSON.stringify(details[slug]), /42000 B.*超限/);
     assert.doesNotMatch(JSON.stringify(details[slug]), /#demo-|undefined/);
     assert.doesNotMatch(overview, /暂无数据/);
-    assert.equal(summary[slug].compared, false);
+    assert.equal(summary[slug].baselineCount, 0);
+    assert.equal(details[slug].base, null);
 });
 
 test("导航元数据不携带搜索专用的属性和示例索引", async () => {

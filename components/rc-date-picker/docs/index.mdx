@@ -19,6 +19,8 @@ status = "experimental"
 
 今天、当前选中值、键盘焦点和不可选日期分别表示不同状态。编辑中切换外观时保留字段焦点和未提交的内容。
 
+选择连续的起止日时使用 `RangePicker`。先点任一天，再点另一天，组件会按日期排序。悬停可预览区间，点击“确定”才提交。快捷区间包含今天，按 `timeZone` 的本地日计算。
+
 ## 主要功能
 
 - 日历面板支持切换月份和年份。
@@ -47,6 +49,16 @@ status = "experimental"
 三种选择器的弹层与实际控件保持 6px 间距。标签、说明、错误和警告均不增加间距。向下展开时暂时隐藏控件下方的提示，收起或向上展开时显示。提示仍保留原有布局空间和读屏关联。切换说明或校验信息时，输入框的宽度、悬停边界、ref 和焦点行为保持不变。
 
 短视口或页面放大后，如果上下和侧方都放不下完整日历，面板利用较宽裕的上下空间并通过内部滚动保留导航和底部操作。
+
+## 日期区间
+
+从包入口具名导入 `RangePicker` 和 `RangePickerValue`。值为只读的两个 `Temporal.ZonedDateTime`，依次表示开始、结束。清除时为 `null`。选择单个日期并限制可选日期时，继续使用 `DatePicker` 的 `range`。
+
+默认显示相邻两个月份，窄屏切为单月。字段聚焦后用 ↓ 或 Enter 进入日历，方向键逐日或逐周移动。Home、End 前往月首或月末。Page Up、Page Down 切换月份，加 Shift 切换年份。按 Enter 或空格选择端点，再按 Tab 到确认按钮提交。Escape 取消草稿并返回字段。
+
+`range` 限制可选的本地日，包含两端。超出边界的快捷区间不可选。传 `presets={[]}` 隐藏快捷区间，或传入带有 `label` 和 `value` 的自定义选项，值可以为日期对或返回日期对的函数。
+
+开启 `showTime` 后可编辑时分，新选区间默认从 00:00 至 23:59。已存在的时分用于新选择的日期。时间空缺、夏令时跳过的本地时间和结束早于开始时均不可确认。未编辑的已有端点保留秒与亚秒精度。
 
 ## 时间选择
 
@@ -101,6 +113,10 @@ const date = toPickerDateTime('2026-06-15T09:30:00.123456789+08:00[Asia/Shanghai
 ## API
 
 <API source="../src/datePicker/datePicker.tsx" symbol="DatePickerProps" component="DatePicker" />
+
+### RangePicker
+
+<API source="../src/rangePicker/rangePicker.tsx" symbol="RangePickerProps" component="RangePicker" />
 
 ### TimePicker
 

@@ -1,0 +1,27 @@
+[docs]
+source_dir = "docs"
+title = "Progress 进度条"
+description = "展示任务的完成比例、运行状态与不确定进度。"
+locale = "zh-CN"
+theme_css = "docs/theme.css"
+preview = "docs/preview.tsx"
+
+[test]
+setup = ["../../test/wake-css.setup.ts"]
+environment = "dom"
+include = ["src/**/*.{test,spec}.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"]
+exclude = ["**/node_modules/**", "**/coverage/**", "**/esm/**", "**/cjs/**", "**/declarations/**", "src/__tests__/browser/**"]
+timeout_ms = 5000
+leaks = "error"
+
+[test.dom]
+cleanup = true
+test_id_attribute = "data-testid"
+
+[test.network]
+mode = "deny"
+allow_hosts = []
+
+[test.coverage]
+enabled = true
+reporters = ["text", "lcov"]

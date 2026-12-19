@@ -1,10 +1,11 @@
 import { cx } from '@crab-dev/css';
 import { bind, mergeRefs } from '@crab-dev/aot-dom';
 import { usePresence } from '@crab-dev/rc-hooks';
-import { ErrorIcon, InfoIcon, LoadingIcon, SuccessIcon, WarningIcon } from './icons.js';
+import { ErrorIcon, InfoIcon, SuccessIcon, WarningIcon } from '@crab-dev/rc-icon';
+import { SpinIndicator } from '@crab-dev/rc-spin';
 import { vars } from './token.js';
 import type { MessageType, MessageProps } from './types.js';
-import { baseStyle, progressStyle, iconBaseStyle, contentStyle, successIconStyle, warningIconStyle, errorIconStyle, infoIconStyle, loadingIconStyle } from "./message.styles.js";
+import { baseStyle, progressStyle, iconBaseStyle, contentStyle, successIconStyle, warningIconStyle, errorIconStyle, infoIconStyle, loadingIconStyle, loadingIndicatorStyle } from "./message.styles.js";
 /** @deprecated 使用公开的 MessageProps。 */
 export type MessageInternalProps = MessageProps;
 
@@ -24,7 +25,7 @@ const getDefaultIcon = (type: MessageType) => {
     if (type === 'success') return <SuccessIcon />;
     if (type === 'warning') return <WarningIcon />;
     if (type === 'error') return <ErrorIcon />;
-    if (type === 'loading') return <LoadingIcon />;
+    if (type === 'loading') return <SpinIndicator className={loadingIndicatorStyle} />;
     return <InfoIcon />;
 };
 

@@ -1,0 +1,32 @@
++++
+title = "Upload 上传"
+description = "选择、预览、校验和上传文件，跟踪进度并重试失败的传输。"
+kind = "component"
+status = "experimental"
++++
+
+# Upload 上传
+
+使用系统选择器、拖放或粘贴添加文件。在列表里查看进度、暂停、取消或移除文件。
+
+[打开组件工作台](/components/rc-upload/workbench/)
+
+## 何时使用
+
+需要本地附件清单时可只绑定 `value` 与 `onValueChange`。设置 `action` 使用 POST 和 multipart/form-data 上传，或提供接收文件、AbortSignal 与进度回调的 `request`。
+
+## 代码演示
+
+<Demos glob="./demos/*.demo.tsx" columns={1} />
+
+## API
+
+<API source="../src/types.ts" symbol="UploadProps" component="Upload" />
+
+## 使用注意事项
+
+未配置传输方式时只在本地选取文件。设置上传地址或自定义请求后，默认随选择自动上传。需要先审核时将 `autoUpload` 设为 `false`。受控模式请保存完整的新列表，保持每个文件的 `id` 唯一且稳定。表单字段初始值为 `[]`。
+
+`accept`、`maxSize`、`maxCount` 会同时校验选择、拖放和粘贴的文件。服务器仍须检查真实内容、权限、文件大小和目标路径。目录选择依赖浏览器支持，默认传输仅发送文件名，若要保留层级可在自定义请求中读取 `file.webkitRelativePath`。
+
+默认最多并行传输 3 个文件，服务器返回成功后才显示 100%。暂停会中止当前请求，继续时重新上传整个文件。分片续传需要服务端配合，请在自定义 `request` 内实现并响应 `signal` 释放资源。移除列表项不会删除已上传到服务器的文件。

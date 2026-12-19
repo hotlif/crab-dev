@@ -29,7 +29,7 @@ pages = ["design/index"]
 [[group.section]]
 id = "design-prototypes"
 title = "组件原型"
-pages = ["design/button","design/line-edit","design/checkbox","design/radio","design/switch","design/segmented","design/text-edit","design/number-edit","design/slider","design/select","design/form","design/dialog","design/dropdown-container","design/menu","design/drawer","design/date-picker","design/color-picker","design/cron-picker","design/tabs","design/breadcrumbs","design/pagination","design/tree","design/app-main-layout","design/split-pane","design/divider","design/masonry","design/alert","design/message","design/notification","design/tooltip","design/empty","design/spin","design/skeleton","design/avatar","design/badge","design/card","design/prose","design/tag","design/table","design/table-pro","design/bar-chart","design/canvas","design/flow-diagram","design/pdf-editor"]
+pages = ["design/button","design/icon","design/line-edit","design/checkbox","design/radio","design/switch","design/segmented","design/text-edit","design/number-edit","design/slider","design/select","design/upload","design/form","design/dialog","design/dropdown-container","design/menu","design/drawer","design/date-picker","design/color-picker","design/cron-picker","design/tabs","design/breadcrumbs","design/pagination","design/tree","design/app-main-layout","design/split-pane","design/divider","design/masonry","design/alert","design/message","design/notification","design/tooltip","design/empty","design/progress","design/spin","design/skeleton","design/avatar","design/badge","design/card","design/prose","design/tag","design/table","design/table-pro","design/bar-chart","design/canvas","design/flow-diagram","design/pdf-editor"]
 
 [[group.section]]
 id = "design-scenarios"
@@ -59,12 +59,12 @@ pages = ["components/rc-auto-sizer","components/rc-config-provider","components/
 [[group.section]]
 id = "base"
 title = "基础组件"
-pages = ["components/rc-alert","components/rc-avatar","components/rc-badge","components/rc-breadcrumbs","components/rc-button","components/rc-card","components/rc-checkbox","components/rc-dialog","components/rc-divider","components/rc-drawer","components/rc-dropdown-container","components/rc-empty","components/rc-flex","components/rc-line-edit","components/rc-masonry","components/rc-menu","components/rc-message","components/rc-notification","components/rc-prose","components/rc-radio","components/rc-segmented","components/rc-skeleton","components/rc-slider","components/rc-spin","components/rc-split-pane","components/rc-switch","components/rc-tabs","components/rc-tag","components/rc-text-edit","components/rc-tooltip"]
+pages = ["components/rc-alert","components/rc-avatar","components/rc-badge","components/rc-breadcrumbs","components/rc-button","components/rc-card","components/rc-checkbox","components/rc-dialog","components/rc-divider","components/rc-drawer","components/rc-dropdown-container","components/rc-empty","components/rc-flex","components/rc-icon","components/rc-line-edit","components/rc-masonry","components/rc-menu","components/rc-message","components/rc-notification","components/rc-progress","components/rc-prose","components/rc-radio","components/rc-segmented","components/rc-skeleton","components/rc-slider","components/rc-spin","components/rc-split-pane","components/rc-switch","components/rc-tabs","components/rc-tag","components/rc-text-edit","components/rc-tooltip"]
 
 [[group.section]]
 id = "composite"
 title = "组合组件"
-pages = ["components/rc-app-main-layout","components/rc-color-picker","components/rc-cron-picker","components/rc-date-picker","components/rc-form","components/rc-number-edit","components/rc-pagination","components/rc-select","components/rc-table","components/rc-tree"]
+pages = ["components/rc-app-main-layout","components/rc-color-picker","components/rc-cron-picker","components/rc-date-picker","components/rc-form","components/rc-number-edit","components/rc-pagination","components/rc-select","components/rc-table","components/rc-tree","components/rc-upload"]
 
 [[group.section]]
 id = "extension"

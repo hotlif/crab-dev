@@ -44,6 +44,44 @@ export const demos = [
         "group": "使用示例"
     },
     {
+        "id": "docs/demos/attachments.demo.tsx",
+        "title": "附件校验与重置",
+        "description": "选择最多 3 份 PDF 或 CSV 文件，每份不超过 5 MiB。这里只检查文件，不会上传。",
+        "learning": {
+            "components": [
+                "Form",
+                "Item",
+                "Upload",
+                "Button"
+            ],
+            "props": [
+                "form",
+                "defaultValue",
+                "onFieldValueChange",
+                "onSubmitSuccess",
+                "name",
+                "label",
+                "adapter",
+                "required",
+                "multiple",
+                "accept",
+                "maxCount",
+                "maxSize"
+            ],
+            "events": [
+                "onFieldValueChange",
+                "onSubmitSuccess",
+                "onClick"
+            ],
+            "hasState": true
+        },
+        "sourceCode": "import { useState } from \"@crab-dev/aot-dom\";\nimport { css } from \"@crab-dev/css\";\nimport Button from \"@crab-dev/rc-button\";\nimport Form, { Item, useForm } from \"@crab-dev/rc-form\";\nimport token from \"@crab-dev/rc-token-semantic\";\nimport Upload, { type UploadFile } from \"@crab-dev/rc-upload\";\n\ninterface Expense {\n    attachments: UploadFile[];\n}\n\nconst actions = css`\n    display: flex;\n    gap: ${token.space['component-gap']};\n    flex-wrap: wrap;\n    align-items: center;\n`;\n\nexport default function AttachmentForm() {\n    const [form] = useForm\u003cExpense>();\n    const [result, setResult] = useState(\"\");\n    return (\n        \u003cForm\n            form={form}\n            defaultValue={{ attachments: [] }}\n            onFieldValueChange={() => setResult(\"\")}\n            onSubmitSuccess={({ attachments }) => {\n                const bytes = attachments.reduce((sum, item) => sum + item.file.size, 0);\n                setResult(`已选 ${attachments.length} 个附件，合计 ${bytes} 字节。`);\n            }}\n        >\n            \u003cItem name=\"attachments\" label=\"报销附件\" adapter=\"value\" required>\n                \u003cUpload multiple accept=\".csv,.pdf\" maxCount={3} maxSize={5 * 1024 * 1024} />\n            \u003c/Item>\n            \u003cdiv className={actions}>\n                \u003cButton type=\"submit\" appearance=\"primary\">检查附件\u003c/Button>\n                \u003cButton type=\"button\" onClick={() => {\n                    form.resetFields();\n                    setResult(\"\");\n                }}>重置\u003c/Button>\n                \u003coutput aria-live=\"polite\">{result}\u003c/output>\n            \u003c/div>\n        \u003c/Form>\n    );\n}\n",
+        "previewPath": "/components/rc-form/workbench/?__wake_demo=docs%2Fdemos%2Fattachments.demo.tsx",
+        "workbenchPath": "/components/rc-form/workbench/#/components/docs%2Fdemos%2Fattachments.demo.tsx",
+        "density": "regular",
+        "group": "使用示例"
+    },
+    {
         "id": "docs/demos/editors.demo.tsx",
         "title": "搭配 crab-dev 编辑器",
         "description": "将 rc-form 与同体系的 rc-line-edit / rc-select / rc-checkbox / rc-radio / rc-switch / rc-slider / rc-button 组合，演示生态内循环。",

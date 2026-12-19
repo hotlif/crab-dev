@@ -21,6 +21,17 @@ const input = (selector, value) => async p => {
     await field.pressSequentially(value);
     assert.equal(await field.inputValue(), value);
 };
+// Drive the native change event without retaining Playwright file handles
+// across the same-document lifecycle runs.
+async function chooseAttachment(page) {
+    await page.locator('input[type=file]').evaluate(field => {
+        const transfer = new globalThis.DataTransfer();
+        transfer.items.add(new globalThis.File(['sample'], 'sample.txt', { type: 'text/plain' }));
+        field.files = transfer.files;
+        field.dispatchEvent(new globalThis.Event('change', { bubbles: true }));
+    });
+}
+
 async function drag(p, selector, dx, dy, steps) {
     const box = await p.locator(selector).first().boundingBox();
     const x = box.x + (selector === 'canvas' ? 70 : box.width / 2);
@@ -95,6 +106,14 @@ export const catalog = [
     entry('config-provider', 'nested', '嵌套配置重挂载 5 次', remount('crab / dark'), 'batch', true),
     entry('cron-picker', 'basic', '展开定时计划设置', expand, 'draw'),
     entry('date-picker', 'datePicker', '展开日历面板', toggle('[aria-label="打开日历"]', '[aria-expanded=true]'), 'draw'),
+    entry('date-picker', 'rangePicker', '打开双日历并确认近 7 天', async p => {
+        const field = p.getByRole('textbox', { name: '统计区间' });
+        await field.click();
+        await press(p, '近 7 天');
+        await press(p, '确定');
+        const [start, end] = (await field.inputValue()).split(' – ');
+        assert.equal(Date.parse(end) - Date.parse(start), 6 * 86400000);
+    }, 'draw'),
     entry('divider', 'visual-matrix', '分隔线组合重挂载 5 次', remount('验收密度'), 'batch', true),
     entry('drawer', 'basic', '打开抽屉面板', feedback('打开抽屉', '移动端体验优化'), 'draw'),
     entry('dropdown-container', 'base', '聚焦触发器并显示浮层', async p => {
@@ -121,6 +140,13 @@ export const catalog = [
             assert.equal(await p.locator('output').innerText(), '模拟发送给' + (i % 2 ? '小林' : '小陆'));
         }
     }, 'batch', true),
+    entry('icon', 'gallery', '按名称筛选图标', async p => {
+        const upload = p.getByText('UploadIcon', { exact: true });
+        await upload.waitFor();
+        await p.getByLabel('筛选图标').fill('search');
+        await upload.waitFor({ state: 'hidden' });
+        await text(p, 'SearchIcon');
+    }),
     entry('line-chart', 'daily-range', '切换最高气温曲线', legend, 'draw'),
     entry('line-edit', 'show-count', '连续输入 20 个字符', input('input', 'CrabUI1234CrabUI1234'), 'batch', true),
     entry('masonry', 'columns', '瀑布流切换列数', async p => {
@@ -143,6 +169,10 @@ export const catalog = [
         await visible(p, '[aria-label="旋转页面"]:enabled');
     }, 'document'),
     entry('pie-chart', 'storage', '隐藏应用扇区', legend, 'draw'),
+    entry('progress', 'basic', '更新发布进度', async p => {
+        await press(p, '增加 10%');
+        await visible(p, '[role=progressbar][aria-valuenow="70"]');
+    }),
     entry('prose', 'table', '富文本表格重挂载 5 次', remount('产品说明'), 'batch', true),
     entry('radio', 'group', '切换到每日摘要', async p => {
         await p.getByText('每天', { exact: true }).click();
@@ -194,4 +224,13 @@ export const catalog = [
         await p.locator('button').hover();
         await text(p, '提示文字');
     }, 'tooltip'),
+    entry('upload', 'basic', '添加并移除附件', async p => {
+        await chooseAttachment(p);
+        await press(p, '移除 sample.txt');
+        await p.getByText('sample.txt', { exact: true }).waitFor({ state: 'hidden' });
+    }),
+    entry('upload', 'retry', '开始上传并显示传输进度', async p => {
+        await chooseAttachment(p);
+        await visible(p, 'li[data-status=uploading] [role=progressbar]');
+    }),
 ];

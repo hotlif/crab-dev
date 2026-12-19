@@ -78,6 +78,8 @@ export default function Example() {
 
 ##### 基础用法 — 字段标签与校验反馈由 LineEdit 自行呈现，使用当前主题的标签布局；表单实例操作的结果直接显示在下方。
 
+##### 附件校验与重置 — 选择最多 3 份 PDF 或 CSV 文件，每份不超过 5 MiB。这里只检查文件，不会上传。
+
 ##### 搭配 crab-dev 编辑器 — 将 rc-form 与同体系的 rc-line-edit / rc-select / rc-checkbox / rc-radio / rc-switch / rc-slider / rc-button 组合，演示生态内循环。
 
 ##### Filled 填充字段 — 同一表单统一使用 filled，由控件布局标签，字段表面与焦点反馈继承当前文档主题。
@@ -101,6 +103,8 @@ Form 组织字段值、校验、错误和提交；FormItem 把 label、控件、
 - 编辑器组件通过 value/onValueChange 与 Form 连接，避免同时维护第二份本地值。
 
 ### 使用注意事项
+
+将 `Upload` 放入 `Item` 时用 `adapter="value"` 绑定附件列表，初始值设为空数组。未配置上传地址或请求时，提交得到的是本地文件。需要先完成上传的表单应另行校验每项的上传状态。
 
 `labelPlacement="external"` 由 Form 对齐外部标签。设为 `control` 时字段占满整行，由支持标签的控件呈现名称、说明和错误，避免两处重复标注。
 

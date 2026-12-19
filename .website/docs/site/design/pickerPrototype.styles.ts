@@ -102,18 +102,6 @@ export const pickerRules = css`
     }
 `;
 
-export const pickerRange = css`
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: .55rem;
-    @container (max-width: 26rem) {
-        & {
-            grid-template-columns: minmax(0, 1fr);
-        }
-    }
-`;
-
 export const pickerManual = css`
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

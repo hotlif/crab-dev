@@ -21,3 +21,19 @@ export function checkPickerTypes() {
     const privateTimeState = <TimePicker hasValue />;
     return { field, invalid, invalidPanel, initial, conflictingValue, conflictingOpen, privateDateState, privateDateTimeState, privateTimeState };
 }
+
+import RangePicker, { type RangePickerValue } from '../rangePicker/rangePicker.js';
+
+export function checkRangePickerTypes(value: RangePickerValue) {
+    const field = <RangePicker value={value} showTime presets={[{ label: 'Cycle', value: () => value }]}
+        onValueChange={next => next?.[0].startOfDay()} />;
+    // @ts-expect-error 日期区间的已提交值必须同时包含开始和结束，或整体为 null。
+    const incomplete = <RangePicker value={[value[0]]} />;
+    // @ts-expect-error 单个日期不是区间值。
+    const wrongType = <RangePicker defaultValue={value[0]} />;
+    // @ts-expect-error 已受控时不能混用初始值。
+    const mixed = <RangePicker value={null} defaultValue={value} />;
+    // @ts-expect-error 已受控时不能混用初始开关。
+    const mixedOpen = <RangePicker open defaultOpen />;
+    return { field, incomplete, wrongType, mixed, mixedOpen };
+}

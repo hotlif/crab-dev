@@ -3,7 +3,7 @@ import { describe, expect, it } from '@crab-dev/wake/test';
 import { render, userEvent } from '@crab-dev/wake/test/dom';
 import { createPortal } from '@crab-dev/aot-dom';
 import ConfigProvider, { type ConfigDesignSystem } from '@crab-dev/rc-config-provider';
-import DatePicker, { DateTimePicker } from '../../../esm/index.mjs';
+import DatePicker, { DateTimePicker, RangePicker } from '../../../esm/index.mjs';
 import ActualDateDemo from '../../../.cache/viewport-demo.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
 
@@ -46,14 +46,73 @@ async function settle(input: HTMLInputElement) {
         throw new Error('Actual dropdown geometry did not settle on natural frames');
     });
 }
-function visibleButton(button: HTMLElement, popup: HTMLElement) {
+function buttonRectInPopup(button: HTMLElement, popup: HTMLElement) {
     const rect = button.getBoundingClientRect(), frameRect = popup.getBoundingClientRect();
+    expect(rect.width).toBeGreaterThan(0);
+    expect(rect.height).toBeGreaterThan(0);
     expect(rect.left).toBeGreaterThanOrEqual(frameRect.left);
     expect(rect.right).toBeLessThanOrEqual(frameRect.right);
     expect(rect.top).toBeGreaterThanOrEqual(frameRect.top);
     expect(rect.bottom).toBeLessThanOrEqual(frameRect.bottom);
+    return rect;
+}
+function visibleButton(button: HTMLElement, popup: HTMLElement) {
+    const rect = buttonRectInPopup(button, popup);
     const hit = button.ownerDocument.elementFromPoint((rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2);
     expect(hit === button || button.contains(hit)).toBe(true);
+}
+
+export function testRangeViewport(designSystem: ConfigDesignSystem) {
+    describe('published range popup adapts to the field viewport', () => {
+        for (const [width, height, calendars] of [[320, 540, 1], [780, 320, 2]]) {
+            it(`keeps range actions visible and fits ${calendars} month(s) at ${width}×${height}`, async () => {
+                const iframe = document.createElement('iframe');
+                iframe.width = String(width);
+                iframe.height = String(height);
+                document.body.append(iframe);
+                const doc = iframe.contentDocument!;
+                const view = await render(createPortal(<>
+                    <style>{compiledCss}</style>
+                    <ConfigProvider designSystem={designSystem} locale="zh-CN" colorMode={width === 320 ? 'dark' : 'light'}>
+                        <RangePicker label="统计区间" showTime supportingText="跨月统计" />
+                    </ConfigProvider>
+                </>, doc.body));
+                try {
+                    const input = doc.querySelector('input')!;
+                    flushSync(() => input.focus({ preventScroll: true }));
+                    await settle(input);
+                    const popup = requirePopup(input);
+                    expect(popup.querySelectorAll('table').length).toBe(calendars);
+                    expect(popup.scrollWidth).toBe(popup.clientWidth);
+                    const anchor = fieldGeometry(input);
+                    expect(Math.abs(popup.getBoundingClientRect().top - anchor.bottom - 6)).toBeLessThanOrEqual(0.5);
+                    const cancel = [...popup.querySelectorAll('button')].find(node => node.textContent === '取消')!;
+                    const confirm = [...popup.querySelectorAll('button')].find(node => node.textContent === '确定')!;
+                    visibleButton(cancel, popup);
+                    expect(confirm.disabled).toBe(true);
+                    buttonRectInPopup(confirm, popup);
+
+                    // A disabled action can ignore pointer events. Select a valid range before hit testing.
+                    const week = [...popup.querySelectorAll('button')].find(node => node.textContent === '近 7 天')!;
+                    flushSync(() => week.click());
+                    await settle(input);
+                    expect(confirm.disabled).toBe(false);
+                    visibleButton(cancel, popup);
+                    visibleButton(confirm, popup);
+                    const last = [...popup.querySelectorAll<HTMLElement>('button[aria-pressed]')].at(-1)!;
+                    last.scrollIntoView({ block: 'center' });
+                    await frame();
+                    visibleButton(last, popup);
+                    const { right, top, height: cellHeight } = last.getBoundingClientRect();
+                    const edge = doc.elementFromPoint(right - 1, top + cellHeight / 2);
+                    expect(edge?.closest('button')).toBe(last);
+                } finally {
+                    await view.unmount();
+                    iframe.remove();
+                }
+            });
+        }
+    });
 }
 
 export function testViewportFallback(designSystem: ConfigDesignSystem) {

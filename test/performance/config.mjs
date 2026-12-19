@@ -1,3 +1,5 @@
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
 import { catalog } from './catalog.mjs';
 
 // Durations are in milliseconds. A relative regression must also exceed the noise floor.
@@ -60,6 +62,27 @@ export function planFor(name, record = false) {
     const matches = scenarios.filter(s => s.slug === slug);
     if (!matches.length) throw Error('Unknown performance package: ' + name);
     return matches;
+}
+
+// Only the reference checkout can lack a package or a newly introduced demo.
+// Keep the other scenarios of that same package in the paired comparison.
+export function referencePlan(selected, packages) {
+    const directories = new Map(packages.map(({ slug, directory }) => [slug, directory]));
+    const added = new Set();
+    const addedScenarios = [];
+    const plan = selected.filter(({ slug, demo, id, static: artifact }) => {
+        const directory = directories.get(slug);
+        if (!directory) {
+            added.add(slug);
+            return false;
+        }
+        if (!artifact && !statSync(join(directory, 'docs', 'demos', demo + '.demo.tsx'), { throwIfNoEntry: false })) {
+            addedScenarios.push(slug + '/' + id);
+            return false;
+        }
+        return true;
+    });
+    return { plan, added: [...added], addedScenarios };
 }
 
 export function assertPrepared(built, run, revision, slugs) {
