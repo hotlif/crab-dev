@@ -1,0 +1,35 @@
++++
+title = "Progress 进度条"
+description = "显示任务的完成比例或持续活动状态，支持线形、环形和分段展示。"
+kind = "component"
+status = "experimental"
++++
+
+# Progress 进度条
+
+在上传、导出和批量处理任务中显示完成情况。用 `label` 指明任务，`value` 表示已完成的工作量，`max` 表示总量。省略 `value` 时显示活动指示，适合仍在准备文件、尚未拿到总量的阶段。
+
+[打开组件工作台](/components/rc-progress/workbench/)
+
+## 形态与尺寸
+
+默认线形适合列表与表单，环形适合概览。通过 `size` 选择尺寸，未指定时跟随最近的 ConfigProvider。`steps` 将轨道均分为多个区段，适用于工作量相近的分批任务。
+
+## 无障碍
+
+根元素提供 `role="progressbar"`。用 `label`、`aria-label` 或 `aria-labelledby` 说明任务名称。读屏软件可读取实际工作量和上限，进度未知时不设置 `aria-valuenow`。使用 `format` 说明计量单位或异常原因，即使隐藏文字也保留读屏说明。
+
+## 使用注意事项
+
+- `value={0}` 表示尚未完成任何工作。未知进度请省略 `value`。超过范围的数值会被限制在 0 到 `max` 之间，非有限数值按未知进度处理。无效上限使用 100。
+- 默认显示四舍五入后的整数百分比，达到总量才显示 100%。`steps` 仅改变轨道外观，保留部分完成的区段。
+- `status` 只控制配色。上传到达 100% 后若还需服务端确认，请在确认成功时再标记 `success`。异常原因应通过 `format` 或相邻文字说明。
+- `format` 需处理未知的 `value`。使用环形时，默认百分比居中，自定义文字显示在环下方，避免长单位遮挡轨道。
+
+## 代码演示
+
+<Demos glob="./demos/*.demo.tsx" columns={1} />
+
+## API
+
+<API source="../src/types.ts" symbol="ProgressProps" component="Progress" />

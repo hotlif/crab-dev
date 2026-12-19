@@ -399,6 +399,17 @@
             }
         },
         {
+            "name": "@crab-dev/rc-icon",
+            "path": "components/rc-icon",
+            "title": "Icon 图标",
+            "family": "base",
+            "category": "general",
+            "status": "experimental",
+            "designCoverage": {
+                "crab": "partial"
+            }
+        },
+        {
             "name": "@crab-dev/rc-line-chart",
             "path": "components/rc-line-chart",
             "title": "LineChart 折线图",
@@ -503,6 +514,17 @@
             "title": "PieChart 饼图",
             "family": "extension",
             "category": "data-display",
+            "status": "experimental",
+            "designCoverage": {
+                "crab": "partial"
+            }
+        },
+        {
+            "name": "@crab-dev/rc-progress",
+            "path": "components/rc-progress",
+            "title": "Progress 进度条",
+            "family": "base",
+            "category": "feedback",
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
@@ -781,6 +803,17 @@
             "title": "Tree 树形控件",
             "family": "composite",
             "category": "navigation",
+            "status": "experimental",
+            "designCoverage": {
+                "crab": "partial"
+            }
+        },
+        {
+            "name": "@crab-dev/rc-upload",
+            "path": "components/rc-upload",
+            "title": "Upload 上传",
+            "family": "composite",
+            "category": "data-entry",
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"

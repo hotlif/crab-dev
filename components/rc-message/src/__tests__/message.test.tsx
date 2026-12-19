@@ -48,7 +48,14 @@ describe('Message', () => {
         for (const type of types) {
             const { unmount } = await render(<Message type={type} content={`${type} message`}/>);
             expect(screen.getByRole('status')).toBeTruthy();
-            expect(screen.getByRole('status').textContent).toContain(`${type} message`);
+            const status = screen.getByRole('status');
+            expect(status.textContent).toContain(`${type} message`);
+            const glyph = status.querySelector('svg')!;
+            expect(glyph.getAttribute('aria-hidden')).toBe('true');
+            if (type !== 'loading') {
+                expect(glyph.getAttribute('fill')).toBe('currentColor');
+                expect(glyph.querySelector('path')?.getAttribute('d')).toBeTruthy();
+            }
             await unmount();
         }
     });

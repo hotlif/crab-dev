@@ -1,0 +1,9 @@
+[build]
+output = "./src/token.ts"
+prefix = "icon"
+imports = ["@crab-dev/rc-token-semantic"]
+
+[token]
+
+# 行内图标基线与相邻文字对齐。尺寸采用 SVG 的 1em 属性，缺少样式也跟随字号。
+root.vertical-align = "-0.125em"
