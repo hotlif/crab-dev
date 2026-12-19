@@ -11,3 +11,4 @@ export { vars as TokenVars } from './token.js';
 export type { PickerFieldProps, PickerValueChangeDetails, PickerValueProps, PickerOpenProps } from './types.js';
 export { toPickerDateTime } from './temporal.js';
 
+export { default as RangePicker, type RangePickerProps, type RangePickerValue, type RangePickerPreset } from './rangePicker/rangePicker.js';
