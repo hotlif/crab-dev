@@ -408,7 +408,7 @@ function TableView<T extends Row>({
     // ====== 列宽与布局（bottomColumnsRef 在 table 层创建并共享给多个 hook） ======
     const bottomColumnsRef = useRef<ColumnType<T>[]>([]);
 
-    const { resizedWidths, syncColumnWidths, handleResizeMouseDown, handleResizeKeyDown, gridTemplateColumnsRef } = useColumnResize({
+    const { resizedWidths, syncColumnWidths, scheduleResizeReveal, handleResizeMouseDown, handleResizeKeyDown, gridTemplateColumnsRef } = useColumnResize({
         bottomColumnsRef, onColumnResize, rootRef: interactionRootRef,
         canPreview: index => maxDepth === 1 && !bottomColumns[index]?.fixed
             && !showSummary && !isFilterEnabled && !isExpansion && !isGrouped && !isTree
@@ -1278,6 +1278,9 @@ function TableView<T extends Row>({
                         isLastColumn={(() => { const lastIdx = columnIndex + (cell?.colSpan ?? 0); return lastIdx === bottomColumns.length - 1 || (fixedRightColumnsIdx.length > 0 && lastIdx === fixedRightColumnsIdx[0] - 1); })()}
                         mergeCell={mergeCell}
                         fixed={extraStyle?.left != null ? "left" : extraStyle?.right != null ? "right" : undefined}
+                        resizeWidth={showResizeHandle ? gridTemplateColumns[columnIndex] : undefined}
+                        resizeRange={showResizeHandle ? Math.max(actualHeight, gridTemplateColumns[columnIndex]) : undefined}
+                        onResizeReveal={scheduleResizeReveal}
                         onResizeMouseDown={showResizeHandle ? (e) => handleResizeMouseDown(columnIndex, e): undefined}
                         onResizeKeyboard={showResizeHandle ? (delta) => handleResizeKeyDown(columnIndex, delta): undefined}
                         style={{

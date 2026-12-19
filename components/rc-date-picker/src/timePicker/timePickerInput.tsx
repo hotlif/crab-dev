@@ -58,8 +58,8 @@ export default function TimePickerInput({ locale, value, hasValue, onValueChange
             }
         }}
         placeholder={restProps.placeholder ?? messages.chooseTime}
-        value={value} readOnly aria-haspopup="dialog" aria-expanded={state.open} aria-controls={popupId}
-        suffix={<PickerInputActions locale={locale} kind="time" hasValue={hasValue} hovered={hovered} disabled={disabled} open={state.open}
+        value={value} readOnly aria-haspopup="dialog" data-expanded={state.open ? "true" : "false"} aria-controls={popupId}
+        suffix={<PickerInputActions popupId={popupId} locale={locale} kind="time" hasValue={hasValue} hovered={hovered} disabled={disabled} open={state.open}
             onOpen={() => {
                 if (disabled) return;
                 inputRef.current?.focus();

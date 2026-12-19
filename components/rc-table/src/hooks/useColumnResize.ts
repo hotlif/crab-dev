@@ -1,5 +1,25 @@
 import { type DOMEvent, type Ref, useEffect, useRef, useState } from "@crab-dev/aot-dom";
 
+export const MIN_COL_WIDTH = 30;
+
+// Native Tab scrolling ignores pinned headers. Correct the final position
+// after the browser scroll and any controlled width update have committed.
+function revealResizeHandle(handle: HTMLElement, win: Window) {
+    if (!handle.isConnected || handle.ownerDocument.activeElement !== handle) return;
+    const viewport = handle.closest<HTMLElement>('[data-table-viewport]');
+    if (!viewport || !viewport.offsetWidth) return;
+    const rect = viewport.getBoundingClientRect();
+    const scale = rect.width / viewport.offsetWidth;
+    if (!scale) return;
+    const css = win.getComputedStyle(viewport);
+    const left = rect.left + (parseFloat(css.getPropertyValue('--rc-table-fixed-left-width')) || 0) * scale;
+    const right = rect.right - (parseFloat(css.getPropertyValue('--rc-table-fixed-right-width')) || 0) * scale;
+    const bounds = handle.getBoundingClientRect();
+    if (right - left < bounds.width) return;
+    if (bounds.left < left) viewport.scrollLeft += Math.floor((bounds.left - left) / scale);
+    else if (bounds.right > right) viewport.scrollLeft += Math.ceil((bounds.right - right) / scale);
+}
+
 // A flat grid with explicit widths can preview a drag on the mounted column.
 // Keep the virtual geometry authoritative for grouped, pinned and auto-size changes.
 function previewColumn(handle: HTMLElement, index: number, start: number) {
@@ -22,8 +42,15 @@ function previewColumn(handle: HTMLElement, index: number, start: number) {
     if (!edge) return;
     const spare = edge.getBoundingClientRect().right - viewport.getBoundingClientRect().right;
     const write = (width: number) => {
+        // The current content span is the separator's accessible range. It
+        // grows with the column and does not cap the user's drag distance.
+        const span = total + width - start;
+        handle.setAttribute('aria-valuemin', String(Math.min(MIN_COL_WIDTH, width)));
+        handle.setAttribute('aria-valuemax', String(Math.max(width, span)));
+        handle.setAttribute('aria-valuenow', String(width));
+        handle.setAttribute('aria-valuetext', width + ' px');
         for (const cell of cells) cell.style.width = width + 'px';
-        for (const row of rows) row.style.width = (total + width - start) + 'px';
+        for (const row of rows) row.style.width = span + 'px';
     };
     return {
         update(width: number) {
@@ -45,6 +72,7 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef, can
     resizedWidths: Record<string, number>;
     syncColumnWidths: (columns: { name: string; width?: number }[]) => void;
     handleResizeMouseDown: (columnIndex: number, e: DOMEvent<HTMLDivElement, MouseEvent>) => void;
+    scheduleResizeReveal: (handle: HTMLElement) => void;
     handleResizeKeyDown: (columnIndex: number, delta: number) => void;
     gridTemplateColumnsRef: Ref<number[]>;
 } {
@@ -132,8 +160,24 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef, can
         body.style.userSelect = "none";
     };
 
+    const revealFrame = useRef<{ win: Window; id: number } | null>(null);
+    const cancelReveal = () => {
+        const frame = revealFrame.current;
+        if (frame) frame.win.cancelAnimationFrame(frame.id);
+        revealFrame.current = null;
+    };
+    const scheduleResizeReveal = (handle: HTMLElement) => {
+        const win = handle.ownerDocument.defaultView;
+        if (!win || handle.ownerDocument.activeElement !== handle) return;
+        cancelReveal();
+        const id = win.requestAnimationFrame(() => {
+            revealFrame.current = null;
+            revealResizeHandle(handle, win);
+        });
+        revealFrame.current = { win, id };
+    };
+
     const handleResizeKeyDown = (columnIndex: number, delta: number) => {
-        const MIN_COL_WIDTH = 30;
         const column = bottomColumnsRef.current[columnIndex];
         if (!column) return;
         const currentWidth = gridTemplateColumnsRef.current[columnIndex] ?? MIN_COL_WIDTH;
@@ -145,7 +189,6 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef, can
     useEffect(() => {
         const document = rootRef?.current?.ownerDocument ?? globalThis.document;
         const target = document.defaultView ?? document;
-        const MIN_COL_WIDTH = 30;
         const onMouseMove = (e: MouseEvent) => {
             if (!resizeDragRef.current) return;
             const { columnName, startX, startWidth } = resizeDragRef.current;
@@ -201,6 +244,7 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef, can
         target.addEventListener("mouseup", onMouseUp as EventListener);
         return () => {
             pendingCommit.current++;
+            cancelReveal();
             target.removeEventListener('pointermove', pointerMove);
             target.removeEventListener('pointerup', pointerEnd);
             target.removeEventListener('pointercancel', pointerEnd);
@@ -211,5 +255,5 @@ export function useColumnResize({ bottomColumnsRef, onColumnResize, rootRef, can
         };
     }, []);
 
-    return { syncColumnWidths, get resizedWidths() { return resizedWidths; }, get handleResizeMouseDown() { return handleResizeMouseDown; }, get handleResizeKeyDown() { return handleResizeKeyDown; }, get gridTemplateColumnsRef() { return gridTemplateColumnsRef; } };
+    return { syncColumnWidths, scheduleResizeReveal, get resizedWidths() { return resizedWidths; }, get handleResizeMouseDown() { return handleResizeMouseDown; }, get handleResizeKeyDown() { return handleResizeKeyDown; }, get gridTemplateColumnsRef() { return gridTemplateColumnsRef; } };
 }

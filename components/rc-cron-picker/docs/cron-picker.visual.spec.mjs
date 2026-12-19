@@ -16,7 +16,7 @@ for (const config of configurations) for (const size of spec.sizes) for (const d
         else if (['disabled', 'warning'].includes(state)) await selector.selectOption(state);
         if (state === 'hover' || state === 'pressed') { const box = await input.locator('..').boundingBox(); await input.locator('..').hover({ position: { x: box.width / 2, y: box.height * .85 } }); }
         if (state === 'pressed') await page.mouse.down();
-        if (state === 'focus-visible') { await selector.focus(); await page.keyboard.press('Tab'); await expect(input).toBeFocused(); expect(await input.evaluate(node => node.matches(':focus-visible'))).toBe(true); await expect(input).toHaveAttribute('aria-expanded', 'false'); }
+        if (state === 'focus-visible') { await selector.focus(); await page.keyboard.press('Tab'); await expect(input).toBeFocused(); expect(await input.evaluate(node => node.matches(':focus-visible'))).toBe(true); await expect(input).toHaveAttribute('data-expanded', 'false'); }
         if (state === 'disabled') await expect(input).toBeDisabled();
         if (state === 'error') { await input.fill('invalid cron draft'); await expect(input).toHaveAttribute('aria-invalid', 'true'); await expect(frame.getByRole('status')).toHaveText('30 9 * * 1-5'); }
         if (state === 'committed') { await input.fill('0 10 * * *'); await input.press('Enter'); await expect(frame.getByRole('status')).toHaveText('0 10 * * *'); }

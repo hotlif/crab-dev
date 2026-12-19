@@ -33,6 +33,7 @@ const actionStyle = css`
 `;
 
 interface PickerInputActionsProps {
+    popupId?: string;
     locale?: string;
     kind?: 'date' | 'time';
     hasValue: boolean;
@@ -77,7 +78,7 @@ export function usePickerFieldHover(reference: RefTarget<HTMLDivElement>) {
     return { hovered, containerRef };
 }
 
-export default function PickerInputActions({ locale, kind = 'date', hasValue, hovered, disabled, open, onClear, onOpen }: PickerInputActionsProps) {
+export default function PickerInputActions({ popupId, locale, kind = 'date', hasValue, hovered, disabled, open, onClear, onOpen }: PickerInputActionsProps) {
     const { messages } = usePickerLocale(() => locale);
     const [focused, setFocused] = useState(false);
     const [withoutHover, setWithoutHover] = useState(false);
@@ -101,6 +102,8 @@ export default function PickerInputActions({ locale, kind = 'date', hasValue, ho
         className={actionStyle}
         data-role={showClear ? 'picker-clear' : kind === 'time' ? 'picker-clock' : 'picker-calendar'}
         aria-label={showClear ? (kind === 'time' ? messages.clearTime : messages.clearDate) : (kind === 'time' ? messages.chooseTime : messages.openCalendar)}
+        aria-haspopup={showClear ? undefined : 'dialog'}
+        aria-controls={open && !showClear ? popupId : undefined}
         aria-expanded={showClear ? undefined : open}
         disabled={disabled}
         icon={icon}

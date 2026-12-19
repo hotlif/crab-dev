@@ -90,9 +90,10 @@ export default function TimePickerPanel({
     // 模式切换会替换节点；只在用户正在操作面板时保存并恢复焦点，不抢占外部焦点。
     const panelRef = useRef<HTMLDivElement>(null);
     const pendingFocus = useRef<'hour' | 'minute' | null>(null);
-    const [compact, setCompact] = useState(false);
+    // 弹层会在布局阶段聚焦首个控件。首帧就按视口选择模式，避免移除已聚焦的表盘按钮。
+    const media = typeof window === 'undefined' ? undefined : window.matchMedia?.('(max-width: 359px), (max-height: 559px)');
+    const [compact, setCompact] = useState(media?.matches ?? false);
     useEffect(() => {
-        const media = window.matchMedia?.('(max-width: 359px), (max-height: 559px)');
         if (!media) return;
         const update = () => {
             if (media.matches) {

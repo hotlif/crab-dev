@@ -4,6 +4,7 @@ import { bind, flushSync } from "@crab-dev/aot-dom";
 import ConfigProvider from '@crab-dev/rc-config-provider';
 const cssExitTestState: { deferExit: boolean; finishExit?: () => void } = { deferExit: false };
 import Drawer from "../drawer.js";
+import NestedDemo from "../../docs/demos/nested.demo.js";
 beforeAll(() => {
     // The DOM runner has no CSS engine: model only native animation completion.
     Object.defineProperty(HTMLElement.prototype, "getAnimations", {
@@ -280,4 +281,27 @@ describe('native modal ownership', () => {
             trigger.remove();
         }
     });
+});
+
+it('keeps the nested drawer opener mounted for focus restoration', async () => {
+    await render(<NestedDemo />);
+    const root = screen.getByRole('button', { name: '打开第 1 层' });
+    root.focus();
+    await fireEvent.click(root);
+    const trigger = screen.getByRole('button', { name: '打开第 2 层' });
+    trigger.focus();
+    await fireEvent.click(trigger);
+    expect(trigger.isConnected).toBe(true);
+    const closers = screen.getAllByRole('button', { name: '关闭当前层' });
+    const close = closers[closers.length - 1];
+    const child = close.closest('dialog');
+    close.focus();
+    cssExitTestState.deferExit = true;
+    await fireEvent.click(close);
+    flushSync();
+    expect(child?.isConnected).toBe(true);
+    expect(cssExitTestState.finishExit).toBeDefined();
+    await finishAnimation(cssExitTestState.finishExit);
+    expect(child?.hasAttribute('open')).toBe(false);
+    expect(document.activeElement).toBe(trigger);
 });

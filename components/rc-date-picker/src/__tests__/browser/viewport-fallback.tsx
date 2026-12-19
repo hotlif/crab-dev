@@ -3,7 +3,7 @@ import { describe, expect, it } from '@crab-dev/wake/test';
 import { render, userEvent } from '@crab-dev/wake/test/dom';
 import { createPortal } from '@crab-dev/aot-dom';
 import ConfigProvider, { type ConfigDesignSystem } from '@crab-dev/rc-config-provider';
-import DatePicker from '../../../esm/index.mjs';
+import DatePicker, { DateTimePicker } from '../../../esm/index.mjs';
 import ActualDateDemo from '../../../.cache/viewport-demo.mjs';
 import compiledCss from '../../../.cache/browser-css.json';
 
@@ -58,6 +58,39 @@ function visibleButton(button: HTMLElement, popup: HTMLElement) {
 
 export function testViewportFallback(designSystem: ConfigDesignSystem) {
     describe('published dropdown viewport fallback with actual picker fields', () => {
+        for (const [width, height] of [[320, 540], [540, 320]]) {
+            it(`keeps both date-time actions visible on first open at ${width}×${height}`, async () => {
+                const iframe = document.createElement('iframe');
+                iframe.width = String(width);
+                iframe.height = String(height);
+                document.body.append(iframe);
+                const doc = iframe.contentDocument!;
+                const view = await render(createPortal(<>
+                    <style>{compiledCss}</style>
+                    <ConfigProvider designSystem={designSystem} locale="zh-CN">
+                        <div style={{ marginTop: '56px' }}><DateTimePicker aria-label="时间" /></div>
+                    </ConfigProvider>
+                </>, doc.body));
+                try {
+                    const field = doc.querySelector('input')!;
+                    flushSync(() => field.focus({ preventScroll: true }));
+                    await settle(field);
+                    const popup = requirePopup(field);
+                    expect(popup.scrollTop).toBe(0);
+                    const actions = [...popup.querySelectorAll('button')].filter(button =>
+                        ['取消', '确定'].includes(button.textContent!.trim()));
+                    expect(actions.length).toBe(2);
+                    for (const button of actions) {
+                        visibleButton(button, popup);
+                        expect(button.getBoundingClientRect().bottom).toBeLessThanOrEqual(doc.documentElement.clientHeight);
+                    }
+                } finally {
+                    await view.unmount();
+                    iframe.remove();
+                }
+            });
+        }
+
         for (const colorMode of ['light', 'dark'] as const) {
             for (const direction of ['ltr', 'rtl'] as const) {
                 for (const scenario of cases) {
@@ -121,7 +154,7 @@ export function testViewportFallback(designSystem: ConfigDesignSystem) {
                             expect(doc.activeElement).toBe(input);
                             await settle(input);
                             const popup = requirePopup(input), bounds = fieldGeometry(input), rect = popup.getBoundingClientRect();
-                            expect(input.getAttribute('aria-expanded')).toBe('true');
+                            expect(input.getAttribute('data-expanded')).toBe('true');
                             expect(popup.getAttribute('data-crab-design')).toBe(designSystem);
                             expect(popup.getAttribute('data-theme')).toBe(colorMode);
                             expect(popup.getAttribute('dir')).toBe(direction);
@@ -176,7 +209,7 @@ export function testViewportFallback(designSystem: ConfigDesignSystem) {
                             for (let step = 0; step < 70 && doc.activeElement !== confirm; step++) await user.tab();
                             await settle(input);
                             expect(doc.activeElement).toBe(confirm);
-                            expect(input.getAttribute('aria-expanded')).toBe('true');
+                            expect(input.getAttribute('data-expanded')).toBe('true');
                             visibleButton(confirm, popup);
                             // Compact designs can expose the complete action while other
                             // content still overflows. Require scrolling only when the
@@ -187,7 +220,7 @@ export function testViewportFallback(designSystem: ConfigDesignSystem) {
                             expect(beforeConfirm.right).toBeLessThanOrEqual(scenario.width - 7.5);
                             await user.keyboard(' ');
                             await settle(input);
-                            expect(input.getAttribute('aria-expanded')).toBe('false');
+                            expect(input.getAttribute('data-expanded')).toBe('false');
                         } finally {
                             for (const type of observedEvents) {
                                 doc.removeEventListener(type, iframeKeys, true);

@@ -47,7 +47,7 @@ for (const config of configurations) for (const size of spec.sizes) for (const d
             await page.keyboard.press('Tab');
             await expect(date).toBeFocused();
             expect(await date.evaluate(node => node.matches(':focus-visible'))).toBe(true);
-            await expect(date).toHaveAttribute('aria-expanded', 'true');
+            await expect(date).toHaveAttribute('data-expanded', 'true');
             await expect(page.getByRole('dialog')).toBeVisible();
         }
         if (state === 'disabled') for (const input of await frame.getByRole('textbox').all()) await expect(input).toBeDisabled();

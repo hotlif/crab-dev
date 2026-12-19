@@ -55,7 +55,7 @@ for (const kind of ['date', 'datetime', 'time'] as const) {
             flushSync(() => action.focus());
             expect(screen.queryByRole('button', { name: clearLabel })).toBeNull();
             expect(screen.getByRole('button', { name: openLabel })).toBe(action);
-            expect(input.getAttribute('aria-expanded')).toBe('false');
+            expect(input.getAttribute('data-expanded')).toBe('false');
             expect(view.container.querySelector('[hasvalue]')).toBeNull();
             await view.updateProps({ empty: true, display: () => '', onValueChange: changed });
             expect(input.value).toBe('');
@@ -90,7 +90,7 @@ for (const kind of ['date', 'datetime', 'time'] as const) {
             expect(focusedInput).toBe(input);
             expect(focusEvent).toBeInstanceOf(FocusEvent);
             expect(document.activeElement).toBe(input);
-            expect(input.getAttribute('aria-expanded')).toBe('false');
+            expect(input.getAttribute('data-expanded')).toBe('false');
             expect(screen.queryByRole('button', { name: clearLabel })).toBeNull();
             expect(screen.getByRole('button', { name: openLabel })).toBe(action);
             expect(view.container.querySelector('[hasvalue]')).toBeNull();

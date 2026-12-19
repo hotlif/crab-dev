@@ -225,3 +225,29 @@ describe('Tooltip', () => {
         expect(tooltip.closest('dialog')).toBeNull();
     });
 });
+
+describe('Tooltip combined input', () => {
+    for (const focusFirst of [true, false]) {
+        it('keeps the description until ' + (focusFirst ? 'focus' : 'hover') + ' also ends', async () => {
+            await render(<Tooltip title="Help" mouseEnterDelay={0} mouseLeaveDelay={0}>
+                <button>Trigger</button>
+            </Tooltip>);
+            const trigger = screen.getByRole('button');
+            if (focusFirst) trigger.focus();
+            await fireEvent(trigger, new MouseEvent('mouseover', { bubbles: true }));
+            if (!focusFirst) trigger.focus();
+            flushSync();
+            const panel = screen.getByRole('tooltip');
+            const leave = () => fireEvent(trigger, new MouseEvent('mouseout', { bubbles: true }));
+            if (focusFirst) await leave();
+            else trigger.blur();
+            flushSync();
+            expect(trigger.getAttribute('aria-describedby')).toBe(panel.id);
+            expect(screen.getByRole('tooltip')).toBe(panel);
+            if (focusFirst) trigger.blur();
+            else await leave();
+            flushSync();
+            expect(trigger.hasAttribute('aria-describedby')).toBe(false);
+        });
+    }
+});

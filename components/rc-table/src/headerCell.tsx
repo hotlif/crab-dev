@@ -1,6 +1,7 @@
 import { css, cx } from "@crab-dev/css";
 import { useLocale } from '@crab-dev/rc-config-provider';
 import token from "./token.js";
+import { MIN_COL_WIDTH } from "./hooks/useColumnResize.js";
 import type { Align, ColumnType, MergeCell, Row, SortDirection } from "./types.js";
 import { type HTMLAttributes, type DOMEvent, type Child } from "@crab-dev/aot-dom";
 
@@ -14,7 +15,10 @@ interface TableHeaderCellProps<T extends Row> extends HTMLAttributes<HTMLDivElem
     mergeCell?: MergeCell
     isSkipCell: boolean
     isLastColumn?: boolean
+    resizeWidth?: number
+    resizeRange?: number
     onResizeMouseDown?: (e: DOMEvent<HTMLDivElement, MouseEvent>) => void
+    onResizeReveal?: (handle: HTMLElement) => void
     onResizeKeyboard?: (delta: number) => void
     dragName?: string
     dragGroup?: string | null
@@ -77,8 +81,11 @@ function TableHeaderCell<T extends Row>({
     rowIndex,
     maxRowIndex,
     isLastColumn,
+    resizeWidth,
+    resizeRange,
     onResizeMouseDown,
     onResizeKeyboard,
+    onResizeReveal,
     dragName,
     dragGroup,
     isSortable,
@@ -261,6 +268,13 @@ function TableHeaderCell<T extends Row>({
                     }}
                     role="separator"
                     aria-orientation="vertical"
+                    aria-valuemin={Math.min(MIN_COL_WIDTH, resizeWidth ?? MIN_COL_WIDTH)}
+                    aria-valuemax={resizeRange}
+                    aria-valuenow={resizeWidth}
+                    aria-valuetext={resizeWidth !== undefined ? resizeWidth + " px" : undefined}
+                    onFocus={event => {
+                        if (!fixed && event.currentTarget.matches(':focus-visible')) onResizeReveal?.(event.currentTarget);
+                    }}
                     aria-label={messages.table.resizeColumn(typeof column?.title === 'string' ? column.title : messages.table.currentColumn)}
                     tabIndex={0}
                     onKeyDown={(event) => {
@@ -269,6 +283,7 @@ function TableHeaderCell<T extends Row>({
                         event.stopPropagation();
                         const step = event.shiftKey ? 1 : 10;
                         onResizeKeyboard?.(event.key === "ArrowLeft" ? -step : step);
+                        if (!fixed) onResizeReveal?.(event.currentTarget);
                     }}
                     onDragStart={e => e.stopPropagation()}
                 />

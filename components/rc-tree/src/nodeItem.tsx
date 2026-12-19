@@ -22,6 +22,7 @@ export interface NodeItemProps extends Omit<HTMLAttributes<HTMLDivElement>, 'sty
     loading: boolean
     showLine?: boolean
     selectedKeys?: Key[]
+    active?: boolean
     size?: ConfigSize;
     /** 是否显示复选框 */
     checkable?: boolean
@@ -75,6 +76,7 @@ const NodeItem: Component<NodeItemProps> = ({
     isSorting = false,
     expanded = false,
     selectedKeys,
+    active,
     size,
     overState,
     showLine,
@@ -94,6 +96,18 @@ const NodeItem: Component<NodeItemProps> = ({
     ...restProps
 }) => {
     const divRef = useRef<HTMLDivElement>(null);
+    // The virtual window owns the row lifetime. Only a mounted active item
+    // can publish its ID, even when logical focus is retained off screen.
+    useLayoutEffect(() => {
+        const item = divRef.current;
+        const tree = item?.closest('[data-tree-root]');
+        if (!active || !tree || !item?.id) return;
+        const id = item.id;
+        tree.setAttribute('aria-activedescendant', id);
+        return () => {
+            if (tree.getAttribute('aria-activedescendant') === id) tree.removeAttribute('aria-activedescendant');
+        };
+    }, () => [active, node.id]);
     const editInputRef = useRef<HTMLInputElement>(null);
     const editCommittedRef = useRef(false);
     // Consume ownership in this attempt's first DOM commit, including a
@@ -322,6 +336,7 @@ const NodeItem: Component<NodeItemProps> = ({
             aria-expanded={node.type === NodeType.FOLDER ? expanded : undefined}
             aria-level={() => depth() + 1}
             data-tree-drag-key={() => draggable && !isEditing() ? dragKey(node.id) : undefined}
+            data-tree-active={active || undefined}
             data-selected={selectedKeys?.includes(node.id)}
             data-disabled={node.disabled === true}
             data-dragging={isDragging}
