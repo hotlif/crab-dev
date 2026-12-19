@@ -166,6 +166,29 @@ describe("AutoSizer", () => {
         expect(onResize).toHaveBeenCalledTimes(0);
         await view.unmount();
     });
+    for (const scenario of ["首次测量前", "缺少 ResizeObserver"]) {
+        it(`${scenario}，重新启用测量时沿用最新默认尺寸`, async () => {
+            if (scenario === "缺少 ResizeObserver") Reflect.deleteProperty(globalThis, "ResizeObserver");
+            const notifications: Size[] = [];
+            function Fixture({ fixed, height }: { fixed: boolean; height: number }) {
+                return <AutoSizer
+                    defaultWidth={128}
+                    defaultHeight={height}
+                    disableHeight={fixed}
+                    onResize={size => notifications.push(size)}
+                >
+                    {({ width, height }) => <output>{width}x{height}</output>}
+                </AutoSizer>;
+            }
+            const view = await renderComponent(Fixture, { fixed: true, height: 90 });
+            await view.updateProps({ fixed: true, height: 96 });
+            expect(view.container.textContent).toBe("128x96");
+            await view.updateProps({ fixed: false, height: 96 });
+            expect(view.container.textContent).toBe("128x96");
+            expect(notifications).toEqual([{ width: 128, height: 96 }]);
+            await view.unmount();
+        });
+    }
     it("容器尺寸不变时切换测量轴，禁用轴立即使用默认值", async () => {
         function Fixture({ disableWidth }: { disableWidth: boolean }) {
             return <AutoSizer defaultWidth={100} disableWidth={disableWidth}>

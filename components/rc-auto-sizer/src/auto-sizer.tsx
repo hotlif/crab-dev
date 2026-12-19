@@ -36,11 +36,11 @@ const AutoSizer = ({
     });
 
     // 配置变化不会触发 ResizeObserver。禁用期间也记录两轴，以便恢复最新测量值（包括 0）。
-    let measuredWidth = defaultWidth;
-    let measuredHeight = defaultHeight;
+    let measuredWidth: number | undefined;
+    let measuredHeight: number | undefined;
     const commitSize = () => {
-        const width = disableWidth ? defaultWidth : measuredWidth;
-        const height = disableHeight ? defaultHeight : measuredHeight;
+        const width = disableWidth ? defaultWidth : measuredWidth ?? defaultWidth;
+        const height = disableHeight ? defaultHeight : measuredHeight ?? defaultHeight;
         const committed = size();
         if (width === committed.width && height === committed.height) return;
 
