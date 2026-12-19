@@ -17,7 +17,7 @@ export const componentInfo: Record<string, { title: string; description: string;
     "rc-auto-sizer": {
         "title": "AutoSizer 自适应容器",
         "version": "3.0.1",
-        "status": "experimental",
+        "status": "alpha",
         "category": "工具",
         "description": "测量容器可用宽高，为图表、表格等提供自适应尺寸。"
     },
@@ -52,7 +52,7 @@ export const componentInfo: Record<string, { title: string; description: string;
     "rc-button": {
         "title": "Button 按钮",
         "version": "3.0.1",
-        "status": "experimental",
+        "status": "alpha",
         "category": "通用",
         "description": "触发保存、提交等操作，用不同外观表达操作优先级。"
     },
@@ -101,7 +101,7 @@ export const componentInfo: Record<string, { title: string; description: string;
     "rc-config-provider": {
         "title": "ConfigProvider 全局配置",
         "version": "3.0.1",
-        "status": "experimental",
+        "status": "alpha",
         "category": "设计基础",
         "description": "统一注入主题、语言和尺寸，支持继承与局部覆盖。"
     },
@@ -178,7 +178,7 @@ export const componentInfo: Record<string, { title: string; description: string;
     "rc-hooks": {
         "title": "Hooks 通用钩子",
         "version": "3.0.1",
-        "status": "experimental",
+        "status": "alpha",
         "category": "设计基础",
         "description": "复用状态管理与浏览器相关逻辑，为组件和业务交互提供基础能力。"
     },
@@ -318,7 +318,7 @@ export const componentInfo: Record<string, { title: string; description: string;
     "rc-spin": {
         "title": "Spin 加载中",
         "version": "3.0.1",
-        "status": "experimental",
+        "status": "alpha",
         "category": "反馈",
         "description": "标识正在加载或处理的区域，让用户了解当前等待状态。"
     },
@@ -374,21 +374,21 @@ export const componentInfo: Record<string, { title: string; description: string;
     "rc-theme": {
         "title": "Theme 主题样式",
         "version": "3.0.1",
-        "status": "experimental",
+        "status": "alpha",
         "category": "设计基础",
         "description": "提供主题样式入口，通过语义变量让组件采用一致的明暗外观。"
     },
     "rc-token-global": {
         "title": "Global Tokens 全局令牌",
         "version": "3.0.1",
-        "status": "experimental",
+        "status": "alpha",
         "category": "设计基础",
         "description": "提供颜色、间距和字体等基础值，作为设计令牌的原始基元。"
     },
     "rc-token-semantic": {
         "title": "Semantic Tokens 语义令牌",
         "version": "3.0.1",
-        "status": "experimental",
+        "status": "alpha",
         "category": "设计基础",
         "description": "将基础值映射为背景、文本和交互等语义，统一界面的设计规则。"
     },

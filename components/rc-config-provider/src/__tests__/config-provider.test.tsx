@@ -499,3 +499,113 @@ describe('internal runtime direction boundary', () => {
         expect(output.textContent).toBe(JSON.stringify({ designSystem: 'crab', colorMode: 'light', brandColor: null, locale: 'zh-CN', size: 'medium', density: 'standard', direction: 'rtl' }));
     });
 });
+
+describe('live configuration across application boundaries', () => {
+    it('switches localized accessible names and formatted counts without changing sibling overrides or business labels', async () => {
+        function RemoveTag({ name }: { name: string }) {
+            const copy = useLocale();
+            return <button type="button" data-testid={name}
+                aria-label={bind(() => copy.messages.select.removeTag('上海 HQ'))}>
+                {() => copy.messages.pagination.totalLabel(1, 10, 1250)}
+            </button>;
+        }
+
+        const { update } = await mountState<{ parent: 'zh-CN' | 'en-US'; local?: 'zh-CN' | 'en-US' }>(
+            { parent: 'zh-CN', local: 'en-US' },
+            read => (
+                <ConfigProvider locale={bind(() => read().parent)}>
+                    <RemoveTag name="inherited" />
+                    <ConfigProvider locale={bind(() => read().local)}>
+                        {createPortal(<ConfigBoundary><RemoveTag name="local" /></ConfigBoundary>, document.body)}
+                    </ConfigProvider>
+                </ConfigProvider>
+            ),
+        );
+        const inherited = screen.getByTestId('inherited');
+        const local = screen.getByTestId('local');
+        function check(button: HTMLElement, english: boolean) {
+            expect(button.getAttribute('aria-label')).toBe(english ? 'Remove 上海 HQ' : '移除 上海 HQ');
+            expect(button.textContent).toBe(english ? '1–10 of 1,250' : '第 1–10 条，共 1,250 条');
+            expect(button.parentElement?.getAttribute('lang')).toBe(english ? 'en-US' : 'zh-CN');
+        }
+        check(inherited, false);
+        check(local, true);
+        update({ parent: 'en-US', local: 'zh-CN' });
+        check(inherited, true);
+        check(local, false);
+        update({ parent: 'en-US' });
+        check(local, true);
+        update({ parent: 'zh-CN' });
+        check(local, false);
+        expect(screen.getByTestId('local')).toBe(local);
+    });
+
+    it('keeps an uncontrolled portal draft, focus and selection when branding is cleared and reapplied', async () => {
+        const { update } = await mountConfig({ brandColor: '#456', nonce: 'original' }, <>
+            {createPortal(<ConfigBoundary aria-label="draft boundary">
+                <input aria-label="draft" />
+            </ConfigBoundary>, document.body)}
+        </>);
+        const input = screen.getByLabelText('draft') as HTMLInputElement;
+        const scope = screen.getByLabelText('draft boundary');
+        input.value = '上海 HQ · Local draft';
+        input.focus();
+        input.setSelectionRange(3, 5);
+        function checkDraft() {
+            expect(screen.getByLabelText('draft')).toBe(input);
+            expect(document.activeElement).toBe(input);
+            expect(input.value).toBe('上海 HQ · Local draft');
+            expect([input.selectionStart, input.selectionEnd]).toEqual([3, 5]);
+        }
+        update({ brandColor: null, colorMode: 'dark', locale: 'en-US', direction: 'rtl', density: 'compact' });
+        expect(scope.querySelector('style')).toBeNull();
+        expect(scope.getAttribute('dir')).toBe('rtl');
+        checkDraft();
+        update({ brandColor: '#789', nonce: 'renewed', size: 'large' });
+        expect(scope.querySelector('style')?.getAttribute('nonce')).toBe('renewed');
+        expect(scope.dataset.crabSize).toBe('large');
+        checkDraft();
+    });
+
+    it('rejects a translucent brand before adding a style or disturbing another mounted root', async () => {
+        await render(<ConfigProvider aria-label="valid brand" brandColor="#468" />);
+        const original = screen.getByLabelText('valid brand').querySelector('style')!;
+        const css = original.textContent;
+        await expect(render(<ConfigProvider brandColor="#12345680" />)).rejects.toThrow(RangeError);
+        expect(document.querySelectorAll('style[data-crab-brand-style]')).toHaveLength(1);
+        expect(original.isConnected).toBe(true);
+        expect(original.textContent).toBe(css);
+    });
+
+    it('releases only the unmounted provider’s portal styles when two roots share the same destination', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        const first = await mountConfig({ brandColor: '#abc', nonce: 'first' }, <>
+            {createPortal(<ConfigBoundary aria-label="first portal" />, host)}
+        </>);
+        const second = await mountConfig({ brandColor: '#abc', nonce: 'second' }, <>
+            {createPortal(<ConfigBoundary aria-label="second portal" />, host)}
+        </>);
+        try {
+            const firstSheet = screen.getByLabelText('first portal').querySelector('style')!;
+            const secondSheet = screen.getByLabelText('second portal').querySelector('style')!;
+            expect(firstSheet.dataset.crabBrandStyle).not.toBe(secondSheet.dataset.crabBrandStyle);
+            expect(host.querySelectorAll('style')).toHaveLength(2);
+            const original = secondSheet.textContent;
+            first.update({ brandColor: '#fff', nonce: 'changed' });
+            expect(firstSheet.getAttribute('nonce')).toBe('changed');
+            expect(secondSheet.getAttribute('nonce')).toBe('second');
+            expect(secondSheet.textContent).toBe(original);
+            await first.unmount();
+            expect(firstSheet.isConnected).toBe(false);
+            expect(secondSheet.isConnected).toBe(true);
+            second.update({ brandColor: '#369' });
+            expect(secondSheet.textContent).not.toBe(original);
+            expect(secondSheet.hasAttribute('nonce')).toBe(false);
+            await second.unmount();
+            expect(host.childElementCount).toBe(0);
+        } finally {
+            host.remove();
+        }
+    });
+});

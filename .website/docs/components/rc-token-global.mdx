@@ -19,7 +19,7 @@ import { demos } from "../_generated/rc-token-global.js";
 
 `L1 原始基元 → L2 设计角色 → L3 组件部位 → 业务界面`
 
-例如：`space.5（20px）→ space.card-padding → 卡片内边距`。数值说明“多大”，角色说明“为什么用在这里”。
+以中等尺寸的 Card 为例，`space.4（16px）→ surface.card.padding.medium → size.medium.padding`。数值说明“多大”，角色说明“为什么用在这里”。
 
 [颜色](#颜色) · [间距](#间距) · [圆角](#圆角) · [字体与排版](#字体与排版) · [阴影](#阴影) · [动效](#动效) · [透明度](#透明度) · [层级](#层级)
 
@@ -42,7 +42,7 @@ import { demos } from "../_generated/rc-token-global.js";
 
 ## 基础示例
 
-需要了解 TypeScript 导入与 CSS 声明；不需要为令牌建立 组件状态。项目应已接入 Crab CSS 的构建处理。下面两步分别观察返回值与静态样式，完整代码可在示例中展开。
+示例使用 TypeScript 导入令牌，并通过 Crab CSS 声明静态样式。项目应已接入 Crab CSS 的构建处理。下面两步分别观察返回值与静态样式，完整代码可在示例中展开。
 
 <Tutorial tutorial={tutorial} />
 
@@ -79,7 +79,7 @@ CSS 变量未声明时使用回退值；存在覆盖时使用覆盖值。切换�
 
 ### 如何读取与选择
 
-`oklch(L C H)` 中，L 表示明度，C 表示彩度，H 表示色相角度。本页 L 用 0–1 数值，H 用角度数字；黑白的彩度为 0。五组 50–950 色阶数字越大越暗；**Purple 调阶数字越大越亮**，沿用其 [Material Web v0.192 来源](https://github.com/material-components/material-web/blob/main/tokens/versions/v0_192/_md-ref-palette.scss)的编号。不同家族不能按同一个数字互换，也不能访问不存在的 `purple[600]`。这七档只公开现有值，未插值补齐完整调阶。
+`oklch(L C H)` 中，L 表示明度，C 表示彩度，H 表示色相角度。本页 L 用 0–1 数值，H 用角度数字。黑白的彩度为 0。上面列出的 50–950 色阶数字越大越暗。**Purple 调阶数字越大越亮**，沿用其 [Material Web v0.192 来源](https://github.com/material-components/material-web/blob/main/tokens/versions/v0_192/_md-ref-palette.scss)的编号。不同家族不能按同一个数字互换，也不能访问不存在的 `purple[600]`。这七档只公开现有值，未插值补齐完整调阶。
 
 | 场景 | 选用方法 | 需要确认 |
 | --- | --- | --- |
@@ -117,8 +117,9 @@ const label = css`color: ${token.color.text.primary};`;
 | 相邻控件 | `space.component-gap` | `space.2`，8px | 同一任务中的操作，窄屏可换行 |
 | 垂直内容项 | `space.stack-gap` | `space.3`，12px | 保持同组节奏，错误文案加入后仍有归属 |
 | 内容分段 | `space.section-gap` | `space.4`，16px | 区分段落或区块 |
-| 卡片内部 | `space.card-padding` | `space.5`，20px | 四边留白表达容器范围 |
-| 组间与页面内边距 | `space.group-gap` / `space.page-padding` | `space.6`，24px | 大关系应比组内更疏，不用空元素撑开 |
+| 卡片内部 | `space.card-padding` | `space.4`，16px | 四边留白表达容器范围 |
+| 页面内边距 | `space.page-padding` | `space.4`，16px | 让内容与页面边缘保持距离 |
+| 组间距 | `space.group-gap` | `space.6`，24px | 组间距应大于组内间距 |
 
 <TokenReference group="space" />
 
@@ -303,16 +304,16 @@ const stickyToolbar = css`
 
 ```toml
 # L1 · rc-token-global 的 [token] 内容
-space.5 = "20px"
+space.4 = "16px"
 
 # L2 · rc-token-semantic 的 [token] 内容
-space.card-padding = "$ref(space.5)"
+surface.card.padding.medium = "$ref(space.4)"
 
 # L3 · rc-card 的 [token] 内容
-size.medium.padding = "$ref(space.card-padding)"
+size.medium.padding = "$ref(surface.card.padding.medium)"
 ```
 
-这条链路始终描述同一个值：L1 的 20px 被 L2 命名为卡片内边距，再被 L3 的中等尺寸 Card 引用。Card 源码把 `size.medium.padding` 连接到容器的 CSS padding，最终形成内容与卡片边缘之间的留白。其他尺寸可以选择不同映射。
+L2 将 L1 的 16px 指定为中等尺寸卡片的内边距。Card 通过 L3 的 `size.medium.padding` 使用这个值。小号和大号卡片分别引用 `surface.card.padding.small` 和 `surface.card.padding.large`。
 
 L2 的构建 imports 指向全局令牌包，L3 指向语义令牌包，`$ref()` 因而能引用上层。修改 L1 的这档尺度会影响多个消费者；只想调整某个组件时，先检查其 L3 角色。
 

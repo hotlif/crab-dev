@@ -104,9 +104,18 @@
             "title": "AutoSizer 自适应容器",
             "family": "foundation",
             "category": "utility",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "not-applicable"
+            },
+            "stability": {
+                "revision": "af69e5d5b50ac33d6680df33f04c16a8231f8749",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "engineering",
+                    "behavior"
+                ]
             }
         },
         {
@@ -159,9 +168,18 @@
             "title": "Button 按钮",
             "family": "base",
             "category": "general",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "af69e5d5b50ac33d6680df33f04c16a8231f8749",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "engineering",
+                    "behavior"
+                ]
             }
         },
         {
@@ -236,9 +254,18 @@
             "title": "ConfigProvider 全局配置",
             "family": "foundation",
             "category": "primitive",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "af69e5d5b50ac33d6680df33f04c16a8231f8749",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "engineering",
+                    "behavior"
+                ]
             }
         },
         {
@@ -357,9 +384,18 @@
             "title": "Hooks 通用钩子",
             "family": "foundation",
             "category": "primitive",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "not-applicable"
+            },
+            "stability": {
+                "revision": "af69e5d5b50ac33d6680df33f04c16a8231f8749",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "engineering",
+                    "behavior"
+                ]
             }
         },
         {
@@ -577,9 +613,18 @@
             "title": "Spin 加载中",
             "family": "base",
             "category": "feedback",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "af69e5d5b50ac33d6680df33f04c16a8231f8749",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "engineering",
+                    "behavior"
+                ]
             }
         },
         {
@@ -665,9 +710,18 @@
             "title": "Theme 主题样式",
             "family": "foundation",
             "category": "primitive",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "af69e5d5b50ac33d6680df33f04c16a8231f8749",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "engineering",
+                    "behavior"
+                ]
             }
         },
         {
@@ -676,9 +730,18 @@
             "title": "Global Tokens 全局令牌",
             "family": "foundation",
             "category": "primitive",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "af69e5d5b50ac33d6680df33f04c16a8231f8749",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "engineering",
+                    "behavior"
+                ]
             }
         },
         {
@@ -687,9 +750,18 @@
             "title": "Semantic Tokens 语义令牌",
             "family": "foundation",
             "category": "primitive",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "af69e5d5b50ac33d6680df33f04c16a8231f8749",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "engineering",
+                    "behavior"
+                ]
             }
         },
         {

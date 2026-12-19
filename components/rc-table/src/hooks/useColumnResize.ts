@@ -13,8 +13,18 @@ function revealResizeHandle(handle: HTMLElement, win: Window) {
     if (!scale) return;
     const css = win.getComputedStyle(viewport);
     const left = rect.left + (parseFloat(css.getPropertyValue('--rc-table-fixed-left-width')) || 0) * scale;
-    const right = rect.right - (parseFloat(css.getPropertyValue('--rc-table-fixed-right-width')) || 0) * scale;
+    let right = rect.right - (parseFloat(css.getPropertyValue('--rc-table-fixed-right-width')) || 0) * scale;
     const bounds = handle.getBoundingClientRect();
+    // Virtual overlays its scrollbar beside the scroll box, so clientWidth
+    // includes pixels that cannot receive pointer events. Use the visible
+    // track's actual edge, including theme sizing and transforms.
+    const centerY = bounds.top + bounds.height / 2;
+    for (let overlay = viewport.nextElementSibling; overlay; overlay = overlay.nextElementSibling) {
+        const track = overlay.getBoundingClientRect();
+        if (track.right >= right && track.left < right && track.top <= centerY && track.bottom > centerY) {
+            right = track.left;
+        }
+    }
     if (right - left < bounds.width) return;
     if (bounds.left < left) viewport.scrollLeft += Math.floor((bounds.left - left) / scale);
     else if (bounds.right > right) viewport.scrollLeft += Math.ceil((bounds.right - right) / scale);

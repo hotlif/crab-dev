@@ -1,4 +1,4 @@
-import { useRef, useCell } from "@crab-dev/aot-dom";
+import { useRef, useCell, useLayoutEffect } from "@crab-dev/aot-dom";
 import { css, cx } from "@crab-dev/css";
 import { useResizeObserver } from "@crab-dev/rc-hooks";
 
@@ -35,22 +35,26 @@ const AutoSizer = ({
         height: defaultHeight,
     });
 
-    useResizeObserver(containerRef, (entry) => {
-        const { width, height } = entry.contentRect;
-
-        const newSize: Size = {
-            width: disableWidth ? defaultWidth : Math.round(width),
-            height: disableHeight ? defaultHeight : Math.round(height),
-        };
-
+    // 配置变化不会触发 ResizeObserver。禁用期间也记录两轴，以便恢复最新测量值（包括 0）。
+    let measuredWidth: number | undefined;
+    let measuredHeight: number | undefined;
+    const commitSize = () => {
+        const width = disableWidth ? defaultWidth : measuredWidth ?? defaultWidth;
+        const height = disableHeight ? defaultHeight : measuredHeight ?? defaultHeight;
         const committed = size();
-        if (newSize.width === committed.width && newSize.height === committed.height) {
-            return;
-        }
+        if (width === committed.width && height === committed.height) return;
 
-        setSize(newSize);
-        onResize?.(newSize);
+        const next = { width, height };
+        setSize(next);
+        onResize?.(next);
+    };
+
+    useResizeObserver(containerRef, ({ contentRect }) => {
+        measuredWidth = Math.round(contentRect.width);
+        measuredHeight = Math.round(contentRect.height);
+        commitSize();
     });
+    useLayoutEffect(commitSize, () => [disableWidth, disableHeight, defaultWidth, defaultHeight]);
 
     return (
         <div

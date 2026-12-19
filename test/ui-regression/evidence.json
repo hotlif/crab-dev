@@ -2,7 +2,7 @@
   "browser": "Chromium 156.0.8078.79",
   "packages": {
     "rc-card": {
-      "fingerprint": "b1ce1f25b803d6570c199790ccdf67aabc775759a186880bb8910b4f32e8f47d",
+      "fingerprint": "08af2383f7a42dec380c6ea70715ba4dfb4408f788e4cdba59914dadb5839bae",
       "results": [
         {
           "demo": "clickable",
@@ -22,7 +22,7 @@
       ]
     },
     "rc-select": {
-      "fingerprint": "fa1e7792b3653e61cc1d5b57130f588f95b41b77dd4cffee1391204f2d732d21",
+      "fingerprint": "943cd63422099468e65f1491bf5f9fc7b65f6089754bcda15616c91bad1abd48",
       "results": [
         {
           "demo": "searchable",
@@ -32,7 +32,7 @@
       ]
     },
     "rc-pagination": {
-      "fingerprint": "49848536005eb7de3fbc85917223349f8158ed71e184b26f9352d0ad2fe6a09d",
+      "fingerprint": "0be7c61b968c81386b82fdc473399b01dd698a881b49d1fb16f9493113847be8",
       "results": [
         {
           "demo": "quick-jumper",
@@ -52,7 +52,7 @@
       ]
     },
     "rc-cron-picker": {
-      "fingerprint": "9712458166ed6530c6e818a96f7e5843ba357475691da2b0c8eb2a650258fc64",
+      "fingerprint": "da8a24b6e394fe637451a8cbffbe7f6edacb693b33e760b24925f40a6f9999a7",
       "results": [
         {
           "demo": "basic",
@@ -62,7 +62,7 @@
       ]
     },
     "rc-date-picker": {
-      "fingerprint": "b922f7e41cd4f0dfff640bf6cb4bdccc6bd3fc1b9464aa9eb4b56e3e89934ee1",
+      "fingerprint": "a22af8d8c4efc564f45524098afb5faeb38aac9b49275a71510eba23f932102e",
       "results": [
         {
           "demo": "datePicker",
@@ -87,7 +87,7 @@
       ]
     },
     "rc-form": {
-      "fingerprint": "495c325bf1594f1fb39b5e04cf2896125852565b3455b219a1b2793dcdfd3ef3",
+      "fingerprint": "0824e102ce4207e953ac80274d5f688a896613498c1a01305e0f9b15ed9f8fba",
       "results": [
         {
           "demo": "validation",
@@ -97,7 +97,7 @@
       ]
     },
     "rc-tree": {
-      "fingerprint": "8ba66189f45f3d6220691a11e535332c48a4fa5193cfae8e71c290b1c8ee60fe",
+      "fingerprint": "ccc38d680522c23c11e7fa583ffe5618d88f2794f8c895dc1791c5ee4454cbb9",
       "results": [
         {
           "demo": "keyboard",
@@ -122,7 +122,7 @@
       ]
     },
     "rc-table": {
-      "fingerprint": "c86b639177ff349bd1bd10b70bb57a2ad8a35c2c22ac15b0a51ddc6f627f9780",
+      "fingerprint": "b29fb4396d6ea459a0aace68277b9580a6cb9f0e2f5720e6ac3798627cbefd93",
       "results": [
         {
           "demo": "columnResize",
@@ -132,17 +132,22 @@
       ]
     },
     "rc-table-pro": {
-      "fingerprint": "3eec2f3e23c6270dcc8404caa5b93343dee594cb69af3bfce4c0c4c21696877d",
+      "fingerprint": "dae96cda780f656a8198443fb087fc23e4bdda7fa1d13aba605573717ecd8286",
       "results": [
         {
           "demo": "order-operations",
           "name": "订单表调宽手柄同步实际列宽",
           "passed": true
+        },
+        {
+          "demo": "order-operations",
+          "name": "快速调宽时手柄避开垂直滚动条",
+          "passed": true
         }
       ]
     },
     "rc-tooltip": {
-      "fingerprint": "664554298aa6250222f1211724e1798db447fa5d7f95f1c1dd9a6a239193eb77",
+      "fingerprint": "f25b2956f5d5228af16742c30697e497eefe8db28789b20eac4e2e3ea238c24d",
       "results": [
         {
           "demo": "basic",
@@ -152,7 +157,7 @@
       ]
     },
     "rc-drawer": {
-      "fingerprint": "ccb26933c3ab8c9d55036196e23df60ce693a8aaec1592755b2cb8f5e4b598a2",
+      "fingerprint": "4afc0e2ac81687dbc0b3b26793593e9fa0acdba80a9f6e67a51d50215337bb54",
       "results": [
         {
           "demo": "nested",
@@ -162,7 +167,7 @@
       ]
     },
     "rc-tabs": {
-      "fingerprint": "5df2bab6b30c722274b8a462761260e511ab1150ed50b0ad54f66a30f7ff07fd",
+      "fingerprint": "2c339cec96bb8ed5f5451169a19fff60c48cafb973304eb19f3d100de928f06b",
       "results": [
         {
           "demo": "closable",
@@ -172,7 +177,7 @@
       ]
     },
     "rc-empty": {
-      "fingerprint": "c12285ebb8ebe5e2e547eca577295baac91e374c4a35513e48cb37e0a949e40d",
+      "fingerprint": "9a588b9e963309e5f6ec59d1bee11b45327c7d0b8bf7ca0385de0986a39e29e9",
       "results": [
         {
           "demo": "visual-matrix",
@@ -182,7 +187,7 @@
       ]
     },
     "rc-alert": {
-      "fingerprint": "151167ce097a53aa0b2781d2cc1c907c7190a9e88c9c6383e45de65e4635d2b3",
+      "fingerprint": "7517d8e47b4ad5b0048c541d4f0682a7c844eecbec80f88f3ecce98055f41578",
       "results": [
         {
           "demo": "visual-matrix",
@@ -192,7 +197,7 @@
       ]
     },
     "rc-divider": {
-      "fingerprint": "1f34621b8be6d5cf0ab4019021a11273eb552202423364c8ce9cf4a9f4609af6",
+      "fingerprint": "fe00943ddc351f5fda560b88ee2cffcbf4b638d1246e1a86493312d50a930a7f",
       "results": [
         {
           "demo": "visual-matrix",
@@ -202,7 +207,7 @@
       ]
     },
     "rc-skeleton": {
-      "fingerprint": "3f5e546063237c25f1bf6d72d5c36aaa7eb0a524e13496b235a2be61b6a57662",
+      "fingerprint": "aab38a96819e3080247b1f1cbb77b994eec979adaefba0fe2659365da99a7188",
       "results": [
         {
           "demo": "visual-matrix",
@@ -217,7 +222,7 @@
       ]
     },
     "rc-color-picker": {
-      "fingerprint": "3bdcac0b4cd85bba28b8099f643ca37c99fadb9441b3c1ee6fd5a82431f9151c",
+      "fingerprint": "6f89cccb0ffa3177310b17c6ffeac4cf233415b4ad479d6de0baa15480129720",
       "results": [
         {
           "demo": "colorPicker",
@@ -237,7 +242,7 @@
       ]
     },
     "rc-prose": {
-      "fingerprint": "79a179bdd2eb3e8fcbfc67e44c46474d0bbc0cd9baf5a850e84eb2bec2f2d3c1",
+      "fingerprint": "404c29734fc59af3ce13bc39975786857eea468528dfbc93e3da2ac4794c44dc",
       "results": [
         {
           "demo": "basic",
@@ -257,7 +262,7 @@
       ]
     },
     "rc-button": {
-      "fingerprint": "cd2ef52a51ee9888d38d0720b61cd89a363084c814e6dcdc2b3d64ba11d0fffa",
+      "fingerprint": "4a4e32420e43bc45dcffe84b910ad1e9c87cc7713d6fd7c37b1a10f0658ddd72",
       "results": [
         {
           "demo": "loading",
@@ -278,11 +283,16 @@
           "demo": "visual-matrix",
           "name": "切换验收状态后加载环保持可见",
           "passed": true
+        },
+        {
+          "demo": "selected",
+          "name": "键盘和指针切换视图时选中项互斥",
+          "passed": true
         }
       ]
     },
     "rc-dialog": {
-      "fingerprint": "2a7ace1df605c653105a2029a9197ccba65de8b653c822ac677039cf73100338",
+      "fingerprint": "d07ffdf950fcdae95bdcd39912c2dc3f2037b2efc3446a9cb4711089a90848d9",
       "results": [
         {
           "demo": "visual-matrix",
@@ -292,6 +302,76 @@
         {
           "demo": "visual-matrix",
           "name": "异步取消时显示旋转指示环",
+          "passed": true
+        }
+      ]
+    },
+    "rc-spin": {
+      "fingerprint": "7978b7d0acea6ccd0b477b0aa890dd3dd82c1f12ded64e08307f8a631fd9a622",
+      "results": [
+        {
+          "demo": "wrapper",
+          "name": "遮罩有可访问的提示名并隔离草稿控件",
+          "passed": true
+        }
+      ]
+    },
+    "rc-hooks": {
+      "fingerprint": "46e433942a5668ada2c1f8e979f4d67c939ab0088401197b1ea688cfb43338e9",
+      "results": [
+        {
+          "demo": "use-countdown",
+          "name": "倒计时暂停、继续与中途重置",
+          "passed": true
+        }
+      ]
+    },
+    "rc-config-provider": {
+      "fingerprint": "f73af1e80543ab5b9794f5f6bcad0f136fc9911fa129c6588f799bcefa4fc984",
+      "results": [
+        {
+          "demo": "nested",
+          "name": "局部明暗与尺寸覆盖不污染相邻配置",
+          "passed": true
+        }
+      ]
+    },
+    "rc-auto-sizer": {
+      "fingerprint": "9af665f3e944f072e296a771e0252f20d13bf359ec3373f54362ca2b069bb5cd",
+      "results": [
+        {
+          "demo": "basic",
+          "name": "容器收窄和恢复时子内容跟随实际可用尺寸",
+          "passed": true
+        }
+      ]
+    },
+    "rc-theme": {
+      "fingerprint": "86aa35f822848ebe3a63373ed9e3454eec50e2e07d63ef541c0cf187527bc648",
+      "results": [
+        {
+          "demo": "light-dark",
+          "name": "浅深主题边界独立且文字对比度达标",
+          "passed": true
+        }
+      ]
+    },
+    "rc-token-global": {
+      "fingerprint": "9bdcc76b40f2f8ce19f286550b7bac821adf44fcd3061d191726aab0d8e85239",
+      "results": [
+        {
+          "demo": "base",
+          "name": "全局色板与尺度输出正确的色值、边长和圆角",
+          "passed": true
+        }
+      ]
+    },
+    "rc-token-semantic": {
+      "fingerprint": "85cd4f1820b32540b53f5e70e9d9c35efa28203ee1996086fb994a950d11313b",
+      "results": [
+        {
+          "demo": "base",
+          "name": "语义表面具有可读文字、实际边框与控件圆角",
           "passed": true
         }
       ]

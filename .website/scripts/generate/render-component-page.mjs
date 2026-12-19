@@ -226,6 +226,11 @@ export function createPage(canonicalSource, slug, demos, api, lesson, referenceT
     if (!frontmatterMatch) {
         throw new Error(`${slug}: index.mdx 缺少 TOML frontmatter`);
     }
+    // Wake 0.4 accepts four document statuses. Use the preceding supported
+    // stage for page metadata only. Badges and audits use the manifest directly.
+    const pageMetadata = frontmatterMatch[1]
+        .replace(/^status = "alpha"$/m, 'status = "experimental"')
+        .replace(/^status = "rc"$/m, 'status = "beta"');
     const body = normalized.slice(frontmatterMatch[0].length);
     const workbenchLink = /^\[打开[^\]]*工作台\]\([^\n)]*\/workbench\/\)\s*$/gm;
     if (slug === "rc-token-global") {
@@ -235,7 +240,7 @@ export function createPage(canonicalSource, slug, demos, api, lesson, referenceT
             .replace(/\{\/\* token-reference:([\w-]+) \*\/\}/g, '<TokenReference group="$1" />')
             .replace("{/* token-tutorial */}", "<Tutorial tutorial={tutorial} />");
         const tokenIndex = referenceTokens.map(entry => `${entry.key} · ${entry.value} · ${entry.expression} · ${entry.variable}`).join("\n\n");
-        return `${frontmatterMatch[1]}\n\n{/* ${GENERATED_MARKER} */}\n\nimport TokenReference from "../site/tokenReference.js";\nimport Tutorial from "../site/tutorial.js";\nimport { tutorial } from "../_generated_tutorials/${slug}.js";\nimport ComponentDemos from "../site/componentDemos.js";\nimport { demos } from "../_generated/${slug}.js";\n\n${content.trim()}\n\n<div hidden aria-hidden="true" data-docs-search-index="tokens">\n\n@crab-dev/rc-token-global\n\n${tokenIndex}\n\n</div>\n\n${createDemoSearchMetadata(demos).trimEnd()}\n`;
+        return `${pageMetadata}\n\n{/* ${GENERATED_MARKER} */}\n\nimport TokenReference from "../site/tokenReference.js";\nimport Tutorial from "../site/tutorial.js";\nimport { tutorial } from "../_generated_tutorials/${slug}.js";\nimport ComponentDemos from "../site/componentDemos.js";\nimport { demos } from "../_generated/${slug}.js";\n\n${content.trim()}\n\n<div hidden aria-hidden="true" data-docs-search-index="tokens">\n\n@crab-dev/rc-token-global\n\n${tokenIndex}\n\n</div>\n\n${createDemoSearchMetadata(demos).trimEnd()}\n`;
     }
     if (!body.match(workbenchLink)) {
         throw new Error(`${slug}: index.mdx 缺少工作台入口，无法确定预览插入位置`);
@@ -247,8 +252,8 @@ export function createPage(canonicalSource, slug, demos, api, lesson, referenceT
     const hasDemos = demos.length > 0;
     const heading = body.match(/^# [^\n]+/m)?.[0] ?? `# ${lesson?.title ?? slug}`;
     const frontmatter = description
-        ? frontmatterMatch[1].replace(/^description = .+$/m, `description = ${JSON.stringify(description)}`)
-        : frontmatterMatch[1];
+        ? pageMetadata.replace(/^description = .+$/m, `description = ${JSON.stringify(description)}`)
+        : pageMetadata;
     const imports = hasDemos || !lesson
         ? `import ComponentDemos from "../site/componentDemos.js";\nimport { demos } from "../_generated/${slug}.js";`
         : `import Tutorial from "../site/tutorial.js";\nimport { tutorial } from "../_generated_tutorials/${slug}.js";`;

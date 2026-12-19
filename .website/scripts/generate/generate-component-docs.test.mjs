@@ -39,6 +39,32 @@ import {
 
 const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "crab-docs-generator-"));
 const tests = [];
+test("Wake 页面元数据兼容六个生命周期，正文示例保持原样", () => {
+    for (const [status, expected] of Object.entries({
+        experimental: "experimental", alpha: "experimental", beta: "beta", rc: "beta", stable: "stable", deprecated: "deprecated",
+    })) {
+        const source = `+++
+title = "组件"
+kind = "component"
+status = "${status}"
++++
+
+# 组件
+
+[打开组件工作台](/components/rc-button/workbench/)
+
+<Demos glob="./demos/*.demo.tsx" />
+
+status = "alpha"
+`;
+        for (const slug of ["rc-button", "rc-token-global"]) {
+            const page = createPage(source, slug, [], null);
+            assert.ok(page.split("+++")[1].includes(`status = "${expected}"`), slug + " " + status);
+            if (slug === "rc-token-global") assert.ok(page.split("+++")[2].includes('status = "alpha"'));
+        }
+    }
+});
+
 test("稳定性详情覆盖每个包，缺失指标保留待测状态", async () => {
     const { stabilityDetails } = await import("./render-stability.mjs");
     const manifest = await loadLibraryManifest();

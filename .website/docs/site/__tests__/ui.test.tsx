@@ -1,4 +1,5 @@
 import { componentInfo } from "../../_generated/component-info.js";
+import { stability } from "../../_generated/stability.js";
 import { beforeAll, describe, expect, it, mock } from "@crab-dev/wake/test";
 import { fireEvent, render, renderComponent, screen, waitFor } from "@crab-dev/wake/test/dom";
 import { createContext, useEffect, useState, useContext, flushSync, type Child } from "@crab-dev/aot-dom";
@@ -208,7 +209,7 @@ describe("Wake 文档展示适配器", () => {
         await fireEvent.click(skip);
         expect(document.activeElement).toBe(screen.getByRole("main"));
     });
-    it("组件 gzip 体积只展示在版本号与复制安装命令之间", async () => {
+    it("版本与质量详情遵循组件评级，gzip 体积位于版本和安装命令之间", async () => {
         await render(<UI.Page {...common()} page={{ slug: "/components/rc-hooks", href: "/handbook/components/rc-hooks",
             title: "Hooks 通用钩子", description: "", status: "stable", draft: false, headings: [] }}
             breadcrumbs={[]} previous={null} next={null}><p>内容</p></UI.Page>);
@@ -221,7 +222,10 @@ describe("Wake 文档展示适配器", () => {
         const detail = await screen.findByRole("dialog", { name: /Hooks.*质量详情/ });
         expect(detail.textContent).toContain("@crab-dev/rc-hooks");
         expect(detail.textContent).toContain("分支覆盖率");
-        expect(detail.querySelector('[aria-current="step"]')?.textContent).toBe("Experimental");
+        const active = detail.querySelectorAll('[aria-current="step"]');
+        expect(active.length).toBe(1);
+        expect(active[0].textContent?.toLowerCase()).toBe(componentInfo["rc-hooks"].status);
+        expect(detail.textContent).toContain(`晋级 ${stability["rc-hooks"].next} 的条件`);
         expect(detail.querySelector('[aria-label="已满足"] svg')).toBeTruthy();
         expect(detail.querySelector('[aria-label="待验证"] svg')).toBeTruthy();
         expect(detail.querySelectorAll("a").length).toBe(2);

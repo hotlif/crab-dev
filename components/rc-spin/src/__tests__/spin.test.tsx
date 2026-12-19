@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, clock } from "@crab-dev/wake/test";
-import { render } from "@crab-dev/wake/test/dom";
+import { render, renderComponent } from "@crab-dev/wake/test/dom";
+import ConfigProvider from '@crab-dev/rc-config-provider';
 import { bind, flushSync, useCell } from '@crab-dev/aot-dom';
 import Spin from '../spin.js';
 
@@ -48,11 +49,39 @@ describe('Spin', () => {
             const { container } = await render(<Spin label="正在同步"/>);
             expect(container.querySelector('[role="status"]')?.getAttribute('aria-label')).toBe('正在同步');
         });
-        it('lets a visible tip serve as the accessible name instead of aria-label', async () => {
-            const { container } = await render(<Spin tip="正在加载数据"/>);
-            const status = container.querySelector('[role="status"]');
-            expect(container.textContent).toContain('正在加载数据');
-            expect(status?.getAttribute('aria-label')).toBeNull();
+        it('names each status with its own visible tip, including rich text and wrapped content', async () => {
+            const { container } = await render(<>
+                <Spin tip="正在加载数据" label="备用名称" />
+                <Spin tip={<strong>同步草稿</strong>}><input /></Spin>
+            </>);
+            const statuses = container.querySelectorAll('[role="status"]');
+            expect(statuses.length).toBe(2);
+            for (const [index, text] of ['正在加载数据', '同步草稿'].entries()) {
+                const status = statuses[index]!;
+                const tip = document.getElementById(status.getAttribute('aria-labelledby') ?? '');
+                expect(status.contains(tip)).toBe(true);
+                expect(tip?.textContent).toBe(text);
+                expect(status.hasAttribute('aria-label')).toBe(false);
+            }
+        });
+        it('updates the name as a tip appears and falls back to the label for empty tips', async () => {
+            const view = await renderComponent(Spin, { tip: 0, label: '同步中' });
+            const status = view.container.querySelector('[role="status"]')!;
+            const tipId = status.getAttribute('aria-labelledby');
+            expect(document.getElementById(tipId ?? '')?.textContent).toBe('0');
+            for (const tip of [null, false, '', '   ']) {
+                await view.updateProps({ tip, label: '同步中' });
+                expect(status.hasAttribute('aria-labelledby')).toBe(false);
+                expect(status.getAttribute('aria-label')).toBe('同步中');
+                expect(document.getElementById(tipId!)).toBeNull();
+            }
+            await view.updateProps({ tip: '上传中', label: '同步中' });
+            expect(status.hasAttribute('aria-label')).toBe(false);
+            expect(document.getElementById(status.getAttribute('aria-labelledby') ?? '')?.textContent).toBe('上传中');
+        });
+        it('uses the provider loading message when no tip or label is available', async () => {
+            const { container } = await render(<ConfigProvider locale="en-US"><Spin tip={null} /></ConfigProvider>);
+            expect(container.querySelector('[role="status"]')?.getAttribute('aria-label')).toBe('Loading');
         });
         it('renders nothing when not spinning', async () => {
             const { container } = await render(<Spin spinning={false}/>);
