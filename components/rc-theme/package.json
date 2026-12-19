@@ -1,6 +1,6 @@
 {
     "name": "@crab-dev/rc-theme",
-    "description": "三套设计体系的明暗与强制颜色映射",
+    "description": "提供 Crab UI 的浅色、深色和强制颜色主题样式",
     "packageManager": "yarn@4.18.0",
     "type": "module",
     "version": "3.0.1",

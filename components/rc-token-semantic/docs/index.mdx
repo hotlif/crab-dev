@@ -45,7 +45,7 @@ import type { ThemeColors, DesignSystem } from "@crab-dev/rc-token-semantic";
 
 const design: DesignSystem = "crab";
 const light: ThemeColors = designColorContract[design].light;
-const brand = light.brand.primary; // L1 Neutral 900 的 CSS 引用
+const brand = light.brand.primary; // L1 Tide 40 的 CSS 引用
 const onBrand = light.text.onBrand;
 ```
 
@@ -84,7 +84,15 @@ const onBrand = light.text.onBrand;
 
 ### 组件类别角色
 
-`selection`、`toggle` 与 `range` 控制选择类形状和状态；`field` 与 `picker` 控制标签、输入反馈和选择面板；`navigation` 控制分段轨道、页签和选中项；`overlay`、`feedback` 与 `status` 控制表面、消息与加载形态；`data` 控制表格、图表与分隔柄。L3 引用这些 L2 角色，三套风格在公共主题中成组覆盖，组件不按风格分支。实际对照见[三套风格](/guides/design-styles)。
+L3 通过 L2 角色引用 [Crab UI 设计规范](/guides/design-styles)中定义的样式。公共主题在设计边界统一设置这些角色。
+
+| 角色 | 用途 |
+| --- | --- |
+| `selection`、`toggle`、`range` | 选择类控件的形状和状态 |
+| `field`、`picker` | 标签、输入反馈和选择面板 |
+| `navigation` | 分段轨道、页签和选中项 |
+| `overlay`、`feedback`、`status` | 表面、消息与加载形态 |
+| `data` | 表格、图表与分隔柄 |
 
 ### 验收范围
 

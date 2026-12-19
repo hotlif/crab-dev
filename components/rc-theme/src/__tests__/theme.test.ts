@@ -1,4 +1,6 @@
 import { describe, expect, it } from "@crab-dev/wake/test";
+import { vars as globalVars } from "@crab-dev/rc-token-global";
+import { createBrandTheme, vars as semanticVars } from "@crab-dev/rc-token-semantic";
 import { readFile } from "node:fs/promises";
 import { designColorContract, designFieldContract, designShapeContract, designThemeSelectors, crabColorContract, themeSelectors } from "../theme-values.js";
 
@@ -334,6 +336,22 @@ describe("theme color contract", () => {
         expect(inner.matches(designThemeSelectors.crab.light)).toBe(false);
     });
 
+    it('uses only published variables in every stylesheet imported by the theme entry', async () => {
+        const entry = await readFile(new URL('../index.ts', import.meta.url), 'utf8');
+        const modules = [...entry.matchAll(/import\s+['"]\.\/([\w-]+)\.js['"]/g)].map(match => match[1]);
+        expect(modules).toContain('theme');
+        const published = new Set<string>([...Object.values(globalVars), ...Object.values(semanticVars)]);
+        const unknown = new Set<string>();
+        for (const name of modules) {
+            const source = await readFile(new URL(`../${name}.ts`, import.meta.url), 'utf8');
+            expect(source).not.toMatch(/--token-global-[\w-]+\s*:/);
+            for (const variable of source.match(/--token-(?:global|semantic)-[\w-]+/g) ?? []) {
+                if (!published.has(variable)) unknown.add(`${name}: ${variable}`);
+            }
+        }
+        expect([...unknown]).toEqual([]);
+    });
+
     it('resets every themed property across both modes', async () => {
         const source = await readFile(new URL('../theme.ts', import.meta.url), 'utf8');
         const ruleFor = (selector: string): string => {
@@ -344,6 +362,7 @@ describe("theme color contract", () => {
         const declarations = (selector: string) => [...ruleFor(selector).matchAll(/(--token-semantic-[\w-]+):/g)]
             .map(match => match[1]).sort();
         const crab = declarations(designThemeSelectors.crab.light);
+        const brand = createBrandTheme('#08c');
         expect(crab).toContain('--token-semantic-color-brand-primary');
         expect(crab).toContain('--token-semantic-color-selection-background');
         expect(crab).toContain('--token-semantic-shape-button');
@@ -361,7 +380,10 @@ describe("theme color contract", () => {
             for (const mode of ['light', 'dark'] as const) {
                 const selector = designThemeSelectors[design][mode];
                 expect(declarations(selector)).toEqual(crab);
+                for (const variable of Object.keys(brand[mode])) expect(crab).toContain(variable);
                 const rule = ruleFor(selector);
+                expect(rule).toContain('color-scheme: ' + mode + ';');
+                expect(rule).not.toContain(mode === 'light' ? '${color.dark.' : '${color.light.');
                 const colorReference = design === 'crab' ? 'color' : design;
                 expect(rule).toContain('--token-semantic-color-brand-primary: ${' + colorReference + '.' + mode + '.brand.primary};');
                 expect(rule).toContain('--token-semantic-shape-control: ${shape.' + design + '.shape.control};');
