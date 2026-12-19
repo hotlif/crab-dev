@@ -8,6 +8,7 @@ import { DEFAULT_SITE_DESIGN, SiteContext, TutorialDirectoryContext } from "../s
 import { categoryForPath, DocumentNavigationContext, navigationCategories } from "../navigationCategories.js";
 import type { NavigationCategory } from "../navigationCategories.js";
 import { consumeDocumentRecovery, DocumentRecoveryContext, rememberDocumentRecovery } from "./document-recovery.js";
+import { NavigationHost } from "./deferred.js";
 import { SearchReturnFocusContext } from "./search-return-focus.js";
 import "../siteStyles.js";
 import "../documentStyles.js";
@@ -69,8 +70,11 @@ export function Layout(props: UI.LayoutProps) {
     const [selection, setSelection] = useState<{ path: string; category: NavigationCategory | null } | null>(null);
     const routeCategory = () => categoryForPath(path()) ?? "start";
     const category = selection?.path === path() ? selection.category : routeCategory();
-    // Desktop navigation stays visible; only the mobile accordion can have no expanded category.
-    const navigation = { get category() { return routeCategory(); }, sidebarId,
+    // The drawer is destroyed on close. Keep its directory preferences for this layout only.
+    const mobileFinder = { query: "", filtering: false, purpose: false, collapsed: [] as string[] };
+    const navigation = {
+        mobileFinder, mobileExpanded: new Set<string>(), sidebarId,
+        get category() { return routeCategory(); },
         select: (value: NavigationCategory | null) => setSelection({ path: path(), category: value }) };
     // DOM reference for the in-page keyboard shortcut; it does not trigger routing.
     const content = useRef<HTMLDivElement>(null);
@@ -120,7 +124,10 @@ export function Layout(props: UI.LayoutProps) {
                     <div className={cx(responsiveStyles.topbar, "crab-docs-topbar")}>{props.header}</div>
                     <div className="crab-docs-grid">
                         <aside className={cx(layoutStyles.sidebar, "crab-docs-sidebar")} id={sidebarId} aria-label={navigationCategories.find(item => item.id === navigation.category)?.heading}>
-                            <div className={cx(layoutStyles.sidebarScroll, "crab-docs-sidebar-scroll")} key={navigation.category}>{bind(() => home() || catalog() ? null : props.navigation)}</div>
+                            <div className={cx(layoutStyles.sidebarScroll, "crab-docs-sidebar-scroll")} key={navigation.category}>
+                                {bind(() => home() || catalog() ? null : <NavigationHost>{props.navigation}</NavigationHost>,
+                                    () => [home(), catalog(), navigation.category])}
+                            </div>
                         </aside>
                         <DocumentRecoveryContext.Provider value={recovery}>
                             <div className={cx(baseStyles.content, layoutStyles.content, "crab-docs-content")} id={contentId} ref={content}
