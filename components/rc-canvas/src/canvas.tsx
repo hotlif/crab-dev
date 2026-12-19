@@ -202,6 +202,7 @@ function Canvas({
     // 首次生成字形时必须已经拿到正确 dpr。
     const dprRef = useRef(readDpr());
     // Mutable subscription bus: viewport changes do not rerender the component tree.
+    const sceneListenersRef = useRef(new Set<() => void>());
     const viewListenersRef = useRef(new Set<() => void>());
     const textListenersRef = useRef(new Set<(reason: 'scale' | 'dpr' | 'fonts') => void>());
     const textTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -599,6 +600,7 @@ function Canvas({
                 const id = nextIdRef.current++;
                 commandMapRef.current.set(id, { ...cmd, id } as DrawCommand);
                 commandsVersionRef.current++;
+                sceneListenersRef.current.forEach(listener => listener());
                 dirtyRef.current = true;
                 if (isAnimatedCommand(cmd)) animatedCountRef.current++;
                 return id;
@@ -607,6 +609,7 @@ function Canvas({
                 const prev = commandMapRef.current.get(id);
                 commandMapRef.current.set(id, { ...cmd, id } as DrawCommand);
                 commandsVersionRef.current++;
+                sceneListenersRef.current.forEach(listener => listener());
                 dirtyRef.current = true;
                 animatedCountRef.current +=
                     (isAnimatedCommand(cmd) ? 1 : 0) - (prev && isAnimatedCommand(prev) ? 1 : 0);
@@ -615,6 +618,7 @@ function Canvas({
                 const prev = commandMapRef.current.get(id);
                 commandMapRef.current.delete(id);
                 commandsVersionRef.current++;
+                sceneListenersRef.current.forEach(listener => listener());
                 dirtyRef.current = true;
                 if (prev && isAnimatedCommand(prev)) animatedCountRef.current--;
             },
@@ -677,6 +681,10 @@ function Canvas({
             containerRef: containerDivRef,
             exportPNG() {
                 return internalCanvasRef.current?.toDataURL('image/png') ?? '';
+            },
+            subscribeScene(listener) {
+                sceneListenersRef.current.add(listener);
+                return () => { sceneListenersRef.current.delete(listener); };
             },
             subscribeView(listener) {
                 viewListenersRef.current.add(listener);

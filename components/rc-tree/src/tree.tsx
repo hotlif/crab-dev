@@ -1,3 +1,4 @@
+import { createRequestScope } from '@crab-dev/rc-hooks/internal';
 import { ConfigBoundary, useConfig, componentDensityMetrics, densityStyles, type ConfigSize, type ConfigDensity } from '@crab-dev/rc-config-provider';
 import { bind, createPortal, useEffect, useLayoutEffect, useState, useRef, useId } from "@crab-dev/aot-dom";
 import type { Key, Component, Child, HTMLAttributes, DOMEvent, SetStateAction, Dispatch } from "@crab-dev/aot-dom";
@@ -93,7 +94,9 @@ interface TreeBaseProps extends Omit<
      * @param parentNode 父节点, 如果没有父节点, 则表示为 null
      * @returns 返回当前父节点下的节点信息 
      */
-    loadData?: (parentNode: Node | null) => Promise<Array<Node>>
+    loadData?: (parentNode: Node | null, signal?: AbortSignal) => Promise<Array<Node>>
+    /** 根节点或子节点加载失败。取消请求时不触发。 */
+    onLoadError?: (error: unknown, parentNode: Node | null) => void
 
     /**
      * 渲染右键菜单
@@ -224,6 +227,7 @@ const Tree: Component<TreeProps> = ({
     density: densityProp,
     defaultNodeHeight: nodeHeight,
     loadData,
+    onLoadError,
     onTreeNodeChange,
     onExpandedKeysChange,
     rendererContextMenu,
@@ -295,17 +299,41 @@ const Tree: Component<TreeProps> = ({
         onDragStart, onDragMove, onDragOver, onDragEnd, onDragCancel,
     }));
 
-    useEffect(() => {
-        if (loadData) {
-            loadDataFunc({
-                parentNode: null,
-                loadData,
-                expandedKeys
-            }).then((nodes) => {
-                onTreeNodeChange?.(nodes)
+    const requests = createRequestScope<Node["id"] | null>();
+    const load = async (parentNode: Node | null) => {
+        const request = requests.start(parentNode?.id ?? null);
+        try {
+            const nodes = await loadDataFunc({ parentNode, loadData, expandedKeys, signal: request.signal });
+            if (request.signal.aborted) return;
+            if (!parentNode) {
+                onTreeNodeChange(nodes);
+                return;
+            }
+            onTreeNodeChange(previous => {
+                const parent = previous.find(item => item.id === parentNode.id);
+                if (parent?.loadState !== LoadStateType.LOADING) return previous;
+                return [...previous.map(item => item === parent
+                    ? { ...item, loadState: LoadStateType.LOADING_COMPLETED } : item), ...nodes];
             });
+        } catch (error) {
+            if (request.signal.aborted) return;
+            if (parentNode) {
+                onTreeNodeChange(previous => previous.map(item =>
+                    item.id === parentNode.id && item.loadState === LoadStateType.LOADING
+                        ? { ...item, loadState: LoadStateType.UNLOADED } : item));
+            }
+            onLoadError?.(error, parentNode);
+        } finally {
+            request.finish();
         }
+    };
 
+    useLayoutEffect(() => {
+        if (loadData) void load(null);
+        return () => requests.clear();
+    }, () => [loadData]);
+
+    useEffect(() => {
         const onClick = (event: globalThis.MouseEvent) => {
             if (!contextMenuDivRef.current?.contains(event.target as globalThis.Node)) {
                 contextMenuNode.current = null;
@@ -406,22 +434,7 @@ const Tree: Component<TreeProps> = ({
                 );
             })
 
-            loadDataFunc({
-                parentNode: e.node,
-                loadData,
-                expandedKeys
-            }).then((nodes) => {
-                onTreeNodeChange((oldNodes) => {
-                    return [
-                        ...oldNodes.map(element =>
-                            element.id === e.node.id
-                                ? { ...element, loadState: LoadStateType.LOADING_COMPLETED }
-                                : element
-                        ),
-                        ...nodes
-                    ];
-                })
-            });
+            void load(e.node);
         }
         const expanded = !expandedKeys.includes(e.node.id);
         setExpandedKeys(expanded ? [...expandedKeys, e.node.id] : expandedKeys.filter(key => key !== e.node.id), { reason: 'expand', node: e.node, event: e.event, expanded });

@@ -104,6 +104,32 @@ describe("TreeDataUtil", () => {
         });
     });
     describe("reloadChildrenByParent", () => {
+        it("resets failed loads and accepts a later retry", async () => {
+            const parent = treeData[0];
+            const error = new Error("offline");
+            const failed = util.reloadChildrenByParent({
+                parent, expandedKeys: [], loadData: async () => { throw error; },
+            });
+            expect(await failed.catch(reason => reason)).toBe(error);
+            expect(treeData[0].loadState).toBe(LoadStateType.UNLOADED);
+            await util.reloadChildrenByParent({
+                parent: treeData[0], expandedKeys: [], loadData: async () => [createNode("child")],
+            });
+            expect(treeData[0].loadState).toBe(LoadStateType.LOADING_COMPLETED);
+            expect(treeData[treeData.length - 1].id).toBe("child");
+        });
+        it("discards stale root loads", async () => {
+            let finish!: (nodes: Node[]) => void;
+            const slow = util.reloadChildrenByParent({
+                parent: null, expandedKeys: [], loadData: () => new Promise(resolve => { finish = resolve; }),
+            });
+            await util.reloadChildrenByParent({
+                parent: null, expandedKeys: [], loadData: async () => [createNode("new")],
+            });
+            finish([createNode("old")]);
+            await slow;
+            expect(treeData.map(node => node.id)).toEqual(["new"]);
+        });
         it("reloads root children when parent is null", async () => {
             const loadData = mock.fn(() => Promise.resolve([createNode("new-1"), createNode("new-2")]));
             await util.reloadChildrenByParent({
@@ -389,4 +415,14 @@ describe("loadDataFunc", () => {
         });
         expect(result[0].parent).toBe(parent);
     });
+});
+
+it('stops recursive lazy loading when cancelled', async () => {
+    const controller = new AbortController();
+    const loadData = mock.fn(async () => {
+        controller.abort();
+        return [createNode('a')];
+    });
+    await loadDataFunc({ parentNode: null, expandedKeys: ['a'], loadData, signal: controller.signal });
+    expect(loadData).toHaveBeenCalledTimes(1);
 });

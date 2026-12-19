@@ -66,6 +66,12 @@ it('Minimap 保持逻辑尺寸，原位更新定位、主题像素和显示分�
         expect([canvas.width, canvas.height]).toEqual([312, 200]);
         expect(pixel()).toEqual([255, 0, 0, 255]);
 
+        // A marker survives idle frames, then the theme invalidation repaints it.
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        await nextFrame();
+        await nextFrame();
+        expect(pixel()).toEqual([0, 0, 0, 0]);
+
         changeTheme!();
         flushSync();
         await nextFrame();

@@ -1,3 +1,4 @@
+import { createLruCache } from '@crab-dev/rc-hooks/internal';
 import token from './token.js';
 import { parseColor } from './math/color.js';
 
@@ -98,8 +99,8 @@ const COLOR_FIELDS = [
     'minimapImageFallback',
 ] as const satisfies readonly (keyof CanvasPalette)[];
 
-const warnedInvalidValues = new Set<string>();
-let resolvedValueCaches = new WeakMap<HTMLElement, Map<string, string>>();
+const warnedInvalidValues = createLruCache<string, boolean>(128);
+let resolvedValueCaches = new WeakMap<HTMLElement, ReturnType<typeof createLruCache<string, string>>>();
 
 export function clearCanvasColorResolutionCache(probe?: HTMLElement | null): void {
     if (probe) {
@@ -109,10 +110,10 @@ export function clearCanvasColorResolutionCache(probe?: HTMLElement | null): voi
     resolvedValueCaches = new WeakMap();
 }
 
-function resolutionCache(probe: HTMLElement): Map<string, string> {
+function resolutionCache(probe: HTMLElement): ReturnType<typeof createLruCache<string, string>> {
     const existing = resolvedValueCaches.get(probe);
     if (existing) return existing;
-    const created = new Map<string, string>();
+    const created = createLruCache<string, string>(2048);
     resolvedValueCaches.set(probe, created);
     return created;
 }
@@ -123,8 +124,8 @@ function warnInvalidValue(field: string, value: string, fallback: string): void 
     }).process;
     if (runtimeProcess?.env?.NODE_ENV === 'production') return;
     const key = `${field}\u0000${value}`;
-    if (warnedInvalidValues.has(key)) return;
-    warnedInvalidValues.add(key);
+    if (warnedInvalidValues.get(key)) return;
+    warnedInvalidValues.set(key, true);
     console.warn(`[rc-canvas] palette.${field} 无法解析颜色 “${value}”，已回退为 “${fallback}”。`);
 }
 

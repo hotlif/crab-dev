@@ -5,6 +5,7 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: string]: DocsTypePlaceholder;
     readonly [key: number]: DocsTypePlaceholder;
 };
+type AbortSignal = DocsTypePlaceholder;
 type Array<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type Child = DocsTypePlaceholder;
 type ConfigDensity = DocsTypePlaceholder;
@@ -85,7 +86,12 @@ export interface TreeProps {
     /**
      * 加载节点信息
      */
-    "loadData"?: (parentNode: Node | null) => Promise<Array<Node>>;
+    "loadData"?: (parentNode: Node | null, signal?: AbortSignal) => Promise<Array<Node>>;
+
+    /**
+     * 根节点或子节点加载失败。取消请求时不触发。
+     */
+    "onLoadError"?: (error: unknown, parentNode: Node | null) => void;
 
     /**
      * 渲染右键菜单

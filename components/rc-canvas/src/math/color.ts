@@ -1,7 +1,8 @@
+import { createLruCache } from '@crab-dev/rc-hooks/internal';
 /** RGBA 颜色，每通道归一化到 [0, 1] */
 export type ColorRGBA = [number, number, number, number];
 
-const colorCache = new Map<string, ColorRGBA>();
+const colorCache = createLruCache<string, ColorRGBA>(2048);
 
 /** 主题变化后清除已解析颜色，避免相同 CSS 表达式复用旧主题结果。 */
 export function clearColorCache(): void {

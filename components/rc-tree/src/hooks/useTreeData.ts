@@ -1,4 +1,4 @@
-import { type Dispatch, type SetStateAction, useRef, useState } from "@crab-dev/aot-dom";
+import { type Dispatch, type SetStateAction, useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import { TreeDataUtil } from "../util.js";
 import type { Node } from "../type.js";
 
@@ -8,6 +8,10 @@ const useTreeData = (initialData?: Node[] | (() => Node[])): [Node[], Dispatch<S
         treeData,
         onTreeNodeChange: setTreeData
     }));
+    useEffect(() => {
+        const api = treeApi.current;
+        return () => api.cancelLoads();
+    }, []);
     return [treeData, setTreeData, treeApi.current]
 }
 

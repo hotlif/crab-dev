@@ -144,6 +144,7 @@ export interface CanvasContextValue {
     setViewMatrix(mat: Float32Array): void;
 
     /** View/size changes for opt-in DOM overlays; drawing-only shapes do not subscribe. */
+    subscribeScene?(listener: () => void): () => void;
     subscribeView?(listener: () => void): () => void;
 
     /** Internal text invalidation: settled zoom, DPR and loaded fonts. */
