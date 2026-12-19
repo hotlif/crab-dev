@@ -73,15 +73,28 @@ export const core = [
     }),
     scenario('rc-auto-sizer', 'basic', '容器收窄和恢复时子内容跟随实际可用尺寸', async (root, page) => {
         const content = root.getByText(/^容器尺寸：/);
-        const measure = () => content.evaluate(el => el.parentElement.clientWidth);
-        await expect.poll(measure).toBeGreaterThan(0);
-        const original = await measure();
+        // ResizeObserver can replace the content node mid-resize. Read the
+        // parent and its rendered result together, from the same DOM snapshot.
+        const measuredWidth = () => content.evaluateAll(nodes => {
+            const el = nodes[0];
+            const width = el?.parentElement?.clientWidth;
+            if (nodes.length !== 1 || !width || el.textContent !== '容器尺寸：' + width + ' × 178 px') return 0;
+            return width;
+        });
         const viewport = page.viewportSize();
-        await page.setViewportSize({ ...viewport, width: viewport.width === 320 ? 520 : 720 });
-        await expect.poll(measure).not.toBe(original);
-        await expect(content).toHaveText('容器尺寸：' + await measure() + ' × 178 px');
+        let original = 0;
+        await expect.poll(async () => {
+            original = await measuredWidth();
+            return original;
+        }).toBeGreaterThan(0);
+        const grow = viewport.width === 320;
+        await page.setViewportSize({ ...viewport, width: grow ? 520 : 720 });
+        await expect.poll(async () => {
+            const width = await measuredWidth();
+            return grow ? width > original : width > 0 && width < original;
+        }).toBe(true);
         await page.setViewportSize(viewport);
-        await expect(content).toHaveText('容器尺寸：' + original + ' × 178 px');
+        await expect.poll(measuredWidth).toBe(original);
     }),
     scenario('rc-theme', 'light-dark', '浅深主题边界独立且文字对比度达标', async root => {
         const light = root.locator('section[data-theme="light"]');
