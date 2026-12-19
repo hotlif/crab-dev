@@ -33,6 +33,29 @@ function loadingButtons(slug, demo, name, count, trigger) {
     };
 }
 
+async function expectNoClickThrough(controls, count) {
+    await expect(controls).toHaveCount(count);
+    for (const control of await controls.all()) {
+        const result = await control.evaluateHandle(element => {
+            const parent = element.parentElement;
+            const abort = new AbortController();
+            const observed = { hit: false, bubbled: false };
+            parent.addEventListener('pointerdown', event => {
+                observed.hit = element.contains(event.target);
+            }, { capture: true, signal: abort.signal });
+            parent.addEventListener('click', () => { observed.bubbled = true; }, { signal: abort.signal });
+            return () => {
+                abort.abort();
+                return observed;
+            };
+        });
+        // Exercise the real hit target even when Playwright considers the control disabled.
+        await control.click({ force: true });
+        expect(await result.evaluate(read => read())).toEqual({ hit: true, bubbled: false });
+        await result.dispose();
+    }
+}
+
 function pendingDialog(action, label) {
     return {
         slug: 'rc-dialog', demo: 'visual-matrix', name: '异步' + label + '时显示旋转指示环',
@@ -47,7 +70,30 @@ function pendingDialog(action, label) {
 }
 
 export const loading = [
-    loadingButtons('rc-button', 'loading', '五种按钮显示等大的旋转指示环', 5),
+    {
+        slug: 'rc-button', demo: 'loading', name: '五种按钮显示等大的旋转指示环，点击不穿透父级',
+        checkSite: true,
+        async run(page, root = page.locator('.demo-default-preview')) {
+            await expectLoadingRings(root, 5);
+            await expectNoClickThrough(root.locator('button[aria-busy="true"]'), 5);
+        },
+    },
+    {
+        slug: 'rc-button', demo: 'disabled', name: '禁用按钮的点击不穿透父级', checkSite: true,
+        async run(page, root = page.locator('.demo-default-preview')) {
+            await expectNoClickThrough(root.locator('button:disabled'), 5);
+        },
+    },
+    {
+        slug: 'rc-button', demo: 'link-button', name: '禁用链接不响应点击或导航', checkSite: true,
+        async run(page, root = page.locator('.demo-default-preview')) {
+            const link = root.getByRole('link', { name: '禁用链接' });
+            await expect(link).toHaveAttribute('tabindex', '-1');
+            await expect(link).toHaveAttribute('aria-disabled', 'true');
+            await expect(link).not.toHaveAttribute('href');
+            await expectNoClickThrough(link, 1);
+        },
+    },
     loadingButtons('rc-button', 'danger', '危险操作的加载环继承前景色', 1),
     loadingButtons('rc-button', 'icon', '图标按钮切换到加载状态', 3, '显示加载状态'),
     loadingButtons('rc-skeleton', 'loaded', '重新加载时按钮显示旋转指示环', 1, '重新加载'),
