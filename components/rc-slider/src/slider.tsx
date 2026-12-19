@@ -66,6 +66,7 @@ const Slider: Component<SliderProps> = ({
     onValueChange,
     disabled = false,
     onKeyDown,
+    onLostPointerCapture,
     tabIndex,
     'aria-disabled': ariaDisabled,
     ...restProps
@@ -79,7 +80,7 @@ const Slider: Component<SliderProps> = ({
     const size = () => sizeProp ?? (config.size === 'large' ? 's' : 'xs');
     // Mutable instance state: DOM geometry and CSS variables are updated after commit.
     const containerRef = useRef<HTMLDivElement>(null);
-    const [isDragging, setIsDragging] = useState(false);
+    const [dragPointer, setDragPointer] = useState<number | null>(null);
     const scale = () => 10 ** Math.max(getPrecision(step), getPrecision(min), getPrecision(max));
     const unavailable = () => disabled || ariaDisabled === true || ariaDisabled === 'true' || max <= min;
     const boundedValue = () => Math.max(min, Math.min(max, value));
@@ -111,23 +112,23 @@ const Slider: Component<SliderProps> = ({
     };
 
     const handlePointerDown = (e: DOMEvent<HTMLDivElement, PointerEvent>) => {
-        if (unavailable() || e.button !== 0) return;
+        if (unavailable() || e.button !== 0 || dragPointer !== null) return;
         e.preventDefault();
         e.currentTarget.focus();
-        setIsDragging(true);
-        updateValue(e.clientX, e);
         e.currentTarget.setPointerCapture(e.pointerId);
+        setDragPointer(e.pointerId);
+        updateValue(e.clientX, e);
     };
 
     const handlePointerMove = (e: DOMEvent<HTMLDivElement, PointerEvent>) => {
-        if (isDragging) {
+        if (dragPointer === e.pointerId) {
             updateValue(e.clientX, e);
         }
     };
 
     const handlePointerUp = (e: DOMEvent<HTMLDivElement, PointerEvent>) => {
-        if (isDragging) {
-            setIsDragging(false);
+        if (dragPointer === e.pointerId) {
+            setDragPointer(null);
             e.currentTarget.releasePointerCapture(e.pointerId);
         }
     };
@@ -243,6 +244,10 @@ const Slider: Component<SliderProps> = ({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
+            onLostPointerCapture={e => {
+                if (e.target === e.currentTarget && dragPointer === e.pointerId) setDragPointer(null);
+                onLostPointerCapture?.(e);
+            }}
         >
             <div
                 data-slot="slider-rail"
@@ -290,7 +295,7 @@ const Slider: Component<SliderProps> = ({
             >
                 <div
                     data-slot="slider-halo"
-                    data-is-dragging={isDragging}
+                    data-is-dragging={dragPointer !== null}
                     className={css`
                         position: absolute;
                         top: 50%;
@@ -317,7 +322,7 @@ const Slider: Component<SliderProps> = ({
                 />
                 <div
                     data-slot="slider-handle"
-                    data-is-dragging={isDragging}
+                    data-is-dragging={dragPointer !== null}
                     className={() => css`
                         position: relative;
                         box-sizing: border-box;
