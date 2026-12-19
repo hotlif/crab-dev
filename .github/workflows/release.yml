@@ -38,12 +38,24 @@ jobs:
           echo "current=false" >> "$GITHUB_OUTPUT"
           echo "Skipping release: a newer canary commit is awaiting verification."
         fi
+    # Use a short-lived, repository-scoped installation token when configured.
+    # The default GITHUB_TOKEN may leave version PR checks waiting for approval.
+    - name: Authenticate the release bot
+      id: bot
+      if: steps.verified.outputs.current == 'true' && vars.RELEASE_APP_ID != ''
+      uses: actions/create-github-app-token@v2
+      with:
+        app-id: ${{ vars.RELEASE_APP_ID }}
+        private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+        permission-contents: write
+        permission-pull-requests: write
     - uses: actions/checkout@v7
       if: steps.verified.outputs.current == 'true'
       with:
         ref: ${{ github.event.workflow_run.head_sha }}
         lfs: true
         fetch-depth: 0
+        token: ${{ steps.bot.outputs.token || github.token }}
     - name: Setup Node
       if: steps.verified.outputs.current == 'true'
       uses: actions/setup-node@v7
@@ -67,7 +79,7 @@ jobs:
       if: steps.verified.outputs.current == 'true'
       uses: changesets/action@v2
       with:
-        github-token: ${{ github.token }}
+        github-token: ${{ steps.bot.outputs.token || github.token }}
         pr-base-branch: canary
         version-script: yarn changeset:version
         publish-script: yarn changeset:release
@@ -75,6 +87,6 @@ jobs:
         pr-title: "chore(repo): version packages"
       env:
         CRAB_VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
-        GITHUB_TOKEN: ${{ github.token }}
+        GITHUB_TOKEN: ${{ steps.bot.outputs.token || github.token }}
         NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         HUSKY: "0"
