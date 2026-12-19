@@ -27,9 +27,26 @@
                 "保存 ZonedDateTime，展示时只提取日期部分。"
             ],
             "source": "rc-date-picker/step-2.tsx"
+        },
+        {
+            "id": "step-3",
+            "title": "一次确认统计区间",
+            "goal": "用 RangePicker 选择起止日期，并在确认后读取两个业务日期。",
+            "why": "选择第一天后区间仍不完整。把起止值一起提交，可以避免报表提前刷新。",
+            "instruction": "选择“近 7 天”并确认，再次打开面板选择另一个区间后按 Escape。",
+            "expected": "确认后输出所选区间。取消第二次选择时，之前的日期保持不变。",
+            "changes": [
+                "从日期包具名导入 RangePicker 和 RangePickerValue。",
+                "将单个日期状态改为两个 ZonedDateTime 组成的只读元组，清空时保存 null。"
+            ],
+            "source": "rc-date-picker/step-3.tsx"
         }
     ],
     "faq": [
+        {
+            "question": "DatePicker 的 range 和 RangePicker 有什么区别？",
+            "answer": "range 限定可选日期的上下界。选择一段时间时请使用 RangePicker，并通过 value 接收两个端点。需要精确到时分时开启 showTime。"
+        },
         {
             "question": "运行环境需要什么？",
             "answer": "运行环境需要提供 Temporal。组件不再内置兼容实现，请在使用前检查 globalThis.Temporal 是否可用。"

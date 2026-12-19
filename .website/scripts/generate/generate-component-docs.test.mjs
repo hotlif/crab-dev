@@ -39,6 +39,15 @@ import {
 
 const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "crab-docs-generator-"));
 const tests = [];
+test("区间选择可从日期组件目录找到，报告交付相关原型均可独立导航", async () => {
+    const overview = JSON.parse(await readFile(new URL("../../content/catalog/overview.json", import.meta.url), "utf8"));
+    assert.match(overview["rc-date-picker"], /RangePicker/);
+    const navigation = createLibraryNavigation(await loadLibraryManifest());
+    for (const route of ["date-picker", "icon", "progress", "upload"]) {
+        assert.ok(navigation.includes(`"design/${route}"`), route);
+    }
+});
+
 test("Wake 页面元数据兼容六个生命周期，正文示例保持原样", () => {
     for (const [status, expected] of Object.entries({
         experimental: "experimental", alpha: "experimental", beta: "beta", rc: "beta", stable: "stable", deprecated: "deprecated",
