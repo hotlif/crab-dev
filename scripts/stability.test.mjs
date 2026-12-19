@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { coverage, blockers, levels } from "./stability.mjs";
 
-const facts = { unit: 5, visual: 2, demos: 2, docs: true, coverage: { lines: 90, branches: 85 } };
+const facts = { performance: { measured: true, passed: true, stress: true, sustained: true }, unit: 5, visual: 2, demos: 2, docs: true, coverage: { lines: 90, branches: 85 } };
 const review = {
     p0: 0, p1: 0, api: "frozen", days: 90, projects: 3,
     checks: ["engineering", "behavior", "docs", "accessibility", "browsers", "performance", "compatibility", "visual"],
@@ -60,4 +60,19 @@ test("dialog checklist matches the Alpha gate and excludes later requirements", 
     assert.deepEqual(checks.filter(([, met]) => !met).map(([label]) => label), missing);
     assert.ok(checks.some(([label, met]) => label === "行覆盖率 ≥ 60%" && met));
     assert.ok(!checks.some(([label]) => label.includes("分支覆盖率")));
+});
+
+test("performance evidence is cumulative from Alpha through Stable", () => {
+    const evidence = {};
+    for (const [status, key] of Object.entries({ alpha: "measured", beta: "passed", rc: "stress", stable: "sustained" })) {
+        const check = () => blockers({ ...entry, status }, { ...facts, performance: evidence });
+        assert.ok(check().length);
+        evidence[key] = true;
+        assert.deepEqual(check(), []);
+    }
+});
+
+test("global tokens skip UI coverage but cannot skip the package size gate", () => {
+    const token = { ...entry, slug: "rc-token-global", status: "alpha" };
+    assert.ok(blockers(token, { ...facts, performance: null }).includes("令牌产物已测量"));
 });

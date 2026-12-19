@@ -1,6 +1,17 @@
 # crab-dev 组件性能评测与回归检测方案
 
-**状态为设计提案。** 本文列出的 `perf:*` 命令、文件布局和工作流变更均待实现。样本量、阈值及案例数值用于试点，尚未经过 CI 校准。
+## 已实现的全量检查
+
+- `yarn test:performance` 对照产品清单验证注册表，拒绝缺包、重复标识和未定义预算。
+- 先运行 `yarn build:library` 和 `yarn test:browser:install`。运行 `yarn performance --build --trace` 生成当前版本的 `.tmp/performance/report.json`、摘要和独立追踪。也可以用 `CRAB_TEST_BROWSER_PATH` 指定 Chromium。
+- 单独复测使用 `yarn performance --build --package=rc-button`，结果写入 `.tmp/performance-local/rc-button`。局部运行禁止使用 `--record`。
+- CI 在同一台 Linux 机器上依次构建两个版本，用当前测试脚本分别采样。新包首轮使用绝对预算。其余包还需要通过同环境回退检查。测量异常或门槛未达标都会阻止合并。
+- `catalog.mjs` 登记需要重置的独立交互，`scenarios.mjs` 处理跨轮次的连续操作，`config.mjs` 保存预算及静态检查。两个令牌包单独统计 ESM 总字节数。
+- 公开报告按[官网说明](../../.website/docs/guides/performance.mdx)生成。对比结果基于当前机器，不能当作所有设备上的响应保证。
+
+## 原始设计提案
+
+以下保留设计阶段的规划。 本文列出的 `perf:*` 命令、文件布局和工作流变更均待实现。样本量、阈值及案例数值用于试点，尚未经过 CI 校准。
 
 ## 1. 评审时需要回答什么
 
