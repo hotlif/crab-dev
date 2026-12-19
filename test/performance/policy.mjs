@@ -15,9 +15,9 @@ export function evaluate(values, budget, baseline = null) {
 }
 
 // Recompute gates from raw samples. Never trust a stored pass flag.
-export function metricsFor(slug, run) {
+export function metricsFor(slug, run, plan = scenarios) {
     const metrics = [];
-    for (const scenario of scenarios.filter(s => s.slug === slug)) {
+    for (const scenario of plan.filter(s => s.slug === slug)) {
         const result = run?.results.find(r => r.slug === slug && r.id === scenario.id);
         if (!result) return [];
         for (const key of scenario.metrics) {
@@ -32,6 +32,14 @@ export function metricsFor(slug, run) {
         }
     }
     return metrics;
+}
+
+export function baselineFor(scenario, baseline) {
+    const { slug, id } = scenario;
+    if (baseline.added?.includes(slug) || baseline.addedScenarios?.includes(slug + '/' + id)) return undefined;
+    const previous = metricsFor(slug, baseline, [scenario]);
+    if (previous.length !== scenario.metrics.length) throw Error('Missing baseline for ' + slug + '/' + id);
+    return Object.fromEntries(previous.map(m => [m.key, m.value]));
 }
 
 function hasComparison(run, metrics) {

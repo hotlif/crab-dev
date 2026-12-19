@@ -118,4 +118,112 @@ export const core = [
         await expect(surface).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
         await checkContrast(surface);
     }),
+    scenario('rc-icon', 'gallery', '按名称筛选图标，清空后恢复图标列表', async root => {
+        const input = root.getByLabel('筛选图标');
+        const upload = root.getByText('UploadIcon', { exact: true });
+        await expect(upload).toBeVisible();
+        await input.fill('search');
+        await expect(upload).toBeHidden();
+        await expect(root.getByText('SearchIcon', { exact: true })).toBeVisible();
+        const path = root.getByRole('listitem').filter({ hasText: 'SearchIcon' }).locator('svg path');
+        await expect(path).toBeVisible();
+        await expect(path).toHaveCSS('fill', 'none');
+        await expect(path).toHaveCSS('stroke', await path.evaluate(el => globalThis.getComputedStyle(el).color));
+        await input.clear();
+        await expect(upload).toBeVisible();
+    }),
+    scenario('rc-progress', 'basic', '用键盘和鼠标更新发布进度并重置', async root => {
+        const progress = root.getByRole('progressbar', { name: '发布进度' });
+        const increase = root.getByRole('button', { name: '增加 10%' });
+        await expect(progress).toHaveAttribute('aria-valuenow', '60');
+        await increase.press('Enter');
+        await expect(progress).toHaveAttribute('aria-valuenow', '70');
+        await increase.click();
+        await expect(progress).toHaveAttribute('aria-valuenow', '80');
+        await root.getByRole('button', { name: '重置' }).click();
+        await expect(progress).toHaveAttribute('aria-valuenow', '60');
+    }),
+    scenario('rc-progress', 'circle', '环形进度的轨道和前景均可见，圆心保持透明', async root => {
+        const rings = root.getByRole('progressbar');
+        await expect(rings).toHaveCount(3);
+        for (const ring of await rings.all()) {
+            const circles = ring.locator('svg circle');
+            await expect(circles).toHaveCount(2);
+            const paints = await circles.evaluateAll(items => items.map(el => {
+                const style = globalThis.getComputedStyle(el);
+                return { fill: style.fill, stroke: style.stroke };
+            }));
+            for (const paint of paints) {
+                expect(paint.fill).toBe('none');
+                expect(paint.stroke).not.toBe('none');
+            }
+            expect(paints[0].stroke).not.toBe(paints[1].stroke);
+        }
+    }),
+    scenario('rc-date-picker', 'rangePicker', '近七天的草稿可取消，确认后焦点返回统计区间', async (root, page) => {
+        const field = root.getByRole('textbox', { name: '统计区间' });
+        const panel = page.getByRole('dialog', { name: '选择日期区间' });
+        const week = panel.getByRole('button', { name: '近 7 天', exact: true });
+        await field.click();
+        await week.click();
+        await page.keyboard.press('Escape');
+        await expect(panel).toBeHidden();
+        await expect(field).toHaveValue('');
+        await field.click();
+        await week.click();
+        const confirm = panel.getByRole('button', { name: '确定', exact: true });
+        await expect(confirm).toBeInViewport({ ratio: 1 });
+        await confirm.click();
+        await expect(panel).toBeHidden();
+        await expect(field).toBeFocused();
+        const [start, end] = (await field.inputValue()).split(' – ');
+        expect(Date.parse(end) - Date.parse(start)).toBe(6 * 86400000);
+    }),
+    scenario('rc-upload', 'retry', '首次上传失败后重试，成功时仅保留一条记录并可移除', async root => {
+        const name = '导入说明.txt';
+        await root.locator('input[type=file]').setInputFiles({
+            name, mimeType: 'text/plain', buffer: Buffer.from('sample'),
+        });
+        const item = root.getByRole('listitem').filter({ hasText: name });
+        await expect(item).toHaveAttribute('data-status', 'error');
+        await item.getByRole('button', { name: '重试 ' + name }).press('Enter');
+        await expect(item.getByRole('progressbar')).toBeVisible();
+        await expect(item).toHaveAttribute('data-status', 'success');
+        await expect(item).toContainText('已上传');
+        await item.getByRole('button', { name: '移除 ' + name }).click();
+        await expect(item).toHaveCount(0);
+    }),
+    scenario('rc-form', 'attachments', '附件字段必填校验、文件提交与重置', async root => {
+        const submit = root.getByRole('button', { name: '检查附件' });
+        const feedback = root.locator('output');
+        await submit.click();
+        await expect(root.getByRole('alert').filter({ hasText: '报销附件' })).toBeVisible();
+        await expect(feedback).toBeEmpty();
+        await root.locator('input[type=file]').setInputFiles({
+            name: '费用明细.csv', mimeType: 'text/csv', buffer: Buffer.from('amount\n80'),
+        });
+        await submit.click();
+        await expect(feedback).toHaveText('已选 1 个附件，合计 9 字节。');
+        await root.getByRole('button', { name: '重置' }).click();
+        await expect(root.getByText('费用明细.csv', { exact: true })).toHaveCount(0);
+        await submit.click();
+        await expect(root.getByRole('alert').filter({ hasText: '报销附件' })).toBeVisible();
+        await expect(feedback).toBeEmpty();
+    }),
+    scenario('rc-table-pro', 'date-range', '日期筛选仅在确认后请求，清除后恢复完整数据', async (root, page) => {
+        const field = root.getByRole('textbox', { name: '筛选结算日' });
+        const panel = page.getByRole('dialog', { name: '选择日期区间' });
+        const count = root.locator('output');
+        await expect(count).toHaveText('共 30 个结算日');
+        await field.click();
+        await panel.getByRole('button', { name: '近 7 天' }).click();
+        await expect(count).toHaveText('共 30 个结算日');
+        await panel.getByRole('button', { name: '确定' }).click();
+        await expect(count).toHaveText('共 7 个结算日');
+        await expect(field).not.toHaveValue('');
+        await field.hover();
+        await root.getByRole('button', { name: /清除日期/ }).click();
+        await expect(count).toHaveText('共 30 个结算日');
+        await expect(field).toHaveValue('');
+    }),
 ];
