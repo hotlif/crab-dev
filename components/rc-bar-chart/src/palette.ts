@@ -1,3 +1,4 @@
+import { createLruCache } from '@crab-dev/rc-hooks/internal';
 /**
  * 柱状图绘制层色板。
  *
@@ -99,7 +100,7 @@ export const CHART_INK: {
     axisLabel: DEFAULT_BAR_CHART_PALETTE.axisLabel,
 } as const;
 
-const dimCache = new Map<string, string>();
+const dimCache = createLruCache<string, string>(512);
 
 function parseLiteralColor(value: string): readonly [number, number, number] | null {
     const normalized = value.trim();

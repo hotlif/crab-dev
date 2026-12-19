@@ -4,10 +4,15 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { loadLibraryManifest, repositoryRoot } from "./library-manifest.mjs";
 
+import { lifecycleFacts } from "../test/performance/lifecycle-policy.mjs";
 import { performanceFacts } from "../test/performance/policy.mjs";
 
 export async function readPerformanceHistory() {
     return JSON.parse(await readFile(resolve(repositoryRoot, "test/performance/history.json"), "utf8"));
+}
+
+export async function readLifecycleReport() {
+    return JSON.parse(await readFile(resolve(repositoryRoot, ".website/public/performance/lifecycle.json"), "utf8"));
 }
 
 export const levels = ["experimental", "alpha", "beta", "rc", "stable", "deprecated"];
@@ -50,6 +55,10 @@ export function blockers(entry, facts, checks = []) {
     check("文档及演示", facts.docs && facts.demos);
     const tokens = entry.slug === "rc-token-global" || entry.slug === "rc-token-semantic";
     check(tokens ? "令牌产物已测量" : "性能场景已实测", facts.performance?.measured);
+    if (!tokens) {
+        check("生命周期检测通过", facts.lifecycle?.passed);
+        if (candidate) check("40 轮生命周期压力测试通过", facts.lifecycle?.stress);
+    }
     if (status !== "alpha") check("性能预算达标", facts.performance?.passed);
     if (candidate) check(tokens ? "令牌体积与基线对比" : "压力测试与基线对比", facts.performance?.stress);
     if (status === "stable") check("最近三个提交性能持续达标", facts.performance?.sustained);
@@ -106,10 +115,13 @@ async function inventory(entry) {
 
 export async function audit(packages, baseline, live = false) {
     const history = await readPerformanceHistory();
+    const lifecycle = await readLifecycleReport();
     return Promise.all(packages.map(async entry => {
         const { slug, status, title, directory } = entry;
         const facts = await inventory(entry);
         facts.performance = performanceFacts(slug, history);
+        const memory = lifecycleFacts(slug, lifecycle);
+        facts.lifecycle = { passed: memory.passed, stress: memory.passed && lifecycle.rounds >= 40 && lifecycle.dirty === false };
         const errors = [];
         const saved = baseline.packages[slug];
         if (live && !tokenOnly(entry)) {

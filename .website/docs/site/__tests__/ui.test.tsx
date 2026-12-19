@@ -228,6 +228,7 @@ describe("Wake 文档展示适配器", () => {
         expect(detail.querySelector('a[href$="guides/stability-report"]')).toBeTruthy();
         await fireEvent.click(screen.getByText("性能报告"));
         expect(detail.textContent).toContain("交替更新闭包并调用回调");
+        expect(detail.textContent).toContain("生命周期检测");
         expect(detail.querySelector('a[href$="guides/performance-detail#rc-hooks"]')).toBeTruthy();
         expect(detail.querySelector('a[href$="guides/performance-report"]')).toBeTruthy();
         await fireEvent.click(screen.getByText("稳定性详情"));

@@ -62,6 +62,6 @@ jobs:
             const request = read('request.json');
             const url = run.html_url;
             await publish(github, repo, run, {
-              number: request?.number, base: request?.base, status: job.conclusion,
+              lifecycle: read('lifecycle.json'), number: request?.number, base: request?.base, status: job.conclusion,
               url, artifact: full ? url + '/artifacts/' + full.id : null,
             }, read('comment.json'));

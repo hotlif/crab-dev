@@ -1,3 +1,4 @@
+import { createRequestScope } from '@crab-dev/rc-hooks/internal';
 import Decimal from "decimal.js";
 import { LoadStateType, NodeType, type Node, OverStateEnum } from "./type.js";
 import { type TreeProps } from "./tree.js";
@@ -15,6 +16,12 @@ const sortRules = (a: Node, b: Node) => {
 }
 
 export class TreeDataUtil {
+    private readonly requests: ReturnType<typeof createRequestScope<Node["id"] | null>> = createRequestScope<Node["id"] | null>();
+
+    cancelLoads(): void {
+        this.requests.clear();
+    }
+
     private treeData: TreeProps["treeData"];
     private onTreeNodeChange: TreeProps["onTreeNodeChange"];
 
@@ -113,11 +120,19 @@ export class TreeDataUtil {
             return newTreeData.slice();
         });
     
-        const result = await loadDataFunc?.({
-            parentNode: parent,
-            loadData,
-            expandedKeys
-        });
+        const request = this.requests.start(parent?.id ?? null);
+        let result: Node[];
+        try {
+            result = await loadDataFunc({ parentNode: parent, loadData, expandedKeys, signal: request.signal });
+            if (request.signal.aborted) return;
+        } catch (error) {
+            if (request.signal.aborted) return;
+            if (parent) this.onTreeNodeChange(nodes => nodes.map(node =>
+                node.id === parent.id ? { ...node, loadState: LoadStateType.UNLOADED } : node));
+            throw error;
+        } finally {
+            request.finish();
+        }
 
         if (result != null) {
             this.onTreeNodeChange(newTreeData => {
@@ -301,13 +316,17 @@ export const getHalfCheckedKeys = (checkedKeys: Node["id"][], treeData: Node[]):
 export const loadDataFunc = async ({
     parentNode,
     loadData,
-    expandedKeys
+    expandedKeys,
+    signal
 }: {
     parentNode: Node | null,
     loadData: TreeProps["loadData"],
     expandedKeys: TreeProps["expandedKeys"]
+    signal?: AbortSignal
 }): Promise<Node[]> => {
-    const nodes = await loadData?.(parentNode);
+    if (signal?.aborted) return [];
+    const nodes = await loadData?.(parentNode, signal);
+    if (signal?.aborted) return [];
     if (nodes) {
         const data: Node[] = nodes.map((node, index) => ({...node, priority: (node.priority ?? index) + 1, parent: parentNode}));
         for (let i = 0; i < nodes.length; i += 1) {
@@ -316,8 +335,10 @@ export const loadDataFunc = async ({
                 const nextNode = await loadDataFunc({
                     parentNode: node,
                     loadData,
-                    expandedKeys
+                    expandedKeys,
+                    signal
                 });
+                if (signal?.aborted) return [];
                 data.push(...nextNode);
                 node.loadState = LoadStateType.LOADING_COMPLETED;
             }

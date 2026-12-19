@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { coverage, blockers, levels } from "./stability.mjs";
 
-const facts = { performance: { measured: true, passed: true, stress: true, sustained: true }, unit: 5, visual: 2, demos: 2, docs: true, coverage: { lines: 90, branches: 85 } };
+const facts = { lifecycle: { passed: true, stress: true }, performance: { measured: true, passed: true, stress: true, sustained: true }, unit: 5, visual: 2, demos: 2, docs: true, coverage: { lines: 90, branches: 85 } };
 const review = {
     p0: 0, p1: 0, api: "frozen", days: 90, projects: 3,
     checks: ["engineering", "behavior", "docs", "accessibility", "browsers", "performance", "compatibility", "visual"],
@@ -75,4 +75,11 @@ test("performance evidence is cumulative from Alpha through Stable", () => {
 test("global tokens skip UI coverage but cannot skip the package size gate", () => {
     const token = { ...entry, slug: "rc-token-global", status: "alpha" };
     assert.ok(blockers(token, { ...facts, performance: null }).includes("令牌产物已测量"));
+});
+
+test("lifecycle evidence is required for runtime packages only", () => {
+    const missing = { ...facts, lifecycle: undefined };
+    assert.ok(blockers(entry, missing).includes("生命周期检测通过"));
+    assert.ok(blockers(entry, { ...facts, lifecycle: { passed: true } }).includes("40 轮生命周期压力测试通过"));
+    assert.deepEqual(blockers({ ...entry, slug: "rc-token-global" }, missing), []);
 });

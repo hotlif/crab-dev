@@ -65,8 +65,9 @@ describe('text renderer pixels', () => {
     });
 });
 
-it('adaptive text keeps native coverage and stable bounds across display scales', () => {
-    for (const size of [10, 12, 13, 14, 16]) {
+// Each size covers 21 GPU uploads. Keep the per-test timeout independent of the matrix size.
+for (const size of [10, 12, 13, 14, 16]) {
+    it('adaptive text keeps native coverage and stable bounds at ' + size + 'px across display scales', () => {
         const base = generateAdaptiveGlyph('商品模型 products revision name price', size, 'system-ui', 1, undefined, 180, document);
         for (const dpr of [1, 1.25, 2]) {
             for (const zoom of [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]) {
@@ -85,8 +86,8 @@ it('adaptive text keeps native coverage and stable bounds across display scales'
                 expect(ink / expected).toBeLessThan(1.1);
             }
         }
-    }
-});
+    });
+}
 
 it('does not resample settled adaptive bitmaps at fractional zoom', () => {
     for (const dpr of [1, 1.25, 2]) {

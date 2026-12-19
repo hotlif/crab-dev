@@ -1,3 +1,4 @@
+import { lifecycleFacts } from "../../../test/performance/lifecycle-policy.mjs";
 import { metricsFor } from "../../../test/performance/policy.mjs";
 import { samples } from "../../../test/performance/config.mjs";
 import { GENERATED_MARKER } from "./format.mjs";
@@ -21,7 +22,7 @@ const limit = metric => (metric.min == null ? "≤ " + metric.max : "≥ " + met
 const result = metric => metric.regression ? "回退" : metric.pass ? "达标" : "超限";
 const change = metric => metric.change == null ? "—" : (metric.change > 0 ? "+" : "") + metric.change + "%";
 
-export function buildPerformancePages(packages, history) {
+export function buildPerformancePages(packages, history, lifecycle) {
     const latest = history.at(-1);
     const summary = {};
     const details = {};
@@ -39,9 +40,13 @@ export function buildPerformancePages(packages, history) {
         const regressions = metrics.filter(m => m.regression).length;
         const count = new Set(metrics.map(m => m.scenario.id)).size;
         const status = passed === metrics.length ? "全部达标" : regressions ? "存在回退" : "存在超限";
-        measured.push(`| [${title}](/guides/performance-detail#${slug}) | ${count} | ${passed} / ${metrics.length} | ${status} |`);
+        const memory = lifecycleFacts(slug, lifecycle);
+        const lifecycleLabel = memory.results.length && lifecycle
+            ? memory.label + " · " + lifecycle.rounds + " 轮" : memory.label;
+        measured.push(`| [${title}](/guides/performance-detail#${slug}) | ${count} | ${passed} / ${metrics.length} | ${status} | ${lifecycleLabel} |`);
         const core = metrics.filter(m => m.key === m.scenario.metrics[0] || !m.pass);
         summary[slug] = {
+            lifecycle: lifecycleLabel,
             passed, total: metrics.length, count, regressions, compared: metrics.every(m => m.baseline !== null), date: latest.date.slice(0, 10),
             rows: core.map(m => ({ label: m.scenario.name + " · " + m.label, value: m.value + " " + m.unit,
                 limit: limit(m), result: result(m), change: change(m) })),
@@ -58,6 +63,21 @@ export function buildPerformancePages(packages, history) {
                 : `${scenario.stress ? "压力场景" : "核心交互"} · ${samples} 次采样`;
             return { name: scenario.name, href, link: matrix ? "验收示例源码" : "打开演示", method, rows };
         });
+        if (lifecycle && memory.results.length) {
+            const rows = memory.results.flatMap(({ points, name, label }) => {
+                if (!points?.length) return [[name, "—", "—", "—", "—", label]];
+                const start = points[0];
+                const end = points.at(-1);
+                return [
+                    [name + " · 旧根存活", String(end.roots), "0", String(start.roots), String(end.roots - start.roots), label],
+                    ["事件监听", String(end.listeners), "无持续增长", String(start.listeners), String(end.listeners - start.listeners), label],
+                    ["DOM 节点", String(end.nodes), "趋势观察", String(start.nodes), String(end.nodes - start.nodes), "观察"],
+                    ["GC 后 JS 堆 (KiB)", String(end.heap), "趋势观察", String(start.heap), String(end.heap - start.heap), "观察"],
+                ];
+            });
+            sections.push({ name: "生命周期与内存", href: "/performance/lifecycle.json", link: "原始记录",
+                method: lifecycleLabel + " · " + lifecycle.date.slice(0, 10) + " · Chromium " + lifecycle.browser + " · 同页重挂载" + (lifecycle.dirty ? " · 本地工作区" : ""), rows });
+        }
         const comparable = history.filter(run => run.environment === latest.environment && metricsFor(slug, run).length);
         const trend = comparable.length < 2 ? ["仅有一次同环境记录，暂不计算趋势。"] :
             metrics.map((m, i) => {
@@ -85,10 +105,12 @@ export function buildPerformancePages(packages, history) {
 
 [测试规范与晋级门槛](/guides/performance) · [组件稳定性审计](/guides/stability-report) · [原始样本 JSON](/performance/samples.json)
 
+生命周期检测独立采样。静态令牌包不涉及挂载。${lifecycle ? "[查看生命周期记录](/performance/lifecycle.json) · " + lifecycle.date.slice(0, 10) + (lifecycle.dirty ? " · 本地工作区" : "") : ""}
+
 ## 已测试组件
 
-| 组件 | 场景 | 达标指标 | 结果 |
-| --- | --- | --- | --- |
+| 组件 | 场景 | 达标指标 | 结果 | 生命周期 |
+| --- | --- | --- | --- | --- |
 ${measured.join("\n")}${missing.length ? "\n\n## 暂无数据\n\n" + missing.join(" · ") : ""}`);
     return { overview, details, detailPage, summary, bookmarks };
 }

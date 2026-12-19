@@ -1,3 +1,4 @@
+import { createFrameTask } from '@crab-dev/rc-hooks/internal';
 import { useContext, useLayoutEffect, useRef, useEffect, type DOMEvent } from '@crab-dev/aot-dom';
 import { useDevicePixelRatio } from '@crab-dev/rc-hooks/internal';
 import { CanvasContext } from '../context/canvas-context.js';
@@ -81,7 +82,6 @@ function Minimap({
     const canvasPalette = useContext(CanvasPaletteContext);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const readDpr = useDevicePixelRatio(canvasRef);
-    const rafRef = useRef(0);
 
     // 可变实例状态 ref：每帧更新的映射参数，供指针事件读取
     const mappingRef = useRef<Mapping | null>(null);
@@ -90,7 +90,7 @@ function Minimap({
     // 可变实例状态 ref：是否处于拖拽状态
     const dragRef = useRef<{ lastMmX: number; lastMmY: number } | null>(null);
 
-    // ── rAF 绘制循环 ──────────────────────────────────────────────────────────
+    // ── 按需合并绘制 ──────────────────────────────────────────────────────────
 
     useLayoutEffect(() => {
         const dpr = readDpr();
@@ -117,9 +117,9 @@ function Minimap({
 
         const draw = () => {
             const cvs = canvasRef.current;
-            if (!cvs) { rafRef.current = requestAnimationFrame(draw); return; }
+            if (!cvs) return;
             const c = cvs.getContext('2d');
-            if (!c) { rafRef.current = requestAnimationFrame(draw); return; }
+            if (!c) return;
 
             const commands = ctx.commandMapRef.current;
             const viewMat = ctx.viewMatrixRef.current;
@@ -164,7 +164,6 @@ function Minimap({
             if (!hasAabb || maxX <= minX || maxY <= minY) {
                 mappingRef.current = null;
                 viewportBoundsRef.current = null;
-                rafRef.current = requestAnimationFrame(draw);
                 return;
             }
 
@@ -237,12 +236,16 @@ function Minimap({
             } else {
                 viewportBoundsRef.current = null;
             }
-
-            rafRef.current = requestAnimationFrame(draw);
         };
-
-        rafRef.current = requestAnimationFrame(draw);
-        return () => cancelAnimationFrame(rafRef.current);
+        const frame = createFrameTask(draw);
+        const stopScene = ctx.subscribeScene?.(frame.schedule);
+        const stopView = ctx.subscribeView?.(frame.schedule);
+        frame.schedule();
+        return () => {
+            stopScene?.();
+            stopView?.();
+            frame.cancel();
+        };
     }, () => [
         ctx,
         readDpr(),

@@ -28,8 +28,8 @@ function Results({ slug }: { slug: string }) {
             <p>{section.href && <><a href={href(section.href)}>{section.link}</a>{" · "}</>}{section.method}</p>
             <div className="table-scroll" tabIndex={0} role="region" aria-label={section.name}>
                 <table>
-                    <thead><tr><th>指标</th><th>{section.href ? "中位数" : "产物大小"}</th><th>预算</th><th>基线</th><th>变化</th><th>结果</th></tr></thead>
-                    <tbody>{section.rows.map(row => <tr key={row[0]}>{row.map((cell, index) => <td key={index}>{cell}</td>)}</tr>)}</tbody>
+                    <thead><tr><th>指标</th><th>{section.name === "生命周期与内存" ? "末轮" : section.href ? "中位数" : "产物大小"}</th><th>预算</th><th>{section.name === "生命周期与内存" ? "第 4 轮" : "基线"}</th><th>变化</th><th>结果</th></tr></thead>
+                    <tbody>{section.rows.map((row, rowIndex) => <tr key={row[0] + rowIndex}>{row.map((cell, index) => <td key={index}>{cell}</td>)}</tr>)}</tbody>
                 </table>
             </div>
         </section>)}

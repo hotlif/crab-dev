@@ -1,3 +1,4 @@
+import { createLruCache } from '@crab-dev/rc-hooks/internal';
 import { JSONPath } from "jsonpath-plus";
 
 export interface DataValueAccessor {
@@ -7,7 +8,7 @@ export interface DataValueAccessor {
     getAll: (dataRef: unknown) => unknown[]
 }
 
-const accessorCache = new Map<string, DataValueAccessor>();
+const accessorCache = createLruCache<string, DataValueAccessor>(1024);
 const SIMPLE_SEGMENT = /^[A-Za-z_$][\w$]*$/;
 const INDEXED_SEGMENT = /^[A-Za-z_$][\w$]*(?:\[(?:0|[1-9]\d*)\])+$/;
 const MISSING = Symbol("missing path");
