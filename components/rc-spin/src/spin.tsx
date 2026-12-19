@@ -1,6 +1,6 @@
 import { useConfig, useLocale } from '@crab-dev/rc-config-provider';
 import { cx } from '@crab-dev/css';
-import { bind, mergeProps, useCell, useEffect } from '@crab-dev/aot-dom';
+import { bind, mergeProps, useCell, useEffect, useId } from '@crab-dev/aot-dom';
 import { useTimeout } from '@crab-dev/rc-hooks/timeout';
 import SpinIndicator, { sizeStyleOf } from './indicator.js';
 import ExpressiveSpinIndicator from './expressiveIndicator.js';
@@ -38,16 +38,22 @@ function Spin(props: SpinProps) {
         } = props;
         return attributes;
     });
+    const tipId = useId();
+    const hasTip = () => {
+        const tip = props.tip;
+        return tip != null && typeof tip !== 'boolean' && (typeof tip !== 'string' || tip.trim() !== '');
+    };
     const spinner = (
         <div
             className={bind(() => cx(spinnerStyle, sizeStyleOf(props.size ?? config.size)))}
             role="status"
             aria-live="polite"
-            aria-label={bind(() => props.tip === undefined ? props.label ?? locale.messages.common.loading : undefined)}
+            aria-labelledby={bind(() => hasTip() ? tipId : undefined)}
+            aria-label={bind(() => hasTip() ? undefined : props.label ?? locale.messages.common.loading)}
         >
             {bind(() => props.indicator ?? (props.variant === 'expressive' ? <ExpressiveSpinIndicator /> : <SpinIndicator />),
                 () => [props.indicator, props.variant])}
-            {() => props.tip !== undefined && <span className={tipStyle}>{props.tip}</span>}
+            {() => hasTip() && <span id={tipId} className={tipStyle}>{props.tip}</span>}
         </div>
     );
 
