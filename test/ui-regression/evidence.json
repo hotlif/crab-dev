@@ -2,7 +2,7 @@
   "browser": "Chromium 156.0.8078.79",
   "packages": {
     "rc-card": {
-      "fingerprint": "17c0f4c5ecba7e9610e6c52eba149cbb8113105f7af9bb614a3b83a4d3c8f5a0",
+      "fingerprint": "08af2383f7a42dec380c6ea70715ba4dfb4408f788e4cdba59914dadb5839bae",
       "results": [
         {
           "demo": "clickable",
@@ -22,7 +22,7 @@
       ]
     },
     "rc-select": {
-      "fingerprint": "f68912070ec8f618bdba59a173d9983185b28d45eae42839ab6266481edcab10",
+      "fingerprint": "943cd63422099468e65f1491bf5f9fc7b65f6089754bcda15616c91bad1abd48",
       "results": [
         {
           "demo": "searchable",
@@ -32,7 +32,7 @@
       ]
     },
     "rc-pagination": {
-      "fingerprint": "329c4230184579c14be9240f4f776ebad56c1141604565c2c5b7ee077abe326a",
+      "fingerprint": "0be7c61b968c81386b82fdc473399b01dd698a881b49d1fb16f9493113847be8",
       "results": [
         {
           "demo": "quick-jumper",
@@ -52,7 +52,7 @@
       ]
     },
     "rc-cron-picker": {
-      "fingerprint": "b7e692df0fa97e68cf7a732a47fc7120e2150f589129f62b7c686a51445f713a",
+      "fingerprint": "da8a24b6e394fe637451a8cbffbe7f6edacb693b33e760b24925f40a6f9999a7",
       "results": [
         {
           "demo": "basic",
@@ -62,7 +62,7 @@
       ]
     },
     "rc-date-picker": {
-      "fingerprint": "3d0b779bd2f2ba8330dd8114264765bf8571e602ee01d03d4f58d6c4041a5389",
+      "fingerprint": "a22af8d8c4efc564f45524098afb5faeb38aac9b49275a71510eba23f932102e",
       "results": [
         {
           "demo": "datePicker",
@@ -87,7 +87,7 @@
       ]
     },
     "rc-form": {
-      "fingerprint": "d559b6b4715e8d0c3dfb216ee0088e0df919f364226f949786b956f5465e7f1a",
+      "fingerprint": "0824e102ce4207e953ac80274d5f688a896613498c1a01305e0f9b15ed9f8fba",
       "results": [
         {
           "demo": "validation",
@@ -97,7 +97,7 @@
       ]
     },
     "rc-tree": {
-      "fingerprint": "7bb74944a38b4e0c21624db5bd3694454512ce5b5b1ef17988dbe56f54192af7",
+      "fingerprint": "ccc38d680522c23c11e7fa583ffe5618d88f2794f8c895dc1791c5ee4454cbb9",
       "results": [
         {
           "demo": "keyboard",
@@ -122,7 +122,7 @@
       ]
     },
     "rc-table": {
-      "fingerprint": "10539134c29d566021e901dd9dbdbd97084b9e4d12941b2fda9217e0f6844c84",
+      "fingerprint": "b29fb4396d6ea459a0aace68277b9580a6cb9f0e2f5720e6ac3798627cbefd93",
       "results": [
         {
           "demo": "columnResize",
@@ -132,17 +132,22 @@
       ]
     },
     "rc-table-pro": {
-      "fingerprint": "fc451d11ea5f25f133207707096ff070ac7b70108b75bdad6e8d7aab896d6c7c",
+      "fingerprint": "dae96cda780f656a8198443fb087fc23e4bdda7fa1d13aba605573717ecd8286",
       "results": [
         {
           "demo": "order-operations",
           "name": "订单表调宽手柄同步实际列宽",
           "passed": true
+        },
+        {
+          "demo": "order-operations",
+          "name": "快速调宽时手柄避开垂直滚动条",
+          "passed": true
         }
       ]
     },
     "rc-tooltip": {
-      "fingerprint": "b31e80515ba7a11eadcc6d49a2efa5124927c11b45e18cd4043ed063598720cd",
+      "fingerprint": "f25b2956f5d5228af16742c30697e497eefe8db28789b20eac4e2e3ea238c24d",
       "results": [
         {
           "demo": "basic",
@@ -152,7 +157,7 @@
       ]
     },
     "rc-drawer": {
-      "fingerprint": "10145ed5b264bedec329512b9f2d46489c8307f6d9e1254fe1fbbc607f648d03",
+      "fingerprint": "4afc0e2ac81687dbc0b3b26793593e9fa0acdba80a9f6e67a51d50215337bb54",
       "results": [
         {
           "demo": "nested",
@@ -162,7 +167,7 @@
       ]
     },
     "rc-tabs": {
-      "fingerprint": "67f3be6529bb862431d25285e4e08984de9796dc8f9be47800c3cde708863447",
+      "fingerprint": "2c339cec96bb8ed5f5451169a19fff60c48cafb973304eb19f3d100de928f06b",
       "results": [
         {
           "demo": "closable",
@@ -172,7 +177,7 @@
       ]
     },
     "rc-empty": {
-      "fingerprint": "c6e367b7bae931eec096aeb15e8b1c132e825ac2a9eee34165fee9bcb668aa92",
+      "fingerprint": "9a588b9e963309e5f6ec59d1bee11b45327c7d0b8bf7ca0385de0986a39e29e9",
       "results": [
         {
           "demo": "visual-matrix",
@@ -182,7 +187,7 @@
       ]
     },
     "rc-alert": {
-      "fingerprint": "2024f3bfda214e7c54eb206f171e9fcf09b6dffc467cdd0e356dfe7ce072e23a",
+      "fingerprint": "7517d8e47b4ad5b0048c541d4f0682a7c844eecbec80f88f3ecce98055f41578",
       "results": [
         {
           "demo": "visual-matrix",
@@ -192,7 +197,7 @@
       ]
     },
     "rc-divider": {
-      "fingerprint": "72bff2ccb0e980c905b738864bd31a007ce656d9b4a6ccb152284c65f3a31b5c",
+      "fingerprint": "fe00943ddc351f5fda560b88ee2cffcbf4b638d1246e1a86493312d50a930a7f",
       "results": [
         {
           "demo": "visual-matrix",
@@ -202,7 +207,7 @@
       ]
     },
     "rc-skeleton": {
-      "fingerprint": "9fb21293dc0e3c4fc0051381e43d6e9ae6d7b5bbcf5dea82cb060a74362131f0",
+      "fingerprint": "aab38a96819e3080247b1f1cbb77b994eec979adaefba0fe2659365da99a7188",
       "results": [
         {
           "demo": "visual-matrix",
@@ -217,7 +222,7 @@
       ]
     },
     "rc-color-picker": {
-      "fingerprint": "951a306e6e4bd330e5b5cf835b02c59e63a7c69720946eb819ac7c1a78e5513e",
+      "fingerprint": "6f89cccb0ffa3177310b17c6ffeac4cf233415b4ad479d6de0baa15480129720",
       "results": [
         {
           "demo": "colorPicker",
@@ -237,7 +242,7 @@
       ]
     },
     "rc-prose": {
-      "fingerprint": "c17ff385e1f5f84059a8bad6308f66c2e01b73cb38b772e826d9155e28409acd",
+      "fingerprint": "404c29734fc59af3ce13bc39975786857eea468528dfbc93e3da2ac4794c44dc",
       "results": [
         {
           "demo": "basic",
@@ -257,7 +262,7 @@
       ]
     },
     "rc-button": {
-      "fingerprint": "3651ef856eadeedbbb6a6c3a68a53a844b38df015e7644dbd5c4044518ba4d3b",
+      "fingerprint": "4a4e32420e43bc45dcffe84b910ad1e9c87cc7713d6fd7c37b1a10f0658ddd72",
       "results": [
         {
           "demo": "loading",
@@ -287,7 +292,7 @@
       ]
     },
     "rc-dialog": {
-      "fingerprint": "a46d3519a71615c7af0b07214d08d179dcdddbb0aeb40c343fdf01bbfdf65fca",
+      "fingerprint": "d07ffdf950fcdae95bdcd39912c2dc3f2037b2efc3446a9cb4711089a90848d9",
       "results": [
         {
           "demo": "visual-matrix",
@@ -302,7 +307,7 @@
       ]
     },
     "rc-spin": {
-      "fingerprint": "622c8930c756851f8fd63e0cfdb34881b74abdd9707887f9df06dfeaa1cb24f6",
+      "fingerprint": "7978b7d0acea6ccd0b477b0aa890dd3dd82c1f12ded64e08307f8a631fd9a622",
       "results": [
         {
           "demo": "wrapper",
@@ -312,7 +317,7 @@
       ]
     },
     "rc-hooks": {
-      "fingerprint": "3490e883daf21b526d58674c23deeb74c5b212b688ace215aa196d41df44db94",
+      "fingerprint": "46e433942a5668ada2c1f8e979f4d67c939ab0088401197b1ea688cfb43338e9",
       "results": [
         {
           "demo": "use-countdown",
@@ -322,7 +327,7 @@
       ]
     },
     "rc-config-provider": {
-      "fingerprint": "11d04c9644338761bdf7a18d81f0b28648c27f53c0ae7ee7ba72d39f59079c2d",
+      "fingerprint": "f73af1e80543ab5b9794f5f6bcad0f136fc9911fa129c6588f799bcefa4fc984",
       "results": [
         {
           "demo": "nested",
@@ -332,7 +337,7 @@
       ]
     },
     "rc-auto-sizer": {
-      "fingerprint": "652465ec0d6126be30a459d1ed3f4eb5b4cdd3ad75180c85487168a4e313d7ce",
+      "fingerprint": "9af665f3e944f072e296a771e0252f20d13bf359ec3373f54362ca2b069bb5cd",
       "results": [
         {
           "demo": "basic",
@@ -342,7 +347,7 @@
       ]
     },
     "rc-theme": {
-      "fingerprint": "5f912ce7782ad5b220b04b307a0576cd5e22336c181a58d1306a3d3640975d38",
+      "fingerprint": "86aa35f822848ebe3a63373ed9e3454eec50e2e07d63ef541c0cf187527bc648",
       "results": [
         {
           "demo": "light-dark",
@@ -352,7 +357,7 @@
       ]
     },
     "rc-token-global": {
-      "fingerprint": "46ef4268702ae8724a59db0c8f12c04df6d782edf1d65cf50148b2e7490ff448",
+      "fingerprint": "9bdcc76b40f2f8ce19f286550b7bac821adf44fcd3061d191726aab0d8e85239",
       "results": [
         {
           "demo": "base",
@@ -362,7 +367,7 @@
       ]
     },
     "rc-token-semantic": {
-      "fingerprint": "f83a562cc89c08bc0083ecb3d3840c69fc4f3fd145c9a7838eb25f54120c2578",
+      "fingerprint": "85cd4f1820b32540b53f5e70e9d9c35efa28203ee1996086fb994a950d11313b",
       "results": [
         {
           "demo": "base",
