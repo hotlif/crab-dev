@@ -58,12 +58,16 @@ export const navigation = [
             const first = tree.getByRole('treeitem', { name: '前端' });
             await page.getByRole('button', { name: '展开全部' }).click();
             await expect(tree.getByRole('treeitem', { name: 'Hooks' })).toBeVisible();
+            // Children become visible while their rows are still growing. A wheel
+            // event during expansion is clamped to the temporary scroll range.
+            await expect(tree.locator('[data-moving]')).toHaveCount(0);
             await tree.focus();
             await page.keyboard.press('ArrowDown');
             await expectActiveItem(tree, first);
-            await tree.hover();
+            await tree.locator('[data-tree-viewport]').hover();
             await page.mouse.wheel(0, 1000);
             await expect(tree.getByRole('treeitem', { name: 'gin.go' })).toBeInViewport();
+            await expect(first).toHaveCount(0);
             await expect(tree).toBeFocused();
             await expect.poll(() => tree.evaluate(node => {
                 const id = node.getAttribute('aria-activedescendant');
