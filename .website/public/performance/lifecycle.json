@@ -1,7 +1,7 @@
 {
-  "revision": "655e4f6042ef1512e7a87ad6381a25252aa5bc96",
-  "dirty": true,
-  "date": "2026-12-19T08:19:00.174Z",
+  "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+  "dirty": false,
+  "date": "2026-12-19T20:01:14.961Z",
   "browser": "156.0.8078.79",
   "rounds": 10,
   "results": [
@@ -14,21 +14,21 @@
           "roots": 0,
           "nodes": 168,
           "listeners": 61,
-          "heap": 3310
+          "heap": 3326
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 168,
           "listeners": 61,
-          "heap": 3405
+          "heap": 3409
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 168,
           "listeners": 61,
-          "heap": 3518
+          "heap": 3526
         }
       ]
     },
@@ -40,22 +40,22 @@
           "round": 4,
           "roots": 0,
           "nodes": 255,
-          "listeners": 82,
-          "heap": 3971
+          "listeners": 83,
+          "heap": 3964
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 255,
-          "listeners": 82,
-          "heap": 4039
+          "listeners": 83,
+          "heap": 4051
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 255,
-          "listeners": 82,
-          "heap": 4395
+          "listeners": 83,
+          "heap": 4407
         }
       ]
     },
@@ -68,21 +68,21 @@
           "roots": 0,
           "nodes": 59,
           "listeners": 49,
-          "heap": 2567
+          "heap": 2594
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 59,
           "listeners": 49,
-          "heap": 2584
+          "heap": 2602
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 59,
           "listeners": 49,
-          "heap": 2685
+          "heap": 2702
         }
       ]
     },
@@ -95,21 +95,21 @@
           "roots": 0,
           "nodes": 348,
           "listeners": 57,
-          "heap": 3841
+          "heap": 3909
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 348,
           "listeners": 57,
-          "heap": 3949
+          "heap": 4017
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 348,
           "listeners": 57,
-          "heap": 4114
+          "heap": 4188
         }
       ]
     },
@@ -122,21 +122,21 @@
           "roots": 0,
           "nodes": 207,
           "listeners": 59,
-          "heap": 2933
+          "heap": 2944
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 207,
           "listeners": 59,
-          "heap": 3024
+          "heap": 3034
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 207,
           "listeners": 59,
-          "heap": 3198
+          "heap": 3208
         }
       ]
     },
@@ -149,21 +149,21 @@
           "roots": 0,
           "nodes": 220,
           "listeners": 88,
-          "heap": 4775
+          "heap": 5018
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 220,
           "listeners": 88,
-          "heap": 5061
+          "heap": 4835
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 220,
           "listeners": 88,
-          "heap": 5372
+          "heap": 5167
         }
       ]
     },
@@ -176,21 +176,21 @@
           "roots": 0,
           "nodes": 112,
           "listeners": 63,
-          "heap": 2972
+          "heap": 2982
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 112,
           "listeners": 63,
-          "heap": 3025
+          "heap": 3041
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 112,
           "listeners": 63,
-          "heap": 3192
+          "heap": 3200
         }
       ]
     },
@@ -201,23 +201,23 @@
         {
           "round": 4,
           "roots": 0,
-          "nodes": 106,
-          "listeners": 63,
-          "heap": 3289
+          "nodes": 107,
+          "listeners": 65,
+          "heap": 3331
         },
         {
           "round": 6,
           "roots": 0,
-          "nodes": 106,
-          "listeners": 63,
-          "heap": 3412
+          "nodes": 107,
+          "listeners": 65,
+          "heap": 3453
         },
         {
           "round": 10,
           "roots": 0,
-          "nodes": 106,
-          "listeners": 63,
-          "heap": 3551
+          "nodes": 107,
+          "listeners": 65,
+          "heap": 3591
         }
       ]
     },
@@ -230,21 +230,21 @@
           "roots": 0,
           "nodes": 54,
           "listeners": 67,
-          "heap": 3496
+          "heap": 3471
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 54,
           "listeners": 67,
-          "heap": 3563
+          "heap": 3543
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 54,
           "listeners": 67,
-          "heap": 3769
+          "heap": 3749
         }
       ]
     },
@@ -255,23 +255,23 @@
         {
           "round": 4,
           "roots": 0,
-          "nodes": 102,
+          "nodes": 103,
           "listeners": 67,
-          "heap": 3084
+          "heap": 3113
         },
         {
           "round": 6,
           "roots": 0,
-          "nodes": 102,
+          "nodes": 103,
           "listeners": 67,
-          "heap": 3160
+          "heap": 3188
         },
         {
           "round": 10,
           "roots": 0,
-          "nodes": 102,
+          "nodes": 103,
           "listeners": 67,
-          "heap": 3327
+          "heap": 3353
         }
       ]
     },
@@ -291,14 +291,14 @@
           "roots": 0,
           "nodes": 82,
           "listeners": 58,
-          "heap": 2918
+          "heap": 2919
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 82,
           "listeners": 58,
-          "heap": 3065
+          "heap": 3066
         }
       ]
     },
@@ -336,23 +336,23 @@
         {
           "round": 4,
           "roots": 0,
-          "nodes": 123,
+          "nodes": 124,
           "listeners": 65,
-          "heap": 4146
+          "heap": 4131
         },
         {
           "round": 6,
           "roots": 0,
-          "nodes": 123,
+          "nodes": 124,
           "listeners": 65,
-          "heap": 4285
+          "heap": 4271
         },
         {
           "round": 10,
           "roots": 0,
-          "nodes": 123,
+          "nodes": 124,
           "listeners": 65,
-          "heap": 4456
+          "heap": 4442
         }
       ]
     },
@@ -365,21 +365,21 @@
           "roots": 0,
           "nodes": 286,
           "listeners": 69,
-          "heap": 3732
+          "heap": 3742
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 286,
           "listeners": 69,
-          "heap": 3782
+          "heap": 3799
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 286,
           "listeners": 69,
-          "heap": 3908
+          "heap": 3919
         }
       ]
     },
@@ -399,7 +399,7 @@
           "roots": 0,
           "nodes": 63,
           "listeners": 45,
-          "heap": 2864
+          "heap": 2863
         },
         {
           "round": 10,
@@ -418,22 +418,22 @@
           "round": 4,
           "roots": 0,
           "nodes": 84,
-          "listeners": 61,
-          "heap": 4130
+          "listeners": 62,
+          "heap": 4143
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 84,
-          "listeners": 61,
-          "heap": 4247
+          "listeners": 62,
+          "heap": 4257
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 84,
-          "listeners": 61,
-          "heap": 4446
+          "listeners": 62,
+          "heap": 4459
         }
       ]
     },
@@ -446,21 +446,21 @@
           "roots": 0,
           "nodes": 121,
           "listeners": 79,
-          "heap": 3852
+          "heap": 3862
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 121,
           "listeners": 79,
-          "heap": 3972
+          "heap": 3983
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 121,
           "listeners": 79,
-          "heap": 4218
+          "heap": 4232
         }
       ]
     },
@@ -473,21 +473,21 @@
           "roots": 0,
           "nodes": 62,
           "listeners": 56,
-          "heap": 3235
+          "heap": 3248
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 62,
           "listeners": 56,
-          "heap": 3338
+          "heap": 3346
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 62,
           "listeners": 56,
-          "heap": 3530
+          "heap": 3538
         }
       ]
     },
@@ -500,21 +500,21 @@
           "roots": 0,
           "nodes": 62,
           "listeners": 56,
-          "heap": 3235
+          "heap": 3248
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 62,
           "listeners": 56,
-          "heap": 3338
+          "heap": 3346
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 62,
           "listeners": 56,
-          "heap": 3530
+          "heap": 3534
         }
       ]
     },
@@ -527,21 +527,21 @@
           "roots": 0,
           "nodes": 184,
           "listeners": 52,
-          "heap": 3063
+          "heap": 3094
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 184,
           "listeners": 52,
-          "heap": 3106
+          "heap": 3137
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 184,
           "listeners": 52,
-          "heap": 3150
+          "heap": 3180
         }
       ]
     },
@@ -554,21 +554,21 @@
           "roots": 0,
           "nodes": 59,
           "listeners": 55,
-          "heap": 3022
+          "heap": 3029
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 59,
           "listeners": 55,
-          "heap": 3146
+          "heap": 3154
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 59,
           "listeners": 55,
-          "heap": 3320
+          "heap": 3328
         }
       ]
     },
@@ -581,21 +581,21 @@
           "roots": 0,
           "nodes": 61,
           "listeners": 56,
-          "heap": 3173
+          "heap": 3187
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 61,
           "listeners": 56,
-          "heap": 3266
+          "heap": 3290
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 61,
           "listeners": 56,
-          "heap": 3429
+          "heap": 3438
         }
       ]
     },
@@ -608,7 +608,7 @@
           "roots": 0,
           "nodes": 98,
           "listeners": 49,
-          "heap": 2988
+          "heap": 2989
         },
         {
           "round": 6,
@@ -635,21 +635,21 @@
           "roots": 0,
           "nodes": 289,
           "listeners": 80,
-          "heap": 3656
+          "heap": 3682
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 289,
           "listeners": 80,
-          "heap": 3770
+          "heap": 3791
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 289,
           "listeners": 80,
-          "heap": 3956
+          "heap": 3978
         }
       ]
     },
@@ -662,21 +662,21 @@
           "roots": 0,
           "nodes": 87,
           "listeners": 82,
-          "heap": 3984
+          "heap": 4002
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 87,
           "listeners": 82,
-          "heap": 4130
+          "heap": 4149
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 87,
           "listeners": 82,
-          "heap": 4430
+          "heap": 4449
         }
       ]
     },
@@ -689,21 +689,21 @@
           "roots": 0,
           "nodes": 243,
           "listeners": 91,
-          "heap": 4100
+          "heap": 4102
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 243,
           "listeners": 91,
-          "heap": 4158
+          "heap": 4161
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 243,
           "listeners": 91,
-          "heap": 4404
+          "heap": 4406
         }
       ]
     },
@@ -716,21 +716,21 @@
           "roots": 0,
           "nodes": 67,
           "listeners": 53,
-          "heap": 2843
+          "heap": 2884
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 67,
           "listeners": 53,
-          "heap": 2928
+          "heap": 2969
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 67,
           "listeners": 53,
-          "heap": 3028
+          "heap": 3069
         }
       ]
     },
@@ -743,21 +743,21 @@
           "roots": 0,
           "nodes": 317,
           "listeners": 95,
-          "heap": 4319
+          "heap": 4342
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 317,
           "listeners": 95,
-          "heap": 4399
+          "heap": 4419
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 317,
           "listeners": 95,
-          "heap": 4684
+          "heap": 4704
         }
       ]
     },
@@ -770,21 +770,21 @@
           "roots": 0,
           "nodes": 88,
           "listeners": 61,
-          "heap": 2991
+          "heap": 2999
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 88,
           "listeners": 61,
-          "heap": 3057
+          "heap": 3066
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 88,
           "listeners": 61,
-          "heap": 3167
+          "heap": 3176
         }
       ]
     },
@@ -797,21 +797,21 @@
           "roots": 0,
           "nodes": 129,
           "listeners": 64,
-          "heap": 3844
+          "heap": 3850
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 129,
           "listeners": 64,
-          "heap": 4026
+          "heap": 4031
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 129,
           "listeners": 64,
-          "heap": 4273
+          "heap": 4272
         }
       ]
     },
@@ -824,21 +824,21 @@
           "roots": 0,
           "nodes": 112,
           "listeners": 63,
-          "heap": 3232
+          "heap": 3240
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 112,
           "listeners": 63,
-          "heap": 3323
+          "heap": 3331
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 112,
           "listeners": 63,
-          "heap": 3517
+          "heap": 3524
         }
       ]
     },
@@ -851,21 +851,21 @@
           "roots": 0,
           "nodes": 77,
           "listeners": 65,
-          "heap": 3136
+          "heap": 3134
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 77,
           "listeners": 65,
-          "heap": 3190
+          "heap": 3191
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 77,
           "listeners": 65,
-          "heap": 3304
+          "heap": 3305
         }
       ]
     },
@@ -878,21 +878,21 @@
           "roots": 0,
           "nodes": 134,
           "listeners": 69,
-          "heap": 3317
+          "heap": 3324
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 134,
           "listeners": 69,
-          "heap": 3450
+          "heap": 3453
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 134,
           "listeners": 69,
-          "heap": 3601
+          "heap": 3609
         }
       ]
     },
@@ -905,21 +905,21 @@
           "roots": 0,
           "nodes": 137,
           "listeners": 97,
-          "heap": 3403
+          "heap": 3412
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 137,
           "listeners": 97,
-          "heap": 3488
+          "heap": 3497
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 137,
           "listeners": 97,
-          "heap": 3614
+          "heap": 3623
         }
       ]
     },
@@ -932,21 +932,21 @@
           "roots": 0,
           "nodes": 196,
           "listeners": 69,
-          "heap": 3433
+          "heap": 3434
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 196,
           "listeners": 69,
-          "heap": 3504
+          "heap": 3506
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 196,
           "listeners": 69,
-          "heap": 3665
+          "heap": 3668
         }
       ]
     },
@@ -959,21 +959,21 @@
           "roots": 0,
           "nodes": 633,
           "listeners": 226,
-          "heap": 6515
+          "heap": 6525
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 633,
           "listeners": 226,
-          "heap": 6734
+          "heap": 6775
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 633,
           "listeners": 226,
-          "heap": 7190
+          "heap": 7205
         }
       ]
     },
@@ -986,21 +986,21 @@
           "roots": 0,
           "nodes": 124,
           "listeners": 75,
-          "heap": 3545
+          "heap": 3563
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 124,
           "listeners": 75,
-          "heap": 3605
+          "heap": 3625
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 124,
           "listeners": 75,
-          "heap": 3958
+          "heap": 3977
         }
       ]
     },
@@ -1067,21 +1067,21 @@
           "roots": 0,
           "nodes": 86,
           "listeners": 57,
-          "heap": 3065
+          "heap": 3068
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 86,
           "listeners": 57,
-          "heap": 3121
+          "heap": 3125
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 86,
           "listeners": 57,
-          "heap": 3286
+          "heap": 3289
         }
       ]
     },
@@ -1094,21 +1094,21 @@
           "roots": 0,
           "nodes": 79,
           "listeners": 52,
-          "heap": 3409
+          "heap": 3418
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 79,
           "listeners": 52,
-          "heap": 3469
+          "heap": 3484
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 79,
           "listeners": 52,
-          "heap": 3618
+          "heap": 3626
         }
       ]
     },
@@ -1121,21 +1121,21 @@
           "roots": 0,
           "nodes": 196,
           "listeners": 75,
-          "heap": 3925
+          "heap": 3944
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 196,
           "listeners": 75,
-          "heap": 4046
+          "heap": 4064
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 196,
           "listeners": 75,
-          "heap": 4347
+          "heap": 4369
         }
       ]
     },
@@ -1148,14 +1148,14 @@
           "roots": 0,
           "nodes": 85,
           "listeners": 65,
-          "heap": 2865
+          "heap": 2866
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 85,
           "listeners": 65,
-          "heap": 2932
+          "heap": 2933
         },
         {
           "round": 10,
@@ -1175,21 +1175,21 @@
           "roots": 0,
           "nodes": 76,
           "listeners": 64,
-          "heap": 3801
+          "heap": 3803
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 76,
           "listeners": 64,
-          "heap": 3975
+          "heap": 3981
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 76,
           "listeners": 64,
-          "heap": 4238
+          "heap": 4254
         }
       ]
     },
@@ -1202,21 +1202,21 @@
           "roots": 0,
           "nodes": 58,
           "listeners": 51,
-          "heap": 2910
+          "heap": 2951
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 58,
           "listeners": 51,
-          "heap": 3016
+          "heap": 3056
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 58,
           "listeners": 51,
-          "heap": 3217
+          "heap": 3258
         }
       ]
     },
@@ -1228,22 +1228,22 @@
           "round": 4,
           "roots": 0,
           "nodes": 65,
-          "listeners": 58,
-          "heap": 2665
+          "listeners": 59,
+          "heap": 2666
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 65,
-          "listeners": 58,
-          "heap": 2710
+          "listeners": 59,
+          "heap": 2711
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 65,
-          "listeners": 58,
-          "heap": 2878
+          "listeners": 59,
+          "heap": 2880
         }
       ]
     },
@@ -1256,21 +1256,21 @@
           "roots": 0,
           "nodes": 96,
           "listeners": 57,
-          "heap": 2962
+          "heap": 2965
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 96,
           "listeners": 57,
-          "heap": 3041
+          "heap": 3045
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 96,
           "listeners": 57,
-          "heap": 3191
+          "heap": 3195
         }
       ]
     },
@@ -1283,21 +1283,21 @@
           "roots": 0,
           "nodes": 55,
           "listeners": 52,
-          "heap": 2784
+          "heap": 2788
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 55,
           "listeners": 52,
-          "heap": 2814
+          "heap": 2818
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 55,
           "listeners": 52,
-          "heap": 2967
+          "heap": 2971
         }
       ]
     },
@@ -1310,7 +1310,7 @@
           "roots": 0,
           "nodes": 50,
           "listeners": 50,
-          "heap": 2639
+          "heap": 2640
         },
         {
           "round": 6,
@@ -1337,21 +1337,21 @@
           "roots": 0,
           "nodes": 778,
           "listeners": 337,
-          "heap": 7164
+          "heap": 7098
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 778,
           "listeners": 337,
-          "heap": 7394
+          "heap": 7389
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 778,
           "listeners": 337,
-          "heap": 8080
+          "heap": 8045
         }
       ]
     },
@@ -1364,21 +1364,21 @@
           "roots": 0,
           "nodes": 1060,
           "listeners": 575,
-          "heap": 14959
+          "heap": 14980
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 1060,
           "listeners": 575,
-          "heap": 15012
+          "heap": 15075
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 1060,
           "listeners": 575,
-          "heap": 15568
+          "heap": 15591
         }
       ]
     },
@@ -1391,21 +1391,21 @@
           "roots": 0,
           "nodes": 1060,
           "listeners": 575,
-          "heap": 14930
+          "heap": 14964
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 1060,
           "listeners": 575,
-          "heap": 15045
+          "heap": 15078
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 1060,
           "listeners": 575,
-          "heap": 15574
+          "heap": 15611
         }
       ]
     },
@@ -1418,21 +1418,21 @@
           "roots": 0,
           "nodes": 96,
           "listeners": 60,
-          "heap": 3126
+          "heap": 3135
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 96,
           "listeners": 60,
-          "heap": 3204
+          "heap": 3212
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 96,
           "listeners": 60,
-          "heap": 3360
+          "heap": 3368
         }
       ]
     },
@@ -1445,21 +1445,21 @@
           "roots": 0,
           "nodes": 84,
           "listeners": 61,
-          "heap": 3028
+          "heap": 3037
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 84,
           "listeners": 61,
-          "heap": 3099
+          "heap": 3109
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 84,
           "listeners": 61,
-          "heap": 3241
+          "heap": 3251
         }
       ]
     },
@@ -1472,21 +1472,21 @@
           "roots": 0,
           "nodes": 57,
           "listeners": 57,
-          "heap": 2773
+          "heap": 2781
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 57,
           "listeners": 57,
-          "heap": 2818
+          "heap": 2826
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 57,
           "listeners": 57,
-          "heap": 2985
+          "heap": 2995
         }
       ]
     },
@@ -1526,21 +1526,21 @@
           "roots": 0,
           "nodes": 66,
           "listeners": 68,
-          "heap": 3132
+          "heap": 3169
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 66,
           "listeners": 68,
-          "heap": 3170
+          "heap": 3208
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 66,
           "listeners": 68,
-          "heap": 3340
+          "heap": 3376
         }
       ]
     },
@@ -1553,21 +1553,21 @@
           "roots": 0,
           "nodes": 127,
           "listeners": 82,
-          "heap": 4217
+          "heap": 4224
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 127,
           "listeners": 82,
-          "heap": 4317
+          "heap": 4341
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 127,
           "listeners": 82,
-          "heap": 4571
+          "heap": 4596
         }
       ]
     },
@@ -1580,21 +1580,21 @@
           "roots": 0,
           "nodes": 127,
           "listeners": 82,
-          "heap": 4198
+          "heap": 4222
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 127,
           "listeners": 82,
-          "heap": 4321
+          "heap": 4336
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 127,
           "listeners": 82,
-          "heap": 4572
+          "heap": 4589
         }
       ]
     },
@@ -1607,21 +1607,21 @@
           "roots": 0,
           "nodes": 121,
           "listeners": 62,
-          "heap": 3085
+          "heap": 3133
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 121,
           "listeners": 62,
-          "heap": 3197
+          "heap": 3247
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 121,
           "listeners": 62,
-          "heap": 3402
+          "heap": 3450
         }
       ]
     }

@@ -2742,5 +2742,1502 @@
         }
       }
     ]
+  },
+  {
+    "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+    "environment": "linux · x64 · Chromium · 156.0.8078.79 · 1440×900",
+    "date": "2026-12-19T19:58:00.271Z",
+    "base": "514efaefc59d0618b6c89d4a6fc7fcbbd6e6b347",
+    "added": [],
+    "results": [
+      {
+        "slug": "rc-alert",
+        "id": "closable",
+        "samples": {
+          "interaction": [
+            51,
+            52,
+            41,
+            47,
+            52
+          ],
+          "heap": [
+            5,
+            7,
+            9,
+            12,
+            12
+          ]
+        },
+        "baseline": {
+          "interaction": 48,
+          "heap": 10
+        }
+      },
+      {
+        "slug": "rc-app-main-layout",
+        "id": "base",
+        "samples": {
+          "interaction": [
+            71,
+            67,
+            66,
+            58,
+            60
+          ],
+          "heap": [
+            6,
+            9,
+            10,
+            12,
+            15
+          ]
+        },
+        "baseline": {
+          "interaction": 56,
+          "heap": 10
+        }
+      },
+      {
+        "slug": "rc-auto-sizer",
+        "id": "with-virtual",
+        "samples": {
+          "interaction": [
+            81,
+            328,
+            28,
+            36,
+            22
+          ],
+          "heap": [
+            4,
+            6,
+            7,
+            8,
+            10
+          ]
+        },
+        "baseline": {
+          "interaction": 35,
+          "heap": 7
+        }
+      },
+      {
+        "slug": "rc-avatar",
+        "id": "group",
+        "samples": {
+          "interaction": [
+            56,
+            54,
+            62,
+            241,
+            56
+          ],
+          "heap": [
+            7,
+            9,
+            11,
+            15,
+            15
+          ]
+        },
+        "baseline": {
+          "interaction": 55,
+          "heap": 11
+        }
+      },
+      {
+        "slug": "rc-badge",
+        "id": "visual-matrix",
+        "samples": {
+          "interaction": [
+            34,
+            55,
+            32,
+            29,
+            41
+          ],
+          "heap": [
+            5,
+            6,
+            7,
+            9,
+            11
+          ]
+        },
+        "baseline": {
+          "interaction": 30,
+          "heap": 7
+        }
+      },
+      {
+        "slug": "rc-bar-chart",
+        "id": "live-update",
+        "samples": {
+          "draw": [
+            87,
+            102,
+            112,
+            105,
+            81
+          ],
+          "heap": [
+            7,
+            10,
+            8,
+            9,
+            11
+          ]
+        },
+        "baseline": {
+          "draw": 70,
+          "heap": 10
+        }
+      },
+      {
+        "slug": "rc-breadcrumbs",
+        "id": "collapsed-path",
+        "samples": {
+          "interaction": [
+            30,
+            29,
+            44,
+            303,
+            59
+          ],
+          "heap": [
+            5,
+            6,
+            8,
+            10,
+            12
+          ]
+        },
+        "baseline": {
+          "interaction": 32,
+          "heap": 8
+        }
+      },
+      {
+        "slug": "rc-button",
+        "id": "selected",
+        "samples": {
+          "batch": [
+            227,
+            265,
+            707,
+            276,
+            280
+          ],
+          "heap": [
+            7,
+            9,
+            12,
+            16,
+            19
+          ]
+        },
+        "baseline": {
+          "batch": 165,
+          "heap": 12
+        }
+      },
+      {
+        "slug": "rc-canvas",
+        "id": "draggable",
+        "samples": {
+          "drag": [
+            440,
+            408,
+            409,
+            415,
+            389
+          ],
+          "heap": [
+            7,
+            10,
+            13,
+            14,
+            21
+          ]
+        },
+        "baseline": {
+          "drag": 424,
+          "heap": 12
+        }
+      },
+      {
+        "slug": "rc-card",
+        "id": "composition",
+        "samples": {
+          "interaction": [
+            109,
+            47,
+            30,
+            32,
+            30
+          ],
+          "heap": [
+            5,
+            6,
+            8,
+            10,
+            12
+          ]
+        },
+        "baseline": {
+          "interaction": 34,
+          "heap": 8
+        }
+      },
+      {
+        "slug": "rc-checkbox",
+        "id": "group",
+        "samples": {
+          "interaction": [
+            43,
+            25,
+            182,
+            55,
+            34
+          ],
+          "heap": [
+            5,
+            6,
+            7,
+            9,
+            11
+          ]
+        },
+        "baseline": {
+          "interaction": 35,
+          "heap": 7
+        }
+      },
+      {
+        "slug": "rc-code-highlight",
+        "id": "counter",
+        "samples": {
+          "batch": [
+            103,
+            90,
+            94,
+            290,
+            123
+          ],
+          "heap": [
+            6,
+            8,
+            11,
+            12,
+            14
+          ]
+        },
+        "baseline": {
+          "batch": 76,
+          "heap": 11
+        }
+      },
+      {
+        "slug": "rc-color-picker",
+        "id": "colorPicker",
+        "samples": {
+          "draw": [
+            161,
+            140,
+            95,
+            79,
+            89
+          ],
+          "heap": [
+            8,
+            11,
+            12,
+            14,
+            17
+          ]
+        },
+        "baseline": {
+          "draw": 87,
+          "heap": 14
+        }
+      },
+      {
+        "slug": "rc-component-preview",
+        "id": "base",
+        "samples": {
+          "interaction": [
+            24,
+            31,
+            66,
+            46,
+            36
+          ],
+          "heap": [
+            6,
+            7,
+            10,
+            11,
+            12
+          ]
+        },
+        "baseline": {
+          "interaction": 17,
+          "heap": 10
+        }
+      },
+      {
+        "slug": "rc-config-provider",
+        "id": "nested",
+        "samples": {
+          "batch": [
+            102,
+            108,
+            102,
+            215,
+            102
+          ],
+          "heap": [
+            6,
+            8,
+            12,
+            13,
+            15
+          ]
+        },
+        "baseline": {
+          "batch": 81,
+          "heap": 12
+        }
+      },
+      {
+        "slug": "rc-cron-picker",
+        "id": "basic",
+        "samples": {
+          "draw": [
+            146,
+            135,
+            180,
+            174,
+            110
+          ],
+          "heap": [
+            10,
+            13,
+            17,
+            9,
+            17
+          ]
+        },
+        "baseline": {
+          "draw": 101,
+          "heap": 17
+        }
+      },
+      {
+        "slug": "rc-date-picker",
+        "id": "datePicker",
+        "samples": {
+          "draw": [
+            69,
+            76,
+            129,
+            66,
+            83
+          ],
+          "heap": [
+            8,
+            12,
+            14,
+            19,
+            21
+          ]
+        },
+        "baseline": {
+          "draw": 68,
+          "heap": 14
+        }
+      },
+      {
+        "slug": "rc-divider",
+        "id": "visual-matrix",
+        "samples": {
+          "batch": [
+            107,
+            108,
+            161,
+            100,
+            111
+          ],
+          "heap": [
+            7,
+            9,
+            11,
+            13,
+            17
+          ]
+        },
+        "baseline": {
+          "batch": 94,
+          "heap": 11
+        }
+      },
+      {
+        "slug": "rc-drawer",
+        "id": "basic",
+        "samples": {
+          "draw": [
+            46,
+            46,
+            53,
+            87,
+            46
+          ],
+          "heap": [
+            5,
+            6,
+            8,
+            10,
+            12
+          ]
+        },
+        "baseline": {
+          "draw": 40,
+          "heap": 8
+        }
+      },
+      {
+        "slug": "rc-dropdown-container",
+        "id": "base",
+        "samples": {
+          "interaction": [
+            41,
+            51,
+            45,
+            62,
+            49
+          ],
+          "heap": [
+            5,
+            7,
+            8,
+            10,
+            11
+          ]
+        },
+        "baseline": {
+          "interaction": 47,
+          "heap": 8
+        }
+      },
+      {
+        "slug": "rc-empty",
+        "id": "preset",
+        "samples": {
+          "batch": [
+            112,
+            117,
+            106,
+            107,
+            105
+          ],
+          "heap": [
+            6,
+            8,
+            12,
+            13,
+            15
+          ]
+        },
+        "baseline": {
+          "batch": 92,
+          "heap": 12
+        }
+      },
+      {
+        "slug": "rc-flex",
+        "id": "virtual-list",
+        "samples": {
+          "draw": [
+            42,
+            44,
+            55,
+            66,
+            39
+          ],
+          "heap": [
+            6,
+            9,
+            10,
+            12,
+            15
+          ]
+        },
+        "baseline": {
+          "draw": 51,
+          "heap": 10
+        }
+      },
+      {
+        "slug": "rc-flow-diagram",
+        "id": "editing",
+        "samples": {
+          "draw": [
+            68,
+            55,
+            53,
+            57,
+            53
+          ],
+          "heap": [
+            6,
+            8,
+            10,
+            11,
+            14
+          ]
+        },
+        "baseline": {
+          "draw": 51,
+          "heap": 10
+        }
+      },
+      {
+        "slug": "rc-form",
+        "id": "validation",
+        "samples": {
+          "draw": [
+            838,
+            866,
+            819,
+            892,
+            819
+          ],
+          "heap": [
+            7,
+            8,
+            12,
+            13,
+            15
+          ]
+        },
+        "baseline": {
+          "draw": 815,
+          "heap": 12
+        }
+      },
+      {
+        "slug": "rc-hooks",
+        "id": "use-event-callback",
+        "samples": {
+          "batch": [
+            390,
+            376,
+            350,
+            432,
+            361
+          ],
+          "heap": [
+            6,
+            10,
+            10,
+            13,
+            16
+          ]
+        },
+        "baseline": {
+          "batch": 233,
+          "heap": 10
+        }
+      },
+      {
+        "slug": "rc-line-chart",
+        "id": "daily-range",
+        "samples": {
+          "draw": [
+            43,
+            71,
+            53,
+            62,
+            61
+          ],
+          "heap": [
+            8,
+            10,
+            12,
+            15,
+            8
+          ]
+        },
+        "baseline": {
+          "draw": 48,
+          "heap": 8
+        }
+      },
+      {
+        "slug": "rc-line-edit",
+        "id": "show-count",
+        "samples": {
+          "batch": [
+            90,
+            78,
+            76,
+            81,
+            104
+          ],
+          "heap": [
+            5,
+            7,
+            9,
+            11,
+            12
+          ]
+        },
+        "baseline": {
+          "batch": 54,
+          "heap": 9
+        }
+      },
+      {
+        "slug": "rc-masonry",
+        "id": "columns",
+        "samples": {
+          "draw": [
+            372,
+            348,
+            378,
+            377,
+            342
+          ],
+          "heap": [
+            6,
+            8,
+            10,
+            13,
+            14
+          ]
+        },
+        "baseline": {
+          "draw": 327,
+          "heap": 10
+        }
+      },
+      {
+        "slug": "rc-menu",
+        "id": "collapsed",
+        "samples": {
+          "interaction": [
+            71,
+            209,
+            95,
+            91,
+            62
+          ],
+          "heap": [
+            6,
+            7,
+            8,
+            11,
+            13
+          ]
+        },
+        "baseline": {
+          "interaction": 51,
+          "heap": 8
+        }
+      },
+      {
+        "slug": "rc-message",
+        "id": "queue",
+        "samples": {
+          "interaction": [
+            54,
+            59,
+            49,
+            44,
+            48
+          ],
+          "heap": [
+            5,
+            6,
+            8,
+            10,
+            12
+          ]
+        },
+        "baseline": {
+          "interaction": 32,
+          "heap": 8
+        }
+      },
+      {
+        "slug": "rc-notification",
+        "id": "stack",
+        "samples": {
+          "draw": [
+            56,
+            49,
+            68,
+            64,
+            56
+          ],
+          "heap": [
+            5,
+            8,
+            10,
+            11,
+            12
+          ]
+        },
+        "baseline": {
+          "draw": 34,
+          "heap": 10
+        }
+      },
+      {
+        "slug": "rc-number-edit",
+        "id": "range",
+        "samples": {
+          "interaction": [
+            25,
+            42,
+            47,
+            47,
+            76
+          ],
+          "heap": [
+            6,
+            7,
+            9,
+            10,
+            12
+          ]
+        },
+        "baseline": {
+          "interaction": 35,
+          "heap": 9
+        }
+      },
+      {
+        "slug": "rc-pagination",
+        "id": "many-pages",
+        "samples": {
+          "interaction": [
+            54,
+            50,
+            55,
+            52,
+            31
+          ],
+          "heap": [
+            6,
+            7,
+            10,
+            11,
+            13
+          ]
+        },
+        "baseline": {
+          "interaction": 38,
+          "heap": 10
+        }
+      },
+      {
+        "slug": "rc-pdf-editor",
+        "id": "basic",
+        "samples": {
+          "document": [
+            895,
+            911,
+            594,
+            750,
+            584
+          ],
+          "heap": [
+            12,
+            12,
+            10,
+            14,
+            11
+          ]
+        },
+        "baseline": {
+          "document": 577,
+          "heap": 10
+        }
+      },
+      {
+        "slug": "rc-pie-chart",
+        "id": "storage",
+        "samples": {
+          "draw": [
+            58,
+            67,
+            85,
+            46,
+            51
+          ],
+          "heap": [
+            5,
+            7,
+            9,
+            10,
+            10
+          ]
+        },
+        "baseline": {
+          "draw": 42,
+          "heap": 9
+        }
+      },
+      {
+        "slug": "rc-prose",
+        "id": "table",
+        "samples": {
+          "batch": [
+            106,
+            117,
+            95,
+            109,
+            112
+          ],
+          "heap": [
+            6,
+            8,
+            11,
+            12,
+            14
+          ]
+        },
+        "baseline": {
+          "batch": 83,
+          "heap": 11
+        }
+      },
+      {
+        "slug": "rc-radio",
+        "id": "group",
+        "samples": {
+          "interaction": [
+            84,
+            28,
+            53,
+            39,
+            24
+          ],
+          "heap": [
+            4,
+            6,
+            7,
+            9,
+            10
+          ]
+        },
+        "baseline": {
+          "interaction": 31,
+          "heap": 7
+        }
+      },
+      {
+        "slug": "rc-realm",
+        "id": "basic",
+        "samples": {
+          "draw": [
+            70,
+            42,
+            111,
+            71,
+            51
+          ],
+          "heap": [
+            5,
+            6,
+            8,
+            10,
+            12
+          ]
+        },
+        "baseline": {
+          "draw": 63,
+          "heap": 8
+        }
+      },
+      {
+        "slug": "rc-router",
+        "id": "workflow",
+        "samples": {
+          "draw": [
+            61,
+            23,
+            36,
+            32,
+            87
+          ],
+          "heap": [
+            6,
+            8,
+            11,
+            13,
+            15
+          ]
+        },
+        "baseline": {
+          "draw": 36,
+          "heap": 11
+        }
+      },
+      {
+        "slug": "rc-scatter-chart",
+        "id": "selection",
+        "samples": {
+          "draw": [
+            28,
+            26,
+            25,
+            18,
+            97
+          ],
+          "heap": [
+            6,
+            8,
+            9,
+            13,
+            14
+          ]
+        },
+        "baseline": {
+          "draw": 22,
+          "heap": 11
+        }
+      },
+      {
+        "slug": "rc-segmented",
+        "id": "controlled",
+        "samples": {
+          "interaction": [
+            70,
+            37,
+            29,
+            23,
+            23
+          ],
+          "heap": [
+            5,
+            6,
+            7,
+            9,
+            11
+          ]
+        },
+        "baseline": {
+          "interaction": 27,
+          "heap": 7
+        }
+      },
+      {
+        "slug": "rc-select",
+        "id": "searchable",
+        "samples": {
+          "draw": [
+            77,
+            86,
+            70,
+            82,
+            81
+          ],
+          "heap": [
+            6,
+            8,
+            11,
+            12,
+            14
+          ]
+        },
+        "baseline": {
+          "draw": 61,
+          "heap": 11
+        }
+      },
+      {
+        "slug": "rc-skeleton",
+        "id": "loaded",
+        "samples": {
+          "interaction": [
+            117,
+            25,
+            33,
+            39,
+            39
+          ],
+          "heap": [
+            5,
+            7,
+            8,
+            9,
+            11
+          ]
+        },
+        "baseline": {
+          "interaction": 34,
+          "heap": 8
+        }
+      },
+      {
+        "slug": "rc-slider",
+        "id": "base",
+        "samples": {
+          "interaction": [
+            39,
+            27,
+            21,
+            27,
+            16
+          ],
+          "heap": [
+            4,
+            6,
+            7,
+            8,
+            10
+          ]
+        },
+        "baseline": {
+          "interaction": 20,
+          "heap": 7
+        }
+      },
+      {
+        "slug": "rc-spin",
+        "id": "wrapper",
+        "samples": {
+          "interaction": [
+            53,
+            45,
+            62,
+            44,
+            51
+          ],
+          "heap": [
+            5,
+            7,
+            7,
+            9,
+            11
+          ]
+        },
+        "baseline": {
+          "interaction": 51,
+          "heap": 7
+        }
+      },
+      {
+        "slug": "rc-split-pane",
+        "id": "basic",
+        "samples": {
+          "drag": [
+            371,
+            401,
+            429,
+            380,
+            382
+          ],
+          "heap": [
+            6,
+            8,
+            11,
+            11,
+            14
+          ]
+        },
+        "baseline": {
+          "drag": 369,
+          "heap": 11
+        }
+      },
+      {
+        "slug": "rc-switch",
+        "id": "basic",
+        "samples": {
+          "interaction": [
+            25,
+            90,
+            26,
+            28,
+            26
+          ],
+          "heap": [
+            4,
+            6,
+            7,
+            8,
+            10
+          ]
+        },
+        "baseline": {
+          "interaction": 31,
+          "heap": 7
+        }
+      },
+      {
+        "slug": "rc-table-pro",
+        "id": "pagination",
+        "samples": {
+          "draw": [
+            88,
+            243,
+            159,
+            118,
+            89
+          ],
+          "heap": [
+            14,
+            21,
+            28,
+            17,
+            20
+          ]
+        },
+        "baseline": {
+          "draw": 92,
+          "heap": 18
+        }
+      },
+      {
+        "slug": "rc-tabs",
+        "id": "basic",
+        "samples": {
+          "interaction": [
+            84,
+            40,
+            36,
+            32,
+            37
+          ],
+          "heap": [
+            5,
+            6,
+            8,
+            10,
+            12
+          ]
+        },
+        "baseline": {
+          "interaction": 34,
+          "heap": 8
+        }
+      },
+      {
+        "slug": "rc-tag",
+        "id": "checkable",
+        "samples": {
+          "interaction": [
+            27,
+            27,
+            31,
+            29,
+            37
+          ],
+          "heap": [
+            5,
+            6,
+            8,
+            10,
+            12
+          ]
+        },
+        "baseline": {
+          "interaction": 34,
+          "heap": 8
+        }
+      },
+      {
+        "slug": "rc-text-edit",
+        "id": "auto-size",
+        "samples": {
+          "batch": [
+            55,
+            45,
+            54,
+            58,
+            50
+          ],
+          "heap": [
+            5,
+            7,
+            10,
+            12,
+            13
+          ]
+        },
+        "baseline": {
+          "batch": 47,
+          "heap": 10
+        }
+      },
+      {
+        "slug": "rc-theme",
+        "id": "light-dark",
+        "samples": {
+          "batch": [
+            88,
+            105,
+            96,
+            104,
+            104
+          ],
+          "heap": [
+            6,
+            8,
+            11,
+            12,
+            13
+          ]
+        },
+        "baseline": {
+          "batch": 66,
+          "heap": 11
+        }
+      },
+      {
+        "slug": "rc-tooltip",
+        "id": "basic",
+        "samples": {
+          "tooltip": [
+            228,
+            234,
+            234,
+            237,
+            236
+          ],
+          "heap": [
+            5,
+            6,
+            8,
+            10,
+            12
+          ]
+        },
+        "baseline": {
+          "tooltip": 237,
+          "heap": 8
+        }
+      },
+      {
+        "slug": "rc-token-global",
+        "id": "esm",
+        "samples": {
+          "globalBytes": [
+            35679
+          ]
+        },
+        "baseline": {
+          "globalBytes": 35679
+        }
+      },
+      {
+        "slug": "rc-token-semantic",
+        "id": "esm",
+        "samples": {
+          "semanticBytes": [
+            185469
+          ]
+        },
+        "baseline": {
+          "semanticBytes": 185116
+        }
+      },
+      {
+        "slug": "rc-dialog",
+        "id": "open",
+        "samples": {
+          "latency": [
+            67,
+            68,
+            31,
+            32,
+            77
+          ]
+        },
+        "baseline": {
+          "latency": 32
+        }
+      },
+      {
+        "slug": "rc-dialog",
+        "id": "dismiss",
+        "samples": {
+          "close": [
+            302,
+            324,
+            310,
+            320,
+            208
+          ]
+        },
+        "baseline": {
+          "close": 302
+        }
+      },
+      {
+        "slug": "rc-tree",
+        "id": "expand",
+        "samples": {
+          "latency": [
+            70,
+            46,
+            55,
+            54,
+            57
+          ]
+        },
+        "baseline": {
+          "latency": 51
+        }
+      },
+      {
+        "slug": "rc-tree",
+        "id": "collapse",
+        "samples": {
+          "close": [
+            340,
+            257,
+            319,
+            334,
+            308
+          ]
+        },
+        "baseline": {
+          "close": 317
+        }
+      },
+      {
+        "slug": "rc-virtual",
+        "id": "jump",
+        "samples": {
+          "latency": [
+            36,
+            25,
+            27,
+            42,
+            54
+          ],
+          "nodes": [
+            8,
+            8,
+            8,
+            8,
+            8
+          ],
+          "heap": [
+            3,
+            3,
+            4,
+            4,
+            4
+          ]
+        },
+        "baseline": {
+          "latency": 28,
+          "nodes": 8,
+          "heap": 4
+        }
+      },
+      {
+        "slug": "rc-table",
+        "id": "x",
+        "samples": {
+          "frames": [
+            57,
+            55,
+            53,
+            56,
+            48
+          ],
+          "p95": [
+            27,
+            36,
+            35,
+            28,
+            39
+          ],
+          "longTasks": [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "nodes": [
+            15,
+            15,
+            15,
+            15,
+            15
+          ],
+          "heap": [
+            15,
+            24,
+            18,
+            27,
+            23
+          ]
+        },
+        "baseline": {
+          "frames": 59,
+          "p95": 18,
+          "longTasks": 0,
+          "nodes": 15,
+          "heap": 23
+        }
+      },
+      {
+        "slug": "rc-table",
+        "id": "y",
+        "samples": {
+          "frames": [
+            53,
+            51,
+            54,
+            55,
+            53
+          ],
+          "p95": [
+            33,
+            33,
+            37,
+            26,
+            34
+          ],
+          "longTasks": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            15,
+            18,
+            18,
+            18,
+            15
+          ],
+          "heap": [
+            22,
+            33,
+            15,
+            31,
+            29
+          ]
+        },
+        "baseline": {
+          "frames": 61,
+          "p95": 18,
+          "longTasks": 0,
+          "nodes": 17,
+          "heap": 29
+        }
+      }
+    ]
   }
 ]
