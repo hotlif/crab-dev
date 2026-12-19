@@ -31,3 +31,11 @@ test('the CI suite must retain each reviewed package and unique names', async ()
         assert.ok(plans.get('rc-' + name)?.plan.length >= required, 'Lost regression coverage for ' + name);
     }
 });
+
+test('the eight core packages exercise both the workbench and the deployed demo', async () => {
+    const { regressionInputs } = await import('./policy.mjs');
+    const plans = await regressionInputs();
+    for (const name of ['button', 'spin', 'hooks', 'config-provider', 'auto-sizer', 'theme', 'token-global', 'token-semantic']) {
+        assert.ok(plans.get('rc-' + name)?.plan.some(item => item.checkSite), 'Missing site interaction for ' + name);
+    }
+});

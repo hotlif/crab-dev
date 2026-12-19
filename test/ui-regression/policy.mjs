@@ -50,12 +50,13 @@ export async function regressionInputs() {
     const { navigation } = await import('./navigation.mjs');
     const { layout } = await import('./layout.mjs');
     const { loading } = await import('./loading.mjs');
-    const plans = groupCases([...actions, ...navigation, ...layout, ...loading]);
+    const { core } = await import('./core.mjs');
+    const plans = groupCases([...actions, ...navigation, ...layout, ...loading, ...core]);
     const { packages } = await loadLibraryManifest();
     const products = new Map(packages.map(entry => [entry.name, entry]));
     const suite = await fingerprint(repositoryRoot, [
         'test/ui-regression/actions.mjs', 'test/ui-regression/navigation.mjs', 'test/ui-regression/layout.mjs',
-        'test/ui-regression/loading.mjs', 'test/ui-regression/run.mjs', 'test/ui-regression/policy.mjs', 'test/visual/text-contrast.mjs',
+        'test/ui-regression/core.mjs', 'test/ui-regression/loading.mjs', 'test/ui-regression/run.mjs', 'test/ui-regression/policy.mjs', 'test/visual/text-contrast.mjs',
     ]);
     const sources = new Map();
     async function component(entry) {
