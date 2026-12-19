@@ -28,8 +28,16 @@ const slugs = [...new Set(plan.map(s => s.slug))];
 const revision = git('rev-parse', 'HEAD');
 const baseline = option('--baseline') ? JSON.parse(await readFile(option('--baseline'), 'utf8')) : null;
 const historyFile = 'test/performance/history.json';
+// CI only reuses workbenches from a successful producer in this exact run.
+const prepared = args.includes('--prepared');
+const receipt = resolve(root, '.tmp/workbench.json');
+if (prepared) {
+    const built = JSON.parse(await readFile(receipt, 'utf8'));
+    if (!process.env.GITHUB_RUN_ID || built.run !== process.env.GITHUB_RUN_ID || built.revision !== revision
+        || JSON.stringify(built.slugs) !== JSON.stringify(slugs)) throw Error('Stale or incomplete workbenches');
+}
 if (args.includes('--record')) {
-    if (!args.includes('--build') || root !== resolve('.')) throw Error('Record a fresh local build with --build');
+    if ((!args.includes('--build') && !prepared) || root !== resolve('.')) throw Error('Record a fresh local build with --build');
     if (git('status', '--porcelain', '--', 'components', 'yarn.lock')) throw Error('Commit component sources before recording');
     if (baseline?.revision === revision) throw Error('A recorded baseline must use a different commit');
 }
@@ -45,6 +53,10 @@ if (args.includes('--build')) {
 
 if (args.includes('--build-only')) {
     if (!args.includes('--build')) throw Error('Use --build-only with --build');
+    if (process.env.GITHUB_RUN_ID) {
+        await mkdir(resolve(root, '.tmp'), { recursive: true });
+        await writeFile(receipt, JSON.stringify({ revision, slugs, run: process.env.GITHUB_RUN_ID }));
+    }
     process.exit(0);
 }
 
@@ -149,6 +161,7 @@ const summary = ['# 组件性能报告', '', environment + ' · ' + revision, ''
 await writeFile(resolve(out, 'report.json'), JSON.stringify(run, null, 2) + '\n');
 await writeFile(resolve(out, 'summary.md'), summary);
 console.log(summary);
+}
 if (args.includes('--record')) {
     const history = JSON.parse(await readFile(historyFile, 'utf8'));
     const next = JSON.stringify(appendHistory(history, run, baseline), null, 2) + '\n';
