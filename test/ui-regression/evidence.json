@@ -1,0 +1,255 @@
+{
+  "browser": "Chromium 156.0.8078.79",
+  "packages": {
+    "rc-card": {
+      "fingerprint": "588904e8b474f31363f2f4c1df3705000d4d5bc8f2ad0658b00b5aca8aa099af",
+      "results": [
+        {
+          "demo": "clickable",
+          "name": "编辑与整卡动作隔离 · click",
+          "passed": true
+        },
+        {
+          "demo": "clickable",
+          "name": "编辑与整卡动作隔离 · Enter",
+          "passed": true
+        },
+        {
+          "demo": "clickable",
+          "name": "编辑与整卡动作隔离 · Space",
+          "passed": true
+        }
+      ]
+    },
+    "rc-select": {
+      "fingerprint": "1543e7d33711da9c7bf15335dbeeb1b53b2e97a9dc7d78cf8a8af4d966bbf18f",
+      "results": [
+        {
+          "demo": "searchable",
+          "name": "输入法组合期间保留候选",
+          "passed": true
+        }
+      ]
+    },
+    "rc-pagination": {
+      "fingerprint": "edcab68d56a93e88cb023875b0e4629dfbe99225ba6d0d9fdfc815782eb667b3",
+      "results": [
+        {
+          "demo": "quick-jumper",
+          "name": "待提交的跳转页码不会覆盖数字按钮",
+          "passed": true
+        },
+        {
+          "demo": "quick-jumper",
+          "name": "待提交的跳转页码不会覆盖下一页",
+          "passed": true
+        },
+        {
+          "demo": "many-pages",
+          "name": "跳转省略号消失后焦点移到当前页",
+          "passed": true
+        }
+      ]
+    },
+    "rc-cron-picker": {
+      "fingerprint": "48eee6403abd5885e15e0d6076233eacb608e303348be2ebc6e4cfee109f2955",
+      "results": [
+        {
+          "demo": "basic",
+          "name": "输入与弹层展开状态 · basic",
+          "passed": true
+        }
+      ]
+    },
+    "rc-date-picker": {
+      "fingerprint": "dcd33ef3c9c3b7da1ca133bc8e5dd433a6fb4ea7aa13841c6140d7573303af2f",
+      "results": [
+        {
+          "demo": "datePicker",
+          "name": "输入与弹层展开状态 · datePicker",
+          "passed": true
+        },
+        {
+          "demo": "dateTimePicker",
+          "name": "输入与弹层展开状态 · dateTimePicker",
+          "passed": true
+        },
+        {
+          "demo": "timePicker",
+          "name": "输入与弹层展开状态 · timePicker",
+          "passed": true
+        },
+        {
+          "demo": "dateTimePicker",
+          "name": "短屏确认按钮首开可见",
+          "passed": true
+        }
+      ]
+    },
+    "rc-form": {
+      "fingerprint": "337fede2f39e42403ae9671272a934e04a811bea2dceba892ea6e8b0d9845641",
+      "results": [
+        {
+          "demo": "validation",
+          "name": "回车提交并定位首个错误",
+          "passed": true
+        }
+      ]
+    },
+    "rc-tree": {
+      "fingerprint": "3db847ea022e6bc29b956bd13ea994d88c6c56408f178b6fd8e189975492a2b3",
+      "results": [
+        {
+          "demo": "keyboard",
+          "name": "取消选择后保留键盘位置",
+          "passed": true
+        },
+        {
+          "demo": "expand-all",
+          "name": "虚拟滚动不遗留失效活动项",
+          "passed": true
+        },
+        {
+          "demo": "keyboard",
+          "name": "键盘导航按键对比度",
+          "passed": true
+        },
+        {
+          "demo": "inline-edit",
+          "name": "编辑操作按键对比度",
+          "passed": true
+        }
+      ]
+    },
+    "rc-table": {
+      "fingerprint": "d6dd25ab6971891d77c49537d17ff506d2dc389f4ede738b36609d069f9f50a0",
+      "results": [
+        {
+          "demo": "columnResize",
+          "name": "窄屏固定列旁的调宽手柄可见且同步宽度",
+          "passed": true
+        }
+      ]
+    },
+    "rc-table-pro": {
+      "fingerprint": "32db303877c4b31d15791dd0943c1323dbf06390301e899556085a8fcad8bc79",
+      "results": [
+        {
+          "demo": "order-operations",
+          "name": "订单表调宽手柄同步实际列宽",
+          "passed": true
+        }
+      ]
+    },
+    "rc-tooltip": {
+      "fingerprint": "700936999c85c754972c8f5aacd5ade3b2dccb5a752708aa1da8f108ff15d130",
+      "results": [
+        {
+          "demo": "basic",
+          "name": "鼠标移出时保留键盘提示与描述",
+          "passed": true
+        }
+      ]
+    },
+    "rc-drawer": {
+      "fingerprint": "708c58a216fc51b6ca32de10d58eb77fab2daa34f7edf46a46a829338cbea72c",
+      "results": [
+        {
+          "demo": "nested",
+          "name": "关闭子抽屉后归焦父层触发器",
+          "passed": true
+        }
+      ]
+    },
+    "rc-tabs": {
+      "fingerprint": "89797af4dcbb7faa0035626debde3258bd1b4e6c4da5e2f49458398d80978a1f",
+      "results": [
+        {
+          "demo": "closable",
+          "name": "关闭中间标签后焦点与面板一致",
+          "passed": true
+        }
+      ]
+    },
+    "rc-empty": {
+      "fingerprint": "076c1a9367c0121436cbb40b26c54e089dc3b817d74b5400fad2638743bcd10b",
+      "results": [
+        {
+          "demo": "visual-matrix",
+          "name": "长文本下的窄屏布局",
+          "passed": true
+        }
+      ]
+    },
+    "rc-alert": {
+      "fingerprint": "b66ca8a36f013b456e992a63c4d9972eb0af93d720333977b110ffe489aef55d",
+      "results": [
+        {
+          "demo": "visual-matrix",
+          "name": "长文本下的窄屏布局",
+          "passed": true
+        }
+      ]
+    },
+    "rc-divider": {
+      "fingerprint": "473674d6c7270aac55dfd4076c984c00775b568c33dc778482358b0882ef6ab0",
+      "results": [
+        {
+          "demo": "visual-matrix",
+          "name": "长文本下的窄屏布局",
+          "passed": true
+        }
+      ]
+    },
+    "rc-skeleton": {
+      "fingerprint": "e5c477acf5cc3ecdf45dc476fcdb84a576df35514f90ed53914259daf52aee03",
+      "results": [
+        {
+          "demo": "visual-matrix",
+          "name": "长文本下的窄屏布局",
+          "passed": true
+        }
+      ]
+    },
+    "rc-color-picker": {
+      "fingerprint": "aaff3539980c30a42a264d7b8ef13f491261d3ff9ccd7660854bf6b715ee51ce",
+      "results": [
+        {
+          "demo": "colorPicker",
+          "name": "键盘打开后面板焦点环与归焦",
+          "passed": true
+        },
+        {
+          "demo": "visual-matrix",
+          "name": "已确认颜色完整换行",
+          "passed": true
+        },
+        {
+          "demo": "colorPicker",
+          "name": "窄屏尺寸示例保持一组",
+          "passed": true
+        }
+      ]
+    },
+    "rc-prose": {
+      "fingerprint": "f64bfa63b362ebf5c58a33d129c99459920e833414e711d65016e411dc9bfda1",
+      "results": [
+        {
+          "demo": "basic",
+          "name": "正文链接默认可辨认",
+          "passed": true
+        },
+        {
+          "demo": "size",
+          "name": "尺寸标签对比度",
+          "passed": true
+        },
+        {
+          "demo": "semantic-tag",
+          "name": "语义标签对比度",
+          "passed": true
+        }
+      ]
+    }
+  }
+}
