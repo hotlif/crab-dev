@@ -285,15 +285,16 @@
             "title": "DatePicker 日期选择器",
             "family": "composite",
             "category": "data-entry",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "partial"
             },
             "stability": {
-                "revision": "04ac7a580ee240b137c752772f7e3a9945fb5f04",
+                "revision": "0812160721b2521a36272385b4dbc50791190b80",
                 "evidence": "docs/alpha-review.md",
                 "p0": 0,
                 "checks": [
+                    "engineering",
                     "behavior"
                 ]
             }
@@ -412,15 +413,16 @@
             "title": "Icon 图标",
             "family": "base",
             "category": "general",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "partial"
             },
             "stability": {
-                "revision": "04ac7a580ee240b137c752772f7e3a9945fb5f04",
+                "revision": "0812160721b2521a36272385b4dbc50791190b80",
                 "evidence": "docs/alpha-review.md",
                 "p0": 0,
                 "checks": [
+                    "engineering",
                     "behavior"
                 ]
             }
@@ -541,15 +543,16 @@
             "title": "Progress 进度条",
             "family": "base",
             "category": "feedback",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "partial"
             },
             "stability": {
-                "revision": "04ac7a580ee240b137c752772f7e3a9945fb5f04",
+                "revision": "0812160721b2521a36272385b4dbc50791190b80",
                 "evidence": "docs/alpha-review.md",
                 "p0": 0,
                 "checks": [
+                    "engineering",
                     "behavior"
                 ]
             }
@@ -838,15 +841,16 @@
             "title": "Upload 上传",
             "family": "composite",
             "category": "data-entry",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "partial"
             },
             "stability": {
-                "revision": "04ac7a580ee240b137c752772f7e3a9945fb5f04",
+                "revision": "0812160721b2521a36272385b4dbc50791190b80",
                 "evidence": "docs/alpha-review.md",
                 "p0": 0,
                 "checks": [
+                    "engineering",
                     "behavior"
                 ]
             }

@@ -115,7 +115,7 @@ export const componentInfo: Record<string, { title: string; description: string;
     "rc-date-picker": {
         "title": "DatePicker 日期选择器",
         "version": "3.0.1",
-        "status": "experimental",
+        "status": "alpha",
         "category": "数据录入",
         "description": "按业务时区选择日期、时间或日期时间，用 RangePicker 选取日期区间。"
     },
@@ -185,7 +185,7 @@ export const componentInfo: Record<string, { title: string; description: string;
     "rc-icon": {
         "title": "Icon 图标",
         "version": "3.0.1",
-        "status": "experimental",
+        "status": "alpha",
         "category": "通用",
         "description": "用统一的 SVG 图标标记操作与状态，支持按需导入和自定义路径。"
     },
@@ -262,7 +262,7 @@ export const componentInfo: Record<string, { title: string; description: string;
     "rc-progress": {
         "title": "Progress 进度条",
         "version": "3.0.1",
-        "status": "experimental",
+        "status": "alpha",
         "category": "反馈",
         "description": "用线形、环形或分段进度条展示任务进度和处理结果。"
     },
@@ -423,7 +423,7 @@ export const componentInfo: Record<string, { title: string; description: string;
     "rc-upload": {
         "title": "Upload 上传",
         "version": "3.0.1",
-        "status": "experimental",
+        "status": "alpha",
         "category": "数据录入",
         "description": "选择、拖放或粘贴文件，校验附件并跟踪上传进度，失败后可重试。"
     },

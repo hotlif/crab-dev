@@ -1,6 +1,12 @@
 # Progress 进度条 · Alpha 验收
 
-**保留 Experimental。** 本次只记录本地已验证的核心行为。按[稳定性规范](../../../.website/docs/guides/stability.mdx)，工程验收仍待本次变更通过完整 CI。
+**Alpha，适合团队内部试用。** Codex 于 2026-12-19 UTC 根据[稳定性规范](../../../.website/docs/guides/stability.mdx)核对核心行为和工程验收。
+
+## 工程验收
+
+[PR #153](https://github.com/hotlif/crab-dev/pull/153) 的被测提交为 [0812160721b2521a36272385b4dbc50791190b80](https://github.com/hotlif/crab-dev/commit/0812160721b2521a36272385b4dbc50791190b80)。[GitHub Actions](https://github.com/hotlif/crab-dev/actions/runs/50544372967) 的 27 项作业全部通过，包括 Linux 与 Windows 的构建、测试和官网交互回归，以及性能对比、生命周期检测和最终质量门禁。
+
+本次仅评估内部试用条件。未发现尚未解决的数据丢失、安全事故或核心功能不可用问题。没有生产项目，项目标识和观察起止日期不适用。
 
 ## 核心行为
 
@@ -25,4 +31,4 @@ Codex 于 2026-12-19 UTC 核对源码提交 `04ac7a580ee240b137c752772f7e3a9945f
 
 任务完成由应用确认。成功、失败和等待还应由文字说明，避免只依赖颜色。
 
-本次审查范围内未发现未解决的 P0。尚未完成多浏览器、完整视觉矩阵和人工读屏验收。无生产项目与连续观察记录。
+尚未完成多浏览器、完整视觉矩阵和人工读屏验收。
