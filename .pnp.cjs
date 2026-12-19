@@ -355,6 +355,7 @@ const RAW_RUNTIME_STATE =
           ["@types/node", "npm:26.6.6"],\
           ["@typescript/old", "patch:typescript@npm%3A6.0.2#optional!builtin<compat/typescript>::version=6.0.2&hash=5786d5"],\
           ["@yarnpkg/sdks", "patch:@yarnpkg/sdks@npm%3A3.3.1#~/.yarn/patches/@yarnpkg-sdks-npm-3.3.1-7005f833be.patch::version=3.3.1&hash=86c3c2"],\
+          ["axe-core", "npm:4.14.1"],\
           ["husky", "npm:9.1.7"],\
           ["root-workspace-0b6124", "workspace:."],\
           ["turbo", "npm:2.11.13"],\
@@ -5069,6 +5070,15 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["axe-core", [\
+      ["npm:4.14.1", {\
+        "packageLocation": "./.yarn/cache/axe-core-npm-4.14.1-1729a4416a-6b36ab4313.zip/node_modules/axe-core/",\
+        "packageDependencies": [\
+          ["axe-core", "npm:4.14.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["balanced-match", [\
       ["npm:1.0.2", {\
         "packageLocation": "./.yarn/cache/balanced-match-npm-1.0.2-a53c126459-9308baf0a7.zip/node_modules/balanced-match/",\
@@ -8392,6 +8402,7 @@ const RAW_RUNTIME_STATE =
           ["@types/node", "npm:26.6.6"],\
           ["@typescript/old", "patch:typescript@npm%3A6.0.2#optional!builtin<compat/typescript>::version=6.0.2&hash=5786d5"],\
           ["@yarnpkg/sdks", "patch:@yarnpkg/sdks@npm%3A3.3.1#~/.yarn/patches/@yarnpkg-sdks-npm-3.3.1-7005f833be.patch::version=3.3.1&hash=86c3c2"],\
+          ["axe-core", "npm:4.14.1"],\
           ["husky", "npm:9.1.7"],\
           ["root-workspace-0b6124", "workspace:."],\
           ["turbo", "npm:2.11.13"],\
