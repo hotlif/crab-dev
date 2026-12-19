@@ -9,6 +9,12 @@ status = "experimental"
 
 选型前先看[逐包审计](/guides/stability-report)。各包单独评审，状态以 `library.manifest.json` 中的 `status` 为准。任何一项强制条件缺失都阻止晋级，测试通过不会自动改写等级。
 
+## 性能门槛
+
+[查看组件性能报告](/guides/performance-report) · [测试方法与预算](/guides/performance)
+
+Alpha 需要完整的性能测试样本，Beta 要求全部指标达标且无显著退化。RC 还需压力场景和可比较的基线。全局和语义令牌包测量发布产物体积，RC 要求体积基线对照。Stable 需要同一环境最近三个不同提交持续达标。自动检查与人工性能验收均须通过。
+
 ## 晋级条件
 
 | 阶段 | 适用范围 | 行覆盖率 | 分支覆盖率 | 真实项目 | 连续观察 |
@@ -41,7 +47,9 @@ status = "experimental"
 | performance | 使用下方预算，保存原始采样和基线对照 |
 | compatibility | AOT DOM 共享运行时、CSS 编译、Wake 升级、Federation 加载、按需引入、Tree Shaking、ESM、CJS、类型声明和实际 npm 包安装。覆盖声明支持的依赖版本 |
 
-## 性能预算
+## 人工验收的性能预算
+
+自动测试使用[场景预算](/guides/performance)筛查回退。RC 和 Stable 还须在固定设备上完成以下验收。
 
 固定设备、浏览器、构建模式和数据规模，记录预热方式及样本数。对同一操作比较 P95。普通操作从输入到下一次绘制不超过 100ms，60Hz 连续拖拽帧耗时不超过 16.7ms，同场景回退不超过 10%。单独测量路由计算耗时不能代替整帧耗时。
 

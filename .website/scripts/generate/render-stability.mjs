@@ -33,7 +33,7 @@ status = "experimental"
 
 ${rows.length} 个包 · ${totals}
 
-[查看晋级标准与验收流程](/guides/stability)
+[查看晋级标准与验收流程](/guides/stability) · [组件性能报告](/guides/performance-report)
 
 ## 覆盖基线
 

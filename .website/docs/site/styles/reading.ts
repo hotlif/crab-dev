@@ -833,3 +833,26 @@ export const detail = css`
         & ol li:not(:last-child)::after { display: none; }
     }
 `;
+
+export const quality = css`
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: ${globalToken.space[5]};
+    justify-items: start;
+    & > div:last-child { width: 100%; min-width: 0; }
+`;
+
+export const performanceRows = css`
+    display: grid;
+    gap: ${globalToken.space[3]};
+    & > div {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: ${globalToken.space[3]};
+        align-items: center;
+        font-variant-numeric: tabular-nums;
+    }
+    & small { display: block; font-size: ${token.font.size.caption}; }
+    & [data-met="true"] { color: ${token.color.feedback.success.text}; }
+    & [data-met="false"] { color: ${token.color.feedback.error.text}; }
+`;
