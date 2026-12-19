@@ -46,12 +46,18 @@ async function settle(input: HTMLInputElement) {
         throw new Error('Actual dropdown geometry did not settle on natural frames');
     });
 }
-function visibleButton(button: HTMLElement, popup: HTMLElement) {
+function buttonRectInPopup(button: HTMLElement, popup: HTMLElement) {
     const rect = button.getBoundingClientRect(), frameRect = popup.getBoundingClientRect();
+    expect(rect.width).toBeGreaterThan(0);
+    expect(rect.height).toBeGreaterThan(0);
     expect(rect.left).toBeGreaterThanOrEqual(frameRect.left);
     expect(rect.right).toBeLessThanOrEqual(frameRect.right);
     expect(rect.top).toBeGreaterThanOrEqual(frameRect.top);
     expect(rect.bottom).toBeLessThanOrEqual(frameRect.bottom);
+    return rect;
+}
+function visibleButton(button: HTMLElement, popup: HTMLElement) {
+    const rect = buttonRectInPopup(button, popup);
     const hit = button.ownerDocument.elementFromPoint((rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2);
     expect(hit === button || button.contains(hit)).toBe(true);
 }
@@ -82,6 +88,15 @@ export function testRangeViewport(designSystem: ConfigDesignSystem) {
                     expect(Math.abs(popup.getBoundingClientRect().top - anchor.bottom - 6)).toBeLessThanOrEqual(0.5);
                     const cancel = [...popup.querySelectorAll('button')].find(node => node.textContent === '取消')!;
                     const confirm = [...popup.querySelectorAll('button')].find(node => node.textContent === '确定')!;
+                    visibleButton(cancel, popup);
+                    expect(confirm.disabled).toBe(true);
+                    buttonRectInPopup(confirm, popup);
+
+                    // A disabled action can ignore pointer events. Select a valid range before hit testing.
+                    const week = [...popup.querySelectorAll('button')].find(node => node.textContent === '近 7 天')!;
+                    flushSync(() => week.click());
+                    await settle(input);
+                    expect(confirm.disabled).toBe(false);
                     visibleButton(cancel, popup);
                     visibleButton(confirm, popup);
                     const last = [...popup.querySelectorAll<HTMLElement>('button[aria-pressed]')].at(-1)!;
