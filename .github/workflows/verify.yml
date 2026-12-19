@@ -156,7 +156,7 @@ jobs:
         run: |
           tar -xf current.tar -C current
           cd current
-          yarn performance:memory
+          yarn performance:memory --prepared
       - if: always() && hashFiles('current/.tmp/performance/lifecycle.md') != ''
         run: cat current/.tmp/performance/lifecycle.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
@@ -177,12 +177,15 @@ jobs:
     timeout-minutes: 5
     permissions:
       actions: read
+      pull-requests: read
       contents: read
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          sparse-checkout: scripts
+          sparse-checkout: |
+            scripts
+            test/performance
       - uses: actions/download-artifact@v8
         if: "!cancelled() && needs.performance.result != 'skipped'"
         with:
@@ -222,18 +225,24 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         with:
           script: |
-            const { checkJobs } = await import(process.env.GITHUB_WORKSPACE + '/scripts/ci-gate.mjs');
+            const { checkJobs, checkEvidence, timingRows } = await import(process.env.GITHUB_WORKSPACE + '/scripts/ci-gate.mjs');
             const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
               ...context.repo, run_id: context.runId, filter: 'latest', per_page: 100,
             });
+            await core.summary.addHeading('Runner seconds · attempt ' + process.env.GITHUB_RUN_ATTEMPT)
+              .addTable([['Group', 'Queue', 'Execution', 'Install', 'Build', 'Test'], ...timingRows(jobs)])
+              .write();
             checkJobs(jobs);
+            if (context.eventName === 'pull_request') {
+              const { data } = await github.rest.pulls.get({ ...context.repo, pull_number: context.issue.number });
+              if (data.head.sha !== process.env.HEAD_SHA || data.base.sha !== process.env.BASE_SHA) {
+                core.setFailed('PR revision or base changed. Update the branch and run Test again.');
+              }
+            }
             for (const [name, job] of Object.entries(JSON.parse(process.env.RESULTS))) {
               if (job.result !== 'success') core.setFailed(name + ': ' + job.result);
             }
             const read = file => JSON.parse(require('node:fs').readFileSync(file, 'utf8'));
             const comparison = read('metrics/performance/comment.json');
             const memory = read('memory/lifecycle.json');
-            if (comparison.revision !== process.env.HEAD_SHA || comparison.base !== process.env.BASE_SHA ||
-                memory.revision !== process.env.HEAD_SHA || !memory.results?.length || !comparison.rows?.length) {
-              core.setFailed('Evidence missing or from another revision');
-            }
+            checkEvidence(comparison, memory, process.env.HEAD_SHA, process.env.BASE_SHA);

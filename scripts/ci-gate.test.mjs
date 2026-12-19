@@ -1,6 +1,7 @@
+import { scenarios } from '../test/performance/config.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { requiredJobs, checkJobs } from './ci-gate.mjs';
+import { requiredJobs, checkJobs, checkEvidence, timingRows } from './ci-gate.mjs';
 
 const jobs = requiredJobs.map(name => ({ name, conclusion: 'success' }));
 test('requires both platforms and all test shards, including lifecycle evidence', () => {
@@ -13,4 +14,32 @@ test('requires both platforms and all test shards, including lifecycle evidence'
     }
     assert.throws(() => checkJobs(jobs.slice(1)));
     assert.throws(() => checkJobs([...jobs, jobs[0]]));
+});
+
+test('rejects stale, missing and duplicated performance or lifecycle evidence', () => {
+    const comparison = { revision: 'head', base: 'base',
+        rows: scenarios.flatMap(s => s.metrics.map(key => ({ slug: s.slug, id: s.id, key, value: 1 }))) };
+    const points = [4, 6, 10].map(round => ({ round, roots: 0, nodes: 1, listeners: 1, heap: 1 }));
+    const memory = { revision: 'head', rounds: 10, dirty: false,
+        results: scenarios.filter(s => !s.static).map(({ slug, id }) => ({ slug, id, points })) };
+    checkEvidence(comparison, memory, 'head', 'base');
+    assert.throws(() => checkEvidence(comparison, { ...memory, dirty: true }, 'head', 'base'));
+    assert.throws(() => checkEvidence({ ...comparison, rows: comparison.rows.map(r => ({ ...r, key: 'other' })) }, memory, 'head', 'base'));
+    assert.throws(() => checkEvidence(comparison, { ...memory, results: memory.results.map(r => ({ ...r, points: [] })) }, 'head', 'base'));
+    assert.throws(() => checkEvidence(comparison, memory, 'head', 'old'));
+    assert.throws(() => checkEvidence(comparison, memory, 'old', 'base'));
+    assert.throws(() => checkEvidence(comparison, { ...memory, rounds: 1 }, 'head', 'base'));
+    assert.throws(() => checkEvidence(comparison, { ...memory, results: memory.results.slice(1) }, 'head', 'base'));
+    assert.throws(() => checkEvidence({ ...comparison, rows: comparison.rows.slice(1) }, memory, 'head', 'base'));
+    assert.throws(() => checkEvidence(comparison, { ...memory, results: [...memory.results.slice(1), memory.results.at(-1)] }, 'head', 'base'));
+});
+
+test('timings separate queue and execution and skip incomplete timestamps', () => {
+    const start = '2026-01-01T00:00:00Z';
+    const job = { name: requiredJobs[0], created_at: start, started_at: '2026-01-01T00:00:04Z',
+        completed_at: '2026-01-01T00:00:14Z', steps: [
+            { name: 'Build package group', started_at: '2026-01-01T00:00:06Z', completed_at: '2026-01-01T00:00:10Z' },
+        ] };
+    assert.deepEqual(timingRows([job, { name: 'quality-gate', started_at: start }]),
+        [['ubuntu-latest', '4', '10', '0', '4', '0']]);
 });

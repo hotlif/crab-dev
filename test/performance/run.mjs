@@ -7,7 +7,7 @@ import { createDocsPreview } from '../../.website/scripts/dev/preview-docs.mjs';
 import { resolveYarnEntry, runYarn } from '../../scripts/package-manager.mjs';
 import { configureBrowserEnvironment } from '../../scripts/visual/browser-environment.mjs';
 import { loadLibraryManifest } from '../../scripts/library-manifest.mjs';
-import { assertCoverage, planFor, samples, scenarios, viewport } from './config.mjs';
+import { assertCoverage, assertPrepared, planFor, samples, scenarios, viewport } from './config.mjs';
 import { appendHistory, metricsFor } from './policy.mjs';
 import { snapshot } from './comment.mjs';
 import { measure } from './scenarios.mjs';
@@ -33,8 +33,7 @@ const prepared = args.includes('--prepared');
 const receipt = resolve(root, '.tmp/workbench.json');
 if (prepared) {
     const built = JSON.parse(await readFile(receipt, 'utf8'));
-    if (!process.env.GITHUB_RUN_ID || built.run !== process.env.GITHUB_RUN_ID || built.revision !== revision
-        || JSON.stringify(built.slugs) !== JSON.stringify(slugs)) throw Error('Stale or incomplete workbenches');
+    assertPrepared(built, process.env.GITHUB_RUN_ID, revision, slugs);
 }
 if (args.includes('--record')) {
     if ((!args.includes('--build') && !prepared) || root !== resolve('.')) throw Error('Record a fresh local build with --build');

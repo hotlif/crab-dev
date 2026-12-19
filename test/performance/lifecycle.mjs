@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { createDocsPreview } from '../../.website/scripts/dev/preview-docs.mjs';
 import { configureBrowserEnvironment } from '../../scripts/visual/browser-environment.mjs';
 import { loadLibraryManifest } from '../../scripts/library-manifest.mjs';
-import { assertCoverage, scenarios, viewport } from './config.mjs';
+import { assertCoverage, assertPrepared, scenarios, viewport } from './config.mjs';
 import { inspect, lifecycleSummary } from './lifecycle-policy.mjs';
 import { measure } from './scenarios.mjs';
 
@@ -13,6 +13,11 @@ assertCoverage((await loadLibraryManifest()).packages);
 const rounds = process.argv.includes('--stress') ? 40 : 10;
 const out = '.tmp/performance';
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+
+if (process.argv.includes('--prepared')) {
+    const built = JSON.parse(await readFile('.tmp/workbench.json', 'utf8'));
+    assertPrepared(built, process.env.GITHUB_RUN_ID, revision, [...new Set(scenarios.map(s => s.slug))]);
+}
 
 async function interact(page, scenario) {
     if (scenario.slug !== 'rc-pdf-editor') return measure(page, scenario, 0, process.cwd());
