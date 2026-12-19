@@ -2,8 +2,34 @@ import { flushSync } from "@crab-dev/aot-dom";
 import { afterEach, describe, expect, it, mock } from "@crab-dev/wake/test";
 import { renderHook } from "@crab-dev/wake/test/dom";
 import { useRef } from "@crab-dev/aot-dom";
+import { useKeyDown } from "../useKeyDown.js";
 import { useMediaQuery } from "../useMediaQuery.js";
 import { useSize } from "../useResizeObserver.js";
+
+describe("useKeyDown", () => {
+    it("tracks both keyboard phases and releases only the unmounted subscriber", async () => {
+        const first = await renderHook(() => useKeyDown());
+        const second = await renderHook(() => useKeyDown());
+        const [firstEvent] = first.result.current;
+        const [secondEvent] = second.result.current;
+        expect(firstEvent.current).toBeNull();
+        const down = new KeyboardEvent("keydown", { key: "Shift", shiftKey: true });
+        window.dispatchEvent(down);
+        expect(firstEvent.current).toBe(down);
+        expect(secondEvent.current).toBe(down);
+        await first.unmount();
+        const detached = firstEvent.current;
+        const up = new KeyboardEvent("keyup", { key: "Shift" });
+        window.dispatchEvent(up);
+        expect(firstEvent.current).toBe(detached);
+        expect(secondEvent.current).toBe(up);
+        await second.unmount();
+        const released = secondEvent.current;
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
+        expect(secondEvent.current).toBe(released);
+    });
+});
+
 // ── useMediaQuery：mock window.matchMedia ──────────────────────────────────
 type MediaChangeListener = (e: MediaQueryListEvent) => void;
 const createMatchMedia = (initial: boolean) => {
@@ -40,6 +66,23 @@ describe("useMediaQuery", () => {
         Reflect.deleteProperty(window, "matchMedia");
         const { result } = await renderHook(() => useMediaQuery("(max-width: 768px)"));
         expect(result.current()).toBe(false);
+    });
+    it("stops listening to the old query on replacement and to the current query on unmount", async () => {
+        const first = createMatchMedia(false);
+        const next = createMatchMedia(true);
+        window.matchMedia = mock.fn((query: string) => query === "print" ? first.mql : next.mql) as unknown as typeof window.matchMedia;
+        const view = await renderHook(props => useMediaQuery(() => props.query), { initialProps: { query: "print" } });
+        expect(view.result.current()).toBe(false);
+        await view.rerender({ query: "screen" });
+        expect(view.result.current()).toBe(true);
+        flushSync(() => first.emit(false));
+        expect(view.result.current()).toBe(true);
+        flushSync(() => next.emit(false));
+        expect(view.result.current()).toBe(false);
+        const read = view.result.current;
+        await view.unmount();
+        flushSync(() => next.emit(true));
+        expect(read()).toBe(false);
     });
 });
 // ── useSize：mock ResizeObserver ───────────────────────────────────────────

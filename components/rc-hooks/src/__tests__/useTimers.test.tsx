@@ -56,6 +56,27 @@ describe("useInterval", () => {
         await clock.advanceBy(300);
         expect(cb).toHaveBeenCalledTimes(3);
     });
+    it("keeps the cadence across callback changes, pauses, resumes and clears on unmount", async () => {
+        const first = mock.fn();
+        const latest = mock.fn();
+        const view = await renderHook(props => useInterval(() => props.fire(), () => props.delay), {
+            initialProps: { delay: 100 as number | null, fire: first },
+        });
+        await clock.advanceBy(60);
+        await view.rerender({ delay: 100, fire: latest });
+        await clock.advanceBy(40);
+        expect(first).not.toHaveBeenCalled();
+        expect(latest).toHaveBeenCalledTimes(1);
+        await view.rerender({ delay: null, fire: latest });
+        await clock.advanceBy(500);
+        expect(latest).toHaveBeenCalledTimes(1);
+        await view.rerender({ delay: 50, fire: latest });
+        await clock.advanceBy(100);
+        expect(latest).toHaveBeenCalledTimes(3);
+        await view.unmount();
+        await clock.advanceBy(500);
+        expect(latest).toHaveBeenCalledTimes(3);
+    });
     it("delay 为 null 时不计时", async () => {
         const cb = mock.fn();
         await renderHook(() => useInterval(cb, null));

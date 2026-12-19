@@ -69,6 +69,28 @@ describe("useControllableValue", () => {
     });
 });
 describe("useControllableOpen", () => {
+    it("retains the last local open state when an owner rejects a close request", async () => {
+        type Details = { reason: "trigger" | "escape" };
+        const local = mock.fn();
+        const owner = mock.fn();
+        const view = await renderHook(props => useControllableOpen<Details>({
+            get open() { return props.open; },
+            get onOpenChange() { return props.notify; },
+        }), { initialProps: { open: undefined as boolean | undefined, notify: local } });
+        const request = view.result.current[1];
+        flushSync(() => request(true, { reason: "trigger" }));
+        expect(view.result.current[0]).toBe(true);
+        expect(local).toHaveBeenCalledTimes(1);
+        await view.rerender({ open: true, notify: owner });
+        flushSync(() => request(false, { reason: "escape" }));
+        expect(owner).toHaveBeenCalledWith(false, { reason: "escape" });
+        expect(view.result.current[0]).toBe(true);
+        await view.rerender({ open: undefined, notify: local });
+        expect(view.result.current[0]).toBe(true);
+        expect(owner).toHaveBeenCalledTimes(1);
+        expect(local).toHaveBeenCalledTimes(1);
+    });
+
     it("默认关闭，可切换并触发 onOpenChange", async () => {
         const onOpenChange = mock.fn();
         const { result } = await renderHook(() => useControllableOpen({ onOpenChange }));

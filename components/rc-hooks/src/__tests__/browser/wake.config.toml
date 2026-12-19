@@ -1,7 +1,7 @@
 # Slot assignment and foreign iframe constructors require a real browser.
 [test]
 environment = "browser"
-include = ["composed-tree.test.ts", "presence.test.tsx"]
+include = ["composed-tree.test.ts", "presence.test.tsx", "subscriptions.test.tsx"]
 timeout_ms = 5000
 leaks = "error"
 
