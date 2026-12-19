@@ -83,6 +83,18 @@ describe('Spin', () => {
             const { container } = await render(<ConfigProvider locale="en-US"><Spin tip={null} /></ConfigProvider>);
             expect(container.querySelector('[role="status"]')?.getAttribute('aria-label')).toBe('Loading');
         });
+        it('keeps a localized status name when a translation is empty or blank', async () => {
+            function Request({ locale, label }: { locale: 'en-US' | 'zh-CN'; label: string }) {
+                return <ConfigProvider locale={locale}><Spin tip=" " label={label} /></ConfigProvider>;
+            }
+            const { container, updateProps } = await renderComponent(Request, { locale: 'en-US', label: '' });
+            const status = container.querySelector('[role="status"]')!;
+            expect(status.getAttribute('aria-label')).toBe('Loading');
+            await updateProps({ locale: 'zh-CN', label: '   ' });
+            expect(status.getAttribute('aria-label')).toBe('加载中');
+            await updateProps({ locale: 'zh-CN', label: '正在同步订单' });
+            expect(status.getAttribute('aria-label')).toBe('正在同步订单');
+        });
         it('renders nothing when not spinning', async () => {
             const { container } = await render(<Spin spinning={false}/>);
             expect(container.querySelector('[role="status"]')).toBeNull();
