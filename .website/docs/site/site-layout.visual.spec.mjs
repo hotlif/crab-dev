@@ -698,3 +698,20 @@ for (const width of [1440, 390]) {
         await expect(nav.getByRole('link', { name: 'Alert 警告提示' })).toHaveAttribute('aria-current', 'page');
     });
 }
+
+test('Stability report keeps maturity names on one line without widening the document', { tag: ['@website', '@site-layout'] }, async ({ page, previewOrigin }) => {
+    await openSite(page, previewOrigin, { path: '/guides/stability-report', heading: '组件稳定性审计' },
+        { designSystem: 'crab', colorMode: 'light' });
+    const stages = article(page).locator('tbody tr td:nth-child(2)');
+    await expect(stages.first()).toBeVisible();
+    for (const width of [1280, 768, 390]) {
+        await page.setViewportSize({ width, height: 850 });
+        const split = await stages.evaluateAll(cells => cells.filter(cell => {
+            const range = cell.ownerDocument.createRange();
+            range.selectNodeContents(cell);
+            return range.getClientRects().length > 1 || cell.scrollWidth > cell.clientWidth;
+        }).map(cell => cell.textContent));
+        expect([...new Set(split)], 'Stage names at ' + width + 'px').toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+});

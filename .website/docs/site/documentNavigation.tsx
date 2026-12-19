@@ -197,7 +197,11 @@ export function PageSections({ page, preview, children }: Pick<PageProps, "page"
             {preview}
             {/* Keep the article in place: moving a keyed ancestor still removes
                 native dialogs from the top layer. CSS places the wide outline. */}
-            <div key="content" className={cx(baseStyles.prose, contentStyles.prose, readingStyles.prose, responsiveStyles.prose, surfacesStyles.prose, "crab-docs-prose")}><DemoIndexContext.Provider value={example ? setDemos : null}>
+            <div key="content" className={cx(
+                baseStyles.prose, contentStyles.prose, readingStyles.prose, responsiveStyles.prose, surfacesStyles.prose,
+                page.slug.replace(/^\//, "") === "guides/stability-report" && readingStyles.stabilityReport,
+                "crab-docs-prose",
+            )}><DemoIndexContext.Provider value={example ? setDemos : null}>
                 {bind(() => children, () => [page.slug])}
             </DemoIndexContext.Provider></div>
         </div>;

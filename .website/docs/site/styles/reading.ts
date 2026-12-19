@@ -355,6 +355,13 @@ export const prose = css`
     }
 `;
 
+// The audit stage is a single label. Let the existing table scroller handle narrow viewports.
+export const stabilityReport = css`
+    & > .table-scroll > table tbody td:nth-child(2) {
+        white-space: nowrap;
+    }
+`;
+
 export const readingBody = css`
     max-width: ${docs.article};
     padding-inline: ${globalToken.space[6]};
