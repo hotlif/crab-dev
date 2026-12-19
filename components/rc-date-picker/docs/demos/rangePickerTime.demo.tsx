@@ -1,3 +1,4 @@
+import { css } from '@crab-dev/css';
 import { useState } from '@crab-dev/aot-dom';
 import { RangePicker, toPickerDateTime, type RangePickerValue } from '@crab-dev/rc-date-picker';
 
@@ -11,17 +12,19 @@ const overnight: RangePickerValue = [start, start.add({ hours: 4 })];
 
 export default function RangePickerTimeDemo() {
     const [period, setPeriod] = useState<RangePickerValue | null>(overnight);
-    return <RangePicker
-        showTime
-        timeZone="Asia/Shanghai"
-        label="维护时间"
-        supportingText="排班期为 2026 年 12 月 28 日至 2027 年 1 月 5 日。"
-        value={period}
-        onValueChange={setPeriod}
-        range={{ start: start.subtract({ days: 3 }), end: start.add({ days: 5 }) }}
-        presets={[
-            { label: '跨年维护', value: overnight },
-            { label: '元旦上午', value: [start.add({ hours: 11 }), start.add({ hours: 13 })] },
-        ]}
-    />;
+    return <div className={css`width: 100%; max-width: 28rem;`}>
+        <RangePicker
+            showTime
+            timeZone="Asia/Shanghai"
+            label="维护时间"
+            supportingText="排班期为 2026 年 12 月 28 日至 2027 年 1 月 5 日。"
+            value={period}
+            onValueChange={setPeriod}
+            range={{ start: start.subtract({ days: 3 }), end: start.add({ days: 5 }) }}
+            presets={[
+                { label: '跨年维护', value: overnight },
+                { label: '元旦上午', value: [start.add({ hours: 11 }), start.add({ hours: 13 })] },
+            ]}
+        />
+    </div>;
 }

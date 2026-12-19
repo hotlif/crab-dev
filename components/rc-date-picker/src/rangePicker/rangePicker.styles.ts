@@ -1,4 +1,5 @@
 import { css } from '@crab-dev/css';
+import { TokenVars as buttonVars } from '@crab-dev/rc-button';
 import semantic from '@crab-dev/rc-token-semantic';
 import token from '../token.js';
 
@@ -58,7 +59,15 @@ export const presets = css`
 `;
 
 export const day = css`
-    && { width: 100%; min-width: 0; padding: 0; }
+    && {
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+        /* Seven contiguous touch targets share a row. An oversized hit box
+           would steal presses from the adjoining day on a narrow screen. */
+        ${buttonVars['root.touch.min-width']}: 100%;
+        ${buttonVars['root.outline-offset-focus']}: calc(-1 * var(${buttonVars['root.outline-width-focus']}, 3px));
+    }
     &&[data-in-range]:not([aria-pressed="true"]) {
         color: ${semantic.color.brand['on-container']};
         background-color: ${semantic.color.brand.container};
@@ -91,4 +100,8 @@ export const times = css`
     gap: ${semantic.space['component-gap']};
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
     align-items: start;
+`;
+
+export const field = css`
+    & > input { text-overflow: ellipsis; }
 `;

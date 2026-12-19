@@ -72,7 +72,7 @@ export default function RangePicker({
         />}
     >
         <DatePickerInput
-            {...field} ref={mergeRefs(input, ref)} locale={locale} popupId={id} disabled={disabled}
+            {...field} className={cx(styles.field, field.className)} ref={mergeRefs(input, ref)} locale={locale} popupId={id} disabled={disabled}
             value={bind(display)} hasValue={value !== null} placeholder={placeholder ?? title}
             onValueChange={(_, event) => setValue(null, { reason: 'clear', event })}
             onKeyDown={event => {

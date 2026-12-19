@@ -88,6 +88,9 @@ export function testRangeViewport(designSystem: ConfigDesignSystem) {
                     last.scrollIntoView({ block: 'center' });
                     await frame();
                     visibleButton(last, popup);
+                    const { right, top, height: cellHeight } = last.getBoundingClientRect();
+                    const edge = doc.elementFromPoint(right - 1, top + cellHeight / 2);
+                    expect(edge?.closest('button')).toBe(last);
                 } finally {
                     await view.unmount();
                     iframe.remove();
