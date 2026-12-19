@@ -5,6 +5,41 @@ import { mountState } from './mountState.js';
 import Button from '../button.js';
 
 describe('Button activation during pending work', () => {
+    it('prevents middle-click navigation while disabled, loading or waiting for an activation', async () => {
+        const pending = Promise.withResolvers<void>();
+        const capture = mock.fn();
+        const bubble = mock.fn();
+        const parent = mock.fn();
+        const { update } = await mountState<'disabled' | 'loading' | 'ready'>('disabled', state =>
+            <div onAuxClick={parent}>
+                <Button href="#open" disabled={bind(() => state() === 'disabled')} loading={bind(() => state() === 'loading')}
+                    onAuxClickCapture={capture} onAuxClick={bubble}
+                    onClick={event => { event.preventDefault(); return pending.promise; }}>Open</Button>
+            </div>,
+        );
+        const link = screen.getByRole('link', { name: 'Open' });
+        const middleClick = () => {
+            const event = new MouseEvent('auxclick', { button: 1, bubbles: true, cancelable: true });
+            link.dispatchEvent(event);
+            return event.defaultPrevented;
+        };
+        expect(middleClick()).toBe(true);
+        update('loading');
+        expect(middleClick()).toBe(true);
+        update('ready');
+        await fireEvent.click(link);
+        expect(middleClick()).toBe(true);
+        expect(capture).not.toHaveBeenCalled();
+        expect(bubble).not.toHaveBeenCalled();
+        expect(parent).not.toHaveBeenCalled();
+        pending.resolve();
+        await pending.promise;
+        expect(middleClick()).toBe(false);
+        expect(capture).toHaveBeenCalledTimes(1);
+        expect(bubble).toHaveBeenCalledTimes(1);
+        expect(parent).toHaveBeenCalledTimes(1);
+    });
+
     it('allows the first submit, blocks repeat activation, then permits submission again', async () => {
         const saving = Promise.withResolvers<void>();
         const save = mock.fn(() => saving.promise);

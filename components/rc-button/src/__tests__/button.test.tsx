@@ -53,6 +53,8 @@ describe('Button', () => {
         );
         const link = screen.getByRole('link', { name: 'Open' });
         expect(link.getAttribute('tabindex')).toBe('-1');
+        // Native link menus and drag navigation bypass the click handler.
+        expect(link.hasAttribute('href')).toBe(false);
         const event = new MouseEvent('click', { bubbles: true, cancelable: true });
         link.dispatchEvent(event);
         expect(event.defaultPrevented).toBe(true);
@@ -60,6 +62,8 @@ describe('Button', () => {
         expect(onClickCapture).not.toHaveBeenCalled();
         expect(onParentClick).not.toHaveBeenCalled();
         update(false);
+        expect(screen.getByRole('link', { name: 'Open' })).toBe(link);
+        expect(link.getAttribute('href')).toBe('#destination');
         expect(link.getAttribute('tabindex')).toBe('0');
         await fireEvent.click(link);
         expect(onClickCapture).toHaveBeenCalledTimes(1);
@@ -75,6 +79,20 @@ describe('Button', () => {
         update(true);
         expect(link.getAttribute('tabindex')).toBe('-1');
         expect(link.getAttribute('data-is-loading')).toBeNull();
+    });
+    it('restores the latest destination without replacing a disabled menu item or its role', async () => {
+        const { update } = await mountState({ path: '#draft', disabled: false }, state =>
+            <Button role="menuitem" href={bind(() => state().path)} disabled={bind(() => state().disabled)}>Download</Button>,
+        );
+        const item = screen.getByRole('menuitem', { name: 'Download' });
+        expect(item.getAttribute('href')).toBe('#draft');
+        update({ path: '#draft', disabled: true });
+        update({ path: '#final', disabled: true });
+        expect(screen.getByRole('menuitem', { name: 'Download' })).toBe(item);
+        expect(item.hasAttribute('href')).toBe(false);
+        update({ path: '#final', disabled: false });
+        expect(item.getAttribute('href')).toBe('#final');
+        expect(item.hasAttribute('tabindex')).toBe(false);
     });
     it('keeps decorative icons and loading graphics out of the accessible name', async () => {
         const graphic = <svg role="img" aria-label="Decorative graphic" />;
@@ -142,6 +160,24 @@ describe('Button', () => {
         expect(screen.getByRole('button', { name: 'Save' }).hasAttribute('aria-pressed')).toBe(false);
         expect(screen.getByRole('tab', { name: 'Details' }).hasAttribute('aria-pressed')).toBe(false);
         expect(screen.getByRole('button', { name: 'Mixed' }).getAttribute('aria-pressed')).toBe('mixed');
+    });
+    it('keeps an icon-only toggle named and focused through selection and loading', async () => {
+        const { update } = await mountState({ active: false, loading: false }, state =>
+            <Button appearance="tonal" shape="circle" aria-label="Bookmark" iconAfter={<svg aria-label="Star" />}
+                isSelected={bind(() => state().active)} loading={bind(() => state().loading)} />,
+        );
+        const bookmark = screen.getByRole('button', { name: 'Bookmark', pressed: false });
+        const idleStyle = bookmark.className;
+        bookmark.focus();
+        update({ active: true, loading: false });
+        expect(bookmark.className).not.toBe(idleStyle);
+        update({ active: true, loading: true });
+        expect(screen.getByRole('button', { name: 'Bookmark', pressed: true })).toBe(bookmark);
+        expect(bookmark.getAttribute('aria-busy')).toBe('true');
+        update({ active: false, loading: false });
+        expect(document.activeElement).toBe(bookmark);
+        expect(bookmark.className).toBe(idleStyle);
+        expect(bookmark.getAttribute('aria-pressed')).toBe('false');
     });
     it('blocks activation and form submission while loading, then recovers', async () => {
         const onClick = mock.fn();

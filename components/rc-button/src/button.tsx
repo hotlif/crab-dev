@@ -135,9 +135,12 @@ function Button(props: ButtonProps) {
             const link = props;
             const native = mergeProps(() => nativeAttributes<ButtonLinkProps>(link));
             return <a {...native} {...common}
+                href={bind(() => link.disabled ? undefined : link.href)}
+                role={bind(() => link.role ?? (link.disabled ? 'link' : undefined))}
                 tabIndex={bind(() => link.disabled ? -1 : link.tabIndex)}
                 onClick={makeClickHandler(() => link.onClick, true)}
                 onClickCapture={makeClickHandler(() => link.onClickCapture)}
+                onAuxClickCapture={makeClickHandler(() => link.onAuxClickCapture)}
             >{content}</a>;
         }
         const button = props;

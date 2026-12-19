@@ -33,6 +33,9 @@ export const baseStyle = css`
         outline: ${token.root['outline-width-focus']} solid ${token.root['outline-color-focus']};
         outline-offset: ${token.root['outline-offset-focus']};
     }
+    /* Inactive actions must still receive pointer hits. Otherwise the parent
+       can activate before the native button or click guard can suppress it. */
+    &[aria-disabled='true'] > span { pointer-events: none; }
     &[aria-disabled='true']:not([data-is-loading]) {
         cursor: not-allowed;
         color: ${token.root['color-disabled']};
@@ -74,7 +77,6 @@ export const baseStyle = css`
     &[data-is-loading] {
         opacity: ${token.root['opacity-loading']};
         cursor: not-allowed;
-        pointer-events: none;
     }
 `;
 
@@ -118,7 +120,6 @@ export const primaryStyle = css`
     }
     &:is(:disabled, [aria-disabled="true"]:not([data-is-loading])) {
         cursor: not-allowed;
-        pointer-events: none;
         background-color: ${token.primary['background-color-disabled']};
     }
 `;
@@ -137,7 +138,6 @@ export const dangerStyle = css`
     }
     &:is(:disabled, [aria-disabled="true"]:not([data-is-loading])) {
         cursor: not-allowed;
-        pointer-events: none;
         background-color: ${token.danger['background-color-disabled']};
     }
 `;
@@ -175,7 +175,6 @@ export const linkStyle = css`
     &:is(:disabled, [aria-disabled="true"]:not([data-is-loading])) {
         cursor: not-allowed;
         background-color: ${token.link['background-color-disabled']};
-        pointer-events: none;
     }
 `;
 
@@ -199,7 +198,6 @@ export const dashedStyle = css`
     }
     &:is(:disabled, [aria-disabled="true"]:not([data-is-loading])) {
         cursor: not-allowed;
-        pointer-events: none;
         background-color: ${token.dashed['background-color-disabled']};
         border-color: transparent;
     }
@@ -218,7 +216,6 @@ export const textStyle = css`
     &:is(:disabled, [aria-disabled="true"]:not([data-is-loading])) {
         cursor: not-allowed;
         background-color: transparent;
-        pointer-events: none;
     }
 `;
 
@@ -282,7 +279,6 @@ export const elevatedStyle = css`
     }
     &:is(:disabled, [aria-disabled="true"]:not([data-is-loading])) {
         cursor: not-allowed;
-        pointer-events: none;
         color: ${token.elevated['color-disabled']};
         background-color: ${token.elevated['background-color-disabled']};
         box-shadow: none;
@@ -350,7 +346,6 @@ export const outlinedStyle = css`
     }
     &:is(:disabled, [aria-disabled="true"]:not([data-is-loading])) {
         cursor: not-allowed;
-        pointer-events: none;
         color: ${token.subtle['color-disabled']};
         background-color: ${token.subtle['background-color-disabled']};
         border-color: ${token.subtle['border-color-disabled']};
