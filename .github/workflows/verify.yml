@@ -4,7 +4,7 @@ on:
   push:
     branches: ["canary"]
   pull_request:
-    branches: ["canary"]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 concurrency:
   group: test-${{ github.workflow }}-${{ github.ref }}
@@ -79,6 +79,27 @@ jobs:
             current/.tmp/performance-base/
           include-hidden-files: true
           retention-days: 30
+          overwrite: true
+
+      - name: Collect PR comparison even when a build or scenario failed
+        if: always() && github.event_name == 'pull_request'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir -p pr-report
+          printf '{"number":%s,"base":"%s"}' "$PR_NUMBER" "$BASE_SHA" > pr-report/request.json
+          for report in current/.tmp/performance{,-base}/comment.json; do
+            if test -f "$report"; then
+              cp "$report" pr-report/comment.json
+              break
+            fi
+          done
+      - uses: actions/upload-artifact@v7
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: pr-performance-${{ github.run_attempt }}
+          path: pr-report/*.json
+          retention-days: 7
           overwrite: true
 
   # Retain the existing status check names. Every gate requires all matrix jobs.

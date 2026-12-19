@@ -9,6 +9,7 @@ import { configureBrowserEnvironment } from '../../scripts/visual/browser-enviro
 import { loadLibraryManifest } from '../../scripts/library-manifest.mjs';
 import { assertCoverage, planFor, samples, scenarios, viewport } from './config.mjs';
 import { appendHistory, metricsFor } from './policy.mjs';
+import { snapshot } from './comment.mjs';
 import { measure } from './scenarios.mjs';
 
 assertCoverage((await loadLibraryManifest()).packages);
@@ -129,9 +130,11 @@ try {
 if (errors.length) {
     const message = '未完成的性能场景：' + errors.join(', ');
     await writeFile(resolve(out, 'summary.md'), message);
+    await writeFile(resolve(out, 'comment.json'), JSON.stringify({ revision, base: run.base, errors }));
     throw Error(message);
 }
 const measurements = slugs.flatMap(slug => metricsFor(slug, run));
+await writeFile(resolve(out, 'comment.json'), JSON.stringify(snapshot(run, measurements)));
 const failures = measurements.filter(m => !m.pass);
 const summary = ['# 组件性能报告', '', environment + ' · ' + revision, '',
     '|组件 / 场景|指标|中位数|预算|基线|变化|结果|', '|---|---|---|---|---|---|---|',

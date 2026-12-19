@@ -1,0 +1,67 @@
+name: PR performance report
+
+on:
+  workflow_run:
+    workflows: ["Test"]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: write
+
+concurrency:
+  group: performance-comment-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  comment:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion != 'cancelled' &&
+      github.event.workflow_run.path == '.github/workflows/verify.yml'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Only run code from the default branch, never the PR's checkout or artifacts.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: test/performance
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          name: pr-performance-${{ github.event.workflow_run.run_attempt }}
+          path: ${{ runner.temp }}/pr-report
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const { publish } = await import(process.env.GITHUB_WORKSPACE + '/test/performance/comment.mjs');
+            const fs = require('node:fs');
+            const run = context.payload.workflow_run;
+            const repo = context.repo;
+            const args = { ...repo, run_id: run.id, per_page: 100 };
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+              ...args, attempt_number: run.run_attempt,
+            });
+            const job = jobs.find(item => item.name === 'performance');
+            if (!job || ['cancelled', 'skipped'].includes(job.conclusion)) return;
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, args);
+            const full = artifacts.find(a => a.name === 'performance-' + run.head_sha && !a.expired);
+            function read(name) {
+              const file = process.env.RUNNER_TEMP + '/pr-report/' + name;
+              try {
+                const stat = fs.lstatSync(file);
+                if (stat.isFile() && stat.size < 1000000) return JSON.parse(fs.readFileSync(file, 'utf8'));
+              } catch { core.warning('Missing or invalid ' + name); }
+              return null;
+            }
+            const request = read('request.json');
+            const url = run.html_url;
+            await publish(github, repo, run, {
+              number: request?.number, base: request?.base, status: job.conclusion,
+              url, artifact: full ? url + '/artifacts/' + full.id : null,
+            }, read('comment.json'));
