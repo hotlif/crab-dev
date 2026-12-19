@@ -22,6 +22,23 @@ export const tools = [
         await expect(root).toContainText('宿主消息 = world');
         await expect(counter).toContainText('1');
     }),
+    scenario('rc-realm', 'script-entry', '独立工作台按部署目录加载脚本并渲染宿主消息', async root => {
+        await expect(root.getByText('message = 来自宿主的问候', { exact: true })).toBeVisible();
+    }),
+    scenario('rc-realm', 'network-web-component', '两种远程入口更新属性时保留 Shadow DOM 草稿，卸载时清除实例', async root => {
+        const draft = root.getByRole('textbox', { name: 'Web Component draft' });
+        for (const format of ['var', 'module']) {
+            await root.getByRole('combobox', { name: '远程入口格式' }).selectOption(format);
+            await root.getByRole('button', { name: '加载远程 Web Component' }).click();
+            await expect(draft).toHaveValue('Network CRAB-2026');
+            await draft.fill('远程草稿');
+            await root.getByRole('button', { name: '更新远程属性' }).click();
+            await expect(root.getByText('Updated through the mount lifecycle')).toBeVisible();
+            await expect(draft).toHaveValue('远程草稿');
+            await root.getByRole('button', { name: '卸载远程内容' }).click();
+            await expect(draft).toHaveCount(0);
+        }
+    }),
     scenario('rc-flow-diagram', 'editing', '改接连线可以撤销，切换只读后拒绝再次提交', async root => {
         const connect = root.getByRole('button', { name: '改接到 C' });
         const undo = root.getByRole('button', { name: '撤销' });

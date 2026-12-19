@@ -78,6 +78,20 @@ describe("组件文档演示", () => {
         expect(container.querySelector("[data-federated-demo]")).toBeNull();
     });
 
+    it("Realm 脚本入口从工作台相对路径加载", async () => {
+        const { container } = await render(<ComponentDemo demo={{
+            ...demo,
+            id: "docs/demos/script-entry.demo.tsx",
+            previewPath: "/components/rc-realm/workbench/?__wake_demo=docs%2Fdemos%2Fscript-entry.demo.tsx",
+            workbenchPath: "/components/rc-realm/workbench/#/components/docs%2Fdemos%2Fscript-entry.demo.tsx",
+        }} />);
+        const link = screen.getByRole("link", { name: "在工作台中打开（新窗口）" });
+        expect(link.getAttribute("target")).toBe("_blank");
+        expect(link.getAttribute("href")).toContain("script-entry.demo.tsx");
+        expect(container.querySelector("iframe")).toBeNull();
+        expect(container.querySelector("[data-federated-demo]")).toBeNull();
+    });
+
     it("未知或无 Demo 的组件显示稳定回退", async () => {
         await render(<EmptyComponentDemos />);
         expect(screen.getByRole("status").textContent).toContain("暂无可用的组件演示");

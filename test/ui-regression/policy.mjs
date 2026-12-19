@@ -55,7 +55,7 @@ export async function regressionInputs() {
     const suite = await fingerprint(repositoryRoot, [
         ...suites.map(name => 'test/ui-regression/' + name + '.mjs'),
         'test/ui-regression/scenario.mjs', 'test/ui-regression/run.mjs',
-        'test/ui-regression/policy.mjs', 'test/visual/text-contrast.mjs',
+        'test/ui-regression/policy.mjs', 'test/visual/text-contrast.mjs', '.website/docs/site/demoDelivery.mjs',
     ]);
     const sources = new Map();
     async function component(entry) {

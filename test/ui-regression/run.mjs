@@ -1,6 +1,7 @@
 import { once } from 'node:events';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { isStandaloneDemo } from '../../.website/docs/site/demoDelivery.mjs';
 import { createDocsPreview } from '../../.website/scripts/dev/preview-docs.mjs';
 import { repositoryRoot } from '../../scripts/library-manifest.mjs';
 import { resolveYarnEntry, runYarn } from '../../scripts/package-manager.mjs';
@@ -58,9 +59,18 @@ async function verify({ slug, demo, name, run, checkSite, width = 320, height = 
             await page.goto(origin + '/components/' + slug + '#demo-' + demo, { waitUntil: 'domcontentloaded' });
             const card = page.locator('#demo-' + demo);
             await card.scrollIntoViewIfNeeded();
-            const preview = card.locator('[data-federated-demo][aria-busy="false"]');
-            await preview.waitFor({ state: 'visible', timeout: 20000 });
-            await run(page, preview);
+            if (isStandaloneDemo(slug + '/docs/demos/' + demo + '.demo.tsx')) {
+                const link = card.getByRole('link', { name: '在工作台中打开（新窗口）' });
+                const href = new URL(await link.getAttribute('href'), origin);
+                const path = '#/components/' + url.searchParams.get('__wake_demo');
+                if (href.origin !== origin || href.pathname !== url.pathname || decodeURIComponent(href.hash) !== path) {
+                    throw Error('Unexpected workbench link: ' + href.href);
+                }
+            } else {
+                const preview = card.locator('[data-federated-demo][aria-busy="false"]');
+                await preview.waitFor({ state: 'visible', timeout: 20000 });
+                await run(page, preview);
+            }
         }
         if (errors.length) throw Error(errors.join('\n'));
         result.passed = true;
