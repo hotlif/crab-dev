@@ -25,7 +25,7 @@ test('the CI suite must retain each reviewed package and unique names', async ()
     const plans = await regressionInputs();
     for (const [name, required] of Object.entries({
         button: 4, dialog: 2, card: 3, select: 1, pagination: 3, 'cron-picker': 1, 'date-picker': 4, form: 1,
-        tree: 4, table: 1, 'table-pro': 1, tooltip: 1, drawer: 1, tabs: 1,
+        tree: 4, table: 1, 'table-pro': 2, tooltip: 1, drawer: 1, tabs: 1,
         empty: 1, alert: 1, divider: 1, skeleton: 2, 'color-picker': 3, prose: 3,
     })) {
         assert.ok(plans.get('rc-' + name)?.plan.length >= required, 'Lost regression coverage for ' + name);

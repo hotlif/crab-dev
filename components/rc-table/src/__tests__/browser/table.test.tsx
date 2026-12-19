@@ -753,6 +753,21 @@ describe('Keyboard resizing with pinned columns', () => {
         expect(handle.getAttribute('aria-valuetext')).toContain('170');
     });
 
+    it('keeps a keyboard resize handle clear of the overlaid vertical scrollbar', async () => {
+        const { container } = await render(<><style>{compiledCss}</style>
+            <Table width={320} height={180} rows={fixedRows} columns={fields} resizable /></>);
+        await settleLayout();
+        const handle = requiredElement<HTMLElement>(container, '[aria-colindex="2"] [role="separator"]');
+        // Resize at the physical edge before a separate focus-scroll frame can run.
+        handle.focus({ preventScroll: true });
+        await fireEvent.keyDown(handle, { key: 'ArrowRight' });
+        await settleLayout();
+        const bounds = handle.getBoundingClientRect();
+        expect(document.activeElement).toBe(handle);
+        expect(handle.getAttribute('aria-valuenow')).toBe('170');
+        expect(document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2)).toBe(handle);
+    });
+
     it('reveals a grouped handle behind the pinned right edge on reverse focus', async () => {
         const columns: ColumnType<Row>[] = [
             { name: 'details', title: 'Details', children: fields.slice(1) },

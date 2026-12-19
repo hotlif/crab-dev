@@ -92,6 +92,22 @@ export const navigation = [
         },
     },
     {
+        slug: 'rc-table-pro', demo: 'order-operations', name: '快速调宽时手柄避开垂直滚动条', width: 390, height: 844,
+        async run(page) {
+            const grid = page.getByRole('grid');
+            const handle = grid.getByRole('separator', { name: '调整 区域 列宽' });
+            await expect(grid.getByRole('gridcell', { name: /ORD-/ }).first()).toBeVisible();
+            const before = Number(await handle.getAttribute('aria-valuenow'));
+            await grid.focus();
+            for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
+            // No layout read between Tab and ArrowRight. The browser may still
+            // be dispatching the scroll caused by focus when the column grows.
+            await page.keyboard.press('ArrowRight');
+            await expect(handle).toHaveAttribute('aria-valuenow', String(before + 10));
+            await expectHandleReachable(handle);
+        },
+    },
+    {
         slug: 'rc-pagination', demo: 'many-pages', name: '跳转省略号消失后焦点移到当前页', width: 640,
         async run(page) {
             const jump = page.getByRole('button', { name: '向前跳转' });
