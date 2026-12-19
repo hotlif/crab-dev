@@ -1,5 +1,5 @@
 import { css } from '@crab-dev/css';
-import { TokenVars as spinVars } from '@crab-dev/rc-spin/indicator';
+import { TokenVars as spinVars } from '@crab-dev/rc-spin';
 import token, { vars as buttonVars } from './token.js';
 
 // Emit layout resets before appearance/shape rules in both source and published

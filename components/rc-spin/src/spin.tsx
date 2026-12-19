@@ -1,7 +1,7 @@
 import { useConfig, useLocale } from '@crab-dev/rc-config-provider';
 import { cx } from '@crab-dev/css';
 import { bind, mergeProps, useCell, useEffect } from '@crab-dev/aot-dom';
-import { useTimeout } from '@crab-dev/rc-hooks';
+import { useTimeout } from '@crab-dev/rc-hooks/timeout';
 import SpinIndicator, { sizeStyleOf } from './indicator.js';
 import ExpressiveSpinIndicator from './expressiveIndicator.js';
 import type { SpinProps } from './types.js';

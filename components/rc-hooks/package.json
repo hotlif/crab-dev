@@ -34,6 +34,11 @@
             "require": "./cjs/index.cjs"
         },
         "./package.json": "./package.json",
+        "./timeout": {
+            "types": "./declarations/_wake/src/useTimeout.d.ts",
+            "import": "./esm/_wake/src/useTimeout.mjs",
+            "require": "./cjs/_wake/src/useTimeout.cjs"
+        },
         "./internal": {
             "types": "./declarations/_wake/src/internal.d.ts",
             "import": "./esm/_wake/src/internal.mjs",
