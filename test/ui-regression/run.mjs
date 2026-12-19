@@ -36,7 +36,7 @@ const work = [];
 const report = { browser: 'Chromium ' + browser.version(), packages };
 const failures = [];
 
-async function verify({ slug, demo, name, run, width = 320, height = 768 }, result, index) {
+async function verify({ slug, demo, name, run, checkSite, width = 320, height = 768 }, result, index) {
     const page = await browser.newPage({ viewport: { width, height }, locale: 'zh-CN', reducedMotion: 'no-preference' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -50,6 +50,18 @@ async function verify({ slug, demo, name, run, width = 320, height = 768 }, resu
         await page.waitForSelector('.demo-default-preview', { state: 'attached' });
         await page.locator('.demo-default-preview').evaluate(root => root.ownerDocument.fonts.ready.then(() => undefined));
         await run(page);
+        // Production also delivers demos into isolated shadow roots. Verify
+        // their styles without inheriting anything from the workbench.
+        if (prepared && checkSite) {
+            await page.setViewportSize({ width: 1280, height: 820 });
+            await page.emulateMedia({ colorScheme: 'dark' });
+            await page.goto(origin + '/components/' + slug + '#demo-' + demo, { waitUntil: 'domcontentloaded' });
+            const card = page.locator('#demo-' + demo);
+            await card.scrollIntoViewIfNeeded();
+            const preview = card.locator('[data-federated-demo][aria-busy="false"]');
+            await preview.waitFor({ state: 'visible', timeout: 20000 });
+            await run(page, preview);
+        }
         if (errors.length) throw Error(errors.join('\n'));
         result.passed = true;
         console.log('PASS', slug, name);

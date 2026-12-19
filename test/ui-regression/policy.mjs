@@ -49,19 +49,21 @@ export async function regressionInputs() {
     const { actions } = await import('./actions.mjs');
     const { navigation } = await import('./navigation.mjs');
     const { layout } = await import('./layout.mjs');
-    const plans = groupCases([...actions, ...navigation, ...layout]);
+    const { loading } = await import('./loading.mjs');
+    const plans = groupCases([...actions, ...navigation, ...layout, ...loading]);
     const { packages } = await loadLibraryManifest();
     const products = new Map(packages.map(entry => [entry.name, entry]));
     const suite = await fingerprint(repositoryRoot, [
         'test/ui-regression/actions.mjs', 'test/ui-regression/navigation.mjs', 'test/ui-regression/layout.mjs',
-        'test/ui-regression/run.mjs', 'test/ui-regression/policy.mjs', 'test/visual/text-contrast.mjs',
+        'test/ui-regression/loading.mjs', 'test/ui-regression/run.mjs', 'test/ui-regression/policy.mjs', 'test/visual/text-contrast.mjs',
     ]);
     const sources = new Map();
     async function component(entry) {
         const files = await readdir(join(entry.directory, 'src'), { recursive: true });
-        return fingerprint(entry.directory, files
+        const source = await fingerprint(entry.directory, files
             .filter(file => !file.includes('__tests__') && /\.(?:tsx?|css|mjs|js|json)$/.test(file))
             .map(file => 'src/' + file));
+        return digest(JSON.stringify([source, entry.packageJson.exports]));
     }
     const inputs = new Map();
     for (const [slug, plan] of plans) {

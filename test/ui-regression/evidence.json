@@ -2,7 +2,7 @@
   "browser": "Chromium 156.0.8078.79",
   "packages": {
     "rc-card": {
-      "fingerprint": "588904e8b474f31363f2f4c1df3705000d4d5bc8f2ad0658b00b5aca8aa099af",
+      "fingerprint": "0197a3eac0c795c38800fd74a90ddafbaac4fbfb5066928292cbc065cbd8e463",
       "results": [
         {
           "demo": "clickable",
@@ -22,7 +22,7 @@
       ]
     },
     "rc-select": {
-      "fingerprint": "1543e7d33711da9c7bf15335dbeeb1b53b2e97a9dc7d78cf8a8af4d966bbf18f",
+      "fingerprint": "95553c156a8c09d3f9584b589bd61e8c9cc53ae6dd6d1703a2160accfa81ca06",
       "results": [
         {
           "demo": "searchable",
@@ -32,7 +32,7 @@
       ]
     },
     "rc-pagination": {
-      "fingerprint": "edcab68d56a93e88cb023875b0e4629dfbe99225ba6d0d9fdfc815782eb667b3",
+      "fingerprint": "bb8c0b61f6bd0e39372c663ffdcfa30976365f665d876c7f7ee822a56fdc01a9",
       "results": [
         {
           "demo": "quick-jumper",
@@ -52,7 +52,7 @@
       ]
     },
     "rc-cron-picker": {
-      "fingerprint": "48eee6403abd5885e15e0d6076233eacb608e303348be2ebc6e4cfee109f2955",
+      "fingerprint": "67023e43b11920366080c7d2d06be8c34762f4182298d232bf7f969738eda71b",
       "results": [
         {
           "demo": "basic",
@@ -62,7 +62,7 @@
       ]
     },
     "rc-date-picker": {
-      "fingerprint": "dcd33ef3c9c3b7da1ca133bc8e5dd433a6fb4ea7aa13841c6140d7573303af2f",
+      "fingerprint": "04602483a4fa38027868f1a960cde9adc5d3cde51ce869f91e5f683a5a30b40c",
       "results": [
         {
           "demo": "datePicker",
@@ -87,7 +87,7 @@
       ]
     },
     "rc-form": {
-      "fingerprint": "337fede2f39e42403ae9671272a934e04a811bea2dceba892ea6e8b0d9845641",
+      "fingerprint": "e0217311d2363e9dd91f35ef75cb3d5296eead6edad9c8552995314a8616d5ae",
       "results": [
         {
           "demo": "validation",
@@ -97,7 +97,7 @@
       ]
     },
     "rc-tree": {
-      "fingerprint": "3db847ea022e6bc29b956bd13ea994d88c6c56408f178b6fd8e189975492a2b3",
+      "fingerprint": "8a83bbfa4575873b555a7e99f16f86c3c7f5dbf3aba4799103daf594428cb5cc",
       "results": [
         {
           "demo": "keyboard",
@@ -122,7 +122,7 @@
       ]
     },
     "rc-table": {
-      "fingerprint": "d6dd25ab6971891d77c49537d17ff506d2dc389f4ede738b36609d069f9f50a0",
+      "fingerprint": "f1990afa76835f826515d3b791c68b60764c83c3cb2ae59a5a298d3ae357636b",
       "results": [
         {
           "demo": "columnResize",
@@ -132,7 +132,7 @@
       ]
     },
     "rc-table-pro": {
-      "fingerprint": "32db303877c4b31d15791dd0943c1323dbf06390301e899556085a8fcad8bc79",
+      "fingerprint": "d27c62727dc966403a1f595182cda63841a983a06620a327bb8d53e663190775",
       "results": [
         {
           "demo": "order-operations",
@@ -142,7 +142,7 @@
       ]
     },
     "rc-tooltip": {
-      "fingerprint": "700936999c85c754972c8f5aacd5ade3b2dccb5a752708aa1da8f108ff15d130",
+      "fingerprint": "b441b5f636afb3e2a9643a32a8d17b04610051b94572b43a48d644418f775ea1",
       "results": [
         {
           "demo": "basic",
@@ -152,7 +152,7 @@
       ]
     },
     "rc-drawer": {
-      "fingerprint": "708c58a216fc51b6ca32de10d58eb77fab2daa34f7edf46a46a829338cbea72c",
+      "fingerprint": "a9d90c54a0671b4123eb26d81903b1fa9a3900ebc2651e7fff793d9347f46bfc",
       "results": [
         {
           "demo": "nested",
@@ -162,7 +162,7 @@
       ]
     },
     "rc-tabs": {
-      "fingerprint": "89797af4dcbb7faa0035626debde3258bd1b4e6c4da5e2f49458398d80978a1f",
+      "fingerprint": "e1a801877d05115474b62f8446c584afd6bcbc83bbc90a11ced2eb326717bfe2",
       "results": [
         {
           "demo": "closable",
@@ -172,7 +172,7 @@
       ]
     },
     "rc-empty": {
-      "fingerprint": "076c1a9367c0121436cbb40b26c54e089dc3b817d74b5400fad2638743bcd10b",
+      "fingerprint": "7fa812eae478db9a23ef28e6da333f44d3f88af0d56a6752533814eb0801bbfd",
       "results": [
         {
           "demo": "visual-matrix",
@@ -182,7 +182,7 @@
       ]
     },
     "rc-alert": {
-      "fingerprint": "b66ca8a36f013b456e992a63c4d9972eb0af93d720333977b110ffe489aef55d",
+      "fingerprint": "f73d6afd1477921c8b79344dca33995ef19aae92b7713b5d0a2e224392aae53b",
       "results": [
         {
           "demo": "visual-matrix",
@@ -192,7 +192,7 @@
       ]
     },
     "rc-divider": {
-      "fingerprint": "473674d6c7270aac55dfd4076c984c00775b568c33dc778482358b0882ef6ab0",
+      "fingerprint": "bf1ea6b4c28c99a7fbf8c8e23337142505f887d3f8c512c7c708c09dc5a59785",
       "results": [
         {
           "demo": "visual-matrix",
@@ -202,17 +202,22 @@
       ]
     },
     "rc-skeleton": {
-      "fingerprint": "e5c477acf5cc3ecdf45dc476fcdb84a576df35514f90ed53914259daf52aee03",
+      "fingerprint": "dea9c42ad27bef0602b941169fd795d8b4a666171628e51da2e420544112ba99",
       "results": [
         {
           "demo": "visual-matrix",
           "name": "长文本下的窄屏布局",
           "passed": true
+        },
+        {
+          "demo": "loaded",
+          "name": "重新加载时按钮显示旋转指示环",
+          "passed": true
         }
       ]
     },
     "rc-color-picker": {
-      "fingerprint": "aaff3539980c30a42a264d7b8ef13f491261d3ff9ccd7660854bf6b715ee51ce",
+      "fingerprint": "a3a76dcfce5f1f97b897dc987862b39159c0f77f200b583522e84cf637c86b4e",
       "results": [
         {
           "demo": "colorPicker",
@@ -232,7 +237,7 @@
       ]
     },
     "rc-prose": {
-      "fingerprint": "f64bfa63b362ebf5c58a33d129c99459920e833414e711d65016e411dc9bfda1",
+      "fingerprint": "83de424ee11fae09dd62d56b04e11ce85fe061183274f918df7cd714505b2ec7",
       "results": [
         {
           "demo": "basic",
@@ -247,6 +252,46 @@
         {
           "demo": "semantic-tag",
           "name": "语义标签对比度",
+          "passed": true
+        }
+      ]
+    },
+    "rc-button": {
+      "fingerprint": "9433603ee4097948548444466ebe0c354c7e755fa55b705132ab3ca61b217df4",
+      "results": [
+        {
+          "demo": "loading",
+          "name": "五种按钮显示等大的旋转指示环",
+          "passed": true
+        },
+        {
+          "demo": "danger",
+          "name": "危险操作的加载环继承前景色",
+          "passed": true
+        },
+        {
+          "demo": "icon",
+          "name": "图标按钮切换到加载状态",
+          "passed": true
+        },
+        {
+          "demo": "visual-matrix",
+          "name": "切换验收状态后加载环保持可见",
+          "passed": true
+        }
+      ]
+    },
+    "rc-dialog": {
+      "fingerprint": "215137d6fe8310e554fa9b3f97de763aa345ba629e984177e9a0a1fc9c39a04d",
+      "results": [
+        {
+          "demo": "visual-matrix",
+          "name": "异步确认时显示旋转指示环",
+          "passed": true
+        },
+        {
+          "demo": "visual-matrix",
+          "name": "异步取消时显示旋转指示环",
           "passed": true
         }
       ]
