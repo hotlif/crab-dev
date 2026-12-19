@@ -45,6 +45,15 @@ describe('brand theme', () => {
         expect(keys.some(key => /feedback|control|surface|sunken|elevated/.test(key))).toBe(false);
     });
 
+    it('preserves the original brand when the link already has enough contrast', () => {
+        const deepBlue = createBrandTheme('#0000ff');
+        const lightBlue = createBrandTheme('#1677ff');
+        for (const vars of [deepBlue.light, deepBlue.dark, lightBlue.dark]) {
+            expect(vars['--token-semantic-color-text-link']).toBe(vars['--token-semantic-color-brand-primary']);
+        }
+        expect(lightBlue.light['--token-semantic-color-text-link']).not.toBe(lightBlue.light['--token-semantic-color-brand-primary']);
+    });
+
     it('keeps extreme and saturated seeds readable and in sRGB across all states', () => {
         // Include every RGB cube corner, neutrals, and intermediate hues/brightnesses.
         const values = [0, 64, 128, 192, 255];

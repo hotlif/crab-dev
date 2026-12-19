@@ -84,9 +84,18 @@ function cssColor(color: Color): string {
 function variables(seed: Color, dark: boolean): BrandThemeVariables {
     const chroma = Math.min(seed.chroma, dark ? 0.12 : 0.18);
     let lightness = dark ? clamp(seed.lightness + 0.2, 0.72, 0.82) : clamp(seed.lightness, 0.46, 0.6);
-    // Reserve contrast for tinted containers and the white 12% pressed state layer.
+    let darkenLink = false;
     if (!dark) {
-        while (1.05 / (luminance(inGamut({ ...seed, lightness, chroma })) + 0.05) < 6.2) lightness -= 0.005;
+        // Reserve contrast for tinted containers and the white 12% pressed state layer.
+        const contrastOnWhite = () => 1.05 / (luminance(inGamut({ ...seed, lightness, chroma })) + 0.05);
+        let ratio = contrastOnWhite();
+        while (ratio < 6.2) {
+            lightness -= 0.005;
+            ratio = contrastOnWhite();
+        }
+        // Ink 87 (surface.dim) has luminance 0.704. Links need 4.5:1 there,
+        // equivalent to 6.27:1 on white plus an allowance for sRGB rounding.
+        darkenLink = ratio < 6.4;
     }
     const shade = (lightness: number, chroma: number) => cssColor({ lightness, chroma, hue: seed.hue });
     const primary = shade(lightness, chroma);
@@ -111,7 +120,7 @@ function variables(seed: Color, dark: boolean): BrandThemeVariables {
         [TokenVars['color.brand.primary-active']]: active,
         [TokenVars['color.brand.primary-subtle']]: primary,
         [TokenVars['color.text.on-brand']]: onBrand,
-        [TokenVars['color.text.link']]: primary,
+        [TokenVars['color.text.link']]: darkenLink ? shade(lightness - 0.01, chroma) : primary,
         [TokenVars['color.text.link-hover']]: hover,
         [TokenVars['color.background.selected']]: selected,
         [TokenVars['color.border.focus']]: primary,

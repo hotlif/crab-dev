@@ -859,7 +859,7 @@ const token = defineTokens({
             'on-brand': `var(${vars['color.text.on-brand']}, var(--token-global-white, oklch(1.000 0 0)))`,
             'inverse': `var(${vars['color.text.inverse']}, var(--token-global-ink-95, oklch(0.968 0.004 208)))`,
             'disabled': `var(${vars['color.text.disabled']}, var(--token-global-ink-10, oklch(0.232 0.016 208)))`,
-            'link': `var(${vars['color.text.link']}, var(--token-global-tide-40, oklch(0.488 0.081 177)))`,
+            'link': `var(${vars['color.text.link']}, color-mix(in oklab, var(--token-global-tide-40, oklch(0.488 0.081 177)) 80%, var(--token-global-tide-30, oklch(0.400 0.064 177))))`,
             'link-hover': `var(${vars['color.text.link-hover']}, var(--token-global-tide-30, oklch(0.400 0.064 177)))`
         },
         'border': {

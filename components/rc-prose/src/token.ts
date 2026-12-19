@@ -98,7 +98,7 @@ const token = defineTokens({
         'color': `var(${vars['lead.color']}, var(--token-semantic-color-text-secondary, var(--token-global-ink-30, oklch(0.435 0.016 208))))`
     },
     'link': {
-        'color': `var(${vars['link.color']}, var(--token-semantic-color-text-link, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
+        'color': `var(${vars['link.color']}, var(--token-semantic-color-text-link, color-mix(in oklab, var(--token-global-tide-40, oklch(0.488 0.081 177)) 80%, var(--token-global-tide-30, oklch(0.400 0.064 177)))))`,
         'color-hover': `var(${vars['link.color-hover']}, var(--token-semantic-color-text-link-hover, var(--token-global-tide-30, oklch(0.400 0.064 177))))`,
         'transition': `var(${vars['link.transition']}, color var(--token-semantic-motion-effects-fast, var(--token-global-duration-fast, 100ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`,
         'outline-color-focus': `var(${vars['link.outline-color-focus']}, var(--token-semantic-color-focus-ring, var(--token-semantic-color-border-focus, var(--token-global-tide-40, oklch(0.488 0.081 177)))))`,

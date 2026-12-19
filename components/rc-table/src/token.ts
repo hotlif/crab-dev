@@ -255,7 +255,7 @@ const token = defineTokens({
             'cursor': `var(${vars['sort.header.cursor']}, pointer)`
         },
         'badge': {
-            'color': `var(${vars['sort.badge.color']}, var(--token-semantic-color-text-link, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
+            'color': `var(${vars['sort.badge.color']}, var(--token-semantic-color-text-link, color-mix(in oklab, var(--token-global-tide-40, oklch(0.488 0.081 177)) 80%, var(--token-global-tide-30, oklch(0.400 0.064 177)))))`,
             'font-size': `var(${vars['sort.badge.font-size']}, 11px)`
         }
     },

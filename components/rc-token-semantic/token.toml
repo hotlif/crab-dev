@@ -107,7 +107,7 @@ color.text.tertiary = "$ref(ink.30)"
 color.text.on-brand    = "$ref(white)"
 color.text.inverse = "$ref(ink.95)"
 color.text.disabled = "$ref(ink.10)"
-color.text.link        = "$ref(tide.40)"
+color.text.link        = "color-mix(in oklab, $ref(tide.40) 80%, $ref(tide.30))"
 color.text.link-hover  = "$ref(tide.30)"
 
 

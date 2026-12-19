@@ -83,6 +83,7 @@ describe('semantic token contract', () => {
             [token.color.brand['primary-active'], light.brand.active],
             [token.color.text['on-brand'], light.text.onBrand],
             [token.color.text.link, light.text.link],
+            [token.color.text['link-hover'], light.text.linkHover],
             [token.color.selection.background, light.selection.background],
             [token.color.selection.foreground, light.selection.foreground],
             [token.color.fill.active, light.fill.active],
