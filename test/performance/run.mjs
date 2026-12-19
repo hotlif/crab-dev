@@ -161,7 +161,6 @@ const summary = ['# 组件性能报告', '', environment + ' · ' + revision, ''
 await writeFile(resolve(out, 'report.json'), JSON.stringify(run, null, 2) + '\n');
 await writeFile(resolve(out, 'summary.md'), summary);
 console.log(summary);
-}
 if (args.includes('--record')) {
     const history = JSON.parse(await readFile(historyFile, 'utf8'));
     const next = JSON.stringify(appendHistory(history, run, baseline), null, 2) + '\n';
