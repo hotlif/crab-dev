@@ -3,7 +3,7 @@ import { expect, it, mock } from '@crab-dev/wake/test';
 import { renderComponent } from '@crab-dev/wake/test/dom';
 import { createFrameTask } from '../../resources.js';
 import { useIsomorphicLayoutEffect } from '../../useIsomorphicLayoutEffect.js';
-import { useResizeObserver } from '../../useResizeObserver.js';
+import { useResizeObserver, useSize } from '../../useResizeObserver.js';
 
 const nextFrame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
 
@@ -56,6 +56,37 @@ it('follows a new ResizeObserver target and stops measuring on unmount', async (
         await nextFrame();
         await nextFrame();
         expect(widths).toEqual([100, 180]);
+    } finally {
+        first.remove();
+        second.remove();
+    }
+});
+
+it('clears a detached size and measures only the replacement content box', async () => {
+    const first = document.createElement('div');
+    const second = document.createElement('div');
+    first.style.cssText = 'box-sizing: content-box; width: 100px';
+    second.style.cssText = 'box-sizing: border-box; width: 180.5px; padding: 8px; border: 2px solid';
+    document.body.append(first, second);
+    function Preview(props: { current: HTMLDivElement | null }) {
+        const size = useSize(props);
+        return <output>{() => size()?.width ?? 'pending'}</output>;
+    }
+    try {
+        const view = await renderComponent(Preview, { current: first });
+        await nextFrame();
+        await nextFrame();
+        expect(view.container.textContent).toBe('100');
+        await view.updateProps({ current: null });
+        first.style.width = '240px';
+        await nextFrame();
+        await nextFrame();
+        expect(view.container.textContent).toBe('pending');
+        await view.updateProps({ current: second });
+        await nextFrame();
+        await nextFrame();
+        expect(view.container.textContent).toBe('160.5');
+        await view.unmount();
     } finally {
         first.remove();
         second.remove();

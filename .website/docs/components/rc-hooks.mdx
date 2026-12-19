@@ -122,8 +122,8 @@ rc-hooks 收集可复用的 AOT DOM 状态与浏览器交互逻辑，例如键�
 | 状态管理 | `usePrevious(source)` | 调用返回的读取函数获得上次提交的值，初次为 `undefined`。 |
 | 事件处理 | `useKeyDown()` | 解构出事件引用。窗口按下和松开按键都会更新 `current`，引用变化本身不会触发渲染。 |
 | 事件处理 | `useEventCallback(fn)` | 返回身份稳定的回调，调用时读取最新状态。适用于只注册一次的监听器。 |
-| 尺寸与布局 | `useResizeObserver(ref, callback)` | 尺寸变化时回调收到观察记录，卸载时自动断开观察。 |
-| 尺寸与布局 | `useSize(ref)` | 返回内容区尺寸读取函数。首次测量前返回 `undefined`，之后可读 `width` 和 `height`。 |
+| 尺寸与布局 | `useResizeObserver(ref, callback)` | 尺寸变化时回调收到观察记录，切换目标或卸载后忽略旧订阅的延迟回调。 |
+| 尺寸与布局 | `useSize(ref)` | 返回内容区尺寸读取函数。首次测量前和切换目标后返回 `undefined`，新目标完成测量后可读 `width` 和 `height`，保留小数与零值。 |
 | 尺寸与布局 | `useDragResize(options)` | 将 `handleProps` 绑定到分隔条。用 `size` 设定尺寸，键盘操作调用 `setSize` 和 `reset`。 |
 | 定时任务 | `useTimeout(callback, delay)` | 等待指定毫秒后执行一次。传入 `null` 取消任务，重新启用时从头计时。 |
 | 定时任务 | `useInterval(callback, delay)` | 按毫秒间隔重复执行。传入 `null` 暂停，卸载时自动清理。 |
