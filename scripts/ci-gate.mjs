@@ -12,12 +12,20 @@ export const requiredJobs = [
     'workbench (current)', 'workbench (reference)', 'performance', 'lifecycle',
 ];
 
+const uiStep = 'Test UI regressions in production component demos';
+
 export function checkJobs(jobs) {
     const incomplete = requiredJobs.filter(name => {
         const matches = jobs.filter(job => job.name === name);
         return matches.length !== 1 || matches[0].conclusion !== 'success';
     });
     if (incomplete.length) throw Error('Missing, duplicate or unsuccessful checks: ' + incomplete.join(', '));
+    for (const job of jobs.filter(item => item.name.endsWith('/ workspace-remaining-and-docs'))) {
+        const ui = job.steps?.filter(step => step.name === uiStep);
+        if (ui?.length !== 1 || ui[0].conclusion !== 'success') {
+            throw Error('Missing or unsuccessful UI regression step in ' + job.name);
+        }
+    }
 }
 
 export function checkEvidence(comparison, memory, head, base) {
@@ -49,7 +57,7 @@ export function timingRows(jobs) {
             const elapsed = seconds(step.started_at, step.completed_at);
             if (/install dependencies|Install test harness|Install the pinned browser/.test(step.name)) values[2] += elapsed;
             if (/^Build /.test(step.name)) values[3] += elapsed;
-            if (/^Run .*tests|^Run project|^Measure base|^Enforce absolute|^Check same-document/.test(step.name)) values[4] += elapsed;
+            if (step.name === uiStep || /^Run .*tests|^Run project|^Measure base|^Enforce absolute|^Check same-document/.test(step.name)) values[4] += elapsed;
         }
         totals.set(group, values);
     }

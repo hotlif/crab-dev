@@ -3,7 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { requiredJobs, checkJobs, checkEvidence, timingRows } from './ci-gate.mjs';
 
-const jobs = requiredJobs.map(name => ({ name, conclusion: 'success' }));
+const uiStep = { name: 'Test UI regressions in production component demos', conclusion: 'success' };
+const jobs = requiredJobs.map(name => ({
+    name, conclusion: 'success', steps: name.endsWith('/ workspace-remaining-and-docs') ? [uiStep] : [],
+}));
 test('requires both platforms and all test shards, including lifecycle evidence', () => {
     assert.equal(new Set(requiredJobs).size, 26);
     assert.ok(requiredJobs.includes('checks (windows-latest) / DatePicker browser 3/3'));
@@ -14,6 +17,14 @@ test('requires both platforms and all test shards, including lifecycle evidence'
     }
     assert.throws(() => checkJobs(jobs.slice(1)));
     assert.throws(() => checkJobs([...jobs, jobs[0]]));
+});
+
+test('requires the production UI step on both platforms even when the parent job succeeds', () => {
+    for (const docs of jobs.filter(job => job.steps.length)) {
+        for (const steps of [undefined, [], [uiStep, uiStep], [{ ...uiStep, conclusion: 'skipped' }]]) {
+            assert.throws(() => checkJobs(jobs.map(job => job === docs ? { ...job, steps } : job)), /UI regression/);
+        }
+    }
 });
 
 test('rejects stale, missing and duplicated performance or lifecycle evidence', () => {
@@ -39,7 +50,8 @@ test('timings separate queue and execution and skip incomplete timestamps', () =
     const job = { name: requiredJobs[0], created_at: start, started_at: '2026-01-01T00:00:04Z',
         completed_at: '2026-01-01T00:00:14Z', steps: [
             { name: 'Build package group', started_at: '2026-01-01T00:00:06Z', completed_at: '2026-01-01T00:00:10Z' },
+            { ...uiStep, started_at: '2026-01-01T00:00:10Z', completed_at: '2026-01-01T00:00:13Z' },
         ] };
     assert.deepEqual(timingRows([job, { name: 'quality-gate', started_at: start }]),
-        [['ubuntu-latest', '4', '10', '0', '4', '0']]);
+        [['ubuntu-latest', '4', '10', '0', '4', '3']]);
 });
