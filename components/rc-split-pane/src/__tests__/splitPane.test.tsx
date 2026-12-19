@@ -20,8 +20,8 @@ async function pointerDown(target: Element, clientX: number, clientY = 0) {
     target.dispatchEvent(Object.assign(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX, clientY }), { pointerId: 1 }));
     flushSync();
 }
-async function firePointer(type: 'pointermove' | 'pointerup', clientX = 0, clientY = 0) {
-    window.dispatchEvent(Object.assign(new Event(type), { clientX, clientY }));
+async function firePointer(type: 'pointermove' | 'pointerup', clientX = 0, clientY = 0, pointerId = 1) {
+    window.dispatchEvent(Object.assign(new Event(type), { clientX, clientY, pointerId }));
     flushSync();
 }
 describe('SplitPane', () => {
@@ -86,6 +86,16 @@ describe('SplitPane', () => {
         await firePointer('pointermove', 1000);
         expect(firstPane.style.width).toBe('400px');
         await firePointer('pointerup');
+    });
+    it('其他触点不会调整或释放正在拖动的分隔条', async () => {
+        const { separator, firstPane } = await renderPane();
+        await pointerDown(separator, 100);
+        await firePointer('pointermove', 150, 0, 2);
+        await firePointer('pointerup', 150, 0, 2);
+        expect(firstPane.style.width).toBe('280px');
+        await firePointer('pointermove', 125);
+        await firePointer('pointerup');
+        expect(firstPane.style.width).toBe('305px');
     });
     it('primary=second 时方向反转：向左拖增大第二面板', async () => {
         const { separator, secondPane } = await renderPane({ primary: 'second' });

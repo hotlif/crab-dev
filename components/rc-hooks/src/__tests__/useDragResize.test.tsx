@@ -9,6 +9,8 @@ async function pointerDown(result: {
     current: DragResizeResult;
 }, overrides: Partial<{
     button: number;
+    pointerId: number;
+    currentTarget: HTMLElement;
     clientX: number;
     clientY: number;
 }> = {}) {
@@ -25,9 +27,9 @@ async function pointerDown(result: {
     });
 }
 /** 在 window 上派发拖拽事件（监听读的是 clientX/clientY，直接挂在事件实例上） */
-async function firePointer(type: "pointermove" | "pointerup" | "pointercancel", clientX = 0, clientY = 0) {
+async function firePointer(type: "pointermove" | "pointerup" | "pointercancel", clientX = 0, clientY = 0, pointerId = 1) {
     flushSync(() => {
-        window.dispatchEvent(Object.assign(new Event(type), { clientX, clientY }));
+        window.dispatchEvent(Object.assign(new Event(type), { clientX, clientY, pointerId }));
     });
 }
 async function setup(options: DragResizeOptions) {
@@ -103,6 +105,55 @@ describe("useDragResize", () => {
         await unmount();
         expect(document.body.style.userSelect).toBe("");
         expect(document.body.style.cursor).toBe("");
+    });
+    it("同页的第二个指针不抢占拖拽，首个指针结束后释放全局样式", async () => {
+        const onChange = mock.fn();
+        const { result } = await setup({ defaultSize: 280, onChange });
+        const other = await setup({ defaultSize: 200, axis: "y" });
+        const { userSelect, cursor } = document.body.style;
+        try {
+            await pointerDown(result);
+            await pointerDown(result, { pointerId: 2, clientX: 200 });
+            await pointerDown(other.result, { pointerId: 3 });
+            await firePointer("pointermove", 250, 100, 2);
+            await firePointer("pointerup", 250, 100, 2);
+            await firePointer("pointercancel", 100, 100, 3);
+            expect(onChange).not.toHaveBeenCalled();
+            expect(result.current.dragging).toBe(true);
+            expect(other.result.current.dragging).toBe(false);
+            await firePointer("pointermove", 120);
+            await firePointer("pointerup");
+            expect(onChange).toHaveBeenCalledTimes(1);
+            expect(result.current.size).toBe(300);
+            expect(document.body.style.userSelect).toBe(userSelect);
+            expect(document.body.style.cursor).toBe(cursor);
+            await pointerDown(other.result, { pointerId: 4 });
+            expect(other.result.current.dragging).toBe(true);
+            await firePointer("pointercancel", 100, 100, 4);
+            expect(other.result.current.dragging).toBe(false);
+        } finally {
+            document.body.style.userSelect = userSelect;
+            document.body.style.cursor = cursor;
+        }
+    });
+    it("失去捕获或窗口失焦时解除样式并忽略延迟移动", async () => {
+        const onChange = mock.fn();
+        const onDraggingChange = mock.fn();
+        const { result } = await setup({ defaultSize: 280, onChange, onDraggingChange });
+        const handle = document.createElement("div");
+        const { userSelect, cursor } = document.body.style;
+        await pointerDown(result, { currentTarget: handle });
+        flushSync(() => { handle.dispatchEvent(Object.assign(new Event("lostpointercapture"), { pointerId: 1 })); });
+        expect(result.current.dragging).toBe(false);
+        await pointerDown(result, { currentTarget: handle });
+        flushSync(() => { window.dispatchEvent(new Event("blur")); });
+        await firePointer("pointermove", 250);
+        await firePointer("pointerup");
+        expect(result.current.dragging).toBe(false);
+        expect(onChange).not.toHaveBeenCalled();
+        expect(onDraggingChange).toHaveBeenCalledTimes(4);
+        expect(document.body.style.userSelect).toBe(userSelect);
+        expect(document.body.style.cursor).toBe(cursor);
     });
     it("reset 复位到 defaultSize", async () => {
         const { result } = await setup({ defaultSize: 280, min: 100 });
