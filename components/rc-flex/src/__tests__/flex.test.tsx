@@ -137,6 +137,30 @@ describe('Flex layout', () => {
         expect(fractional.container.querySelectorAll('[role="listitem"]')).toHaveLength(6);
     });
 
+    it('pages by the measured viewport without skipping rows inside a padded container', async () => {
+        const Fixture = ({ height }: { height: number }) => <>
+            {styles}
+            <Flex style={{ width: '240px', height: `${height}px`, boxSizing: 'content-box', padding: '16px 8px 24px' }}
+                virtual={{ itemCount: 100, itemHeight: 40, overscan: 0, getItemKey: itemKey, renderItem: itemText }} />
+        </>;
+        const view = await renderComponent(Fixture, { height: 120 });
+        await settleSize();
+        const root = view.container.querySelector<HTMLElement>('[role="list"]');
+        if (!root) throw new Error('Missing Flex list');
+        root.focus();
+        const firstTop = listItem(root, 1).getBoundingClientRect().top;
+        const page = (key: string, expectedFirst: number) => {
+            root.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+            flushSync();
+            expect(listItem(root, expectedFirst).getBoundingClientRect().top).toBe(firstTop);
+        };
+        page('PageDown', 4);
+        await view.updateProps({ height: 80 });
+        await settleSize();
+        page('PageDown', 6);
+        page('PageUp', 4);
+    });
+
     it('handles End and Home on the focused list while leaving descendant keystrokes available', async () => {
         const view = await render(<>
             {styles}
