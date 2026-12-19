@@ -2,21 +2,19 @@ import { css } from "@crab-dev/css";
 import { token, globalToken } from "../../_build/style-tokens.mjs";
 
 export const section = css`
-    padding: ${globalToken.space[10]} ${globalToken.space[6]};
-    @media (max-width: 767px) {
+    padding-inline: 0;
+    padding-block: ${globalToken.space[10]};
+    @media (max-width: 599px) {
         & {
-            padding: ${globalToken.space[10]} ${globalToken.space[4]};
+            padding-block: ${globalToken.space[8]};
         }
     }
 `;
 
 export const demo = css`
-    padding: ${globalToken.space[10]} ${globalToken.space[6]};
-    & {
-        container: preview-settings / inline-size;
-        position:relative;
-        scroll-margin-top:64px;
-    }
+    container: preview-settings / inline-size;
+    position: relative;
+    scroll-margin-top: 64px;
     &[aria-busy] {
         min-height: 52rem;
     }
@@ -25,40 +23,22 @@ export const demo = css`
             min-height: 112rem;
         }
     }
-    @media (max-width: 767px) {
-        & {
-            padding: ${globalToken.space[10]} ${globalToken.space[4]};
-        }
-    }
 `;
 
 export const sectionHeading = css`
     display: flex;
-    align-items: end;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: ${token.space["group-gap"]};
-    margin-bottom: ${globalToken.space[6]};
-    & > div:first-child {
-        min-width: 0;
-    }
+    gap: ${globalToken.space[2]};
+    margin-bottom: ${globalToken.space[4]};
     & h2 {
-        margin-top: ${token.space["component-gap"]};
-        font-size: ${token.typography.headline.large["font-size"]};
-        line-height: ${token.typography.headline.large["line-height"]};
+        margin: 0;
+        font-size: ${token.typography.headline.small["font-size"]};
+        line-height: ${token.typography.headline.small["line-height"]};
+        font-weight: ${token.font.weight.strong};
         letter-spacing: 0;
-        font-weight: ${token.typography.headline.large["font-weight"]};
         text-wrap: balance;
-    }
-    @media (max-width: 959px) {
-        & {
-            align-items: start;
-            flex-direction: column;
-        }
-    }
-    @media (max-width: 767px) {
-        & h2 {
-            font-size: ${token.typography.headline.small["font-size"]};
-        }
     }
 `;
 
@@ -89,34 +69,5 @@ export const footer = css`
     }
     & a {
         min-height: ${token.size.control};
-    }
-`;
-
-export const demoHeading = css`
-    @media (max-width: 959px) {
-        & {
-            align-items: start;
-            flex-direction: column;
-        }
-    }
-`;
-
-export const titleGroup = css`
-    @media (max-width: 767px) {
-        & .crab-home-lead {
-            font-size: ${token.typography.body.large["font-size"]};
-            line-height: ${token.typography.body.large["line-height"]};
-        }
-    }
-`;
-
-export const actions = css`
-    @media (max-width: 359px) {
-        & {
-            width: 100%;
-        }
-        & > a {
-            width: 100%;
-        }
     }
 `;

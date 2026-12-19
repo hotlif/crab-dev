@@ -1,6 +1,5 @@
 import { cx } from "@crab-dev/css";
 import * as categoriesStyles from "./categories.styles.js";
-import * as heroStyles from "./hero.styles.js";
 import * as sectionsStyles from "./sections.styles.js";
 import Button from "@crab-dev/rc-button";
 import type { HomeSectionProps } from "./hero.js";
@@ -16,8 +15,8 @@ const categories = [
 
 export default function HomeCategories({ href }: HomeSectionProps) {
     return (
-        <section className={cx(heroStyles.section, sectionsStyles.section, categoriesStyles.categoriesSection)} id="components" aria-labelledby="component-title">
-            <header className={cx(heroStyles.sectionHeading, sectionsStyles.sectionHeading, "crab-home-section-heading")}>
+        <section className={cx(sectionsStyles.section, categoriesStyles.categoriesSection)} id="components" aria-labelledby="component-title">
+            <header className={cx(sectionsStyles.sectionHeading, "crab-home-section-heading")}>
                 <h2 id="component-title">按用途查找组件</h2>
                 <Button appearance="text" aria-label="查看全部组件" className={sectionsStyles.catalogAction} href={href("learn/components")}>查看全部组件 <span aria-hidden="true">→</span></Button>
             </header>

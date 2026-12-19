@@ -2,7 +2,6 @@ import { PreviewCards } from "./home/previewSkeleton.js";
 import { Loading, block } from "./ui/loading.js";
 import "./homeStyles.js";
 import { cx } from "@crab-dev/css";
-import * as categoriesStyles from "./home/categories.styles.js";
 import * as heroStyles from "./home/hero.styles.js";
 import * as sectionsStyles from "./home/sections.styles.js";
 import { bind, useEffect, useState } from "@crab-dev/aot-dom";
@@ -24,7 +23,7 @@ function DeferredShowcase() {
             {bind(() => {
                 const module = showcase();
                 return module ? <module.default previewStart={startedAt()} /> : (
-                    <div id="component-preview" className={cx(categoriesStyles.demo, heroStyles.demo, sectionsStyles.demo, "crab-home-demo")} aria-busy={!failed()}>
+                    <div id="component-preview" className={cx(sectionsStyles.section, sectionsStyles.demo, "crab-home-demo")} aria-busy={!failed()}>
                         {failed() ? (
                             <Button onClick={retry}>重新加载组件预览</Button>
                         ) : <Loading kind="showcase" startedAt={startedAt()} label="正在加载组件预览">{block("22%", "2rem")}{block("100%", "2.5rem")}<PreviewCards /></Loading>}

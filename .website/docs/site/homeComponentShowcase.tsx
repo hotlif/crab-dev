@@ -1,8 +1,6 @@
 import { PreviewCards } from "./home/previewSkeleton.js";
 import { Loading } from "./ui/loading.js";
 import { cx } from "@crab-dev/css";
-import * as categoriesStyles from "./home/categories.styles.js";
-import * as heroStyles from "./home/hero.styles.js";
 import * as sectionsStyles from "./home/sections.styles.js";
 import * as showcaseStyles from "./home/showcase.styles.js";
 import Button from "@crab-dev/rc-button";
@@ -54,8 +52,8 @@ export default function HomeComponentShowcase({ previewStart }: { previewStart?:
     };
 
     return (
-        <section id="component-preview" ref={root} className={cx(categoriesStyles.demo, heroStyles.demo, sectionsStyles.demo, "crab-home-demo")} data-tour={mode} aria-labelledby={`${id}-title`}>
-            <header className={cx(heroStyles.sectionHeading, sectionsStyles.sectionHeading, categoriesStyles.demoHeading, sectionsStyles.demoHeading, "crab-home-section-heading crab-home-demo-heading")}>
+        <section id="component-preview" ref={root} className={cx(sectionsStyles.section, sectionsStyles.demo, "crab-home-demo")} data-tour={mode} aria-labelledby={`${id}-title`}>
+            <header className={cx(sectionsStyles.sectionHeading, "crab-home-section-heading crab-home-demo-heading")}>
                 <h2 id={`${id}-title`}>组件预览</h2>
                 <Button type="button" size="s" appearance="text" onClick={resetAppearance}
                     disabled={!preview.theme && preview.size === "medium" && preview.brandName === "默认"}>

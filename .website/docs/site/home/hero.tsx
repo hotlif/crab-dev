@@ -2,7 +2,6 @@ import { Loading, block } from "../ui/loading.js";
 import { cx } from "@crab-dev/css";
 import * as introStyles from "./intro.styles.js";
 import * as heroStyles from "./hero.styles.js";
-import * as sectionsStyles from "./sections.styles.js";
 import * as motionStyles from "../styles/motion.js";
 import Button from "@crab-dev/rc-button";
 import { libraryInventory } from "../../_generated/library.js";
@@ -49,7 +48,7 @@ export default function HomeHero({ href }: HomeSectionProps) {
     return (
         <section className={cx(introStyles.hero, "crab-home-hero")} aria-label="Crab UI 组件文档">
             <div className={introStyles.intro}>
-                <div className={cx(introStyles.titleGroup, sectionsStyles.titleGroup, "crab-home-title-group")} ref={title}>
+                <div className={cx(introStyles.titleGroup, "crab-home-title-group")} ref={title}>
                     {!intro && <>
                         <span className="crab-home-eyebrow">{libraryInventory.count} 个组件与工具包</span>
                         <h1>Crab UI</h1>
@@ -58,7 +57,7 @@ export default function HomeHero({ href }: HomeSectionProps) {
                     </>}
                 </div>
                 <div className={cx(introStyles.introActions, motionStyles.siteEnter, "crab-site-enter")}>
-                    <div className={cx(introStyles.actions, sectionsStyles.actions, "crab-home-actions")}>
+                    <div className={cx(introStyles.actions, "crab-home-actions")}>
                         <Button size="s" appearance="primary" href={href("guides/getting-started")} iconAfter={<span aria-hidden="true">→</span>}>开始使用</Button>
                         <Button size="s" appearance="outlined" href={href("learn/components")}>组件目录</Button>
                     </div>
