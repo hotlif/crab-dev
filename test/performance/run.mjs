@@ -7,7 +7,7 @@ import { createDocsPreview } from '../../.website/scripts/dev/preview-docs.mjs';
 import { resolveYarnEntry, runYarn } from '../../scripts/package-manager.mjs';
 import { configureBrowserEnvironment } from '../../scripts/visual/browser-environment.mjs';
 import { loadLibraryManifest } from '../../scripts/library-manifest.mjs';
-import { assertCoverage, planFor, samples, scenarios, viewport } from './config.mjs';
+import { assertCoverage, assertPrepared, planFor, samples, scenarios, viewport } from './config.mjs';
 import { appendHistory, metricsFor } from './policy.mjs';
 import { snapshot } from './comment.mjs';
 import { measure } from './scenarios.mjs';
@@ -28,8 +28,15 @@ const slugs = [...new Set(plan.map(s => s.slug))];
 const revision = git('rev-parse', 'HEAD');
 const baseline = option('--baseline') ? JSON.parse(await readFile(option('--baseline'), 'utf8')) : null;
 const historyFile = 'test/performance/history.json';
+// CI only reuses workbenches from a successful producer in this exact run.
+const prepared = args.includes('--prepared');
+const receipt = resolve(root, '.tmp/workbench.json');
+if (prepared) {
+    const built = JSON.parse(await readFile(receipt, 'utf8'));
+    assertPrepared(built, process.env.GITHUB_RUN_ID, revision, slugs);
+}
 if (args.includes('--record')) {
-    if (!args.includes('--build') || root !== resolve('.')) throw Error('Record a fresh local build with --build');
+    if ((!args.includes('--build') && !prepared) || root !== resolve('.')) throw Error('Record a fresh local build with --build');
     if (git('status', '--porcelain', '--', 'components', 'yarn.lock')) throw Error('Commit component sources before recording');
     if (baseline?.revision === revision) throw Error('A recorded baseline must use a different commit');
 }
@@ -45,6 +52,10 @@ if (args.includes('--build')) {
 
 if (args.includes('--build-only')) {
     if (!args.includes('--build')) throw Error('Use --build-only with --build');
+    if (process.env.GITHUB_RUN_ID) {
+        await mkdir(resolve(root, '.tmp'), { recursive: true });
+        await writeFile(receipt, JSON.stringify({ revision, slugs, run: process.env.GITHUB_RUN_ID }));
+    }
     process.exit(0);
 }
 

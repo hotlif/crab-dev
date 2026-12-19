@@ -5,6 +5,8 @@ on:
     branches: ["canary"]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  merge_group:
+    types: [checks_requested]
 
 concurrency:
   group: test-${{ github.workflow }}-${{ github.ref }}
@@ -22,56 +24,102 @@ jobs:
     uses: ./.github/workflows/verify-platform.yml
     with:
       os: ${{ matrix.os }}
-      revision: ${{ github.event.pull_request.head.sha || github.sha }}
+      # Run integration checks against GitHub's merge candidate.
+      revision: ${{ github.sha }}
+
+  workbench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [current, reference]
+    steps:
+      - &current
+        uses: actions/checkout@v7
+        with:
+          path: current
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        if: matrix.revision == 'reference'
+        with: &base
+          path: reference
+          ref: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          lfs: true
+          persist-credentials: false
+      - &node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - &cache
+        uses: actions/cache@v5
+        with:
+          path: current/.yarn/cache
+          key: perf-yarn-v1-${{ runner.os }}-${{ runner.arch }}-node24-${{ hashFiles('current/yarn.lock', 'current/.yarnrc.yml', 'current/package.json') }}
+      - &install
+        name: Install test harness
+        working-directory: current
+        run: |
+          corepack enable
+          corepack install
+          yarn install --immutable
+      - name: Require a performance task for every product package
+        if: matrix.revision == 'current'
+        working-directory: current
+        run: yarn test:performance
+      - name: Build library and workbenches once
+        env:
+          TARGET: ${{ matrix.revision }}
+        run: |
+          if [[ "$TARGET" == reference ]]; then
+            (cd reference && corepack install && yarn install --immutable)
+          fi
+          (cd "$TARGET" && yarn build:library)
+          args=()
+          if [[ "$TARGET" == reference ]]; then args+=(--measure-only --root=../reference); fi
+          (cd current && yarn performance --build --build-only "${args[@]}")
+          cd "$TARGET"
+          tar -cf ../"$TARGET.tar" .tmp/workbench.json components/*/.cache/performance components/rc-token-*/esm
+      - uses: actions/upload-artifact@v7
+        with:
+          name: workbench-${{ matrix.revision }}
+          path: ${{ matrix.revision }}.tar
+          if-no-files-found: error
+          retention-days: 2
+          overwrite: true
 
   performance:
+    needs: workbench
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
       CRAB_TEST_BROWSER_PATH: /usr/bin/google-chrome
-      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
+      - *current
       - uses: actions/checkout@v7
+        with: *base
+      - *node
+      - *cache
+      - *install
+      - uses: actions/download-artifact@v8
         with:
-          path: current
-          lfs: true
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
-      - uses: actions/checkout@v7
-        with:
-          path: reference
-          lfs: true
-          ref: ${{ env.BASE_SHA }}
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-      - name: Prepare both revisions on the same runner
+          pattern: workbench-*
+          merge-multiple: true
+      - name: Restore both builds on the same runner
         run: |
-          corepack enable
-          for directory in reference current; do
-            (cd "$directory" && corepack install && yarn install --immutable && yarn build:library)
-          done
-      - name: Require a performance task for every product package
-        working-directory: current
-        run: yarn test:performance
+          tar -xf current.tar -C current
+          tar -xf reference.tar -C reference
       - name: Measure base with the current scenarios
-        id: base
         working-directory: current
-        run: yarn performance --build --root=../reference --measure-only --trace --out=.tmp/performance-base
+        run: yarn performance --prepared --root=../reference --measure-only --trace --out=.tmp/performance-base
       - name: Enforce absolute budgets and regression limits
         working-directory: current
-        run: yarn performance --build --baseline=.tmp/performance-base/report.json --trace --record
-      - name: Check same-document component lifecycles
-        if: "!cancelled() && steps.base.outcome == 'success'"
-        working-directory: current
-        run: yarn performance:memory
+        run: yarn performance --prepared --baseline=.tmp/performance-base/report.json --trace --record
       - name: Publish metrics
         if: always()
         run: |
-          if test -f current/.tmp/performance/lifecycle.md; then
-            cat current/.tmp/performance/lifecycle.md >> "$GITHUB_STEP_SUMMARY"
-          fi
           for report in current/.tmp/performance{,-base}/summary.md; do
             if test -f "$report"; then
               cat "$report" >> "$GITHUB_STEP_SUMMARY"
@@ -86,69 +134,115 @@ jobs:
             current/.tmp/performance/
             current/.tmp/performance-base/
           include-hidden-files: true
+          if-no-files-found: error
           retention-days: 30
           overwrite: true
 
-      - name: Collect PR comparison even when a build or scenario failed
-        if: always() && github.event_name == 'pull_request'
+  lifecycle:
+    needs: workbench
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CRAB_TEST_BROWSER_PATH: /usr/bin/google-chrome
+    steps:
+      - *current
+      - *node
+      - *cache
+      - *install
+      - uses: actions/download-artifact@v8
+        with:
+          name: workbench-current
+      - name: Check same-document component lifecycles
+        run: |
+          tar -xf current.tar -C current
+          cd current
+          yarn performance:memory --prepared
+      - if: always() && hashFiles('current/.tmp/performance/lifecycle.md') != ''
+        run: cat current/.tmp/performance/lifecycle.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lifecycle-results
+          path: current/.tmp/performance/lifecycle.*
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+          overwrite: true
+
+  quality:
+    name: quality-gate
+    needs: [checks, workbench, performance, lifecycle]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      pull-requests: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            test/performance
+      - uses: actions/download-artifact@v8
+        if: "!cancelled() && needs.performance.result != 'skipped'"
+        with:
+          name: performance-${{ github.event.pull_request.head.sha || github.sha }}
+          path: metrics
+      - uses: actions/download-artifact@v8
+        if: "!cancelled() && needs.lifecycle.result != 'skipped'"
+        with:
+          name: lifecycle-results
+          path: memory
+      - name: Assemble PR evidence
+        if: "!cancelled() && github.event_name == 'pull_request'"
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           mkdir -p pr-report
-          if test -f current/.tmp/performance/lifecycle.json; then
-            cp current/.tmp/performance/lifecycle.json pr-report/
-          fi
           printf '{"number":%s,"base":"%s"}' "$PR_NUMBER" "$BASE_SHA" > pr-report/request.json
-          for report in current/.tmp/performance{,-base}/comment.json; do
-            if test -f "$report"; then
-              cp "$report" pr-report/comment.json
-              break
-            fi
+          if test -f memory/lifecycle.json; then cp memory/lifecycle.json pr-report/; fi
+          for report in metrics/performance{,-base}/comment.json; do
+            if test -f "$report"; then cp "$report" pr-report/; break; fi
           done
       - uses: actions/upload-artifact@v7
-        if: always() && github.event_name == 'pull_request'
+        if: "!cancelled() && github.event_name == 'pull_request'"
         with:
           name: pr-performance-${{ github.run_attempt }}
           path: pr-report/*.json
+          if-no-files-found: error
           retention-days: 7
           overwrite: true
-
-  # Retain the existing status check names. Every gate requires all matrix jobs.
-  verify:
-    needs: [checks, performance]
-    if: always()
-    name: verify (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ubuntu-latest
-    steps:
-      - run: test "$RESULT" = success && test "$PERFORMANCE" = success
+      - name: Require complete job matrix and current evidence
+        if: always()
+        uses: actions/github-script@v8
         env:
-          RESULT: ${{ needs.checks.result }}
-          PERFORMANCE: ${{ needs.performance.result }}
-  test:
-    needs: verify
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - run: test "$RESULT" = success
-        env:
-          RESULT: ${{ needs.verify.result }}
-  lint:
-    needs: verify
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - run: test "$RESULT" = success
-        env:
-          RESULT: ${{ needs.verify.result }}
-  typecheck:
-    needs: verify
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - run: test "$RESULT" = success
-        env:
-          RESULT: ${{ needs.verify.result }}
+          RESULTS: ${{ toJSON(needs) }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        with:
+          script: |
+            const { checkJobs, checkEvidence, timingRows } = await import(process.env.GITHUB_WORKSPACE + '/scripts/ci-gate.mjs');
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+              ...context.repo, run_id: context.runId, filter: 'latest', per_page: 100,
+            });
+            await core.summary.addHeading('Runner seconds · attempt ' + process.env.GITHUB_RUN_ATTEMPT)
+              .addTable([['Group', 'Queue', 'Execution', 'Install', 'Build', 'Test'], ...timingRows(jobs)])
+              .write();
+            checkJobs(jobs);
+            if (context.eventName === 'pull_request') {
+              const { data } = await github.rest.pulls.get({ ...context.repo, pull_number: context.issue.number });
+              if (data.head.sha !== process.env.HEAD_SHA || data.base.sha !== process.env.BASE_SHA) {
+                core.setFailed('PR revision or base changed. Update the branch and run Test again.');
+              }
+            }
+            for (const [name, job] of Object.entries(JSON.parse(process.env.RESULTS))) {
+              if (job.result !== 'success') core.setFailed(name + ': ' + job.result);
+            }
+            const read = file => JSON.parse(require('node:fs').readFileSync(file, 'utf8'));
+            const comparison = read('metrics/performance/comment.json');
+            const memory = read('memory/lifecycle.json');
+            checkEvidence(comparison, memory, process.env.HEAD_SHA, process.env.BASE_SHA);

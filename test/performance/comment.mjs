@@ -5,8 +5,8 @@ import { evaluate } from './policy.mjs';
 export function snapshot(run, metrics) {
     return {
         revision: run.revision, base: run.base,
-        rows: metrics.map(({ scenario, label, unit, value, baseline, max, min, noise }) =>
-            ({ slug: scenario.slug, name: scenario.name, label, unit, value, baseline, max, min, noise })),
+        rows: metrics.map(({ scenario, key, label, unit, value, baseline, max, min, noise }) =>
+            ({ slug: scenario.slug, id: scenario.id, key, name: scenario.name, label, unit, value, baseline, max, min, noise })),
     };
 }
 

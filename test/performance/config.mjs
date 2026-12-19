@@ -61,3 +61,8 @@ export function planFor(name, record = false) {
     if (!matches.length) throw Error('Unknown performance package: ' + name);
     return matches;
 }
+
+export function assertPrepared(built, run, revision, slugs) {
+    if (!run || built.run !== run || built.revision !== revision
+        || JSON.stringify(built.slugs) !== JSON.stringify(slugs)) throw Error('Stale or incomplete workbenches');
+}
