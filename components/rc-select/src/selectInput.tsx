@@ -206,9 +206,8 @@ const SelectInput: Component<SelectInputProps> = ({
     };
 
     const handleKeyDown = (e: DOMEvent<HTMLDivElement, KeyboardEvent>) => {
-        if (disabled) {
-            return;
-        }
+        // The IME owns candidate selection, including Enter and the navigation keys.
+        if (disabled || e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
 
         switch (e.key) {
             case "ArrowDown":
@@ -341,6 +340,11 @@ const SelectInput: Component<SelectInputProps> = ({
         return selectedOptions.map(renderTag);
     };
 
+    // 仅在展开时暴露 aria-controls/aria-activedescendant:浮层关闭时 SelectOverlay 未挂载,
+    // 引用一个不存在的 id 对屏幕阅读器没有意义(§3 触发器与目标显式关联)。
+    const activeDescendantId = () =>
+        open() && highlightIndex >= 0 ? `${listboxId}-option-${highlightIndex}` : undefined;
+
     // The search input remains mounted while filtering. Reusing the same
     // branch preserves composition, focus and the current selection.
     const search = (
@@ -349,6 +353,11 @@ const SelectInput: Component<SelectInputProps> = ({
             <RcLineEdit
                 ref={inputRef}
                 aria-label={ariaLabel ?? label ?? placeholder}
+                aria-labelledby={ariaLabelledBy}
+                aria-describedby={ariaDescribedBy}
+                aria-controls={listboxId}
+                aria-autocomplete="list"
+                aria-activedescendant={bind(activeDescendantId)}
                 bordered={false}
                 disabled={disabled}
                 value={searchText}
@@ -366,11 +375,6 @@ const SelectInput: Component<SelectInputProps> = ({
         if (!selectedOptions.length) return empty;
         return multiple ? renderTags() : single;
     };
-
-    // 仅在展开时暴露 aria-controls/aria-activedescendant:浮层关闭时 SelectOverlay 未挂载,
-    // 引用一个不存在的 id 对屏幕阅读器没有意义(§3 触发器与目标显式关联)。
-    const activeDescendantId = () =>
-        open() && highlightIndex >= 0 ? `${listboxId}-option-${highlightIndex}` : undefined;
 
     return (
         <div className={fieldLayoutStyle} data-labeled={Boolean(label)} data-appearance={appearance}

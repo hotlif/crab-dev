@@ -1,6 +1,6 @@
 import { useConfig } from '@crab-dev/rc-config-provider';
 import { cx } from '@crab-dev/css';
-import { bind, type DOMEvent, type JSX } from '@crab-dev/aot-dom';
+import { bind, useId, type DOMEvent, type JSX } from '@crab-dev/aot-dom';
 import Skeleton from '@crab-dev/rc-skeleton';
 import { CardContext, type CardContextValue } from './context.js';
 import CardCover from './components/card-cover.js';
@@ -9,7 +9,7 @@ import CardBody from './components/card-body.js';
 import CardFooter from './components/card-footer.js';
 import CardMeta from './components/card-meta.js';
 import type { CardProps, CardSize, CardVariant } from './types.js';
-import { cardBaseStyle, variantElevatedStyle, variantDefaultStyle, variantOutlinedStyle, variantFilledStyle, sizeLargeStyle, sizeMiddleStyle, sizeSmallStyle, liftStyle, outlinedInteractiveStyle, clickableStyle, disabledStyle, loadingStyle, loadingBodyStyle } from "./card.styles.js";
+import { cardBaseStyle, variantElevatedStyle, variantDefaultStyle, variantOutlinedStyle, variantFilledStyle, sizeLargeStyle, sizeMiddleStyle, sizeSmallStyle, liftStyle, outlinedInteractiveStyle, clickableStyle, primaryStyle, disabledStyle, loadingStyle, loadingBodyStyle } from "./card.styles.js";
 
 const variantStyleOf = (variant: CardVariant | undefined) => {
     if (variant === undefined) return variantDefaultStyle;
@@ -30,6 +30,10 @@ function CardBase({
     disabled = false, onClick, children, className, ref, ...restProps
 }: CardProps) {
     const config = useConfig();
+    const hasActions = () => actions != null && actions.length > 0;
+    const split = () => clickable && (compound || extra != null || hasActions());
+    const labelId = useId();
+    const label = () => restProps['aria-label'] ?? (typeof title === 'string' ? title : undefined);
     const actionable = () => clickable && !disabled && !loading;
     const interactive = () => (hoverable || clickable) && !disabled && !loading;
     const context: CardContextValue = {
@@ -45,6 +49,16 @@ function CardBase({
         }
     }
 
+    function handleClick(event: DOMEvent<HTMLDivElement, MouseEvent>) {
+        if (!actionable() || !onClick || event.defaultPrevented) return;
+        // A secondary action can unmount its own slot before the click reaches the card.
+        for (const target of event.composedPath()) {
+            if (target === event.currentTarget) break;
+            if (target instanceof Element && target.hasAttribute('data-card-secondary')) return;
+        }
+        onClick(event);
+    }
+
     const placeholder = <>
         {cover != null && <Skeleton variant="image" height="160px" />}
         <div className={loadingBodyStyle}>
@@ -54,11 +68,19 @@ function CardBase({
     </>;
     const header = <CardHeader title={title} extra={extra} />;
     const body = <CardBody>{children}</CardBody>;
+    const footer = <CardFooter>{actions}</CardFooter>;
+    // A button cannot own other buttons. Keep the whole surface clickable by
+    // delegation and provide a sibling tab stop for cards with separate actions.
+    const primary = <button type="button" data-card-primary="" className={primaryStyle}
+        disabled={disabled} aria-label={bind(label)}
+        aria-labelledby={bind(() => restProps['aria-labelledby'] ?? (!label() ? restProps.id ?? labelId : undefined))}
+        aria-describedby={restProps['aria-describedby']} />;
     const ready = <>
+        {bind(() => split() && primary, () => [split()])}
         {cover != null && <CardCover>{cover}</CardCover>}
         {bind(() => (title != null || extra != null) && header, () => [title != null || extra != null])}
         {() => compound || children == null ? children : body}
-        {actions != null && actions.length > 0 && <CardFooter>{actions}</CardFooter>}
+        {bind(() => hasActions() && footer, () => [hasActions()])}
     </>;
 
     return (
@@ -73,11 +95,12 @@ function CardBase({
                 variant === 'outlined' && interactive() && outlinedInteractiveStyle,
                 disabled && disabledStyle, loading && loadingStyle, className,
             ))}
-            role={clickable ? 'button' : undefined}
-            tabIndex={bind(() => actionable() ? 0 : undefined)}
+            id={bind(() => restProps.id ?? (split() && !label() ? labelId : undefined))}
+            role={bind(() => clickable && !split() ? 'button' : undefined)}
+            tabIndex={bind(() => actionable() && !split() ? 0 : undefined)}
             aria-disabled={(clickable && disabled) || undefined}
             aria-busy={loading || undefined}
-            onClick={event => { if (actionable()) onClick?.(event); }}
+            onClick={handleClick}
             onKeyDown={handleKeyDown}
         >
             <CardContext.Provider value={context}>

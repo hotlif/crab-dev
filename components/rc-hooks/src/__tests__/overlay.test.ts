@@ -32,6 +32,25 @@ describe('document overlay coordination', () => {
             first(); second(); document.body.style.overflow = previous;
         }
     });
+    it('leaves Escape to the IME before dismissing a layer with a regular Escape', () => {
+        const input = document.createElement('input');
+        document.body.append(input);
+        const close = mock.fn();
+        const layer = registerOverlayLayer(input, close);
+        try {
+            for (const composition of [{ isComposing: true }, { keyCode: 229 }]) {
+                const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, ...composition });
+                input.dispatchEvent(event);
+                expect(event.defaultPrevented).toBe(false);
+                expect(close).not.toHaveBeenCalled();
+            }
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+            expect(close).toHaveBeenCalledTimes(1);
+        } finally {
+            layer.release();
+            input.remove();
+        }
+    });
     it('routes Escape only to the top layer even when a parent registers later', () => {
         const parent = document.createElement('div');
         const child = document.createElement('div');

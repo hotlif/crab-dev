@@ -18,7 +18,7 @@ const CardHeader = ({ title, extra, className, ref, ...restProps }: CardHeaderPr
         if (context.clickable) event.stopPropagation();
     };
 
-    const actions = <div className={extraStyle} onClick={stopBubble}>{extra}</div>;
+    const actions = <div className={extraStyle} data-card-secondary="" onClick={stopBubble}>{extra}</div>;
     return (
         <div {...restProps} ref={ref} data-card-header="" className={cx(headerStyle, className)}>
             {title != null && <div className={titleStyle}>{title}</div>}

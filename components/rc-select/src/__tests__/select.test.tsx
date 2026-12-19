@@ -820,3 +820,36 @@ describe('Select', () => {
         expect(onOpenChange).toHaveBeenCalledWith(false, { reason: 'trigger' });
     });
 });
+
+describe('search input keyboard ownership', () => {
+    for (const composition of [{ isComposing: true }, { keyCode: 229 }]) {
+        it('leaves candidate keys to the IME ' + JSON.stringify(composition), async () => {
+            const change = mock.fn();
+            await render(<Select aria-label="工作城市" searchable defaultValue="sh" onValueChange={change}
+                options={[{ label: '上海', value: 'sh' }, { label: '深圳', value: 'sz' }]} />);
+            const control = screen.getByRole('combobox');
+            await fireEvent.click(control);
+            const input = screen.getByRole('textbox') as HTMLInputElement;
+            await changeInputValue(input, '深');
+            for (const key of ['ArrowDown', 'ArrowUp', 'Backspace', 'Enter', 'Escape']) {
+                const event = new KeyboardEvent('keydown', { ...composition, key, bubbles: true, cancelable: true });
+                flushSync(() => input.dispatchEvent(event));
+                expect(event.defaultPrevented).toBe(false);
+                expect(control.getAttribute('aria-expanded')).toBe('true');
+                expect(change).not.toHaveBeenCalled();
+            }
+            await fireEvent.keyDown(input, { key: 'Enter' });
+            expect(change).toHaveBeenCalledTimes(1);
+            expect(change.calls.calls[0][0]).toBe('sz');
+        });
+    }
+    it('exposes the current option on the focused search input', async () => {
+        await render(<Select label="工作城市" searchable defaultValue="sh"
+            options={[{ label: '上海', value: 'sh' }, { label: '深圳', value: 'sz' }]} />);
+        await fireEvent.click(screen.getByRole('combobox'));
+        const input = screen.getByRole('textbox');
+        await fireEvent.keyDown(input, { key: 'ArrowDown' });
+        expect(input.getAttribute('aria-controls')).toBe(screen.getByRole('listbox').id);
+        expect(input.getAttribute('aria-activedescendant')).toBe(screen.getByRole('option', { name: '深圳' }).id);
+    });
+});

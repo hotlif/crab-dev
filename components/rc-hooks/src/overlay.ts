@@ -102,7 +102,7 @@ export function registerOverlayLayer(element: HTMLElement, onEscape?: (event: Ke
     if (!state) {
         const layers: LayerRecord[] = [];
         const listener = (event: KeyboardEvent) => {
-            if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+            if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
             const top = layers.at(-1);
             if (!top?.onEscape) return;
             event.preventDefault();

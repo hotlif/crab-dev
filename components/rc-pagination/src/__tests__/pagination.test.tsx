@@ -245,3 +245,33 @@ describe("Pagination", () => {
         expect(changes[0].event).toBe(clickEvents[0]);
     });
 });
+
+describe('Pagination focus transitions', () => {
+    for (const [action, expected] of [['页码 3', 3], ['下一页', 2]] as const) {
+        it('gives ' + action + ' priority over the pending quick jump', async () => {
+            const values: number[] = [];
+            await render(<Pagination total={500} showQuickJumper onValueChange={value => values.push(value)} />);
+            const input = screen.getByLabelText('跳转页码') as HTMLInputElement;
+            input.focus();
+            input.value = '27';
+            await fireEvent.input(input);
+            const destination = screen.getByRole('button', { name: action });
+            destination.focus();
+            flushSync();
+            await fireEvent.click(destination);
+            expect(values).toEqual([expected]);
+            expect(input.value).toBe('');
+        });
+    }
+
+    for (const [from, action, to] of [[8, '向前跳转', 3], [92, '向后跳转', 97]] as const) {
+        it('follows the selected page when ' + action + ' disappears', async () => {
+            await render(<Pagination total={980} defaultValue={from} />);
+            const ellipsis = screen.getByRole('button', { name: action });
+            ellipsis.focus();
+            await fireEvent.click(ellipsis, { detail: 0 });
+            expect(screen.queryByRole('button', { name: action })).toBeNull();
+            expect(document.activeElement).toBe(screen.getByRole('button', { name: '页码 ' + to }));
+        });
+    }
+});

@@ -18,27 +18,31 @@ for (const config of configurations) for (const size of spec.sizes) for (const d
         await expect(scene).toHaveAttribute('data-state',state);
         await expect(scene).toHaveAttribute('data-size',size);
         await expect(scene).toHaveAttribute('data-density',density);
-        const action = target;
-        if (state === 'hover') await action.hover();
+        const action = target.getByRole('button', { name: /季度运营报告/ });
+        if (state === 'hover') await target.hover();
         if (state === 'focus-visible') {
             await page.getByLabel('配置切换草稿',{exact:true}).focus();
             await page.keyboard.press('Tab');
             await expect(action).toBeFocused();
             expect(await action.evaluate(node => node.matches(':focus-visible'))).toBe(true);
         }
-        if (state === 'pressed') { await action.hover(); await page.mouse.down(); }
+        if (state === 'pressed') { await target.hover(); await page.mouse.down(); }
 
-            if (state === 'disabled') { await expect(target).toHaveAttribute('aria-disabled','true'); await expect(target).not.toHaveAttribute('tabindex','0'); }
-        else { await expect(target).toHaveAttribute('role','button'); await expect(target).toContainText('季度运营报告'); }
-            if (state !== 'group') {
-                const rect = await target.boundingBox();
-                expect(rect.width).toBeGreaterThan(0);
-                expect(rect.height).toBeGreaterThan(0);
-                await info.attach('geometry',{body:JSON.stringify(rect),contentType:'application/json'});
-            }
+        await expect(target).not.toHaveAttribute('tabindex','0');
+        await expect(target).toContainText('季度运营报告');
+        if (state === 'disabled') {
+            await expect(target).toHaveAttribute('aria-disabled','true');
+            await expect(action).toBeDisabled();
+        } else {
+            await expect(action).toBeEnabled();
+        }
+        const rect = await target.boundingBox();
+        expect(rect.width).toBeGreaterThan(0);
+        expect(rect.height).toBeGreaterThan(0);
+        await info.attach('geometry',{body:JSON.stringify(rect),contentType:'application/json'});
         await settleFiniteAnimations(page);
         if (state === 'focus-visible') {
-            const metrics = await action.evaluate(node => { const style = getComputedStyle(node); const rect = node.getBoundingClientRect(); return {x:rect.x,y:rect.y,width:rect.width,height:rect.height,outline:parseFloat(style.outlineWidth),offset:parseFloat(style.outlineOffset),kind:style.outlineStyle}; });
+            const metrics = await target.evaluate(node => { const style = getComputedStyle(node); const rect = node.getBoundingClientRect(); return {x:rect.x,y:rect.y,width:rect.width,height:rect.height,outline:parseFloat(style.outlineWidth),offset:parseFloat(style.outlineOffset),kind:style.outlineStyle}; });
             expect(metrics.kind).not.toBe('none'); expect(metrics.outline).toBeGreaterThan(0);
             const bounds = await frame.boundingBox(), reach = Math.max(0,metrics.outline + metrics.offset);
             expect(metrics.x-reach).toBeGreaterThanOrEqual(bounds.x); expect(metrics.y-reach).toBeGreaterThanOrEqual(bounds.y);
