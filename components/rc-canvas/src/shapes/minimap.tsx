@@ -88,7 +88,7 @@ function Minimap({
     // 可变实例状态 ref：视口框在 minimap 坐标中的 AABB，供 cursor 判断
     const viewportBoundsRef = useRef<ViewportBounds | null>(null);
     // 可变实例状态 ref：是否处于拖拽状态
-    const dragRef = useRef<{ lastMmX: number; lastMmY: number } | null>(null);
+    const dragRef = useRef<{ pointerId: number; lastMmX: number; lastMmY: number } | null>(null);
 
     // ── 按需合并绘制 ──────────────────────────────────────────────────────────
 
@@ -307,6 +307,7 @@ function Minimap({
 
     const onPointerDown = (e: DOMEvent<HTMLCanvasElement, PointerEvent>) => {
         e.stopPropagation();
+        if (dragRef.current || e.button !== 0) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         const { mmX, mmY } = toMmLocal(e);
 
@@ -321,13 +322,14 @@ function Minimap({
             }
         }
 
-        dragRef.current = { lastMmX: mmX, lastMmY: mmY };
+        dragRef.current = { pointerId: e.pointerId, lastMmX: mmX, lastMmY: mmY };
         e.currentTarget.style.cursor = 'grabbing';
     };
 
     const onPointerMove = (e: DOMEvent<HTMLCanvasElement, PointerEvent>) => {
-        const { mmX, mmY } = toMmLocal(e);
         const drag = dragRef.current;
+        if (drag && drag.pointerId !== e.pointerId) return;
+        const { mmX, mmY } = toMmLocal(e);
 
         if (drag) {
             // 拖拽中：minimap 增量 → 世界增量 → 更新 pan
@@ -352,8 +354,9 @@ function Minimap({
     };
 
     const onPointerUp = (e: DOMEvent<HTMLCanvasElement, PointerEvent>) => {
-        e.currentTarget.releasePointerCapture(e.pointerId);
+        if (dragRef.current?.pointerId !== e.pointerId) return;
         dragRef.current = null;
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
         // 恢复 cursor：检测当前鼠标位置
         const { mmX, mmY } = toMmLocal(e);
         e.currentTarget.style.cursor = isInViewport(mmX, mmY) ? 'grab' : 'crosshair';
@@ -375,12 +378,14 @@ function Minimap({
                 borderRadius: '6px',
                 boxShadow: canvasPalette.palette.minimapShadow,
                 cursor: 'crosshair',
+                touchAction: 'none',
                 border: `1px solid ${canvasPalette.palette.minimapBorder}`,
             }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
+            onLostPointerCapture={onPointerUp}
         />
     );
 }

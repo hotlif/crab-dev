@@ -33,6 +33,19 @@ describe('鼠标绘制', () => {
         expect(view.container.textContent).toBe('空闲');
         await view.unmount();
     });
+    it('只有绘图指针失去捕获时才取消当前笔画', async () => {
+        const onDraw = mock.fn();
+        const view = await render(<DrawingSurface {...props} tool="line" onDraw={onDraw}>{() => null}</DrawingSurface>);
+        const surface = view.container.firstElementChild as HTMLElement;
+        for (const pointerId of [1, 2]) {
+            await pointer(surface, 'pointerdown', 160, 100);
+            await pointer(surface, 'pointermove', 260, 160);
+            await fireEvent(surface, new PointerEvent('lostpointercapture', { bubbles: true, pointerId }));
+            await pointer(surface, 'pointerup', 260, 160);
+            expect(onDraw).toHaveBeenCalledTimes(pointerId === 1 ? 0 : 1);
+        }
+        await view.unmount();
+    });
     it('手绘采样合为一笔，Esc、取消指针、切换工具与禁用都不提交半成品', async () => {
         const onDraw = mock.fn();
         const child = () => null;

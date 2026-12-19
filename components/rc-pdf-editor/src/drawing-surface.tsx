@@ -22,6 +22,11 @@ export default function DrawingSurface({ tool, style, disabled, page, revision, 
         const active = gesture.current; gesture.current = undefined;
         if (active?.target.hasPointerCapture(active.pointer)) active.target.releasePointerCapture(active.pointer);
     }
+    function cancelPointer(event: PointerEvent) {
+        if (gesture.current?.pointer !== event.pointerId) return;
+        release();
+        setDrawing(undefined);
+    }
     useLayoutEffect(() => {
         setDrawing(undefined);
         return release;
@@ -62,8 +67,8 @@ export default function DrawingSurface({ tool, style, disabled, page, revision, 
             release(); setDrawing(undefined);
             if (!disabled && drawable(value)) onDraw({ ...value, points: [...value.points] });
         }}
-        onPointerCancelCapture={event => { if (gesture.current?.pointer === event.pointerId) { release(); setDrawing(undefined); } }}
-        onLostPointerCapture={() => { if (gesture.current) { release(); setDrawing(undefined); } }}
+        onPointerCancelCapture={cancelPointer}
+        onLostPointerCapture={cancelPointer}
         onKeyDownCapture={event => { if (event.key === 'Escape') { release(); setDrawing(undefined); } }}
         onWheelCapture={event => { if (gesture.current) event.stopPropagation(); }}>
         {children(drawing)}

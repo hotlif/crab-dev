@@ -59,6 +59,29 @@ async function drag(tab: HTMLElement) {
 }
 
 describe('TabBar reorder motion', () => {
+    it('ignores other pointers and cancels a pending tab drag on capture loss', async () => {
+        reduced = true;
+        const onReorder = mock.fn();
+        await render(<TabBar items={items} onReorder={onReorder} />);
+        const { tabs } = prepareTabs();
+        const point = (type: string, pointerId: number, clientX: number) =>
+            fireEvent(tabs[0], new PointerEvent(type, { bubbles: true, button: 0, pointerId, clientX }));
+        await point('pointerdown', 1, 0);
+        await point('pointermove', 2, 160);
+        await point('pointerup', 1, 0);
+        expect(onReorder).not.toHaveBeenCalled();
+        await point('pointerdown', 1, 0);
+        await point('pointermove', 1, 160);
+        await point('lostpointercapture', 1, 160);
+        await point('pointerup', 1, 160);
+        expect(onReorder).not.toHaveBeenCalled();
+        await point('pointerdown', 1, 0);
+        await point('pointerdown', 2, 150);
+        await point('pointermove', 1, 160);
+        await point('pointerup', 1, 160);
+        expect(onReorder).toHaveBeenCalledWith(['Two', 'Three', 'One']);
+    });
+
     it('keeps touch panning available instead of starting a reorder', async () => {
         const onReorder = mock.fn();
         await render(<TabBar items={items} onReorder={onReorder} />);

@@ -95,3 +95,35 @@ it('Minimap 保持逻辑尺寸，原位更新定位、主题像素和显示分�
         host.remove();
     }
 });
+
+it('Minimap 仅跟踪发起拖动的指针，失去捕获后结束拖动', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const dispose = mount(host, jsx(Minimap, {}));
+    try {
+        const canvas = host.querySelector('canvas')!;
+        const captured = new Set<number>();
+        // 合成指针不具备原生捕获资格，仅替身浏览器捕获操作。
+        canvas.setPointerCapture = id => { captured.add(id); };
+        canvas.hasPointerCapture = id => captured.has(id);
+        canvas.releasePointerCapture = id => { captured.delete(id); };
+        const point = (type: string, pointerId: number) => {
+            canvas.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerId, clientX: 20, clientY: 40 }));
+        };
+        point('pointerdown', 1);
+        point('pointerdown', 2);
+        point('pointerup', 2);
+        expect([...captured]).toEqual([1]);
+        expect(canvas.style.cursor).toBe('grabbing');
+        captured.delete(1);
+        point('lostpointercapture', 1);
+        expect(canvas.style.cursor).not.toBe('grabbing');
+        point('pointerdown', 3);
+        point('pointercancel', 3);
+        expect(captured.size).toBe(0);
+        expect(canvas.style.cursor).not.toBe('grabbing');
+    } finally {
+        dispose();
+        host.remove();
+    }
+});
