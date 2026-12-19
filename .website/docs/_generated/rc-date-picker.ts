@@ -116,6 +116,57 @@ export const demos = [
         "group": "日期选择"
     },
     {
+        "id": "docs/demos/rangePicker.demo.tsx",
+        "title": "日期区间",
+        "description": "分别点击起止日，或用快捷区间选择最近一周。确认后更新统计范围。",
+        "learning": {
+            "components": [
+                "RangePicker"
+            ],
+            "props": [
+                "label",
+                "timeZone",
+                "supportingText"
+            ],
+            "events": [],
+            "hasState": false
+        },
+        "sourceCode": "import { RangePicker } from \"@crab-dev/rc-date-picker\";\n\nexport default function RangePickerDemo() {\n    return \u003cRangePicker label=\"统计区间\" timeZone=\"Asia/Shanghai\"\n        supportingText=\"按上海时间统计，包含开始和结束当天。\" />;\n}\n",
+        "previewPath": "/components/rc-date-picker/workbench/?__wake_demo=docs%2Fdemos%2FrangePicker.demo.tsx",
+        "workbenchPath": "/components/rc-date-picker/workbench/#/components/docs%2Fdemos%2FrangePicker.demo.tsx",
+        "density": "regular",
+        "group": "区间选择"
+    },
+    {
+        "id": "docs/demos/rangePickerTime.demo.tsx",
+        "title": "日期时间区间",
+        "description": "为跨年维护窗口选择起止日期和时分。仅可选择排班期内的日期。",
+        "learning": {
+            "components": [
+                "RangePicker"
+            ],
+            "props": [
+                "showTime",
+                "timeZone",
+                "label",
+                "supportingText",
+                "value",
+                "onValueChange",
+                "range",
+                "presets"
+            ],
+            "events": [
+                "onValueChange"
+            ],
+            "hasState": true
+        },
+        "sourceCode": "import { css } from \"@crab-dev/css\";\nimport { useState } from \"@crab-dev/aot-dom\";\nimport { RangePicker, toPickerDateTime, type RangePickerValue } from \"@crab-dev/rc-date-picker\";\n\nconst start = toPickerDateTime('2026-12-31T22:30+08:00[Asia/Shanghai]');\n\nconst overnight: RangePickerValue = [start, start.add({ hours: 4 })];\n\nexport default function RangePickerTimeDemo() {\n    const [period, setPeriod] = useState\u003cRangePickerValue | null>(overnight);\n    return \u003cdiv className={css`width: 100%; max-width: 28rem;`}>\n        \u003cRangePicker\n            showTime\n            timeZone=\"Asia/Shanghai\"\n            label=\"维护时间\"\n            supportingText=\"排班期为 2026 年 12 月 28 日至 2027 年 1 月 5 日。\"\n            value={period}\n            onValueChange={setPeriod}\n            range={{ start: start.subtract({ days: 3 }), end: start.add({ days: 5 }) }}\n            presets={[\n                { label: '跨年维护', value: overnight },\n                { label: '元旦上午', value: [start.add({ hours: 11 }), start.add({ hours: 13 })] },\n            ]}\n        />\n    \u003c/div>;\n}\n",
+        "previewPath": "/components/rc-date-picker/workbench/?__wake_demo=docs%2Fdemos%2FrangePickerTime.demo.tsx",
+        "workbenchPath": "/components/rc-date-picker/workbench/#/components/docs%2Fdemos%2FrangePickerTime.demo.tsx",
+        "density": "regular",
+        "group": "区间选择"
+    },
+    {
         "id": "docs/demos/dateTimePicker.demo.tsx",
         "title": "带时间的日期选择器",
         "description": "三种不同规格的带时间的日期选择器示例",

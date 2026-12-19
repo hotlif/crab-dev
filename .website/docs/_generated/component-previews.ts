@@ -187,6 +187,13 @@ export const componentPreviews = {
         "workbenchPath": "/components/rc-hooks/workbench/#/components/docs%2Fdemos%2Fuse-drag-resize.demo.tsx",
         "density": "regular"
     },
+    "rc-icon": {
+        "id": "docs/demos/basic.demo.tsx",
+        "title": "操作与状态",
+        "previewPath": "/components/rc-icon/workbench/?__wake_demo=docs%2Fdemos%2Fbasic.demo.tsx",
+        "workbenchPath": "/components/rc-icon/workbench/#/components/docs%2Fdemos%2Fbasic.demo.tsx",
+        "density": "compact"
+    },
     "rc-line-chart": {
         "id": "docs/demos/daily-range.demo.tsx",
         "title": "比较一周的最高与最低气温",
@@ -255,6 +262,13 @@ export const componentPreviews = {
         "title": "比较各书架的销量占比",
         "previewPath": "/components/rc-pie-chart/workbench/?__wake_demo=docs%2Fdemos%2Fbook-sales.demo.tsx",
         "workbenchPath": "/components/rc-pie-chart/workbench/#/components/docs%2Fdemos%2Fbook-sales.demo.tsx",
+        "density": "regular"
+    },
+    "rc-progress": {
+        "id": "docs/demos/basic.demo.tsx",
+        "title": "发布进度",
+        "previewPath": "/components/rc-progress/workbench/?__wake_demo=docs%2Fdemos%2Fbasic.demo.tsx",
+        "workbenchPath": "/components/rc-progress/workbench/#/components/docs%2Fdemos%2Fbasic.demo.tsx",
         "density": "regular"
     },
     "rc-prose": {
@@ -410,6 +424,13 @@ export const componentPreviews = {
         "previewPath": "/components/rc-tree/workbench/?__wake_demo=docs%2Fdemos%2Fbasic.demo.tsx",
         "workbenchPath": "/components/rc-tree/workbench/#/components/docs%2Fdemos%2Fbasic.demo.tsx",
         "density": "spacious"
+    },
+    "rc-upload": {
+        "id": "docs/demos/basic.demo.tsx",
+        "title": "选择附件",
+        "previewPath": "/components/rc-upload/workbench/?__wake_demo=docs%2Fdemos%2Fbasic.demo.tsx",
+        "workbenchPath": "/components/rc-upload/workbench/#/components/docs%2Fdemos%2Fbasic.demo.tsx",
+        "density": "regular"
     },
     "rc-virtual": {
         "id": "docs/demos/million.demo.tsx",

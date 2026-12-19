@@ -1,0 +1,119 @@
++++
+title = "Upload 上传"
+description = "选择、拖放或粘贴文件，校验附件并跟踪上传进度，失败后可重试。"
+kind = "component"
+status = "experimental"
++++
+
+{/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
+
+import ComponentDemos from "../site/componentDemos.js";
+import { demos } from "../_generated/rc-upload.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as UploadPropsNativeAttributesRows } from "../_generated_api/rc-upload-native.js";
+
+# Upload 上传
+
+<div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-upload</div>
+
+## 快速开始
+
+用 accept 指定允许的文件类型，在 description 中说明文件用途。
+
+```tsx
+import Upload from "@crab-dev/rc-upload";
+
+export default function Example() {
+    return <Upload label="选择报告" description="选择 PDF 文件，仅在本地保留。" accept=".pdf" />;
+}
+```
+
+### 适用场景
+
+- 表单需要附件、照片或导入文件，并希望用户提交前核对文件列表。
+- 多个文件能独立上传、取消和重试。
+
+只显示已有附件时优先使用文件名与下载链接。
+
+<div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
+
+## 示例
+
+<div hidden aria-hidden="true" data-docs-search-index="demos">
+
+##### 选择附件 — 点击、拖放或粘贴多个附件。文件仅保留在本地，可从清单中移除。
+
+##### 选择文件夹 — 在支持目录选择的浏览器中，通过系统选择器保留文件的相对路径。
+
+##### 图片预览与校验 — 选择 PNG 或 JPEG 图片。单张最多 2 MB，最多添加 3 张。
+
+##### 上传与重试 — 首次模拟传输会失败。点击重试完成上传，也可以暂停或取消。演示不会发送文件。
+
+</div>
+
+<ComponentDemos demos={demos} />
+
+<div id="使用说明" data-docs-example-anchor />
+
+## 使用指南
+
+Upload 负责选取、校验和管理文件列表。配置 action 或 request 后，可以逐个跟踪传输结果并处理失败。
+
+### 使用要点
+
+- 用 accept、maxSize 和 maxCount 描述允许的类型、单文件字节数与数量。服务端仍须校验内容、权限和限制。
+- 不配置传输时文件保留在本地。配置自定义 request 时使用 signal 终止请求，并用 onProgress 报告真实进度。
+- 受控模式下，通过 onValueChange 同步完整列表。文件传输成功后，单独展示服务端解析或入库的结果。
+
+### 使用注意事项
+
+未配置传输方式时只在本地选取文件。设置上传地址或自定义请求后，默认随选择自动上传。需要先审核时将 `autoUpload` 设为 `false`。受控模式请保存完整的新列表，保持每个文件的 `id` 唯一且稳定。表单字段初始值为 `[]`。
+
+`accept`、`maxSize`、`maxCount` 会同时校验选择、拖放和粘贴的文件。服务器仍须检查真实内容、权限、文件大小和目标路径。目录选择依赖浏览器支持，默认传输仅发送文件名，若要保留层级可在自定义请求中读取 `file.webkitRelativePath`。
+
+默认最多并行传输 3 个文件，服务器返回成功后才显示 100%。暂停会中止当前请求，继续时重新上传整个文件。分片续传需要服务端配合，请在自定义 `request` 内实现并响应 `signal` 释放资源。移除列表项不会删除已上传到服务器的文件。
+
+### 无障碍
+
+- 保留键盘可操作的文件选择入口，拖放和粘贴作为补充。用 description 提前说明限制。
+- 每项操作关联文件名。失败时说明原因和可以采取的下一步。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-upload.ts" symbol="UploadProps" component="Upload" />
+
+<details data-docs-native-props>
+<summary>Upload 继承的原生属性（6 项）</summary>
+
+<NativeAttributes symbol="UploadPropsNativeAttributes" rows={UploadPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
+
+## 常见问题
+
+### 如何接入真实上传接口？
+
+用 action 指定接收 multipart/form-data 的地址，默认字段名为 file。需要鉴权、签名或其他协议时，提供 request 并监听 signal 处理取消。
+
+### 文件已经通过浏览器检查，服务端还需要校验吗？
+
+需要。客户端检查帮助用户及时纠错。服务端必须独立检查访问权限、大小与真实文件内容。
+
+### 应该在什么时候保存附件记录？
+
+等待上传成功后读取服务端返回的持久化标识。浏览器里的 File 对象只适用于当前页面，刷新后无法自动恢复。
+
+## 相关组件
+
+<div className="crab-docs-related">
+
+[Progress 进度条](/components/rc-progress) [Form 表单](/components/rc-form) [Icon 图标](/components/rc-icon)
+
+</div>

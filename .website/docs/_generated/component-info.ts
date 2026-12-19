@@ -117,7 +117,7 @@ export const componentInfo: Record<string, { title: string; description: string;
         "version": "3.0.1",
         "status": "experimental",
         "category": "数据录入",
-        "description": "选择日期、时间或完整日期时间，支持时区与可选日期范围约束。"
+        "description": "按业务时区选择日期、时间或日期时间，用 RangePicker 选取日期区间。"
     },
     "rc-dialog": {
         "title": "Dialog 对话框",
@@ -181,6 +181,13 @@ export const componentInfo: Record<string, { title: string; description: string;
         "status": "alpha",
         "category": "设计基础",
         "description": "复用状态管理与浏览器相关逻辑，为组件和业务交互提供基础能力。"
+    },
+    "rc-icon": {
+        "title": "Icon 图标",
+        "version": "3.0.1",
+        "status": "experimental",
+        "category": "通用",
+        "description": "用统一的 SVG 图标标记操作与状态，支持按需导入和自定义路径。"
     },
     "rc-line-chart": {
         "title": "LineChart 折线图",
@@ -251,6 +258,13 @@ export const componentInfo: Record<string, { title: string; description: string;
         "status": "experimental",
         "category": "数据展示",
         "description": "通过扇区比较各类别在总量中的占比，可切换图例查看部分组成。"
+    },
+    "rc-progress": {
+        "title": "Progress 进度条",
+        "version": "3.0.1",
+        "status": "experimental",
+        "category": "反馈",
+        "description": "用线形、环形或分段进度条展示任务进度和处理结果。"
     },
     "rc-prose": {
         "title": "Prose 长文本排版",
@@ -405,6 +419,13 @@ export const componentInfo: Record<string, { title: string; description: string;
         "status": "experimental",
         "category": "导航",
         "description": "以可展开的层级结构展示数据，适用于目录、组织与资源列表。"
+    },
+    "rc-upload": {
+        "title": "Upload 上传",
+        "version": "3.0.1",
+        "status": "experimental",
+        "category": "数据录入",
+        "description": "选择、拖放或粘贴文件，校验附件并跟踪上传进度，失败后可重试。"
     },
     "rc-virtual": {
         "title": "Virtual 虚拟滚动",

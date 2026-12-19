@@ -8,7 +8,8 @@ export const libraryDependencies = [
         "production": [
             "rc-button",
             "rc-config-provider",
-            "rc-hooks"
+            "rc-hooks",
+            "rc-icon"
         ],
         "docs": [
             "rc-button",
@@ -447,7 +448,8 @@ export const libraryDependencies = [
             "rc-select",
             "rc-slider",
             "rc-switch",
-            "rc-token-semantic"
+            "rc-token-semantic",
+            "rc-upload"
         ],
         "token": [
             "rc-token-semantic"
@@ -462,6 +464,19 @@ export const libraryDependencies = [
             "rc-button"
         ],
         "token": []
+    },
+    {
+        "slug": "rc-icon",
+        "title": "Icon 图标",
+        "family": "base",
+        "production": [],
+        "docs": [
+            "rc-line-edit",
+            "rc-token-semantic"
+        ],
+        "token": [
+            "rc-token-semantic"
+        ]
     },
     {
         "slug": "rc-line-chart",
@@ -535,6 +550,7 @@ export const libraryDependencies = [
         "production": [
             "rc-config-provider",
             "rc-hooks",
+            "rc-icon",
             "rc-spin"
         ],
         "docs": [
@@ -648,6 +664,21 @@ export const libraryDependencies = [
             "rc-empty"
         ],
         "docs": [],
+        "token": [
+            "rc-token-semantic"
+        ]
+    },
+    {
+        "slug": "rc-progress",
+        "title": "Progress 进度条",
+        "family": "base",
+        "production": [
+            "rc-config-provider"
+        ],
+        "docs": [
+            "rc-button",
+            "rc-token-semantic"
+        ],
         "token": [
             "rc-token-semantic"
         ]
@@ -896,6 +927,7 @@ export const libraryDependencies = [
         ],
         "docs": [
             "rc-button",
+            "rc-date-picker",
             "rc-line-edit",
             "rc-table",
             "rc-tag",
@@ -1027,6 +1059,22 @@ export const libraryDependencies = [
             "rc-line-edit",
             "rc-token-semantic"
         ],
+        "token": [
+            "rc-token-semantic"
+        ]
+    },
+    {
+        "slug": "rc-upload",
+        "title": "Upload 上传",
+        "family": "composite",
+        "production": [
+            "rc-button",
+            "rc-config-provider",
+            "rc-hooks",
+            "rc-icon",
+            "rc-progress"
+        ],
+        "docs": [],
         "token": [
             "rc-token-semantic"
         ]

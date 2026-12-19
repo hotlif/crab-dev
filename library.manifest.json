@@ -288,6 +288,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "04ac7a580ee240b137c752772f7e3a9945fb5f04",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -407,6 +415,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "04ac7a580ee240b137c752772f7e3a9945fb5f04",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -528,6 +544,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "04ac7a580ee240b137c752772f7e3a9945fb5f04",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {
@@ -817,6 +841,14 @@
             "status": "experimental",
             "designCoverage": {
                 "crab": "partial"
+            },
+            "stability": {
+                "revision": "04ac7a580ee240b137c752772f7e3a9945fb5f04",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "behavior"
+                ]
             }
         },
         {

@@ -1,6 +1,6 @@
 +++
 title = "DatePicker 日期选择器"
-description = "选择日期、时间或完整日期时间，支持时区与可选日期范围约束。"
+description = "按业务时区选择日期、时间或日期时间，用 RangePicker 选取日期区间。"
 kind = "component"
 status = "experimental"
 +++
@@ -14,6 +14,8 @@ import ApiPanel from "../site/apiPanel.js";
 import NativeAttributes from "../site/nativeAttributes.js";
 
 import { rows as DatePickerPropsNativeAttributesRows } from "../_generated_api/rc-date-picker-native.js";
+
+import { rows as RangePickerPropsNativeAttributesRows } from "../_generated_api/rc-date-picker-RangePickerProps-native.js";
 
 # DatePicker 日期选择器
 
@@ -68,6 +70,12 @@ export default function Example() {
 
 ##### 日期面板 — 基础的日期选择面板组件示例。
 
+#### 区间选择
+
+##### 日期区间 — 分别点击起止日，或用快捷区间选择最近一周。确认后更新统计范围。
+
+##### 日期时间区间 — 为跨年维护窗口选择起止日期和时分。仅可选择排班期内的日期。
+
 #### 日期时间
 
 ##### 带时间的日期选择器 — 三种不同规格的带时间的日期选择器示例
@@ -92,13 +100,13 @@ export default function Example() {
 
 ## 使用指南
 
-DatePicker、TimePicker 和 DateTimePicker 分别选择日期、时间或两者组合；Panel 变体适合嵌入现有容器。组件负责选择过程，业务仍要定义时区、允许范围和提交格式。
+DatePicker、TimePicker 和 DateTimePicker 分别选择日期、时间或两者组合。RangePicker 一次确认起止值，适合报表筛选和预约时段。
 
 ### 使用要点
 
 - Date、Time 与 DateTime 是不同数据模型，先选对组件。TimePicker 从字段下方展开，可在表盘和键盘输入之间切换；确认后才更新值。
 - 受控 value、onValueChange 和显示时区要来自同一业务约定；独立时间默认选择小时与分钟，秒输入需显式启用。
-- Panel 不自带弹层触发器，嵌入时由外层负责打开、关闭、校验与焦点恢复；DateTimePicker 是日期和时间的组合扩展。
+- range 约束可选边界。RangePicker 的 value 保存起止时间对，设置 showTime 后还可选时分。用 presets 提供常用区间，确认时再刷新数据。
 
 ### 使用注意事项
 
@@ -107,6 +115,8 @@ DatePicker、TimePicker 和 DateTimePicker 分别选择日期、时间或两者�
 字段回调直接接收原生 DOM 事件。打开和关闭面板不会替换输入节点。清除和确认分别透传触发操作的事件，使用 `event.currentTarget` 读取当前控件。
 
 今天、当前选中值、键盘焦点和不可选日期分别表示不同状态。编辑中切换外观时保留字段焦点和未提交的内容。
+
+选择连续的起止日时使用 `RangePicker`。先点任一天，再点另一天，组件会按日期排序。悬停可预览区间，点击“确定”才提交。快捷区间包含今天，按 `timeZone` 的本地日计算。
 
 ### 无障碍
 
@@ -117,6 +127,8 @@ DatePicker、TimePicker 和 DateTimePicker 分别选择日期、时间或两者�
 
 ## API
 
+[DatePickerProps](#api-DatePickerProps) · [RangePickerProps](#api-RangePickerProps)
+
 <API source="../_generated_api/rc-date-picker.ts" symbol="DatePickerProps" component="DatePicker" />
 
 <details data-docs-native-props>
@@ -126,9 +138,22 @@ DatePicker、TimePicker 和 DateTimePicker 分别选择日期、时间或两者�
 
 </details>
 
+<API source="../_generated_api/rc-date-picker-RangePickerProps.ts" symbol="RangePickerProps" component="RangePicker" />
+
+<details data-docs-native-props>
+<summary>RangePicker 继承的原生属性（391 项）</summary>
+
+<NativeAttributes symbol="RangePickerPropsNativeAttributes" rows={RangePickerPropsNativeAttributesRows} />
+
+</details>
+
 </ApiPanel>
 
 ## 常见问题
+
+### DatePicker 的 range 和 RangePicker 有什么区别？
+
+range 限定可选日期的上下界。选择一段时间时请使用 RangePicker，并通过 value 接收两个端点。需要精确到时分时开启 showTime。
 
 ### 运行环境需要什么？
 
@@ -138,6 +163,6 @@ DatePicker、TimePicker 和 DateTimePicker 分别选择日期、时间或两者�
 
 <div className="crab-docs-related">
 
-[CronPicker Cron 表达式选择器](/components/rc-cron-picker) [Form 表单](/components/rc-form)
+[CronPicker Cron 表达式选择器](/components/rc-cron-picker) [Form 表单](/components/rc-form) [TablePro 高级表格](/components/rc-table-pro)
 
 </div>

@@ -1,0 +1,114 @@
++++
+title = "Progress 进度条"
+description = "用线形、环形或分段进度条展示任务进度和处理结果。"
+kind = "component"
+status = "experimental"
++++
+
+{/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
+
+import ComponentDemos from "../site/componentDemos.js";
+import { demos } from "../_generated/rc-progress.js";
+import ApiPanel from "../site/apiPanel.js";
+
+import NativeAttributes from "../site/nativeAttributes.js";
+
+import { rows as ProgressPropsNativeAttributesRows } from "../_generated_api/rc-progress-native.js";
+
+# Progress 进度条
+
+<div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-progress</div>
+
+## 快速开始
+
+将已完成数量和总量分别传给 value 与 max，设置 label 说明任务。
+
+```tsx
+import Progress from "@crab-dev/rc-progress";
+
+export default function Example() {
+    return <Progress label="生成报告" value={3} max={5} />;
+}
+```
+
+### 适用场景
+
+- 上传、导出或批处理任务能报告已完成的字节数或记录数。
+- 同一任务从准备进入处理阶段，需要从等待切换到可量化进度。
+
+短暂请求可延迟显示 Spin。需要用户主动调整数值时使用 Slider。
+
+<div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
+
+## 示例
+
+<div hidden aria-hidden="true" data-docs-search-index="demos">
+
+##### 发布进度 — 每次增加 10%，完成后可以重置。进度条与任务状态同步更新。
+
+##### 环形进度 — 不同尺寸的进度环可以并排展示任务完成比例。
+
+##### 任务状态与未知进度 — 未知总量时省略 value。暂停和失败保留已完成的进度，同时说明原因。
+
+##### 分段与自定义单位 — 每段代表一份大小相同的工作，文字和读屏说明使用真实单位。
+
+</div>
+
+<ComponentDemos demos={demos} />
+
+<div id="使用说明" data-docs-example-anchor />
+
+## 使用指南
+
+Progress 用已完成量与总量说明任务走到了哪一步。总量未知时可先显示进行中的状态。
+
+### 使用要点
+
+- value 与 max 使用相同单位。总量未知时省略 value，已知进度从 0 开始。
+- 长列表用线形，概览面板可选环形。阶段数确定时设置 steps，保持分段与业务阶段一致。
+- 失败时保留最后一次可信进度，并在进度条旁提供失败原因与重试入口。
+
+### 使用注意事项
+
+- `value={0}` 表示尚未完成任何工作。未知进度请省略 `value`。超过范围的数值会被限制在 0 到 `max` 之间，非有限数值按未知进度处理。无效上限使用 100。
+- 默认显示四舍五入后的整数百分比，达到总量才显示 100%。`steps` 仅改变轨道外观，保留部分完成的区段。
+- `status` 只控制配色。上传到达 100% 后若还需服务端确认，请在确认成功时再标记 `success`。异常原因应通过 `format` 或相邻文字说明。
+- `format` 需处理未知的 `value`。使用环形时，默认百分比居中，自定义文字显示在环下方，避免长单位遮挡轨道。
+
+### 无障碍
+
+- 用 label 或 aria-labelledby 标明任务名称。并行任务可用文件名区分。
+- 用状态文字说明成功或失败。只播报关键阶段，避免逐帧朗读百分比。
+
+<ApiPanel>
+
+## API
+
+<API source="../_generated_api/rc-progress.ts" symbol="ProgressProps" component="Progress" />
+
+<details data-docs-native-props>
+<summary>Progress 继承的原生属性（360 项）</summary>
+
+<NativeAttributes symbol="ProgressPropsNativeAttributes" rows={ProgressPropsNativeAttributesRows} />
+
+</details>
+
+</ApiPanel>
+
+## 常见问题
+
+### 总量还没返回时应该传 0 吗？
+
+省略 value 表示暂时无法确定进度。传入 0 表示已知工作量，当前完成量为零。
+
+### 进度到 100% 就可以提示成功吗？
+
+先确认任务的完成条件。如果文件发完还需要服务端处理，另行显示处理状态并等待结果。
+
+## 相关组件
+
+<div className="crab-docs-related">
+
+[Upload 上传](/components/rc-upload) [Spin 加载中](/components/rc-spin) [Skeleton 骨架屏](/components/rc-skeleton)
+
+</div>
