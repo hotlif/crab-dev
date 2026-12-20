@@ -9,10 +9,10 @@ status = "experimental"
 
 ## 按组件选择发布渠道
 
-从历史统一版本 `3.0.1` 迁移时，在每个组件的质量详情中查看评级和 npm 标签。带「计划」的版本尚未发布。先用 `npm view @crab-dev/rc-button dist-tags` 确认目标渠道已存在，再按需安装。例如选择已经发布到 Alpha 的按钮组件时运行以下命令。
+从历史统一版本 `3.0.1` 迁移时，在每个组件的质量详情中查看评级和 npm 标签。带「计划」的版本尚未发布。先用 `npm view @crab-dev/rc-button dist-tags` 确认目标渠道已存在，再按需安装。按钮组件已达到 Alpha 评级。4.0 首轮仍通过 experimental 渠道提供，确认该标签可用后执行以下命令。
 
 ```sh
-yarn add --exact @crab-dev/rc-button@alpha
+yarn add --exact @crab-dev/rc-button@experimental
 ```
 
 预发布渠道需显式指定标签。默认安装读取 `latest`，可能仍为历史版本。组件晋级不会改变已安装的精确版本，切换渠道前请核对变更日志和锁文件。分支晋级顺序见[组件稳定性规范](/guides/stability)。
