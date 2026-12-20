@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
 import globalTokens, { vars as globalVars } from '@crab-dev/rc-token-global';
-import semanticTokens, { TokenVars, createBrandTheme, vars } from '../index.js';
+import semanticTokens, { TokenVars, createBrandTheme, defaultDesignSystem, densityGeometry, designSystemRegistry, vars } from '../index.js';
 import * as provider from '../provider.js';
 
 type TokenTree = { readonly [key: string]: string | TokenTree };
@@ -56,6 +56,16 @@ describe('public token entry points', () => {
                     expect(semanticNames.has(ref[1])).toBe(true);
                 }
             }
+        }
+    });
+
+    it('keeps provider variable names, design defaults and virtual layout metrics in sync with the public API', () => {
+        expect(provider.defaultDesignSystem).toBe(defaultDesignSystem);
+        expect(provider.designSystemRegistry).toEqual(designSystemRegistry);
+        expect(provider.densityGeometry).toEqual(densityGeometry);
+        const publicNames: Readonly<Record<string, string>> = vars;
+        for (const [role, variable] of Object.entries(provider.vars)) {
+            expect(variable).toBe(publicNames[role]);
         }
     });
 

@@ -54,7 +54,7 @@ export const crabColorContract: ResolvedThemeColorContract = defineTokens({
             onBrand: palette.white,
             inverse: palette.ink[95],
             disabled: palette.ink[50],
-            link: palette.tide["40"],
+            link: `color-mix(in oklab, ${palette.tide[40]} 80%, ${palette.tide[30]})`,
             linkHover: palette.tide["30"],
         },
         border: {

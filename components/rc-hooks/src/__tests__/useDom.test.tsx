@@ -96,12 +96,12 @@ class MockResizeObserver {
     }
     observe() { }
     unobserve() { }
-    disconnect() { }
+    disconnect = mock.fn();
     trigger(size: {
         width: number;
         height: number;
     }) {
-        this.cb([{ contentRect: size } as ResizeObserverEntry], this as unknown as ResizeObserver);
+        this.cb([{ contentRect: size } as ResizeObserverEntry], this);
     }
 }
 describe("useSize", () => {
@@ -110,8 +110,7 @@ describe("useSize", () => {
         Reflect.deleteProperty(globalThis, "ResizeObserver");
     });
     it("测量前为 undefined，随 ResizeObserver 回调更新尺寸", async () => {
-        globalThis.ResizeObserver =
-            MockResizeObserver as unknown as typeof ResizeObserver;
+        globalThis.ResizeObserver = MockResizeObserver;
         const el = document.createElement("div");
         const { result } = await renderHook(() => {
             const ref = useRef<HTMLDivElement | null>(el);
@@ -122,5 +121,42 @@ describe("useSize", () => {
             MockResizeObserver.instances[0]?.trigger({ width: 100, height: 50 });
         });
         expect(result.current()).toEqual({ width: 100, height: 50 });
+    });
+    it("leaves an absent target unmeasured and observes it only while attached", async () => {
+        globalThis.ResizeObserver = MockResizeObserver;
+        const initialProps: { current: HTMLDivElement | null } = { current: null };
+        const view = await renderHook(props => useSize(props), { initialProps });
+        expect(MockResizeObserver.instances).toHaveLength(0);
+        expect(view.result.current()).toBeUndefined();
+        await view.rerender({ current: document.createElement("div") });
+        const observer = MockResizeObserver.instances[0];
+        flushSync(() => observer.trigger({ width: 0, height: 0 }));
+        expect(view.result.current()).toEqual({ width: 0, height: 0 });
+        await view.rerender({ current: null });
+        expect(observer.disconnect).toHaveBeenCalledTimes(1);
+        expect(view.result.current()).toBeUndefined();
+        expect(MockResizeObserver.instances).toHaveLength(1);
+    });
+    it("clears a previous target's size until the replacement reports its own measurement", async () => {
+        globalThis.ResizeObserver = MockResizeObserver;
+        const first = document.createElement("div");
+        const second = document.createElement("div");
+        const view = await renderHook(props => useSize(props), { initialProps: { current: first } });
+        const initial = MockResizeObserver.instances[0];
+        flushSync(() => initial.trigger({ width: 250, height: 100 }));
+        expect(view.result.current()).toEqual({ width: 250, height: 100 });
+        await view.rerender({ current: second });
+        expect(initial.disconnect).toHaveBeenCalledTimes(1);
+        expect(view.result.current()).toBeUndefined();
+        const replacement = MockResizeObserver.instances[1];
+        flushSync(() => replacement.trigger({ width: 125.5, height: 0 }));
+        const measured = view.result.current();
+        expect(measured).toEqual({ width: 125.5, height: 0 });
+        flushSync(() => replacement.trigger({ width: 125.5, height: 0 }));
+        expect(view.result.current()).toBe(measured);
+        flushSync(() => initial.trigger({ width: 75, height: 10 }));
+        expect(view.result.current()).toBe(measured);
+        await view.unmount();
+        expect(replacement.disconnect).toHaveBeenCalledTimes(1);
     });
 });

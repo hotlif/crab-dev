@@ -234,9 +234,9 @@ const token = defineTokens({
     },
     'link': {
         'transition': `var(${vars['link.transition']}, transform var(--token-semantic-motion-spatial-fast, var(--token-global-duration-150, 150ms) var(--token-global-easing-out, cubic-bezier(0, 0, 0.2, 1))))`,
-        'color': `var(${vars['link.color']}, var(--token-semantic-color-text-link, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
+        'color': `var(${vars['link.color']}, var(--token-semantic-color-text-link, color-mix(in oklab, var(--token-global-tide-40, oklch(0.488 0.081 177)) 80%, var(--token-global-tide-30, oklch(0.400 0.064 177)))))`,
         'color-hover': `var(${vars['link.color-hover']}, var(--token-semantic-color-text-link-hover, var(--token-global-tide-30, oklch(0.400 0.064 177))))`,
-        'color-active': `var(${vars['link.color-active']}, var(--token-semantic-color-text-link, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
+        'color-active': `var(${vars['link.color-active']}, var(--token-semantic-color-text-link, color-mix(in oklab, var(--token-global-tide-40, oklch(0.488 0.081 177)) 80%, var(--token-global-tide-30, oklch(0.400 0.064 177)))))`,
         'background-color': `var(${vars['link.background-color']}, transparent)`,
         'background-color-disabled': `var(${vars['link.background-color-disabled']}, transparent)`,
         'text-underline-offset': `var(${vars['link.text-underline-offset']}, -4px)`,

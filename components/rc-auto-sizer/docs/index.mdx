@@ -19,7 +19,7 @@ status = "alpha"
 
 ## 测量时机
 
-首次挂载使用 `defaultWidth` 和 `defaultHeight`。随后 AutoSizer 从 `ResizeObserver` 读取内容区尺寸，按像素四舍五入。禁用某一轴时立即使用该轴的默认值，并响应默认值变化。恢复测量时使用最近一次实测值，无需等待容器再次缩放。只有最终尺寸变化才会更新子内容并通知 `onResize`，卸载时断开观察。
+首次挂载使用 `defaultWidth` 和 `defaultHeight`。随后 AutoSizer 从 `ResizeObserver` 读取内容区尺寸，按像素四舍五入。禁用某一轴时立即使用该轴的默认值，并响应默认值变化。恢复测量时使用最近一次实测值，无需等待容器再次缩放。只有最终尺寸变化才会更新子内容并通知 `onResize`，卸载时断开观察并忽略旧订阅的延迟回调。
 
 ## 代码演示
 

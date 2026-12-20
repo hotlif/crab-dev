@@ -42,4 +42,36 @@ describe('document-owned pixel resolution', () => {
         expect(target.listeners.size).toBe(0); expect(target.queries.length).toBe(0);
         await unmount();
     });
+    it('uses resize events without matchMedia and does not rearm an unchanged resolution', async () => {
+        const target = owner();
+        Reflect.deleteProperty(target.view, 'matchMedia');
+        target.view.devicePixelRatio = 0;
+        const view = await renderHook(() => useDevicePixelRatio(target.ref));
+        expect(view.result.current()).toBe(1);
+        flushSync(() => { target.view.devicePixelRatio = 2; target.listeners.forEach(notify => notify()); });
+        expect(view.result.current()).toBe(2);
+        expect(target.queries).toHaveLength(0);
+        await view.unmount();
+        expect(target.listeners.size).toBe(0);
+    });
+    it('stops both subscriptions while disabled and resamples the owner when enabled again', async () => {
+        const target = owner();
+        const view = await renderHook(props => useDevicePixelRatio(target.ref, () => props.enabled), {
+            initialProps: { enabled: true },
+        });
+        const previous = target.queries[0];
+        flushSync(() => target.listeners.forEach(notify => notify()));
+        expect(target.queries).toHaveLength(1);
+        await view.rerender({ enabled: false });
+        expect(target.listeners.size).toBe(0);
+        target.view.devicePixelRatio = 2;
+        flushSync(() => previous.dispatchEvent(new Event('change')));
+        expect(view.result.current()).toBe(1.5);
+        await view.rerender({ enabled: true });
+        expect(view.result.current()).toBe(2);
+        expect(target.queries).toHaveLength(2);
+        expect(target.listeners.size).toBe(1);
+        await view.unmount();
+        expect(target.listeners.size).toBe(0);
+    });
 });

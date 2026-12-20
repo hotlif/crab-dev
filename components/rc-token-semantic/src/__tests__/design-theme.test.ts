@@ -1,4 +1,5 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
+import { createBrandTheme } from '../brand-theme.js';
 import { designColorContract } from '../design-theme.js';
 import { crabColorContract } from '../theme.js';
 import token from '../token.js';
@@ -17,15 +18,31 @@ function strings(value: unknown): string[] {
     return Object.values(value).flatMap(strings);
 }
 
+function fallbackLab(expression: string) {
+    const [start, end, extra] = colors(expression).map(({ lightness: L, chroma, hue }) => {
+        const angle = hue * Math.PI / 180;
+        return { L, a: chroma * Math.cos(angle), b: chroma * Math.sin(angle), hue };
+    });
+    if (!start) throw new Error(`Expected an opaque OKLCh fallback: ${expression}`);
+    if (!expression.includes('color-mix(')) return start;
+
+    // The final fallback alone misses the tint on mixed surfaces and links.
+    // The dark brand hover mixes two equal hues, also linear in OKLab.
+    const amount = expression.match(/^color-mix\(in (oklab|oklch), .*? ([\d.]+)%, /);
+    if (!amount || !end || extra || (amount[1] === 'oklch' && start.hue !== end.hue)) {
+        throw new Error(`Unsupported color mix: ${expression}`);
+    }
+    const weight = Number(amount[2]) / 100;
+    const mix = (first: number, second: number) => first * weight + second * (1 - weight);
+    return { L: mix(start.L, end.L), a: mix(start.a, end.a), b: mix(start.b, end.b) };
+}
+
 function contrast(first: string, second: string, allowGamutMapping = false): number {
     // Evaluate the default OKLCh fallback in linear sRGB. L cubed alone
     // is only valid for neutral colors and cannot test brand chroma.
     // Consumer CSS-variable overrides require separate rendered evidence.
     const luminance = (expression: string) => {
-        const color = colors(expression).at(-1);
-        if (!color) throw new Error(`Expected an opaque OKLCh fallback: ${expression}`);
-        const { lightness: L, chroma: C, hue: H } = color;
-        const a = C * Math.cos(H * Math.PI / 180), b = C * Math.sin(H * Math.PI / 180);
+        const { L, a, b } = fallbackLab(expression);
         const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
         const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
         const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
@@ -46,6 +63,31 @@ function contrast(first: string, second: string, allowGamutMapping = false): num
 }
 
 describe('design color contracts', () => {
+    it('keeps normal and hovered links readable on every workspace and content surface', () => {
+        for (const theme of [crabColorContract.light, crabColorContract.dark]) {
+            for (const surface of [...Object.values(theme.surface), ...Object.values(theme.workspace)]) {
+                expect(contrast(theme.text.link, surface)).toBeGreaterThanOrEqual(4.5);
+                expect(contrast(theme.text.linkHover, surface)).toBeGreaterThanOrEqual(4.5);
+            }
+        }
+    });
+
+    it('supports dim backgrounds for light, dark and saturated custom link colors', () => {
+        for (const seed of ['#1677ff', '#0088ff', '#DA15EE', '#000', '#fff', '#888', '#ff0', '#00f']) {
+            const brand = createBrandTheme(seed);
+            for (const mode of ['light', 'dark'] as const) {
+                const { surface, workspace } = crabColorContract[mode];
+                const link = brand[mode]['--token-semantic-color-text-link'];
+                const hover = brand[mode]['--token-semantic-color-text-link-hover'];
+                expect(link).not.toBe(hover);
+                for (const background of [surface.dim, surface.bright, workspace.frame]) {
+                    expect(contrast(link, background)).toBeGreaterThanOrEqual(4.5);
+                    expect(contrast(hover, background)).toBeGreaterThanOrEqual(4.5);
+                }
+            }
+        }
+    });
+
     it('uses tide for selected controls and ink for supporting surfaces', () => {
         for (const theme of Object.values(crabColorContract)) {
             for (const value of strings(theme.secondary)) expect(value).toContain('--token-global-tide-');

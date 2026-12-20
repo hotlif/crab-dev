@@ -504,7 +504,7 @@ describe('live configuration across application boundaries', () => {
     it('switches localized accessible names and formatted counts without changing sibling overrides or business labels', async () => {
         function RemoveTag({ name }: { name: string }) {
             const copy = useLocale();
-            return <button type="button" data-testid={name}
+            return <button type="button" data-testid={name} lang={bind(() => copy.locale)}
                 aria-label={bind(() => copy.messages.select.removeTag('上海 HQ'))}>
                 {() => copy.messages.pagination.totalLabel(1, 10, 1250)}
             </button>;
@@ -526,7 +526,8 @@ describe('live configuration across application boundaries', () => {
         function check(button: HTMLElement, english: boolean) {
             expect(button.getAttribute('aria-label')).toBe(english ? 'Remove 上海 HQ' : '移除 上海 HQ');
             expect(button.textContent).toBe(english ? '1–10 of 1,250' : '第 1–10 条，共 1,250 条');
-            expect(button.parentElement?.getAttribute('lang')).toBe(english ? 'en-US' : 'zh-CN');
+            expect(button.getAttribute('lang')).toBe(english ? 'en-US' : 'zh-CN');
+            expect(button.parentElement?.getAttribute('lang')).toBe(button.getAttribute('lang'));
         }
         check(inherited, false);
         check(local, true);

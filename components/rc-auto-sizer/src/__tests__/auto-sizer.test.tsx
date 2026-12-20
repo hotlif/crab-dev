@@ -234,6 +234,17 @@ describe("AutoSizer", () => {
         ]);
         expect(mockObserve).toHaveBeenCalledTimes(1);
     });
+    it("卸载后已排队的测量结果不再通知原来的使用方", async () => {
+        const onResize = mock.fn<(size: Size) => void>();
+        const view = await render(<AutoSizer onResize={onResize}>
+            {size => <output>{size.width}</output>}
+        </AutoSizer>);
+        await triggerResize(100, 40);
+        await view.unmount();
+        await triggerResize(200, 80);
+        expect(onResize).toHaveBeenCalledTimes(1);
+        expect(onResize).toHaveBeenCalledWith({ width: 100, height: 40 });
+    });
     it("卸载时断开 ResizeObserver", async () => {
         const { unmount } = await render(<AutoSizer>
             {() => <div />}

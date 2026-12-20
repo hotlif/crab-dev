@@ -22,14 +22,17 @@ function Spin(props: SpinProps) {
     const config = useConfig();
     const locale = useLocale();
     const spinning = () => props.spinning ?? true;
-    const delay = () => props.delay ?? 0;
+    const delay = () => {
+        const ms = props.delay ?? 0;
+        return Number.isFinite(ms) && ms > 0 ? ms : null;
+    };
     const [ready, setReady] = useCell(false);
-    const visible = () => spinning() && (delay() <= 0 || ready());
+    const visible = () => spinning() && (delay() === null || ready());
 
     useEffect(() => {
         if (!spinning()) setReady(false);
     });
-    useTimeout(() => setReady(true), () => spinning() && delay() > 0 ? delay() : null);
+    useTimeout(() => setReady(true), () => spinning() ? delay() : null);
 
     const native = mergeProps(() => {
         const {
@@ -49,7 +52,7 @@ function Spin(props: SpinProps) {
             role="status"
             aria-live="polite"
             aria-labelledby={bind(() => hasTip() ? tipId : undefined)}
-            aria-label={bind(() => hasTip() ? undefined : props.label ?? locale.messages.common.loading)}
+            aria-label={bind(() => hasTip() ? undefined : props.label?.trim() || locale.messages.common.loading)}
         >
             {bind(() => props.indicator ?? (props.variant === 'expressive' ? <ExpressiveSpinIndicator /> : <SpinIndicator />),
                 () => [props.indicator, props.variant])}

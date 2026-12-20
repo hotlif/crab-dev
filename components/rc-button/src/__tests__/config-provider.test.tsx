@@ -7,6 +7,28 @@ import Button from '../button.js';
 import ButtonGroup from '../buttonGroup.js';
 
 describe('Button global size', () => {
+    it('keeps toggle state and focus when grouped actions switch to a connected layout', async () => {
+        const { update } = await mountState(false, connected =>
+            <ButtonGroup appearance="primary" variant={bind(() => connected() ? 'connected' : 'standard')}>
+                <Button shape="square" isSelected={bind(connected)}>Pinned</Button>
+                <Button shape="round" danger isSelected={bind(() => !connected())}>Archived</Button>
+            </ButtonGroup>,
+        );
+        const pinned = screen.getByRole('button', { name: 'Pinned', pressed: false });
+        const archived = screen.getByRole('button', { name: 'Archived', pressed: true });
+        const initialStyle = pinned.className;
+        pinned.focus();
+        update(true);
+        expect(screen.getByRole('button', { name: 'Pinned', pressed: true })).toBe(pinned);
+        expect(screen.getByRole('button', { name: 'Archived', pressed: false })).toBe(archived);
+        expect(pinned.parentElement?.getAttribute('data-variant')).toBe('connected');
+        expect(pinned.className).not.toBe(initialStyle);
+        expect(archived.getAttribute('data-tone')).toBe('danger');
+        expect(document.activeElement).toBe(pinned);
+        update(false);
+        expect(pinned.parentElement?.getAttribute('data-variant')).toBe('standard');
+        expect(pinned.className).toBe(initialStyle);
+    });
     it('inherits danger from the group and lets a child opt out', async () => {
         const { rerender } = await render(<ButtonGroup danger appearance="text">
             <Button>Remove</Button><Button danger={false}>Cancel</Button>

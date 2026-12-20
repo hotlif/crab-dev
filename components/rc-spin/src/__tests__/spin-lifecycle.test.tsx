@@ -51,6 +51,21 @@ describe('Spin request lifecycle', () => {
         expect(await clock.runNext()).toBe(false);
     });
 
+    it('shows the mask immediately if the configured delay is not a finite duration', async () => {
+        const { container, updateProps } = await renderComponent(Spin, {
+            spinning: true, delay: 300, children: '订单详情',
+        });
+        await advance(50);
+        expect(container.querySelector('[inert]')).toBeNull();
+        for (const delay of [Number.NaN, Infinity, -1, 0]) {
+            await updateProps({ spinning: true, delay, children: '订单详情' });
+            expect(container.querySelector('[aria-busy="true"] [role="status"]')).not.toBeNull();
+            expect(container.querySelector('[inert]')?.textContent).toBe('订单详情');
+        }
+        await advance(0);
+        expect(await clock.runNext()).toBe(false);
+    });
+
     it('keeps simultaneous loading regions independent and exposes status outside inert content', async () => {
         function Regions({ saving }: { saving: boolean }) {
             return <>

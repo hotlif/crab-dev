@@ -115,7 +115,7 @@ const token = defineTokens({
         'font-weight': `var(${vars['cell.font-weight']}, 400)`,
         'transition': `var(${vars['cell.transition']}, var(--token-semantic-motion-interaction, var(--token-global-duration-fast, 100ms) var(--token-global-easing-expressive-effects-fast, cubic-bezier(0.31, 0.94, 0.34, 1.00))))`,
         'today': {
-            'color': `var(${vars['cell.today.color']}, var(--token-semantic-color-text-link, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
+            'color': `var(${vars['cell.today.color']}, var(--token-semantic-color-text-link, color-mix(in oklab, var(--token-global-tide-40, oklch(0.488 0.081 177)) 80%, var(--token-global-tide-30, oklch(0.400 0.064 177)))))`,
             'border-color': `var(${vars['cell.today.border-color']}, var(--token-semantic-color-brand-primary, var(--token-global-tide-40, oklch(0.488 0.081 177))))`,
             'border-width': `var(${vars['cell.today.border-width']}, 1px)`
         },
