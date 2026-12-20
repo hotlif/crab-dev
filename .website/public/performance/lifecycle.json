@@ -1,7 +1,7 @@
 {
-  "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+  "revision": "04ac7a580ee240b137c752772f7e3a9945fb5f04",
   "dirty": false,
-  "date": "2026-12-19T20:01:14.961Z",
+  "date": "2026-12-19T21:37:04.517Z",
   "browser": "156.0.8078.79",
   "rounds": 10,
   "results": [
@@ -14,21 +14,21 @@
           "roots": 0,
           "nodes": 168,
           "listeners": 61,
-          "heap": 3326
+          "heap": 3384
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 168,
           "listeners": 61,
-          "heap": 3409
+          "heap": 3480
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 168,
           "listeners": 61,
-          "heap": 3526
+          "heap": 3593
         }
       ]
     },
@@ -40,22 +40,22 @@
           "round": 4,
           "roots": 0,
           "nodes": 255,
-          "listeners": 83,
-          "heap": 3964
+          "listeners": 82,
+          "heap": 3961
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 255,
-          "listeners": 83,
-          "heap": 4051
+          "listeners": 82,
+          "heap": 4047
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 255,
-          "listeners": 83,
-          "heap": 4407
+          "listeners": 82,
+          "heap": 4402
         }
       ]
     },
@@ -68,7 +68,7 @@
           "roots": 0,
           "nodes": 59,
           "listeners": 49,
-          "heap": 2594
+          "heap": 2584
         },
         {
           "round": 6,
@@ -82,7 +82,7 @@
           "roots": 0,
           "nodes": 59,
           "listeners": 49,
-          "heap": 2702
+          "heap": 2700
         }
       ]
     },
@@ -95,21 +95,21 @@
           "roots": 0,
           "nodes": 348,
           "listeners": 57,
-          "heap": 3909
+          "heap": 3913
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 348,
           "listeners": 57,
-          "heap": 4017
+          "heap": 4022
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 348,
           "listeners": 57,
-          "heap": 4188
+          "heap": 4187
         }
       ]
     },
@@ -122,7 +122,7 @@
           "roots": 0,
           "nodes": 207,
           "listeners": 59,
-          "heap": 2944
+          "heap": 2943
         },
         {
           "round": 6,
@@ -136,7 +136,7 @@
           "roots": 0,
           "nodes": 207,
           "listeners": 59,
-          "heap": 3208
+          "heap": 3207
         }
       ]
     },
@@ -149,21 +149,21 @@
           "roots": 0,
           "nodes": 220,
           "listeners": 88,
-          "heap": 5018
+          "heap": 4790
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 220,
           "listeners": 88,
-          "heap": 4835
+          "heap": 5114
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 220,
           "listeners": 88,
-          "heap": 5167
+          "heap": 5389
         }
       ]
     },
@@ -176,14 +176,14 @@
           "roots": 0,
           "nodes": 112,
           "listeners": 63,
-          "heap": 2982
+          "heap": 2981
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 112,
           "listeners": 63,
-          "heap": 3041
+          "heap": 3031
         },
         {
           "round": 10,
@@ -210,14 +210,14 @@
           "roots": 0,
           "nodes": 107,
           "listeners": 65,
-          "heap": 3453
+          "heap": 3454
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 107,
           "listeners": 65,
-          "heap": 3591
+          "heap": 3592
         }
       ]
     },
@@ -237,14 +237,14 @@
           "roots": 0,
           "nodes": 54,
           "listeners": 67,
-          "heap": 3543
+          "heap": 3563
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 54,
           "listeners": 67,
-          "heap": 3749
+          "heap": 3769
         }
       ]
     },
@@ -257,7 +257,7 @@
           "roots": 0,
           "nodes": 103,
           "listeners": 67,
-          "heap": 3113
+          "heap": 3112
         },
         {
           "round": 6,
@@ -338,21 +338,21 @@
           "roots": 0,
           "nodes": 124,
           "listeners": 65,
-          "heap": 4131
+          "heap": 4130
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 124,
           "listeners": 65,
-          "heap": 4271
+          "heap": 4269
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 124,
           "listeners": 65,
-          "heap": 4442
+          "heap": 4440
         }
       ]
     },
@@ -365,21 +365,21 @@
           "roots": 0,
           "nodes": 286,
           "listeners": 69,
-          "heap": 3742
+          "heap": 3743
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 286,
           "listeners": 69,
-          "heap": 3799
+          "heap": 3812
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 286,
           "listeners": 69,
-          "heap": 3919
+          "heap": 3918
         }
       ]
     },
@@ -399,7 +399,7 @@
           "roots": 0,
           "nodes": 63,
           "listeners": 45,
-          "heap": 2863
+          "heap": 2864
         },
         {
           "round": 10,
@@ -419,21 +419,21 @@
           "roots": 0,
           "nodes": 84,
           "listeners": 62,
-          "heap": 4143
+          "heap": 4141
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 84,
           "listeners": 62,
-          "heap": 4257
+          "heap": 4249
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 84,
           "listeners": 62,
-          "heap": 4459
+          "heap": 4451
         }
       ]
     },
@@ -446,21 +446,48 @@
           "roots": 0,
           "nodes": 121,
           "listeners": 79,
-          "heap": 3862
+          "heap": 3876
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 121,
           "listeners": 79,
-          "heap": 3983
+          "heap": 3996
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 121,
           "listeners": 79,
-          "heap": 4232
+          "heap": 4244
+        }
+      ]
+    },
+    {
+      "slug": "rc-date-picker",
+      "id": "rangePicker",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 87,
+          "listeners": 71,
+          "heap": 4138
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 87,
+          "listeners": 71,
+          "heap": 4279
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 87,
+          "listeners": 71,
+          "heap": 4513
         }
       ]
     },
@@ -473,21 +500,21 @@
           "roots": 0,
           "nodes": 62,
           "listeners": 56,
-          "heap": 3248
+          "heap": 3241
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 62,
           "listeners": 56,
-          "heap": 3346
+          "heap": 3345
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 62,
           "listeners": 56,
-          "heap": 3538
+          "heap": 3536
         }
       ]
     },
@@ -500,21 +527,21 @@
           "roots": 0,
           "nodes": 62,
           "listeners": 56,
-          "heap": 3248
+          "heap": 3241
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 62,
           "listeners": 56,
-          "heap": 3346
+          "heap": 3345
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 62,
           "listeners": 56,
-          "heap": 3534
+          "heap": 3536
         }
       ]
     },
@@ -554,21 +581,21 @@
           "roots": 0,
           "nodes": 59,
           "listeners": 55,
-          "heap": 3029
+          "heap": 3028
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 59,
           "listeners": 55,
-          "heap": 3154
+          "heap": 3153
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 59,
           "listeners": 55,
-          "heap": 3328
+          "heap": 3327
         }
       ]
     },
@@ -635,21 +662,21 @@
           "roots": 0,
           "nodes": 289,
           "listeners": 80,
-          "heap": 3682
+          "heap": 3681
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 289,
           "listeners": 80,
-          "heap": 3791
+          "heap": 3790
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 289,
           "listeners": 80,
-          "heap": 3978
+          "heap": 3977
         }
       ]
     },
@@ -687,23 +714,23 @@
         {
           "round": 4,
           "roots": 0,
-          "nodes": 243,
-          "listeners": 91,
-          "heap": 4102
+          "nodes": 245,
+          "listeners": 95,
+          "heap": 4180
         },
         {
           "round": 6,
           "roots": 0,
-          "nodes": 243,
-          "listeners": 91,
-          "heap": 4161
+          "nodes": 245,
+          "listeners": 95,
+          "heap": 4240
         },
         {
           "round": 10,
           "roots": 0,
-          "nodes": 243,
-          "listeners": 91,
-          "heap": 4406
+          "nodes": 245,
+          "listeners": 95,
+          "heap": 4477
         }
       ]
     },
@@ -716,21 +743,48 @@
           "roots": 0,
           "nodes": 67,
           "listeners": 53,
-          "heap": 2884
+          "heap": 2883
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 67,
           "listeners": 53,
-          "heap": 2969
+          "heap": 2968
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 67,
           "listeners": 53,
-          "heap": 3069
+          "heap": 3068
+        }
+      ]
+    },
+    {
+      "slug": "rc-icon",
+      "id": "gallery",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 263,
+          "listeners": 53,
+          "heap": 3410
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 263,
+          "listeners": 53,
+          "heap": 3470
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 263,
+          "listeners": 53,
+          "heap": 3721
         }
       ]
     },
@@ -757,7 +811,7 @@
           "roots": 0,
           "nodes": 317,
           "listeners": 95,
-          "heap": 4704
+          "heap": 4706
         }
       ]
     },
@@ -777,7 +831,7 @@
           "roots": 0,
           "nodes": 88,
           "listeners": 61,
-          "heap": 3066
+          "heap": 3065
         },
         {
           "round": 10,
@@ -797,21 +851,21 @@
           "roots": 0,
           "nodes": 129,
           "listeners": 64,
-          "heap": 3850
+          "heap": 3846
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 129,
           "listeners": 64,
-          "heap": 4031
+          "heap": 4026
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 129,
           "listeners": 64,
-          "heap": 4272
+          "heap": 4275
         }
       ]
     },
@@ -851,21 +905,21 @@
           "roots": 0,
           "nodes": 77,
           "listeners": 65,
-          "heap": 3134
+          "heap": 3140
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 77,
           "listeners": 65,
-          "heap": 3191
+          "heap": 3200
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 77,
           "listeners": 65,
-          "heap": 3305
+          "heap": 3314
         }
       ]
     },
@@ -885,14 +939,14 @@
           "roots": 0,
           "nodes": 134,
           "listeners": 69,
-          "heap": 3453
+          "heap": 3452
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 134,
           "listeners": 69,
-          "heap": 3609
+          "heap": 3607
         }
       ]
     },
@@ -905,21 +959,21 @@
           "roots": 0,
           "nodes": 137,
           "listeners": 97,
-          "heap": 3412
+          "heap": 3411
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 137,
           "listeners": 97,
-          "heap": 3497
+          "heap": 3496
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 137,
           "listeners": 97,
-          "heap": 3623
+          "heap": 3622
         }
       ]
     },
@@ -932,21 +986,21 @@
           "roots": 0,
           "nodes": 196,
           "listeners": 69,
-          "heap": 3434
+          "heap": 3433
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 196,
           "listeners": 69,
-          "heap": 3506
+          "heap": 3505
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 196,
           "listeners": 69,
-          "heap": 3668
+          "heap": 3666
         }
       ]
     },
@@ -959,7 +1013,7 @@
           "roots": 0,
           "nodes": 633,
           "listeners": 226,
-          "heap": 6525
+          "heap": 6543
         },
         {
           "round": 6,
@@ -993,7 +1047,7 @@
           "roots": 0,
           "nodes": 124,
           "listeners": 75,
-          "heap": 3625
+          "heap": 3624
         },
         {
           "round": 10,
@@ -1001,6 +1055,33 @@
           "nodes": 124,
           "listeners": 75,
           "heap": 3977
+        }
+      ]
+    },
+    {
+      "slug": "rc-progress",
+      "id": "basic",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 74,
+          "listeners": 53,
+          "heap": 2884
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 74,
+          "listeners": 53,
+          "heap": 2948
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 74,
+          "listeners": 53,
+          "heap": 3106
         }
       ]
     },
@@ -1040,14 +1121,14 @@
           "roots": 0,
           "nodes": 77,
           "listeners": 73,
-          "heap": 2783
+          "heap": 2781
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 77,
           "listeners": 73,
-          "heap": 2846
+          "heap": 2850
         },
         {
           "round": 10,
@@ -1067,21 +1148,21 @@
           "roots": 0,
           "nodes": 86,
           "listeners": 57,
-          "heap": 3068
+          "heap": 3070
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 86,
           "listeners": 57,
-          "heap": 3125
+          "heap": 3126
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 86,
           "listeners": 57,
-          "heap": 3289
+          "heap": 3290
         }
       ]
     },
@@ -1101,14 +1182,14 @@
           "roots": 0,
           "nodes": 79,
           "listeners": 52,
-          "heap": 3484
+          "heap": 3481
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 79,
           "listeners": 52,
-          "heap": 3626
+          "heap": 3623
         }
       ]
     },
@@ -1121,21 +1202,21 @@
           "roots": 0,
           "nodes": 196,
           "listeners": 75,
-          "heap": 3944
+          "heap": 3941
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 196,
           "listeners": 75,
-          "heap": 4064
+          "heap": 4063
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 196,
           "listeners": 75,
-          "heap": 4369
+          "heap": 4368
         }
       ]
     },
@@ -1182,14 +1263,14 @@
           "roots": 0,
           "nodes": 76,
           "listeners": 64,
-          "heap": 3981
+          "heap": 3984
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 76,
           "listeners": 64,
-          "heap": 4254
+          "heap": 4253
         }
       ]
     },
@@ -1202,7 +1283,7 @@
           "roots": 0,
           "nodes": 58,
           "listeners": 51,
-          "heap": 2951
+          "heap": 2950
         },
         {
           "round": 6,
@@ -1216,7 +1297,7 @@
           "roots": 0,
           "nodes": 58,
           "listeners": 51,
-          "heap": 3258
+          "heap": 3257
         }
       ]
     },
@@ -1228,22 +1309,22 @@
           "round": 4,
           "roots": 0,
           "nodes": 65,
-          "listeners": 59,
-          "heap": 2666
+          "listeners": 58,
+          "heap": 2665
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 65,
-          "listeners": 59,
-          "heap": 2711
+          "listeners": 58,
+          "heap": 2710
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 65,
-          "listeners": 59,
-          "heap": 2880
+          "listeners": 58,
+          "heap": 2879
         }
       ]
     },
@@ -1263,14 +1344,14 @@
           "roots": 0,
           "nodes": 96,
           "listeners": 57,
-          "heap": 3045
+          "heap": 3042
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 96,
           "listeners": 57,
-          "heap": 3195
+          "heap": 3198
         }
       ]
     },
@@ -1283,21 +1364,21 @@
           "roots": 0,
           "nodes": 55,
           "listeners": 52,
-          "heap": 2788
+          "heap": 2785
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 55,
           "listeners": 52,
-          "heap": 2818
+          "heap": 2814
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 55,
           "listeners": 52,
-          "heap": 2971
+          "heap": 2968
         }
       ]
     },
@@ -1337,21 +1418,21 @@
           "roots": 0,
           "nodes": 778,
           "listeners": 337,
-          "heap": 7098
+          "heap": 7107
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 778,
           "listeners": 337,
-          "heap": 7389
+          "heap": 7395
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 778,
           "listeners": 337,
-          "heap": 8045
+          "heap": 8061
         }
       ]
     },
@@ -1364,21 +1445,21 @@
           "roots": 0,
           "nodes": 1060,
           "listeners": 575,
-          "heap": 14980
+          "heap": 14994
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 1060,
           "listeners": 575,
-          "heap": 15075
+          "heap": 15097
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 1060,
           "listeners": 575,
-          "heap": 15591
+          "heap": 15622
         }
       ]
     },
@@ -1391,21 +1472,21 @@
           "roots": 0,
           "nodes": 1060,
           "listeners": 575,
-          "heap": 14964
+          "heap": 14960
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 1060,
           "listeners": 575,
-          "heap": 15078
+          "heap": 15077
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 1060,
           "listeners": 575,
-          "heap": 15611
+          "heap": 15609
         }
       ]
     },
@@ -1418,7 +1499,7 @@
           "roots": 0,
           "nodes": 96,
           "listeners": 60,
-          "heap": 3135
+          "heap": 3133
         },
         {
           "round": 6,
@@ -1445,21 +1526,21 @@
           "roots": 0,
           "nodes": 84,
           "listeners": 61,
-          "heap": 3037
+          "heap": 3036
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 84,
           "listeners": 61,
-          "heap": 3109
+          "heap": 3108
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 84,
           "listeners": 61,
-          "heap": 3251
+          "heap": 3250
         }
       ]
     },
@@ -1486,7 +1567,7 @@
           "roots": 0,
           "nodes": 57,
           "listeners": 57,
-          "heap": 2995
+          "heap": 2993
         }
       ]
     },
@@ -1540,7 +1621,7 @@
           "roots": 0,
           "nodes": 66,
           "listeners": 68,
-          "heap": 3376
+          "heap": 3374
         }
       ]
     },
@@ -1553,21 +1634,21 @@
           "roots": 0,
           "nodes": 127,
           "listeners": 82,
-          "heap": 4224
+          "heap": 4235
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 127,
           "listeners": 82,
-          "heap": 4341
+          "heap": 4344
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 127,
           "listeners": 82,
-          "heap": 4596
+          "heap": 4592
         }
       ]
     },
@@ -1580,21 +1661,75 @@
           "roots": 0,
           "nodes": 127,
           "listeners": 82,
-          "heap": 4222
+          "heap": 4235
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 127,
           "listeners": 82,
-          "heap": 4336
+          "heap": 4344
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 127,
           "listeners": 82,
-          "heap": 4589
+          "heap": 4597
+        }
+      ]
+    },
+    {
+      "slug": "rc-upload",
+      "id": "basic",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 70,
+          "listeners": 54,
+          "heap": 3099
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 70,
+          "listeners": 54,
+          "heap": 3202
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 70,
+          "listeners": 54,
+          "heap": 3354
+        }
+      ]
+    },
+    {
+      "slug": "rc-upload",
+      "id": "retry",
+      "points": [
+        {
+          "round": 4,
+          "roots": 0,
+          "nodes": 70,
+          "listeners": 54,
+          "heap": 2994
+        },
+        {
+          "round": 6,
+          "roots": 0,
+          "nodes": 70,
+          "listeners": 54,
+          "heap": 3044
+        },
+        {
+          "round": 10,
+          "roots": 0,
+          "nodes": 70,
+          "listeners": 54,
+          "heap": 3222
         }
       ]
     },
@@ -1607,21 +1742,21 @@
           "roots": 0,
           "nodes": 121,
           "listeners": 62,
-          "heap": 3133
+          "heap": 3131
         },
         {
           "round": 6,
           "roots": 0,
           "nodes": 121,
           "listeners": 62,
-          "heap": 3247
+          "heap": 3245
         },
         {
           "round": 10,
           "roots": 0,
           "nodes": 121,
           "listeners": 62,
-          "heap": 3450
+          "heap": 3447
         }
       ]
     }

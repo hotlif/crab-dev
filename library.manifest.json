@@ -390,15 +390,16 @@
             "title": "DatePicker 日期选择器",
             "family": "composite",
             "category": "data-entry",
-            "status": "experimental",
+            "status": "alpha",
             "designCoverage": {
                 "crab": "partial"
             },
             "stability": {
-                "revision": "344cb37cab8e8dabe0fd6d57f85860efcb7bb0b9",
+                "revision": "0812160721b2521a36272385b4dbc50791190b80",
                 "evidence": "docs/alpha-review.md",
                 "p0": 0,
                 "checks": [
+                    "engineering",
                     "behavior"
                 ]
             }
@@ -568,6 +569,26 @@
             },
             "stability": {
                 "revision": "af69e5d5b50ac33d6680df33f04c16a8231f8749",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "engineering",
+                    "behavior"
+                ]
+            }
+        },
+        {
+            "name": "@crab-dev/rc-icon",
+            "path": "components/rc-icon",
+            "title": "Icon 图标",
+            "family": "base",
+            "category": "general",
+            "status": "alpha",
+            "designCoverage": {
+                "crab": "partial"
+            },
+            "stability": {
+                "revision": "0812160721b2521a36272385b4dbc50791190b80",
                 "evidence": "docs/alpha-review.md",
                 "p0": 0,
                 "checks": [
@@ -763,6 +784,26 @@
                 "evidence": "docs/alpha-review.md",
                 "p0": 0,
                 "checks": [
+                    "behavior"
+                ]
+            }
+        },
+        {
+            "name": "@crab-dev/rc-progress",
+            "path": "components/rc-progress",
+            "title": "Progress 进度条",
+            "family": "base",
+            "category": "feedback",
+            "status": "alpha",
+            "designCoverage": {
+                "crab": "partial"
+            },
+            "stability": {
+                "revision": "0812160721b2521a36272385b4dbc50791190b80",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "engineering",
                     "behavior"
                 ]
             }
@@ -1186,6 +1227,26 @@
                 "evidence": "docs/alpha-review.md",
                 "p0": 0,
                 "checks": [
+                    "behavior"
+                ]
+            }
+        },
+        {
+            "name": "@crab-dev/rc-upload",
+            "path": "components/rc-upload",
+            "title": "Upload 上传",
+            "family": "composite",
+            "category": "data-entry",
+            "status": "alpha",
+            "designCoverage": {
+                "crab": "partial"
+            },
+            "stability": {
+                "revision": "0812160721b2521a36272385b4dbc50791190b80",
+                "evidence": "docs/alpha-review.md",
+                "p0": 0,
+                "checks": [
+                    "engineering",
                     "behavior"
                 ]
             }

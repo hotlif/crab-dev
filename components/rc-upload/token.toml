@@ -1,0 +1,25 @@
+[build]
+output = "./src/token.ts"
+prefix = "upload"
+imports = ["@crab-dev/rc-token-semantic"]
+
+[token]
+root.font-size = "$ref(typography.body.font-size)"
+root.line-height = "$ref(typography.body.line-height)"
+root.color = "$ref(color.text.primary)"
+root.gap = "$ref(space.component-gap)"
+hint.font-size = "$ref(typography.caption.font-size)"
+hint.color = "$ref(color.text.secondary)"
+drop.border-color = "$ref(color.border.default)"
+drop.border-color-focus = "$ref(color.brand.primary)"
+drop.background-color = "$ref(color.background.sunken)"
+drop.background-color-active = "$ref(color.state.dragged)"
+drop.transition = "$ref(motion.interaction)"
+drop.padding = "$ref(space.card-padding)"
+drop.border-radius = "$ref(shape.card)"
+row.padding = "$ref(space.control-padding-y)"
+row.border-color = "$ref(color.border.subtle)"
+success.color = "$ref(color.feedback.success.icon)"
+row.color-error = "$ref(color.feedback.error.icon)"
+preview.width = "2.5rem"
+preview.border-radius = "$ref(shape.control)"

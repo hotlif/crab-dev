@@ -1,0 +1,43 @@
+{
+    "id": "rc-icon",
+    "title": "Icon 图标",
+    "summary": "按需导入 SVG 图标，根据周围文字和控件的语义提供合适的名称。",
+    "prerequisite": "安装 @crab-dev/rc-icon。第二步还使用 @crab-dev/rc-button 和 useState。",
+    "steps": [
+        {
+            "id": "step-1",
+            "title": "给独立图标命名",
+            "goal": "使用具名导出引入文件图标，用 label 说明图形的含义。",
+            "why": "图标单独传达信息时，读屏软件需要一个简洁的替代名称。",
+            "instruction": "查看文件轮廓，用浏览器无障碍面板检查名称。",
+            "expected": "图标边长为 24 像素，无障碍树中有名为“文件”的图像。",
+            "changes": [
+                "从公开入口导入 FileIcon，设置 size 和 label。"
+            ],
+            "source": "rc-icon/step-1.tsx"
+        },
+        {
+            "id": "step-2",
+            "title": "配合按钮文字",
+            "goal": "把查看图标放入展开按钮，让按钮文案承担操作名称。",
+            "why": "按钮已有动作说明。省略图标的 label 可以避免重复朗读。",
+            "instruction": "用 Tab 聚焦“查看摘要”，按 Enter 展开，再按空格收起。",
+            "expected": "摘要随按钮操作显示和隐藏，键盘焦点留在按钮上，图标不会增加焦点停靠点。",
+            "changes": [
+                "将 EyeIcon 传给 Button 的 icon 属性，保持默认装饰模式。",
+                "用同一 open 状态更新按钮文字、aria-expanded 和摘要。"
+            ],
+            "source": "rc-icon/step-2.tsx"
+        }
+    ],
+    "faq": [
+        {
+            "question": "纯图标按钮在哪里设置名称？",
+            "answer": "给 Button 设置 aria-label，例如“下载报告”。保留图标默认的装饰模式，避免同一个动作出现两个名称。"
+        },
+        {
+            "question": "怎样绘制自定义图形？",
+            "answer": "使用默认导出的 Icon，将 SVG 路径数据传给 path。默认画布为 24 × 24，源图尺寸不同时同步设置 viewBox。"
+        }
+    ]
+}

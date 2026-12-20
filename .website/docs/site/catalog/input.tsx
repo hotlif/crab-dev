@@ -7,6 +7,13 @@ export const inputPreviews = {
     "rc-color-picker": <><Box x={50} y={22} w={140} h={108} /><Box x={60} y={32} w={120} h={54} tone="soft" /><path d="M60 86l120-54v54z" className="cc-brand" /><circle cx={146} cy={60} r={6} className="cc-stroke cc-on-brand" />{["brand", "soft", "muted", "border", "text"].map((tone, i) => <Box key={tone} x={60 + i * 25} y={98} w={20} h={20} tone={tone} r={10} />)}</>,
     "rc-cron-picker": <><Box x={36} y={32} w={168} h={88} /><Label x={52} y={55} anchor="start">每天</Label><Box x={50} y={64} w={140} h={30} tone="soft" /><Label y={84} tone="brand">09 : 30</Label><Label y={141}>0 30 9 * * *</Label></>,
     "rc-date-picker": <><Box x={48} y={16} w={144} h={124} /><Label y={39}>2026 年 9 月</Label><path d="M48 50h144" className="cc-stroke cc-border" />{Array.from({ length: 21 }, (_, i) => <g key={i}>{i === 13 && <Box x={66 + i % 7 * 18 - 8} y={56 + Math.floor(i / 7) * 23} w={16} h={20} tone="brand" r={3} />}<text x={66 + i % 7 * 18} y={70 + Math.floor(i / 7) * 23} textAnchor="middle" className={`cc-small cc-${i === 13 ? "on-brand" : "text"}`}>{i + 1}</text></g>)}</>,
+    "rc-upload": <>
+        <Box x={37} y={20} w={166} h={84} tone="soft" />
+        <path d="M120 62V35m-11 11 11-11 11 11m-28 8v12h34V54" className="cc-stroke cc-brand cc-thick" />
+        <Label y={90} tone="brand">选择文件</Label>
+        <Label x={37} y={130} anchor="start">巡检报告.pdf</Label>
+        <circle cx={192} cy={125} r={10} className="cc-brand" /><Check x={186} y={125} />
+    </>,
     "rc-form": <FormPreview />,
     "rc-line-edit": <><Label x={30} y={53} anchor="start">项目名称</Label><Box x={30} y={65} w={180} h={36} /><Label x={43} y={88} anchor="start">Crab Design</Label><path d="M132 75v16" className="cc-stroke cc-brand" /></>,
     "rc-number-edit": <><Label y={47}>数量</Label><Box x={35} y={61} w={170} h={40} /><path d="M76 61v40m88-40v40" className="cc-stroke cc-border" /><Label x={55} y={87}>−</Label><Label y={87}>24</Label><Label x={184} y={87}>＋</Label></>,

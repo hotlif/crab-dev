@@ -157,6 +157,39 @@ export const demos = [
         "group": "基础与数据"
     },
     {
+        "id": "docs/demos/date-range.demo.tsx",
+        "title": "按日期区间筛选结算记录",
+        "description": "在结算日列选择近 7 天并确认，查看实际匹配的记录。清除筛选后恢复最近 30 天的数据。",
+        "learning": {
+            "components": [
+                "RangePicker",
+                "TablePro"
+            ],
+            "props": [
+                "aria-label",
+                "size",
+                "timeZone",
+                "value",
+                "onValueChange",
+                "fetchColumns",
+                "request",
+                "typeLoaders",
+                "pagination",
+                "filterBar",
+                "showRowNumber"
+            ],
+            "events": [
+                "onValueChange"
+            ],
+            "hasState": true
+        },
+        "sourceCode": "import { useState } from \"@crab-dev/aot-dom\";\nimport { css } from \"@crab-dev/css\";\nimport { RangePicker, type RangePickerValue } from \"@crab-dev/rc-date-picker\";\nimport { type Row } from \"@crab-dev/rc-table\";\nimport TablePro, { type DataTypeLoader, type ProtocolColumnType, type TableDataRequest } from \"@crab-dev/rc-table-pro\";\n\ninterface Settlement extends Row {\n    dataRef: { date: string; count: number; amount: string };\n}\n\nconst zone = \"Asia/Shanghai\";\n\nconst columns: ProtocolColumnType[] = [\n    { name: \"$.date\", title: \"结算日\", dataType: \"dateRange\", width: 268, filterable: true },\n    { name: \"$.count\", title: \"订单数\", dataType: \"number\", width: 108, align: \"right\", filterable: false },\n    { name: \"$.amount\", title: \"入账金额（元）\", dataType: \"text\", width: 160, align: \"right\", filterable: false },\n];\n\nfunction decodeRange(value: string): RangePickerValue | null {\n    if (!value) return null;\n    const [start, end] = value.split(\"/\");\n    return [Temporal.PlainDate.from(start).toZonedDateTime(zone), Temporal.PlainDate.from(end).toZonedDateTime(zone)];\n}\n\nconst loaders: DataTypeLoader\u003cSettlement>[] = [{\n    name: \"dateRange\",\n    render: undefined,\n    editRender: undefined,\n    filterEditor: ({ value, onValueChange }) => (\n        \u003cRangePicker\n            aria-label=\"筛选结算日\"\n            size=\"small\"\n            timeZone={zone}\n            value={decodeRange(value)}\n            onValueChange={range => onValueChange(range?.map(day => day.toPlainDate().toString()).join(\"/\") ?? \"\")}\n        />\n    ),\n}];\n\nconst tableStyle = css`\n    width: 100%;\n    height: 360px;\n`;\n\nexport default function SettlementTable() {\n    const today = Temporal.Now.plainDateISO(zone);\n    const records: Settlement[] = Array.from({ length: 30 }, (_, index) => {\n        const date = today.subtract({ days: index }).toString();\n        const count = 72 + (index * 17) % 61;\n        return { id: date, dataRef: { date, count, amount: (count * 89.5).toFixed(2) } };\n    });\n    const [total, setTotal] = useState(0);\n    const request: TableDataRequest\u003cSettlement> = async ({ filters }) => {\n        // 业务接口接收两个包含端点的 ISO 日历日期，不经 UTC 时间戳转换。\n        const [start, end] = filters[\"$.date\"]?.split(\"/\") ?? [];\n        const rows = start && end\n            ? records.filter(({ dataRef }) => dataRef.date >= start && dataRef.date \u003c= end)\n            : records;\n        setTotal(rows.length);\n        return { rows, total: rows.length };\n    };\n    return (\n        \u003c>\n            \u003cTablePro\u003cSettlement>\n                className={tableStyle}\n                fetchColumns={async () => columns}\n                request={request}\n                typeLoaders={loaders}\n                pagination={false}\n                filterBar\n                showRowNumber={false}\n            />\n            \u003coutput aria-live=\"polite\">共 {total} 个结算日\u003c/output>\n        \u003c/>\n    );\n}\n",
+        "previewPath": "/components/rc-table-pro/workbench/?__wake_demo=docs%2Fdemos%2Fdate-range.demo.tsx",
+        "workbenchPath": "/components/rc-table-pro/workbench/#/components/docs%2Fdemos%2Fdate-range.demo.tsx",
+        "density": "regular",
+        "group": "基础与数据"
+    },
+    {
         "id": "docs/demos/auto-refresh.demo.tsx",
         "title": "自动刷新",
         "description": "autoRefreshInterval 指定轮询间隔（ms），侧边栏同时出现「立即刷新」按钮。此示例每 3 秒自动重新拉取一次数据，模拟实时监控场景。",

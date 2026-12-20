@@ -7,8 +7,8 @@ import { createDocsPreview } from '../../.website/scripts/dev/preview-docs.mjs';
 import { resolveYarnEntry, runYarn } from '../../scripts/package-manager.mjs';
 import { configureBrowserEnvironment } from '../../scripts/visual/browser-environment.mjs';
 import { loadLibraryManifest } from '../../scripts/library-manifest.mjs';
-import { assertCoverage, assertPrepared, planFor, samples, scenarios, viewport } from './config.mjs';
-import { appendHistory, metricsFor } from './policy.mjs';
+import { assertCoverage, assertPrepared, planFor, referencePlan, samples, viewport } from './config.mjs';
+import { appendHistory, baselineFor, metricsFor } from './policy.mjs';
 import { snapshot } from './comment.mjs';
 import { measure } from './scenarios.mjs';
 
@@ -20,10 +20,9 @@ const packageName = option('--package');
 const selected = planFor(packageName, args.includes('--record'));
 const out = resolve(option('--out') ?? (packageName ? '.tmp/performance-local/' + selected[0].slug : '.tmp/performance'));
 const git = (...flags) => execFileSync('git', flags, { cwd: root, encoding: 'utf8' }).trim();
-// A new package has no base workbench. Enforce its absolute limits on the head.
-const existing = new Set((await loadLibraryManifest({ root })).packages.map(entry => entry.slug));
-const added = args.includes('--measure-only') ? [...new Set(scenarios.map(s => s.slug))].filter(slug => !existing.has(slug)) : [];
-const plan = selected.filter(s => !added.includes(s.slug));
+const { plan, added, addedScenarios } = args.includes('--measure-only') && root !== resolve('.')
+    ? referencePlan(selected, (await loadLibraryManifest({ root })).packages)
+    : { plan: selected, added: [], addedScenarios: [] };
 const slugs = [...new Set(plan.map(s => s.slug))];
 const revision = git('rev-parse', 'HEAD');
 const baseline = option('--baseline') ? JSON.parse(await readFile(option('--baseline'), 'utf8')) : null;
@@ -119,7 +118,7 @@ const { chromium } = await import('@playwright/test');
 const browser = await chromium.launch({ executablePath: process.env.CRAB_TEST_BROWSER_PATH || undefined });
 const environment = [platform(), arch(), 'Chromium', browser.version(), viewport.width + '×' + viewport.height].join(' · ');
 const errors = [];
-const run = { revision, environment, date: new Date().toISOString(), base: baseline?.revision ?? null, added, results: [] };
+const run = { revision, environment, date: new Date().toISOString(), base: baseline?.revision ?? null, added, addedScenarios, results: [] };
 try {
     if (baseline && baseline.environment !== environment) throw Error('Incompatible baseline environment');
     for (const scenario of plan) {
@@ -133,11 +132,7 @@ try {
             continue;
         }
         await writeFile(resolve(out, scenario.slug + '-' + scenario.id + '.json'), JSON.stringify(result));
-        if (baseline && !baseline.added?.includes(result.slug)) {
-            const previous = metricsFor(result.slug, baseline).filter(m => m.scenario.id === result.id);
-            if (previous.length !== scenario.metrics.length) throw Error('Missing baseline for ' + result.slug);
-            result.baseline = Object.fromEntries(previous.map(m => [m.key, m.value]));
-        }
+        if (baseline) result.baseline = baselineFor(scenario, baseline);
         run.results.push(result);
     }
 } finally {
@@ -149,7 +144,7 @@ if (errors.length) {
     await writeFile(resolve(out, 'comment.json'), JSON.stringify({ revision, base: run.base, errors }));
     throw Error(message);
 }
-const measurements = slugs.flatMap(slug => metricsFor(slug, run));
+const measurements = slugs.flatMap(slug => metricsFor(slug, run, plan));
 await writeFile(resolve(out, 'comment.json'), JSON.stringify(snapshot(run, measurements)));
 const failures = measurements.filter(m => !m.pass);
 const summary = ['# 组件性能报告', '', environment + ' · ' + revision, '',

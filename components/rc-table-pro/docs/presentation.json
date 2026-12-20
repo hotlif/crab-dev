@@ -20,6 +20,7 @@
                 "basic.demo.tsx",
                 "visual-states.demo.tsx",
                 "type-loaders.demo.tsx",
+                "date-range.demo.tsx",
                 "auto-refresh.demo.tsx",
                 "refresh.demo.tsx",
                 "remote-blocks.demo.tsx"

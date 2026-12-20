@@ -3,7 +3,7 @@ import { useLocale } from '@crab-dev/rc-config-provider';
 import { css, cx } from '@crab-dev/css';
 import { usePresence } from '@crab-dev/rc-hooks';
 import { type DOMEvent, useState } from '@crab-dev/aot-dom';
-import { CloseIcon, ErrorIcon, InfoIcon, SuccessIcon, WarningIcon } from './icons.js';
+import { CloseIcon, ErrorIcon, InfoIcon, SuccessIcon, WarningIcon } from '@crab-dev/rc-icon';
 import token from './token.js';
 import type { AlertProps, AlertType } from './types.js';
 import { baseStyle, successStyle, warningStyle, errorStyle, infoStyle, successIconStyle, warningIconStyle, errorIconStyle, infoIconStyle, iconStyle, iconWithTitleStyle, contentStyle, titleStyle, closeButtonStyle, closeButtonWithTitleStyle, closeIconStyle } from "./alert.styles.js";
