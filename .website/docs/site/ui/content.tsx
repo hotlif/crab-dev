@@ -216,7 +216,7 @@ function PackageName({ slug, theme }: { slug: string; theme: string }) {
                 icon={<SiteIcon name="copy" />} onClick={() => copy(name)} />
         </span>
         {info && <Button appearance="text" size="s" className={readingStyles.version} aria-haspopup="dialog" title="查看稳定性与性能报告" onClick={() => setOpen(true)}>
-            v{info.planned ?? info.version} · {info.planned ? "计划" : info.status === "rc" ? "RC" : info.status.charAt(0).toUpperCase() + info.status.slice(1)}
+            v{info.planned ?? info.version} · {info.planned ? "计划" : "评级 " + (info.status === "rc" ? "RC" : info.status.charAt(0).toUpperCase() + info.status.slice(1))}
         </Button>}
         {gzipBytes !== undefined && (
             <span className={readingStyles.componentSize}

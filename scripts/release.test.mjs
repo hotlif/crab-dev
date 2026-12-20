@@ -22,7 +22,7 @@ function plan(version, status, type = "patch") {
     })) };
     const metadata = [{ name, status }, { name: spin, status: "experimental" }, { name: icon, status: "beta" }];
     const changes = type ? [{ id: "example", summary: "Example", releases: [{ name: type === "dependency" ? spin : name, type: type === "dependency" ? "patch" : type }] }] : [];
-    return componentReleasePlan(changes, packages, config, metadata).releases
+    return componentReleasePlan(changes, packages, config, metadata, "stable").releases
         .filter(r => r.type !== "none").map(r => [r.name, r.newVersion, r.tag]);
 }
 
@@ -50,7 +50,7 @@ test("release guards retain exact workspace dependencies and reject ungraded or 
     const metadata = [{ name, status: "alpha" }, { name: spin, status: "stable" }];
     const verify = (version, range = "workspace:*", policyConfig = config) => policy.assertComponentVersions([
         { name, version, dependencies: { [spin]: range } }, { name: spin, version: "3.5.1" },
-    ], policyConfig, { metadata, publishing: true });
+    ], policyConfig, { metadata, publishing: true, ceiling: "stable" });
     assert.doesNotThrow(() => verify("4.0.0-alpha.2"));
     for (const version of ["2.0.0", "3.0.0", "4.0.0", "4.0.0-alpha.0", "4.0.0-beta.1", "4.0.0-alpha.01"]) {
         assert.throws(() => verify(version), /rc-button/);
@@ -72,6 +72,7 @@ test("promotion PRs must come from the immediate upstream channel in this reposi
 
 test("publish only the current branch, with exact dependency versions and explicit npm tags", async () => {
     const { publishPlan } = await import("./publish-packages.mjs");
+    const enabled = (packages, channel, existing) => publishPlan(packages, channel, existing, "stable");
     const entry = (name, status, version, dependencies = {}) => ({ name, status, packageJson: { name, version, dependencies } });
     const packages = [
         entry(name, "alpha", "4.0.0-alpha.2", { [spin]: "workspace:*" }),
@@ -79,17 +80,17 @@ test("publish only the current branch, with exact dependency versions and explic
         entry(icon, "stable", "3.2.0"),
     ];
     const existing = new Set([spin + "@4.0.0-experimental.1"]);
-    assert.deepEqual(publishPlan(packages, "alpha", existing).ready, []);
-    assert.deepEqual(publishPlan(packages, "alpha", existing).pending, [name]);
-    assert.deepEqual(publishPlan(packages, "stable", existing).ready, [{ name: icon, version: "3.2.0", tag: "latest" }]);
+    assert.deepEqual(enabled(packages, "alpha", existing).ready, []);
+    assert.deepEqual(enabled(packages, "alpha", existing).pending, [name]);
+    assert.deepEqual(enabled(packages, "stable", existing).ready, [{ name: icon, version: "3.2.0", tag: "latest" }]);
     existing.add(spin + "@4.0.0-experimental.2");
-    assert.deepEqual(publishPlan(packages, "alpha", existing).ready, [{ name, version: "4.0.0-alpha.2", tag: "alpha" }]);
-    assert.deepEqual(publishPlan(packages, "experimental", existing).ready, []);
-    assert.throws(() => publishPlan(packages, "canary", existing), /channel/);
+    assert.deepEqual(enabled(packages, "alpha", existing).ready, [{ name, version: "4.0.0-alpha.2", tag: "alpha" }]);
+    assert.deepEqual(enabled(packages, "experimental", existing).ready, []);
+    assert.throws(() => enabled(packages, "canary", existing), /channel/);
     packages[1] = entry(spin, "alpha", "4.0.0-alpha.1");
-    assert.deepEqual(publishPlan(packages, "alpha", existing).ready.map(item => item.name), [spin, name]);
+    assert.deepEqual(enabled(packages, "alpha", existing).ready.map(item => item.name), [spin, name]);
     packages[0].status = "stable";
-    assert.throws(() => publishPlan(packages, "stable", existing), /rc-button/);
+    assert.throws(() => enabled(packages, "stable", existing), /rc-button/);
 });
 
 test("the Test workflow gates every promotion and the token is confined to publishing", async () => {
@@ -129,9 +130,10 @@ test("the full component graph can finish through adjacent promotions and retrie
     const { readReleasePlan } = await import("./version-packages.mjs");
     const { loadLibraryManifest } = await import("./library-manifest.mjs");
     const { publishPlan } = await import("./publish-packages.mjs");
-    const { plan } = await readReleasePlan();
-    const versions = new Map(plan.releases.map(r => [r.name, r.newVersion]));
+    const { plan, packages: workspaces } = await readReleasePlan();
     const { packages } = await loadLibraryManifest();
+    const future = componentReleasePlan(plan.changesets, workspaces, config, packages, "stable");
+    const versions = new Map(future.releases.map(r => [r.name, r.newVersion]));
     const existing = new Set();
     for (const pkg of packages) {
         pkg.packageJson.version = versions.get(pkg.name) ?? pkg.packageJson.version;
@@ -141,12 +143,12 @@ test("the full component graph can finish through adjacent promotions and retrie
     do {
         before = existing.size;
         for (const channel of policy.channels) {
-            const { ready } = publishPlan(packages, channel, existing);
+            const { ready } = publishPlan(packages, channel, existing, "stable");
             for (const { name, version } of ready) existing.add(name + "@" + version);
         }
     } while (existing.size !== before);
     assert.equal(existing.size, packages.length);
-    for (const channel of policy.channels) assert.deepEqual(publishPlan(packages, channel, existing), { ready: [], pending: [] });
+    for (const channel of policy.channels) assert.deepEqual(publishPlan(packages, channel, existing, "stable"), { ready: [], pending: [] });
 });
 
 test("only maintained public engineering presets are eligible for stable publication", async () => {
@@ -177,8 +179,48 @@ test("CI previews the exact tag, version and branch before and after versioning"
     assert.match(planned, /rc-button.*4\.0\.0-experimental\.1.*experimental.*experimental/);
     assert.doesNotMatch(planned, /latest|rc-spin|rc-icon/);
     inventory[0].packageJson.version = "4.0.0-experimental.1";
-    const versioned = releaseSummary(inventory, []);
+    const versioned = releaseSummary(inventory, [], "stable");
     assert.match(versioned, /rc-button.*4\.0\.0-experimental\.1.*experimental.*experimental/);
     assert.match(versioned, /rc-spin.*3\.0\.2.*stable.*latest/);
     assert.doesNotMatch(versioned, /rc-icon/);
+});
+
+test("the v4 rollout publishes every active component on experimental without changing its grade", async () => {
+    const { readReleasePlan } = await import("./version-packages.mjs");
+    const { loadLibraryManifest } = await import("./library-manifest.mjs");
+    const { publishPlan } = await import("./publish-packages.mjs");
+    const { packages } = await loadLibraryManifest();
+    const { plan } = await readReleasePlan();
+    const versions = new Map(plan.releases.filter(r => r.type !== "none").map(r => [r.name, r]));
+    const active = packages.filter(p => p.status !== "deprecated");
+    for (const pkg of active) {
+        const change = versions.get(pkg.name);
+        if (change) assert.equal(change.tag, "experimental", pkg.name);
+        const version = change?.newVersion ?? pkg.packageJson.version;
+        if (pkg.packageJson.version === "3.0.1") assert.equal(version, "4.0.0-experimental.1", pkg.name);
+        assert.equal(policy.parseVersion(version).channel, "experimental");
+        pkg.packageJson.version = version;
+    }
+    const grades = active.map(p => p.status);
+    const { releaseSummary } = await import("./check-release.mjs");
+    assert.match(releaseSummary(active, []), /alpha.*experimental.*experimental/);
+    const { ready, pending } = publishPlan(active, "experimental", new Set());
+    assert.deepEqual(pending, []);
+    assert.equal(ready.length, active.length);
+    assert.ok(ready.every(r => r.tag === "experimental"));
+    assert.deepEqual(active.map(p => p.status), grades);
+    for (const channel of ["alpha", "beta", "rc", "stable"]) {
+        assert.throws(() => publishPlan(active, channel, new Set()), /paused/);
+    }
+});
+
+test("a higher grade alone does not publish a new experimental release", () => {
+    const pkg = { name, version: "4.0.0-experimental.1" };
+    const packages = { ...all, packages: [{ ...all.packages.find(p => p.packageJson.name === name), packageJson: pkg }] };
+    const metadata = [{ name, status: "alpha" }];
+    const changes = [{ id: "example", summary: "Example", releases: [{ name, type: "patch" }] }];
+    assert.deepEqual(componentReleasePlan([], packages, config, metadata).releases, []);
+    assert.equal(componentReleasePlan(changes, packages, config, metadata).releases[0].newVersion, "4.0.0-experimental.2");
+    assert.doesNotThrow(() => policy.assertComponentVersions([pkg], config, { metadata, publishing: true }));
+    assert.throws(() => policy.assertComponentVersions([{ ...pkg, version: "4.0.0-alpha.1" }], config, { metadata, publishing: true }), /does not match/);
 });

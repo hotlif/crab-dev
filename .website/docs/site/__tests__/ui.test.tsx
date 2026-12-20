@@ -265,7 +265,8 @@ describe("Wake 文档展示适配器", () => {
             expect(screen.getByText(/^v\d+\.\d+\.\d+/)).toBeTruthy();
             await fireEvent.click(screen.getByRole("button", { name: "复制安装命令" }));
             const info = componentInfo["rc-hooks"];
-            expect(copied).toBe("yarn add @crab-dev/rc-hooks@" + (info.status === "stable" ? "latest" : info.status));
+            expect(info.tag).toBe("experimental");
+            expect(copied).toBe("yarn add @crab-dev/rc-hooks@experimental");
             expect(screen.getByText(/^v\d+\.\d+\.\d+/).textContent).toContain(info.planned ?? info.version);
         } finally {
             if (previous) Object.defineProperty(navigator, "clipboard", previous);

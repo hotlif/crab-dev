@@ -83,7 +83,7 @@ Turbo 保持严格环境模式，仅透传构建线程、临时目录与浏览�
 
 开发分支是 `experimental`。每个包独立计算语义版本。组件依赖使用 `workspace:*`，Yarn 打包时替换为依赖包的精确版本。工程预设使用 `workspace:^`。Changeset 只列出改动包，多个记录取该包的最高变更级别。依赖精确版本变化时，运行时使用方也会更新。
 
-先运行 `yarn changeset:plan` 查看版本和 npm 标签，再运行 `yarn check:architecture` 检查依赖。评级变更也会产生版本计划。版本 PR 统一在 `experimental` 生成，合并后按 `experimental → alpha → beta → rc → stable` 创建相邻分支的 PR。晋级保留合并提交，不使用压缩或变基。每条分支只发布[对应评级](/guides/stability)的包。跨渠道依赖尚未发布时，该包会等待。其他渠道发布新版本后，CI 自动重试仍在分支头、已通过 Test 的等待任务。若仍有等待项，检查依赖所在分支的发布结果，再重跑原分支最新的 Test。
+先运行 `yarn changeset:plan` 查看版本和 npm 标签，再运行 `yarn check:architecture` 检查依赖。版本 PR 在 `experimental` 生成。当前只开放该渠道，评级晋级不会自动开放其他渠道。未来开放下一渠道后，按 `experimental → alpha → beta → rc → stable` 创建相邻分支的 PR，保留合并提交。跨渠道依赖就绪后，CI 会重试仍在分支头且已通过 Test 的等待任务。详见[组件稳定性规范](/guides/stability)。
 
 每项公开变更提供 Changeset，说明用户可观察行为和迁移要求。Changesets 自动准备版本与 Release PR；相同提交通过验证后才由 CI 发布。禁止手工升版建立第二流程或本地 publish。提交使用英文 Conventional Commits，生成文件与来源同次提交。
 

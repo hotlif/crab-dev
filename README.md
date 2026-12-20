@@ -73,6 +73,6 @@ yarn docs:dev
 
 ## 版本与发布
 
-每个组件根据 `library.manifest.json` 的评级独立计版。按 `experimental → alpha → beta → rc → stable` 逐级合并，各分支只发布同级组件。前四级使用同名 npm 标签，Stable 使用 `latest`。执行 `yarn changeset:plan` 预览版本，详见[发布约定](.changeset/README.md)。
+4.0 首轮只开放 npm 的 `experimental` 渠道，所有组件统一使用 `4.0.0-experimental.1`。组件评级独立保留。后续按 `experimental → alpha → beta → rc → stable` 逐级开放渠道，各包仍独立计版。执行 `yarn changeset:plan` 预览版本，详见[发布约定](.changeset/README.md)。
 
 Changeset 描述用户可观察的变更和迁移要求，由 CI 准备版本 Release PR，并在同一提交通过验证后发布。不要手工升版建立第二条流程或本地执行 publish。审查证据保留提交/产物指纹和实际范围，历史通过不代表当前全库完成。

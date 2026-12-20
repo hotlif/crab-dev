@@ -1,4 +1,4 @@
-import { npmTag } from "../../../scripts/component-versions.mjs";
+import { npmTag, releaseChannel } from "../../../scripts/component-versions.mjs";
 import { readReleasePlan } from "../../../scripts/version-packages.mjs";
 import { GENERATED_MARKER, normalizeNewlines, serialize } from "./format.mjs";
 
@@ -168,7 +168,7 @@ export const stability: Record<string, {
         const product = manifest.packages.find(item => item.slug === slug);
         components[slug] = {
             title: product.title, version: product.packageJson.version, status: product.status,
-            tag: product.status === "deprecated" ? null : npmTag(product.status),
+            tag: product.status === "deprecated" ? null : npmTag(releaseChannel(product.status)),
             planned: planned.get(product.name),
             category: manifest.categories.find(item => item.id === product.category).title,
             description: componentDescriptions[slug],
