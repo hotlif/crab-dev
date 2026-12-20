@@ -1,10 +1,10 @@
 {
-  "name": "canary-quality-gate",
+  "name": "experimental-quality-gate",
   "target": "branch",
   "enforcement": "active",
   "bypass_actors": [],
   "conditions": {
-    "ref_name": { "include": ["refs/heads/canary"], "exclude": [] }
+    "ref_name": { "include": ["refs/heads/experimental"], "exclude": [] }
   },
   "rules": [
     { "type": "deletion" },
@@ -17,7 +17,7 @@
         "required_review_thread_resolution": false,
         "require_code_owner_review": false,
         "dismiss_stale_reviews_on_push": false,
-        "allowed_merge_methods": ["merge", "squash", "rebase"]
+        "allowed_merge_methods": ["merge"]
       }
     },
     {

@@ -1,0 +1,33 @@
+name: Resume waiting releases
+
+on:
+  workflow_run:
+    workflows: ["Test"]
+    types: [completed]
+    branches: [experimental, alpha, beta, rc, stable]
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  resume:
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/verify.yml'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Never load scripts or artifacts from the triggering branch.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const { resumeReleases } = await import(process.env.GITHUB_WORKSPACE + '/scripts/resume-releases.mjs');
+            await resumeReleases(github, context);

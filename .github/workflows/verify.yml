@@ -2,7 +2,7 @@ name: Test
 
 on:
   push:
-    branches: ["canary"]
+    branches: [experimental, alpha, beta, rc, stable]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   merge_group:
@@ -10,7 +10,7 @@ on:
 
 concurrency:
   group: test-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 permissions:
   contents: read
@@ -65,6 +65,10 @@ jobs:
           corepack enable
           corepack install
           yarn install --immutable
+      - name: Verify release plan and promotion source
+        if: matrix.revision == 'current'
+        working-directory: current
+        run: yarn node scripts/check-release.mjs --ci
       - name: Require a performance task for every product package
         if: matrix.revision == 'current'
         working-directory: current
@@ -246,3 +250,17 @@ jobs:
             const comparison = read('metrics/performance/comment.json');
             const memory = read('memory/lifecycle.json');
             checkEvidence(comparison, memory, process.env.HEAD_SHA, process.env.BASE_SHA);
+
+  release:
+    needs: quality
+    if: github.event_name == 'push' && needs.quality.result == 'success'
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/release.yml
+    with:
+      verified-sha: ${{ github.sha }}
+      quality-result: ${{ needs.quality.result }}
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
