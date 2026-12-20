@@ -6,6 +6,16 @@ import { readWorkspaceManifests } from "./check-commands.mjs";
 export const componentRange = "workspace:*";
 export const channels = ["experimental", "alpha", "beta", "rc", "stable"];
 
+// Open channels in order. A quality review alone never opens an npm channel.
+export const releaseCeiling = "experimental";
+
+export function releaseChannel(status, ceiling = releaseCeiling) {
+    const grade = channels.indexOf(status);
+    const limit = channels.indexOf(ceiling);
+    if (grade < 0 || limit < 0) throw new Error("Invalid release channel: " + status + " / " + ceiling);
+    return channels[Math.min(grade, limit)];
+}
+
 export function npmTag(status) {
     if (!channels.includes(status)) throw new Error("No publishing channel for " + status);
     return status === "stable" ? "latest" : status;
@@ -20,7 +30,7 @@ export function parseVersion(version) {
     return { base: match.slice(1, 4).join("."), channel: match[4] ?? "stable", sequence: Number(match[5] ?? 0) };
 }
 
-export function assertComponentVersions(packages, config, { metadata, publishing = false }) {
+export function assertComponentVersions(packages, config, { metadata, publishing = false, ceiling = releaseCeiling }) {
     if (config.fixed?.length || config.linked?.length) throw new Error("Remove fixed and linked release groups.");
     if (config.ignore?.length) throw new Error("Changesets ignore must remain empty.");
     const grades = new Map(metadata.map(p => [p.name, p.status]));
@@ -33,8 +43,8 @@ export function assertComponentVersions(packages, config, { metadata, publishing
             const { base, channel } = parseVersion(pkg.version);
             if (Number(base.split(".")[0]) < 3 || base === "3.0.0") throw new Error("Reserved version " + pkg.version);
             if (status === "deprecated") continue;
-            npmTag(status);
-            if (publishing && channel !== status) throw new Error(pkg.version + " does not match " + status);
+            const target = releaseChannel(status, ceiling);
+            if (publishing && channel !== target) throw new Error(pkg.version + " does not match " + target);
         } catch (error) {
             throw new Error(pkg.name + ": " + error.message);
         }

@@ -1,4 +1,4 @@
-import { channels } from "./component-versions.mjs";
+import { channels, releaseChannel } from "./component-versions.mjs";
 
 function markedJob(jobs, marker) {
     return jobs.find(job => job.name === "release / release" && job.conclusion === "success"
@@ -29,7 +29,7 @@ export async function resumeReleases(github, context) {
     if (!markedJob(completed, "Published new versions")) return;
     const candidates = [];
     for (const branch of channels) {
-        if (branch === trigger.head_branch) continue;
+        if (branch === trigger.head_branch || releaseChannel(branch) !== branch) continue;
         const { data } = await actions.listWorkflowRuns({ ...repo, workflow_id: trigger.workflow_id, branch, event: "push", per_page: 1 });
         const [run] = data.workflow_runs;
         if (run?.conclusion !== "success") continue;

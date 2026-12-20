@@ -7,41 +7,41 @@ import { readConfig } from "@changesets/config";
 import { readPreState } from "@changesets/pre";
 import { readChangesets } from "@changesets/read";
 import { getPackages } from "@manypkg/get-packages";
-import { channels, checkComponentVersions, npmTag, parseVersion } from "./component-versions.mjs";
+import { channels, checkComponentVersions, npmTag, parseVersion, releaseChannel } from "./component-versions.mjs";
 import { readLibraryMetadata, repositoryRoot } from "./library-manifest.mjs";
 
 // A review can promote a package without a source edit. The action must see a
 // changeset before it decides whether to open a version PR.
-export function channelChanges(changesets, packages, metadata) {
+export function channelChanges(changesets, packages, metadata, ceiling) {
     const declared = new Set(changesets.flatMap(change => change.releases.map(r => r.name)));
     const current = new Map(packages.packages.map(({ packageJson: pkg }) => [pkg.name, pkg.version]));
     const releases = [];
     for (const { name, status } of metadata) {
         if (status === "deprecated") continue;
         const { channel } = parseVersion(current.get(name));
-        if (channel !== status && !declared.has(name)) releases.push({ name, type: "patch" });
+        if (channel !== releaseChannel(status, ceiling) && !declared.has(name)) releases.push({ name, type: "patch" });
     }
-    return { id: "component-channel-transition", summary: "按组件稳定性评审结果更新 npm 发布渠道。", releases };
+    return { id: "component-channel-transition", summary: "按组件评级和已开放的 npm 渠道更新版本。", releases };
 }
 
-export function componentReleasePlan(changesets, packages, config, metadata) {
-    const changes = channelChanges(changesets, packages, metadata);
+export function componentReleasePlan(changesets, packages, config, metadata, ceiling) {
+    const changes = channelChanges(changesets, packages, metadata, ceiling);
     const plan = assembleReleasePlan(changes.releases.length ? [...changesets, changes] : changesets, packages, config);
     const statuses = new Map(metadata.map(item => [item.name, item.status]));
     for (const item of plan.releases) {
         if (item.type === "none" || !statuses.has(item.name)) continue;
-        const status = statuses.get(item.name);
-        item.tag = npmTag(status);
+        const channel = releaseChannel(statuses.get(item.name), ceiling);
+        item.tag = npmTag(channel);
         const previous = parseVersion(item.oldVersion);
         // Changesets calculates the semver base, including bumps from exact
         // workspace dependencies. Only the channel owns the prerelease counter.
         const sameBase = item.newVersion === previous.base;
-        if (sameBase && channels.indexOf(status) < channels.indexOf(previous.channel)) {
+        if (sameBase && channels.indexOf(channel) < channels.indexOf(previous.channel)) {
             throw new Error(item.name + ": channel demotion requires a new version base");
         }
-        if (status !== "stable") {
-            const number = sameBase && status === previous.channel ? previous.sequence + 1 : 1;
-            item.newVersion += "-" + status + "." + number;
+        if (channel !== "stable") {
+            const number = sameBase && channel === previous.channel ? previous.sequence + 1 : 1;
+            item.newVersion += "-" + channel + "." + number;
         }
     }
     return plan;

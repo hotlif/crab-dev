@@ -3,22 +3,23 @@ import { readFile, appendFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { loadLibraryManifest } from "./library-manifest.mjs";
-import { channels, checkComponentVersions, npmTag } from "./component-versions.mjs";
+import { channels, checkComponentVersions, npmTag, releaseChannel } from "./component-versions.mjs";
 import { readReleasePlan } from "./version-packages.mjs";
 
-export function releaseSummary(packages, releases) {
+export function releaseSummary(packages, releases, ceiling) {
     const planned = new Map(releases.filter(r => r.type !== "none").map(r => [r.name, r.newVersion]));
     const rows = [
         releases.length ? "### 组件版本计划" : "### 当前组件版本与发布渠道",
         "仅在对应分支通过验证后尝试发布。此表不代表 npm 已发布。",
         "",
-        "| 组件 | 版本 | 发布分支 | npm dist-tag |",
-        "| --- | --- | --- | --- |",
+        "| 组件 | 版本 | 稳定性评级 | 发布分支 | npm dist-tag |",
+        "| --- | --- | --- | --- | --- |",
     ];
     for (const { name, status, packageJson } of packages) {
         if (status === "deprecated" || (releases.length && !planned.has(name))) continue;
         const version = planned.get(name) ?? packageJson.version;
-        rows.push(`| \`${name}\` | \`${version}\` | \`${status}\` | \`${npmTag(status)}\` |`);
+        const channel = releaseChannel(status, ceiling);
+        rows.push(`| \`${name}\` | \`${version}\` | \`${status}\` | \`${channel}\` | \`${npmTag(channel)}\` |`);
     }
     return rows.join("\n") + "\n";
 }
@@ -76,6 +77,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         }
     } else {
         const channel = verifiedChannel(event);
+        if (releaseChannel(channel) !== channel) {
+            await appendFile(process.env.GITHUB_OUTPUT, "mode=paused\n");
+            console.log("Publishing is paused on " + channel);
+            process.exit(0);
+        }
         if (pending && channel !== "experimental") throw new Error("Promotion contains unversioned changes.");
         if (!pending) await checkComponentVersions({ publishing: true });
         await appendFile(process.env.GITHUB_OUTPUT, "mode=" + (pending ? "version" : "publish") + "\n");

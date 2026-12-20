@@ -3,13 +3,15 @@ import { appendFile, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { verifiedChannel } from "./check-release.mjs";
-import { checkComponentVersions, npmTag, parseVersion } from "./component-versions.mjs";
+import { checkComponentVersions, npmTag, parseVersion, releaseChannel } from "./component-versions.mjs";
 import { loadLibraryManifest, repositoryRoot } from "./library-manifest.mjs";
 import { resolveYarnEntry, runYarn } from "./package-manager.mjs";
 import { readReleasePlan } from "./version-packages.mjs";
 
-export function publishPlan(packages, channel, existing) {
+export function publishPlan(packages, channel, existing, ceiling) {
+    if (releaseChannel(channel, ceiling) !== channel) throw new Error(channel + " publishing is paused");
     const tag = npmTag(channel);
+    const eligible = status => status !== "deprecated" && releaseChannel(status, ceiling) === channel;
     const byName = new Map(packages.map(pkg => [pkg.name, pkg]));
     const ready = [];
     const pending = [];
@@ -20,8 +22,8 @@ export function publishPlan(packages, channel, existing) {
         const { version } = packageJson;
         const id = name + "@" + version;
         if (available.has(id)) return true;
-        if (status !== channel || blocked.has(name)) return false;
-        if (parseVersion(version).channel !== status) throw new Error(name + " cannot publish as " + tag);
+        if (!eligible(status) || blocked.has(name)) return false;
+        if (parseVersion(version).channel !== channel) throw new Error(name + " cannot publish as " + tag);
         if (visiting.has(name)) throw new Error("Circular publishing dependency: " + name);
         visiting.add(name);
         const dependencies = Object.keys({ ...packageJson.dependencies, ...packageJson.peerDependencies, ...packageJson.optionalDependencies });
@@ -36,7 +38,7 @@ export function publishPlan(packages, channel, existing) {
         }
         return complete;
     }
-    for (const pkg of packages) if (pkg.status === channel) visit(pkg);
+    for (const pkg of packages) if (eligible(pkg.status)) visit(pkg);
     return { ready, pending };
 }
 
@@ -73,7 +75,7 @@ async function registryVersions(packages, channel) {
             const record = await response.json();
             if (record.name !== name || !record.versions) throw new Error("Invalid registry response for " + name);
             if (record.versions[packageJson.version]) existing.add(name + "@" + packageJson.version);
-            else if (status === channel) checkTag(packageJson.version, record["dist-tags"]?.[npmTag(channel)]);
+            else if (status !== "deprecated" && releaseChannel(status) === channel) checkTag(packageJson.version, record["dist-tags"]?.[npmTag(channel)]);
         }
     }
     await Promise.all(Array.from({ length: 6 }, worker));
