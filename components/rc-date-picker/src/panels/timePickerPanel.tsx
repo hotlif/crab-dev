@@ -2,7 +2,7 @@ import { usePickerLocale } from '../locale.js';
 import { nowZonedDateTime } from '../temporal.js';
 import { cx } from '@crab-dev/css';
 import Button from '@crab-dev/rc-button';
-import LineEdit from '@crab-dev/rc-line-edit';
+import TimeField, { pad, validPart } from './timeField.js';
 import { bind, useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type Child } from '@crab-dev/aot-dom';
 import TimePickerDial from './timePickerDial.js';
 import {
@@ -32,43 +32,25 @@ export interface TimePickerPanelProps extends Omit<HTMLAttributes<HTMLDivElement
     /** 操作区内容，与模式切换按钮放在同一行。 */
     actions?: Child;
 }
-const pad = (value: number) => String(value).padStart(2, '0');
 
-function TimeField({ value, min, max, label, onChange, onValidityChange }: {
+function PanelField({ value, min, max, label, onChange, onValidityChange }: {
     value: number; min: number; max: number; label: string;
     onChange: (next: number) => void; onValidityChange: (valid: boolean) => void;
 }) {
     const [editing, setEditing] = useState<{ text: string; value: number } | null>(null);
     const text = editing?.value === value ? editing.text : pad(value);
-    const valid = /^\d{1,2}$/.test(text) && Number(text) >= min && Number(text) <= max;
+    const valid = validPart(text, min, max);
     const notifyValidity = (next: boolean) => onValidityChange(next);
     useLayoutEffect(() => { notifyValidity(valid); }, () => [valid]);
     const update = (text: string) => {
-        const valid = /^\d{1,2}$/.test(text) && Number(text) >= min && Number(text) <= max;
+        const valid = validPart(text, min, max);
         setEditing({ text, value: valid ? Number(text) : value });
         onValidityChange(valid);
         if (valid) onChange(Number(text));
     };
     return <div className={timeEditorStyle}>
-        <LineEdit
-            label={label}
-            size="large"
-            data-time-field
-            errorText={!valid ? `${min}–${max}` : undefined}
-            value={text}
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={2}
-            onFocus={event => event.currentTarget.select()}
-            onValueChange={next => update(next)}
-            onBlur={() => { if (valid) setEditing(null); }}
-            onKeyDown={event => {
-                if (event.isComposing || event.keyCode === 229) return;
-                if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-                event.preventDefault();
-                update(String(Math.min(max, Math.max(min, value + (event.key === 'ArrowUp' ? 1 : -1)))));
-            }}
-        />
+        <TimeField label={label} text={text} min={min} max={max} stepFrom={value}
+            onEdit={update} onFinish={() => setEditing(null)} />
     </div>;
 }
 
@@ -149,17 +131,17 @@ export default function TimePickerPanel({
         <h2 className={timeTitleStyle}>{actualMode === 'input' ? messages.enterTime : messages.chooseTime}</h2>
         <div className={timeFieldsStyle} data-mode={actualMode} data-hour-cycle={hourCycle}>
             <div className={timePairStyle}>
-                <div data-time-part="hour" onFocusIn={() => { if (actualMode === 'input') setActivePart('hour'); }}>{actualMode === 'input' ? <TimeField key={hourCycle} value={hour} min={hourCycle === 12 ? 1 : 0} max={hourCycle === 12 ? 12 : 23} label={messages.hour} onChange={next => update('hour', next)} onValidityChange={valid => updateValidity('hour', valid)} />
+                <div data-time-part="hour" onFocusIn={() => { if (actualMode === 'input') setActivePart('hour'); }}>{actualMode === 'input' ? <PanelField key={hourCycle} value={hour} min={hourCycle === 12 ? 1 : 0} max={hourCycle === 12 ? 12 : 23} label={messages.hour} onChange={next => update('hour', next)} onValidityChange={valid => updateValidity('hour', valid)} />
                     : <Button key="hour-toggle" type="button" appearance="text" data-time-field className={timeFieldStyle} aria-label={`${messages.selectHour} ${pad(hour)}`} aria-pressed={activePart === 'hour'} onClick={() => setActivePart('hour')}>{pad(hour)}</Button>}
                 </div>
                 <span aria-hidden="true" className={timeSeparatorStyle}>:</span>
-                <div data-time-part="minute" onFocusIn={() => { if (actualMode === 'input') setActivePart('minute'); }}>{actualMode === 'input' ? <TimeField key="minute" value={resolved.minute} min={0} max={59} label={messages.minute} onChange={next => update('minute', next)} onValidityChange={valid => updateValidity('minute', valid)} />
+                <div data-time-part="minute" onFocusIn={() => { if (actualMode === 'input') setActivePart('minute'); }}>{actualMode === 'input' ? <PanelField key="minute" value={resolved.minute} min={0} max={59} label={messages.minute} onChange={next => update('minute', next)} onValidityChange={valid => updateValidity('minute', valid)} />
                     : <Button key="minute-toggle" ref={minuteRef} type="button" appearance="text" data-time-field className={timeFieldStyle} aria-label={`${messages.selectMinute} ${pad(resolved.minute)}`} aria-pressed={activePart === 'minute'} onClick={() => setActivePart('minute')}>{pad(resolved.minute)}</Button>}
                 </div>
             </div>
             {bind(() => showSeconds && <div className={timePairStyle}>
                 <span aria-hidden="true" className={timeSeparatorStyle}>:</span>
-                <TimeField key="second" value={resolved.second} min={0} max={59} label={messages.second} onChange={next => update('second', next)} onValidityChange={valid => updateValidity('second', valid)} />
+                <PanelField key="second" value={resolved.second} min={0} max={59} label={messages.second} onChange={next => update('second', next)} onValidityChange={valid => updateValidity('second', valid)} />
             </div>, () => [showSeconds])}
             {bind(() => hourCycle === 12 && <div role="radiogroup" aria-label={messages.period} data-period className={timePeriodStyle}>
                 {[false, true].map(pm => <Button key={String(pm)} type="button" appearance="text" role="radio" aria-label={pm ? messages.pm : messages.am} aria-checked={(resolved.hour >= 12) === pm} tabIndex={(resolved.hour >= 12) === pm ? 0 : -1}
