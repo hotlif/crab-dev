@@ -2,10 +2,10 @@
   "$schema": "https://unpkg.com/@changesets/config@4.0.1/schema.json",
   "changelog": ["./changelog.cjs", { "repo": "hotlif/crab-dev" }],
   "commit": false,
-  "fixed": [["@crab-dev/rc-*"]],
+  "fixed": [],
   "linked": [],
-  "access": "restricted",
-  "baseBranch": "canary",
+  "access": "public",
+  "baseBranch": "experimental",
   "updateInternalDependencies": "patch",
   "ignore": [],
   "privatePackages": { "version": false, "tag": false }

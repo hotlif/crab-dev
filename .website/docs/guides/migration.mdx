@@ -7,17 +7,15 @@ status = "experimental"
 
 # 迁移指南
 
-## 统一组件版本
+## 按组件选择发布渠道
 
-首次统一发布的目标是 `3.0.1`。仓库里的 `2.0.0` 仅用于对齐原有组件，npm 上的同名旧版本与新版实现不同。请等目标版本发布后再升级。
-
-先在应用的 `package.json` 中找出所有直接使用的 `@crab-dev/rc-*` 包，一次更新到相同的精确版本。例如只使用按钮、输入框和主题的应用，可以在发布后执行下面的命令。
+从历史统一版本 `3.0.1` 迁移时，在每个组件的质量详情中查看评级和 npm 标签。带「计划」的版本尚未发布。先用 `npm view @crab-dev/rc-button dist-tags` 确认目标渠道已存在，再按需安装。例如选择已经发布到 Alpha 的按钮组件时运行以下命令。
 
 ```sh
-yarn add --exact @crab-dev/rc-button@3.0.1 @crab-dev/rc-line-edit@3.0.1 @crab-dev/rc-theme@3.0.1
+yarn add --exact @crab-dev/rc-button@alpha
 ```
 
-保留按需安装的包集合。检查锁文件中是否还存在旧组件依赖，若有，请一起升级引入它的上游包。Wake、Crab CSS 和 AOT DOM 的工具链版本另行管理，接入方式见下文的“迁入 AOT DOM”。
+预发布渠道需显式指定标签。默认安装读取 `latest`，可能仍为历史版本。组件晋级不会改变已安装的精确版本，切换渠道前请核对变更日志和锁文件。分支晋级顺序见[组件稳定性规范](/guides/stability)。
 
 ## Dialog 默认尺寸
 

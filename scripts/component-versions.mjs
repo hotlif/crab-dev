@@ -1,40 +1,53 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { repositoryRoot } from "./library-manifest.mjs";
+import { readLibraryMetadata, repositoryRoot } from "./library-manifest.mjs";
 import { readWorkspaceManifests } from "./check-commands.mjs";
 
 export const componentRange = "workspace:*";
-export const baseline = "2.0.0";
-export const firstRelease = "3.0.1";
+export const channels = ["experimental", "alpha", "beta", "rc", "stable"];
 
-export function assertComponentVersions(packages, config, { publishing = false } = {}) {
-    if (JSON.stringify(config.fixed) !== JSON.stringify([["@crab-dev/rc-*"]])) {
-        throw new Error("Changesets fixed must group all @crab-dev/rc-* packages together.");
+export function npmTag(status) {
+    if (!channels.includes(status)) throw new Error("No publishing channel for " + status);
+    return status === "stable" ? "latest" : status;
+}
+
+export function parseVersion(version) {
+    const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([a-z]+)\.([1-9]\d*))?$/.exec(version);
+    if (!match || (match[4] && !channels.slice(0, -1).includes(match[4]))
+        || ![match[1], match[2], match[3], match[5] ?? 0].every(n => Number.isSafeInteger(Number(n)))) {
+        throw new Error("Invalid component version " + version);
     }
-    if (config.ignore?.length) throw new Error("Changesets ignore must remain empty for synchronized releases.");
+    return { base: match.slice(1, 4).join("."), channel: match[4] ?? "stable", sequence: Number(match[5] ?? 0) };
+}
+
+export function assertComponentVersions(packages, config, { metadata, publishing = false }) {
+    if (config.fixed?.length || config.linked?.length) throw new Error("Remove fixed and linked release groups.");
+    if (config.ignore?.length) throw new Error("Changesets ignore must remain empty.");
+    const grades = new Map(metadata.map(p => [p.name, p.status]));
     const components = packages.filter(pkg => pkg.name?.startsWith("@crab-dev/rc-"));
-    const version = components[0]?.version;
-    if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) throw new Error("Expected a stable Crab UI version.");
-    // 2.0.0 already exists for rc-token-semantic. Skip 3.0.0 for the first coordinated release.
-    if ((publishing || version !== baseline) && (Number(version.split(".")[0]) < 3 || version === "3.0.0")) {
-        throw new Error(`Crab UI ${version} cannot be published. The first shared release is ${firstRelease}.`);
-    }
-    const names = new Set(components.map(pkg => pkg.name));
+    if (components.length !== grades.size || grades.size !== metadata.length) throw new Error("Incomplete component inventory");
     for (const pkg of components) {
-        if (pkg.private || pkg.version !== version) {
-            throw new Error(`${pkg.name} must be public and match Crab UI ${version}, got ${pkg.version}.`);
+        const status = grades.get(pkg.name);
+        try {
+            if (pkg.private) throw new Error("Component must be public");
+            const { base, channel } = parseVersion(pkg.version);
+            if (Number(base.split(".")[0]) < 3 || base === "3.0.0") throw new Error("Reserved version " + pkg.version);
+            if (status === "deprecated") continue;
+            npmTag(status);
+            if (publishing && channel !== status) throw new Error(pkg.version + " does not match " + status);
+        } catch (error) {
+            throw new Error(pkg.name + ": " + error.message);
         }
     }
     for (const pkg of packages) {
         for (const field of ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies", "resolutions"]) {
             for (const [name, value] of Object.entries(pkg[field] ?? {})) {
-                if (names.has(name) && value !== componentRange) {
+                if (grades.has(name) && value !== componentRange) {
                     throw new Error(`${pkg.name ?? "root"}: ${field}.${name} must use ${componentRange}.`);
                 }
             }
         }
     }
-    return version;
 }
 
 export async function checkComponentVersions({ root = repositoryRoot, publishing = false } = {}) {
@@ -46,5 +59,6 @@ export async function checkComponentVersions({ root = repositoryRoot, publishing
             throw new Error(`${path} must match the @crab-dev/rc-* release group.`);
         }
     }
-    return assertComponentVersions([rootPackage, ...workspaces.map(entry => entry.packageJson)], config, { publishing });
+    const metadata = readLibraryMetadata({ root }).packages;
+    assertComponentVersions([rootPackage, ...workspaces.map(entry => entry.packageJson)], config, { metadata, publishing });
 }

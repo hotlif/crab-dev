@@ -1,3 +1,5 @@
+import { npmTag } from "../../../scripts/component-versions.mjs";
+import { readReleasePlan } from "../../../scripts/version-packages.mjs";
 import { GENERATED_MARKER, normalizeNewlines, serialize } from "./format.mjs";
 
 import { createUsageSource } from "./usage-source.mjs";
@@ -58,6 +60,8 @@ function createComponentPreviews(records) {
 async function generateDocsBatch({ check: checkOnly = false } = {}) {
     const emitFile = (...args) => emitGeneratedFile(...args, { check: checkOnly });
     const manifest = await loadLibraryManifest();
+    const { plan } = await readReleasePlan();
+    const planned = new Map(plan.releases.filter(r => r.type !== "none").map(r => [r.name, r.newVersion]));
     const titles = new Map(manifest.packages.map(item => [item.slug, item.title]));
     // Dev regeneration reuses this module; read authored JSON again each run.
     const [componentGuides, componentDescriptions] = await Promise.all([
@@ -164,6 +168,8 @@ export const stability: Record<string, {
         const product = manifest.packages.find(item => item.slug === slug);
         components[slug] = {
             title: product.title, version: product.packageJson.version, status: product.status,
+            tag: product.status === "deprecated" ? null : npmTag(product.status),
+            planned: planned.get(product.name),
             category: manifest.categories.find(item => item.id === product.category).title,
             description: componentDescriptions[slug],
         };
@@ -301,7 +307,7 @@ export const stability: Record<string, {
     outputs.push({
         filePath: path.join(generatedDataDirectory, "component-info.ts"),
         content: `// ${GENERATED_MARKER}
-export const componentInfo: Record<string, { title: string; description: string; version: string; status: string; category: string }> = ${serialize(components)};
+export const componentInfo: Record<string, { title: string; description: string; version: string; status: string; tag: string | null; planned?: string; category: string }> = ${serialize(components)};
 `,
     });
     outputs.push({

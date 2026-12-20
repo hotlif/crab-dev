@@ -123,7 +123,7 @@ export async function buildContext(target = ".", { root = repositoryRoot, depend
                 add("@crab-dev/website", "generate:docs", "仅用于刷新 README 库存区域");
                 notes.push("README 是混合文件：库存区域由产品清单生成，其余正文直接维护。");
             }
-            const releaseTarget = within(path, ".changeset") || path === "scripts/check-release.mjs" || path === ".github/workflows/release.yml";
+            const releaseTarget = within(path, ".changeset") || ["scripts/check-release.mjs", "scripts/component-versions.mjs", "scripts/version-packages.mjs", "scripts/publish-packages.mjs", "scripts/resume-releases.mjs", ".github/workflows/release.yml", ".github/workflows/resume-releases.yml"].includes(path);
             if (releaseTarget && path !== releaseGuide.path) documents.push(releaseGuide);
         }
     }
