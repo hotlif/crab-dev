@@ -59,18 +59,21 @@ export const tools = [
         await expect(root.locator('canvas:visible').first()).toBeVisible();
         await expect(root.getByRole('button', { name: '旋转页面' })).toBeEnabled();
     }),
-    scenario('rc-canvas', 'draggable', '拖动卡片后原位置释放命中区域', async (root, page) => {
+    scenario('rc-canvas', 'draggable', '拖动卡片后原位置释放命中区域', async root => {
         const canvas = root.locator('canvas').first();
-        const position = { x: 70, y: 85 };
-        await canvas.hover({ position });
-        await expect(canvas).toHaveCSS('cursor', 'grab');
-        await page.mouse.down();
-        const bounds = await canvas.boundingBox();
-        await page.mouse.move(bounds.x + 200, bounds.y + position.y, { steps: 8 });
-        await page.mouse.up();
-        await canvas.hover({ position });
+        const sourcePosition = { x: 70, y: 85 };
+        const targetPosition = { x: 220, y: 85 };
+        // The docs can restore the fragment as preceding demos finish loading.
+        // Reacquire the card on hover, then let Playwright resolve both points
+        // against the current canvas for a single drag.
+        await expect.poll(async () => {
+            await canvas.hover({ position: sourcePosition });
+            return canvas.evaluate(node => globalThis.getComputedStyle(node).cursor);
+        }).toBe('grab');
+        await canvas.dragTo(canvas, { sourcePosition, targetPosition, steps: 8 });
+        await canvas.hover({ position: sourcePosition });
         await expect(canvas).not.toHaveCSS('cursor', 'grab');
-        await canvas.hover({ position: { x: 200, y: position.y } });
+        await canvas.hover({ position: targetPosition });
         await expect(canvas).toHaveCSS('cursor', 'grab');
     }),
 ];
