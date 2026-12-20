@@ -98,7 +98,10 @@ test("the Test workflow gates every promotion and the token is confined to publi
     const verify = await workflow("verify");
     const release = await workflow("release");
     assert.match(verify, /branches: \[experimental, alpha, beta, rc, stable\]/);
-    assert.match(verify, /needs: quality\n.*needs.quality.result == 'success'/);
+    for (const eol of ["\n", "\r\n"]) {
+        const checkout = verify.replace(/\r?\n/g, eol);
+        assert.match(checkout, /needs: quality\r?\n.*needs\.quality\.result == 'success'/);
+    }
     assert.match(verify, /check-release.mjs --ci/);
     assert.match(release, /workflow_call:/);
     assert.match(release, /pr-base-branch: experimental/);
