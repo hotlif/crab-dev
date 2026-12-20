@@ -275,7 +275,7 @@ function NavigationView({ groups, current, toggleSection, onNavigate, site }: UI
             toggleSection={toggleSection} link={link} />
     ));
     return (
-        <nav ref={root} className={cx(designStyles.navigation, navigationStyles.navigation, responsiveStyles.navigation, "crab-docs-navigation")} aria-label={navigation ? "站点导航" : "文档分类"} onKeyDown={moveNavigationFocus}>
+        <nav ref={root} className={cx(designStyles.navigation, designStyles.selection, navigationStyles.navigation, responsiveStyles.navigation, "crab-docs-navigation")} aria-label={navigation ? "站点导航" : "文档分类"} onKeyDown={moveNavigationFocus}>
             {navigation && navigation.presentation !== "mobile" ? (
                 navigation.category && renderGroups(groupsForCategory(groups, navigation.category))
             ) : navigation ? <>
@@ -386,7 +386,7 @@ export function MobileNavigation({
             }}
         >
             <Drawer
-                className={cx(paletteStyles.dialog, baseStyles.dialog, responsiveStyles.dialog, navigationStyles.mobileDrawer, "crab-docs-dialog crab-docs-mobile-drawer")}
+                className={cx(paletteStyles.surface, baseStyles.dialog, responsiveStyles.dialog, navigationStyles.mobileDrawer, "crab-docs-dialog crab-docs-mobile-drawer")}
                 data-theme={theme.resolved}
                 data-crab-design={design}
                 title={title}

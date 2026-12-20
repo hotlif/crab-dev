@@ -14,7 +14,7 @@ export const layout = css`
         height: ${docs.header};
         z-index: 30;
         background: ${token.color.surface.canvas};
-        border-bottom: ${globalToken.space.px} solid ${token.color.border.subtle};
+        border-bottom: ${globalToken.space.px} solid var(--crab-docs-border);
     }
     & .crab-docs-header.crab-docs-rail {
         display: flex;
@@ -61,7 +61,7 @@ export const layout = css`
         overflow: hidden;
         z-index: 25;
         background: ${token.color.surface.canvas};
-        border-inline-end: ${globalToken.space.px} solid ${token.color.border.subtle};
+        border-inline-end: ${globalToken.space.px} solid var(--crab-docs-border);
     }
     &[data-navigation-open="true"] .crab-docs-sidebar {
         display: flex;
@@ -190,7 +190,7 @@ export const header = css`
         height: ${token.size[36]};
         padding-inline: ${globalToken.space[3]} ${globalToken.space[2]};
         justify-content: start;
-        border: ${globalToken.space.px} solid ${token.color.border.subtle};
+        border: ${globalToken.space.px} solid var(--crab-docs-border);
         border-radius: ${globalToken.space[2]};
         background: ${token.color.surface.low};
         color: ${token.color.text.secondary};
@@ -200,7 +200,7 @@ export const header = css`
     & .crab-docs-search-hint {
         margin-inline-start: auto;
         padding: 1px ${globalToken.space["1-5"]};
-        border: 1px solid ${token.color.border.subtle};
+        border: 1px solid var(--crab-docs-border);
         border-radius: ${globalToken.space["1-5"]};
         background: ${token.color.surface.content};
         color: ${token.color.text.secondary};
@@ -324,7 +324,7 @@ export const headerTools = css`
         height: ${globalToken.space[5]};
         width: 1px;
         margin-inline-end: ${globalToken.space[2]};
-        background: ${token.color.border.subtle};
+        background: var(--crab-docs-border);
     }
     @media (max-width: 599px) {
         &::before {
@@ -344,7 +344,7 @@ export const sidebarScroll = css`
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    scrollbar-color: ${token.color.border.subtle} transparent;
+    scrollbar-color: var(--crab-docs-border) transparent;
     padding: ${globalToken.space[5]} ${globalToken.space[3]} ${globalToken.space[6]};
     &:has(.crab-docs-finder) {
         padding-block-start: 0;

@@ -36,7 +36,7 @@ export const prose = css`
     & > .table-scroll > table :is(th,td) {
         min-width: ${globalToken.space[24]};
         padding: ${token.space["stack-gap"]};
-        border-bottom: 1px solid ${token.color.border.subtle};
+        border-bottom: 1px solid var(--crab-docs-border);
         text-align: left;
         vertical-align: top;
         overflow-wrap: anywhere;
@@ -56,19 +56,13 @@ export const prose = css`
 `;
 
 export const docsRoot = css`
-    color: ${token["color"]["text"]["primary"]};
-    background: ${token.color.surface.canvas};
-    font-family: ${token.typography.body["font-family"]};
-    font-size: ${token.font.size.body};
-    line-height: ${token.typography.body["line-height"]};
     & {
-        background: ${token.color.surface.canvas};
         min-height: 100dvh;
-        --component-preview-card-border-color: ${token.color.border.subtle};
+        --component-preview-card-border-color: var(--crab-docs-border);
         --component-preview-card-background-color: ${token.color.surface.content};
         --component-preview-stage-background-color: ${token.color.surface.content};
-        --component-preview-card-border-color-hover: ${token.color.border.subtle};
-        --component-preview-meta-border-color: ${token.color.border.subtle};
+        --component-preview-card-border-color-hover: var(--crab-docs-border);
+        --component-preview-meta-border-color: var(--crab-docs-border);
         --component-preview-card-box-shadow: none;
         --component-preview-stage-padding: ${token.space["group-gap"]};
         --component-preview-stage-min-height: calc(${token.size[40]} * 4);
@@ -77,10 +71,7 @@ export const docsRoot = css`
         --component-preview-meta-info-background-color: ${token.color.surface.low};
         --component-preview-meta-title-font-size: ${token.font.size.body};
         --component-preview-meta-title-font-weight: ${token.typography.title.large.emphasized['font-weight']};
-        --component-preview-source-border-color: ${token.color.border.subtle};
-    }
-    & * {
-        box-sizing: border-box;
+        --component-preview-source-border-color: var(--crab-docs-border);
     }
     :where(&, .crab-docs-dialog) :where(:focus-visible):not(:where([data-wake-demo], [data-wake-demo] *)) {
         outline: 2px solid ${token.color.focus.ring};
@@ -100,14 +91,6 @@ export const docsRoot = css`
 `;
 
 export const dialog = css`
-    color: ${token["color"]["text"]["primary"]};
-    background: ${token.color.surface.canvas};
-    font-family: ${token.typography.body["font-family"]};
-    font-size: ${token.font.size.body};
-    line-height: ${token.typography.body["line-height"]};
-    & * {
-        box-sizing: border-box;
-    }
     & {
         min-width: 0 !important;
         max-width: calc(100vw - 2rem);

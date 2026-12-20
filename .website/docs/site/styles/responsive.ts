@@ -71,8 +71,9 @@ export const navigation = css`
 `;
 
 export const themeOptions = css`
+    /* Keep the touch target larger than the desktop navigation height regardless of chunk order. */
     @media (pointer: coarse) {
-        & button {
+        && button {
             min-height: ${token.size['touch-target']};
         }
     }

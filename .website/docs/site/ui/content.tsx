@@ -228,7 +228,7 @@ function PackageName({ slug, theme }: { slug: string; theme: string }) {
         <span role="status">{message}</span>
     </div>
     {info && <Dialog open={open} onOpenChange={setOpen} footer={null}
-        className={cx(baseStyles.dialog, responsiveStyles.dialog, readingStyles.stabilityDialog)}
+        className={cx(paletteStyles.surface, baseStyles.dialog, responsiveStyles.dialog, readingStyles.stabilityDialog)}
         data-theme={theme} data-crab-design={designSystem}
         title={info.title + " · 质量详情"}>
         <QualityDetail slug={slug} />
@@ -567,7 +567,7 @@ export function Demo(props: UI.DemoProps) {
                     : <pre tabIndex={0}><code>{props.highlightedSource || props.source}</code></pre>)}
             </div>
             <Dialog
-                className={cx(paletteStyles.dialog, baseStyles.dialog, responsiveStyles.dialog, previewStyles.fullscreen, "crab-docs-dialog")}
+                className={cx(paletteStyles.surface, baseStyles.dialog, responsiveStyles.dialog, previewStyles.fullscreen, "crab-docs-dialog")}
                 data-theme={props.theme.resolved}
                 data-crab-design={design}
                 title={props.title}

@@ -47,7 +47,7 @@ function ThemeOptions({ theme, menuId, trigger }: { theme: Theme; menuId: string
         dispatch({ type: "setOpen", payload: false });
         trigger.current?.focus({ preventScroll: true });
     };
-    return <div ref={menu} id={menuId} role="menu" aria-label="文档外观" className={cx(designStyles.themeOptions, baseStyles.themeOptions, responsiveStyles.themeOptions)}
+    return <div ref={menu} id={menuId} role="menu" aria-label="文档外观" className={cx(designStyles.themeOptions, designStyles.selection, baseStyles.themeOptions, responsiveStyles.themeOptions)}
         onKeyDown={event => {
             if (isSearchShortcut(event)) {
                 if (searchReturnFocus) searchReturnFocus.current = true;
