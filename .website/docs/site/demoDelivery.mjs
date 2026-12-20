@@ -6,6 +6,7 @@
 export function isStandaloneDemo(id) {
     return id.startsWith("rc-pdf-editor/")
         || id === "rc-realm/docs/demos/network-web-component.demo.tsx"
+        || id === "rc-realm/docs/demos/script-entry.demo.tsx"
         || id === "rc-router/docs/demos/basic.demo.tsx"
         || id === "rc-table-pro/docs/demos/state-persistence.demo.tsx";
 }

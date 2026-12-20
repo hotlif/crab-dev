@@ -29,6 +29,11 @@ export default function RegionSelector({ layout, scroll, width, height, onComple
         const active = gesture.current; gesture.current = undefined;
         if (active?.target.hasPointerCapture(active.pointer)) active.target.releasePointerCapture(active.pointer);
     };
+    function cancelPointer(event: PointerEvent) {
+        if (gesture.current?.pointer !== event.pointerId) return;
+        release();
+        setSelection(undefined);
+    }
     useEffect(() => { root.current?.focus(); return release; }, []);
     // 视口缩放/布局变化后重画选区，滚动保持同一文档坐标系。
     useLayoutEffect(() => { release(); setSelection(undefined); }, () => [layout.zoom, layout.width, layout.height]);
@@ -61,8 +66,8 @@ export default function RegionSelector({ layout, scroll, width, height, onComple
             const next = { start: gesture.current.start, end: point(event) };
             release(); setSelection(next); complete(next);
         }}
-        onPointerCancel={() => { release(); setSelection(undefined); }}
-        onLostPointerCapture={() => { if (gesture.current) { release(); setSelection(undefined); } }}
+        onPointerCancel={cancelPointer}
+        onLostPointerCapture={cancelPointer}
         onKeyDown={event => {
             if (event.isComposing) return;
             if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onCancel(); return; }

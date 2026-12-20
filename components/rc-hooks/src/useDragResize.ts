@@ -2,6 +2,9 @@ import { useCell, useEffect, useRef, type DOMEvent } from "@crab-dev/aot-dom";
 import { useControllableValue } from "./useControllableValue.js";
 import { useEventCallback } from "./useEventCallback.js";
 
+// 同一文档共用光标和文本选择锁，只有正在拖动的把手可以释放。
+const resizing = new WeakSet<Document>();
+
 export interface DragResizeOptions {
     /** 受控尺寸（px）：非 `undefined` 即进入受控模式 */
     size?: number;
@@ -84,43 +87,57 @@ export function useDragResize(options: DragResizeOptions): DragResizeResult {
         if (event.button !== 0) {
             return;
         }
+        const { currentTarget: handle, pointerId } = event;
+        const doc = handle.ownerDocument;
+        const view = doc.defaultView;
+        if (!view || resizing.has(doc)) return;
         event.preventDefault();
 
         const { axis = "x", edge = "end" } = options;
         const startPos = axis === "x" ? event.clientX : event.clientY;
         const startSize = clamp(pair[0]);
         const sign = edge === "end" ? 1 : -1;
-        const handle = event.currentTarget;
 
         try {
-            handle.setPointerCapture?.(event.pointerId);
+            handle.setPointerCapture?.(pointerId);
         } catch {
             // 捕获失败无碍：window 监听是主通道，capture 只是出窗兜底
         }
 
-        const previousUserSelect = document.body.style.userSelect;
-        const previousCursor = document.body.style.cursor;
-        document.body.style.userSelect = "none";
-        document.body.style.cursor = axis === "x" ? "col-resize" : "row-resize";
-        setDragging(true);
+        resizing.add(doc);
+        const previousUserSelect = doc.body.style.userSelect;
+        const previousCursor = doc.body.style.cursor;
+        doc.body.style.userSelect = "none";
+        doc.body.style.cursor = axis === "x" ? "col-resize" : "row-resize";
 
         const onMove = (moveEvent: globalThis.PointerEvent) => {
+            if (moveEvent.pointerId !== pointerId) return;
             const current = axis === "x" ? moveEvent.clientX : moveEvent.clientY;
             pair[1](clamp(startSize + sign * (current - startPos)));
         };
+        const onEnd = (endEvent: PointerEvent) => {
+            if (endEvent.pointerId === pointerId) cleanup();
+        };
         const cleanup = () => {
-            window.removeEventListener("pointermove", onMove);
-            window.removeEventListener("pointerup", cleanup);
-            window.removeEventListener("pointercancel", cleanup);
-            document.body.style.userSelect = previousUserSelect;
-            document.body.style.cursor = previousCursor;
+            view.removeEventListener("pointermove", onMove);
+            view.removeEventListener("pointerup", onEnd);
+            view.removeEventListener("pointercancel", onEnd);
+            view.removeEventListener("blur", cleanup);
+            handle.removeEventListener("lostpointercapture", onEnd);
+            if (handle.hasPointerCapture?.(pointerId)) handle.releasePointerCapture(pointerId);
+            resizing.delete(doc);
+            doc.body.style.userSelect = previousUserSelect;
+            doc.body.style.cursor = previousCursor;
             cleanupRef.current = null;
             setDragging(false);
         };
         cleanupRef.current = cleanup;
-        window.addEventListener("pointermove", onMove);
-        window.addEventListener("pointerup", cleanup);
-        window.addEventListener("pointercancel", cleanup);
+        view.addEventListener("pointermove", onMove);
+        view.addEventListener("pointerup", onEnd);
+        view.addEventListener("pointercancel", onEnd);
+        view.addEventListener("blur", cleanup);
+        handle.addEventListener("lostpointercapture", onEnd);
+        setDragging(true);
     });
 
     return {

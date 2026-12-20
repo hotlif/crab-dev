@@ -21,7 +21,7 @@ status = "experimental"
 ## 主要功能
 
 - 支持 `text` / `rect` / `circle` / `button` / `avatar` / `image` 六种常用形状。
-- `rows` 控制多行文本占位，末行自动收窄以模拟段落尾部。
+- `rows` 控制文本占位行数。小数向下取整，最少一行。传入 `NaN` 或无穷大时使用一行。多行占位的末行自动收窄以模拟段落尾部。
 - `animation` 在 `pulse`（透明度脉动）与 `wave`（渐变扫过）之间切换；`active=false` 时保留静态底色。
 - `width` / `height` 同时支持数字（自动补 `px`）与字符串（如 `"50%"`）。
 - `loading=false` 时直接渲染 `children`，便于嵌入到数据驱动的分支里。

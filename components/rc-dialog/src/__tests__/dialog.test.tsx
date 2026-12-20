@@ -270,6 +270,23 @@ describe("Dialog", () => {
         expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: expect.any(String) }));
         expect(onConfirm).toHaveBeenCalledTimes(1);
     });
+    it("isolates pending actions when a controlled dialog is closed and reopened", async () => {
+        const first = Promise.withResolvers<boolean>();
+        const second = Promise.withResolvers<boolean>();
+        const onOpenChange = mock.fn();
+        const view = await renderDialog({ open: true, onOpenChange, onConfirm: () => first.promise });
+        flushSync(() => findButton(view.container, "确定").click());
+        await view.rerender({ open: false });
+        await view.rerender({ open: true, onConfirm: () => second.promise });
+        flushSync(() => findButton(view.container, "确定").click());
+        first.resolve(true);
+        await flush();
+        expect(onOpenChange).not.toHaveBeenCalled();
+        expect(view.getDialog().getAttribute("aria-busy")).toBe("true");
+        second.resolve(true);
+        await flush();
+        expect(onOpenChange).toHaveBeenCalledTimes(1);
+    });
     it("retains the initiating cancel action while an async cancellation is pending", async () => {
         let resolveCancel: (value: boolean) => void = () => { };
         const onCancel = mock.fn<() => Promise<boolean>>().implement(() => new Promise(resolve => {
@@ -334,10 +351,22 @@ describe("Dialog", () => {
         const { getDialog } = await renderDialog({ open: true, onOpenChange });
         // Chrome 连续第二次 ESC 会强制关闭且不可 preventDefault，只会触发 close 事件
         flushSync(() => {
+            getDialog().close();
             getDialog().dispatchEvent(new Event("close", { bubbles: false }));
         });
         await flush();
         expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: expect.any(String) }));
+    });
+    it("ignores the previous native close event delivered after reopening", async () => {
+        const onOpenChange = mock.fn();
+        const view = await renderDialog({ open: true, onOpenChange });
+        await view.rerender({ open: false });
+        expect(view.getDialog().open).toBe(false);
+        await view.rerender({ open: true });
+        expect(view.getDialog().open).toBe(true);
+        view.getDialog().dispatchEvent(new Event("close"));
+        await flush();
+        expect(onOpenChange).not.toHaveBeenCalled();
     });
     it("clicking overlay does NOT close by default (maskClosable=false)", async () => {
         const onClick = mock.fn();

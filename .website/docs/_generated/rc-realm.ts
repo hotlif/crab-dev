@@ -132,7 +132,7 @@ export const demos = [
             "events": [],
             "hasState": false
         },
-        "sourceCode": "import { LegacyRealm as Realm } from \"@crab-dev/rc-realm\";\n\nconst ScriptEntryDemo = () => (\n    \u003cRealm\n        entry=\"/remote/remoteEntry.js\"\n        scope=\"crabRealmDemo\"\n        module=\"./Widget\"\n        remoteProps={{ message: '来自宿主的问候' }}\n    />\n);\n\nexport default ScriptEntryDemo;\n",
+        "sourceCode": "import { LegacyRealm as Realm } from \"@crab-dev/rc-realm\";\n\nconst ScriptEntryDemo = () => (\n    \u003cRealm\n        entry=\"./remote/remoteEntry.js\"\n        scope=\"crabRealmDemo\"\n        module=\"./Widget\"\n        remoteProps={{ message: '来自宿主的问候' }}\n    />\n);\n\nexport default ScriptEntryDemo;\n",
         "previewPath": "/components/rc-realm/workbench/?__wake_demo=docs%2Fdemos%2Fscript-entry.demo.tsx",
         "workbenchPath": "/components/rc-realm/workbench/#/components/docs%2Fdemos%2Fscript-entry.demo.tsx",
         "density": "regular",

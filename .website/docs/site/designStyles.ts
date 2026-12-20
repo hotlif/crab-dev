@@ -7,32 +7,11 @@ import { TokenVars as buttonVars } from "@crab-dev/rc-button";
 export const navigation = css`
     & :is(.crab-docs-nav-page, .crab-docs-section-toggle) {
         --button-root-border-radius-active: ${token.navigation.item.radius};
-        border-radius: ${token.navigation.item.radius};
-    }
-    & .crab-docs-nav-page[aria-current="page"]:is(:active,:focus-visible) {
-        background: color-mix(in oklch, ${token.navigation.item["selected-color"]} calc(${token.state.opacity.pressed} * 100%), ${token.navigation.item["selected-background"]});
-    }
-    & .crab-docs-nav-page[aria-current="page"] {
-        background: ${token.navigation.item["selected-background"]};
-        color: ${token.navigation.item["selected-color"]};
-        ${buttonVars['text.background-color-hover']}: color-mix(in oklch, ${token.navigation.item["selected-color"]} calc(${token.state.opacity.hover} * 100%), ${token.navigation.item["selected-background"]});
-        ${buttonVars['text.background-color-focus']}: color-mix(in oklch, ${token.navigation.item["selected-color"]} calc(${token.state.opacity.focus} * 100%), ${token.navigation.item["selected-background"]});
-        ${buttonVars['text.background-color-active']}: color-mix(in oklch, ${token.navigation.item["selected-color"]} calc(${token.state.opacity.pressed} * 100%), ${token.navigation.item["selected-background"]});
-    }
-    @media (forced-colors: none) {
-        & .crab-docs-nav-page[aria-current="page"]:focus-visible {
-            outline-color: ${token.navigation.item["selected-color"]};
-        }
-    }
-    & :is(.crab-docs-nav-page, .crab-docs-section-toggle) {
         padding-inline: ${token.space["stack-gap"]};
         border-radius: ${token.shape.control};
     }
-    @media (forced-colors: active) {
-        & .crab-docs-nav-page[aria-current="page"] {
-            outline: ${globalToken.space["0-5"]} solid Highlight;
-            outline-offset: -${globalToken.space["0-5"]};
-        }
+    & .crab-docs-nav-page[aria-current="page"]:is(:active,:focus-visible) {
+        background: color-mix(in oklch, ${token.navigation.item["selected-color"]} calc(${token.state.opacity.pressed} * 100%), ${token.navigation.item["selected-background"]});
     }
 `;
 
@@ -41,7 +20,10 @@ export const themeOptions = css`
         border-radius: ${token.navigation.item.radius};
         min-height: ${token.size.navigation};
     }
-    & button[aria-checked="true"] {
+`;
+
+export const selection = css`
+    & .crab-docs-nav-page[aria-current="page"], & button[aria-checked="true"] {
         background: ${token.navigation.item["selected-background"]};
         color: ${token.navigation.item["selected-color"]};
         ${buttonVars['text.background-color-hover']}: color-mix(in oklch, ${token.navigation.item["selected-color"]} calc(${token.state.opacity.hover} * 100%), ${token.navigation.item["selected-background"]});
@@ -49,17 +31,12 @@ export const themeOptions = css`
         ${buttonVars['text.background-color-active']}: color-mix(in oklch, ${token.navigation.item["selected-color"]} calc(${token.state.opacity.pressed} * 100%), ${token.navigation.item["selected-background"]});
     }
     @media (forced-colors: none) {
-        & button[aria-checked="true"]:focus-visible {
+        & .crab-docs-nav-page[aria-current="page"]:focus-visible, & button[aria-checked="true"]:focus-visible {
             outline-color: ${token.navigation.item["selected-color"]};
         }
     }
-    @media (pointer: coarse) {
-        & button {
-            min-height: ${token.size["touch-target"]};
-        }
-    }
     @media (forced-colors: active) {
-        & button[aria-checked="true"] {
+        & .crab-docs-nav-page[aria-current="page"], & button[aria-checked="true"] {
             outline: ${globalToken.space["0-5"]} solid Highlight;
             outline-offset: -${globalToken.space["0-5"]};
         }

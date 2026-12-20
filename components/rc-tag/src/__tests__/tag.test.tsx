@@ -175,4 +175,31 @@ describe('CheckableTag', () => {
         await fireEvent.keyDown(tag, { key: 'Enter' });
         expect(onCheckedChange).not.toHaveBeenCalled();
     });
+    it('blocks disabled activation without passing the click to the parent', async () => {
+        const onClick = mock.fn();
+        const onKeyDown = mock.fn();
+        const onParent = mock.fn();
+        const onCheckedChange = mock.fn();
+        const Demo = ({ disabled }: { disabled: boolean }) => (
+            <div onClick={onParent}>
+                <CheckableTag disabled={disabled} onClick={onClick} onKeyDown={onKeyDown}
+                    onCheckedChange={onCheckedChange}>Music</CheckableTag>
+            </div>
+        );
+        const view = await renderComponent(Demo, { disabled: true });
+        const tag = screen.getByRole('checkbox');
+        await fireEvent.click(screen.getByText('Music'));
+        await fireEvent.keyDown(tag, { key: 'Enter' });
+        await fireEvent.keyDown(tag, { key: ' ' });
+        expect(onClick).not.toHaveBeenCalled();
+        expect(onKeyDown).not.toHaveBeenCalled();
+        expect(onParent).not.toHaveBeenCalled();
+        expect(onCheckedChange).not.toHaveBeenCalled();
+        await view.updateProps({ disabled: false });
+        await fireEvent.click(screen.getByText('Music'));
+        expect(onClick).toHaveBeenCalledTimes(1);
+        expect(onParent).toHaveBeenCalledTimes(1);
+        expect(onCheckedChange).toHaveBeenCalledTimes(1);
+        expect(tag.getAttribute('aria-checked')).toBe('true');
+    });
 });

@@ -1,6 +1,5 @@
 import { bind, useLayoutEffect, useRef, useState, type DOMEvent } from '@crab-dev/aot-dom';
 import Button from '@crab-dev/rc-button';
-import LineEdit from '@crab-dev/rc-line-edit';
 import { useConfig } from '@crab-dev/rc-config-provider';
 import { useDropdownContext } from '@crab-dev/rc-dropdown-container';
 import { ChevronLeft, ChevronRight } from '../icons.js';
@@ -11,6 +10,7 @@ import { isWithinDateRange } from '../util.js';
 import type { RangePickerPreset, RangePickerProps, RangePickerValue } from './rangePicker.js';
 import * as styles from './rangePicker.styles.js';
 import RangeMonth from './rangeMonth.js';
+import RangeTime, { clockText, draftTime } from './rangeTime.js';
 
 interface RangePanelProps extends Pick<RangePickerProps, 'weekStartDay' | 'range' | 'presets' | 'showTime'> {
     value: RangePickerValue | null;
@@ -34,7 +34,7 @@ const timeText = (date: Day) => date.toPlainTime().toString({ smallestUnit: 'min
 
 function combine(day: Day | undefined, time: string, showTime?: boolean) {
     if (!day || !showTime || timeText(day) === time) return day;
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/u.test(time)) return;
+    if (!time) return;
     // Reject skipped local times rather than silently accepting a DST adjustment.
     const result = day.withPlainTime(time);
     return timeText(result) === time ? result : undefined;
@@ -68,8 +68,8 @@ export default function RangePanel(props: RangePanelProps) {
     const [first, setFirst] = useState<Day>();
     const [last, setLast] = useState<Day>();
     const [hover, setHover] = useState<Day>();
-    const [startTime, setStartTime] = useState('00:00');
-    const [endTime, setEndTime] = useState('23:59');
+    const [startTime, setStartTime] = useState(() => draftTime(0, 0));
+    const [endTime, setEndTime] = useState(() => draftTime(23, 59));
     const chinese = locale.toLowerCase().startsWith('zh');
 
     function visibleDay(target: Day) {
@@ -89,8 +89,8 @@ export default function RangePanel(props: RangePanelProps) {
         const end = value?.[1].withTimeZone(props.timeZone);
         const visible = visibleDay(start ?? fallback);
         preserveFocus();
-        setStartTime(start ? timeText(start) : '00:00');
-        setEndTime(end ? timeText(end) : '23:59');
+        setStartTime(draftTime(start?.hour ?? 0, start?.minute ?? 0));
+        setEndTime(draftTime(end?.hour ?? 23, end?.minute ?? 59));
         setFirst(start);
         setLast(end);
         setHover(undefined);
@@ -151,8 +151,14 @@ export default function RangePanel(props: RangePanelProps) {
     const canNext = !endLimit || monthNumber(month) < monthNumber(endLimit);
     const endpoint = last ?? hover;
     const preview = first && endpoint ? ordered(first, endpoint) : undefined;
-    const start = combine(first, startTime, props.showTime);
-    const end = combine(last, endTime, props.showTime);
+    const startClock = props.showTime ? clockText(startTime) : '';
+    const endClock = props.showTime ? clockText(endTime) : '';
+    const start = combine(first, startClock, props.showTime);
+    const end = combine(last, endClock, props.showTime);
+    function summary(day: Day | undefined, time: string, placeholder: string) {
+        if (!day) return placeholder;
+        return props.showTime ? `${iso(day)} ${time || '--:--'}` : iso(day);
+    }
     const reversed = start && end && end.epochNanoseconds < start.epochNanoseconds;
     const invalidTime = chinese ? '请填写有效时间' : 'Enter a valid time';
     const valid = start && end && !reversed && isWithinDateRange(start, props.range) && isWithinDateRange(end, props.range);
@@ -227,24 +233,26 @@ export default function RangePanel(props: RangePanelProps) {
                 ), () => [month, compact, props.weekStartDay])}
             </div>
             {bind(() => props.showTime && <div className={styles.times}>
-                <LineEdit type="time" size="small" label={chinese ? '开始时间' : 'Start time'}
-                    value={startTime} onValueChange={setStartTime}
-                    errorText={first && !start ? invalidTime : undefined} />
-                <LineEdit type="time" size="small" label={chinese ? '结束时间' : 'End time'}
-                    value={endTime} onValueChange={setEndTime}
-                    errorText={last && !end ? invalidTime : reversed ? (chinese ? '结束时间不能早于开始时间' : 'End precedes start') : undefined} />
+                <RangeTime label={chinese ? '开始时间' : 'Start time'} locale={locale}
+                    draft={startTime} onEdit={setStartTime}
+                    error={!startClock || (first && !start) ? invalidTime : undefined} />
+                <RangeTime label={chinese ? '结束时间' : 'End time'} locale={locale}
+                    draft={endTime} onEdit={setEndTime}
+                    error={!endClock || (last && !end) ? invalidTime : reversed ? (chinese ? '结束时间不能早于开始时间' : 'End precedes start') : undefined} />
             </div>, () => [props.showTime])}
         </div>
         <div className={styles.footer}>
             <span className={styles.summary} aria-live="polite">
-                {iso(first) || messages.startDate} – {iso(last) || messages.endDate}
+                {summary(first, startClock, messages.startDate)} – {summary(last, endClock, messages.endDate)}
             </span>
-            <Button type="button" appearance="text" size="s" onClick={close}>{messages.cancel}</Button>
-            <Button type="button" appearance="primary" size="s" disabled={!valid} onClick={event => {
-                if (!valid || !start || !end) return;
-                props.onConfirm([start, end], event);
-                close();
-            }}>{messages.confirm}</Button>
+            <div className={styles.actions}>
+                <Button type="button" appearance="text" size="s" onClick={close}>{messages.cancel}</Button>
+                <Button type="button" appearance="primary" size="s" disabled={!valid} onClick={event => {
+                    if (!valid || !start || !end) return;
+                    props.onConfirm([start, end], event);
+                    close();
+                }}>{messages.confirm}</Button>
+            </div>
         </div>
     </div>;
 }

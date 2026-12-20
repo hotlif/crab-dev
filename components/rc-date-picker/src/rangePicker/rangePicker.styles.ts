@@ -86,6 +86,12 @@ export const footer = css`
     margin-block-start: ${token.action.bar['margin-top']};
 `;
 
+export const actions = css`
+    display: flex;
+    flex: none;
+    gap: ${token.action.bar.gap};
+`;
+
 export const summary = css`
     margin-inline-end: auto;
     font-size: ${semantic.font.size.caption};
@@ -96,10 +102,78 @@ export const summary = css`
 
 export const times = css`
     margin-block-start: ${semantic.space['component-gap']};
+    padding-block-start: ${semantic.space['component-gap']};
+    border-block-start: 1px solid ${semantic.color.border.subtle};
     display: grid;
     gap: ${semantic.space['component-gap']};
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
+`;
+
+export const timeGroup = css`
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: ${token.time.input.label.gap};
+    color: ${semantic.color.text.secondary};
+    font-size: ${semantic.field.label['font-size']};
+    line-height: ${token.time.input.label.height};
+    &:focus-within { color: ${semantic.field.label['color-focus']}; }
+    &:has([data-invalid]) { color: ${token.time.input['color-error']}; }
+`;
+
+export const timeControl = css`
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: ${semantic.space['inline-gap']};
+    padding: ${semantic.space['inline-gap']};
+    border: 1px solid ${semantic.color.border.subtle};
+    background-color: ${token.time.input.background};
+    border-radius: ${token.time.input['border-radius']};
+    transition: border-color ${semantic.motion.interaction};
+    &:hover { border-color: ${semantic.color.border.hover}; }
+    &:focus-within { border-color: ${token.time.input['outline-color']}; }
+    &[data-invalid] { border-color: ${token.time.input['color-error']}; }
+    cursor: text;
+    & > svg { flex: none; }
+    &[data-invalid] [data-field-control]:focus-within { outline-color: ${token.time.input['color-error']}; }
+    @media (prefers-reduced-motion: reduce) { transition: none; }
+`;
+
+export const segments = css`
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    color: ${token.time.input.color};
+    font-size: ${semantic.font.size.subhead};
+    font-weight: ${token.time.input['font-weight']};
+    & [data-field-control] {
+        width: ${token.time.action.width};
+        border-radius: ${semantic.shape.control};
+        @media (pointer: coarse) { width: ${semantic.size['touch-target']}; }
+    }
+    & [data-field-control]:focus-within {
+        background-color: ${token.time.input['background-selected']};
+        color: ${token.time.input['color-selected']};
+        outline-offset: calc(-1 * ${token.time.input['outline-width']});
+    }
+    & input::selection {
+        background-color: ${token.root['background-color-selected']};
+        color: ${token.root['color-selected']};
+    }
+    & input {
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        color: inherit;
+        min-height: ${token.time.action.width};
+        @media (pointer: coarse) { min-height: ${semantic.size['touch-target']}; }
+    }
+`;
+
+export const timeError = css`
+    color: ${token.time.input['color-error']};
+    font-size: ${token.time.support['font-size']};
+    line-height: ${token.time.support['line-height']};
 `;
 
 export const field = css`

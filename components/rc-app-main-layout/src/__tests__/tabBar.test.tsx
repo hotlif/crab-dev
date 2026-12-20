@@ -59,6 +59,47 @@ async function drag(tab: HTMLElement) {
 }
 
 describe('TabBar reorder motion', () => {
+    it('ignores other pointers and cancels a pending tab drag on capture loss', async () => {
+        reduced = true;
+        const onReorder = mock.fn();
+        await render(<TabBar items={items} onReorder={onReorder} />);
+        const { tabs } = prepareTabs();
+        const point = (type: string, pointerId: number, clientX: number) =>
+            fireEvent(tabs[0], new PointerEvent(type, { bubbles: true, button: 0, pointerId, clientX }));
+        await point('pointerdown', 1, 0);
+        await point('pointermove', 2, 160);
+        await point('pointerup', 1, 0);
+        expect(onReorder).not.toHaveBeenCalled();
+        await point('pointerdown', 1, 0);
+        await point('pointermove', 1, 160);
+        await point('lostpointercapture', 1, 160);
+        await point('pointerup', 1, 160);
+        expect(onReorder).not.toHaveBeenCalled();
+        await point('pointerdown', 1, 0);
+        await point('pointerdown', 2, 150);
+        await point('pointermove', 1, 160);
+        await point('pointerup', 1, 160);
+        expect(onReorder).toHaveBeenCalledWith(['Two', 'Three', 'One']);
+    });
+
+    for (const change of ['remove', 'move']) {
+        it(`accepts the next drag when an external ${change} invalidates a pending press`, async () => {
+            reduced = true;
+            const onReorder = mock.fn();
+            const view = await renderComponent(TabBar, { items, onReorder });
+            const pressed = screen.getByRole('tab', { name: 'One' });
+            await fireEvent(pressed, new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 7, clientX: 0 }));
+            await fireEvent(pressed, new PointerEvent('pointermove', { bubbles: true, pointerId: 7, clientX: 2 }));
+            const next = change === 'remove' ? items.slice(1) : [items[1], items[2], items[0]];
+            await view.updateProps({ items: next, onReorder });
+            expect(onReorder).not.toHaveBeenCalled();
+            const { tabs } = prepareTabs();
+            await drag(tabs[0]);
+            expect(onReorder).toHaveBeenCalledTimes(1);
+            expect(onReorder).toHaveBeenCalledWith(change === 'remove' ? ['Three', 'Two'] : ['Three', 'One', 'Two']);
+        });
+    }
+
     it('keeps touch panning available instead of starting a reorder', async () => {
         const onReorder = mock.fn();
         await render(<TabBar items={items} onReorder={onReorder} />);

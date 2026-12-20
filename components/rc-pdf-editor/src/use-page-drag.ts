@@ -60,6 +60,9 @@ export default function usePageDrag({ root, grid, selected, count, revision, dis
         return () => { clearInterval(timer); window.removeEventListener('blur', blur); };
     });
 
+    function cancelPointer(event: PointerEvent) {
+        if (gesture.current?.pointer === event.pointerId) cancel();
+    }
     function start(event: DOMEvent<HTMLDivElement, PointerEvent>) {
         if (!gesture.current) suppressClick.current = false;
         if (disabled || readOnly || event.button !== 0 || event.pointerType === 'touch' || gesture.current) return;
@@ -91,8 +94,8 @@ export default function usePageDrag({ root, grid, selected, count, revision, dis
     }
     return { get drop() { return drop; }, get cancel() { return cancel; }, get handlers() { return {
         onPointerDownCapture: start, onPointerMoveCapture: move, onPointerUpCapture: end,
-        onPointerCancelCapture: cancel,
-        onLostPointerCapture: () => { if (gesture.current) cancel(); },
+        onPointerCancelCapture: cancelPointer,
+        onLostPointerCapture: cancelPointer,
         onClickCapture: (event: DOMEvent<HTMLDivElement, MouseEvent>) => {
             if (suppressClick.current && event.detail > 0) { suppressClick.current = false; event.preventDefault(); event.stopPropagation(); }
         },

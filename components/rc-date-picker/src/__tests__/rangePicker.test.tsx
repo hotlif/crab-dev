@@ -13,10 +13,8 @@ function button(name: string) {
     return control as HTMLButtonElement;
 }
 const field = () => document.querySelector<HTMLInputElement>('input[aria-haspopup=dialog]')!;
-function timeField(label: string) {
-    const matches = screen.getAllByLabelText(label).filter(node => node.matches('input[type="time"]'));
-    expect(matches.length).toBe(1);
-    return matches[0];
+function timeField(name: string) {
+    return screen.getByRole('textbox', { name }) as HTMLInputElement;
 }
 const change = () => mock.fn<(value: RangePickerValue | null, details: PickerValueChangeDetails) => void>();
 
@@ -133,17 +131,54 @@ describe('RangePicker', () => {
         expect(button('2024-04-01').disabled).toBe(true);
     });
 
+    it('edits a 24-hour draft in place and announces both dates and times without committing', async () => {
+        const start = day('2026-12-31').withPlainTime('22:30');
+        const changed = change();
+        await render(<RangePicker defaultOpen showTime timeZone="UTC" defaultValue={[start, start.add({ hours: 4 })]} onValueChange={changed} />);
+        const hour = timeField('开始时间 小时');
+        const minute = timeField('结束时间 分钟');
+        expect(hour.value).toBe('22');
+        expect(timeField('结束时间 小时').value).toBe('02');
+        expect(minute.inputMode).toBe('numeric');
+        await fireEvent.keyDown(hour, { key: 'ArrowDown' });
+        await fireEvent.keyDown(minute, { key: 'ArrowUp' });
+        expect(screen.getByText('2026-12-31 21:30 – 2027-01-01 02:31')).toBeTruthy();
+        expect(field().value).toBe('2026-12-31 22:30 – 2027-01-01 02:30');
+        await enterTime(hour, '24');
+        expect(hour.getAttribute('aria-invalid')).toBe('true');
+        expect(button('确定').disabled).toBe(true);
+        await fireEvent.click(button('取消'));
+        await fireEvent.click(field());
+        expect(timeField('开始时间 小时').value).toBe('22');
+        expect(button('确定').disabled).toBe(false);
+        expect(changed).not.toHaveBeenCalled();
+    });
+
+    it('resets invalid minutes on a preset and keeps the 24-hour cycle in English', async () => {
+        await render(<RangePicker defaultOpen showTime locale="en-US" timeZone="UTC" defaultValue={initial} />);
+        const minute = timeField('End time minute');
+        await enterTime(minute, '60');
+        expect(button('Confirm').disabled).toBe(true);
+        await fireEvent.click(button('Last 7 days'));
+        expect(timeField('End time hour').value).toBe('23');
+        expect(timeField('End time minute').value).toBe('59');
+        expect(button('Confirm').disabled).toBe(false);
+    });
+
     it('rejects invalid same-day times and preserves the unedited endpoint precision', async () => {
         const changed = change();
         const start = Temporal.ZonedDateTime.from('2026-02-14T12:41:14.987654321[UTC]');
         await render(<RangePicker defaultOpen showTime timeZone="UTC"
             defaultValue={[start, start.add({ hours: 1 })]} onValueChange={changed} />);
-        const endInput = timeField('结束时间');
-        await enterTime(endInput, '11:10');
+        const hour = timeField('结束时间 小时');
+        const minute = timeField('结束时间 分钟');
+        await enterTime(hour, '11');
+        await enterTime(minute, '10');
         expect(button('确定').disabled).toBe(true);
-        await enterTime(endInput, '');
+        await enterTime(hour, '');
         expect(button('确定').disabled).toBe(true);
-        await enterTime(endInput, '15:35');
+        await enterTime(hour, '15');
+        await enterTime(minute, '35');
         await fireEvent.click(button('确定'));
         expect(changed.calls.calls[0][0]?.[0].epochNanoseconds).toBe(start.epochNanoseconds);
         expect(changed.calls.calls[0][0]?.[1].hour).toBe(15);
@@ -155,10 +190,11 @@ describe('RangePicker', () => {
         const start = Temporal.ZonedDateTime.from('2026-03-08T00:00[America/New_York]');
         await render(<RangePicker defaultOpen showTime timeZone="America/New_York"
             defaultValue={[start, start.add({ days: 1 })]} presets={[]} />);
-        const startInput = timeField('开始时间');
-        await enterTime(startInput, '02:30');
+        const hour = timeField('开始时间 小时');
+        await enterTime(hour, '02');
+        await enterTime(timeField('开始时间 分钟'), '30');
         expect(button('确定').disabled).toBe(true);
-        await enterTime(startInput, '03:30');
+        await enterTime(hour, '03');
         expect(button('确定').disabled).toBe(false);
         expect(screen.queryByRole('button', { name: '今天' })).toBeNull();
     });

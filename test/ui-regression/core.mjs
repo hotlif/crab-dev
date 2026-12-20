@@ -1,14 +1,6 @@
 import { expect } from '@playwright/test';
 import { measureTextContrast } from '../visual/text-contrast.mjs';
-
-function scenario(slug, demo, name, verify) {
-    return {
-        slug, demo, name, checkSite: true,
-        run(page, root = page.locator('.demo-default-preview')) {
-            return verify(root, page);
-        },
-    };
-}
+import { scenario } from './scenario.mjs';
 
 async function checkContrast(surface) {
     const { samples, failures } = await surface.evaluate(measureTextContrast);
@@ -159,6 +151,25 @@ export const core = [
             }
             expect(paints[0].stroke).not.toBe(paints[1].stroke);
         }
+    }),
+    scenario('rc-date-picker', 'rangePickerTime', '跨年区间分段编辑时分，确认前保留原值', async (root, page) => {
+        const field = root.getByRole('textbox', { name: '维护时间' });
+        const dialog = page.getByRole('dialog', { name: '选择日期区间' });
+        await field.click();
+        const hour = dialog.getByRole('textbox', { name: '开始时间 小时' });
+        const minute = dialog.getByRole('textbox', { name: '开始时间 分钟' });
+        await expect(hour).toHaveValue('22');
+        await expect(dialog.getByRole('textbox', { name: '结束时间 小时' })).toHaveValue('02');
+        await hour.press('ArrowDown');
+        await hour.press('Tab');
+        await expect(minute).toBeFocused();
+        await page.keyboard.type('45');
+        const next = '2026-12-31 21:45 – 2027-01-01 02:30';
+        await expect(dialog.getByText(next, { exact: true })).toBeVisible();
+        await expect(field).toHaveValue('2026-12-31 22:30 – 2027-01-01 02:30');
+        await dialog.getByRole('button', { name: '确定', exact: true }).click();
+        await expect(field).toHaveValue(next);
+        await expect(field).toBeFocused();
     }),
     scenario('rc-date-picker', 'rangePicker', '近七天的草稿可取消，确认后焦点返回统计区间', async (root, page) => {
         const field = root.getByRole('textbox', { name: '统计区间' });

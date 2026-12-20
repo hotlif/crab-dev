@@ -63,6 +63,22 @@ describe('页面多选与拖拽', () => {
         expect(onMove).toHaveBeenCalledTimes(1); expect(onMove).toHaveBeenCalledWith([0, 2], 1);
         await view.unmount();
     });
+    it('其他指针取消或失去捕获时不丢失拖动中的多选页', async () => {
+        const onMove = mock.fn();
+        const view = await render(<Harness onSelect={mock.fn()} onMove={onMove} />);
+        const root = view.container.firstElementChild!;
+        const third = root.querySelector('[data-page-index="2"]')!;
+        await pointer(third, 'pointerdown', 450);
+        await pointer(root, 'pointermove', 550);
+        for (const type of ['pointercancel', 'lostpointercapture']) {
+            await fireEvent(third, new PointerEvent(type, { bubbles: true, pointerId: 2 }));
+            expect(root.querySelector('output')?.textContent).toBe('0,2 → 3');
+        }
+        await pointer(root, 'pointerup', 550);
+        expect(onMove).toHaveBeenCalledWith([0, 2], 1);
+        await view.unmount();
+    });
+
     it('Esc、取消指针、版本切换和只读时不提交拖拽', async () => {
         const onSelect = mock.fn(), onMove = mock.fn();
         const view = await renderComponent(Harness, { onSelect: onSelect, onMove: onMove });

@@ -149,6 +149,9 @@ const TabBar: Component<TabBarProps> = ({
 
     useLayoutEffect(() => {
         if (!dragView) {
+            // A tab can disappear before the drag threshold, taking its capture listener with it.
+            const press = dragRef.current;
+            if (press && items[press.originIndex]?.key !== press.key) dragRef.current = null;
             motions.current.forEach(motion => motion.animation.cancel());
             motions.current.clear();
             return;
@@ -207,7 +210,7 @@ const TabBar: Component<TabBarProps> = ({
     };
 
     const handlePointerDown = (e: DOMEvent<HTMLDivElement, PointerEvent>, key: Key, index: number) => {
-        if (!draggable() || dragView?.snapping) return;
+        if (!draggable() || dragRef.current || dragView?.snapping) return;
         if (e.button !== 0 || e.pointerType === 'touch') return;
         // 不拦截关闭按钮上的点击
         if ((e.target as HTMLElement).closest('.tab-close-btn')) return;
@@ -229,7 +232,7 @@ const TabBar: Component<TabBarProps> = ({
 
     const handlePointerMove = (e: DOMEvent<HTMLDivElement, PointerEvent>) => {
         const drag = dragRef.current;
-        if (!drag) return;
+        if (!drag || drag.pointerId !== e.pointerId) return;
         const physicalDelta = e.clientX - drag.startX;
         const delta = physicalDelta * drag.direction;
         drag.movedDistance = Math.max(drag.movedDistance, Math.abs(delta));
@@ -298,8 +301,8 @@ const TabBar: Component<TabBarProps> = ({
 
     const handlePointerCancel = (e: DOMEvent<HTMLDivElement, PointerEvent>) => {
         if (dragRef.current?.pointerId !== e.pointerId) return;
-        try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* noop */ }
         dragRef.current = null;
+        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
         justDraggedRef.current = false;
         setDragView(null);
     };
@@ -428,6 +431,7 @@ const TabBar: Component<TabBarProps> = ({
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerCancel}
+                onLostPointerCapture={handlePointerCancel}
                 onContextMenu={(e) => handleContextMenu(e, item.key)}
             >
                 <TabControls key="controls" item={item} index={index} prefix={prefix()} linked={idPrefix !== undefined}

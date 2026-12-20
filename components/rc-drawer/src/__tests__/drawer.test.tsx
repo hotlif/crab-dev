@@ -170,6 +170,37 @@ describe("Drawer", () => {
         await fireEvent.click(closeButton, { detail: 0 });
         expect(handleOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: expect.any(String) }));
     });
+    it("ignores a pending close from an earlier opening and accepts the new request", async () => {
+        const first = Promise.withResolvers<boolean>();
+        const second = Promise.withResolvers<boolean>();
+        const onOpenChange = mock.fn();
+        const props = { open: true, title: "Edit", onOpenChange, onClose: () => first.promise };
+        const view = await renderComponent(Drawer, props);
+        await fireEvent.click(screen.getByTestId("drawer-overlay"));
+        await view.updateProps({ ...props, open: false });
+        await view.updateProps({ ...props, onClose: () => second.promise });
+        await fireEvent.click(screen.getByTestId("drawer-overlay"));
+        first.resolve(true);
+        await Promise.resolve();
+        expect(onOpenChange).not.toHaveBeenCalled();
+        second.resolve(true);
+        await Promise.resolve();
+        expect(onOpenChange).toHaveBeenCalledTimes(1);
+    });
+    it("shares a pending request across close sources and allows another after a veto", async () => {
+        const first = Promise.withResolvers<boolean>();
+        const onClose = mock.fn(() => first.promise);
+        const onOpenChange = mock.fn();
+        await render(<Drawer open title="Edit" onClose={onClose} onOpenChange={onOpenChange} />);
+        await fireEvent.click(screen.getByTestId("drawer-overlay"));
+        await fireEvent.click(screen.getByRole("button", { name: "关闭" }));
+        expect(onClose).toHaveBeenCalledTimes(1);
+        first.resolve(false);
+        await Promise.resolve();
+        await fireEvent.click(screen.getByRole("button", { name: "关闭" }));
+        expect(onClose).toHaveBeenCalledTimes(2);
+        expect(onOpenChange).not.toHaveBeenCalled();
+    });
     it("closes when overlay is clicked and maskClosable is true", async () => {
         const handleOpenChange = mock.fn();
         await render(<Drawer open onOpenChange={handleOpenChange}>

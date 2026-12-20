@@ -112,6 +112,30 @@ describe('Breadcrumbs', () => {
         await fireEvent.click(screen.getByText('Current'));
         expect(onClick).not.toHaveBeenCalled();
     });
+    it('restores focus inside a shadow root when a hidden path is dismissed', async () => {
+        const host = document.createElement('div');
+        const shadow = host.attachShadow({ mode: 'open' });
+        const container = document.createElement('div');
+        shadow.append(container);
+        document.body.append(host);
+        try {
+            await render(<Breadcrumbs maxCount={2} expandCollapsed items={[
+                { title: 'Home', href: '/home' },
+                { title: 'Devices', href: '/devices' },
+                { title: 'Current' },
+            ]} />, { container });
+            const trigger = container.querySelector('button')!;
+            await fireEvent.click(trigger);
+            const link = container.querySelector('a')!;
+            link.focus();
+            expect(shadow.activeElement).toBe(link);
+            await fireEvent.keyDown(link, { key: 'Escape' });
+            expect(trigger.getAttribute('aria-expanded')).toBe('false');
+            expect(shadow.activeElement).toBe(trigger);
+        } finally {
+            host.remove();
+        }
+    });
     it('exposes collapsed links in order and returns focus after Escape', async () => {
         const user = userEvent.setup();
         const unavailable = mock.fn();

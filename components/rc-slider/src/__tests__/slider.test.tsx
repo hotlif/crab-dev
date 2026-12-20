@@ -30,6 +30,10 @@ const pointerUp = async (el: HTMLElement, clientX: number) => {
 const pointerCancel = async (el: HTMLElement) => {
     flushSync(() => el.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, cancelable: true })));
 };
+const dispatchPointer = (el: HTMLElement, type: string, pointerId: number, clientX: number) => {
+    const event = new PointerEvent(type, { pointerId, clientX, button: 0, bubbles: true });
+    flushSync(() => el.dispatchEvent(event));
+};
 const renderSlider = async (props: Partial<SliderProps> = {}) => {
     const { value = 50, defaultValue: _defaultValue, onValueChange = () => {}, ...restProps } = props;
     const renderResult = await renderComponent(Slider, { ...restProps, value, onValueChange });
@@ -40,6 +44,29 @@ const renderSlider = async (props: Partial<SliderProps> = {}) => {
     };
 };
 describe('Slider', () => {
+    it('ends the active drag when capture is lost and allows a new gesture', async () => {
+        const onValueChange = mock.fn();
+        const onLostPointerCapture = mock.fn();
+        const { slider } = await renderSlider({ value: 50, onValueChange, onLostPointerCapture });
+        dispatchPointer(slider, 'pointerdown', 1, 100);
+        dispatchPointer(slider, 'lostpointercapture', 1, 100);
+        dispatchPointer(slider, 'pointermove', 1, 160);
+        expect(onValueChange).not.toHaveBeenCalled();
+        expect(onLostPointerCapture).toHaveBeenCalledTimes(1);
+        dispatchPointer(slider, 'pointerdown', 2, 40);
+        expect(onValueChange).toHaveBeenCalledWith(20, expect.objectContaining({ reason: 'pointer' }));
+    });
+    it('keeps drag ownership when another finger presses, moves and releases', async () => {
+        const onValueChange = mock.fn();
+        const { slider } = await renderSlider({ value: 50, onValueChange });
+        dispatchPointer(slider, 'pointerdown', 1, 100);
+        dispatchPointer(slider, 'pointerdown', 2, 180);
+        dispatchPointer(slider, 'pointermove', 2, 140);
+        dispatchPointer(slider, 'pointerup', 2, 140);
+        expect(onValueChange).not.toHaveBeenCalled();
+        dispatchPointer(slider, 'pointermove', 1, 120);
+        expect(onValueChange).toHaveBeenCalledWith(60, expect.objectContaining({ reason: 'pointer' }));
+    });
     it('does not change the value or begin dragging for secondary mouse buttons', async () => {
         const onValueChange = mock.fn();
         const { slider } = await renderSlider({ value: 50, onValueChange });

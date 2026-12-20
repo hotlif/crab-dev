@@ -54,6 +54,23 @@ describe('跨页区域选择', () => {
         expect(() => validateRegions([expected[0], expected[0]], pages)).toThrow('重复');
     });
 
+    it('其他指针取消或失去捕获时仍可完成当前跨页选择', async () => {
+        const onComplete = mock.fn();
+        const view = await renderComponent(RegionSelector, {
+            layout, scroll: { left: 0, top: 0 }, width: 300, height: 300, onComplete, onCancel: mock.fn(), onReveal: mock.fn(),
+        });
+        const root = view.container.firstElementChild!;
+        await pointer(root, 'pointerdown', 70, 200);
+        await pointer(root, 'pointermove', 170, 260);
+        for (const type of ['pointercancel', 'lostpointercapture']) {
+            await fireEvent(root, new PointerEvent(type, { bubbles: true, pointerId: 2 }));
+            expect(root.querySelectorAll('rect').length).toBe(2);
+        }
+        await pointer(root, 'pointerup', 170, 260);
+        expect(onComplete).toHaveBeenCalledTimes(1);
+        await view.unmount();
+    });
+
     it('拖动跨页后返回两个区域，拖动中滚动使用新的视口偏移，取消指针不提交', async () => {
         const onComplete = mock.fn(), onCancel = mock.fn(), onReveal = mock.fn();
         const props = { layout, scroll: { left: 0, top: 0 }, width: 300, height: 300, onComplete, onCancel, onReveal };

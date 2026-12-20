@@ -114,7 +114,8 @@ function CollapsedBreadcrumbs({ items, label, ellipsis, separator }: {
 
     function closeFromPath() {
         const element = branch.current;
-        if (element?.contains(element.ownerDocument.activeElement)) trigger.current?.focus();
+        const root = element?.getRootNode() as Document | ShadowRoot | undefined;
+        if (element?.contains(root?.activeElement ?? null)) trigger.current?.focus();
         setExpanded(false);
     }
 

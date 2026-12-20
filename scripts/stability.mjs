@@ -25,6 +25,7 @@ const gates = {
 };
 const baselinePath = resolve(repositoryRoot, "stability-baseline.json");
 const sha = /^[a-f0-9]{40}$/;
+const hasReport = review => sha.test(review?.revision) && /^docs\/[\w/-]+\.md$/.test(review?.evidence);
 const tokenOnly = entry => entry.slug === "rc-token-global";
 
 // Wake emits LCOV summaries per file. Exclude fixtures, docs and tests, and
@@ -54,9 +55,7 @@ export function blockers(entry, facts, checks = []) {
     const candidate = status === "rc" || status === "stable";
     const visual = Object.values(entry.designCoverage).some(value => value !== "not-applicable");
     check("文档及演示", facts.docs && facts.demos);
-    if (facts.regression) {
-        check("官网交互回归通过", facts.regression.total > 0 && facts.regression.passed === facts.regression.total);
-    }
+    check("官网交互回归通过", facts.regression?.total > 0 && facts.regression.passed === facts.regression.total);
     const tokens = entry.slug === "rc-token-global" || entry.slug === "rc-token-semantic";
     check(tokens ? "令牌产物已测量" : "性能场景已实测", facts.performance?.measured);
     if (!tokens) {
@@ -95,7 +94,7 @@ export function blockers(entry, facts, checks = []) {
     for (const item of required) {
         check(item, Array.isArray(review?.checks) && review.checks.includes(item));
     }
-    check("验收记录", sha.test(review?.revision) && /^docs\/[\w/-]+\.md$/.test(review?.evidence));
+    check("验收记录", hasReport(review));
     return missing;
 }
 
@@ -139,17 +138,21 @@ export async function audit(packages, baseline, live = false) {
         if (saved?.visual && !facts.visual) errors.push("视觉用例全部丢失");
         if (saved?.browser && !facts.browser) errors.push("浏览器用例全部丢失");
         if (saved?.coverage && !facts.coverage) errors.push("源码覆盖数据丢失");
-        errors.push(...blockers(entry, facts));
-        if (Object.hasOwn(gates, status) && !errors.length) {
-            const evidence = resolve(directory, entry.stability.evidence);
-            const file = await stat(evidence).catch(() => null);
-            if (!file?.isFile() || !file.size || !(await readFile(evidence, "utf8")).includes(entry.stability.revision)) {
+        let reviewed = entry;
+        // An in-progress review can already light up checks in the docs.
+        // Verify its source before crediting any manual checks.
+        if (entry.stability && status !== "deprecated") {
+            const report = hasReport(entry.stability) && resolve(directory, entry.stability.evidence);
+            const file = report && await stat(report).catch(() => null);
+            if (!file || !file.isFile() || !(await readFile(report, "utf8")).includes(entry.stability.revision)) {
                 errors.push("验收记录缺失或提交不匹配");
+                reviewed = { ...entry, stability: undefined };
             }
         }
+        errors.push(...blockers(reviewed, facts));
         const next = levels[levels.indexOf(status) + 1];
         const checks = [];
-        const gaps = Object.hasOwn(gates, next) ? blockers({ ...entry, status: next }, facts, checks) : [];
+        const gaps = Object.hasOwn(gates, next) ? blockers({ ...reviewed, status: next }, facts, checks) : [];
         return { slug, title, status, ...facts, next: Object.hasOwn(gates, next) ? next : null, checks, gaps, errors };
     }));
 }

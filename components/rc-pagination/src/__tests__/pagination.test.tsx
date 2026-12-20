@@ -102,6 +102,14 @@ describe("Pagination", () => {
         expect(screen.getByRole("button", { name: "页码 3" })).toBeTruthy();
         expect(screen.queryAllByTestId("pagination-ellipsis")).toHaveLength(0);
     });
+    it('distinguishes multiple navigation landmarks by their explicit labels', async () => {
+        await render(<div>
+            <Pagination total={30} aria-label="订单分页" />
+            <Pagination total={70} aria-label="库存分页" />
+        </div>);
+        expect(screen.getByRole('navigation', { name: '订单分页' })).toBeTruthy();
+        expect(screen.getByRole('navigation', { name: '库存分页' })).toBeTruthy();
+    });
     it("marks the current page with aria-current", async () => {
         await render(<Pagination defaultValue={2} total={30}/>);
         const active = screen.getByRole("button", { name: "页码 2" });

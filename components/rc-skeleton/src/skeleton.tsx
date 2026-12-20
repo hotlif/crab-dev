@@ -59,7 +59,7 @@ function Skeleton({
     const text = (
         <div className={cx(groupStyle, className)} role="status" aria-live="polite" aria-busy="true" {...restProps}>
             {() => {
-                const length = Math.max(1, Math.floor(rows));
+                const length = Number.isFinite(rows) ? Math.max(1, Math.floor(rows)) : 1;
                 return Array.from({ length }, (_, index) => (
                     <span key={index}
                         className={cx(baseStyle, variantTextStyle, getTextSizeStyle(size ?? config.size),

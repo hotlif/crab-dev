@@ -53,6 +53,8 @@ export default function VirtualFlex({
     const gridRef = useRef<VirtualHandle>(null);
     // 最近提交的逻辑坐标可能超过浏览器原生滚动上限，键盘翻页从该位置继续。
     const scrollTop = useRef(0);
+    // 外层 clientHeight 包含内边距，翻页与虚拟行窗口共用 AutoSizer 测得的高度。
+    const viewportHeight = useRef(0);
     const spacing = () => Number.isFinite(gap) && gap > 0 ? gap : 0;
 
     function handleKeyDown(event: DOMEvent<HTMLDivElement, KeyboardEvent>) {
@@ -60,7 +62,6 @@ export default function VirtualFlex({
         if (event.defaultPrevented || event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) return;
 
         const position = scrollTop.current;
-        const page = event.currentTarget.clientHeight;
         const stride = virtual.itemHeight + spacing();
         let top: number;
         switch (event.key) {
@@ -68,8 +69,8 @@ export default function VirtualFlex({
             case 'End': top = Number.MAX_SAFE_INTEGER; break;
             case 'ArrowUp': top = position - stride; break;
             case 'ArrowDown': top = position + stride; break;
-            case 'PageUp': top = position - page; break;
-            case 'PageDown': top = position + page; break;
+            case 'PageUp': top = position - viewportHeight.current; break;
+            case 'PageDown': top = position + viewportHeight.current; break;
             default: return;
         }
         if (gridRef.current) {
@@ -80,7 +81,7 @@ export default function VirtualFlex({
 
     return (
         <div {...rest} role="list" tabIndex={tabIndex} onKeyDown={handleKeyDown}>
-            <AutoSizer>
+            <AutoSizer onResize={({ height }) => { viewportHeight.current = height; }}>
                 {({ width, height }) => {
                     const { itemCount: count, itemHeight, itemWidth, overscan = 2 } = virtual;
                     if (!Number.isSafeInteger(count) || count <= 0 || width <= 0 || height <= 0 || !Number.isFinite(itemHeight) || itemHeight <= 0) return null;

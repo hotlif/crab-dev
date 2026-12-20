@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { coverage, blockers, levels } from "./stability.mjs";
 
-const facts = { lifecycle: { passed: true, stress: true }, performance: { measured: true, passed: true, stress: true, sustained: true }, unit: 5, visual: 2, demos: 2, docs: true, coverage: { lines: 90, branches: 85 } };
+const facts = { regression: { total: 1, passed: 1 }, lifecycle: { passed: true, stress: true }, performance: { measured: true, passed: true, stress: true, sustained: true }, unit: 5, visual: 2, demos: 2, docs: true, coverage: { lines: 90, branches: 85 } };
 const review = {
     p0: 0, p1: 0, api: "frozen", days: 90, projects: 3,
     checks: ["engineering", "behavior", "docs", "accessibility", "browsers", "performance", "compatibility", "visual"],
@@ -84,12 +84,27 @@ test("lifecycle evidence is required for runtime packages only", () => {
     assert.deepEqual(blockers({ ...entry, slug: "rc-token-global" }, missing), []);
 });
 
-test("registered demo regressions gate every promotion, without promoting experimental components", () => {
+test("demo regressions gate every promotion, without promoting experimental components", () => {
     const label = "官网交互回归通过";
     for (const status of ["alpha", "beta", "rc", "stable"]) {
         const product = { ...entry, status };
+        assert.ok(blockers(product, { ...facts, regression: undefined }).includes(label));
+        assert.ok(blockers(product, { ...facts, regression: { total: 0, passed: 0 } }).includes(label));
         assert.ok(blockers(product, { ...facts, regression: { total: 2, passed: 1 } }).includes(label));
         assert.deepEqual(blockers(product, { ...facts, regression: { total: 2, passed: 2 } }), []);
     }
     assert.deepEqual(blockers({ ...entry, status: "experimental" }, { ...facts, regression: { total: 2, passed: 0 } }), []);
+});
+
+test("an experimental package cannot claim partial review credit without matching evidence", async () => {
+    const { loadLibraryManifest } = await import("./library-manifest.mjs");
+    const { audit, readBaseline } = await import("./stability.mjs");
+    const { packages } = await loadLibraryManifest();
+    const candidate = {
+        ...packages[0], status: "experimental",
+        stability: { ...review, checks: ["behavior"], evidence: "docs/missing-review.md" },
+    };
+    const [row] = await audit([candidate], await readBaseline());
+    assert.ok(row.errors.includes("验收记录缺失或提交不匹配"));
+    assert.ok(row.gaps.includes("验收记录"));
 });

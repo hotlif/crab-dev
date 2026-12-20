@@ -91,12 +91,15 @@ export function testRangeViewport(designSystem: ConfigDesignSystem) {
                     visibleButton(cancel, popup);
                     expect(confirm.disabled).toBe(true);
                     buttonRectInPopup(confirm, popup);
+                    expect(confirm.getBoundingClientRect().top).toBe(cancel.getBoundingClientRect().top);
+                    expect(popup.querySelectorAll('input[inputmode="numeric"]').length).toBe(4);
 
                     // A disabled action can ignore pointer events. Select a valid range before hit testing.
                     const week = [...popup.querySelectorAll('button')].find(node => node.textContent === '近 7 天')!;
                     flushSync(() => week.click());
                     await settle(input);
                     expect(confirm.disabled).toBe(false);
+                    expect(confirm.getBoundingClientRect().top).toBe(cancel.getBoundingClientRect().top);
                     visibleButton(cancel, popup);
                     visibleButton(confirm, popup);
                     const last = [...popup.querySelectorAll<HTMLElement>('button[aria-pressed]')].at(-1)!;

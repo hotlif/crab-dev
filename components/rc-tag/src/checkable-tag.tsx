@@ -33,10 +33,19 @@ const CheckableTag: Component<CheckableTagProps> = ({
         setChecked(!checked, { reason: 'toggle', event });
     };
 
+    const blockDisabledActivation = (event: MouseEvent | KeyboardEvent) => {
+        if (!disabled) return false;
+        event.preventDefault();
+        event.stopPropagation();
+        return true;
+    };
+
     const handleKeyDown = (e: DOMEvent<HTMLSpanElement, KeyboardEvent>) => {
+        const activates = e.key === 'Enter' || e.key === ' ';
+        if (activates && blockDisabledActivation(e)) return;
         onKeyDown?.(e);
         if (e.defaultPrevented) return;
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (activates) {
             e.preventDefault();
             handleToggle(e);
         }
@@ -54,6 +63,7 @@ const CheckableTag: Component<CheckableTagProps> = ({
             tabIndex={disabled ? -1 : 0}
             className={() => cx(baseStyle, checked ? checkedStyle : uncheckedStyle, className)}
             onClick={(e) => {
+                if (blockDisabledActivation(e)) return;
                 onClick?.(e);
                 if (!e.defaultPrevented) handleToggle(e);
             }}

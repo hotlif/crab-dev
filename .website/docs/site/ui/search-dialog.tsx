@@ -168,7 +168,7 @@ export function SearchDialog({ search, route, theme }: UI.SearchDialogProps) {
     }, () => [search.open, search.activeIndex, search.query, search.loading]);
     return (
         <Dialog
-            className={cx(paletteStyles.dialog, baseStyles.dialog, responsiveStyles.dialog, searchStyles.searchDialog, "crab-docs-dialog crab-docs-search-dialog")}
+            className={cx(paletteStyles.surface, baseStyles.dialog, responsiveStyles.dialog, searchStyles.searchDialog, "crab-docs-dialog crab-docs-search-dialog")}
             data-theme={theme.resolved}
             data-crab-design={design}
             title="搜索文档"

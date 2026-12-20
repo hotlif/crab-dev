@@ -53,7 +53,7 @@ export function Root({ children, ...state }: UI.RootProps) {
     }, []);
     return (
         <SiteContext.Provider value={state}>
-            <ConfigProvider className={cx(designStyles.docsRoot, paletteStyles.docsRoot, baseStyles.docsRoot, motionStyles.docsRoot, responsiveStyles.docsRoot, surfacesStyles.docsRoot, "crab-docs")} colorMode={state.theme.resolved}>
+            <ConfigProvider className={cx(designStyles.docsRoot, paletteStyles.surface, baseStyles.docsRoot, motionStyles.docsRoot, responsiveStyles.docsRoot, surfacesStyles.docsRoot, "crab-docs")} colorMode={state.theme.resolved}>
                 {children}
             </ConfigProvider>
         </SiteContext.Provider>

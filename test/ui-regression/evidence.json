@@ -2,7 +2,7 @@
   "browser": "Chromium 156.0.8078.79",
   "packages": {
     "rc-card": {
-      "fingerprint": "da7ecc08a01ff3307ad1e91f241dc5e05ea7aec64f76e8351260bb97f6d35d78",
+      "fingerprint": "ecbf2f7800f622eac0f224f8f8c6179382ddeec596c4bfdaf6ae9ed61def1fc2",
       "results": [
         {
           "demo": "clickable",
@@ -22,7 +22,7 @@
       ]
     },
     "rc-select": {
-      "fingerprint": "b31795d82babf9fe3a2457eeef8150872116ef3bd312d3dbb55e16bfe8d077b0",
+      "fingerprint": "5f41890f4c455d66b243293369df2cf437f61c430ff26e8e87fb834dccec6af8",
       "results": [
         {
           "demo": "searchable",
@@ -32,7 +32,7 @@
       ]
     },
     "rc-pagination": {
-      "fingerprint": "12cae9518738c6a0fea56b900709bf8465a7579fe91dcea650d9f5044f86ee20",
+      "fingerprint": "3c266f58dff4dceec48802ab4362024f4f6f24aa330a2537cb684a4fd0b34c08",
       "results": [
         {
           "demo": "quick-jumper",
@@ -52,7 +52,7 @@
       ]
     },
     "rc-cron-picker": {
-      "fingerprint": "1d58f8bdd4a6fdec1a04d1268bacf4da8188bdaf22bb9df9c1adfd49dcb634ec",
+      "fingerprint": "688a2b32734dae7da9a4c6ad803a1d2503d478c268185a3c549f4195c29e2c96",
       "results": [
         {
           "demo": "basic",
@@ -62,7 +62,7 @@
       ]
     },
     "rc-date-picker": {
-      "fingerprint": "b158d9d44ef99dbdf1c88c660bcc8752f1382e58c7e06eaf829a378571b43b84",
+      "fingerprint": "79032f830c80e0c63473492cd0dc31fe71ca5c2dc85bc28971b0299b39ceb7a0",
       "results": [
         {
           "demo": "datePicker",
@@ -85,6 +85,11 @@
           "passed": true
         },
         {
+          "demo": "rangePickerTime",
+          "name": "跨年区间分段编辑时分，确认前保留原值",
+          "passed": true
+        },
+        {
           "demo": "rangePicker",
           "name": "近七天的草稿可取消，确认后焦点返回统计区间",
           "passed": true
@@ -92,7 +97,7 @@
       ]
     },
     "rc-form": {
-      "fingerprint": "c74070cf0816d21f16bb4acccd3b96080b60638fc330a76136a4d8061aa00d2e",
+      "fingerprint": "4100b6304a5b4307b883a4362571f2018dd3d286e9c022a7bc9d3ce4c52f213f",
       "results": [
         {
           "demo": "validation",
@@ -107,7 +112,7 @@
       ]
     },
     "rc-tree": {
-      "fingerprint": "fe820a72383a29c116dd2fdbceb735597a6af98a38452491476a7b2c9a380163",
+      "fingerprint": "073ade2d0a8c2cd2856fbbe549dc07c1b2bcc2a88d7f995235a6ff8474a2a11b",
       "results": [
         {
           "demo": "keyboard",
@@ -132,7 +137,7 @@
       ]
     },
     "rc-table": {
-      "fingerprint": "3af9f27da52ba1b54543faea53009ee0531e169e79d5b78e6cc1e86390da2bc1",
+      "fingerprint": "8d092e7960aa6b36844895638279d9a56b396c33753fd04e4df8578d51a2a6c2",
       "results": [
         {
           "demo": "columnResize",
@@ -142,7 +147,7 @@
       ]
     },
     "rc-table-pro": {
-      "fingerprint": "a96196a9c46154b7ae6a577159dce7644895294abaca8f8040c70229ec987cc2",
+      "fingerprint": "f8932901d93b1b1d1d0e694015a68594021e1048a7529c6f9a1b92c611afe3d2",
       "results": [
         {
           "demo": "order-operations",
@@ -162,7 +167,7 @@
       ]
     },
     "rc-tooltip": {
-      "fingerprint": "aa4da8b4dd648d7ccbccb4c550187dd4e91dff1dfc5dd733d89766c9636ea6eb",
+      "fingerprint": "b693965ede3c5e47eab9c15d8fdc61f30523db85c073e2e16d20136125575399",
       "results": [
         {
           "demo": "basic",
@@ -172,7 +177,7 @@
       ]
     },
     "rc-drawer": {
-      "fingerprint": "34d89b26c97934f463f7ed6eab710a0205fa1651e535b839faf2276393fc202b",
+      "fingerprint": "9dc5dfd8b8f1c99f69bdffa88bdc5dd54f6ecccd68e2f058a3883bf39236281d",
       "results": [
         {
           "demo": "nested",
@@ -182,7 +187,7 @@
       ]
     },
     "rc-tabs": {
-      "fingerprint": "9d6d256f99db18829dc30ce8b818ee2d720720ad7bededdc88272ff900288158",
+      "fingerprint": "664249dc409242e60703146afa2888abe7315b561c6f13436831aef979946d02",
       "results": [
         {
           "demo": "closable",
@@ -192,7 +197,7 @@
       ]
     },
     "rc-empty": {
-      "fingerprint": "657a6c19c7083bad49e5d85a2ddbd63ce4dcad3434466ba84ca6c5a7a5e82142",
+      "fingerprint": "308f83b7d185cdcf3f5f9bf1331fdaff1169c590c8fe3f717d7d698c6e0628f3",
       "results": [
         {
           "demo": "visual-matrix",
@@ -202,7 +207,7 @@
       ]
     },
     "rc-alert": {
-      "fingerprint": "71f7460e9e4c9bf45fbdd58b148e18e769285444b8e55d8f408b006e93ce58b7",
+      "fingerprint": "b520c0c536026b98d4e93863cf4c0707a850b6d74758a027adccf31c71388ac2",
       "results": [
         {
           "demo": "visual-matrix",
@@ -212,7 +217,7 @@
       ]
     },
     "rc-divider": {
-      "fingerprint": "f53e39ccf29eabcab8f15f9763cf75dd4acdb8f3ffc8c9fcee04471c2fe265a0",
+      "fingerprint": "e844ec36401d8abda4d1c1f13e9f76b9827c9f3eb02e387ee8dda034fdc1d1ee",
       "results": [
         {
           "demo": "visual-matrix",
@@ -222,7 +227,7 @@
       ]
     },
     "rc-skeleton": {
-      "fingerprint": "497ed3247eb7d50f671c5990283d737aba2aa2db4ebc2a9073891f5925da1e97",
+      "fingerprint": "df62b5b8f8b1e463450ed054105560d580bc117b727699e7a1c3e12454d4de57",
       "results": [
         {
           "demo": "visual-matrix",
@@ -237,7 +242,7 @@
       ]
     },
     "rc-color-picker": {
-      "fingerprint": "182bdf7217e65607fee1d6b6f6f90472fefbf4125d3777eaa30d786764ca4c0e",
+      "fingerprint": "49cb515a206d94f3bd6979daeb1e7dffe0baf6b5dcda57254e46e4391e0d14b7",
       "results": [
         {
           "demo": "colorPicker",
@@ -257,7 +262,7 @@
       ]
     },
     "rc-prose": {
-      "fingerprint": "ddf9385cf3c95a2556ad2c23affdfc0e792daf3def41819cd2b96af7d2fc3054",
+      "fingerprint": "f147568a5af942af697b279abfdd2dbe2ff7f3ca0c20bfe6b070ded8492c3ece",
       "results": [
         {
           "demo": "basic",
@@ -277,7 +282,7 @@
       ]
     },
     "rc-button": {
-      "fingerprint": "97bc76ea0af7c55f056d52230c2aab028f87fadc48664973b6e7618bed915770",
+      "fingerprint": "e26e7faa1c21b9081942a4f1931725903caf062d93737422fca5e3f72cedd616",
       "results": [
         {
           "demo": "loading",
@@ -317,7 +322,7 @@
       ]
     },
     "rc-dialog": {
-      "fingerprint": "7436eed753114c807766ed850279c09bb3ee7f17f901eb7b67b0c08eb384263a",
+      "fingerprint": "368bc029bbcaba59e15a41cb20e88bb7fd6f5677ce9b5436b1dff28fe38f362a",
       "results": [
         {
           "demo": "visual-matrix",
@@ -332,7 +337,7 @@
       ]
     },
     "rc-spin": {
-      "fingerprint": "7276055f8a18e332a849d3d1ebbf0b98ed71446e45161987b122657c3a6d63a6",
+      "fingerprint": "c72182cda5047728ab6562b3339bac5376594e4071a318d01fdb0d58e36aaa63",
       "results": [
         {
           "demo": "wrapper",
@@ -342,7 +347,7 @@
       ]
     },
     "rc-hooks": {
-      "fingerprint": "880dc3309566380578a524b07639afc969c119216511bc971600fb4f2acce6db",
+      "fingerprint": "7d2b00b53b830f941f9dc9dd5b405eb3d16599e067ff27a65446a1671e626946",
       "results": [
         {
           "demo": "use-countdown",
@@ -352,7 +357,7 @@
       ]
     },
     "rc-config-provider": {
-      "fingerprint": "2d510500dce626d67b9f95da064343c7c25ed3bf5f5913ea1924233d39a785b9",
+      "fingerprint": "5d2dd889c07282d699d644f1539bc63728690df9845e1e291e75d777af07cb4f",
       "results": [
         {
           "demo": "nested",
@@ -362,7 +367,7 @@
       ]
     },
     "rc-auto-sizer": {
-      "fingerprint": "7e93462e53369b2283c42b2b96f6b565b8c97548e033b3927e6d55fa68f57672",
+      "fingerprint": "5541cc24a7a7c8029f29882a19594b9ae3eef036473c57e3ef5493c05eb2798b",
       "results": [
         {
           "demo": "basic",
@@ -372,7 +377,7 @@
       ]
     },
     "rc-theme": {
-      "fingerprint": "deb270788900ac3ef14d0b2cadf7c7260fa65527d022bf7c65271ea2642d3294",
+      "fingerprint": "20814b0ac5d067c61c91cf683093a3b8f431bb5a9bd7dd6c9a08b0781380dda1",
       "results": [
         {
           "demo": "light-dark",
@@ -382,7 +387,7 @@
       ]
     },
     "rc-token-global": {
-      "fingerprint": "05b597422e830948a906b146fd5f1ba2717083ae48392f3162daf2f80754ce23",
+      "fingerprint": "7b7b7c69f56e53c7275ab0d6f1a554cad115a55ead1b73630952cfc57637193d",
       "results": [
         {
           "demo": "base",
@@ -392,7 +397,7 @@
       ]
     },
     "rc-token-semantic": {
-      "fingerprint": "9766a894b9f24bb2cc68870a904cf4a44ed629f3d88906b35fe1638081a53508",
+      "fingerprint": "1ec64e6ad3a1bd8b9c03f6b82fd06a7b68f7d6cacf718592b85ea5d5b74ec83f",
       "results": [
         {
           "demo": "base",
@@ -402,7 +407,7 @@
       ]
     },
     "rc-icon": {
-      "fingerprint": "017e130ca86e090a2f55b5457a9bddece6e1d31a9555652cfee4d0b5b99f9a48",
+      "fingerprint": "d4a512085c746790312380625800f33092d2738eb88480dbc1f3f5a2bd12773d",
       "results": [
         {
           "demo": "gallery",
@@ -412,7 +417,7 @@
       ]
     },
     "rc-progress": {
-      "fingerprint": "9f7ff1259732651baeec276ab3aa047128acf5bfa6e2fb9e8dffeca3225ca107",
+      "fingerprint": "9faedf17e6d4d7424a9d142b48bb24d06521f764ea409046fc45d306e55396aa",
       "results": [
         {
           "demo": "basic",
@@ -427,11 +432,341 @@
       ]
     },
     "rc-upload": {
-      "fingerprint": "a66f7a3693854de46a8fc53d6c9d17d1d77b8174751536e090a23a4e960a033a",
+      "fingerprint": "614c0496443336f9ae1109a917e3af79d0b5ffd4935d9f4c91e21fd4feb926d6",
       "results": [
         {
           "demo": "retry",
           "name": "首次上传失败后重试，成功时仅保留一条记录并可移除",
+          "passed": true
+        }
+      ]
+    },
+    "rc-bar-chart": {
+      "fingerprint": "ce8b9dad3711c24c3360ae13403effa9132c7363bdcad583628065067d7d1f53",
+      "results": [
+        {
+          "demo": "live-update",
+          "name": "切换数据集后柱体和数据表同步更新",
+          "passed": true
+        }
+      ]
+    },
+    "rc-line-chart": {
+      "fingerprint": "2a43fc75b5971467c8061fbfd817bbf363d66dfbada630fe0be475f3e5fa39eb",
+      "results": [
+        {
+          "demo": "missing-data",
+          "name": "方向键保留零值，跳过缺测点",
+          "passed": true
+        }
+      ]
+    },
+    "rc-pie-chart": {
+      "fingerprint": "b0c45b34287b0808cc2f66b18e11e693fb6034c6b18ba60e533f4d1496031b50",
+      "results": [
+        {
+          "demo": "requests",
+          "name": "筛选图例后扇区占比更新并保留原始工单下标",
+          "passed": true
+        }
+      ]
+    },
+    "rc-scatter-chart": {
+      "fingerprint": "f75ae7eb60bfbc478e393e13a10476ce4459ae7a200ae44c34bb0c8536f9cb58",
+      "results": [
+        {
+          "demo": "selection",
+          "name": "键盘激活散点后显示对应包裹的两项测量",
+          "passed": true
+        }
+      ]
+    },
+    "rc-virtual": {
+      "fingerprint": "8a3802ad46e3ae519f6281b8a29ae41db330b248cef4b024502cf7e2337b36ef",
+      "results": [
+        {
+          "demo": "million",
+          "name": "百万行的中间、末尾与首行定位只挂载当前窗口",
+          "passed": true
+        }
+      ]
+    },
+    "rc-avatar": {
+      "fingerprint": "d2a17ead343db327515443200ce2b1fb2fe90c1c2414180eedaab046367a4f29",
+      "results": [
+        {
+          "demo": "action",
+          "name": "键盘激活头像一次并跳过禁用入口",
+          "passed": true
+        }
+      ]
+    },
+    "rc-badge": {
+      "fingerprint": "d8793a6e42c502aff0da8d395011e725699d5e8758ef0f58444f8953632fff34",
+      "results": [
+        {
+          "demo": "wrapped",
+          "name": "角标缩写保留准确计数并允许操作被包裹的按钮",
+          "passed": true
+        }
+      ]
+    },
+    "rc-breadcrumbs": {
+      "fingerprint": "1a939175c2fa726933c97c4e801116e634e4f0c559d154905e596d18751ebd04",
+      "results": [
+        {
+          "demo": "collapsed-path",
+          "name": "展开路径后跳过禁用项并用 Escape 返回展开按钮",
+          "passed": true
+        }
+      ]
+    },
+    "rc-code-highlight": {
+      "fingerprint": "540e8e44c81021628e5497d3a77adc2065da20c0848287f46a29c704c7d24c19",
+      "results": [
+        {
+          "demo": "counter",
+          "name": "聚焦源码并保留事件标记和可复制的 JSX 文本",
+          "passed": true
+        }
+      ]
+    },
+    "rc-tag": {
+      "fingerprint": "958b17333fafbc4c69f9f203b0cead3a32360ac1abbd9282409e220b4b7d053f",
+      "results": [
+        {
+          "demo": "checkable",
+          "name": "键盘添加筛选项后用鼠标取消并保留原有选择",
+          "passed": true
+        }
+      ]
+    },
+    "rc-checkbox": {
+      "fingerprint": "ea4aba06e5ee64d5928f0f03dfcedfea498859f4d53f65415b9aa760d43e9ca2",
+      "results": [
+        {
+          "demo": "group",
+          "name": "点击标签和空格切换复选项时保留其他选项",
+          "passed": true
+        }
+      ]
+    },
+    "rc-radio": {
+      "fingerprint": "17c1aeeda9fde69d9a7cd9703c72393bed8594bc55a811ae388418c801b2e4f6",
+      "results": [
+        {
+          "demo": "group",
+          "name": "方向键在同一单选组内互斥切换并更新摘要",
+          "passed": true
+        }
+      ]
+    },
+    "rc-switch": {
+      "fingerprint": "b9f7b776717a6895d3084e35d87c628bab042288b547c08f101b9c85ba1fb320",
+      "results": [
+        {
+          "demo": "basic",
+          "name": "点击说明文字开启提醒后可用空格关闭",
+          "passed": true
+        }
+      ]
+    },
+    "rc-slider": {
+      "fingerprint": "05941e00229959482381999e4b977177652cfa889c0e1cd58364f95fe81f340a",
+      "results": [
+        {
+          "demo": "base",
+          "name": "数值输入与滑块双向同步并限制上界",
+          "passed": true
+        }
+      ]
+    },
+    "rc-line-edit": {
+      "fingerprint": "6683a2bd18a26d83d426ef82556bd4ae68ada23363dea8da9d9efe7920be6fcf",
+      "results": [
+        {
+          "demo": "allow-clear",
+          "name": "清除搜索词后恢复焦点，禁用字段保持原值",
+          "passed": true
+        }
+      ]
+    },
+    "rc-number-edit": {
+      "fingerprint": "02597fbcb2de08db20b35bc660616874696077dee827ab26cbd173f0ef80c4a4",
+      "results": [
+        {
+          "demo": "commit",
+          "name": "按回车提交越界阈值时表单获取修正后的数值",
+          "passed": true
+        }
+      ]
+    },
+    "rc-text-edit": {
+      "fingerprint": "d4c3f0a6d330662d45cdf4f6b6ee4fb34df051ab4a92db3c2f163159de4cf0bd",
+      "results": [
+        {
+          "demo": "allow-clear",
+          "name": "键盘清空多行草稿后可继续输入",
+          "passed": true
+        }
+      ]
+    },
+    "rc-dropdown-container": {
+      "fingerprint": "8f5014ad7e85e5fb37980422bd70144640a070599a597816ed52ae8ca82bb3c4",
+      "results": [
+        {
+          "demo": "base",
+          "name": "键盘收起与重新展开浮层时保留输入焦点和内容",
+          "passed": true
+        }
+      ]
+    },
+    "rc-menu": {
+      "fingerprint": "4b51b8761f61f33bca3c4378695e1b8fb168e76ee2f9bc606479e96ef73c96f1",
+      "results": [
+        {
+          "demo": "commands",
+          "name": "键盘进入二级菜单执行命令后焦点返回触发器",
+          "passed": true
+        }
+      ]
+    },
+    "rc-message": {
+      "fingerprint": "2e06ca7e988ad4a011f6f340588da3958929fc06cc63aca7109bf767dcc9eea6",
+      "results": [
+        {
+          "demo": "queue",
+          "name": "重复消息合并计数并在关闭后显示下一条",
+          "passed": true
+        }
+      ]
+    },
+    "rc-notification": {
+      "fingerprint": "2d6d743433a74a33d552e51ad3a399e1a4c7bdeee6fb49e2ba258f686e88ec73",
+      "results": [
+        {
+          "demo": "tasks",
+          "name": "重试同一任务原位更新并可关闭通知",
+          "passed": true
+        }
+      ]
+    },
+    "rc-segmented": {
+      "fingerprint": "d7d4489845f036dd14f5f680bcfc2953773c426c0d6b4c360e48dbe5abe04c6f",
+      "results": [
+        {
+          "demo": "disabled",
+          "name": "方向键跳过禁用选项且不改变整组禁用的值",
+          "passed": true
+        }
+      ]
+    },
+    "rc-app-main-layout": {
+      "fingerprint": "f9739de19e743cb17eb9cfeda68e249513587e4ff13359f912ac33ee07cf379a",
+      "results": [
+        {
+          "demo": "base",
+          "name": "从侧栏打开页面并在标签切换后保留备注",
+          "passed": true
+        }
+      ]
+    },
+    "rc-flex": {
+      "fingerprint": "0bbebae4815e7a653243ac62ac5942cd9f947f2978857320ddc9c893e6f6d11c",
+      "results": [
+        {
+          "demo": "virtual-list",
+          "name": "万条档案按可见高度翻页并可到达首尾",
+          "passed": true
+        }
+      ]
+    },
+    "rc-masonry": {
+      "fingerprint": "13573dd1d36e9e8119b040cc08339415cee1e7f4b52fab02c75fc601ff745c6e",
+      "results": [
+        {
+          "demo": "columns",
+          "name": "键盘切换瀑布流列数后所有卡片重新排布且不重叠",
+          "passed": true
+        }
+      ]
+    },
+    "rc-router": {
+      "fingerprint": "0090fddee2e1ee95c318e961d75cea04ea4bafa54c0b28b5f5b50bad882cee02",
+      "results": [
+        {
+          "demo": "workflow",
+          "name": "离开前保存失败保留草稿，重试成功后才导航",
+          "passed": true
+        }
+      ]
+    },
+    "rc-split-pane": {
+      "fingerprint": "397458b4073a5e5e76acb70493aac1a0a47e3e04a70f80a6f597ea18711f28e5",
+      "results": [
+        {
+          "demo": "basic",
+          "name": "分隔条键盘调整和复位时读屏值与面板宽度一致",
+          "passed": true
+        }
+      ]
+    },
+    "rc-component-preview": {
+      "fingerprint": "d3dbe283882c699302587176aae5962795876d890a24cb37bffe26fa6effdf1f",
+      "results": [
+        {
+          "demo": "base",
+          "name": "键盘折叠一份源码时保留另一份",
+          "passed": true
+        }
+      ]
+    },
+    "rc-realm": {
+      "fingerprint": "47c606aa2d9ea66bf0bbfa92d1f1fde3c0081a29243ff2a656a3357db865c8d6",
+      "results": [
+        {
+          "demo": "basic",
+          "name": "更新宿主消息时保留远程组件的计数",
+          "passed": true
+        },
+        {
+          "demo": "script-entry",
+          "name": "独立工作台按部署目录加载脚本并渲染宿主消息",
+          "passed": true
+        },
+        {
+          "demo": "network-web-component",
+          "name": "两种远程入口更新属性时保留 Shadow DOM 草稿，卸载时清除实例",
+          "passed": true
+        }
+      ]
+    },
+    "rc-flow-diagram": {
+      "fingerprint": "351977083655d85ee82537210f70c8f1de9cdb03b66a627d2b0ef30b0c773ac8",
+      "results": [
+        {
+          "demo": "editing",
+          "name": "改接连线可以撤销，切换只读后拒绝再次提交",
+          "passed": true
+        }
+      ]
+    },
+    "rc-pdf-editor": {
+      "fingerprint": "7631590c61524630ec970901ab99a51e6d4134586842540b0ef9e240f2087ab9",
+      "results": [
+        {
+          "demo": "basic",
+          "name": "载入本地文档后首屏可以旋转",
+          "passed": true
+        }
+      ]
+    },
+    "rc-canvas": {
+      "fingerprint": "f84e68f65fca7c6787b5d6f132da0028e8642347429e0a7fe57be57dbc05dd8c",
+      "results": [
+        {
+          "demo": "draggable",
+          "name": "拖动卡片后原位置释放命中区域",
           "passed": true
         }
       ]

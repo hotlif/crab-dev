@@ -46,7 +46,8 @@ test('range selection, icons, progress and upload recovery are tested in product
     const { regressionInputs } = await import('./policy.mjs');
     const plans = await regressionInputs();
     for (const [slug, demo] of [
-        ['rc-date-picker', 'rangePicker'], ['rc-icon', 'gallery'], ['rc-progress', 'basic'], ['rc-progress', 'circle'], ['rc-upload', 'retry'],
+        ['rc-date-picker', 'rangePicker'], ['rc-date-picker', 'rangePickerTime'],
+        ['rc-icon', 'gallery'], ['rc-progress', 'basic'], ['rc-progress', 'circle'], ['rc-upload', 'retry'],
     ]) {
         assert.ok(plans.get(slug)?.plan.some(item => item.demo === demo && item.checkSite), slug + '/' + demo);
     }
@@ -58,5 +59,18 @@ test('the Form and Table Pro guides exercise file and date fields on the site', 
     for (const [slug, demo] of [['rc-form', 'attachments'], ['rc-table-pro', 'date-range']]) {
         assert.ok(plans.get(slug).plan.some(item => item.demo === demo && item.checkSite), slug + '/' + demo);
         await access(join('components', slug, 'docs/demos', demo + '.demo.tsx'));
+    }
+});
+
+test('every product package exercises a real demo in the UI suite', async () => {
+    const { loadLibraryManifest } = await import('../../scripts/library-manifest.mjs');
+    const { regressionInputs } = await import('./policy.mjs');
+    const { packages } = await loadLibraryManifest();
+    const plans = await regressionInputs();
+    assert.deepEqual([...plans.keys()].sort(), packages.map(entry => entry.slug).sort());
+    for (const { slug, directory } of packages) {
+        for (const { demo } of plans.get(slug).plan) {
+            await access(join(directory, 'docs', 'demos', demo + '.demo.tsx'));
+        }
     }
 });

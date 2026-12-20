@@ -532,7 +532,7 @@ const Tree: Component<TreeProps> = ({
             return (
                 <NodeItem
                     key={node.id}
-                    id={`${nodeId}-${encodeURIComponent(String(node.id))}`}
+                    id={`${nodeId}-${typeof node.id}-${encodeURIComponent(String(node.id))}`}
                     node={node}
                     overState={drag.over()}
                     isDragging={drag.active()?.id === node.id}

@@ -189,23 +189,36 @@ describe('Crab UI TimePickerPanel', () => {
             else Reflect.deleteProperty(window, 'matchMedia');
         }
     });
-    it('maps pointer positions to the inner 24-hour ring', async () => {
+    const renderHourDial = async () => {
         const onValueChange = mock.fn();
         await render(<Example defaultMode="dial" onValueChange={onValueChange} />);
         const dial = screen.getByRole('group', { name: '小时表盘' });
         Object.defineProperty(dial, 'getBoundingClientRect', { value: () => ({ left: 0, top: 0, width: 256, height: 256 }) });
         Object.defineProperty(dial, 'setPointerCapture', { value: () => {} });
         Object.defineProperty(dial, 'releasePointerCapture', { value: () => {} });
-        // A interrupted drag must not leave the clock locked to the old pointer.
-        const interrupted = new MouseEvent('pointerdown', { bubbles: true, clientX: 128, clientY: 24, button: 0 });
-        Object.defineProperty(interrupted, 'pointerId', { value: 2 });
-        flushSync(() => dial.dispatchEvent(interrupted));
-        flushSync(() => dial.dispatchEvent(new Event('lostpointercapture', { bubbles: true })));
-        for (const type of ['pointerdown', 'pointerup']) {
-            const event = new MouseEvent(type, { bubbles: true, clientX: 196, clientY: 128, button: 0 });
-            Object.defineProperty(event, 'pointerId', { value: 1 });
+        const pointer = (type: string, pointerId: number, clientX: number, clientY = 128) => {
+            const event = new PointerEvent(type, { bubbles: true, clientX, clientY, button: 0, pointerId });
             flushSync(() => dial.dispatchEvent(event));
-        }
+        };
+        return { pointer, onValueChange };
+    };
+    for (const interruption of ['pointercancel', 'lostpointercapture']) {
+        it(`keeps the hour gesture when a second pointer sends ${interruption}`, async () => {
+            const { pointer, onValueChange } = await renderHourDial();
+            pointer('pointerdown', 1, 24);
+            pointer('pointerdown', 2, 128);
+            pointer(interruption, 2, 128);
+            pointer('pointerup', 1, 196);
+            expect(onValueChange).toHaveBeenLastCalledWith({ hour: 15, minute: 30, second: 5 });
+            expect(screen.getByRole('group', { name: '分钟表盘' })).toBeTruthy();
+        });
+    }
+    it('maps pointer positions to the inner 24-hour ring after losing capture', async () => {
+        const { pointer, onValueChange } = await renderHourDial();
+        pointer('pointerdown', 2, 128, 24);
+        pointer('lostpointercapture', 2, 128, 24);
+        pointer('pointerdown', 1, 196);
+        pointer('pointerup', 1, 196);
         expect(onValueChange).toHaveBeenCalledWith({ hour: 15, minute: 30, second: 5 });
         expect(screen.getByRole('group', { name: '分钟表盘' })).toBeTruthy();
     });

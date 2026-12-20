@@ -22,6 +22,9 @@ export default function TimePickerDial({ locale, part, hourCycle, value, onChang
     const { messages } = usePickerLocale(() => locale);
     // Pointer capture is mutable instance state and must survive the controlled value updates during a drag.
     const pointer = useRef<number | null>(null);
+    const cancelPointer = (event: DOMEvent<SVGSVGElement, PointerEvent>) => {
+        if (pointer.current === event.pointerId) pointer.current = null;
+    };
     const lineMaskId = useId();
     const hour = part === 'hour';
     const inner = hour && hourCycle === 24 && (value === 0 || value > 12);
@@ -61,8 +64,8 @@ export default function TimePickerDial({ locale, part, hourCycle, value, onChang
             event.currentTarget.releasePointerCapture(event.pointerId);
             onComplete();
         }}
-        onPointerCancel={() => { pointer.current = null; }}
-        onLostPointerCapture={() => { pointer.current = null; }}>
+        onPointerCancel={cancelPointer}
+        onLostPointerCapture={cancelPointer}>
         <defs>
             <mask id={lineMaskId} data-clock-line-mask maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
                 <rect width="256" height="256" fill="white" />

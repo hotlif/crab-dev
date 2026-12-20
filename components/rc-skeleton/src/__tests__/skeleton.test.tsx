@@ -56,4 +56,13 @@ describe("Skeleton", () => {
         const { container } = await render(<Skeleton rows={0}/>);
         expect(container.querySelectorAll("span")).toHaveLength(1);
     });
+    it("keeps a visible placeholder until a calculated row count becomes finite", async () => {
+        const view = await renderComponent(Skeleton, { rows: Number.NaN });
+        const rows = () => view.container.querySelectorAll("span");
+        expect(rows()).toHaveLength(1);
+        await view.updateProps({ rows: Infinity });
+        expect(rows()).toHaveLength(1);
+        await view.updateProps({ rows: 3.5 });
+        expect(rows()).toHaveLength(3);
+    });
 });
