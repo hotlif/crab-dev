@@ -1,5 +1,18 @@
 # @crab-dev/rc-skeleton
 
+## 4.0.0-experimental.1
+
+### Major Changes
+
+- [#138](https://github.com/hotlif/crab-dev/pull/138) [`fdc024a`](https://github.com/hotlif/crab-dev/commit/fdc024afc52e1137ca64a4b7b85ad8c9300d6f17) Thanks [@hotlif](https://github.com/hotlif)! - 组件使用 Wake 和 Crab CSS 0.4.3 构建。使用 AOT DOM 的组件要求宿主安装 `@crab-dev/aot-dom@^0.4.3`，请同步更新远程模块共享配置，确保宿主和组件共用一份运行时。
+  日期和时间选择器移除了内置 Temporal 兼容实现。使用前请确认宿主提供 `globalThis.Temporal`，不支持的环境需要由应用提供兼容实现。
+
+### Patch Changes
+
+- [#155](https://github.com/hotlif/crab-dev/pull/155) [`67617d3`](https://github.com/hotlif/crab-dev/commit/67617d3b6babf19930c5e06b1b7636434f6d243e) Thanks [@hotlif](https://github.com/hotlif)! - 修复动态计算的骨架行数为 NaN 或无穷大时占位消失或渲染报错的问题。无效行数按一行显示，后续更新仍按实际行数渲染。
+- Updated dependencies [[`b6d77c2`](https://github.com/hotlif/crab-dev/commit/b6d77c20bf73a8a89ecfdd3c8991078890fef252), [`fdc024a`](https://github.com/hotlif/crab-dev/commit/fdc024afc52e1137ca64a4b7b85ad8c9300d6f17)]:
+  - @crab-dev/rc-config-provider@4.0.0-experimental.1
+
 ## 3.0.1
 
 ### Major Changes

@@ -1,5 +1,22 @@
 # @crab-dev/rc-avatar
 
+## 4.0.0-experimental.1
+
+### Major Changes
+
+- [#138](https://github.com/hotlif/crab-dev/pull/138) [`fdc024a`](https://github.com/hotlif/crab-dev/commit/fdc024afc52e1137ca64a4b7b85ad8c9300d6f17) Thanks [@hotlif](https://github.com/hotlif)! - 组件使用 Wake 和 Crab CSS 0.4.3 构建。使用 AOT DOM 的组件要求宿主安装 `@crab-dev/aot-dom@^0.4.3`，请同步更新远程模块共享配置，确保宿主和组件共用一份运行时。
+  日期和时间选择器移除了内置 Temporal 兼容实现。使用前请确认宿主提供 `globalThis.Temporal`，不支持的环境需要由应用提供兼容实现。
+
+### Patch Changes
+
+- [#136](https://github.com/hotlif/crab-dev/pull/136) [`af9fc05`](https://github.com/hotlif/crab-dev/commit/af9fc053e612d74204e4526527270a6c12a9a29f) Thanks [@hotlif](https://github.com/hotlif)! - AvatarGroup 调整 max 时依次展开或收起头像，支持中途反向切换，并遵循系统的减少动态效果设置。
+
+- [#130](https://github.com/hotlif/crab-dev/pull/130) [`f54501e`](https://github.com/hotlif/crab-dev/commit/f54501efa03f6bcef976cfb9517bb6575fc6541a) Thanks [@hotlif](https://github.com/hotlif)! - 修复桌面端触控最小尺寸覆盖控件规格的问题。ColorPicker 触发器按三档字段高度显示，AvatarGroup 可点击的剩余人数按钮跟随头像尺寸，TablePro 搜索、刷新及重试按钮恢复按钮自身规格。粗指针设备仍保留至少 48px 的操作区域。
+- Updated dependencies [[`4758813`](https://github.com/hotlif/crab-dev/commit/4758813e64192c8e9272513343e91674363a03e7), [`b6d77c2`](https://github.com/hotlif/crab-dev/commit/b6d77c20bf73a8a89ecfdd3c8991078890fef252), [`2eaa1fd`](https://github.com/hotlif/crab-dev/commit/2eaa1fdf986ea858a69df113a3cf0cd2a91bcc7b), [`031ca24`](https://github.com/hotlif/crab-dev/commit/031ca247b7e12b80210260d7564dfb90b9ae1086), [`1acb9ef`](https://github.com/hotlif/crab-dev/commit/1acb9ef303bad73140f655b2e9f917da2f939d54), [`fdc024a`](https://github.com/hotlif/crab-dev/commit/fdc024afc52e1137ca64a4b7b85ad8c9300d6f17)]:
+  - @crab-dev/rc-button@4.0.0-experimental.1
+  - @crab-dev/rc-config-provider@4.0.0-experimental.1
+  - @crab-dev/rc-badge@4.0.0-experimental.1
+
 ## 3.0.1
 
 ### Major Changes
