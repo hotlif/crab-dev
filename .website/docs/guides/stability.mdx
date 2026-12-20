@@ -9,6 +9,18 @@ status = "experimental"
 
 选型前先看[逐包审计](/guides/stability-report)。各包单独评审，状态以 `library.manifest.json` 中的 `status` 为准。任何一项强制条件缺失都阻止晋级，测试通过不会自动改写等级。
 
+## npm 发布渠道
+
+| 组件评级 | GitHub 分支 | npm 标签 | 版本示例 |
+| --- | --- | --- | --- |
+| Experimental | experimental | experimental | 4.0.0-experimental.1 |
+| Alpha | alpha | alpha | 4.0.0-alpha.1 |
+| Beta | beta | beta | 4.0.0-beta.1 |
+| RC | rc | rc | 4.0.0-rc.1 |
+| Stable | stable | latest | 4.0.0 |
+
+版本号由每个包的变更决定。评级改变后切换渠道，预发布序号从 1 开始。同一目标版本和渠道内依次递增。通过验收并合并至对应分支后才会尝试发布。Deprecated 停止发版。既有 npm 标签保留，旧的 latest 可能仍指向历史版本。请以组件页的评级和渠道为准，先检查目标版本是否已发布。
+
 ## 性能门槛
 
 [查看组件性能报告](/guides/performance-report) · [测试方法与预算](/guides/performance)

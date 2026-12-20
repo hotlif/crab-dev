@@ -81,15 +81,15 @@ Turbo 保持严格环境模式，仅透传构建线程、临时目录与浏览�
 
 ## 生命周期与发布
 
-所有 `@crab-dev/rc-*` 包使用同一版本。新增包时与已有组件对齐，组件间依赖写成 `workspace:*`，打包时 Yarn 会替换为精确版本。工程预设仍使用 `workspace:^`。
+开发分支是 `experimental`。每个包独立计算语义版本。组件依赖使用 `workspace:*`，Yarn 打包时替换为依赖包的精确版本。工程预设使用 `workspace:^`。Changeset 只列出改动包，多个记录取该包的最高变更级别。依赖精确版本变化时，运行时使用方也会更新。
 
-变更记录只需列出实际改动的包。运行 `yarn changeset:plan` 检查同批组件的目标版本，运行 `yarn check:architecture` 检查版本和依赖是否一致。只修复一个组件时，整组一起升级补丁版本。多个变更同时发布时，按最高变更级别升版。
+先运行 `yarn changeset:plan` 查看版本和 npm 标签，再运行 `yarn check:architecture` 检查依赖。评级变更也会产生版本计划。版本 PR 统一在 `experimental` 生成，合并后按 `experimental → alpha → beta → rc → stable` 创建相邻分支的 PR。晋级保留合并提交，不使用压缩或变基。每条分支只发布[对应评级](/guides/stability)的包。跨渠道依赖尚未发布时，该包会等待。其他渠道发布新版本后，CI 自动重试仍在分支头、已通过 Test 的等待任务。若仍有等待项，检查依赖所在分支的发布结果，再重跑原分支最新的 Test。
 
 每项公开变更提供 Changeset，说明用户可观察行为和迁移要求。Changesets 自动准备版本与 Release PR；相同提交通过验证后才由 CI 发布。禁止手工升版建立第二流程或本地 publish。提交使用英文 Conventional Commits，生成文件与来源同次提交。
 
-当前流程使用 GitHub 自带 token 创建或更新版本 PR，维护者需要在该 PR 的检查区域点击 **Approve workflows to run**，让等待批准的验证开始运行，具体行为见 [GitHub 工作流触发规则](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)。发布守卫同时核对成功验证的提交、实际检出的 HEAD 和 GitHub Action 使用的 SHA；版本 PR 验证与合并后的发布验证分别保留，不能用较早提交的通过结果替代。
+未配置发布机器人时，GitHub 自带 token 创建的版本 PR 可能需要维护者在该 PR 的检查区域点击 **Approve workflows to run**，让等待批准的验证开始运行，具体行为见 [GitHub 工作流触发规则](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)。发布守卫同时核对成功验证的提交、实际检出的 HEAD 和 GitHub Action 使用的 SHA；版本 PR 验证与合并后的发布验证分别保留，不能用较早提交的通过结果替代。
 
-experimental / stable / deprecated 和设计覆盖分别维护。只有对应证据完备，才能将包升级为 stable 或某体系标为 verified。
+组件评级和设计覆盖分别维护。只有对应证据完备，才能将包升级为 stable 或某体系标为 verified。
 
 ## 覆盖记录
 

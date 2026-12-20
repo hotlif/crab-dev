@@ -40,7 +40,7 @@
 | 领域 | 内容 |
 |------|------|
 | **Monorepo** | Turbo + Yarn 4.16 PnP + Corepack，全仓 ESM |
-| **CI** | GitHub Actions（Wake Test + ESLint + TypeScript + Wake Docs），`canary` 分支触发 |
+| **CI** | GitHub Actions（Wake Test + ESLint + TypeScript + Wake Docs），五条发布分支及 PR 触发 |
 | **构建** | Wake Library 生成 ESM / CJS / 类型声明 / CSS，Turbo 按拓扑编排全仓 |
 | **AI 协作规范** | `AGENTS.md` + `.agents/skills/`（Codex 项目约束与可复用工作流） |
 | **Wake** `v0.1.23` | 原子接管 Library / Test / Docs / 令牌 / docgen / 组件工作台，不保留旧工具兼容层 |

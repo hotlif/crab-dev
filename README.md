@@ -73,6 +73,6 @@ yarn docs:dev
 
 ## 版本与发布
 
-所有 `@crab-dev/rc-*` 包按需安装、同步发版。项目直接使用的组件请指定相同的精确版本。仓库以 `2.0.0` 为迁移基线，首次统一发布目标为 `3.0.1`。可以运行 `yarn changeset:plan` 查看实际升版计划，详见[发布约定](.changeset/README.md)。
+每个组件根据 `library.manifest.json` 的评级独立计版。按 `experimental → alpha → beta → rc → stable` 逐级合并，各分支只发布同级组件。前四级使用同名 npm 标签，Stable 使用 `latest`。执行 `yarn changeset:plan` 预览版本，详见[发布约定](.changeset/README.md)。
 
 Changeset 描述用户可观察的变更和迁移要求，由 CI 准备版本 Release PR，并在同一提交通过验证后发布。不要手工升版建立第二条流程或本地执行 publish。审查证据保留提交/产物指纹和实际范围，历史通过不代表当前全库完成。
