@@ -523,6 +523,7 @@ __metadata:
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
+    "@crab-dev/rc-icon": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
     "@crab-dev/wake": "npm:0.4.3"
@@ -1033,6 +1034,7 @@ __metadata:
     "@crab-dev/rc-theme": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/rc-tooltip": "workspace:*"
+    "@crab-dev/rc-upload": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
     "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
@@ -1048,6 +1050,23 @@ __metadata:
   dependencies:
     "@crab-dev/aot-dom": "npm:0.4.3"
     "@crab-dev/rc-button": "workspace:*"
+    "@crab-dev/standards-typescript-preset": "workspace:^"
+    "@crab-dev/wake": "npm:0.4.3"
+    "@types/node": "npm:^26.6.6"
+    typescript: "npm:7.0.2"
+  peerDependencies:
+    "@crab-dev/aot-dom": ^0.4.3
+  languageName: unknown
+  linkType: soft
+
+"@crab-dev/rc-icon@workspace:*, @crab-dev/rc-icon@workspace:components/rc-icon":
+  version: 0.0.0-use.local
+  resolution: "@crab-dev/rc-icon@workspace:components/rc-icon"
+  dependencies:
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
+    "@crab-dev/rc-line-edit": "workspace:*"
+    "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
     "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
@@ -1148,6 +1167,7 @@ __metadata:
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
+    "@crab-dev/rc-icon": "workspace:*"
     "@crab-dev/rc-spin": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
@@ -1268,6 +1288,24 @@ __metadata:
     "@crab-dev/rc-canvas": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-empty": "workspace:*"
+    "@crab-dev/rc-token-semantic": "workspace:*"
+    "@crab-dev/standards-typescript-preset": "workspace:^"
+    "@crab-dev/wake": "npm:0.4.3"
+    "@types/node": "npm:^26.6.6"
+    typescript: "npm:7.0.2"
+  peerDependencies:
+    "@crab-dev/aot-dom": ^0.4.3
+  languageName: unknown
+  linkType: soft
+
+"@crab-dev/rc-progress@workspace:*, @crab-dev/rc-progress@workspace:components/rc-progress":
+  version: 0.0.0-use.local
+  resolution: "@crab-dev/rc-progress@workspace:components/rc-progress"
+  dependencies:
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
+    "@crab-dev/rc-button": "workspace:*"
+    "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
     "@crab-dev/wake": "npm:0.4.3"
@@ -1728,6 +1766,27 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@crab-dev/rc-upload@workspace:*, @crab-dev/rc-upload@workspace:components/rc-upload":
+  version: 0.0.0-use.local
+  resolution: "@crab-dev/rc-upload@workspace:components/rc-upload"
+  dependencies:
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
+    "@crab-dev/rc-button": "workspace:*"
+    "@crab-dev/rc-config-provider": "workspace:*"
+    "@crab-dev/rc-hooks": "workspace:*"
+    "@crab-dev/rc-icon": "workspace:*"
+    "@crab-dev/rc-progress": "workspace:*"
+    "@crab-dev/rc-token-semantic": "workspace:*"
+    "@crab-dev/standards-typescript-preset": "workspace:^"
+    "@crab-dev/wake": "npm:0.4.3"
+    "@types/node": "npm:^26.6.6"
+    typescript: "npm:7.0.2"
+  peerDependencies:
+    "@crab-dev/aot-dom": ^0.4.3
+  languageName: unknown
+  linkType: soft
+
 "@crab-dev/rc-virtual@workspace:*, @crab-dev/rc-virtual@workspace:components/rc-virtual":
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-virtual@workspace:components/rc-virtual"
@@ -1875,6 +1934,7 @@ __metadata:
     "@crab-dev/rc-flow-diagram": "workspace:*"
     "@crab-dev/rc-form": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
+    "@crab-dev/rc-icon": "workspace:*"
     "@crab-dev/rc-line-chart": "workspace:*"
     "@crab-dev/rc-line-edit": "workspace:*"
     "@crab-dev/rc-masonry": "workspace:*"
@@ -1885,6 +1945,7 @@ __metadata:
     "@crab-dev/rc-pagination": "workspace:*"
     "@crab-dev/rc-pdf-editor": "workspace:*"
     "@crab-dev/rc-pie-chart": "workspace:*"
+    "@crab-dev/rc-progress": "workspace:*"
     "@crab-dev/rc-prose": "workspace:*"
     "@crab-dev/rc-radio": "workspace:*"
     "@crab-dev/rc-realm": "workspace:*"
@@ -1907,6 +1968,7 @@ __metadata:
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/rc-tooltip": "workspace:*"
     "@crab-dev/rc-tree": "workspace:*"
+    "@crab-dev/rc-upload": "workspace:*"
     "@crab-dev/rc-virtual": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"
     "@crab-dev/wake": "npm:0.4.3"

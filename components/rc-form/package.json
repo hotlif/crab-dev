@@ -52,6 +52,7 @@
         "@crab-dev/rc-slider": "workspace:*",
         "@crab-dev/rc-switch": "workspace:*",
         "@crab-dev/rc-theme": "workspace:*",
+        "@crab-dev/rc-upload": "workspace:*",
         "@crab-dev/standards-typescript-preset": "workspace:^",
         "@crab-dev/wake": "0.4.3",
         "@types/node": "^26.6.6",
@@ -78,7 +79,8 @@
             "@crab-dev/rc-radio",
             "@crab-dev/rc-select",
             "@crab-dev/rc-slider",
-            "@crab-dev/rc-switch"
+            "@crab-dev/rc-switch",
+            "@crab-dev/rc-upload"
         ]
     },
     "peerDependencies": {

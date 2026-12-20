@@ -1,0 +1,47 @@
+{
+    "id": "rc-upload",
+    "title": "Upload 上传",
+    "summary": "选择本地附件，校验文件类型、大小和数量，再按业务需要发起传输。",
+    "prerequisite": "安装 @crab-dev/rc-upload，准备几份用于测试的 PDF。教学步骤均在浏览器本地运行。",
+    "steps": [
+        {
+            "id": "step-1",
+            "title": "选择一份附件",
+            "goal": "用 accept 指定允许的文件类型，在 description 中说明文件用途。",
+            "why": "开始传输前先允许用户核对文件名和大小，避免选错文件就立即发送。",
+            "instruction": "点击“选择报告”添加一份 PDF，或将文件拖到选择区。",
+            "expected": "列表显示选中的报告。未配置 action 或 request，不会向服务器发送文件。",
+            "changes": [
+                "设置 label 和 description 提示选择要求，使用 accept 限定文件扩展名。"
+            ],
+            "source": "rc-upload/step-1.tsx"
+        },
+        {
+            "id": "step-2",
+            "title": "管理多份报告",
+            "goal": "让附件列表和数量共用同一份状态，限制文件大小与总数。",
+            "why": "提交时通常需要检查全部附件。列表变化时更新受控值，可让后续校验和展示保持一致。",
+            "instruction": "添加两份小于 5 MiB 的 PDF，再移除其中一份。继续选择文件，尝试超过上限。",
+            "expected": "已选数量从 2 变为 1。超过限制的文件不会加入列表。",
+            "changes": [
+                "启用 multiple，用 maxCount 限制数量，用 maxSize 指定单文件字节上限。",
+                "以 UploadFile 数组作为 value，并通过 onValueChange 保存新列表。"
+            ],
+            "source": "rc-upload/step-2.tsx"
+        }
+    ],
+    "faq": [
+        {
+            "question": "如何接入真实上传接口？",
+            "answer": "用 action 指定接收 multipart/form-data 的地址，默认字段名为 file。需要鉴权、签名或其他协议时，提供 request 并监听 signal 处理取消。"
+        },
+        {
+            "question": "文件已经通过浏览器检查，服务端还需要校验吗？",
+            "answer": "需要。客户端检查帮助用户及时纠错。服务端必须独立检查访问权限、大小与真实文件内容。"
+        },
+        {
+            "question": "应该在什么时候保存附件记录？",
+            "answer": "等待上传成功后读取服务端返回的持久化标识。浏览器里的 File 对象只适用于当前页面，刷新后无法自动恢复。"
+        }
+    ]
+}

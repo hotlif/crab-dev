@@ -1,0 +1,67 @@
+{
+    "name": "@crab-dev/rc-upload",
+    "description": "选择、校验、预览和上传文件，管理队列、进度与重试。",
+    "packageManager": "yarn@4.18.0",
+    "type": "module",
+    "version": "3.0.1",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/hotlif/crab-dev.git",
+        "directory": "components/rc-upload"
+    },
+    "scripts": {
+        "start": "yarn generate:token && yarn generate:docgen && wake docs dev . --mode components",
+        "build:library": "yarn generate:token && wake library build .",
+        "generate:docgen": "wake library docgen .",
+        "generate:token": "wake library token .",
+        "test": "wake test --serial --coverage",
+        "typecheck": "node ../../scripts/typecheck.mjs",
+        "lint": "wake lint --format human --root ../.. components/rc-upload/src components/rc-upload/docs --env browser --max-warnings 0",
+        "check": "node ../../scripts/check-package.mjs",
+        "build:visual": "wake docs build . --mode components --outdir .cache/visual-workbench",
+        "test:visual": "node ../../scripts/visual/run.mjs --package ."
+    },
+    "files": [
+        "esm",
+        "cjs",
+        "css",
+        "declarations"
+    ],
+    "types": "declarations/index.d.ts",
+    "main": "cjs/index.cjs",
+    "module": "esm/index.mjs",
+    "exports": {
+        ".": {
+            "types": "./declarations/index.d.ts",
+            "import": "./esm/index.mjs",
+            "require": "./cjs/index.cjs"
+        },
+        "./css/index.css": "./css/index.css",
+        "./package.json": "./package.json"
+    },
+    "devDependencies": {
+        "@crab-dev/aot-dom": "0.4.3",
+        "@crab-dev/rc-token-semantic": "workspace:*",
+        "@crab-dev/standards-typescript-preset": "workspace:^",
+        "@crab-dev/wake": "0.4.3",
+        "@types/node": "^26.6.6",
+        "typescript": "7.0.2"
+    },
+    "engines": {
+        "node": ">=22"
+    },
+    "dependencies": {
+        "@crab-dev/css": "0.4.3",
+        "@crab-dev/rc-button": "workspace:*",
+        "@crab-dev/rc-config-provider": "workspace:*",
+        "@crab-dev/rc-hooks": "workspace:*",
+        "@crab-dev/rc-icon": "workspace:*",
+        "@crab-dev/rc-progress": "workspace:*"
+    },
+    "crab": {
+        "docsDependencies": []
+    },
+    "peerDependencies": {
+        "@crab-dev/aot-dom": "^0.4.3"
+    }
+}

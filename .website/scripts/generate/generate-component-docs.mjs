@@ -119,7 +119,7 @@ export const reports: Partial<Record<string, {
 ` });
     outputs.push({ filePath: path.join(generatedDataDirectory, "performance.ts"), content: `// ${GENERATED_MARKER}
 export const performanceSummary: Partial<Record<string, {
-    lifecycle: string; passed: number; total: number; count: number; regressions: number; compared: boolean; date: string;
+    lifecycle: string; passed: number; total: number; count: number; regressions: number; baselineCount: number; date: string;
     rows: { label: string; value: string; limit: string; result: string; change: string }[];
 }>> = ${JSON.stringify(performance.summary)};
 ` });

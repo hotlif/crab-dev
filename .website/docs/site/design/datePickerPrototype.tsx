@@ -3,7 +3,7 @@ import * as pickerPrototypeStyles from "./pickerPrototype.styles.js";
 import { useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import { useConfig } from "@crab-dev/rc-config-provider";
-import DatePicker, { toPickerDateTime } from "@crab-dev/rc-date-picker";
+import DatePicker, { RangePicker, type RangePickerValue, toPickerDateTime } from "@crab-dev/rc-date-picker";
 import LineEdit, { TokenVars as lineEditTokens } from "@crab-dev/rc-line-edit";
 import { PickerPrototype } from "./pickerPrototype.js";
 
@@ -15,6 +15,11 @@ const windowStart = toDate(earliest);
 const windowEnd = toDate(latest);
 const initialDate = toDate("2026-11-23");
 const reportWindow = { start: windowStart, end: windowEnd };
+const reportPresets = [
+    { label: "11 月全月", value: [windowStart, toDate("2026-11-30")] },
+    { label: "跨月交接", value: [toDate("2026-11-28"), toDate("2026-12-04")] },
+    { label: "全部记录", value: [windowStart, windowEnd] },
+] as const;
 type ReportDate = ReturnType<typeof toPickerDateTime>;
 
 const notes = {
@@ -26,8 +31,7 @@ export default function DatePickerPrototype() {
     const size = "medium";
     const [locale, setLocale] = useState<"zh-CN" | "en-US">("zh-CN");
     const [report, setReport] = useState<ReportDate | null>(initialDate);
-    const [start, setStart] = useState<ReportDate | null>(toDate("2026-11-20"));
-    const [end, setEnd] = useState<ReportDate | null>(initialDate);
+    const [period, setPeriod] = useState<RangePickerValue | null>([toDate("2026-11-20"), initialDate]);
     const [manual, setManual] = useState(false);
     const [draft, setDraft] = useState("");
     const [error, setError] = useState("");
@@ -66,15 +70,15 @@ export default function DatePickerPrototype() {
     return <PickerPrototype route="date-picker" title="DatePicker 日期选择器" scene="巡检报告日期"
         description="选取出报日期和统计区间，试用日期手输、清除、翻月和地区格式。"
         note={notes[designSystem]} rules={[
-            ["适用日期", "当前记录开放 2026-11-01 至 2026-12-15。开始与结束日期相互约束，允许同一天。"],
-            ["日历操作", "聚焦字段打开日历，方向键移动，Enter 确认，Escape 收起。可以翻月查看边界。"],
+            ["适用日期", "当前记录开放 2026-11-01 至 2026-12-15。统计区间允许反向选择和选择同一天。"],
+            ["日历操作", "方向键移动，Enter 选中日期。统计区间可点选两天或使用快捷项，点击“确定”后更新摘要，Escape 放弃更改。"],
             ["手动输入", "固定输入 YYYY-MM-DD。校验失败保留草稿并将焦点放回输入框；清除可回到无日期状态。"],
             ["地区与时区", "切换语言更改日历和呈现格式。统计日期保持同一个 Asia/Singapore 日历日。"],
         ]} summary={<>
             <h3>报告摘要</h3>
             <dl className={pickerPrototypeStyles.pickerRules}>
                 <div><dt>报告日期</dt><dd data-report-date>{display(report)}</dd></div>
-                <div><dt>统计区间</dt><dd data-report-window>{display(start)} 至 {display(end)}</dd></div>
+                <div><dt>统计区间</dt><dd data-report-window>{period ? display(period[0]) + " 至 " + display(period[1]) : "未设置"}</dd></div>
                 <div><dt>业务时区</dt><dd>{timeZone}</dd></div>
             </dl>
             <Button size="s" appearance="outlined" aria-pressed={locale === "en-US"}
@@ -106,13 +110,8 @@ export default function DatePickerPrototype() {
             setError("");
             manualField.current?.focus();
         }}>清除报告日期</Button>}
-        <h3>统计区间</h3>
-        <div className={pickerPrototypeStyles.pickerRange}>
-            <DatePicker label="开始日期" value={start} onValueChange={setStart} size={size} timeZone={timeZone}
-                locale={locale} range={{ start: windowStart, end: end ?? windowEnd }} renderDisplayString={dateLabel} />
-            <DatePicker label="结束日期" value={end} onValueChange={setEnd} size={size} timeZone={timeZone}
-                locale={locale} range={{ start: start ?? windowStart, end: windowEnd }} renderDisplayString={dateLabel} />
-        </div>
-        <p className={pickerPrototypeStyles.pickerSupport}>数据可用期为 2026-11-01 至 2026-12-15。</p>
+        <RangePicker label="统计区间" value={period} onValueChange={setPeriod} size={size} timeZone={timeZone}
+            locale={locale} range={reportWindow} presets={reportPresets}
+            supportingText="数据可用期为 2026-11-01 至 2026-12-15。" />
     </PickerPrototype>;
 }

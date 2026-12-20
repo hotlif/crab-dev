@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { access } from 'node:fs/promises';
+import { join } from 'node:path';
 import test from 'node:test';
 import { regressionFacts } from './policy.mjs';
 
@@ -37,5 +39,24 @@ test('the eight core packages exercise both the workbench and the deployed demo'
     const plans = await regressionInputs();
     for (const name of ['button', 'spin', 'hooks', 'config-provider', 'auto-sizer', 'theme', 'token-global', 'token-semantic']) {
         assert.ok(plans.get('rc-' + name)?.plan.some(item => item.checkSite), 'Missing site interaction for ' + name);
+    }
+});
+
+test('range selection, icons, progress and upload recovery are tested in production demos', async () => {
+    const { regressionInputs } = await import('./policy.mjs');
+    const plans = await regressionInputs();
+    for (const [slug, demo] of [
+        ['rc-date-picker', 'rangePicker'], ['rc-icon', 'gallery'], ['rc-progress', 'basic'], ['rc-progress', 'circle'], ['rc-upload', 'retry'],
+    ]) {
+        assert.ok(plans.get(slug)?.plan.some(item => item.demo === demo && item.checkSite), slug + '/' + demo);
+    }
+});
+
+test('the Form and Table Pro guides exercise file and date fields on the site', async () => {
+    const { regressionInputs } = await import('./policy.mjs');
+    const plans = await regressionInputs();
+    for (const [slug, demo] of [['rc-form', 'attachments'], ['rc-table-pro', 'date-range']]) {
+        assert.ok(plans.get(slug).plan.some(item => item.demo === demo && item.checkSite), slug + '/' + demo);
+        await access(join('components', slug, 'docs/demos', demo + '.demo.tsx'));
     }
 });

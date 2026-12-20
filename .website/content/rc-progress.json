@@ -1,0 +1,43 @@
+{
+    "id": "rc-progress",
+    "title": "Progress 进度条",
+    "summary": "按真实的工作总量计算进度，用分段和文字表达每一批的完成情况。",
+    "prerequisite": "安装 @crab-dev/rc-progress。第二步还需要 @crab-dev/rc-button 和 useState。",
+    "steps": [
+        {
+            "id": "step-1",
+            "title": "按报告数量展示进度",
+            "goal": "将已完成数量和总量分别传给 value 与 max，设置 label 说明任务。",
+            "why": "当数据按份数统计时，组件可以直接计算比例，避免业务层和进度条采用不同舍入方式。",
+            "instruction": "观察线形进度条与右侧百分比。",
+            "expected": "已完成 5 份报告中的 3 份，进度为 60%。",
+            "changes": [
+                "用 value={3} 和 max={5} 表示真实数量，label 提供可访问名称。"
+            ],
+            "source": "rc-progress/step-1.tsx"
+        },
+        {
+            "id": "step-2",
+            "title": "逐份更新",
+            "goal": "让每份报告对应一段，并显示已完成的份数。",
+            "why": "固定数量的任务可以用分段区分每一次完成，同时保留准确数值。",
+            "instruction": "连续点击两次“完成一份”，然后点击“重新开始”。",
+            "expected": "报告计数从 3 份增加到 5 份，全部完成后可以回到 0 份。",
+            "changes": [
+                "用 useState 保存已完成的份数，steps 和 max 都设为总份数。",
+                "通过 format 显示计数，全部完成时将 status 设为 success。"
+            ],
+            "source": "rc-progress/step-2.tsx"
+        }
+    ],
+    "faq": [
+        {
+            "question": "总量还没返回时应该传 0 吗？",
+            "answer": "省略 value 表示暂时无法确定进度。传入 0 表示已知工作量，当前完成量为零。"
+        },
+        {
+            "question": "进度到 100% 就可以提示成功吗？",
+            "answer": "先确认任务的完成条件。如果文件发完还需要服务端处理，另行显示处理状态并等待结果。"
+        }
+    ]
+}

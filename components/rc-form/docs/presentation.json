@@ -5,6 +5,7 @@
             "title": "使用示例",
             "demos": [
                 "base.demo.tsx",
+                "attachments.demo.tsx",
                 "editors.demo.tsx",
                 "filled.demo.tsx",
                 "validation.demo.tsx",

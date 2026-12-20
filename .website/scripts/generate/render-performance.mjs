@@ -22,6 +22,24 @@ const limit = metric => (metric.min == null ? "≤ " + metric.max : "≥ " + met
 const result = metric => metric.regression ? "回退" : metric.pass ? "达标" : "超限";
 const change = metric => metric.change == null ? "—" : (metric.change > 0 ? "+" : "") + metric.change + "%";
 
+// Compare only matching scenarios. A new demo must not erase an existing demo's history.
+function historyFor(slug, history, metrics) {
+    const scenarios = [...new Set(metrics.map(metric => metric.scenario))];
+    const comparable = history.filter(run => run.environment === history.at(-1).environment)
+        .map(run => ({ revision: run.revision, metrics: scenarios.flatMap(scenario => metricsFor(slug, run, [scenario])) }))
+        .filter(run => run.metrics.length);
+    const trend = metrics.map(({ scenario, key, label, unit }) => {
+        const values = comparable.flatMap(run => run.metrics.filter(m => m.scenario === scenario && m.key === key).map(m => m.value));
+        const name = `${scenario.name} · ${label}（${unit}）`;
+        if (values.length < 2) return name + "仅有一次同环境记录，暂不计算趋势。";
+        const low = Math.min(...values);
+        const range = Math.max(...values) - low;
+        const chart = values.map(v => "▁▂▃▄▅▆▇█"[Math.round((v - low) * 7 / (range || 1))]).join("");
+        return `${name} ${chart}　${values.join(" → ")}`;
+    });
+    return { trend, revisions: comparable.map(run => run.revision) };
+}
+
 export function buildPerformancePages(packages, history, lifecycle) {
     const latest = history.at(-1);
     const summary = {};
@@ -38,6 +56,7 @@ export function buildPerformancePages(packages, history, lifecycle) {
         }
         const passed = metrics.filter(m => m.pass).length;
         const regressions = metrics.filter(m => m.regression).length;
+        const baselineCount = metrics.filter(m => m.baseline !== null).length;
         const count = new Set(metrics.map(m => m.scenario.id)).size;
         const status = passed === metrics.length ? "全部达标" : regressions ? "存在回退" : "存在超限";
         const memory = lifecycleFacts(slug, lifecycle);
@@ -47,7 +66,7 @@ export function buildPerformancePages(packages, history, lifecycle) {
         const core = metrics.filter(m => m.key === m.scenario.metrics[0] || !m.pass);
         summary[slug] = {
             lifecycle: lifecycleLabel,
-            passed, total: metrics.length, count, regressions, compared: metrics.every(m => m.baseline !== null), date: latest.date.slice(0, 10),
+            passed, total: metrics.length, count, regressions, baselineCount, date: latest.date.slice(0, 10),
             rows: core.map(m => ({ label: m.scenario.name + " · " + m.label, value: m.value + " " + m.unit,
                 limit: limit(m), result: result(m), change: change(m) })),
         };
@@ -78,17 +97,8 @@ export function buildPerformancePages(packages, history, lifecycle) {
             sections.push({ name: "生命周期与内存", href: "/performance/lifecycle.json", link: "原始记录",
                 method: lifecycleLabel + " · " + lifecycle.date.slice(0, 10) + " · Chromium " + lifecycle.browser + " · 同页重挂载" + (lifecycle.dirty ? " · 本地工作区" : ""), rows });
         }
-        const comparable = history.filter(run => run.environment === latest.environment && metricsFor(slug, run).length);
-        const trend = comparable.length < 2 ? ["仅有一次同环境记录，暂不计算趋势。"] :
-            metrics.map((m, i) => {
-                const values = comparable.map(run => metricsFor(slug, run)[i].value);
-                const low = Math.min(...values);
-                const range = Math.max(...values) - low;
-                const chart = values.map(v => "▁▂▃▄▅▆▇█"[Math.round((v - low) * 7 / (range || 1))]).join("");
-                return `${m.scenario.name} · ${m.label}（${m.unit}） ${chart}　${values.join(" → ")}`;
-            });
-        details[slug] = { title, status, passed, total: metrics.length, sections, trend,
-            base: summary[slug].compared ? latest.base : null, revisions: comparable.map(r => r.revision) };
+        details[slug] = { title, status, passed, total: metrics.length, sections,
+            base: baselineCount ? latest.base : null, ...historyFor(slug, history, metrics) };
     }
     const detailPage = page("组件性能详情", "按场景对比当前指标、预算和历史变化。", `import Report from "../site/performanceReport.js";
 

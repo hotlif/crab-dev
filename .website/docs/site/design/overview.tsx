@@ -162,9 +162,23 @@ export default function DesignOverview() {
                     </div>
                     <div className={prototypeStyles.card}>
                         <div className={prototypeStyles.cardBody}>
+                            <h3>Icon 图标</h3>
+                            <p>比较独立图标、带文字的操作和纯图标按钮，检查名称和焦点。</p>
+                            <Button appearance="primary" href={href("design/icon")} iconAfter={<span aria-hidden="true">→</span>}>体验图标原型</Button>
+                        </div>
+                    </div>
+                    <div className={prototypeStyles.card}>
+                        <div className={prototypeStyles.cardBody}>
                             <h3>DatePicker 日期选择器</h3>
                             <p>选择报告日期和统计区间，试用日历操作、手输与地区格式。</p>
                             <Button appearance="primary" href={href("design/date-picker")} iconAfter={<span aria-hidden="true">→</span>}>体验日期选择器原型</Button>
+                        </div>
+                    </div>
+                    <div className={prototypeStyles.card}>
+                        <div className={prototypeStyles.cardBody}>
+                            <h3>Upload 上传</h3>
+                            <p>在本地选择巡检报告，检查文件格式、大小和数量，再核对待提交清单。</p>
+                            <Button appearance="primary" href={href("design/upload")} iconAfter={<span aria-hidden="true">→</span>}>体验上传原型</Button>
                         </div>
                     </div>
                     <div className={prototypeStyles.card}>
@@ -270,6 +284,13 @@ export default function DesignOverview() {
                             <h3>Empty 空状态</h3>
                             <p>分别恢复空项目、搜索无匹配与请求失败后的设备列表。</p>
                             <Button appearance="primary" href={href("design/empty")} iconAfter={<span aria-hidden="true">→</span>}>体验空状态原型</Button>
+                        </div>
+                    </div>
+                    <div className={prototypeStyles.card}>
+                        <div className={prototypeStyles.cardBody}>
+                            <h3>Progress 进度条</h3>
+                            <p>分批生成巡检报告，查看失败后如何保留进度并继续处理。</p>
+                            <Button appearance="primary" href={href("design/progress")} iconAfter={<span aria-hidden="true">→</span>}>体验进度条原型</Button>
                         </div>
                     </div>
                     <div className={prototypeStyles.card}>

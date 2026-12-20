@@ -2,7 +2,7 @@
   "browser": "Chromium 156.0.8078.79",
   "packages": {
     "rc-card": {
-      "fingerprint": "03386ac7fb1a525962453db91c693381eaf389d8d4cf31b9b70a00700dc140e7",
+      "fingerprint": "da7ecc08a01ff3307ad1e91f241dc5e05ea7aec64f76e8351260bb97f6d35d78",
       "results": [
         {
           "demo": "clickable",
@@ -22,7 +22,7 @@
       ]
     },
     "rc-select": {
-      "fingerprint": "b7581b90c19f3d77319458a7c5ba8e76042198a971a6cb6b236e81b120b6ba73",
+      "fingerprint": "b31795d82babf9fe3a2457eeef8150872116ef3bd312d3dbb55e16bfe8d077b0",
       "results": [
         {
           "demo": "searchable",
@@ -32,7 +32,7 @@
       ]
     },
     "rc-pagination": {
-      "fingerprint": "87a852b7273f76b57a4b71632827cccaec8cf09099ef290ccd9a9e784279d51b",
+      "fingerprint": "12cae9518738c6a0fea56b900709bf8465a7579fe91dcea650d9f5044f86ee20",
       "results": [
         {
           "demo": "quick-jumper",
@@ -52,7 +52,7 @@
       ]
     },
     "rc-cron-picker": {
-      "fingerprint": "b33e459641108ee5131cfbc0646fc80469fe7db6fdc25e6be74d183ca8179dfa",
+      "fingerprint": "1d58f8bdd4a6fdec1a04d1268bacf4da8188bdaf22bb9df9c1adfd49dcb634ec",
       "results": [
         {
           "demo": "basic",
@@ -62,7 +62,7 @@
       ]
     },
     "rc-date-picker": {
-      "fingerprint": "b049342e73ee83800ffa471dd017a98db697b663af8467c2773775a5a8d8fba7",
+      "fingerprint": "b158d9d44ef99dbdf1c88c660bcc8752f1382e58c7e06eaf829a378571b43b84",
       "results": [
         {
           "demo": "datePicker",
@@ -83,21 +83,31 @@
           "demo": "dateTimePicker",
           "name": "短屏确认按钮首开可见",
           "passed": true
+        },
+        {
+          "demo": "rangePicker",
+          "name": "近七天的草稿可取消，确认后焦点返回统计区间",
+          "passed": true
         }
       ]
     },
     "rc-form": {
-      "fingerprint": "3451c19b87b58abfa52d8bddb7956e772317dc536a3e46b99101ec25f3701828",
+      "fingerprint": "c74070cf0816d21f16bb4acccd3b96080b60638fc330a76136a4d8061aa00d2e",
       "results": [
         {
           "demo": "validation",
           "name": "回车提交并定位首个错误",
           "passed": true
+        },
+        {
+          "demo": "attachments",
+          "name": "附件字段必填校验、文件提交与重置",
+          "passed": true
         }
       ]
     },
     "rc-tree": {
-      "fingerprint": "db935506d5555bbdcfd2101a9f53f6cca4b82d63198151ea82042a99dd2524c8",
+      "fingerprint": "fe820a72383a29c116dd2fdbceb735597a6af98a38452491476a7b2c9a380163",
       "results": [
         {
           "demo": "keyboard",
@@ -122,7 +132,7 @@
       ]
     },
     "rc-table": {
-      "fingerprint": "f428d90509691725cd5ec8442437751d6e70c20c03692e317877b5a36feebbec",
+      "fingerprint": "3af9f27da52ba1b54543faea53009ee0531e169e79d5b78e6cc1e86390da2bc1",
       "results": [
         {
           "demo": "columnResize",
@@ -132,7 +142,7 @@
       ]
     },
     "rc-table-pro": {
-      "fingerprint": "a23bc228b5c8fdfbb59c02dd995df8a004ff301b40a1306320d61c919b594a20",
+      "fingerprint": "a96196a9c46154b7ae6a577159dce7644895294abaca8f8040c70229ec987cc2",
       "results": [
         {
           "demo": "order-operations",
@@ -143,11 +153,16 @@
           "demo": "order-operations",
           "name": "快速调宽时手柄避开垂直滚动条",
           "passed": true
+        },
+        {
+          "demo": "date-range",
+          "name": "日期筛选仅在确认后请求，清除后恢复完整数据",
+          "passed": true
         }
       ]
     },
     "rc-tooltip": {
-      "fingerprint": "2d0b7dc11e3898f8efd55b03d372fffcdc1d4f930ab62ab5b5af21ed94a163d7",
+      "fingerprint": "aa4da8b4dd648d7ccbccb4c550187dd4e91dff1dfc5dd733d89766c9636ea6eb",
       "results": [
         {
           "demo": "basic",
@@ -157,7 +172,7 @@
       ]
     },
     "rc-drawer": {
-      "fingerprint": "cf391f84faaf4f296e8cf3484816cdc2e05b45063a7c4f2b89ff211529d740e6",
+      "fingerprint": "34d89b26c97934f463f7ed6eab710a0205fa1651e535b839faf2276393fc202b",
       "results": [
         {
           "demo": "nested",
@@ -167,7 +182,7 @@
       ]
     },
     "rc-tabs": {
-      "fingerprint": "0b38e96981f85a4b152858a669654b994f23a8b2c7bb469c79da78f7e232ca2c",
+      "fingerprint": "9d6d256f99db18829dc30ce8b818ee2d720720ad7bededdc88272ff900288158",
       "results": [
         {
           "demo": "closable",
@@ -177,7 +192,7 @@
       ]
     },
     "rc-empty": {
-      "fingerprint": "c98cd3224743b0c024dd8724848f545e566ca711cec41cd4ad5c75654fb93b49",
+      "fingerprint": "657a6c19c7083bad49e5d85a2ddbd63ce4dcad3434466ba84ca6c5a7a5e82142",
       "results": [
         {
           "demo": "visual-matrix",
@@ -187,7 +202,7 @@
       ]
     },
     "rc-alert": {
-      "fingerprint": "6f60b60dd8debc75a97e7e7a4cb176ad046c67ba273acb9c28999ab5819ffe7a",
+      "fingerprint": "71f7460e9e4c9bf45fbdd58b148e18e769285444b8e55d8f408b006e93ce58b7",
       "results": [
         {
           "demo": "visual-matrix",
@@ -197,7 +212,7 @@
       ]
     },
     "rc-divider": {
-      "fingerprint": "22d792d51bf5d12d195a6cde81e1119db2f73fa232c756f0a876703eae8b3664",
+      "fingerprint": "f53e39ccf29eabcab8f15f9763cf75dd4acdb8f3ffc8c9fcee04471c2fe265a0",
       "results": [
         {
           "demo": "visual-matrix",
@@ -207,7 +222,7 @@
       ]
     },
     "rc-skeleton": {
-      "fingerprint": "591f592f2c89dddedf987d3c3b5ddec86403ad35f5d92992be55813bef0dcaf4",
+      "fingerprint": "497ed3247eb7d50f671c5990283d737aba2aa2db4ebc2a9073891f5925da1e97",
       "results": [
         {
           "demo": "visual-matrix",
@@ -222,7 +237,7 @@
       ]
     },
     "rc-color-picker": {
-      "fingerprint": "c022dcf744ec9ee6f96a31b63a7bee73c43024c0a2e8852559eb9a17798f17f7",
+      "fingerprint": "182bdf7217e65607fee1d6b6f6f90472fefbf4125d3777eaa30d786764ca4c0e",
       "results": [
         {
           "demo": "colorPicker",
@@ -242,7 +257,7 @@
       ]
     },
     "rc-prose": {
-      "fingerprint": "7a351a408ab0df1067d51ea0a1acc7f5295e4b927c715f5206657af94d807d2b",
+      "fingerprint": "ddf9385cf3c95a2556ad2c23affdfc0e792daf3def41819cd2b96af7d2fc3054",
       "results": [
         {
           "demo": "basic",
@@ -262,7 +277,7 @@
       ]
     },
     "rc-button": {
-      "fingerprint": "be417b59829a41777f250f52a50a9cb76d4f26186aa82eef797a3ff6b32ae86c",
+      "fingerprint": "97bc76ea0af7c55f056d52230c2aab028f87fadc48664973b6e7618bed915770",
       "results": [
         {
           "demo": "loading",
@@ -302,7 +317,7 @@
       ]
     },
     "rc-dialog": {
-      "fingerprint": "1f7a549c93ed8a0b503ac12ca906dc8d72a29a2b6ea6edfe6ef11292b60e0a55",
+      "fingerprint": "7436eed753114c807766ed850279c09bb3ee7f17f901eb7b67b0c08eb384263a",
       "results": [
         {
           "demo": "visual-matrix",
@@ -317,7 +332,7 @@
       ]
     },
     "rc-spin": {
-      "fingerprint": "50a4dc7f6c06fe95b91f5bdc829910ec5966dfd1644250eedb54ae9a86cdda92",
+      "fingerprint": "7276055f8a18e332a849d3d1ebbf0b98ed71446e45161987b122657c3a6d63a6",
       "results": [
         {
           "demo": "wrapper",
@@ -327,7 +342,7 @@
       ]
     },
     "rc-hooks": {
-      "fingerprint": "34a5e733d146a499a5560a8f6bc3ee24765886a2e2b1d69cad18c80a82c8bd0a",
+      "fingerprint": "880dc3309566380578a524b07639afc969c119216511bc971600fb4f2acce6db",
       "results": [
         {
           "demo": "use-countdown",
@@ -337,7 +352,7 @@
       ]
     },
     "rc-config-provider": {
-      "fingerprint": "ea0d125e6cd32d8f7b2bc95b5579b80879e404afa5fc964b9c94388b696f88b5",
+      "fingerprint": "2d510500dce626d67b9f95da064343c7c25ed3bf5f5913ea1924233d39a785b9",
       "results": [
         {
           "demo": "nested",
@@ -347,7 +362,7 @@
       ]
     },
     "rc-auto-sizer": {
-      "fingerprint": "118b282c8adec77ea91f26c3273fcc02f2011a0c7a746de068d56ac2bcbdc7b9",
+      "fingerprint": "7e93462e53369b2283c42b2b96f6b565b8c97548e033b3927e6d55fa68f57672",
       "results": [
         {
           "demo": "basic",
@@ -357,7 +372,7 @@
       ]
     },
     "rc-theme": {
-      "fingerprint": "e84ffc2cf57303f266942e48a54bcd35277ada44ef9452d82d2f30ece87183fd",
+      "fingerprint": "deb270788900ac3ef14d0b2cadf7c7260fa65527d022bf7c65271ea2642d3294",
       "results": [
         {
           "demo": "light-dark",
@@ -367,7 +382,7 @@
       ]
     },
     "rc-token-global": {
-      "fingerprint": "5d23489fc2bda4dcf6d9d24608f3a210954d5559ae30be7a6acdfc539896a3bc",
+      "fingerprint": "05b597422e830948a906b146fd5f1ba2717083ae48392f3162daf2f80754ce23",
       "results": [
         {
           "demo": "base",
@@ -377,11 +392,46 @@
       ]
     },
     "rc-token-semantic": {
-      "fingerprint": "7c66da9b6dd87df5901a0466774414943471e41297f5666f90014bc80c987742",
+      "fingerprint": "9766a894b9f24bb2cc68870a904cf4a44ed629f3d88906b35fe1638081a53508",
       "results": [
         {
           "demo": "base",
           "name": "语义表面具有可读文字、实际边框与控件圆角",
+          "passed": true
+        }
+      ]
+    },
+    "rc-icon": {
+      "fingerprint": "017e130ca86e090a2f55b5457a9bddece6e1d31a9555652cfee4d0b5b99f9a48",
+      "results": [
+        {
+          "demo": "gallery",
+          "name": "按名称筛选图标，清空后恢复图标列表",
+          "passed": true
+        }
+      ]
+    },
+    "rc-progress": {
+      "fingerprint": "9f7ff1259732651baeec276ab3aa047128acf5bfa6e2fb9e8dffeca3225ca107",
+      "results": [
+        {
+          "demo": "basic",
+          "name": "用键盘和鼠标更新发布进度并重置",
+          "passed": true
+        },
+        {
+          "demo": "circle",
+          "name": "环形进度的轨道和前景均可见，圆心保持透明",
+          "passed": true
+        }
+      ]
+    },
+    "rc-upload": {
+      "fingerprint": "a66f7a3693854de46a8fc53d6c9d17d1d77b8174751536e090a23a4e960a033a",
+      "results": [
+        {
+          "demo": "retry",
+          "name": "首次上传失败后重试，成功时仅保留一条记录并可移除",
           "passed": true
         }
       ]

@@ -109,7 +109,10 @@ describe('Alert', () => {
         const types = ['success', 'info', 'warning', 'error'] as const;
         for (const type of types) {
             const { unmount } = await render(<Alert type={type}>Message</Alert>);
-            expect(screen.getByRole('alert')).toBeTruthy();
+            const glyph = screen.getByRole('alert').querySelector('svg')!;
+            expect(glyph.getAttribute('aria-hidden')).toBe('true');
+            expect(glyph.getAttribute('fill')).toBe('currentColor');
+            expect(glyph.querySelector('path')?.getAttribute('d')).toBeTruthy();
             await unmount();
         }
     });

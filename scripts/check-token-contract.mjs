@@ -317,6 +317,7 @@ const cssProperties = new Set([
     "transform",
     "transition",
     "translate",
+    "vertical-align",
     "width",
     "z-index",
 ]);

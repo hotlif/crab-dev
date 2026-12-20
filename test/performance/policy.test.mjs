@@ -103,3 +103,18 @@ test('all registered browser workbenches exist in the source tree', async () => 
         if (!s.static) await access(new URL('../../components/' + s.slug + '/docs/demos/' + s.demo + '.demo.tsx', import.meta.url));
     }
 });
+
+test('date and range selection, icons, progress and uploads all measure interactions, heap and remounts', async () => {
+    const { planFor } = await import('./config.mjs');
+    const { lifecycleFacts } = await import('./lifecycle-policy.mjs');
+    for (const [slug, demo] of [
+        ['rc-date-picker', 'datePicker'], ['rc-date-picker', 'rangePicker'],
+        ['rc-icon', 'gallery'], ['rc-progress', 'basic'], ['rc-upload', 'basic'], ['rc-upload', 'retry'],
+    ]) {
+        const item = planFor(slug).find(s => s.demo === demo);
+        assert.ok(item, slug + '/' + demo);
+        assert.equal(typeof item.run, 'function');
+        assert.ok(item.metrics.includes('heap') && item.metrics.length > 1);
+        assert.ok(lifecycleFacts(slug).results.some(row => row.name === item.name));
+    }
+});

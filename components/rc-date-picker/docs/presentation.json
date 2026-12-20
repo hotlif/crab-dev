@@ -10,6 +10,13 @@
             ]
         },
         {
+            "title": "区间选择",
+            "demos": [
+                "rangePicker.demo.tsx",
+                "rangePickerTime.demo.tsx"
+            ]
+        },
+        {
             "title": "日期时间",
             "demos": [
                 "dateTimePicker.demo.tsx",

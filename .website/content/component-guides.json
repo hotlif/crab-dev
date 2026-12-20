@@ -140,7 +140,7 @@
         ]
     },
     "rc-button": {
-        "related": ["rc-switch", "rc-checkbox", "rc-tooltip"],
+        "related": ["rc-switch", "rc-checkbox", "rc-tooltip", "rc-icon"],
         "definition": "Button 触发一个清楚、立即的动作。不同 appearance 表达操作优先级，尺寸和形状只改变视觉呈现，不能替代正确的动作名称与业务语义。",
         "useWhen": [
             "提交、保存、创建、取消或打开下一步等明确动作。",
@@ -321,8 +321,8 @@
         ]
     },
     "rc-date-picker": {
-        "related": ["rc-cron-picker", "rc-form"],
-        "definition": "DatePicker、TimePicker 和 DateTimePicker 分别选择日期、时间或两者组合；Panel 变体适合嵌入现有容器。组件负责选择过程，业务仍要定义时区、允许范围和提交格式。",
+        "related": ["rc-cron-picker", "rc-form", "rc-table-pro"],
+        "definition": "DatePicker、TimePicker 和 DateTimePicker 分别选择日期、时间或两者组合。RangePicker 一次确认起止值，适合报表筛选和预约时段。",
         "useWhen": [
             "用户从日历或时间面板选择一个明确值或范围。",
             "需要通过最小/最大值、禁用日期或时区限制合法输入。"
@@ -333,7 +333,7 @@
         "essentials": [
             "Date、Time 与 DateTime 是不同数据模型，先选对组件。TimePicker 从字段下方展开，可在表盘和键盘输入之间切换；确认后才更新值。",
             "受控 value、onValueChange 和显示时区要来自同一业务约定；独立时间默认选择小时与分钟，秒输入需显式启用。",
-            "Panel 不自带弹层触发器，嵌入时由外层负责打开、关闭、校验与焦点恢复；DateTimePicker 是日期和时间的组合扩展。"
+            "range 约束可选边界。RangePicker 的 value 保存起止时间对，设置 showTime 后还可选时分。用 presets 提供常用区间，确认时再刷新数据。"
         ],
         "accessibility": [
             "输入框要有 label 和格式说明，日历网格支持方向键、确认和退出。",
@@ -518,6 +518,26 @@
         "accessibility": [
             "键盘 Hook 只是能力，最终元素仍需正确角色、名称和焦点管理。",
             "拖拽或动画 Hook 必须提供键盘替代操作并尊重减少动态效果。"
+        ]
+    },
+    "rc-icon": {
+        "related": ["rc-button", "rc-tooltip", "rc-alert"],
+        "definition": "Icon 用统一的 SVG 画布表达动作、文件类型和状态。图标默认随文字着色，标签决定辅助技术是否读出它的含义。",
+        "useWhen": [
+            "工具栏需要让用户快速识别搜索、上传、下载等常用操作。",
+            "紧凑列表中需要同时通过形状和文字区分处理状态。"
+        ],
+        "avoidWhen": [
+            "业务含义难以从图形推断时，保留简短的可见文字。复杂插画使用独立资源。"
+        ],
+        "essentials": [
+            "直接导入 SearchIcon、UploadIcon 等具名组件。仅在缺少匹配图形时才给 Icon 传入自定义 path。",
+            "默认大小为 1em。调整 size 控制图形大小，按钮的点击区域由 Button 负责。",
+            "自定义路径与 viewBox 使用相同坐标系。描边图标保持留白，实心图标使用 filled。"
+        ],
+        "accessibility": [
+            "旁边已有同义文字时保留默认的装饰模式。独立传达含义的图标使用 label 提供名称。",
+            "纯图标按钮给 Button 设置 aria-label。操作名称写明动作和对象，如“下载报告”。"
         ]
     },
     "rc-line-chart": {
@@ -721,6 +741,26 @@
             "通过方向键可以在扇区间移动，读取名称、数值与占比。提供明细操作时，Enter 和空格键都能激活当前扇区。"
         ]
     },
+    "rc-progress": {
+        "related": ["rc-upload", "rc-spin", "rc-skeleton"],
+        "definition": "Progress 用已完成量与总量说明任务走到了哪一步。总量未知时可先显示进行中的状态。",
+        "useWhen": [
+            "上传、导出或批处理任务能报告已完成的字节数或记录数。",
+            "同一任务从准备进入处理阶段，需要从等待切换到可量化进度。"
+        ],
+        "avoidWhen": [
+            "短暂请求可延迟显示 Spin。需要用户主动调整数值时使用 Slider。"
+        ],
+        "essentials": [
+            "value 与 max 使用相同单位。总量未知时省略 value，已知进度从 0 开始。",
+            "长列表用线形，概览面板可选环形。阶段数确定时设置 steps，保持分段与业务阶段一致。",
+            "失败时保留最后一次可信进度，并在进度条旁提供失败原因与重试入口。"
+        ],
+        "accessibility": [
+            "用 label 或 aria-labelledby 标明任务名称。并行任务可用文件名区分。",
+            "用状态文字说明成功或失败。只播报关键阶段，避免逐帧朗读百分比。"
+        ]
+    },
     "rc-prose": {
         "related": ["rc-card", "rc-divider"],
         "definition": "Prose 为长文章统一标题、段落、列表、引用、代码和表格的排版节奏。它只作用于内容阅读，不应覆盖业务控件自身的组件样式。",
@@ -902,7 +942,7 @@
         ]
     },
     "rc-spin": {
-        "related": ["rc-skeleton", "rc-empty"],
+        "related": ["rc-progress", "rc-skeleton", "rc-empty"],
         "definition": "Spin 显示不确定时长的处理状态，可以单独出现或覆盖某个内容区域。它告诉用户任务仍在进行，但不代表具体百分比。",
         "useWhen": [
             "局部请求或计算没有可靠完成比例。",
@@ -1158,6 +1198,26 @@
         "accessibility": [
             "实现 tree/treeitem 层级、展开、选中和集合位置信息，并支持方向键模型。",
             "拖拽、内联编辑和筛选都有键盘替代路径，焦点节点在数据更新后仍可定位。"
+        ]
+    },
+    "rc-upload": {
+        "related": ["rc-progress", "rc-form", "rc-icon"],
+        "definition": "Upload 负责选取、校验和管理文件列表。配置 action 或 request 后，可以逐个跟踪传输结果并处理失败。",
+        "useWhen": [
+            "表单需要附件、照片或导入文件，并希望用户提交前核对文件列表。",
+            "多个文件能独立上传、取消和重试。"
+        ],
+        "avoidWhen": [
+            "只显示已有附件时优先使用文件名与下载链接。"
+        ],
+        "essentials": [
+            "用 accept、maxSize 和 maxCount 描述允许的类型、单文件字节数与数量。服务端仍须校验内容、权限和限制。",
+            "不配置传输时文件保留在本地。配置自定义 request 时使用 signal 终止请求，并用 onProgress 报告真实进度。",
+            "受控模式下，通过 onValueChange 同步完整列表。文件传输成功后，单独展示服务端解析或入库的结果。"
+        ],
+        "accessibility": [
+            "保留键盘可操作的文件选择入口，拖放和粘贴作为补充。用 description 提前说明限制。",
+            "每项操作关联文件名。失败时说明原因和可以采取的下一步。"
         ]
     },
     "rc-virtual": {

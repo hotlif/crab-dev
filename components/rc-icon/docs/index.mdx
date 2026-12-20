@@ -1,0 +1,31 @@
++++
+title = "Icon 图标"
+description = "按需导入常用矢量图标，或使用 SVG 路径绘制自定义图形。"
+kind = "component"
+status = "experimental"
++++
+
+# Icon 图标
+
+在操作和状态旁边提供可辨识的图形。图标默认和文字一样高，也会继承文字颜色。
+
+[打开组件工作台](/components/rc-icon/workbench/)
+
+## 何时使用
+
+在工具栏中用 SearchIcon、UploadIcon 等图标帮助定位操作。状态只有图形时，提供能说明结果的名称。用户需要采取行动时，用 Button 承载图标和交互。
+
+## 代码演示
+
+<Demos glob="./demos/*.demo.tsx" columns={1} />
+
+## API
+
+<API source="../src/types.ts" symbol="IconProps" component="Icon" />
+
+## 使用注意事项
+
+- 按名称导入用到的图标，例如 `import { SearchIcon } from '@crab-dev/rc-icon'`。只有图标目录需要遍历全套图形。
+- 具名图标共用 `GlyphProps`。默认边长为 `1em`，数字表示像素。描边宽度使用坐标系单位。实心状态图标只使用填充色。
+- 在按钮或提示文字旁保留默认的装饰语义。纯图标按钮要给按钮本身添加可访问名称。独立表达含义的图标设置 `label`。
+- 默认导出的 Icon 接受 SVG 路径数据。建议沿用 24 × 24 坐标系，四周预留约 2 个单位。实心路径采用奇偶填充，可在图形中挖空。
