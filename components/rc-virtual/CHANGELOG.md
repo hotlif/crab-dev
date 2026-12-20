@@ -1,5 +1,22 @@
 # @crab-dev/rc-virtual
 
+## 4.0.0
+
+### Major Changes
+
+- [#138](https://github.com/hotlif/crab-dev/pull/138) [`fdc024a`](https://github.com/hotlif/crab-dev/commit/fdc024afc52e1137ca64a4b7b85ad8c9300d6f17) Thanks [@hotlif](https://github.com/hotlif)! - 组件使用 Wake 和 Crab CSS 0.4.3 构建。使用 AOT DOM 的组件要求宿主安装 `@crab-dev/aot-dom@^0.4.3`，请同步更新远程模块共享配置，确保宿主和组件共用一份运行时。
+  日期和时间选择器移除了内置 Temporal 兼容实现。使用前请确认宿主提供 `globalThis.Temporal`，不支持的环境需要由应用提供兼容实现。
+
+### Patch Changes
+
+- [#147](https://github.com/hotlif/crab-dev/pull/147) [`cd661a4`](https://github.com/hotlif/crab-dev/commit/cd661a4266f20bacb5b8ff16c4be6617901d7d91) Thanks [@hotlif](https://github.com/hotlif)! - 隔离表格、虚拟滚动、树、画布和局部加载遮罩的内部层级，避免固定列、滚动条、树内菜单、文本编辑框及加载指示器在页面滚动时遮挡吸顶导航。
+
+- [#146](https://github.com/hotlif/crab-dev/pull/146) [`cc76650`](https://github.com/hotlif/crab-dev/commit/cc766509bf4bbae2a84bb6650e97b9de281dba33) Thanks [@hotlif](https://github.com/hotlif)! - 优化表格横向滚动的列缓冲与单元格复用，减少虚拟窗口切换时的重复渲染。
+
+- [#147](https://github.com/hotlif/crab-dev/pull/147) [`b19c93d`](https://github.com/hotlif/crab-dev/commit/b19c93da05d7d05608aa93d6ecbb6000ac2cf6dc) Thanks [@hotlif](https://github.com/hotlif)! - 优化普通文本单元格渲染、虚拟滚动缓冲区和单列排序。显式列宽的普通表格在拖拽时局部预览宽度，松开后提交布局。
+  百万单元格表格在纵向滚动时复用列布局，横向滚动时保留重叠单元格，按需生成只读自定义列的默认内容。拖拽结束时优先使用外部提交的列宽，避免重复更新。
+  调整列宽时复用未改变的文本单元格和固定列偏移，跨窗口滚动时复用重叠表头，按可见数据区计算行缓冲。
+
 ## 3.0.1
 
 ### Major Changes

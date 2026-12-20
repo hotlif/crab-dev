@@ -3,7 +3,7 @@
     "description": "选择、校验、预览和上传文件，管理队列、进度与重试。",
     "packageManager": "yarn@4.18.0",
     "type": "module",
-    "version": "3.0.1",
+    "version": "4.0.0",
     "repository": {
         "type": "git",
         "url": "https://github.com/hotlif/crab-dev.git",

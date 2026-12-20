@@ -1,5 +1,52 @@
 # @crab-dev/rc-table
 
+## 4.0.0
+
+### Major Changes
+
+- [#138](https://github.com/hotlif/crab-dev/pull/138) [`fdc024a`](https://github.com/hotlif/crab-dev/commit/fdc024afc52e1137ca64a4b7b85ad8c9300d6f17) Thanks [@hotlif](https://github.com/hotlif)! - 组件使用 Wake 和 Crab CSS 0.4.3 构建。使用 AOT DOM 的组件要求宿主安装 `@crab-dev/aot-dom@^0.4.3`，请同步更新远程模块共享配置，确保宿主和组件共用一份运行时。
+  日期和时间选择器移除了内置 Temporal 兼容实现。使用前请确认宿主提供 `globalThis.Temporal`，不支持的环境需要由应用提供兼容实现。
+
+### Minor Changes
+
+- [#144](https://github.com/hotlif/crab-dev/pull/144) [`418739c`](https://github.com/hotlif/crab-dev/commit/418739c37b4586397d0938ee233c596863187f5f) Thanks [@hotlif](https://github.com/hotlif)! - 表头支持指针及键盘重排，拖列和框选支持边缘滚动。行定位可选平滑滚动。修复非连续分组键冲突，详情、树形与分组展开过渡只处理可见行。
+
+### Patch Changes
+
+- [#149](https://github.com/hotlif/crab-dev/pull/149) [`a0a8ba7`](https://github.com/hotlif/crab-dev/commit/a0a8ba73c07c47dd74c6752ea168836dd737bf6b) Thanks [@hotlif](https://github.com/hotlif)! - Allow Tree to recover from failed lazy loads, report errors and cancel obsolete requests. Bound column and color caches and redraw the Canvas minimap only after changes.
+
+- [#147](https://github.com/hotlif/crab-dev/pull/147) [`cd661a4`](https://github.com/hotlif/crab-dev/commit/cd661a4266f20bacb5b8ff16c4be6617901d7d91) Thanks [@hotlif](https://github.com/hotlif)! - 隔离表格、虚拟滚动、树、画布和局部加载遮罩的内部层级，避免固定列、滚动条、树内菜单、文本编辑框及加载指示器在页面滚动时遮挡吸顶导航。
+
+- [#151](https://github.com/hotlif/crab-dev/pull/151) [`401e721`](https://github.com/hotlif/crab-dev/commit/401e7215a23f7638f82632b82643785197f28125) Thanks [@hotlif](https://github.com/hotlif)! - 树取消选择后保留键盘位置，虚拟滚动时同步活动节点引用。表格调宽手柄避开固定列并向辅助技术提供当前宽度。鼠标与键盘交替使用时提示保持可见。日期、时间和 Cron 选择器将展开状态关联到触发按钮，短屏下日期时间操作栏可直接使用，时间面板首开时直接使用紧凑布局，避免焦点随表盘卸载而丢失。
+
+- [#154](https://github.com/hotlif/crab-dev/pull/154) [`031ca24`](https://github.com/hotlif/crab-dev/commit/031ca247b7e12b80210260d7564dfb90b9ae1086) Thanks [@hotlif](https://github.com/hotlif)! - 提高浅色模式下链接文字在较暗表面和工作区的对比度，同步更新自定义品牌与独立使用组件时的回退色。主按钮和深色模式的配色保持不变。
+
+- [#146](https://github.com/hotlif/crab-dev/pull/146) [`cc76650`](https://github.com/hotlif/crab-dev/commit/cc766509bf4bbae2a84bb6650e97b9de281dba33) Thanks [@hotlif](https://github.com/hotlif)! - 优化表格横向滚动的列缓冲与单元格复用，减少虚拟窗口切换时的重复渲染。
+
+- [#145](https://github.com/hotlif/crab-dev/pull/145) [`1d4065b`](https://github.com/hotlif/crab-dev/commit/1d4065b73871d954da2742b2c71c50d967430508) Thanks [@hotlif](https://github.com/hotlif)! - 修复调整列宽后表头背景与列宽不同步的问题，确保外部更新列宽时可恢复默认值，减淡表头底色和分隔线，提高标题文字对比度。
+
+- [#147](https://github.com/hotlif/crab-dev/pull/147) [`b19c93d`](https://github.com/hotlif/crab-dev/commit/b19c93da05d7d05608aa93d6ecbb6000ac2cf6dc) Thanks [@hotlif](https://github.com/hotlif)! - 优化普通文本单元格渲染、虚拟滚动缓冲区和单列排序。显式列宽的普通表格在拖拽时局部预览宽度，松开后提交布局。
+  百万单元格表格在纵向滚动时复用列布局，横向滚动时保留重叠单元格，按需生成只读自定义列的默认内容。拖拽结束时优先使用外部提交的列宽，避免重复更新。
+  调整列宽时复用未改变的文本单元格和固定列偏移，跨窗口滚动时复用重叠表头，按可见数据区计算行缓冲。
+
+- [#152](https://github.com/hotlif/crab-dev/pull/152) [`1cfd996`](https://github.com/hotlif/crab-dev/commit/1cfd99663f05c1ccd7982378c78f66b43fea2cee) Thanks [@hotlif](https://github.com/hotlif)! - 修复窄屏下快速使用键盘调整列宽时，聚焦的调宽手柄会被虚拟滚动条遮挡的问题。
+
+- [#146](https://github.com/hotlif/crab-dev/pull/146) [`c63f5ce`](https://github.com/hotlif/crab-dev/commit/c63f5cea76b4277de53c89e766c82e9eefb845fb) Thanks [@hotlif](https://github.com/hotlif)! - 修复横向滚动时固定表头透出相邻列文字及底线断开的问题，避免不同深度的分组标题覆盖子列。
+
+- [#146](https://github.com/hotlif/crab-dev/pull/146) [`07c2b0b`](https://github.com/hotlif/crab-dev/commit/07c2b0b2d3b17d3a263b25e3dfcf7dd6ee7593ce) Thanks [@hotlif](https://github.com/hotlif)! - 修复快速调整列宽时指示线闪烁的问题，为悬停和释放增加渐显、渐隐动效，并支持减少动态效果偏好。
+
+- [#147](https://github.com/hotlif/crab-dev/pull/147) [`6e7cab3`](https://github.com/hotlif/crab-dev/commit/6e7cab3bbdbc7224039bb2d5f9c9954bee8bfdd6) Thanks [@hotlif](https://github.com/hotlif)! - Table 和 Table Pro 的排序图标统一显示在标题右侧。窄列会自动收紧表头内边距，减少标题截断。
+
+- [#146](https://github.com/hotlif/crab-dev/pull/146) [`c529bfe`](https://github.com/hotlif/crab-dev/commit/c529bfed14f68edcfb58cfe506b0aaddfae6c57e) Thanks [@hotlif](https://github.com/hotlif)! - 修复点击排序时行位置直接跳变的问题，恢复表头箭头过渡、可见记录换位和虚拟行进出动效，支持快速连续排序。
+- Updated dependencies [[`4758813`](https://github.com/hotlif/crab-dev/commit/4758813e64192c8e9272513343e91674363a03e7), [`a0a8ba7`](https://github.com/hotlif/crab-dev/commit/a0a8ba73c07c47dd74c6752ea168836dd737bf6b), [`b6d77c2`](https://github.com/hotlif/crab-dev/commit/b6d77c20bf73a8a89ecfdd3c8991078890fef252), [`cd661a4`](https://github.com/hotlif/crab-dev/commit/cd661a4266f20bacb5b8ff16c4be6617901d7d91), [`2eaa1fd`](https://github.com/hotlif/crab-dev/commit/2eaa1fdf986ea858a69df113a3cf0cd2a91bcc7b), [`966b473`](https://github.com/hotlif/crab-dev/commit/966b473ed7662df7e0ac7df79168763682552fdd), [`4a5364a`](https://github.com/hotlif/crab-dev/commit/4a5364a08cb45b64fd1bef6e384e25f0b68fb4ff), [`9cbc0fc`](https://github.com/hotlif/crab-dev/commit/9cbc0fc4eae75086a9dc78a80c167340e3264140), [`c670ca0`](https://github.com/hotlif/crab-dev/commit/c670ca05e44037204eaa44bdce81dd7714274ff5), [`031ca24`](https://github.com/hotlif/crab-dev/commit/031ca247b7e12b80210260d7564dfb90b9ae1086), [`1acb9ef`](https://github.com/hotlif/crab-dev/commit/1acb9ef303bad73140f655b2e9f917da2f939d54), [`cc76650`](https://github.com/hotlif/crab-dev/commit/cc766509bf4bbae2a84bb6650e97b9de281dba33), [`b19c93d`](https://github.com/hotlif/crab-dev/commit/b19c93da05d7d05608aa93d6ecbb6000ac2cf6dc), [`fdc024a`](https://github.com/hotlif/crab-dev/commit/fdc024afc52e1137ca64a4b7b85ad8c9300d6f17)]:
+  - @crab-dev/rc-button@4.0.0
+  - @crab-dev/rc-hooks@4.0.0
+  - @crab-dev/rc-config-provider@4.0.0
+  - @crab-dev/rc-virtual@4.0.0
+  - @crab-dev/rc-empty@4.0.0
+  - @crab-dev/rc-checkbox@4.0.0
+  - @crab-dev/rc-radio@4.0.0
+
 ## 3.0.1
 
 ### Major Changes
