@@ -155,12 +155,13 @@ function PerformanceDetail({ slug }: { slug: string }) {
 
 function StabilityDetail({ slug }: { slug: string }) {
     const href = useSiteHref();
-    const { version, status } = componentInfo[slug];
+    const { version, status, tag, planned } = componentInfo[slug];
     const { lines, branches, passed, visual, next, checks } = stability[slug];
     const contract = slug === "rc-token-global";
     const percent = (value: number | null) => value == null ? (contract ? "不适用" : "待测") : value + "%";
     return <div className={readingStyles.detail}>
         <div className={readingStyles.packageMeta}>@crab-dev/{slug} · v{version}</div>
+        {tag && <div>npm 渠道 <code>@{tag}</code>{planned && <span> · 计划版本 v{planned}（尚未发布）</span>}</div>}
         {status === "deprecated" ? <strong>Deprecated</strong> :
             <ol aria-label="稳定性阶段">{phases.map(phase =>
                 <li key={phase} aria-current={phase.toLowerCase() === status ? "step" : undefined}>{phase}</li>)}</ol>}
@@ -199,7 +200,7 @@ function PackageName({ slug, theme }: { slug: string; theme: string }) {
     const { designSystem } = useConfig();
     const info = componentInfo[slug];
     const gzipBytes = componentGzipBytes[slug];
-    const install = "yarn add " + name;
+    const install = info?.tag ? "yarn add " + name + "@" + info.tag : "";
     async function copy(text: string) {
         try {
             await navigator.clipboard.writeText(text);
@@ -215,7 +216,7 @@ function PackageName({ slug, theme }: { slug: string; theme: string }) {
                 icon={<SiteIcon name="copy" />} onClick={() => copy(name)} />
         </span>
         {info && <Button appearance="text" size="s" className={readingStyles.version} aria-haspopup="dialog" title="查看稳定性与性能报告" onClick={() => setOpen(true)}>
-            v{info.version} · {info.status === "rc" ? "RC" : info.status.charAt(0).toUpperCase() + info.status.slice(1)}
+            v{info.planned ?? info.version} · {info.planned ? "计划" : info.status === "rc" ? "RC" : info.status.charAt(0).toUpperCase() + info.status.slice(1)}
         </Button>}
         {gzipBytes !== undefined && (
             <span className={readingStyles.componentSize}
@@ -223,8 +224,8 @@ function PackageName({ slug, theme }: { slug: string; theme: string }) {
                 {(gzipBytes / 1000).toFixed(2)} KB gzip
             </span>
         )}
-        <Button className="crab-docs-install" appearance="text" size="s" aria-label="复制安装命令"
-            title={install} onClick={() => copy(install)}>复制安装命令</Button>
+        {install && <Button className="crab-docs-install" appearance="text" size="s" aria-label="复制安装命令"
+            title={install} onClick={() => copy(install)}>复制安装命令</Button>}
         <span role="status">{message}</span>
     </div>
     {info && <Dialog open={open} onOpenChange={setOpen} footer={null}

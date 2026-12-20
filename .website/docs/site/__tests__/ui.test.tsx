@@ -221,6 +221,9 @@ describe("Wake 文档展示适配器", () => {
         await fireEvent.click(trigger);
         const detail = await screen.findByRole("dialog", { name: /Hooks.*质量详情/ });
         expect(detail.textContent).toContain("@crab-dev/rc-hooks");
+        const info = componentInfo["rc-hooks"];
+        expect(detail.textContent).toContain("@" + info.tag);
+        if (info.planned) expect(detail.textContent).toContain("计划版本 v" + info.planned);
         expect(detail.textContent).toContain("分支覆盖率");
         const active = detail.querySelectorAll('[aria-current="step"]');
         expect(active.length).toBe(1);
@@ -237,7 +240,7 @@ describe("Wake 文档展示适配器", () => {
         expect(detail.querySelector('a[href$="guides/performance-report"]')).toBeTruthy();
         await fireEvent.click(screen.getByText("稳定性详情"));
         expect(detail.textContent).toContain("分支覆盖率");
-        expect(size.previousElementSibling?.textContent?.toLowerCase()).toContain(componentInfo["rc-hooks"].status);
+        expect(size.previousElementSibling?.textContent).toContain(info.planned ?? info.version);
         expect(size.nextElementSibling).toBe(screen.getByRole("button", { name: "复制安装命令" }));
     });
 
@@ -261,7 +264,9 @@ describe("Wake 文档展示适配器", () => {
             expect(screen.getByText("已复制")).toBeTruthy();
             expect(screen.getByText(/^v\d+\.\d+\.\d+/)).toBeTruthy();
             await fireEvent.click(screen.getByRole("button", { name: "复制安装命令" }));
-            expect(copied).toBe("yarn add @crab-dev/rc-hooks");
+            const info = componentInfo["rc-hooks"];
+            expect(copied).toBe("yarn add @crab-dev/rc-hooks@" + (info.status === "stable" ? "latest" : info.status));
+            expect(screen.getByText(/^v\d+\.\d+\.\d+/).textContent).toContain(info.planned ?? info.version);
         } finally {
             if (previous) Object.defineProperty(navigator, "clipboard", previous);
             else Reflect.deleteProperty(navigator, "clipboard");
