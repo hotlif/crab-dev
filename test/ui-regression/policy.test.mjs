@@ -46,7 +46,8 @@ test('range selection, icons, progress and upload recovery are tested in product
     const { regressionInputs } = await import('./policy.mjs');
     const plans = await regressionInputs();
     for (const [slug, demo] of [
-        ['rc-date-picker', 'rangePicker'], ['rc-icon', 'gallery'], ['rc-progress', 'basic'], ['rc-progress', 'circle'], ['rc-upload', 'retry'],
+        ['rc-date-picker', 'rangePicker'], ['rc-date-picker', 'rangePickerTime'],
+        ['rc-icon', 'gallery'], ['rc-progress', 'basic'], ['rc-progress', 'circle'], ['rc-upload', 'retry'],
     ]) {
         assert.ok(plans.get(slug)?.plan.some(item => item.demo === demo && item.checkSite), slug + '/' + demo);
     }
