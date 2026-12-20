@@ -3,7 +3,7 @@
     "description": "展示任务的完成比例、运行状态与不确定进度。",
     "packageManager": "yarn@4.18.0",
     "type": "module",
-    "version": "3.0.1",
+    "version": "4.0.0-experimental.1",
     "repository": {
         "type": "git",
         "url": "https://github.com/hotlif/crab-dev.git",

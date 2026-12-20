@@ -1,5 +1,16 @@
 # @crab-dev/rc-token-global
 
+## 4.0.0-experimental.1
+
+### Major Changes
+
+- [#158](https://github.com/hotlif/crab-dev/pull/158) [`6bba188`](https://github.com/hotlif/crab-dev/commit/6bba188e6df6fd35586aa6225453d964c20065b6) Thanks [@hotlif](https://github.com/hotlif)! - 随 Crab UI 4.0 首轮预发布统一主版本。迁移时请按官网迁移指南检查配套组件和主题依赖，使用 `@experimental` 安装。本次版本对齐保留已有组件评级。
+
+### Patch Changes
+
+- [#138](https://github.com/hotlif/crab-dev/pull/138) [`fdc024a`](https://github.com/hotlif/crab-dev/commit/fdc024afc52e1137ca64a4b7b85ad8c9300d6f17) Thanks [@hotlif](https://github.com/hotlif)! - 组件使用 Wake 和 Crab CSS 0.4.3 构建。使用 AOT DOM 的组件要求宿主安装 `@crab-dev/aot-dom@^0.4.3`，请同步更新远程模块共享配置，确保宿主和组件共用一份运行时。
+  日期和时间选择器移除了内置 Temporal 兼容实现。使用前请确认宿主提供 `globalThis.Temporal`，不支持的环境需要由应用提供兼容实现。
+
 ## 3.0.1
 
 ### Major Changes

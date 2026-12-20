@@ -1,5 +1,25 @@
 # @crab-dev/rc-app-main-layout
 
+## 4.0.0-experimental.1
+
+### Major Changes
+
+- [#138](https://github.com/hotlif/crab-dev/pull/138) [`fdc024a`](https://github.com/hotlif/crab-dev/commit/fdc024afc52e1137ca64a4b7b85ad8c9300d6f17) Thanks [@hotlif](https://github.com/hotlif)! - 组件使用 Wake 和 Crab CSS 0.4.3 构建。使用 AOT DOM 的组件要求宿主安装 `@crab-dev/aot-dom@^0.4.3`，请同步更新远程模块共享配置，确保宿主和组件共用一份运行时。
+  日期和时间选择器移除了内置 Temporal 兼容实现。使用前请确认宿主提供 `globalThis.Temporal`，不支持的环境需要由应用提供兼容实现。
+
+### Patch Changes
+
+- [#155](https://github.com/hotlif/crab-dev/pull/155) [`8bcea85`](https://github.com/hotlif/crab-dev/commit/8bcea854a40455b5884a1299f6c0c6263218191c) Thanks [@hotlif](https://github.com/hotlif)! - 修复标签页排序和画布小地图拖动时其他指针干扰当前操作、失去捕获后拖动仍持续的问题。按下的标签页被移除或换位时，下一次拖动仍可正常开始。PDF 编辑器的绘图、选区和页面排序也只响应当前指针的取消事件。
+- Updated dependencies [[`af9fc05`](https://github.com/hotlif/crab-dev/commit/af9fc053e612d74204e4526527270a6c12a9a29f), [`2e0955f`](https://github.com/hotlif/crab-dev/commit/2e0955fa4a4b84b98ede2cf43872bd54ad20a2d7), [`4758813`](https://github.com/hotlif/crab-dev/commit/4758813e64192c8e9272513343e91674363a03e7), [`a0a8ba7`](https://github.com/hotlif/crab-dev/commit/a0a8ba73c07c47dd74c6752ea168836dd737bf6b), [`b6d77c2`](https://github.com/hotlif/crab-dev/commit/b6d77c20bf73a8a89ecfdd3c8991078890fef252), [`f54501e`](https://github.com/hotlif/crab-dev/commit/f54501efa03f6bcef976cfb9517bb6575fc6541a), [`2eaa1fd`](https://github.com/hotlif/crab-dev/commit/2eaa1fdf986ea858a69df113a3cf0cd2a91bcc7b), [`966b473`](https://github.com/hotlif/crab-dev/commit/966b473ed7662df7e0ac7df79168763682552fdd), [`9cbc0fc`](https://github.com/hotlif/crab-dev/commit/9cbc0fc4eae75086a9dc78a80c167340e3264140), [`c670ca0`](https://github.com/hotlif/crab-dev/commit/c670ca05e44037204eaa44bdce81dd7714274ff5), [`031ca24`](https://github.com/hotlif/crab-dev/commit/031ca247b7e12b80210260d7564dfb90b9ae1086), [`f044939`](https://github.com/hotlif/crab-dev/commit/f044939b6d23b394866652bf74e2e985b682661a), [`1acb9ef`](https://github.com/hotlif/crab-dev/commit/1acb9ef303bad73140f655b2e9f917da2f939d54), [`67617d3`](https://github.com/hotlif/crab-dev/commit/67617d3b6babf19930c5e06b1b7636434f6d243e), [`fdc024a`](https://github.com/hotlif/crab-dev/commit/fdc024afc52e1137ca64a4b7b85ad8c9300d6f17)]:
+  - @crab-dev/rc-avatar@4.0.0-experimental.1
+  - @crab-dev/rc-breadcrumbs@4.0.0-experimental.1
+  - @crab-dev/rc-button@4.0.0-experimental.1
+  - @crab-dev/rc-hooks@4.0.0-experimental.1
+  - @crab-dev/rc-config-provider@4.0.0-experimental.1
+  - @crab-dev/rc-drawer@4.0.0-experimental.1
+  - @crab-dev/rc-skeleton@4.0.0-experimental.1
+  - @crab-dev/rc-menu@4.0.0-experimental.1
+
 ## 3.0.1
 
 ### Major Changes
