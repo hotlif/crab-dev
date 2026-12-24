@@ -346,6 +346,17 @@
             }
         },
         {
+            "name": "@crab-dev/rc-data-type",
+            "path": "components/rc-data-type",
+            "title": "DataType 数据类型",
+            "family": "foundation",
+            "category": "primitive",
+            "status": "experimental",
+            "designCoverage": {
+                "crab": "not-applicable"
+            }
+        },
+        {
             "name": "@crab-dev/rc-config-provider",
             "path": "components/rc-config-provider",
             "title": "ConfigProvider 全局配置",
@@ -555,6 +566,17 @@
                 "checks": [
                     "behavior"
                 ]
+            }
+        },
+        {
+            "name": "@crab-dev/rc-form-pro",
+            "path": "components/rc-form-pro",
+            "title": "FormPro 高级表单",
+            "family": "extension",
+            "category": "data-entry",
+            "status": "experimental",
+            "designCoverage": {
+                "crab": "partial"
             }
         },
         {
@@ -1229,6 +1251,17 @@
                 "checks": [
                     "behavior"
                 ]
+            }
+        },
+        {
+            "name": "@crab-dev/rc-tree-pro",
+            "path": "components/rc-tree-pro",
+            "title": "TreePro 高级树",
+            "family": "extension",
+            "category": "data-display",
+            "status": "experimental",
+            "designCoverage": {
+                "crab": "partial"
             }
         },
         {
