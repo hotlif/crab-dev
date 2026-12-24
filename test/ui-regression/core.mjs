@@ -8,6 +8,18 @@ async function checkContrast(surface) {
     expect(failures).toEqual([]);
 }
 
+async function expectEditorFits(input, mode) {
+    await expect(input).toBeVisible();
+    expect(await input.evaluate((node, mode) => {
+        const cell = node.closest('[role="gridcell"]').getBoundingClientRect();
+        const box = node.parentElement.getBoundingClientRect();
+        const x = mode === 'row' ? 4 : 0;
+        const y = mode === 'row' ? 3 : 0;
+        return Math.abs(box.left - cell.left - x) < 0.5 && Math.abs(cell.right - box.right - x) < 0.5
+            && Math.abs(box.top - cell.top - y) < 0.5 && Math.abs(cell.bottom - box.bottom - y) < 0.5;
+    }, mode)).toBe(true);
+}
+
 export const core = [
     scenario('rc-tree-pro', 'virtual', '按需定位百万份凭证且只挂载可视行', async root => {
         await root.getByText('定位末份凭证').click();
@@ -467,11 +479,44 @@ export const core = [
         await viewport.evaluate(element => element.scrollTo({ top: 0 }));
         await expect(row(0)).toContainText('PS-68501');
     }),
+    scenario('rc-table', 'cell-edit', '配送指引取消和提交单元格修改', async (root, page) => {
+        await page.setViewportSize({ width: 960, height: 768 });
+        const cell = root.getByText('请走北侧货梯', { exact: true });
+        const input = root.getByLabel('配送指引', { exact: true });
+        await cell.dblclick();
+        await expectEditorFits(input, 'cell');
+        await input.fill('临时修改');
+        await input.press('Escape');
+        await cell.dblclick();
+        await expect(input).toHaveValue('请走北侧货梯');
+        await input.fill('请走南侧货梯');
+        await input.press('Enter');
+        await expect(root.getByText('请走南侧货梯')).toBeVisible();
+    }),
+    scenario('rc-table', 'row-edit', '值班交接取消整行草稿后同时提交两列', async (root, page) => {
+        await page.setViewportSize({ width: 960, height: 768 });
+        const cell = root.getByText('晚班', { exact: true });
+        const owner = root.getByLabel('值班人', { exact: true });
+        const extension = root.getByLabel('分机', { exact: true });
+        await cell.dblclick();
+        await expectEditorFits(owner, 'row');
+        await expectEditorFits(extension, 'row');
+        await owner.fill('临时代班');
+        await root.getByRole('button', { name: '取消', exact: true }).click();
+        await cell.dblclick();
+        await expect(owner).toHaveValue('赵平');
+        await owner.fill('王林');
+        await extension.fill('8037');
+        await root.getByRole('button', { name: '确定', exact: true }).click();
+        await expect(root.getByText('王林')).toBeVisible();
+        await expect(root.getByText('8037')).toBeVisible();
+    }),
     scenario('rc-table-pro', 'cell-edit', '单元格放弃输入后修改并保存配送备注', async (root, page) => {
         await page.setViewportSize({ width: 960, height: 768 });
         const cell = root.getByText('南门卸货', { exact: true });
         await cell.dblclick();
         const input = root.getByLabel('配送备注', { exact: true });
+        await expectEditorFits(input, 'cell');
         await input.fill('临时改道');
         await input.press('Escape');
         await cell.dblclick();
@@ -486,6 +531,8 @@ export const core = [
         const cell = root.getByText('滨江店', { exact: true });
         await cell.dblclick();
         const contact = root.getByLabel('收货联系人', { exact: true });
+        await expectEditorFits(contact, 'row');
+        await expectEditorFits(root.getByLabel('收货电话', { exact: true }), 'row');
         await contact.fill('临时联系人');
         await root.getByRole('button', { name: '取消', exact: true }).click();
         await cell.dblclick();
