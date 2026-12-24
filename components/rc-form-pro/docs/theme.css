@@ -1,0 +1,6 @@
+/* Workbench previews consume the built public theme, without a second palette. */
+@import "../../rc-theme/docs/workbench.css";
+
+.demo-default-preview > [data-wake-demo] {
+    justify-self: stretch;
+}

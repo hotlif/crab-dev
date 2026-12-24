@@ -3,7 +3,7 @@
 [test]
 setup = ["../../../../../test/wake-css.setup.ts"]
 environment = "browser"
-include = ["virtual.test.tsx"]
+include = ["virtual.test.tsx", "prefetch.test.ts"]
 timeout_ms = 15000
 leaks = "error"
 

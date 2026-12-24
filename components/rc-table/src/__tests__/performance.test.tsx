@@ -73,6 +73,18 @@ describe("Table performance regressions", () => {
         expect(reads).toHaveBeenCalledTimes(1);
     });
 
+    it("skips unused read-only values in cell mode and indexed selection columns", async () => {
+        const reads = mock.fn(() => "unused");
+        const rows = [{ id: 1, dataRef: { get left() { return reads(); }, get __rc_table_selection__() { return reads(); } } }];
+        const local = await render(<Table width={260} height={130} rows={rows} editType="cell"
+            columns={[{ name: "$.left", title: "Left", render: () => "replacement" }]} />);
+        expect(local.container.textContent).toContain("replacement");
+        const remote = await render(<Table width={260} height={130} indexedRows={{ count: 1, rows: new Map([[0, rows[0]]]) }}
+            rowSelection={{ type: "checkbox" }} columns={[{ name: "$.id", title: "ID" }]} />);
+        expect(remote.container.querySelector("[data-table-selection-cell]")).toBeTruthy();
+        expect(reads).toHaveBeenCalledTimes(0);
+    });
+
     it("samples derived column and row props once per update", async () => {
         const reads = { columns: 0, rows: 0 };
         const list = (value: number): ValueRow[] => {

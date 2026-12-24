@@ -64,7 +64,7 @@ export function useCellEditNav<T extends Row>({
         if (!row || isInternalRow(row)) return false;
         if (skipCellSet.has(getCellKey(rowIndex, columnIndex))) return false;
         const col = (bottomColumnsRef.current ?? [])[columnIndex];
-        if (!col || !col.editRender || col.name === selectionColumnName) return false;
+        if (!col || !col.editRender || col.canEdit?.(row) === false || col.name === selectionColumnName) return false;
         return true;
     };
 

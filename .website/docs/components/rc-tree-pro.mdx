@@ -1,0 +1,125 @@
++++
+title = "TreePro 高级树"
+description = "按需展开大型目录，在服务端查找未加载的节点并保存拖拽顺序。"
+kind = "component"
+status = "experimental"
++++
+
+{/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
+
+import ComponentDemos from "../site/componentDemos.js";
+import { demos } from "../_generated/rc-tree-pro.js";
+import ApiPanel from "../site/apiPanel.js";
+
+# TreePro 高级树
+
+<div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-tree-pro</div>
+
+## 快速开始
+
+通过 parentId 建立区域与门店的层级关系。
+
+```tsx
+import TreePro, { useTreeDataSource } from '@crab-dev/rc-tree-pro';
+
+export default function Example() {
+    const source = useTreeDataSource([
+        { id: 1, title: '华东运营中心' },
+        { id: 2, parentId: 1, title: '杭州滨江店' },
+    ]);
+    return <TreePro dataSource={source} height={180} />;
+}
+```
+
+### 适用场景
+
+- 组织架构分层加载，用户需要直接查找人员。
+- 调整商品分类时需要保存父级和顺序。
+
+只需要展示已有层级数据时，可直接使用 Tree。
+
+<div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
+
+## 示例
+
+<div hidden aria-hidden="true" data-docs-search-index="demos">
+
+##### 门店通讯录 · 按需加载与远程搜索 — 先搜索「沈清」或分机「6218」，无需展开门店。清空搜索后可逐层展开，或直接定位值班经理。示例用内存模拟服务端，下面显示实际请求次数。
+
+##### 项目资料 · 新增、改名与删除 — 双击名称进入编辑，回车保存，Esc 取消。选中草稿可以删除，归档资料只读。操作仅影响当前示例。
+
+##### 仓库权限 · 勾选与回填 — 按岗位预填收货员权限，再手动调整。已锁定的财务权限无法勾选。这里一次加载整份权限配置。
+
+##### 商城导航 · 拖拽排序与保存 — 用手柄调整频道顺序，拖到目录中央可移入子层。也可以聚焦手柄，按空格、方向键、回车。模拟保存失败后再次拖动，确认原顺序仍在。
+
+##### 档案库 · 百万份凭证按需定位 — 按 1,000 个档案箱、每箱 1,000 份凭证模拟档案索引。跳到末箱最后一份时，只读取箱目录和该箱清单。可输入完整凭证号，例如 P-0482-0396。
+
+</div>
+
+<ComponentDemos demos={demos} />
+
+<div id="使用说明" data-docs-example-anchor />
+
+## 使用指南
+
+TreePro 使用虚拟滚动展示目录，支持逐层读取、远程查找和拖拽排序。
+
+### 使用要点
+
+- 每个节点都要使用全树唯一且稳定的 id。
+- 搜索接口返回命中记录及所有祖先。
+- 服务端保存前再次校验权限和父子关系。
+
+### 使用注意事项
+
+凭证示例用 `tree.locate([482, "P-0482-0396"])` 指定从档案箱到凭证的路径。先加载目录，再读取目标箱，观察当前数据集数量。百万份代表可检索总量，虚拟滚动只处理已展开的节点。
+
+- 静态 JSON 数组和异步函数均按完整列表处理。每条记录用 id 和 parentId 描述关系，根节点省略 parentId。id 在整棵树内唯一。
+- 分层加载时传入包含 query 的对象。根层传 null，目录传节点 id。每次只返回一层，未加载的目录标记 hasChildren。请求失败后重新展开可重试。调用 dataSource.reload() 清空缓存重新读取根层。
+- 配置 search 后由服务端搜索全树，返回匹配记录和去重后的所有祖先。请求支持 AbortSignal。省略 search 时仅搜索已载入的记录。清空输入恢复原目录。搜索期间禁用写入，使用 tree.locate(path) 可沿真实路径加载并定位原节点。
+- 拖拽到上沿、下沿或目录内部，对应 before、after、inside。拖入目录时先读取目录，再追加到末尾。服务端应校验操作权限和父子关系，在一次事务中保存父级和同级顺序。保存失败须抛出异常，界面会保留原顺序。
+- 数据源为接口对象时，仅配置了对应方法才会执行写入。写入返回布尔值，使用 dataSource.error 获取异常。勾选联动仅覆盖已加载节点。
+- 所有树均使用虚拟滚动。设置高度限制可见区域，按目录分批请求数据可减少内存占用。编辑器通过 DataType 注册，使用 extensions.tree.render 定制展示，编辑器需支持 defaultValue、onValueChange、onKeyDown 和 onBlur。
+
+### 无障碍
+
+- 为搜索框提供清晰的搜索范围。
+- 聚焦拖拽手柄后按空格启动，方向键调整，回车确认或 Esc 取消。
+
+<ApiPanel>
+
+## API
+
+[TreeProProps](#api-TreeProProps) · [TreeRecord](#api-TreeRecord) · [TreeDataSourceOptions](#api-TreeDataSourceOptions) · [TreeMove](#api-TreeMove) · [TreeDataSourceState](#api-TreeDataSourceState) · [TreeState](#api-TreeState)
+
+<API source="../_generated_api/rc-tree-pro.ts" symbol="TreeProProps" component="TreePro" />
+
+<API source="../_generated_api/rc-tree-pro-TreeRecord.ts" symbol="TreeRecord" component="TreeRecord" />
+
+<API source="../_generated_api/rc-tree-pro-TreeDataSourceOptions.ts" symbol="TreeDataSourceOptions" component="TreeDataSourceOptions" />
+
+<API source="../_generated_api/rc-tree-pro-TreeMove.ts" symbol="TreeMove" component="TreeMove" />
+
+<API source="../_generated_api/rc-tree-pro-TreeDataSourceState.ts" symbol="TreeDataSourceState" component="TreeDataSource" />
+
+<API source="../_generated_api/rc-tree-pro-TreeState.ts" symbol="TreeState" component="TreeProInstance" />
+
+</ApiPanel>
+
+## 常见问题
+
+### 空目录会重复请求吗？
+
+成功的空结果也会缓存。调用 dataSource.reload() 可清除缓存。
+
+### 为什么搜索时不能拖动？
+
+搜索结果通常只包含部分兄弟节点。清空搜索后再调整完整顺序。
+
+## 相关组件
+
+<div className="crab-docs-related">
+
+[Tree 树形控件](/components/rc-tree) [DataType 数据类型](/components/rc-data-type) [TablePro 高级表格](/components/rc-table-pro)
+
+</div>

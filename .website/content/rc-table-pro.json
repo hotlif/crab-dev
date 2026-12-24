@@ -1,42 +1,91 @@
 {
     "id": "rc-table-pro",
+    "showTutorial": true,
     "quickStart": {
-        "goal": "分别提供列定义和数据加载函数，并为表格容器指定高度。",
+        "goal": "先用两条补货明细跑通表格。每行需要稳定的 id，列名从 dataRef 取值。useTableDataSource 管理数据，表格高度决定虚拟滚动的可视区域。只读列可以直接显示原值。",
         "source": "rc-table-pro/quick-start.tsx"
     },
-    "title": "TablePro 协议表格",
-    "summary": "列协议描述数据如何显示，加载函数将业务数据接入表格。",
-    "prerequisite": "已经了解 JSX、组件属性与 useState。先安装本页组件包；示例中的其他 Crab UI 组件也需安装。示例使用公开组件入口，样式由 Wake 自动加载。",
+    "title": "TablePro 门店补货单",
+    "summary": "把补货单从只读列表逐步扩展为可分页查询、校验数量并批量提交的业务表格。",
+    "prerequisite": "了解 JSX 与异步函数。先安装 @crab-dev/rc-table-pro，编辑步骤还用到 rc-data-type、rc-line-edit、rc-button 和 aot-dom。示例由 Wake 加载样式，接口在浏览器内模拟。",
     "steps": [
         {
             "id": "step-1",
-            "title": "加载列与数据",
-            "goal": "用独立的异步函数返回列协议和确定性本地数据。",
-            "why": "列协议描述数据如何显示，加载函数将业务数据接入表格。",
-            "instruction": "等待表格完成初始化。",
-            "expected": "两列成员数据加载到表格。",
+            "title": "显示补货明细",
+            "goal": "通过异步函数读取补货单的列定义和三行商品。",
+            "why": "columns 和数据源分别加载，仓库系统可以独立调整列名、标题和宽度。",
+            "instruction": "核对第一行的商品与数量。",
+            "expected": "云南小粒咖啡订购 12 袋，另有燕麦奶与滤纸。",
             "changes": [
-                "用独立的异步函数返回列协议和确定性本地数据。"
+                "把静态数组换成 loadColumns 和 query，接口分别返回列数组和行数组。"
             ],
             "source": "rc-table-pro/step-1.tsx"
         },
         {
             "id": "step-2",
-            "title": "启用分页",
-            "goal": "增加 pagination，用两条一页观察翻页。",
-            "why": "列协议描述数据如何显示，加载函数将业务数据接入表格。",
-            "instruction": "翻到第二页，再返回第一页。",
-            "expected": "第三位成员出现在第二页。",
+            "title": "让后端负责分页",
+            "goal": "每页查看两条补货明细。",
+            "why": "虚拟滚动控制挂载多少行，分页控制一次传多少数据。total 必须来自全部匹配结果。",
+            "instruction": "翻到第 2 页再返回第 1 页。",
+            "expected": "第二页只有手冲滤纸，回到第一页仍显示咖啡与燕麦奶。",
             "changes": [
-                "增加 pagination，用两条一页观察翻页。"
+                "读取 page、pageSize 与 signal，设置 pagination.defaultPageSize 并返回 rows、total。"
             ],
             "source": "rc-table-pro/step-2.tsx"
+        },
+        {
+            "id": "step-3",
+            "title": "修改数量并校验",
+            "goal": "让订货员在表格内调整数量。",
+            "why": "DataType 把 JSON 中的 quantity 映射到输入框，table 管理独立于查询结果的草稿。",
+            "instruction": "双击第一行数量，输入 0 后按 Tab。再点「补订两袋」，最后点「放弃修改」。",
+            "expected": "先提示至少订购一件，再显示 14 袋，最后恢复 12 袋。",
+            "changes": [
+                "注册 LineEdit，给数量列配置 edit.rules。把 useTablePro() 传给 table，通过 setValue 写入。"
+            ],
+            "source": "rc-table-pro/step-3.tsx"
+        },
+        {
+            "id": "step-4",
+            "title": "提交跨页修改",
+            "goal": "将不同页的改动一次提交，并从服务端重新读取。",
+            "why": "每行只提交变更字段，计算和鉴权应由服务端再次执行。",
+            "instruction": "点「补订两袋」，翻到第 2 页修改滤纸数量后按 Tab。点「保存补货单」，返回第 1 页。",
+            "expected": "保存前有两行待保存，保存后显示已保存，咖啡数量仍为 14。",
+            "changes": [
+                "增加 save 接口，按钮等待 table.save() 返回成功，再调用 source.query()。"
+            ],
+            "source": "rc-table-pro/step-4.tsx"
         }
     ],
     "faq": [
         {
+            "question": "为什么表头有内容，表格却没有显示行？",
+            "answer": "先确认容器有实际高度，再检查 id 是否唯一、列名是否与 dataRef 内的路径一致。查询失败时检查 dataSource.error，列加载失败看 onError 的 columns 阶段。"
+        },
+        {
+            "question": "配置了 edit，为什么仍然只读？",
+            "answer": "检查 DataType 是否包住表格、注册名是否匹配 dataType、行和字段权限是否允许、edit.when 是否满足。计算列和远程分块表格只读。"
+        },
+        {
+            "question": "为什么改了数量，后端却没有收到请求？",
+            "answer": "单元格提交只更新草稿。给 useTableDataSource 配置 save，把同一个 useTablePro 实例传给 table，点击保存时等待 table.save()。直接写入接口 update 单独调用。"
+        },
+        {
+            "question": "如何保留服务端校验失败的输入？",
+            "answer": "让 save 在失败时抛出错误。table.save() 返回 false，保留草稿。字段问题读取 getErrors(id)，请求异常读取 table.error。不要在 finally 中调用 reset。"
+        },
+        {
+            "question": "为什么计价正确，合计只含当前页？",
+            "answer": "列的 summary 使用已加载行。跨页总额在服务端按全部匹配行计算，随查询返回以列名为键的 summary，并设置 showSummary。"
+        },
+        {
+            "question": "切换列配置前要做什么？",
+            "answer": "先检查 table.dirty，保存或明确放弃草稿后再切换。列协议改变会重建编辑上下文。不同业务视图应使用独立的状态存储键。"
+        },
+        {
             "question": "服务端分页时，如何对全部匹配记录操作？",
-            "answer": "searchMode 设为 server 后，request 接收 keyword。返回 summary 可显示全部匹配结果的汇总。resultSelection 用筛选条件和排除的 ID 表达跨页全选。onExportAll 对接同一查询的后端导出接口，侧栏 CSV 仍可单独导出当前页。"
+            "answer": "searchMode 设为 server 后，数据源查询函数接收 keyword。返回 summary 可显示全部匹配结果的汇总。resultSelection 用筛选条件和排除的 ID 表达跨页全选。onExportAll 对接同一查询的后端导出接口，侧栏 CSV 仍可单独导出当前页。"
         },
         {
             "question": "从详情返回时，怎样恢复原表格？",
@@ -44,7 +93,7 @@
         },
         {
             "question": "如何接真实接口？",
-            "answer": "使用 fetchColumns 加载列协议，通过 request({ page, pageSize, filters, sort, signal }) 调用后端并返回 { rows, total }。total 是筛选后的总条数，signal 传给 fetch 以取消过期请求。页面中的示例使用本地模拟数据。"
+            "answer": "columns 接受列数组或异步加载函数。把 useTableDataSource 的返回值传给 dataSource。查询函数接收 { page, pageSize, filters, sort, signal }，调用后端并返回 { rows, total }。total 是筛选后的总条数，signal 传给 fetch 以取消过期请求。页面中的示例使用本地模拟数据。"
         }
     ]
 }

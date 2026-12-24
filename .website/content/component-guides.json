@@ -1,4 +1,12 @@
 {
+    "rc-tree-pro": {
+        "related": ["rc-tree", "rc-data-type", "rc-table-pro"],
+        "definition": "TreePro 使用虚拟滚动展示目录，支持逐层读取、远程查找和拖拽排序。",
+        "useWhen": ["组织架构分层加载，用户需要直接查找人员。", "调整商品分类时需要保存父级和顺序。"],
+        "avoidWhen": ["只需要展示已有层级数据时，可直接使用 Tree。"],
+        "essentials": ["每个节点都要使用全树唯一且稳定的 id。", "搜索接口返回命中记录及所有祖先。", "服务端保存前再次校验权限和父子关系。"],
+        "accessibility": ["为搜索框提供清晰的搜索范围。", "聚焦拖拽手柄后按空格启动，方向键调整，回车确认或 Esc 取消。"]
+    },
     "rc-alert": {
         "related": ["rc-message", "rc-notification", "rc-dialog"],
         "definition": "Alert 是放在页面内容中的持续提示，用标题说明发生了什么，用正文解释原因、影响和下一步。它不会像短暂消息那样自动消失，因此适合需要用户读完再继续的状态信息。",
@@ -480,6 +488,30 @@
             "选择、连接和移动都要有键盘路径，减少动态效果时关闭非必要边动画。"
         ]
     },
+    "rc-form-pro": {
+        "related": [
+            "rc-form",
+            "rc-data-type",
+            "rc-table-pro"
+        ],
+        "definition": "FormPro 根据字段配置排列表单，通过表单实例管理字段值和校验错误，按需接入远程数据源。",
+        "useWhen": [
+            "字段来自接口，需要按业务类型选择编辑器。",
+            "大量字段需要滚动浏览和集中提交。"
+        ],
+        "avoidWhen": [
+            "简单的固定布局可使用 Form。"
+        ],
+        "essentials": [
+            "form 和 dataSource 都可省略，分别通过 useFormPro 和 useFormDataSource 创建。",
+            "表单和表格可在同一个 DataType 下使用相同编辑器。",
+            "使用稳定的顶层字段名关联草稿。"
+        ],
+        "accessibility": [
+            "为每个编辑器提供清晰的 label。",
+            "确保编辑器转发 id 和无障碍属性，能通过键盘操作。"
+        ]
+    },
     "rc-form": {
         "related": ["rc-line-edit", "rc-select", "rc-checkbox"],
         "definition": "Form 组织字段值、校验、错误和提交；FormItem 把 label、控件、帮助文字与错误关联起来；useForm 提供编程式读写。它的核心是单一数据来源和可预测的校验时机。",
@@ -498,6 +530,29 @@
         "accessibility": [
             "label、帮助文字和错误必须通过 ID 关联到实际输入控件。",
             "错误不能只显示红色；提交后保留用户输入，并提供错误摘要或准确焦点。"
+        ]
+    },
+    "rc-data-type": {
+        "related": [
+            "rc-table-pro",
+            "rc-line-edit"
+        ],
+        "definition": "DataType 在当前组件树中按名称提供编辑器和扩展配置。",
+        "useWhen": [
+            "多张表需要共用数据类型。",
+            "后端只下发类型名，前端选择具体编辑器。"
+        ],
+        "avoidWhen": [
+            "只有一个固定控件时直接使用该控件。"
+        ],
+        "essentials": [
+            "在上层注册类型，在子组件中读取。",
+            "类型名在同一层中必须唯一。",
+            "更新注册项时请传入新的数组。"
+        ],
+        "accessibility": [
+            "编辑器需要可访问名称和键盘支持。",
+            "替换编辑器时应确保焦点回到对应的字段。"
         ]
     },
     "rc-hooks": {
@@ -1022,8 +1077,8 @@
         ]
     },
     "rc-table-pro": {
-        "related": ["rc-table", "rc-form", "rc-pagination"],
-        "definition": "TablePro 在 Table 之上组合数据加载、搜索、分页、列管理、自动刷新、导出和状态持久化，面向完整的数据工作台。它协调协议与界面，不替服务端定义查询语义。",
+        "related": ["rc-table", "rc-data-type", "rc-form-pro", "rc-pagination"],
+        "definition": "TablePro 用后端 JSON 定义列、编辑条件和联动规则。前端注册输入控件、连接接口，通过表格控制器读取草稿、校验并提交。",
         "useWhen": [
             "页面需要围绕一个数据源提供完整查询和管理工具。",
             "多个项目要复用一致的分页、列配置、导出和刷新流程。"
@@ -1032,9 +1087,9 @@
             "只展示本地小数据集时直接使用 Table；页面交互特殊到无法共享协议时先拆分需求。"
         ],
         "essentials": [
-            "loader 的输入、返回总数和取消/竞态行为必须明确。",
+            "先约定稳定的行 id、dataRef 字段路径和查询范围，再对接分页和推送。",
             "搜索、分页和列状态使用单一来源，持久化只保存可恢复的用户偏好。",
-            "导出、自动刷新和侧栏都要展示独立的进行中、成功和失败结果。"
+            "逐笔入账使用数据源的写入方法，整单提交使用 table.save()。"
         ],
         "accessibility": [
             "工具栏有名称和逻辑顺序，刷新后不重置用户焦点或朗读整个表格。",

@@ -54,7 +54,7 @@ pages = []
 [[group.section]]
 id = "foundation"
 title = "基础支撑"
-pages = ["components/rc-auto-sizer","components/rc-config-provider","components/rc-hooks","components/rc-theme","components/rc-token-global","components/rc-token-semantic","components/rc-virtual"]
+pages = ["components/rc-auto-sizer","components/rc-data-type","components/rc-config-provider","components/rc-hooks","components/rc-theme","components/rc-token-global","components/rc-token-semantic","components/rc-virtual"]
 
 [[group.section]]
 id = "base"
@@ -69,7 +69,7 @@ pages = ["components/rc-app-main-layout","components/rc-color-picker","component
 [[group.section]]
 id = "extension"
 title = "专业扩展"
-pages = ["components/rc-bar-chart","components/rc-canvas","components/rc-flow-diagram","components/rc-line-chart","components/rc-pdf-editor","components/rc-pie-chart","components/rc-scatter-chart","components/rc-table-pro"]
+pages = ["components/rc-bar-chart","components/rc-canvas","components/rc-flow-diagram","components/rc-form-pro","components/rc-line-chart","components/rc-pdf-editor","components/rc-pie-chart","components/rc-scatter-chart","components/rc-table-pro","components/rc-tree-pro"]
 
 [[group.section]]
 id = "integration"

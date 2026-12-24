@@ -1,9 +1,12 @@
-import { useLayoutEffect, useState, useRef, type Ref, type Dispatch, type SetStateAction, type Child } from "@crab-dev/aot-dom";
+import type { DataTypeRegistry } from '@crab-dev/rc-data-type';
+import { compileColumns } from "../protocol.js";
+import type { Dictionaries } from "../dictionaries.js";
+import { useCell, bind, useLayoutEffect, useState, useRef, type Ref, type Dispatch, type SetStateAction, type Child } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import { NodeType, LoadStateType } from "@crab-dev/rc-tree";
 import type { Node as TreeNode, TreeProps } from "@crab-dev/rc-tree";
 import type { ColumnType, Row } from "@crab-dev/rc-table";
-import type { ProtocolColumnType, DataTypeLoader, ProtocolTableState } from "../types.js";
+import type { ProtocolColumnType, ProtocolTableState } from "../types.js";
 import { transformColumns } from "../util.js";
 import token from "../token.js";
 import ColumnActions from '../columnActions.js';
@@ -42,8 +45,10 @@ export type PinChangeHandler = (colName: string | number, fixed: "left" | "right
 export type SortableChangeHandler = (colName: string | number, sortable: boolean) => void;
 
 export interface UseColumnManagementOptions<T extends Row = Row> {
-    fetchColumns: () => Promise<ProtocolColumnType[]>;
-    typeLoaders?: DataTypeLoader<T>[];
+    dictionaries: () => Dictionaries;
+    columnSource: ProtocolColumnType[] | (() => Promise<ProtocolColumnType[]>);
+    registry: DataTypeRegistry<T>;
+    readOnly: boolean;
     initialState?: ProtocolTableState;
 
     sideBar?: boolean;
@@ -53,6 +58,7 @@ export interface UseColumnManagementOptions<T extends Row = Row> {
 }
 
 export interface UseColumnManagementReturn<T extends Row> {
+    schema: ReturnType<typeof compileColumns>;
     columns: ColumnType<T>[];
     columnsLoading: boolean;
     rawColumnsRef: Ref<ProtocolColumnType[]>;
@@ -133,8 +139,7 @@ function columnsToTreeNodes(
 
 export function useColumnManagement<T extends Row>(
     {
-        fetchColumns,
-        typeLoaders,
+        columnSource, registry, readOnly, dictionaries,
         initialState,
         sideBar,
         defaultSideBarOpen,
@@ -143,7 +148,9 @@ export function useColumnManagement<T extends Row>(
     }: UseColumnManagementOptions<T>
 ): UseColumnManagementReturn<T> {
 
-    const [columns, setColumns] = useState<ColumnType<T>[]>([]);
+    const [source, setSource] = useState<ProtocolColumnType[]>([]);
+    const [schema, setSchema] = useCell(compileColumns([]));
+    const columns = bind(() => transformColumns(source, registry, readOnly, dictionaries()), () => [source, registry.entries, readOnly, dictionaries()]);
     const [columnsLoading, setColumnsLoading] = useState(true);
     const [columnsError, setColumnsError] = useState<Error | null>(null);
     const [retryCount, setRetryCount] = useState(0);
@@ -179,7 +186,7 @@ export function useColumnManagement<T extends Row>(
         const next = reorder(rawColumnsRef.current);
         rawColumnsRef.current = next;
         setPanelTreeData(columnsToTreeNodes(next, null, handlePinChange, handleSortableChange));
-        setColumns(transformColumns(next, typeLoaders));
+        setSource(next);
         notify();
     };
 
@@ -194,7 +201,7 @@ export function useColumnManagement<T extends Row>(
             });
         rawColumnsRef.current = updateFixed(rawColumnsRef.current);
         setPanelTreeData(columnsToTreeNodes(rawColumnsRef.current, null, handlePinChange, handleSortableChange));
-        setColumns(transformColumns(rawColumnsRef.current, typeLoaders));
+        setSource(rawColumnsRef.current);
         notify();
     };
 
@@ -207,17 +214,20 @@ export function useColumnManagement<T extends Row>(
             });
         rawColumnsRef.current = update(rawColumnsRef.current);
         setPanelTreeData(columnsToTreeNodes(rawColumnsRef.current, null, handlePinChange, handleSortableChange));
-        setColumns(transformColumns(rawColumnsRef.current, typeLoaders));
+        setSource(rawColumnsRef.current);
         notify();
     };
 
-    const handleColumnResize = (columnName: string, width: number) => {
+    const handleColumnResize = (columnName: string, requested: number) => {
+        const field = schema().fields.get(columnName);
+        const width = Math.max(field?.minWidth ?? 0, Math.min(field?.maxWidth ?? Infinity, requested));
         const update = (cols: ProtocolColumnType[]): ProtocolColumnType[] =>
             cols.map(col => {
                 if (col.children?.length) return { ...col, children: update(col.children) };
                 return String(col.name) === columnName ? { ...col, width } : col;
             });
         rawColumnsRef.current = update(rawColumnsRef.current);
+        if (width !== requested) setSource(rawColumnsRef.current);
         onColumnResize?.(columnName, width);
         notify();
     };
@@ -229,7 +239,7 @@ export function useColumnManagement<T extends Row>(
         if (dragId === targetId) return;
         rawColumnsRef.current = reorderColumnsByDrag(rawColumnsRef.current, dragId, targetId, overState.state);
         setPanelTreeData(columnsToTreeNodes(rawColumnsRef.current, null, handlePinChange, handleSortableChange));
-        setColumns(transformColumns(rawColumnsRef.current, typeLoaders));
+        setSource(rawColumnsRef.current);
         notify();
     };
 
@@ -241,7 +251,7 @@ export function useColumnManagement<T extends Row>(
 
     const handleResetColumnWidths = () => {
         rawColumnsRef.current = resetColumnWidths(rawColumnsRef.current, initWidthMapRef.current);
-        setColumns(transformColumns(rawColumnsRef.current, typeLoaders));
+        setSource(rawColumnsRef.current);
         notify();
     };
 
@@ -250,7 +260,7 @@ export function useColumnManagement<T extends Row>(
         const allLeafNames = new Set(collectAllLeafColumnNames(rawColumnsRef.current));
         const hiddenNames = new Set([...allLeafNames].filter(name => !nextCheckedKeys.includes(name)));
         rawColumnsRef.current = applyHiddenToColumns(rawColumnsRef.current, hiddenNames);
-        setColumns(transformColumns(rawColumnsRef.current, typeLoaders));
+        setSource(rawColumnsRef.current);
         notify();
     };
 
@@ -271,23 +281,25 @@ export function useColumnManagement<T extends Row>(
             setPanelCheckedKeys(allIds);
             rawColumnsRef.current = applyHiddenToColumns(rawColumnsRef.current, new Set());
         }
-        setColumns(transformColumns(rawColumnsRef.current, typeLoaders));
+        setSource(rawColumnsRef.current);
         notify();
     };
 
-    /* ─── fetchColumns useEffect ─── */
 
     useLayoutEffect(() => {
         setColumnsLoading(true);
         setColumnsError(null);
         let active = true;
-        fetchColumns().then((resp: ProtocolColumnType[]) => {
+        const load = async () => typeof columnSource === 'function' ? columnSource() : columnSource;
+        load().then(resp => {
             if (!active) return;
+            const next = compileColumns(resp);
             const layout = savedLayout.current;
             const restored = layout ? applyInitialState(resp, layout) : resp;
             rawColumnsRef.current = restored;
             initWidthMapRef.current = buildInitWidthMap(resp);
-            setColumns(transformColumns(restored, typeLoaders));
+            setSchema(next);
+            setSource(restored);
 
             if (sideBar) {
                 const nodes = columnsToTreeNodes(restored, null, handlePinChange, handleSortableChange);
@@ -306,7 +318,7 @@ export function useColumnManagement<T extends Row>(
             onError?.(error);
         });
         return () => { active = false; };
-    }, () => [fetchColumns, sideBar, retryCount]);
+    }, () => [columnSource, sideBar, retryCount]);
 
     const retryLoadColumns = () => setRetryCount(c => c + 1);
 
@@ -322,7 +334,8 @@ export function useColumnManagement<T extends Row>(
         ]));
 
     return {
-        get columns() { return columns; },
+        get schema() { return schema(); },
+        get columns() { return columns(); },
         get columnsLoading() { return columnsLoading; },
         get rawColumnsRef() { return rawColumnsRef; },
         get revision() { return revision; },

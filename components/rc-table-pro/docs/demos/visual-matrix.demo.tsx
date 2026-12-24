@@ -1,10 +1,11 @@
+import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
 import { createContext, useContext, useRef, useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import token from '@crab-dev/rc-token-semantic';
 import Button from '@crab-dev/rc-button';
 import LineEdit, { TokenVars as lineEditVars } from '@crab-dev/rc-line-edit';
 import TablePro, {
-    type DataTypeLoader,
+    useTableDataSource,
     type ProtocolColumnType,
     type TableDataRequest,
 } from '@crab-dev/rc-table-pro';
@@ -12,7 +13,7 @@ import type { Row } from '@crab-dev/rc-table';
 
 export const meta = {
     title: '专业表格验收矩阵',
-    description: '公开类型加载器提供编辑；可取消请求逐步完成刷新、错误与重试，真实滚动保留专业工具栏。',
+    description: '公开数据类型提供编辑；可取消请求逐步完成刷新、错误与重试，真实滚动保留专业工具栏。',
 };
 interface Order extends Row {
     dataRef: { name: string; status: string };
@@ -22,6 +23,7 @@ const columns: ProtocolColumnType[] = [
         name: '$.name',
         title: '项目 / Project',
         dataType: 'order-name',
+        editable: true,
         width: 280,
         fixed: 'left',
         sortable: true,
@@ -36,7 +38,7 @@ const rows: Order[] = Array.from({ length: 60 }, (_, index) => ({
         status: index % 2 ? '处理中 Processing' : '已完成 Ready',
     },
 }));
-const fetchColumns = () => Promise.resolve(columns);
+const loadColumns = () => Promise.resolve(columns);
 const fetchBrokenColumns = () => Promise.reject(new Error('列定义暂时不可用 / Columns unavailable.'));
 const OrderNames = createContext<{
     names: Record<string, string>;
@@ -51,7 +53,7 @@ function OrderName({ row }: { row: Order }) {
     const { names } = useOrderNames();
     return names[String(row.id)] ?? row.dataRef.name;
 }
-type EditorProps = Parameters<NonNullable<DataTypeLoader<Order>['editRender']>>[0];
+type EditorProps = Parameters<NonNullable<import('@crab-dev/rc-table-pro').TableDataType<Order>['editRender']>>[0];
 const editorStyle = css`
     ${lineEditVars['root.touch.min-height']}: 0px;
     ${lineEditVars['root.outline-color-focus']}: currentColor;
@@ -93,12 +95,16 @@ function OrderEditor({ row, editorValue, onEditorValueChange, onCommit, onCancel
     );
 }
 // Editors consume the demo's state through context, so changing a draft does not reload column protocols.
-const typeLoaders: DataTypeLoader<Order>[] = [
+const dataTypes: DataTypeItem<Order>[] = [
     {
         name: 'order-name',
-        render: ({ row }) => <OrderName row={row} />,
-        filterEditor: undefined,
-        editRender: (props) => <OrderEditor {...props} />,
+        editor: LineEdit,
+        extensions: {
+            table: {
+                render: ({ row }) => <OrderName row={row} />,
+                editRender: (props) => <OrderEditor {...props} />,
+            },
+        },
     },
 ];
 interface PendingResponse {
@@ -171,6 +177,7 @@ export default function VisualMatrixDemo() {
             total: scenario === 'empty' ? 0 : rows.length,
         });
     };
+    const dataSource = useTableDataSource(request);
     return (
         <>
             <label>
@@ -192,19 +199,20 @@ export default function VisualMatrixDemo() {
             )}
             <section aria-label="TablePro visual matrix" className={frame}>
                 <OrderNames.Provider value={{ names, commit: (id, value) => setNames((current) => ({ ...current, [id]: value })) }}>
-                    <TablePro<Order>
-                        key={scenario === 'refreshing' ? 'default' : scenario}
-                        aria-label="专业订单表格"
-                        className={table}
-                        fetchColumns={scenario === 'columns-error' ? fetchBrokenColumns : fetchColumns}
-                        request={request}
-                        typeLoaders={typeLoaders}
-                        editType="cell"
-                        rowSelection={{ type: 'checkbox' }}
-                        sideBar
-                        showSearchBar
-                        pagination={{ defaultPageSize: 20, showTotal: true }}
-                    />
+                    <DataType types={dataTypes}>
+                        <TablePro<Order>
+                            key={scenario === 'refreshing' ? 'default' : scenario}
+                            aria-label="专业订单表格"
+                            className={table}
+                            columns={scenario === 'columns-error' ? fetchBrokenColumns : loadColumns}
+                            dataSource={dataSource}
+                            editType="cell"
+                            rowSelection={{ type: 'checkbox' }}
+                            sideBar
+                            showSearchBar
+                            pagination={{ defaultPageSize: 20, showTotal: true }}
+                        />
+                    </DataType>
                 </OrderNames.Provider>
             </section>
         </>

@@ -1,3 +1,4 @@
+import { motionAxis } from './motionAxis.js';
 import { createRequestScope } from '@crab-dev/rc-hooks/internal';
 import { ConfigBoundary, useConfig, componentDensityMetrics, densityStyles, type ConfigSize, type ConfigDensity } from '@crab-dev/rc-config-provider';
 import { bind, createPortal, useEffect, useLayoutEffect, useState, useRef, useId } from "@crab-dev/aot-dom";
@@ -369,8 +370,9 @@ const Tree: Component<TreeProps> = ({
             : treeData;
 
         const _displayedNodes: Node[] = [];
+        const expanded = new Set(expandedKeys);
         visibleData.forEach((node) => {
-            if (node.parent === null || expandedKeys?.includes(node.parent.id)) {
+            if (node.parent === null || expanded.has(node.parent.id)) {
                 _displayedNodes.push(node);
 
             }
@@ -417,7 +419,10 @@ const Tree: Component<TreeProps> = ({
         });
         return () => {
             cancelled = true;
-            animations.forEach(animation => animation.cancel());
+            animations.forEach(animation => {
+                void animation.finished.catch(() => {});
+                animation.cancel();
+            });
         };
     }, () => [expansionTrigger(), reducedMotion(), filterTreeNode]);
 
@@ -440,10 +445,20 @@ const Tree: Component<TreeProps> = ({
         return -1;
     }, () => [deselected, selectedKeys, displayedNodes(), treeData]);
     const activeId = () => displayedNodes()[activeIndex()]?.id;
+    // 搜索切换后，虚拟行可能比选中键晚一次提交。
+    const activeRow = bind(() => {
+        const id = activeId();
+        return id == null ? -1 : motionRows().findIndex(row => row.key === id && !row.exiting);
+    }, () => [motionRows(), activeId()]);
     useLayoutEffect(() => {
-        const rowIndex = motionRows().findIndex(row => row.key === activeId() && !row.exiting);
-        if (height > 0 && rowIndex >= 0) gridRef.current?.scrollToCell({ rowIndex });
-    }, () => [height, activeIndex(), activeId()]);
+        const rowIndex = activeRow();
+        if (height <= 0 || rowIndex < 0) return;
+        let cancelled = false;
+        queueMicrotask(() => {
+            if (!cancelled) gridRef.current?.scrollToCell({ rowIndex });
+        });
+        return () => { cancelled = true; };
+    }, () => [height, activeRow(), activeId()]);
 
     const onExpanded: NonNullable<NodeItemProps["onExpanded"]> = (e) => {
         if (e.node.loadState === LoadStateType.UNLOADED && !expandedKeys?.includes(e.node.id)) {
@@ -508,149 +523,166 @@ const Tree: Component<TreeProps> = ({
 
 
     // Keep virtual offsets and rendered rows in agreement on density changes.
-    const gridTemplateRows = bind(() => motionRows().map(row => row.size), () => [motionRows()]);
+    const gridTemplateRows = bind(() => motionAxis(motionRows()), () => [motionRows()]);
     const columns = bind(() => [width], () => [width]);
-    const renderRows = bind(() => (rowRange: [number, number]) => {
-        const nodes: Child[] = [
-            <div
-                key="__tree-top-padding__"
-                aria-hidden="true"
-                className={css`
-                        display: block;
-                        height: var(--crab-rc-virtual-top-padding-height, 0px);
-                        width: 100%;
-                    `}
-            />
-        ];
-        let rowIndex = rowRange[0];
-
-        const halfCheckedKeys = checkable
-            ? getHalfCheckedKeys(checkedKeys as Node["id"][], treeData)
-            : [];
-
-        const getNodeItemElement = (node: Node) => {
-            return (
-                <NodeItem
-                    key={node.id}
-                    id={`${nodeId}-${typeof node.id}-${encodeURIComponent(String(node.id))}`}
-                    node={node}
-                    overState={drag.over()}
-                    isDragging={drag.active()?.id === node.id}
-                    isSorting={drag.active() !== null}
-                    selectedKeys={selectedKeys}
-                    active={activeId() === node.id}
-                    size={size()}
-                    loading={node.loadState === LoadStateType.LOADING}
-                    expanded={expandedKeys?.includes(node.id) === true}
-                    draggable={draggable}
-                    showLine={showLine}
-                    checkable={checkable}
-                    checked={checkedKeys.includes(node.id)}
-                    indeterminate={halfCheckedKeys.includes(node.id)}
-                    onCheck={(c, event) => handleCheck(node, c, event)}
-                    onEditEnd={onEditEnd}
-                    keyboardFocusRef={divRef}
-                    renderEditInput={renderEditInput}
-                    dragBadgeLabels={dragBadgeLabels}
-                    onDoubleClick={(e) => {
-                        e.stopPropagation();
-                        onNodeDoubleClick?.(node, e);
-                    }}
-                    onTitleClick={(e) => {
-                        divRef.current?.focus();
-                        if (keyboardEvent.current?.ctrlKey === true) {
-                            if (selectedKeys.includes(node.id)) {
-                                const newSelectNodeKeys = selectedKeys.filter(element => element !== node.id);
-                                onSelect?.({
-                                    event: e,
-                                    selectedKeys: newSelectNodeKeys,
-                                    node: node,
-                                    isSelect: false
-                                })
-                            } else {
-                                const nextSelectedKeys = [...selectedKeys, node.id];
-                                onSelect?.({
-                                    event: e,
-                                    selectedKeys: nextSelectedKeys,
-                                    node: node,
-                                    isSelect: true
-                                })
-                            }
-                        } else {
-                            if (selectedKeys.includes(node.id)) {
-                                onSelect?.({
-                                    event: e,
-                                    selectedKeys: [],
-                                    node: node,
-                                    isSelect: false
-                                })
-                            } else {
-                                onSelect?.({
-                                    event: e,
-                                    selectedKeys: [node.id],
-                                    node: node,
-                                    isSelect: true
-                                })
-                            }
-                        }
-                        setIsOpenContextMenu(false);
-                    }}
-                    onExpanded={onExpanded}
-                    onTitleContextMenu={(e) => {
-                        const x = e.clientX;
-                        const y = e.clientY;
-                        setIsOpenContextMenu(true);
-                        const {
-                            x: nX,
-                            y: nY
-                        } = getContextMenuPosition(x, y);
-                        setContextMenuNodeTitlePosition([nX, nY]);
-                        contextMenuNode.current = node;
-                        onContextMenu?.(e, node)
-                        e.stopPropagation();
-                        e.preventDefault();
-                    }}
+    const checkState = bind(() => ({
+        checked: new Set(checkedKeys),
+        partial: new Set(checkable ? getHalfCheckedKeys(checkedKeys as Node["id"][], treeData) : []),
+    }), () => [checkedKeys, checkable, treeData]);
+    // A new render dependency snapshot owns a new cache. Only retain the
+    // overlap with the current virtual window, including during a reverse scroll.
+    const renderRows = bind(() => {
+        const mounted = new Map<number, Child>();
+        return (rowRange: [number, number]) => {
+            for (const index of mounted.keys()) {
+                if (index < rowRange[0] || index > rowRange[1]) mounted.delete(index);
+            }
+            const nodes: Child[] = [
+                <div
+                    key="__tree-top-padding__"
+                    aria-hidden="true"
+                    className={css`
+                            display: block;
+                            height: var(--crab-rc-virtual-top-padding-height, 0px);
+                            width: 100%;
+                        `}
                 />
-            )
-        }
+            ];
+            let rowIndex = rowRange[0];
 
-        for (; rowIndex <= rowRange[1]; rowIndex += 1) {
-            const motionRow = motionRows()[rowIndex];
-            if (!motionRow) continue;
-            const node = motionRow.item;
+            const { checked, partial } = checkState();
+
+            const getNodeItemElement = (node: Node) => {
+                return (
+                    <NodeItem
+                        key={node.id}
+                        id={`${nodeId}-${typeof node.id}-${encodeURIComponent(String(node.id))}`}
+                        node={node}
+                        overState={drag.over()}
+                        isDragging={drag.active()?.id === node.id}
+                        isSorting={drag.active() !== null}
+                        selectedKeys={selectedKeys}
+                        active={activeId() === node.id}
+                        size={size()}
+                        loading={node.loadState === LoadStateType.LOADING}
+                        expanded={expandedKeys?.includes(node.id) === true}
+                        draggable={draggable}
+                        showLine={showLine}
+                        checkable={checkable}
+                        checked={checked.has(node.id)}
+                        indeterminate={partial.has(node.id)}
+                        onCheck={(c, event) => handleCheck(node, c, event)}
+                        onEditEnd={onEditEnd}
+                        keyboardFocusRef={divRef}
+                        renderEditInput={renderEditInput}
+                        dragBadgeLabels={dragBadgeLabels}
+                        onDoubleClick={(e) => {
+                            e.stopPropagation();
+                            onNodeDoubleClick?.(node, e);
+                        }}
+                        onTitleClick={(e) => {
+                            divRef.current?.focus();
+                            if (keyboardEvent.current?.ctrlKey === true) {
+                                if (selectedKeys.includes(node.id)) {
+                                    const newSelectNodeKeys = selectedKeys.filter(element => element !== node.id);
+                                    onSelect?.({
+                                        event: e,
+                                        selectedKeys: newSelectNodeKeys,
+                                        node: node,
+                                        isSelect: false
+                                    })
+                                } else {
+                                    const nextSelectedKeys = [...selectedKeys, node.id];
+                                    onSelect?.({
+                                        event: e,
+                                        selectedKeys: nextSelectedKeys,
+                                        node: node,
+                                        isSelect: true
+                                    })
+                                }
+                            } else {
+                                if (selectedKeys.includes(node.id)) {
+                                    onSelect?.({
+                                        event: e,
+                                        selectedKeys: [],
+                                        node: node,
+                                        isSelect: false
+                                    })
+                                } else {
+                                    onSelect?.({
+                                        event: e,
+                                        selectedKeys: [node.id],
+                                        node: node,
+                                        isSelect: true
+                                    })
+                                }
+                            }
+                            setIsOpenContextMenu(false);
+                        }}
+                        onExpanded={onExpanded}
+                        onTitleContextMenu={(e) => {
+                            const x = e.clientX;
+                            const y = e.clientY;
+                            setIsOpenContextMenu(true);
+                            const {
+                                x: nX,
+                                y: nY
+                            } = getContextMenuPosition(x, y);
+                            setContextMenuNodeTitlePosition([nX, nY]);
+                            contextMenuNode.current = node;
+                            onContextMenu?.(e, node)
+                            e.stopPropagation();
+                            e.preventDefault();
+                        }}
+                    />
+                )
+            }
+
+            for (; rowIndex <= rowRange[1]; rowIndex += 1) {
+                const existing = mounted.get(rowIndex);
+                if (existing) {
+                    nodes.push(existing);
+                    continue;
+                }
+                const motionRow = motionRows()[rowIndex];
+                if (!motionRow) continue;
+                const node = motionRow.item;
+                const element = (
+                    <div
+                        key={node.id}
+                        data-tree-parent={node.parent ? dragKey(node.parent.id) : undefined}
+                        inert={motionRow.exiting}
+                        aria-hidden={motionRow.exiting || undefined}
+                        data-moving={motionRow.exiting || motionRow.size !== resolveNodeHeight(node) || undefined}
+                        className={css`
+                            white-space: nowrap;
+                            overflow: visible;
+                            &[data-moving] { overflow: clip; }
+                            position: relative;
+                        `}
+                        style={{
+                            height: motionRow.size + 'px',
+                        }}
+                    >
+                        {getNodeItemElement(node)}
+                    </div>
+                );
+                mounted.set(rowIndex, element);
+                nodes.push(element);
+            }
             nodes.push(
                 <div
-                    key={node.id}
-                    data-tree-parent={node.parent ? dragKey(node.parent.id) : undefined}
-                    inert={motionRow.exiting}
-                    aria-hidden={motionRow.exiting || undefined}
-                    data-moving={motionRow.exiting || motionRow.size !== resolveNodeHeight(node) || undefined}
+                    key="__tree-bottom-padding__"
+                    aria-hidden="true"
                     className={css`
-                        white-space: nowrap;
-                        overflow: visible;
-                        &[data-moving] { overflow: clip; }
-                        position: relative;
+                        display: block;
+                        height: var(--crab-rc-virtual-bottom-padding-height, 0px);
+                        width: 100%;
                     `}
-                    style={{
-                        height: gridTemplateRows()[rowIndex] + 'px',
-                    }}
-                >
-                    {getNodeItemElement(node)}
-                </div>
+                />
             )
-        }
-        nodes.push(
-            <div
-                key="__tree-bottom-padding__"
-                aria-hidden="true"
-                className={css`
-                    display: block;
-                    height: var(--crab-rc-virtual-bottom-padding-height, 0px);
-                    width: 100%;
-                `}
-            />
-        )
-        return nodes;
+            return nodes;
+        };
     }, () => [motionRows(), activeId(), selectedKeys, expandedKeys, checkedKeys, checkable, treeData,
         size(), draggable, showLine, drag.active(), drag.over(), renderEditInput, onEditEnd, dragBadgeLabels]);
     const renderer = { get renderRows() { return renderRows(); } };

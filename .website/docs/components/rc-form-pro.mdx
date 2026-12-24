@@ -1,0 +1,162 @@
++++
+title = "FormPro 高级表单"
+description = "按字段配置生成虚拟滚动表单，支持跨行跨列、字段联动和整表校验。"
+kind = "component"
+status = "experimental"
++++
+
+{/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
+
+import ComponentDemos from "../site/componentDemos.js";
+import { demos } from "../_generated/rc-form-pro.js";
+import ApiPanel from "../site/apiPanel.js";
+
+# FormPro 高级表单
+
+<div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-form-pro</div>
+
+## 快速开始
+
+只传入字段配置，生成负责人和联系分机输入框。
+
+```tsx
+import DataType from '@crab-dev/rc-data-type';
+import LineEdit from '@crab-dev/rc-line-edit';
+import FormPro from '@crab-dev/rc-form-pro';
+
+export default function Example() {
+    return <DataType types={[{ name: 'text', editor: LineEdit }]}>
+        <FormPro fields={[
+            { name: 'technician', label: '维修负责人', dataType: 'text' },
+            { name: 'extension', label: '联系分机', dataType: 'text', props: { inputMode: 'numeric' } },
+        ]} />
+    </DataType>;
+}
+```
+
+### 适用场景
+
+- 字段来自接口，需要按业务类型选择编辑器。
+- 大量字段需要滚动浏览和集中提交。
+
+简单的固定布局可使用 Form。
+
+<div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
+
+## 示例
+
+<div hidden aria-hidden="true" data-docs-search-index="demos">
+
+#### 基础与字段操作
+
+##### 读取收货信息 — 用静态 JSON 字段生成收货单。修改后分别读取 form.getValue(“contact”) 和完整的 form.getValues()。
+
+##### 异步加载业务字段 — 模拟按配送方式请求字段配置。切换模板后保留两种方式已填的内容，校验只检查当前模板。
+
+##### 获取输入框与聚焦 — 扫描运单前用 getEditor 获取已挂载的输入框，调用原生 select() 选中旧单号。focus 可直接定位到包裹重量。
+
+##### 修改与清空字段 — 用 setValue 修改单个字段，用 setValues 批量套用常用地址。reset 恢复原始配送安排。
+
+#### 校验与反馈
+
+##### 单字段与整单校验 — 先单独检查邮编，再校验整份寄件单。validate(name) 只更新该字段的错误，validate() 检查所有可用字段。
+
+##### 异步检查库位占用 — 模拟查询库位。A03-12 已被占用，改用 A03-13 可通过校验。检查期间修改输入会让旧结果失效。
+
+##### 回填与清除服务端错误 — 模拟供应商资料审核结果。通过 setErrors 写入字段错误，从 errors 读取反馈，用 clearErrors 按字段或全部清除。
+
+#### 布局与业务规则
+
+##### 跨行跨列与响应式布局 — 交接事项跨两行，交接地点跨两列。切换列数或缩窄页面时保留已填写的内容。
+
+##### 字段联动与运费计算 — 选择送货后显示地址并启用里程输入。切回自提时保留地址，运费归零。
+
+##### 自定义资产编码编辑器 — 在 DataType 注册资产码控件，自动转为大写。通过 extensions.form.props 提供默认前缀，字段可覆盖该前缀。
+
+#### 数据源与虚拟滚动
+
+##### 加载、提交与重置 — 模拟门店补货接口，修改安全库存后提交。重置恢复上次保存值，重新加载会丢弃草稿并读取内存中的记录。
+
+##### 离屏赋值、校验与定位 — 仓库有 120 个温度探头。无需挂载即可修正末端读数，validate 会定位超温探头。scrollTo 只滚动，focus 同时聚焦。
+
+#### 业务实战
+
+##### 设备维修派工 — 出库台的标签打印机反复卡纸。安排维修人员，如果需要借机，登记备用机编号后保存派工单。数据仅保存在当前示例中。
+
+##### 备件仓月末盘点 — 手持终端已回传 9,999 个货位的实盘数。提交盘点可定位漏盘货位，补录后再次提交，核对差异。示例用内存模拟仓储系统。
+
+</div>
+
+<ComponentDemos demos={demos} />
+
+<div id="使用说明" data-docs-example-anchor />
+
+## 使用指南
+
+FormPro 根据字段配置排列表单，通过表单实例管理字段值和校验错误，按需接入远程数据源。
+
+### 使用要点
+
+- form 和 dataSource 都可省略，分别通过 useFormPro 和 useFormDataSource 创建。
+- 表单和表格可在同一个 DataType 下使用相同编辑器。
+- 使用稳定的顶层字段名关联草稿。
+
+### 使用注意事项
+
+盘点示例用 `form.focus(bins[5000].code)` 跳到 F 区。普通等跨网格按可见行计算字段位置，含跨行或跨列的表单会先排布占位。定位前等待字段加载完成，离屏输入框可能尚未挂载。
+
+- 调用 `useFormPro(initialValues)` 创建表单实例。使用 `form.getValue('contact')` 读取单个值，`form.getValues()` 读取整份草稿。调用 `form.setValue('contact', '沈清')` 修改单项，`form.setValues({ contact: '沈清', site: '苏州园区仓' })` 批量赋值。清空时传入字段类型对应的空值，例如文本用空字符串，复选框用 false。
+- `form.getEditor('tracking')` 返回当前挂载的编辑器 DOM 元素。隐藏或尚未挂载时返回 null。需要操作离屏输入框时，先 `await form.focus('tracking')` 再获取元素。如只需滚动，使用 `await form.scrollTo('tracking')`。位置变化后重新获取元素，避免继续使用已经卸载的节点。
+- `await form.validate('postal')` 只更新邮编的错误，`await form.validate()` 重新校验全部可用字段。失败时返回 false，字段提示可从 `form.getErrors()` 读取。校验函数返回错误文案，通过时不返回内容。
+- 调用 `form.setErrors({ account: '账户不可用' })` 合并服务端反馈，`form.clearErrors('account')` 删除单项，`form.clearErrors()` 删除全部。修改字段或重新校验会更新对应错误。提交时会重新运行校验，服务端仍需检查业务规则。
+- 字段名对应记录的顶层键，必须唯一。使用 JSON 时通过 `dataType` 引用编辑器，联动使用 `{ name, equals }`。自定义校验和函数条件留在前端。
+- 同一个编辑器可供 TablePro 和 FormPro 使用。通过 `extensions.form.props` 提供默认属性，字段 props 可覆盖同名属性。布尔控件使用 `extensions.form.binding = 'checked'`。
+- 字段按顺序排布。默认最多两列，每列预留 220px，窄容器降为单列。跨列数不超过实际列数。默认每行 96px，最大视口高 480px。多行编辑器应按实际高度设置 rowSpan 或 rowHeight。
+- 鼠标滚轮大步滚动时采用短缓动。触控板小幅输入和系统启用减少动态效果时直接响应。设置 `smoothWheel={false}` 可关闭滚轮缓动。
+- 所有表单使用 Virtual。只有可视区与缓冲区的编辑器会挂载。隐藏和禁用字段保留值并参与保存，跳过校验。离屏字段照常校验。提交失败会定位到第一个错误。
+- 通过 `useFormDataSource({ query, save })` 接入远程接口。连接表单时自动执行 query，调用 `dataSource.query()` 重新加载。请求状态由 `dataSource.loading`、`dataSource.saving` 和 `dataSource.error` 提供。
+- `await form.submit()` 先校验再保存，返回是否成功。用 `form.submitting` 判断整个提交过程是否结束。直接调用 `dataSource.save(values)` 会跳过校验。请求失败或过期时返回 undefined。
+- 每个表单独立创建实例。加载或保存成功后，返回的记录成为 `form.reset()` 的恢复基准。未配置 save 时仅在内存中保存。重置或编辑会使旧请求失效，避免覆盖新草稿。
+
+### 无障碍
+
+- 为每个编辑器提供清晰的 label。
+- 确保编辑器转发 id 和无障碍属性，能通过键盘操作。
+
+<ApiPanel>
+
+## API
+
+[FormProProps](#api-FormProProps) · [FormField](#api-FormField) · [FormDataSourceOptions](#api-FormDataSourceOptions) · [FormState](#api-FormState) · [FormDataType](#api-FormDataType) · [FormDataSourceState](#api-FormDataSourceState)
+
+<API source="../_generated_api/rc-form-pro.ts" symbol="FormProProps" component="FormPro" />
+
+<API source="../_generated_api/rc-form-pro-FormField.ts" symbol="FormField" component="FormField" />
+
+<API source="../_generated_api/rc-form-pro-FormDataSourceOptions.ts" symbol="FormDataSourceOptions" component="useFormDataSource" />
+
+<API source="../_generated_api/rc-form-pro-FormState.ts" symbol="FormState" component="useFormPro" />
+
+<API source="../_generated_api/rc-form-pro-FormDataType.ts" symbol="FormDataType" component="FormDataType" />
+
+<API source="../_generated_api/rc-form-pro-FormDataSourceState.ts" symbol="FormDataSourceState" component="FormDataSource" />
+
+</ApiPanel>
+
+## 常见问题
+
+### 怎样接入远程保存？
+
+将 useFormDataSource 的返回值传给 dataSource，调用 form.submit() 校验并保存。
+
+### 如何配置多行文本？
+
+在 DataType 注册 TextEdit，通过字段 props 指定 rows，并用 rowSpan 预留高度。
+
+## 相关组件
+
+<div className="crab-docs-related">
+
+[Form 表单](/components/rc-form) [DataType 数据类型](/components/rc-data-type) [TablePro 高级表格](/components/rc-table-pro)
+
+</div>

@@ -193,7 +193,6 @@ export const rowEditBorderOverlayStyle = css`
     right: 0;
     bottom: 0;
     border: 1px solid ${token['row-edit']['border-color']};
-    border-radius: ${token['row-edit'].card["border-radius"]} ${token['row-edit'].card["border-radius"]} 0 0;
     box-shadow: ${token['row-edit'].card["box-shadow"]};
     pointer-events: none;
     z-index: 10;

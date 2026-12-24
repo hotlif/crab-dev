@@ -1,3 +1,4 @@
+import { reuseRow } from './reuseRow.js';
 import type { Row, TableRowRange } from '@crab-dev/rc-table';
 import type { TableBlockQuery, TableBlockRequest, TableDataResult } from './types.js';
 
@@ -32,6 +33,7 @@ interface BlockSnapshot<T extends Row> {
 }
 
 interface Refresh<T extends Row> {
+    background: boolean;
     previous: CacheData<T>;
     resolve: () => void;
     reject: (error: Error) => void;
@@ -44,7 +46,7 @@ export interface BlockCache<T extends Row> {
     stop: () => void;
     setRange: (range: TableRowRange) => void;
     retry: (block: number) => void;
-    refresh: () => Promise<void>;
+    refresh: (mode?: 'background') => Promise<void>;
 }
 
 /**
@@ -132,7 +134,9 @@ export function createBlockCache<T extends Row>(options: BlockCacheOptions<T>): 
         loadRange();
     }
 
-    function refresh(): Promise<void> {
+    function refresh(mode?: 'background'): Promise<void> {
+        const background = mode === 'background';
+        if (background && (pendingRefresh || inFlight.size || deferredLoad !== undefined)) return Promise.resolve();
         if (!active) return Promise.reject(new globalThis.DOMException('The table is unmounted', 'AbortError'));
         const previous = pendingRefresh?.previous ?? data;
         pendingRefresh?.reject(new globalThis.DOMException('Refresh was superseded', 'AbortError'));
@@ -142,9 +146,9 @@ export function createBlockCache<T extends Row>(options: BlockCacheOptions<T>): 
         data = { blocks: new Map() };
         queryError = null;
         const promise = new Promise<void>((resolve, reject) => {
-            pendingRefresh = { previous, resolve, reject };
+            pendingRefresh = { previous, resolve, reject, background };
         });
-        publish();
+        if (!background) publish();
         loadRange();
         return promise;
     }
@@ -252,7 +256,12 @@ export function createBlockCache<T extends Row>(options: BlockCacheOptions<T>): 
             inFlight.delete(block);
             data.total = total;
             data.summary ??= summary;
-            if (rows.length > 0) data.blocks.set(block, { rows });
+            if (rows.length > 0) {
+                const previous = pendingRefresh?.background && pendingRefresh.previous.blocks.get(block);
+                const next = previous && 'rows' in previous
+                    ? rows.map((row, i) => reuseRow(previous.rows[i], row)) : rows;
+                data.blocks.set(block, { rows: next });
+            }
             trim(bounds());
             if (!pendingRefresh) publish();
             loadRange();
@@ -290,18 +299,31 @@ export function createBlockCache<T extends Row>(options: BlockCacheOptions<T>): 
             publishQueued = false;
             if (!active) return;
             const visibleData = pendingRefresh?.previous ?? data;
-            const rows = new Map<number, T>();
+            // A silent refresh that returns the same objects must not invalidate
+            // the grid's indexed window. Allocate only on a changed entry.
+            let unchanged = true;
+            let count = 0;
+            for (const [block, entry] of visibleData.blocks) {
+                if ('error' in entry) continue;
+                count += entry.rows.length;
+                const start = block * options.blockSize;
+                if (entry.rows.some((row, i) => snapshot.rows.get(start + i) !== row)) {
+                    unchanged = false;
+                    break;
+                }
+            }
+            const changed = unchanged && count === snapshot.rows.size ? undefined : new Map<number, T>();
             const errors = new Map<number, Error>();
             for (const [block, entry] of visibleData.blocks) {
                 if ('error' in entry) errors.set(block, entry.error);
-                else {
+                else if (changed) {
                     const start = block * options.blockSize;
-                    entry.rows.forEach((row, offset) => rows.set(start + offset, row));
+                    entry.rows.forEach((row, offset) => changed.set(start + offset, row));
                 }
             }
             snapshot = {
-                total: visibleData.total, summary: visibleData.summary, rows, errors,
-                error: queryError, refreshing: pendingRefresh !== undefined,
+                total: visibleData.total, summary: visibleData.summary, rows: changed ?? snapshot.rows, errors,
+                error: queryError, refreshing: pendingRefresh !== undefined && !pendingRefresh.background,
             };
             listeners.forEach(listener => listener());
         });

@@ -1,3 +1,4 @@
+import { indexSizes, endAt, findEnd, type AxisIndex, type Prefetch } from './axisIndex.js';
 import type { VirtualAxis } from "../types.js";
 
 interface VirtualItemParamType {
@@ -50,14 +51,7 @@ interface VirtualItemParamType {
 
 }
 
-export interface VirtualAxisMetrics {
-    count: number
-    cumulativeEnds: number[]
-    totalSize: number
-    uniformSize: number | null
-    /** Distance between consecutive item starts on a uniform axis. */
-    stride: number
-}
+export type VirtualAxisMetrics = AxisIndex;
 
 const clampToNonNegativeFinite = (value: number) => {
     if (!Number.isFinite(value)) {
@@ -79,71 +73,16 @@ const clampScrollPosition = (
     return Math.min(normalizedScrollPosition, maxScrollPosition);
 };
 
-export const createVirtualAxisMetrics = (sizes: VirtualAxis): VirtualAxisMetrics => {
+export const createVirtualAxisMetrics = (sizes: VirtualAxis, previous?: AxisIndex, prefetch?: Prefetch): VirtualAxisMetrics => {
     if (!Array.isArray(sizes)) {
         const count = Math.min(Number.MAX_SAFE_INTEGER, Math.floor(clampToNonNegativeFinite(sizes.count)));
         const uniformSize = clampToNonNegativeFinite(sizes.itemSize);
         const gap = clampToNonNegativeFinite(sizes.gap ?? 0);
         const stride = uniformSize + gap;
         const totalSize = count * uniformSize + Math.max(0, count - 1) * gap;
-        return { count, uniformSize, stride, totalSize, cumulativeEnds: [] };
+        return { count, uniformSize, stride, totalSize, cumulativeEnds: new Float64Array(0) };
     }
-    const cumulativeEnds = new Array<number>(sizes.length);
-    let accumulator = 0;
-    let uniformSize: number | null = null;
-    let isUniform = sizes.length > 0;
-
-    for (let index = 0; index < sizes.length; index += 1) {
-        const size = sizes[index];
-        const normalizedSize = Number.isFinite(size) && size >= 0 ? size : 0;
-        if (index === 0) {
-            uniformSize = normalizedSize;
-        } else if (normalizedSize !== uniformSize) {
-            isUniform = false;
-        }
-        accumulator += normalizedSize;
-        cumulativeEnds[index] = accumulator;
-    }
-
-    return {
-        count: sizes.length,
-        cumulativeEnds: isUniform ? [] : cumulativeEnds,
-        totalSize: isUniform ? sizes.length * (uniformSize ?? 0) : accumulator,
-        uniformSize: isUniform ? uniformSize : null,
-        stride: isUniform ? uniformSize ?? 0 : 0,
-    };
-};
-
-const lowerBound = (sortedArray: number[], target: number) => {
-    let left = 0;
-    let right = sortedArray.length;
-
-    while (left < right) {
-        const medium = (left + right) >>> 1;
-        if (sortedArray[medium] >= target) {
-            right = medium;
-        } else {
-            left = medium + 1;
-        }
-    }
-
-    return left;
-};
-
-const upperBound = (sortedArray: number[], target: number) => {
-    let left = 0;
-    let right = sortedArray.length;
-
-    while (left < right) {
-        const medium = (left + right) >>> 1;
-        if (sortedArray[medium] > target) {
-            right = medium;
-        } else {
-            left = medium + 1;
-        }
-    }
-
-    return left;
+    return indexSizes(sizes, previous, prefetch);
 };
 
 const getVisibleRangeByBinarySearch = (
@@ -174,8 +113,8 @@ const getVisibleRangeByBinarySearch = (
         start = maxIndex;
         end = maxIndex;
     } else {
-        start = upperBound(metrics.cumulativeEnds, normalizedScrollPosition);
-        end = lowerBound(metrics.cumulativeEnds, normalizedScrollPosition + normalizedViewportSize);
+        start = findEnd(metrics, normalizedScrollPosition, true);
+        end = findEnd(metrics, normalizedScrollPosition + normalizedViewportSize, false);
     }
 
     if (start > maxIndex) {
@@ -203,7 +142,7 @@ export const getVirtualItemStart = (metrics: VirtualAxisMetrics, index: number) 
     if (metrics.uniformSize != null) {
         return index >= metrics.count ? metrics.totalSize : index * metrics.stride;
     }
-    return metrics.cumulativeEnds[Math.min(index, metrics.cumulativeEnds.length) - 1] ?? 0;
+    return endAt(metrics, index - 1) ?? 0;
 };
 
 export const getVirtualItemEnd = (metrics: VirtualAxisMetrics, index: number) => {
@@ -213,7 +152,7 @@ export const getVirtualItemEnd = (metrics: VirtualAxisMetrics, index: number) =>
     if (metrics.uniformSize != null) {
         return index >= metrics.count - 1 ? metrics.totalSize : index * metrics.stride + metrics.uniformSize;
     }
-    return metrics.cumulativeEnds[Math.min(index, metrics.cumulativeEnds.length - 1)] ?? metrics.totalSize;
+    return endAt(metrics, index) ?? metrics.totalSize;
 };
 
 export const getVirtualItemIndex = (metrics: VirtualAxisMetrics, scrollPosition: number) => {
@@ -225,7 +164,7 @@ export const getVirtualItemIndex = (metrics: VirtualAxisMetrics, scrollPosition:
         const offset = clampToNonNegativeFinite(scrollPosition);
         return offset < metrics.totalSize ? Math.floor(offset / metrics.stride) : 0;
     }
-    const index = upperBound(metrics.cumulativeEnds, scrollPosition);
+    const index = findEnd(metrics, scrollPosition, true);
     // 保持既有 API 语义：若坐标超过末项，回退到第 0 项。
     return index < metrics.count ? index : 0;
 };
@@ -238,7 +177,7 @@ export const getVirtualItemSize = (metrics: VirtualAxisMetrics, index: number) =
 };
 
 // 按数组引用或等高配置的数值缓存前缀和，滚动时只执行范围查找。
-function useAxisMetrics(template: () => VirtualAxis) {
+function useAxisMetrics(template: () => VirtualAxis, prefetch?: Prefetch) {
     let previous: VirtualAxis | undefined;
     let metrics: VirtualAxisMetrics | undefined;
     return () => {
@@ -248,14 +187,15 @@ function useAxisMetrics(template: () => VirtualAxis) {
             && axis.itemSize === previous.itemSize && (axis.gap ?? 0) === (previous.gap ?? 0)
         ))) return metrics;
         previous = axis;
-        metrics = createVirtualAxisMetrics(axis);
+        prefetch?.cancel();
+        metrics = createVirtualAxisMetrics(axis, metrics, prefetch);
         return metrics;
     };
 }
 
-export function useVirtualRangeReader(options: VirtualItemParamType) {
+export function useVirtualRangeReader(options: VirtualItemParamType, prefetch?: Prefetch) {
     const columns = useAxisMetrics(() => options.gridTemplateColumns);
-    const rows = useAxisMetrics(() => options.gridTemplateRows);
+    const rows = useAxisMetrics(() => options.gridTemplateRows, prefetch);
     return () => computeRange(options, columns(), rows());
 }
 

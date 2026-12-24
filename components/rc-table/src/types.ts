@@ -150,6 +150,8 @@ interface ColumnChildrenType<T extends Row> extends Omit<ColumnType<T>, "fixed">
 }
 
 export interface ColumnType<T extends Row> {
+    /** 控制单元格、整行编辑、键盘导航和粘贴的写入资格。 */
+    canEdit?: (row: T) => boolean
 
 	/**
 	 * 列的物理对齐方式（RTL 中 left/right 仍指左/右，默认 left）。数组第一项用于表头，第二项用于内容和汇总。

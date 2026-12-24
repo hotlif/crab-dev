@@ -5,10 +5,10 @@ export const meta = {
 
 import { useRef, useState } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
-import TablePro from "../../src/table.js";
+import TablePro, { useTableDataSource, type TableQuery } from "@crab-dev/rc-table-pro";
 import token from "@crab-dev/rc-token-semantic";
 import Button from "@crab-dev/rc-button";
-import type { DataTypeLoader, ProtocolColumnType, ProtocolTableState } from "../../src/types.js";
+import type { ProtocolColumnType, ProtocolTableState } from "@crab-dev/rc-table-pro";
 import type { Row } from "@crab-dev/rc-table";
 
 interface EmployeeRow extends Row {
@@ -52,10 +52,7 @@ const COLUMNS: ProtocolColumnType[] = [
     { name: "$.hireDate",   title: "入职日期",    dataType: "text",   width: 140 },
 ];
 
-const TYPE_LOADERS: DataTypeLoader<EmployeeRow>[] = [
-    { name: "text",   render: undefined, editRender: undefined, filterEditor: undefined },
-    { name: "number", render: undefined, editRender: undefined, filterEditor: undefined },
-];
+
 
 const DEPARTMENTS = ["前端", "后端", "产品", "设计", "测试", "运维"];
 const JOB_TITLES  = ["工程师", "高级工程师", "技术专家", "架构师", "经理", "总监"];
@@ -76,10 +73,10 @@ const ALL_ROWS: EmployeeRow[] = Array.from({ length: 100 }, (_, i) => ({
     },
 }));
 
-const fetchColumns = (): Promise<ProtocolColumnType[]> =>
+const loadColumns = (): Promise<ProtocolColumnType[]> =>
     new Promise((resolve) => setTimeout(() => resolve(COLUMNS), 200));
 
-const fetchData = async (page: number, pageSize: number) => ({
+const loadRows = async ({ page, pageSize }: TableQuery) => ({
     rows: ALL_ROWS.slice((page - 1) * pageSize, page * pageSize), total: ALL_ROWS.length,
 });
 
@@ -113,6 +110,7 @@ const StatePersistenceDemo = () => {
         window.location.reload();
     };
 
+    const dataSource = useTableDataSource(loadRows);
     return (
         <div>
             <div className={toolbarStyle}>
@@ -125,11 +123,10 @@ const StatePersistenceDemo = () => {
             </div>
             <TablePro<EmployeeRow>
                 className={containerStyle}
-                fetchColumns={fetchColumns}
-                fetchData={fetchData}
+                columns={loadColumns}
+                dataSource={dataSource}
                 showSearchBar
                 pagination={{ defaultPageSize: 10, showSizeChanger: true }}
-                typeLoaders={TYPE_LOADERS}
                 sideBar
                 defaultSideBarOpen
                 resizable

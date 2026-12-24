@@ -1,5 +1,5 @@
 import { css } from "@crab-dev/css";
-import semanticToken from "@crab-dev/rc-token-semantic";
+import semanticToken from "@crab-dev/rc-token-semantic/token";
 import token from "./token.js";
 
 export const containerBaseStyle = css`
@@ -44,23 +44,19 @@ export const containerBaseStyle = css`
 `
 
 export const errorStyle = css`
-    border-color: ${token.status['border-color-error']};
-    &:hover:not(:focus-within):not([aria-disabled="true"]) {
+    &, &:hover:not(:focus-within):not([aria-disabled="true"]), &:focus-within {
         border-color: ${token.status['border-color-error']};
     }
     &:focus-within {
-        border-color: ${token.status['border-color-error']};
         box-shadow: ${token.status['box-shadow-error']};
     }
 `
 
 export const warningStyle = css`
-    border-color: ${token.status.warning['border-color']};
-    &:hover:not(:focus-within):not([aria-disabled="true"]) {
+    &, &:hover:not(:focus-within):not([aria-disabled="true"]), &:focus-within {
         border-color: ${token.status.warning['border-color']};
     }
     &:focus-within {
-        border-color: ${token.status.warning['border-color']};
         box-shadow: ${token.status.warning['box-shadow-focus-within']};
     }
 `

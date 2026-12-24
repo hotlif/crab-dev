@@ -352,13 +352,18 @@ describe("theme color contract", () => {
         expect([...unknown]).toEqual([]);
     });
 
+    // A boundary can match both a mode-specific rule and a shared selector list.
+    function themeDeclarations(source: string, selector: string): string {
+        const normal = source.replaceAll('\r\n', '\n').split('@media (forced-colors: active)')[0].split('globalStyle`')[1];
+        return normal.split('\n    }').flatMap(block => {
+            const [selectors, body] = block.replace(/\/\*[\s\S]*?\*\//g, '').split(' {\n');
+            return selectors.split(',').some(item => item.trim() === selector) ? [body] : [];
+        }).join('\n');
+    }
+
     it('resets every themed property across both modes', async () => {
         const source = await readFile(new URL('../theme.ts', import.meta.url), 'utf8');
-        const ruleFor = (selector: string): string => {
-            const start = source.indexOf(selector + ' {');
-            expect(start).toBeGreaterThanOrEqual(0);
-            return source.slice(start, source.indexOf('\n    }', start));
-        };
+        const ruleFor = (selector: string) => themeDeclarations(source, selector);
         const declarations = (selector: string) => [...ruleFor(selector).matchAll(/(--token-semantic-[\w-]+):/g)]
             .map(match => match[1]).sort();
         const crab = declarations(designThemeSelectors.crab.light);
@@ -428,7 +433,11 @@ describe("theme color contract", () => {
                     ['filled-padding-top', 'filledPaddingTop'], ['filled-padding-bottom', 'filledPaddingBottom'],
                 ]) {
                     const declaration = '--token-semantic-field-multiline-' + size + '-' + role + ': ${field.' + design + '.multiline.' + size + '.' + property + '};';
-                    expect(source.split(declaration)).toHaveLength(3);
+                    expect(source.split(declaration)).toHaveLength(2);
+                    for (const selector of [':root', '[data-theme="light"]', '[data-theme="dark"]',
+                        designThemeSelectors[design].light, designThemeSelectors[design].dark]) {
+                        expect(themeDeclarations(source, selector)).toContain(declaration);
+                    }
                 }
             }
         }

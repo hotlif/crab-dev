@@ -1,0 +1,47 @@
++++
+title = "FormPro 高级表单"
+description = "通过字段配置和独立数据源构建虚拟滚动表单。"
+kind = "component"
+status = "experimental"
++++
+
+# FormPro 高级表单
+
+用 DataType 注册编辑器。只传 `fields` 即可创建本地表单。需要从外部读写或校验时传入 `form`，需要请求和保存时传入 `dataSource`。字段配置可以是数组，也可以是接收 AbortSignal 的异步加载函数。
+
+[打开组件工作台](/components/rc-form-pro/workbench/)
+
+## 代码演示
+
+<Demos glob="./demos/*.demo.tsx" columns={1} />
+
+## 使用注意事项
+
+盘点示例用 `form.focus(bins[5000].code)` 跳到 F 区。普通等跨网格按可见行计算字段位置，含跨行或跨列的表单会先排布占位。定位前等待字段加载完成，离屏输入框可能尚未挂载。
+
+- 调用 `useFormPro(initialValues)` 创建表单实例。使用 `form.getValue('contact')` 读取单个值，`form.getValues()` 读取整份草稿。调用 `form.setValue('contact', '沈清')` 修改单项，`form.setValues({ contact: '沈清', site: '苏州园区仓' })` 批量赋值。清空时传入字段类型对应的空值，例如文本用空字符串，复选框用 false。
+- `form.getEditor('tracking')` 返回当前挂载的编辑器 DOM 元素。隐藏或尚未挂载时返回 null。需要操作离屏输入框时，先 `await form.focus('tracking')` 再获取元素。如只需滚动，使用 `await form.scrollTo('tracking')`。位置变化后重新获取元素，避免继续使用已经卸载的节点。
+- `await form.validate('postal')` 只更新邮编的错误，`await form.validate()` 重新校验全部可用字段。失败时返回 false，字段提示可从 `form.getErrors()` 读取。校验函数返回错误文案，通过时不返回内容。
+- 调用 `form.setErrors({ account: '账户不可用' })` 合并服务端反馈，`form.clearErrors('account')` 删除单项，`form.clearErrors()` 删除全部。修改字段或重新校验会更新对应错误。提交时会重新运行校验，服务端仍需检查业务规则。
+- 字段名对应记录的顶层键，必须唯一。使用 JSON 时通过 `dataType` 引用编辑器，联动使用 `{ name, equals }`。自定义校验和函数条件留在前端。
+- 同一个编辑器可供 TablePro 和 FormPro 使用。通过 `extensions.form.props` 提供默认属性，字段 props 可覆盖同名属性。布尔控件使用 `extensions.form.binding = 'checked'`。
+- 字段按顺序排布。默认最多两列，每列预留 220px，窄容器降为单列。跨列数不超过实际列数。默认每行 96px，最大视口高 480px。多行编辑器应按实际高度设置 rowSpan 或 rowHeight。
+- 鼠标滚轮大步滚动时采用短缓动。触控板小幅输入和系统启用减少动态效果时直接响应。设置 `smoothWheel={false}` 可关闭滚轮缓动。
+- 所有表单使用 Virtual。只有可视区与缓冲区的编辑器会挂载。隐藏和禁用字段保留值并参与保存，跳过校验。离屏字段照常校验。提交失败会定位到第一个错误。
+- 通过 `useFormDataSource({ query, save })` 接入远程接口。连接表单时自动执行 query，调用 `dataSource.query()` 重新加载。请求状态由 `dataSource.loading`、`dataSource.saving` 和 `dataSource.error` 提供。
+- `await form.submit()` 先校验再保存，返回是否成功。用 `form.submitting` 判断整个提交过程是否结束。直接调用 `dataSource.save(values)` 会跳过校验。请求失败或过期时返回 undefined。
+- 每个表单独立创建实例。加载或保存成功后，返回的记录成为 `form.reset()` 的恢复基准。未配置 save 时仅在内存中保存。重置或编辑会使旧请求失效，避免覆盖新草稿。
+
+## API
+
+<API source="../src/types.ts" symbol="FormProProps" component="FormPro" />
+
+<API source="../src/types.ts" symbol="FormField" component="FormField" />
+
+<API source="../src/types.ts" symbol="FormDataSourceOptions" component="useFormDataSource" />
+
+<API source="../src/types.ts" symbol="FormState" component="useFormPro" />
+
+<API source="../src/types.ts" symbol="FormDataType" component="FormDataType" />
+
+<API source="../src/types.ts" symbol="FormDataSourceState" component="FormDataSource" />

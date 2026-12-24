@@ -27,8 +27,8 @@ export default function EditDemo() {
             parsePaste: text => text.trim() ? Number(text) : NaN,
             validatePaste: (value, row) => typeof value === 'number' && Number.isInteger(value)
                 && value >= row.dataRef.reserved && value <= 99999 ? undefined : '请输入已占用量至 99999 之间的整数',
-            editRender: ({ row, editorValue, onEditorValueChange, onCommit, onCancel }) => <NumberEdit
-                className={fieldStyle} size="small" autoFocus controls={false}
+            editRender: ({ row, editorValue, onEditorValueChange, onCommit, onCancel }) => <NumberEdit key="onHand"
+                className={fieldStyle} size="small" controls={false}
                 aria-label={row.dataRef.recordNo + " 账面库存，最少 " + row.dataRef.reserved}
                 min={row.dataRef.reserved} max={99999} precision={0}
                 value={typeof editorValue === "number" ? editorValue : row.dataRef.onHand}
@@ -44,11 +44,11 @@ export default function EditDemo() {
         };
         if (column.name === "$.note") return { ...column, title: "盘点备注（可编辑）",
             validatePaste: value => String(value).length > 120 ? '备注最多 120 字' : undefined,
-            editRender: ({ row, editorValue, onEditorValueChange, onCommit, onCancel }) => <LineEdit
-                className={fieldStyle} size="small" autoFocus maxLength={120}
+            editRender: ({ row, editorValue, onEditorValueChange, onCommit, onCancel }) => <LineEdit key="note"
+                className={fieldStyle} size="small" maxLength={120}
                 aria-label={row.dataRef.recordNo + " 盘点备注，最多120字"}
                 value={typeof editorValue === "string" ? editorValue : row.dataRef.note}
-                onChange={event => onEditorValueChange(event.currentTarget.value)}
+                onValueChange={onEditorValueChange}
                 onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); onCancel?.(); } }}
                 onBlur={event => {
                     const value = event.currentTarget.value.trim();

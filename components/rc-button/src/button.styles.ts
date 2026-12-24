@@ -437,14 +437,6 @@ export const roundStyle = css`border-radius: calc(${token.root.height} / 2);`;
 
 export const defaultShapeStyle = css`border-radius: ${token.shape.default['border-radius']};`;
 
-export const defaultPressShapeStyle = css`
-    &:is(:active, [data-press-feedback]):not(:disabled):not([aria-disabled="true"]) {
-        border-radius: ${token.shape.default['border-radius-active']};
-    }
-`;
-
-export const defaultSelectedShapeStyle = css`border-radius: ${token.shape.default['border-radius-selected']};`;
-
 export const selectedFeedbackStyle = css`
     isolation: isolate;
     &::after {
@@ -465,10 +457,6 @@ export const selectedFeedbackStyle = css`
     }
     @media (prefers-reduced-motion: reduce) { &::after { transition: none; } }
     @media (forced-colors: active) { &::after { display: none; } }
-`;
-
-export const pressShapeStyle = css`
-    &:is(:active, [data-press-feedback]):not(:disabled):not([aria-disabled="true"]) { border-radius: ${token.root['border-radius-active']}; }
 `;
 
 export const tonalSelectedStyle = css`

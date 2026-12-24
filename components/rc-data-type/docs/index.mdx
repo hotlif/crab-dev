@@ -1,0 +1,28 @@
++++
+title = "DataType 数据类型"
+description = "按名称注册编辑器和组件扩展，供子组件共享。"
+kind = "component"
+status = "experimental"
++++
+
+# DataType 数据类型
+
+用一个 DataType 包裹业务区域。每个注册项提供唯一的 `name` 和默认 `editor`。可选的 `extensions` 由各消费组件声明，TablePro 读取 `extensions.table`。
+
+[打开组件工作台](/components/rc-data-type/workbench/)
+
+## 使用注意事项
+
+在子组件初始化时调用 `useDataTypes()`，通过返回值的 `get(name)` 查找注册项。未注册的名称返回 undefined。每层内名称唯一，内层同名项整体替换外层定义，其余项继续继承。更新注册表时传入新数组。
+
+编辑器由消费组件挂载并绑定数据。JSON 中只保存类型名，组件和函数保留在前端。扩展包可通过模块声明合并扩展 `DataTypeExtensions<T>`，泛型 T 表示消费场景的数据模型。
+
+## 代码演示
+
+<Demos glob="./demos/*.demo.tsx" columns={1} />
+
+## API
+
+<API source="../src/types.ts" symbol="DataTypeProps" component="DataType" />
+
+<API source="../src/types.ts" symbol="DataTypeItem" component="DataTypeItem" />

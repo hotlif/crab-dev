@@ -49,7 +49,7 @@ export function getPasteRecords<T extends Row>(
             const columnIndex = startColumn + offset;
             const column = columns[columnIndex];
             if (!column) break;
-            if (column.selectable === false || !(column.editRender || column.parsePaste) || isCovered(rowIndex, columnIndex)) continue;
+            if (column.selectable === false || column.canEdit?.(row) === false || !(column.editRender || column.parsePaste) || isCovered(rowIndex, columnIndex)) continue;
             const newValue = column.parsePaste ? column.parsePaste(field, row) : field;
             const error = column.validatePaste?.(newValue, row);
             if (error) throw new Error(column.title + ' · ' + error);

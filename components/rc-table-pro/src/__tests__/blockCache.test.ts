@@ -238,3 +238,24 @@ describe('TablePro remote block cache', () => {
         }
     });
 });
+
+it('keeps the visible block stable during background polling and skips overlapping ticks', async () => {
+    const { cache, reply, pending } = controlledRequests();
+    try {
+        cache.start();
+        await flush();
+        await reply(0);
+        const before = cache.getSnapshot();
+        const poll = cache.refresh('background');
+        await flush();
+        expect(cache.getSnapshot()).toBe(before);
+        await cache.refresh('background');
+        expect(pending).toHaveLength(1);
+        await reply(0);
+        await poll;
+        expect(cache.getSnapshot().rows.get(0)).toBe(before.rows.get(0));
+        expect(cache.getSnapshot().rows).toBe(before.rows);
+    } finally {
+        cache.stop();
+    }
+});

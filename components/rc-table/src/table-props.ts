@@ -6,6 +6,7 @@ import { type TableCellProps } from "./bodyCell.js";
 
 import type { CellsChangeHandler, RowCommitHandler, CellEditRecord, ColumnType, FilterEditorParam, GroupCellRenderParam, MergeCell, Row, RowSelection, SortColumn, TableStateProps, TableHandle, TableIndexedRows } from "./types.js";
 
+import type { RowPosition } from './rowOrder.js';
 import type { RowEventHandler } from "./hooks/useRowEvents.js";
 
 interface TableBaseProps<T extends Row> extends Omit<HTMLAttributes<HTMLDivElement>, "onCopy"> {
@@ -93,8 +94,12 @@ interface TableBaseProps<T extends Row> extends Omit<HTMLAttributes<HTMLDivEleme
     animateSort?: boolean;
     /** 受控排序列配置 */
     sortColumns?: SortColumn[];
-    /** server 保留排序交互，行顺序由调用者提供。 */
-    sortMode?: 'client' | 'server';
+    /** 允许从行号拖动整行，仅在没有字段排序的平铺列表生效。 */
+    manualSort?: boolean;
+    /** 受控列表按目标行锚点更新顺序。 */
+    onRowMove?: (row: T, position: RowPosition) => void;
+    /** 限制可移动的行。 */
+    canMoveRow?: (row: T) => boolean;
     /** 非受控初始排序 */
     defaultSortColumns?: SortColumn[];
     /** 排序变化回调 */
@@ -177,7 +182,12 @@ interface TableBaseProps<T extends Row> extends Omit<HTMLAttributes<HTMLDivEleme
 }
 
 export type TableProps<T extends Row> = TableBaseProps<T> & TableStateProps & (
-    | { rows: T[]; indexedRows?: never }
+    | {
+        rows: T[];
+        indexedRows?: never;
+        /** client 同步排序，worker 后台排序，server 保留服务端顺序。 */
+        sortMode?: 'client' | 'server' | 'worker';
+    }
     | {
         rows?: never;
         indexedRows: TableIndexedRows<T>;

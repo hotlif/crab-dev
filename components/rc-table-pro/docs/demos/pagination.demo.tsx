@@ -1,13 +1,14 @@
+import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
 import LineEdit from "@crab-dev/rc-line-edit";
 export const meta = {
     title: "服务端分页",
-    description: "设置 pagination 属性后，fetchData 会接收 page 与 pageSize 参数，由服务端完成数据切片并返回 { rows, total }，组件根据 total 渲染分页器。分页栏末尾始终显示刷新按钮；若设置 autoRefreshInterval，还会按指定间隔自动重拉当前页数据。",
+    description: "设置 pagination 属性后，数据源会接收 page 与 pageSize 参数，由服务端完成数据切片并返回 { rows, total }，组件根据 total 渲染分页器。分页栏末尾始终显示刷新按钮；若设置 autoRefreshInterval，还会按指定间隔自动重拉当前页数据。",
 };
 
 import { useState, useEffect } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
-import TablePro from "../../src/table.js";
-import type { DataTypeLoader, ProtocolColumnType } from "../../src/types.js";
+import TablePro, { useTableDataSource, type TableQuery } from "@crab-dev/rc-table-pro";
+import type { ProtocolColumnType } from "@crab-dev/rc-table-pro";
 import type { Row } from "@crab-dev/rc-table";
 
 interface EmployeeRow extends Row {
@@ -64,22 +65,28 @@ const NumberFilterEditor = ({ value, onValueChange }: { value: string; onValueCh
     );
 };
 
-const TYPE_LOADERS: DataTypeLoader<EmployeeRow>[] = [
+const dataTypes: DataTypeItem<EmployeeRow>[] = [
     {
         name: "text",
-        render: undefined,
-        editRender: undefined,
-        filterEditor: ({ value, onValueChange }) => (
-            <TextFilterEditor value={value} onValueChange={onValueChange} />
-        ),
+        editor: LineEdit,
+        extensions: {
+            table: {
+                filterEditor: ({ value, onValueChange }) => (
+                    <TextFilterEditor value={value} onValueChange={onValueChange} />
+                ),
+            },
+        },
     },
     {
         name: "number",
-        render: undefined,
-        editRender: undefined,
-        filterEditor: ({ value, onValueChange }) => (
-            <NumberFilterEditor value={value} onValueChange={onValueChange} />
-        ),
+        editor: LineEdit,
+        extensions: {
+            table: {
+                filterEditor: ({ value, onValueChange }) => (
+                    <NumberFilterEditor value={value} onValueChange={onValueChange} />
+                ),
+            },
+        },
     },
 ];
 
@@ -102,18 +109,13 @@ const ALL_ROWS: EmployeeRow[] = Array.from({ length: 500 }, (_, index) => ({
     },
 }));
 
-const fetchColumns = (): Promise<ProtocolColumnType[]> =>
+const loadColumns = (): Promise<ProtocolColumnType[]> =>
     new Promise((resolve) => setTimeout(() => resolve(COLUMNS), 200));
 
 /** 模拟服务端分页接口：接收 page/pageSize/filters，返回对应切片与总条数 */
-const fetchData = (
-    page: number,
-    pageSize: number,
-    filters: Record<string, string>
-): Promise<{ rows: EmployeeRow[]; total: number }> =>
+const loadRows = ({ page, pageSize, filters }: TableQuery): Promise<{ rows: EmployeeRow[]; total: number }> =>
     new Promise((resolve) =>
         setTimeout(() => {
-            console.log("fetchData called with", { page, pageSize, filters });
             const filtered = ALL_ROWS.filter((row) =>
                 Object.entries(filters).every(([colName, keyword]) => {
                     if (!keyword) return true;
@@ -136,21 +138,23 @@ const containerStyle = css`
 `;
 
 const PaginationDemo = () => {
+    const dataSource = useTableDataSource(loadRows);
     return (
-        <TablePro<EmployeeRow>
-            className={containerStyle}
-            fetchColumns={fetchColumns}
-            fetchData={fetchData}
-            typeLoaders={TYPE_LOADERS}
-            sideBar
-            pagination={{
-                defaultPageSize: 20,
-                showSizeChanger: true,
-                showQuickJumper: true,
-                showTotal: true,
-                size: "small",
-            }}
-        />
+        <DataType types={dataTypes}>
+            <TablePro<EmployeeRow>
+                className={containerStyle}
+                columns={loadColumns}
+                dataSource={dataSource}
+                sideBar
+                pagination={{
+                    defaultPageSize: 20,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: true,
+                    size: "small",
+                }}
+            />
+        </DataType>
     );
 };
 

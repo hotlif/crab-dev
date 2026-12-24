@@ -36,3 +36,39 @@ it('keeps sorting and fixed cells immediate under the browser’s reduced motion
     expect(header.getAnimations({ subtree: true })).toHaveLength(0);
     await view.unmount();
 });
+
+it('allows manual reordering only while no field sort is active', async () => {
+    const moved: number[] = [];
+    const view = await render(<><style>{compiledCss}</style>
+        <Table width={320} height={200} rows={rows} columns={columns} manualSort
+            onRowMove={row => moved.push(row.id)} />
+    </>);
+    const handle = () => view.container.querySelector<HTMLElement>('[data-row-handle]');
+    expect(!!handle()).toBe(true);
+    await fireEvent.keyDown(handle()!, { key: 'ArrowDown', altKey: true });
+    expect(moved).toEqual([3]);
+    const sort = view.container.querySelector<HTMLElement>('[aria-sort] [role="button"]')!;
+    await fireEvent.click(sort);
+    expect(handle()).toBe(null);
+    await fireEvent.click(sort);
+    await fireEvent.click(sort);
+    expect(!!handle()).toBe(true);
+    await view.unmount();
+});
+
+it('publishes worker results and restores source order after clearing', async () => {
+    const view = await render(<><style>{compiledCss}</style>
+        <Table width={320} height={200} rows={rows} columns={columns} sortMode="worker" />
+    </>);
+    const first = view.container.querySelector('[data-row-index="0"]')!;
+    const button = view.container.querySelector<HTMLElement>('[aria-sort] [role="button"]')!;
+    await fireEvent.click(button);
+    for (let i = 0; i < 90 && first.getAttribute('data-row-index') !== '2'; i++) {
+        await new Promise(resolve => requestAnimationFrame(resolve));
+    }
+    expect(first.getAttribute('data-row-index')).toBe('2');
+    await fireEvent.click(button);
+    await fireEvent.click(button);
+    expect(first.getAttribute('data-row-index')).toBe('0');
+    await view.unmount();
+});

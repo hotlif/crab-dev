@@ -1,6 +1,6 @@
 import { css } from '@crab-dev/css';
 import token from '../token.js';
-import semantic from '@crab-dev/rc-token-semantic';
+import semantic from '@crab-dev/rc-token-semantic/token';
 
 export const isOutOfRangeStyle = css`
     &:not(:disabled) { color: ${semantic.color.text.tertiary}; }

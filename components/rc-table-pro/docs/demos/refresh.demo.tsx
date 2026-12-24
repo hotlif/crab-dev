@@ -1,7 +1,7 @@
 import { useRef, useState } from '@crab-dev/aot-dom';
 import { css } from '@crab-dev/css';
 import Button from '@crab-dev/rc-button';
-import TablePro, { type ProtocolColumnType, type TableProHandle, type TableQuery } from '@crab-dev/rc-table-pro';
+import TablePro, { useTableDataSource, type ProtocolColumnType, type TableProHandle, type TableQuery } from '@crab-dev/rc-table-pro';
 import type { Row } from '@crab-dev/rc-table';
 
 export const meta = {
@@ -14,7 +14,6 @@ const columns: ProtocolColumnType[] = [
     { name: '$.name', title: '记录', dataType: 'text', width: 180 },
     { name: '$.revision', title: '数据版本', dataType: 'number', width: 120 },
 ];
-const fetchColumns = async () => columns;
 const layout = css`display: flex; flex-direction: column; gap: 12px;`;
 const toolbar = css`display: flex; align-items: center; flex-wrap: wrap; gap: 12px;`;
 const tableStyle = css`width: 100%; height: 360px;`;
@@ -63,6 +62,7 @@ export default function RefreshDemo() {
             setStatus('定位失败');
         }
     };
+    const dataSource = useTableDataSource(request);
     return <div className={layout}>
         <div className={toolbar}>
             <Button disabled={busy} onClick={updateAndRefresh}>更新并刷新</Button>
@@ -70,7 +70,7 @@ export default function RefreshDemo() {
             <Button onClick={() => tableRef.current?.focus()}>聚焦表格</Button>
             <span role="status">{status}</span>
         </div>
-        <TablePro<ItemRow> ref={tableRef} className={tableStyle} fetchColumns={fetchColumns} request={request}
+        <TablePro<ItemRow> ref={tableRef} className={tableStyle} columns={columns} dataSource={dataSource}
             pagination={{ defaultPageSize: 10 }} showSearchBar resizable rowSelection={{ type: 'checkbox' }} />
     </div>;
 }

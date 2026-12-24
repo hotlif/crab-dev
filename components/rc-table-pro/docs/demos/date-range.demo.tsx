@@ -1,3 +1,5 @@
+import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
+import LineEdit from '@crab-dev/rc-line-edit';
 export const meta = {
     title: "按日期区间筛选结算记录",
     description: "在结算日列选择近 7 天并确认，查看实际匹配的记录。清除筛选后恢复最近 30 天的数据。",
@@ -7,7 +9,7 @@ import { useState } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import { RangePicker, type RangePickerValue } from "@crab-dev/rc-date-picker";
 import type { Row } from "@crab-dev/rc-table";
-import TablePro, { type DataTypeLoader, type ProtocolColumnType, type TableDataRequest } from "@crab-dev/rc-table-pro";
+import TablePro, { useTableDataSource, type ProtocolColumnType, type TableDataRequest } from "@crab-dev/rc-table-pro";
 
 interface Settlement extends Row {
     dataRef: { date: string; count: number; amount: string };
@@ -26,20 +28,25 @@ function decodeRange(value: string): RangePickerValue | null {
     return [Temporal.PlainDate.from(start).toZonedDateTime(zone), Temporal.PlainDate.from(end).toZonedDateTime(zone)];
 }
 
-const loaders: DataTypeLoader<Settlement>[] = [{
-    name: "dateRange",
-    render: undefined,
-    editRender: undefined,
-    filterEditor: ({ value, onValueChange }) => (
-        <RangePicker
-            aria-label="筛选结算日"
-            size="small"
-            timeZone={zone}
-            value={decodeRange(value)}
-            onValueChange={range => onValueChange(range?.map(day => day.toPlainDate().toString()).join("/") ?? "")}
-        />
+const dataTypes: DataTypeItem<Settlement>[] = [
+    {
+        name: "dateRange",
+        editor: LineEdit,
+        extensions: {
+            table: {
+                filterEditor: ({ value, onValueChange }) => (
+                <RangePicker
+                    aria-label="筛选结算日"
+                    size="small"
+                    timeZone={zone}
+                    value={decodeRange(value)}
+                    onValueChange={range => onValueChange(range?.map(day => day.toPlainDate().toString()).join("/") ?? "")}
+                />
     ),
-}];
+            },
+        },
+    },
+];
 
 const tableStyle = css`
     width: 100%;
@@ -63,17 +70,19 @@ export default function SettlementTable() {
         setTotal(rows.length);
         return { rows, total: rows.length };
     };
+    const dataSource = useTableDataSource(request);
     return (
         <>
-            <TablePro<Settlement>
-                className={tableStyle}
-                fetchColumns={async () => columns}
-                request={request}
-                typeLoaders={loaders}
-                pagination={false}
-                filterBar
-                showRowNumber={false}
-            />
+            <DataType types={dataTypes}>
+                <TablePro<Settlement>
+                    className={tableStyle}
+                    columns={columns}
+                    dataSource={dataSource}
+                    pagination={false}
+                    filterBar
+                    showRowNumber={false}
+                />
+            </DataType>
             <output aria-live="polite">共 {total} 个结算日</output>
         </>
     );

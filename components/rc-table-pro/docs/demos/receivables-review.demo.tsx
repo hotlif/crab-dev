@@ -1,3 +1,5 @@
+import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
+import LineEdit from '@crab-dev/rc-line-edit';
 export const meta = {
     title: "应收账款复核：持久化视图与催收清单",
     description: "模拟 840 张企业发票（固定快照日 2026-09-24）。筛选客户、负责人或风险等级；拖拽和固定列会写入 localStorage，刷新页面仍保留视图。底部汇总和 CSV 涵盖全部筛选结果，选择逾期发票生成模拟催收计划。",
@@ -6,8 +8,8 @@ export const meta = {
 import { useEffect, useState, type Key } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import type { Row } from "@crab-dev/rc-table";
-import TablePro from "../../src/table.js";
-import type { DataTypeLoader, ProtocolColumnType, ProtocolTableState, TableQuery } from "../../src/types.js";
+import TablePro, { useTableDataSource } from "@crab-dev/rc-table-pro";
+import type { ProtocolColumnType, ProtocolTableState, TableQuery } from "@crab-dev/rc-table-pro";
 import { formatCny, KeywordFilter, ScenarioFrame, scenarioActionsStyle, scenarioTableStyle, StatusPill, waitForScenarioRequest } from "./scenario-shared.js";
 
 type Risk = "高风险" | "需关注" | "正常";
@@ -64,23 +66,75 @@ const columns: ProtocolColumnType[] = [
     { name: "$.overdueDays", title: "逾期天数", dataType: "number", width: 100, align: "right", sortable: true },
     { name: "$.risk", title: "风险", dataType: "risk", width: 100, fixed: "right", filterable: true },
 ];
-const fetchColumns = async (): Promise<ProtocolColumnType[]> => columns;
 
-const typeLoaders: DataTypeLoader<InvoiceRow>[] = [
-    { name: "invoice-id", render: undefined, filterEditor: undefined, editRender: undefined, summaryRender: () => "筛选后合计" },
-    { name: "text", render: undefined, filterEditor: undefined, editRender: undefined },
-    { name: "number", render: undefined, filterEditor: undefined, editRender: undefined },
-    { name: "customer", render: undefined, filterEditor: props => <KeywordFilter label="客户" {...props} />, editRender: undefined },
-    { name: "owner", render: undefined, filterEditor: props => <KeywordFilter label="负责人" {...props} />, editRender: undefined },
-    { name: "invoiced", render: ({ row }) => formatCny(row.dataRef.invoiceAmount), filterEditor: undefined, editRender: undefined, summaryRender: ({ rows }) => formatCny(rows.reduce((sum, row) => sum + row.dataRef.invoiceAmount, 0)) },
-    { name: "received", render: ({ row }) => formatCny(row.dataRef.receivedAmount), filterEditor: undefined, editRender: undefined, summaryRender: ({ rows }) => formatCny(rows.reduce((sum, row) => sum + row.dataRef.receivedAmount, 0)) },
-    { name: "outstanding", render: ({ row }) => formatCny(row.dataRef.outstanding), filterEditor: undefined, editRender: undefined, summaryRender: ({ rows }) => formatCny(rows.reduce((sum, row) => sum + row.dataRef.outstanding, 0)) },
+const dataTypes: DataTypeItem<InvoiceRow>[] = [
+    {
+        name: "invoice-id",
+        editor: LineEdit,
+        extensions: {
+            table: {
+                summaryRender: () => "筛选后合计",
+            },
+        },
+    },
+    {
+        name: "customer",
+        editor: LineEdit,
+        extensions: {
+            table: {
+                filterEditor: props => <KeywordFilter label="客户" {...props} />,
+            },
+        },
+    },
+    {
+        name: "owner",
+        editor: LineEdit,
+        extensions: {
+            table: {
+                filterEditor: props => <KeywordFilter label="负责人" {...props} />,
+            },
+        },
+    },
+    {
+        name: "invoiced",
+        editor: LineEdit,
+        extensions: {
+            table: {
+                render: ({ row }) => formatCny(row.dataRef.invoiceAmount),
+                summaryRender: ({ rows }) => formatCny(rows.reduce((sum, row) => sum + row.dataRef.invoiceAmount, 0)),
+            },
+        },
+    },
+    {
+        name: "received",
+        editor: LineEdit,
+        extensions: {
+            table: {
+                render: ({ row }) => formatCny(row.dataRef.receivedAmount),
+                summaryRender: ({ rows }) => formatCny(rows.reduce((sum, row) => sum + row.dataRef.receivedAmount, 0)),
+            },
+        },
+    },
+    {
+        name: "outstanding",
+        editor: LineEdit,
+        extensions: {
+            table: {
+                render: ({ row }) => formatCny(row.dataRef.outstanding),
+                summaryRender: ({ rows }) => formatCny(rows.reduce((sum, row) => sum + row.dataRef.outstanding, 0)),
+            },
+        },
+    },
     {
         name: "risk",
-        render: ({ row }) => <StatusPill tone={row.dataRef.risk === "高风险" ? "error" : row.dataRef.risk === "需关注" ? "warning" : "success"}>{row.dataRef.risk}</StatusPill>,
-        filterEditor: props => <KeywordFilter label="风险" {...props} />,
-        editRender: undefined,
-        getSearchText: row => row.dataRef.risk,
+        editor: LineEdit,
+        extensions: {
+            table: {
+                render: ({ row }) => <StatusPill tone={row.dataRef.risk === "高风险" ? "error" : row.dataRef.risk === "需关注" ? "warning" : "success"}>{row.dataRef.risk}</StatusPill>,
+                filterEditor: props => <KeywordFilter label="风险" {...props} />,
+                getSearchText: row => row.dataRef.risk,
+            },
+        },
     },
 ];
 
@@ -112,6 +166,7 @@ export default function ReceivablesReviewDemo() {
     const selected = invoices.filter(row => selectedIds.has(row.id));
     const outstanding = selected.reduce((sum, row) => sum + row.dataRef.outstanding, 0);
 
+    const dataSource = useTableDataSource(requestInvoices);
     return (
         <ScenarioFrame
             title="财务 · 应收账款复核"
@@ -135,27 +190,28 @@ export default function ReceivablesReviewDemo() {
             </div>}
             feedback={feedback}
         >
-            {view.ready ? <TablePro<InvoiceRow>
-                key={view.revision}
-                className={scenarioTableStyle}
-                fetchColumns={fetchColumns}
-                request={requestInvoices}
-                pagination={false}
-                typeLoaders={typeLoaders}
-                defaultSortColumns={[{ columnName: "$.overdueDays", direction: "desc" }]}
-                rowSelection={{ type: "checkbox", selectedRowIds: selectedIds, onSelectedRowIdsChange: ids => setSelectedIds(ids), getDisabled: row => row.dataRef.overdueDays === 0 }}
-                showSummary
-                showSearchBar
-                sideBar
-                filterBar
-                resizable
-                draggableColumns
-                initialState={view.initialState}
-                onStateChange={state => {
-                    try { window.localStorage.setItem(storageKey, JSON.stringify(state)); } catch { /* 私密模式下仍可临时使用。 */ }
-                }}
-                exportFileName="应收账款-筛选结果"
-            /> : <p role="status">正在恢复保存的视图…</p>}
+            {view.ready ? <DataType types={dataTypes}>
+                              <TablePro<InvoiceRow>
+                    key={view.revision}
+                    className={scenarioTableStyle}
+                    columns={columns}
+                    dataSource={dataSource}
+                    pagination={false}
+                    defaultSortColumns={[{ columnName: "$.overdueDays", direction: "desc" }]}
+                    rowSelection={{ type: "checkbox", selectedRowIds: selectedIds, onSelectedRowIdsChange: ids => setSelectedIds(ids), getDisabled: row => row.dataRef.overdueDays === 0 }}
+                    showSummary
+                    showSearchBar
+                    sideBar
+                    filterBar
+                    resizable
+                    draggableColumns
+                    initialState={view.initialState}
+                    onStateChange={state => {
+                        try { window.localStorage.setItem(storageKey, JSON.stringify(state)); } catch { /* 私密模式下仍可临时使用。 */ }
+                    }}
+                    exportFileName="应收账款-筛选结果"
+                />
+                          </DataType> : <p role="status">正在恢复保存的视图…</p>}
         </ScenarioFrame>
     );
 }

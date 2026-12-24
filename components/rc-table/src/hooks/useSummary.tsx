@@ -148,7 +148,7 @@ export function useSummary<T extends Row>({
                 fixed={fixed}
                 offset={fixed === "left" ? stickyLeftOffsets[columnIndex] : fixed === "right" ? stickyRightOffsets[columnIndex] : undefined}
                 borderStyle={borderStyle}
-                content={readSummaryContents()[columnIndex]}
+                content={() => readSummaryContents()[columnIndex]}
             />
         );
     };

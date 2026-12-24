@@ -1,3 +1,5 @@
+import DataType, { useDataTypes, type DataTypeItem } from '@crab-dev/rc-data-type';
+import LineEdit from '@crab-dev/rc-line-edit';
 export const meta = {
     title: "订单履约工作台：跨页查询与拣货",
     description: "模拟 960 笔多区域订单。尝试在右侧筛选「待发货」、按承诺日期排序、跨页选择订单并生成拣货单；搜索、金额汇总和全量导出覆盖全部匹配订单。request 真正处理分页、筛选、排序及 AbortSignal。",
@@ -6,9 +8,9 @@ export const meta = {
 import { useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import type { Row } from "@crab-dev/rc-table";
-import TablePro from "../../src/table.js";
+import TablePro, { useTableDataSource } from "@crab-dev/rc-table-pro";
 import { exportToCSV } from '../../src/columnUtils.js';
-import type { DataTypeLoader, ProtocolColumnType, ResultScope, ResultSelection, TableQuery } from "../../src/types.js";
+import type { ProtocolColumnType, ResultScope, ResultSelection, TableQuery } from "@crab-dev/rc-table-pro";
 import { formatCny, KeywordFilter, ScenarioFrame, scenarioTableStyle, StatusPill, waitForScenarioRequest } from "./scenario-shared.js";
 
 type OrderStatus = "待审核" | "待发货" | "运输中" | "已完成" | "异常";
@@ -56,32 +58,60 @@ const columns: ProtocolColumnType[] = [
     { name: "$.promiseDate", title: "承诺送达", dataType: "text", width: 130, sortable: true },
     { name: "$.status", title: "履约状态", dataType: "status", width: 116, filterable: true },
 ];
-const fetchColumns = async (): Promise<ProtocolColumnType[]> => columns;
 
-const typeLoaders: DataTypeLoader<OrderRow>[] = [
-    { name: "order-id", render: undefined, filterEditor: undefined, editRender: undefined, summaryRender: () => "本页合计" },
-    { name: "text", render: undefined, filterEditor: undefined, editRender: undefined },
-    { name: "number", render: undefined, filterEditor: undefined, editRender: undefined },
-    { name: "region", render: undefined, filterEditor: props => <KeywordFilter label="区域" {...props} />, editRender: undefined },
-    { name: "channel", render: undefined, filterEditor: props => <KeywordFilter label="渠道" {...props} />, editRender: undefined },
+const dataTypes: DataTypeItem<OrderRow>[] = [
+    {
+        name: "order-id",
+        editor: LineEdit,
+        extensions: {
+            table: {
+                summaryRender: () => "本页合计",
+            },
+        },
+    },
+    {
+        name: "region",
+        editor: LineEdit,
+        extensions: {
+            table: {
+                filterEditor: props => <KeywordFilter label="区域" {...props} />,
+            },
+        },
+    },
+    {
+        name: "channel",
+        editor: LineEdit,
+        extensions: {
+            table: {
+                filterEditor: props => <KeywordFilter label="渠道" {...props} />,
+            },
+        },
+    },
     {
         name: "money",
-        render: ({ row }) => formatCny(row.dataRef.amount),
-        filterEditor: undefined,
-        editRender: undefined,
-        summaryRender: ({ rows }) => formatCny(rows.reduce((sum, row) => sum + row.dataRef.amount, 0)),
-        exportValue: raw => String(raw ?? ""),
+        editor: LineEdit,
+        extensions: {
+            table: {
+                render: ({ row }) => formatCny(row.dataRef.amount),
+                summaryRender: ({ rows }) => formatCny(rows.reduce((sum, row) => sum + row.dataRef.amount, 0)),
+                exportValue: ({ value: raw }) => String(raw ?? ""),
+            },
+        },
     },
     {
         name: "status",
-        render: ({ row }) => {
-            const status = row.dataRef.status;
-            const tone = status === "已完成" ? "success" : status === "异常" ? "error" : status === "待发货" ? "warning" : "info";
-            return <StatusPill tone={tone}>{status}</StatusPill>;
+        editor: LineEdit,
+        extensions: {
+            table: {
+                render: ({ row }) => {
+                    const status = row.dataRef.status;
+                    const tone = status === "已完成" ? "success" : status === "异常" ? "error" : status === "待发货" ? "warning" : "info";
+                    return <StatusPill tone={tone}>{status}</StatusPill>;
+                },
+                filterEditor: props => <KeywordFilter label="履约状态" {...props} />,
+                getSearchText: row => row.dataRef.status,
+            },
         },
-        filterEditor: props => <KeywordFilter label="履约状态" {...props} />,
-        editRender: undefined,
-        getSearchText: row => row.dataRef.status,
     },
 ];
 
@@ -116,12 +146,18 @@ async function requestOrders(query: TableQuery) {
 }
 
 export default function OrderOperationsDemo() {
+    return <DataType types={dataTypes}><Orders /></DataType>;
+}
+
+function Orders() {
+    const registry = useDataTypes<OrderRow>();
     const [selection, setSelection] = useState<ResultSelection>({ mode: 'ids', ids: new Set() });
     const [feedback, setFeedback] = useState("从右侧过滤器选择区域、渠道或状态；表头可排序。");
     const selectedOrders = orders.filter(order => selection.mode === 'ids' ? selection.ids.has(order.id)
         : matchesOrder(order, selection.scope) && !selection.excludedIds.has(order.id));
     const pickable = selectedOrders.filter(order => order.dataRef.status === "待发货");
 
+    const dataSource = useTableDataSource(requestOrders);
     return (
         <ScenarioFrame
             title="订单履约 · 当日拣货"
@@ -139,17 +175,16 @@ export default function OrderOperationsDemo() {
         >
             <TablePro<OrderRow>
                 className={scenarioTableStyle}
-                fetchColumns={fetchColumns}
-                request={requestOrders}
+                columns={columns}
+                dataSource={dataSource}
                 sortMode="server"
                 defaultSortColumns={[{ columnName: "$.promiseDate", direction: "asc" }]}
                 pagination={{ defaultPageSize: 20, pageSizeOptions: [10, 20, 50], showSizeChanger: true, showTotal: true }}
-                typeLoaders={typeLoaders}
                 resultSelection={{ value: selection, onValueChange: setSelection, getDisabled: row => row.dataRef.status !== '待发货' }}
                 searchMode="server"
                 onExportAll={async query => {
                     await waitForScenarioRequest(query.signal);
-                    exportToCSV(columns, matchingOrders(query), typeLoaders, '履约订单-全部匹配');
+                    exportToCSV(columns, matchingOrders(query), registry, '履约订单-全部匹配');
                 }}
                 onRowDoubleClick={row => setFeedback(row.dataRef.orderNo + ' · ' + row.dataRef.merchant + ' · ' + row.dataRef.status)}
                 sideBar

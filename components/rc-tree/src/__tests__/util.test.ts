@@ -1,7 +1,7 @@
 import { describe, expect, it, beforeEach, mock } from "@crab-dev/wake/test";
 import type { MockFunction } from "@crab-dev/wake/test";
 import type { SetStateAction } from "@crab-dev/aot-dom";
-import { TreeDataUtil, getLoadReadyTreeNodeData, getTreeNodeDepth, belongsToNode, loadDataFunc } from "../util.js";
+import { TreeDataUtil, getHalfCheckedKeys, getDescendantIds, getLoadReadyTreeNodeData, getTreeNodeDepth, belongsToNode, loadDataFunc } from "../util.js";
 import { LoadStateType, NodeType, OverStateEnum, type Node } from "../type.js";
 
 const createNode = (id: string | number, overrides: Partial<Node> = {}): Node => ({
@@ -425,4 +425,20 @@ it('stops recursive lazy loading when cancelled', async () => {
     });
     await loadDataFunc({ parentNode: null, expandedKeys: ['a'], loadData, signal: controller.signal });
     expect(loadData).toHaveBeenCalledTimes(1);
+});
+
+it("flattens deeply nested lazy branches without recursion", () => {
+    const nodes: Node[] = [];
+    for (let i = 0; i < 8000; i++) nodes.push(createNode(i, { parent: nodes.at(-1) ?? null }));
+    expect(getLoadReadyTreeNodeData(null, nodes).length).toBe(8000);
+});
+
+it("tracks nested checkbox ancestry in flat input order", () => {
+    const root = createNode(0);
+    const folder = createNode(1, { parent: root });
+    const leaf = createNode(2, { parent: folder, type: NodeType.FILE });
+    const nodes = [leaf, folder, root];
+    expect(getHalfCheckedKeys([2], nodes)).toEqual([1, 0]);
+    expect(getHalfCheckedKeys([1, 2], nodes)).toEqual([0]);
+    expect(getDescendantIds(root, nodes)).toEqual([1, 2]);
 });

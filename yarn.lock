@@ -841,6 +841,20 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@crab-dev/rc-data-type@workspace:*, @crab-dev/rc-data-type@workspace:components/rc-data-type":
+  version: 0.0.0-use.local
+  resolution: "@crab-dev/rc-data-type@workspace:components/rc-data-type"
+  dependencies:
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/standards-typescript-preset": "workspace:^"
+    "@crab-dev/wake": "npm:0.4.3"
+    "@types/node": "npm:^26.6.6"
+    typescript: "npm:7.0.2"
+  peerDependencies:
+    "@crab-dev/aot-dom": ^0.4.3
+  languageName: unknown
+  linkType: soft
+
 "@crab-dev/rc-date-picker@workspace:*, @crab-dev/rc-date-picker@workspace:components/rc-date-picker":
   version: 0.0.0-use.local
   resolution: "@crab-dev/rc-date-picker@workspace:components/rc-date-picker"
@@ -1009,6 +1023,28 @@ __metadata:
     "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     elkjs: "npm:^0.12.1"
+    typescript: "npm:7.0.2"
+  peerDependencies:
+    "@crab-dev/aot-dom": ^0.4.3
+  languageName: unknown
+  linkType: soft
+
+"@crab-dev/rc-form-pro@workspace:*, @crab-dev/rc-form-pro@workspace:components/rc-form-pro":
+  version: 0.0.0-use.local
+  resolution: "@crab-dev/rc-form-pro@workspace:components/rc-form-pro"
+  dependencies:
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
+    "@crab-dev/rc-button": "workspace:*"
+    "@crab-dev/rc-checkbox": "workspace:*"
+    "@crab-dev/rc-config-provider": "workspace:*"
+    "@crab-dev/rc-data-type": "workspace:*"
+    "@crab-dev/rc-line-edit": "workspace:*"
+    "@crab-dev/rc-text-edit": "workspace:*"
+    "@crab-dev/rc-virtual": "workspace:*"
+    "@crab-dev/standards-typescript-preset": "workspace:^"
+    "@crab-dev/wake": "npm:0.4.3"
+    "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
     "@crab-dev/aot-dom": ^0.4.3
@@ -1564,10 +1600,12 @@ __metadata:
     "@crab-dev/rc-button": "workspace:*"
     "@crab-dev/rc-checkbox": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
+    "@crab-dev/rc-data-type": "workspace:*"
     "@crab-dev/rc-date-picker": "workspace:*"
     "@crab-dev/rc-dropdown-container": "workspace:*"
     "@crab-dev/rc-line-edit": "workspace:*"
     "@crab-dev/rc-pagination": "workspace:*"
+    "@crab-dev/rc-select": "workspace:*"
     "@crab-dev/rc-spin": "workspace:*"
     "@crab-dev/rc-table": "workspace:*"
     "@crab-dev/rc-tag": "workspace:*"
@@ -1576,6 +1614,7 @@ __metadata:
     "@crab-dev/standards-typescript-preset": "workspace:^"
     "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
+    decimal.js: "npm:^10.6.0"
     typescript: "npm:7.0.2"
   peerDependencies:
     "@crab-dev/aot-dom": ^0.4.3
@@ -1733,6 +1772,25 @@ __metadata:
     "@crab-dev/standards-typescript-preset": "workspace:^"
     "@crab-dev/wake": "npm:0.4.3"
     "@floating-ui/dom": "npm:^1.8.0"
+    "@types/node": "npm:^26.6.6"
+    typescript: "npm:7.0.2"
+  peerDependencies:
+    "@crab-dev/aot-dom": ^0.4.3
+  languageName: unknown
+  linkType: soft
+
+"@crab-dev/rc-tree-pro@workspace:*, @crab-dev/rc-tree-pro@workspace:components/rc-tree-pro":
+  version: 0.0.0-use.local
+  resolution: "@crab-dev/rc-tree-pro@workspace:components/rc-tree-pro"
+  dependencies:
+    "@crab-dev/aot-dom": "npm:0.4.3"
+    "@crab-dev/css": "npm:0.4.3"
+    "@crab-dev/rc-button": "workspace:*"
+    "@crab-dev/rc-data-type": "workspace:*"
+    "@crab-dev/rc-line-edit": "workspace:*"
+    "@crab-dev/rc-tree": "workspace:*"
+    "@crab-dev/standards-typescript-preset": "workspace:^"
+    "@crab-dev/wake": "npm:0.4.3"
     "@types/node": "npm:^26.6.6"
     typescript: "npm:7.0.2"
   peerDependencies:
@@ -1924,6 +1982,7 @@ __metadata:
     "@crab-dev/rc-component-preview": "workspace:*"
     "@crab-dev/rc-config-provider": "workspace:*"
     "@crab-dev/rc-cron-picker": "workspace:*"
+    "@crab-dev/rc-data-type": "workspace:*"
     "@crab-dev/rc-date-picker": "workspace:*"
     "@crab-dev/rc-dialog": "workspace:*"
     "@crab-dev/rc-divider": "workspace:*"
@@ -1933,6 +1992,7 @@ __metadata:
     "@crab-dev/rc-flex": "workspace:*"
     "@crab-dev/rc-flow-diagram": "workspace:*"
     "@crab-dev/rc-form": "workspace:*"
+    "@crab-dev/rc-form-pro": "workspace:*"
     "@crab-dev/rc-hooks": "workspace:*"
     "@crab-dev/rc-icon": "workspace:*"
     "@crab-dev/rc-line-chart": "workspace:*"
@@ -1968,6 +2028,7 @@ __metadata:
     "@crab-dev/rc-token-semantic": "workspace:*"
     "@crab-dev/rc-tooltip": "workspace:*"
     "@crab-dev/rc-tree": "workspace:*"
+    "@crab-dev/rc-tree-pro": "workspace:*"
     "@crab-dev/rc-upload": "workspace:*"
     "@crab-dev/rc-virtual": "workspace:*"
     "@crab-dev/standards-typescript-preset": "workspace:^"

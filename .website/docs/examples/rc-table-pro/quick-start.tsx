@@ -1,17 +1,17 @@
-import { css } from "@crab-dev/css";
-import TablePro, { type ProtocolColumnType } from "@crab-dev/rc-table-pro";
+import TablePro, { useTableDataSource, type ProtocolColumnType } from '@crab-dev/rc-table-pro';
 
-const frame = css`height: 320px;`;
 const columns: ProtocolColumnType[] = [
-    { name: "$.name", title: "姓名", dataType: "text", width: 120 },
-    { name: "$.team", title: "团队", dataType: "text", width: 120 },
-];
-const rows = [
-    { id: "1", dataRef: { name: "林晓", team: "设计" } },
-    { id: "2", dataRef: { name: "周宁", team: "研发" } },
+    { name: 'product', title: '商品', dataType: 'text', width: 164 },
+    { name: 'unit', title: '单位', dataType: 'text', width: 84 },
+    { name: 'qty', title: '数量', dataType: 'number', width: 120 },
 ];
 
 export default function Example() {
-    return <TablePro className={frame} fetchColumns={async () => columns}
-        fetchData={async () => rows} />;
+    const rows = [
+        { id: 1, dataRef: { product: '云南小粒咖啡', unit: '袋', qty: '12' } },
+        { id: 2, dataRef: { product: '燕麦奶', unit: '箱', qty: '8' } },
+    ];
+    const source = useTableDataSource(rows);
+    return <TablePro columns={columns} dataSource={source}
+        style={{ width: '100%', height: '264px' }} />;
 }

@@ -135,6 +135,8 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
 
     const committedSelectCells = selectCells ?? innerSelectCells;
 
+    // The keyboard handler only needs a row lookup once it has an anchor.
+    const emptyIndex = new Map<Key, number>();
     const readRowIdToIndex = bind(() => {
         const map = new Map<Key, number>();
         (indexedRows ?? displayRows).forEach((row, index) => map.set(row.id, index));
@@ -183,7 +185,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
     const readAnchorRowIndex = bind(() => {
         if (!anchorCell) return -1;
         return readRowIdToIndex().get(anchorCell.rowId) ?? -1;
-    }, () => [anchorCell, readRowIdToIndex()]);
+    }, () => [anchorCell, displayRows, indexedRows]);
 
     // rows 重排后若锚点行已不存在，清除锚点与选区
     useLayoutEffect(() => {
@@ -191,7 +193,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
             setAnchorCell(null);
             if (committedSelectCells.length > 0) emitSelectCells([]);
         }
-    }, () => [anchorCell, readRowIdToIndex(), committedSelectCells, emitSelectCells]);
+    }, () => [anchorCell, displayRows, indexedRows, committedSelectCells, emitSelectCells]);
 
     const activeElement = (doc: Document) =>
         ((rootRef?.current?.getRootNode?.() as ShadowRoot | undefined)?.activeElement ?? doc.activeElement) as HTMLElement | null;
@@ -497,7 +499,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
             target.removeEventListener('paste', handlePaste as EventListener);
             target.removeEventListener("keydown", handleKeyDown as EventListener);
         };
-    }, () => [rootRef, indexedRows, emitSelectCells, committedSelectCells, anchorCell, readSerializedRowMap(), bottomColumnsRef, isInteractionActive, cancelDragFrame]);
+    }, () => [rootRef, indexedRows, emitSelectCells, committedSelectCells, anchorCell, displayRows, canCopy && committedSelectCells.length ? readSerializedRowMap() : null, bottomColumnsRef, isInteractionActive, cancelDragFrame]);
 
     useEffect(() => () => {
         cancelDragFrame();
@@ -521,7 +523,7 @@ export function useCellSelection<T extends Row>({ displayRows, indexedRows, bott
         get committedSelectCells() { return committedSelectCells; },
         get selectedKeySet() { return readSelectedKeySet(); },
         get anchorCell() { return anchorCell; },
-        get rowIdToIndex() { return readRowIdToIndex(); },
+        get rowIdToIndex() { return anchorCell ? readRowIdToIndex() : emptyIndex; },
         get emitSelectCells() { return emitSelectCells; },
         get selectSingleCell() { return selectSingleCell; },
         get handleCellMouseDown() { return handleCellMouseDown; },

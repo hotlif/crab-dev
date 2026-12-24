@@ -120,89 +120,6 @@ globalStyle`
         --token-semantic-color-fill-inactive: ${color.light.fill.inactive};
         --token-semantic-color-fill-active: ${color.light.fill.active};
         --token-semantic-shadow-focus-ring: ${color.light.focusShadow};
-        --token-semantic-radius-md: ${shape.crab.radius.md};
-        --token-semantic-radius-xl: ${shape.crab.radius.xl};
-        --token-semantic-shape-control: ${shape.crab.shape.control};
-        --token-semantic-shape-card: ${shape.crab.shape.card};
-        --token-semantic-shape-overlay: ${shape.crab.shape.overlay};
-        --token-semantic-shadow-control: ${shape.crab.shadow.control};
-        --token-semantic-shadow-float: ${shape.crab.shadow.float};
-        --token-semantic-shadow-overlay: ${shape.crab.shadow.overlay};
-        --token-semantic-shape-button: ${shape.crab.shape.button};
-        --token-semantic-shape-button-selected: ${shape.crab.shape.buttonSelected};
-        --token-semantic-shape-button-pressed: ${shape.crab.shape.buttonPressed};
-        --token-semantic-shadow-card: ${shape.crab.shadow.card};
-        --token-semantic-shadow-card-hover: ${shape.crab.shadow.cardHover};
-        --token-semantic-color-border-card: transparent;
-        --token-semantic-form-layout-columns: ${field.crab.formLayoutColumns};
-        --token-semantic-form-field-columns: ${field.crab.formFieldColumns};
-        --token-semantic-form-field-control-column: ${field.crab.formFieldControlColumn};
-        --token-semantic-form-field-inline: ${field.crab.formFieldInline};
-        --token-semantic-field-layout-control-row: ${field.crab.layoutControlRow};
-        --token-semantic-field-layout-label-row: ${field.crab.layoutLabelRow};
-        --token-semantic-field-layout-support-row: ${field.crab.layoutSupportRow};
-        --token-semantic-field-layout-row-gap: ${field.crab.layoutRowGap};
-        --token-semantic-sizing-small-field: ${fieldSizes.crab.small};
-        --token-semantic-sizing-medium-field: ${fieldSizes.crab.medium};
-        --token-semantic-sizing-large-field: ${fieldSizes.crab.large};
-        --token-semantic-field-control-min-height: ${field.crab.controlMinHeight};
-        --token-semantic-field-control-padding-inline: ${field.crab.controlPaddingInline};
-        --token-semantic-field-control-icon-padding-inline: ${field.crab.controlIconPaddingInline};
-        --token-semantic-field-icon-size: ${field.crab.iconSize};
-        --token-semantic-field-icon-gap: ${field.crab.iconGap};
-        --token-semantic-field-input-font-size: ${field.crab.inputFontSize};
-        --token-semantic-field-input-line-height: ${field.crab.inputLineHeight};
-        --token-semantic-field-label-align: ${field.crab.labelAlign};
-        --token-semantic-field-label-margin-inline: ${field.crab.labelMarginInline};
-        --token-semantic-field-label-prefix-margin-inline: ${field.crab.labelPrefixMarginInline};
-        --token-semantic-field-label-font-size: ${field.crab.labelFontSize};
-        --token-semantic-field-label-line-height: ${field.crab.labelLineHeight};
-        --token-semantic-field-label-empty-placeholder-color: ${field.crab.labelEmptyPlaceholderColor};
-        --token-semantic-field-label-empty-placeholder-color-disabled: ${field.crab.labelEmptyPlaceholderColorDisabled};
-        --token-semantic-field-required-color: ${field.crab.requiredColor};
-        --token-semantic-field-required-order: ${field.crab.requiredOrder};
-        --token-semantic-field-required-gap: ${field.crab.requiredGap};
-        --token-semantic-field-outlined-border-color: ${field.crab.outlinedBorderColor};
-        --token-semantic-field-outlined-border-color-hover: ${field.crab.outlinedBorderColorHover};
-        --token-semantic-field-outlined-border-color-focus: ${field.crab.outlinedBorderColorFocus};
-        --token-semantic-field-outlined-shadow-focus: ${field.crab.outlinedShadowFocus};
-        --token-semantic-field-outlined-border-color-error: ${field.crab.outlinedBorderColorError};
-        --token-semantic-field-outlined-border-color-warning: ${field.crab.outlinedBorderColorWarning};
-        --token-semantic-field-outlined-shadow-error: ${field.crab.outlinedShadowError};
-        --token-semantic-field-outlined-shadow-warning: ${field.crab.outlinedShadowWarning};
-        --token-semantic-field-filled-border-radius: ${field.crab.filledBorderRadius};
-        --token-semantic-field-filled-border-width: ${field.crab.filledBorderWidth};
-        --token-semantic-field-filled-background-color: ${field.crab.filledBackgroundColor};
-        --token-semantic-field-filled-background-color-hover: ${field.crab.filledBackgroundColorHover};
-        --token-semantic-field-filled-border-color: ${field.crab.filledBorderColor};
-        --token-semantic-field-filled-border-color-hover: ${field.crab.filledBorderColorHover};
-        --token-semantic-field-filled-border-color-focus: ${field.crab.filledBorderColorFocus};
-        --token-semantic-field-filled-shadow-focus: ${field.crab.filledShadowFocus};
-        --token-semantic-field-filled-shadow-error: ${field.crab.filledShadowError};
-        --token-semantic-field-filled-shadow-warning: ${field.crab.filledShadowWarning};
-        --token-semantic-field-support-padding-inline: ${field.crab.supportPaddingInline};
-        --token-semantic-field-disabled-color: ${field.crab.disabledColor};
-        --token-semantic-field-disabled-border-color: ${field.crab.disabledBorderColor};
-        --token-semantic-field-disabled-filled-border-color: ${field.crab.disabledFilledBorderColor};
-        --token-semantic-field-disabled-filled-background: ${field.crab.disabledFilledBackground};
-        --token-semantic-field-input-multiline-padding-block: ${field.crab.inputMultilinePaddingBlock};
-        --token-semantic-field-input-multiline-filled-padding-top: ${field.crab.inputMultilineFilledPaddingTop};
-        --token-semantic-field-input-multiline-filled-padding-bottom: ${field.crab.inputMultilineFilledPaddingBottom};
-        --token-semantic-field-multiline-small-min-height: ${field.crab.multiline.small.minHeight};
-        --token-semantic-field-multiline-small-padding-inline: ${field.crab.multiline.small.paddingInline};
-        --token-semantic-field-multiline-small-padding-block: ${field.crab.multiline.small.paddingBlock};
-        --token-semantic-field-multiline-small-filled-padding-top: ${field.crab.multiline.small.filledPaddingTop};
-        --token-semantic-field-multiline-small-filled-padding-bottom: ${field.crab.multiline.small.filledPaddingBottom};
-        --token-semantic-field-multiline-medium-min-height: ${field.crab.multiline.medium.minHeight};
-        --token-semantic-field-multiline-medium-padding-inline: ${field.crab.multiline.medium.paddingInline};
-        --token-semantic-field-multiline-medium-padding-block: ${field.crab.multiline.medium.paddingBlock};
-        --token-semantic-field-multiline-medium-filled-padding-top: ${field.crab.multiline.medium.filledPaddingTop};
-        --token-semantic-field-multiline-medium-filled-padding-bottom: ${field.crab.multiline.medium.filledPaddingBottom};
-        --token-semantic-field-multiline-large-min-height: ${field.crab.multiline.large.minHeight};
-        --token-semantic-field-multiline-large-padding-inline: ${field.crab.multiline.large.paddingInline};
-        --token-semantic-field-multiline-large-padding-block: ${field.crab.multiline.large.paddingBlock};
-        --token-semantic-field-multiline-large-filled-padding-top: ${field.crab.multiline.large.filledPaddingTop};
-        --token-semantic-field-multiline-large-filled-padding-bottom: ${field.crab.multiline.large.filledPaddingBottom};
     }
 
     [data-theme="dark"],
@@ -318,6 +235,14 @@ globalStyle`
         --token-semantic-color-fill-inactive: ${color.dark.fill.inactive};
         --token-semantic-color-fill-active: ${color.dark.fill.active};
         --token-semantic-shadow-focus-ring: ${color.dark.focusShadow};
+    }
+
+    /* Reset shared geometry at every mode boundary, including nested providers. */
+    :root,
+    [data-theme="light"],
+    [data-theme="dark"],
+    [data-crab-design="crab"][data-theme="light"],
+    [data-crab-design="crab"][data-theme="dark"] {
         --token-semantic-radius-md: ${shape.crab.radius.md};
         --token-semantic-radius-xl: ${shape.crab.radius.xl};
         --token-semantic-shape-control: ${shape.crab.shape.control};

@@ -2,6 +2,60 @@ import { px } from "./geometry.js";
 import { css, cx } from "@crab-dev/css";
 import token, { vars } from "./token.js";
 
+// Native autofocus only runs once per document. Focus each newly mounted
+// cell editor, including keyboard navigation and editors in a shadow root.
+function focusCellEditor(host: HTMLDivElement | null) {
+    if (!host) return;
+    queueMicrotask(() => {
+        if (!host.isConnected || host.matches(':focus-within')) return;
+        host.querySelector<HTMLElement>(
+            'input:not(:disabled):not([type="hidden"]), textarea:not(:disabled), select:not(:disabled), [contenteditable="true"], [role="combobox"][tabindex]',
+        )?.focus({ preventScroll: true });
+    });
+}
+
+// LineEdit can expose its control through a display:contents field wrapper.
+const editorStyle = css`
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    font: inherit;
+
+    /* A single editor replaces its cell. Row editors need separation. */
+    &:not([data-table-cell-editing]) { padding: 3px 4px; }
+
+    &[data-table-cell-editing] > *,
+    &[data-table-cell-editing] > * > [data-appearance],
+    &[data-table-cell-editing] [role="combobox"][data-appearance] {
+        height: 100%;
+        border-radius: 0;
+    }
+
+    /* Carry the editor height through Select's field and layout grids.
+       The separate listbox keeps its own intrinsic dimensions. */
+    & > [data-appearance], & > * > [data-appearance],
+    & > * :has([role="combobox"][data-appearance]),
+    & [role="combobox"][data-appearance] {
+        min-height: 0;
+        height: 100%;
+    }
+
+    & > *, & > * > [data-appearance] {
+        box-sizing: border-box;
+        min-width: 0;
+        width: 100%;
+        min-height: 0;
+        max-height: 100%;
+    }
+
+    & input, & textarea, & select {
+        font-size: inherit;
+        font-family: inherit;
+    }
+`;
+
 const rowEditingCellStyle = css`
     background-color: ${token['row-edit'].row["background-color"]};
 `;
@@ -304,9 +358,10 @@ function TableCell<T extends Row>({
 
     // 如果父级在编辑过程中关掉了 editType / 移除了 editRender，
     // isEditing 不会自动复位 —— 必须主动同步，否则该格永远卡在"既看不到编辑器、双击也进不去"的死态
-    const canEdit = column.editRender != null && editType === "cell";
+    const permitted = column.editRender != null && column.canEdit?.(row) !== false;
+    const canEdit = permitted && editType === "cell";
     // 行编辑模式：该列有 editRender 且当前行处于行编辑态
-    const isRowEditActive = isRowEditing === true && column.editRender != null;
+    const isRowEditActive = isRowEditing === true && permitted;
     const plainCell = !isSkipCell && !treeNode && !mergeCell && !column.render && !canEdit && !isRowEditActive;
     useLayoutEffect(() => {
         if (isEditing && !canEdit) {
@@ -555,7 +610,7 @@ function TableCell<T extends Row>({
                     if (e.key === 'Tab') {
                         e.preventDefault();
                         e.stopPropagation();
-                        (e.currentTarget.ownerDocument.activeElement as HTMLElement | null)?.blur?.();
+                        (e.target as HTMLElement).blur?.();
                         onCellEditNavigate?.(rowIndex, columnIndex, e.shiftKey ? 'tab-backward' : 'tab-forward');
                     } else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey) {
                         const ElementConstructor = e.currentTarget.ownerDocument.defaultView?.Element;
@@ -564,7 +619,7 @@ function TableCell<T extends Row>({
                             && e.target.closest('textarea, button, select, input[type="button"], input[type="submit"], input[type="reset"]')) return;
                         e.preventDefault();
                         e.stopPropagation();
-                        (e.currentTarget.ownerDocument.activeElement as HTMLElement | null)?.blur?.();
+                        (e.target as HTMLElement).blur?.();
                         onCellEditNavigate?.(rowIndex, columnIndex, e.shiftKey ? 'shift-enter' : 'enter');
                     }
                 }
@@ -575,25 +630,19 @@ function TableCell<T extends Row>({
             if (mergedSize) {
                 return (
                     <div
-                        className={cx(css`
+                        className={cx(editorStyle, css`
                             position: absolute;
                             z-index: 3;
                             top: 0;
                             left: 0;
                             box-sizing: border-box;
                             background-color: ${token.cell['background-color']};
-                            font-size: inherit;
-                            font-family: inherit;
-                            & input, & textarea, & select {
-                                font-size: inherit;
-                                font-family: inherit;
-                            }
                         `, getBorderStyle(fixed, isLastColumn))}
                         style={{
                             width: px(mergedSize.width),
                             height: px(mergedSize.height)
                         }}
-                        key="editor" onKeyDown={handleEditKeyDown}
+                        key="editor" ref={isRowEditActive ? undefined : focusCellEditor} onKeyDown={handleEditKeyDown}
                         data-table-cell-editing={!isRowEditActive || undefined}
                     >
                         {editorElement}
@@ -603,17 +652,8 @@ function TableCell<T extends Row>({
             // 普通单元格：用 wrapper 把字体属性透传给内部表单元素
             return (
                 <div
-                    className={css`
-                        width: 100%;
-                        height: 100%;
-                        font-size: inherit;
-                        font-family: inherit;
-                        & input, & textarea, & select {
-                            font-size: inherit;
-                            font-family: inherit;
-                        }
-                    `}
-                    key="editor" onKeyDown={handleEditKeyDown}
+                    className={editorStyle}
+                    key="editor" ref={isRowEditActive ? undefined : focusCellEditor} onKeyDown={handleEditKeyDown}
                     data-table-cell-editing={!isRowEditActive || undefined}
                 >
                     {editorElement}

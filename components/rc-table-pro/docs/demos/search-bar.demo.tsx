@@ -1,12 +1,14 @@
+import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
+import LineEdit from '@crab-dev/rc-line-edit';
 export const meta = {
     title: "全局关键字搜索",
-    description: "showSearchBar=true 在表格顶部显示内置搜索栏，输入关键字后所有可见列匹配到的文字会高亮显示，并支持上一个 / 下一个导航。DataTypeLoader.getSearchText 可为枚举等类型自定义匹配文本。",
+    description: "showSearchBar=true 在表格顶部显示内置搜索栏，输入关键字后所有可见列匹配到的文字会高亮显示，并支持上一个 / 下一个导航。extensions.table.getSearchText 可为枚举等类型自定义匹配文本。",
 };
 
 import { css } from "@crab-dev/css";
 import token from '@crab-dev/rc-token-semantic';
-import TablePro from "../../src/table.js";
-import type { DataTypeLoader, ProtocolColumnType } from "../../src/types.js";
+import TablePro, { useTableDataSource } from "@crab-dev/rc-table-pro";
+import type { ProtocolColumnType } from "@crab-dev/rc-table-pro";
 import type { Row } from "@crab-dev/rc-table";
 
 interface BookRow extends Row {
@@ -66,46 +68,48 @@ const COLUMNS: ProtocolColumnType[] = [
 const inStockStyle = css`color: ${token.color.feedback.success.text};`;
 const outOfStockStyle = css`color: ${token.color.feedback.error.text};`;
 
-const TYPE_LOADERS: DataTypeLoader<BookRow>[] = [
-    { name: "text",   render: undefined, editRender: undefined, filterEditor: undefined },
-    { name: "number", render: undefined, editRender: undefined, filterEditor: undefined },
+const dataTypes: DataTypeItem<BookRow>[] = [
     {
         name: "category",
-        render: ({ row, column }) => {
-            const field = String(column.name).replace(/^\$\./, "") as keyof BookRow["dataRef"];
-            const s = String((row as BookRow).dataRef[field] ?? "");
-            return CATEGORY_LABEL[s] ?? s;
-        },
-        editRender: undefined,
-        filterEditor: undefined,
-        // 搜索时同时匹配中文标签和英文 key（getSearchText 接收 row）
-        getSearchText: (row) => {
-            const s = String((row as BookRow).dataRef.category ?? "");
-            return `${s} ${CATEGORY_LABEL[s] ?? ""}`;
+        editor: LineEdit,
+        extensions: {
+            table: {
+                render: ({ row, column }) => {
+                    const field = String(column.name).replace(/^\$\./, "") as keyof BookRow["dataRef"];
+                    const s = String((row as BookRow).dataRef[field] ?? "");
+                    return CATEGORY_LABEL[s] ?? s;
+                },
+                getSearchText: (row) => {
+                    const s = String((row as BookRow).dataRef.category ?? "");
+                    return `${s} ${CATEGORY_LABEL[s] ?? ""}`;
+                },
+            },
         },
     },
     {
         name: "stock",
-        render: ({ row, column }) => {
-            const field = String(column.name).replace(/^\$\./, "") as keyof BookRow["dataRef"];
-            const inStock = Boolean((row as BookRow).dataRef[field]);
-            return (
-                <span className={inStock ? inStockStyle : outOfStockStyle}>
-                    {inStock ? "有货" : "缺货"}
-                </span>
-            );
+        editor: LineEdit,
+        extensions: {
+            table: {
+                render: ({ row, column }) => {
+                    const field = String(column.name).replace(/^\$\./, "") as keyof BookRow["dataRef"];
+                    const inStock = Boolean((row as BookRow).dataRef[field]);
+                    return (
+                        <span className={inStock ? inStockStyle : outOfStockStyle}>
+                            {inStock ? "有货" : "缺货"}
+                        </span>
+                    );
+                },
+                getSearchText: (row) => ((row as BookRow).dataRef.inStock ? "有货" : "缺货"),
+            },
         },
-        editRender: undefined,
-        filterEditor: undefined,
-        // 搜索时用中文标签匹配
-        getSearchText: (row) => ((row as BookRow).dataRef.inStock ? "有货" : "缺货"),
     },
 ];
 
-const fetchColumns = (): Promise<ProtocolColumnType[]> =>
+const loadColumns = (): Promise<ProtocolColumnType[]> =>
     new Promise((resolve) => setTimeout(() => resolve(COLUMNS), 150));
 
-const fetchData = (): Promise<BookRow[]> =>
+const loadRows = (): Promise<BookRow[]> =>
     new Promise((resolve) => setTimeout(() => resolve(ALL_ROWS), 200));
 
 const containerStyle = css`
@@ -113,14 +117,18 @@ const containerStyle = css`
     height: 440px;
 `;
 
-const SearchBarDemo = () => (
-    <TablePro<BookRow>
-        className={containerStyle}
-        fetchColumns={fetchColumns}
-        fetchData={fetchData}
-        typeLoaders={TYPE_LOADERS}
-        showSearchBar
-    />
-);
+const SearchBarDemo = () => {
+    const dataSource = useTableDataSource(loadRows);
+    return (
+        <DataType types={dataTypes}>
+            <TablePro<BookRow>
+                className={containerStyle}
+                columns={loadColumns}
+                dataSource={dataSource}
+                showSearchBar
+            />
+        </DataType>
+    );
+};
 
 export default SearchBarDemo;

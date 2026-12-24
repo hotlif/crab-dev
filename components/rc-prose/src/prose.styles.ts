@@ -56,12 +56,12 @@ export const baseStyle = css`
     overflow-wrap: break-word;
 
     /* ── 段落 ── */
-    & :where([class~="lead"]):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(.lead):not(:where(.not-prose, .not-prose *)) {
         color: ${token['lead']['color']};
     }
 
     /* ── 链接 ── */
-    & :where(a):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(a):not(:where(.not-prose, .not-prose *)) {
         color: ${token.link.color};
         text-decoration: underline;
         font-weight: ${token['a']['font-weight']};
@@ -86,126 +86,124 @@ export const baseStyle = css`
     }
 
     /* ── 粗体 ── */
-    & :where(strong):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(strong):not(:where(.not-prose, .not-prose *)) {
         color: ${token.strong.color};
         font-weight: ${token['strong']['font-weight']};
     }
 
-    & :where(a strong):not(:where([class~="not-prose"], [class~="not-prose"] *)),
-    & :where(blockquote strong):not(:where([class~="not-prose"], [class~="not-prose"] *)),
-    & :where(thead th strong):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(a strong, blockquote strong, thead th strong):not(:where(.not-prose, .not-prose *)) {
         color: inherit;
     }
 
     /* ── 列表 ── */
-    & :where(ol):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(ol):not(:where(.not-prose, .not-prose *)) {
         list-style-type: decimal;
     }
 
-    & :where(ol[type="A"]):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(ol[type="A"]):not(:where(.not-prose, .not-prose *)) {
         list-style-type: upper-alpha;
     }
 
-    & :where(ol[type="a"]):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(ol[type="a"]):not(:where(.not-prose, .not-prose *)) {
         list-style-type: lower-alpha;
     }
 
-    & :where(ol[type="A" s]):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(ol[type="A" s]):not(:where(.not-prose, .not-prose *)) {
         list-style-type: upper-alpha;
     }
 
-    & :where(ol[type="a" s]):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(ol[type="a" s]):not(:where(.not-prose, .not-prose *)) {
         list-style-type: lower-alpha;
     }
 
-    & :where(ol[type="I"]):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(ol[type="I"]):not(:where(.not-prose, .not-prose *)) {
         list-style-type: upper-roman;
     }
 
-    & :where(ol[type="i"]):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(ol[type="i"]):not(:where(.not-prose, .not-prose *)) {
         list-style-type: lower-roman;
     }
 
-    & :where(ol[type="I" s]):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(ol[type="I" s]):not(:where(.not-prose, .not-prose *)) {
         list-style-type: upper-roman;
     }
 
-    & :where(ol[type="i" s]):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(ol[type="i" s]):not(:where(.not-prose, .not-prose *)) {
         list-style-type: lower-roman;
     }
 
-    & :where(ol[type="1"]):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(ol[type="1"]):not(:where(.not-prose, .not-prose *)) {
         list-style-type: decimal;
     }
 
-    & :where(ul):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(ul):not(:where(.not-prose, .not-prose *)) {
         list-style-type: disc;
     }
 
-    & :where(ol > li):not(:where([class~="not-prose"], [class~="not-prose"] *))::marker {
+    & :where(ol > li):not(:where(.not-prose, .not-prose *))::marker {
         font-weight: ${token['marker']['font-weight']};
         color: ${token.list.counter.color};
     }
 
-    & :where(ul > li):not(:where([class~="not-prose"], [class~="not-prose"] *))::marker {
+    & :where(ul > li):not(:where(.not-prose, .not-prose *))::marker {
         color: ${token.list.bullet.color};
     }
 
     /* ── 标题 ── */
-    & :where(h1):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(h1):not(:where(.not-prose, .not-prose *)) {
         color: ${token.heading.color};
         font-weight: ${token['h1']['font-weight']};
     }
 
-    & :where(h1 strong):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(h1 strong):not(:where(.not-prose, .not-prose *)) {
         font-weight: 900;
         color: inherit;
     }
 
-    & :where(h2):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(h2):not(:where(.not-prose, .not-prose *)) {
         color: ${token.heading.color};
         font-weight: ${token['h2']['font-weight']};
     }
 
-    & :where(h2 strong):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(h2 strong):not(:where(.not-prose, .not-prose *)) {
         font-weight: 800;
         color: inherit;
     }
 
-    & :where(h3):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(h3):not(:where(.not-prose, .not-prose *)) {
         color: ${token.heading.color};
         font-weight: ${token['h3']['font-weight']};
     }
 
-    & :where(h3 strong):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(h3 strong):not(:where(.not-prose, .not-prose *)) {
         font-weight: 700;
         color: inherit;
     }
 
-    & :where(h4):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(h4):not(:where(.not-prose, .not-prose *)) {
         color: ${token.heading.color};
         font-weight: ${token['h4']['font-weight']};
     }
 
-    & :where(h4 strong):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(h4 strong):not(:where(.not-prose, .not-prose *)) {
         font-weight: 700;
         color: inherit;
     }
 
     /* ── dt ── */
-    & :where(dt):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(dt):not(:where(.not-prose, .not-prose *)) {
         color: ${token.heading.color};
         font-weight: ${token['dt']['font-weight']};
     }
 
     /* ── 分隔线 ── */
-    & :where(hr):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(hr):not(:where(.not-prose, .not-prose *)) {
         border-color: ${token.hr["border-color"]};
         border-top-width: 1px;
     }
 
     /* ── 引用 ── */
-    & :where(blockquote):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(blockquote):not(:where(.not-prose, .not-prose *)) {
         font-weight: ${token['blockquote']['font-weight']};
         color: ${token.blockquote.color};
         border-inline-start: 0.25rem solid ${token.blockquote["border-color"]};
@@ -214,13 +212,13 @@ export const baseStyle = css`
 
     /* Programming syntax keeps its reading order inside an RTL article.
        Isolation also prevents surrounding punctuation joining the code run. */
-    & :where(pre, code):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(pre, code):not(:where(.not-prose, .not-prose *)) {
         direction: ltr;
         unicode-bidi: isolate;
     }
 
     /* ── 行内代码 ── */
-    & :where(code):not(:where(pre code, [class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(code):not(:where(pre code, .not-prose, .not-prose *)) {
         border: 0;
         font-family: monospace;
         line-height: inherit;
@@ -230,18 +228,12 @@ export const baseStyle = css`
         border-radius: ${token.code['border-radius']};
     }
 
-    & :where(a code):not(:where([class~="not-prose"], [class~="not-prose"] *)),
-    & :where(h1 code):not(:where([class~="not-prose"], [class~="not-prose"] *)),
-    & :where(h2 code):not(:where([class~="not-prose"], [class~="not-prose"] *)),
-    & :where(h3 code):not(:where([class~="not-prose"], [class~="not-prose"] *)),
-    & :where(h4 code):not(:where([class~="not-prose"], [class~="not-prose"] *)),
-    & :where(blockquote code):not(:where([class~="not-prose"], [class~="not-prose"] *)),
-    & :where(thead th code):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(a code, h1 code, h2 code, h3 code, h4 code, blockquote code, thead th code):not(:where(.not-prose, .not-prose *)) {
         color: inherit;
     }
 
     /* ── 代码块 ── */
-    & :where(pre):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(pre):not(:where(.not-prose, .not-prose *)) {
         border: 0;
         text-align: start;
         font-family: monospace;
@@ -251,7 +243,7 @@ export const baseStyle = css`
         font-weight: ${token['pre']['font-weight']};
     }
 
-    & :where(pre code):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(pre code):not(:where(.not-prose, .not-prose *)) {
         background-color: transparent;
         border-width: 0;
         border-radius: 0;
@@ -264,7 +256,7 @@ export const baseStyle = css`
     }
 
     /* ── 键盘 ── */
-    & :where(kbd):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(kbd):not(:where(.not-prose, .not-prose *)) {
         font: inherit;
         font-weight: ${token['kbd']['font-weight']};
         border: 0;
@@ -274,7 +266,7 @@ export const baseStyle = css`
     }
 
     /* ── 表格 ── */
-    & :where(table):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(table):not(:where(.not-prose, .not-prose *)) {
         width: 100%;
         table-layout: auto;
         border-collapse: separate;
@@ -284,56 +276,52 @@ export const baseStyle = css`
         overflow: hidden;
     }
 
-    & :where(thead):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(thead):not(:where(.not-prose, .not-prose *)) {
         background-color: ${token.table.heading["background-color"]};
     }
 
-    & :where(thead th):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(thead th):not(:where(.not-prose, .not-prose *)) {
         color: ${token.heading.color};
         font-weight: ${token['th']['font-weight']};
         vertical-align: bottom;
         border-bottom: 1px solid ${token.table.heading["border-color"]};
     }
 
-    & :where(tbody tr:not(:last-child) > th):not(:where([class~="not-prose"], [class~="not-prose"] *)),
-    & :where(tbody tr:not(:last-child) > td):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(tbody tr:not(:last-child) > th, tbody tr:not(:last-child) > td):not(:where(.not-prose, .not-prose *)) {
         border-bottom: 1px solid ${token.table.cell["border-color"]};
     }
 
-    & :where(tbody td):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(tbody td):not(:where(.not-prose, .not-prose *)) {
         vertical-align: baseline;
     }
 
-    & :where(tfoot > tr:first-child > th):not(:where([class~="not-prose"], [class~="not-prose"] *)),
-    & :where(tfoot > tr:first-child > td):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(tfoot > tr:first-child > th, tfoot > tr:first-child > td):not(:where(.not-prose, .not-prose *)) {
         border-top: 1px solid ${token.table.heading["border-color"]};
     }
 
-    & :where(tfoot td):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(tfoot td):not(:where(.not-prose, .not-prose *)) {
         vertical-align: top;
     }
 
-    & :where(th):not(:where([class~="not-prose"], [class~="not-prose"] *)),
-    & :where(td):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(th, td):not(:where(.not-prose, .not-prose *)) {
         text-align: start;
     }
 
     /* ── 媒体 ── */
-    & :where(picture):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(picture):not(:where(.not-prose, .not-prose *)) {
         display: block;
     }
 
-    & :where(img):not(:where([class~="not-prose"], [class~="not-prose"] *)),
-    & :where(video):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(img, video):not(:where(.not-prose, .not-prose *)) {
         max-width: 100%;
     }
 
-    & :where(figure > *):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(figure > *):not(:where(.not-prose, .not-prose *)) {
         margin-top: 0;
         margin-bottom: 0;
     }
 
-    & :where(figcaption):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    & :where(figcaption):not(:where(.not-prose, .not-prose *)) {
         color: ${token.caption.color};
     }
 `;

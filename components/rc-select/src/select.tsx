@@ -1,7 +1,7 @@
 import { useConfig, useLocale } from '@crab-dev/rc-config-provider';
 import RcDropdownContainer, { type DropdownOpenChangeDetails } from "@crab-dev/rc-dropdown-container";
 import { css } from "@crab-dev/css";
-import semanticToken from "@crab-dev/rc-token-semantic";
+import semanticToken from "@crab-dev/rc-token-semantic/token";
 import { bind, mergeProps, useId, useRef, useState, type HTMLAttributes } from "@crab-dev/aot-dom";
 import { FieldMessage, useFieldA11y } from "@crab-dev/rc-hooks/internal";
 import { useControllableValue } from "@crab-dev/rc-hooks";

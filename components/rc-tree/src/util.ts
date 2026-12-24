@@ -235,15 +235,28 @@ export class TreeDataUtil {
  * @returns 准备加载的节点数组，包括它们的子节点。
  */
 export const getLoadReadyTreeNodeData = (parent: Node | null, loadReadyNodeData: Node[]): Node[] => {
+    const children = new Map<Node['id'] | undefined, Node[]>();
+    for (const node of loadReadyNodeData) {
+        const key = node.parent?.id;
+        const group = children.get(key);
+        if (group) group.push(node);
+        else children.set(key, [node]);
+    }
     const result: Node[] = [];
-    const datas = loadReadyNodeData.filter(element => element.parent?.id === parent?.id).sort(sortRules);
-    datas.forEach(element => {
-        result.push(element);
-        const child = loadReadyNodeData.filter(childElement => childElement.parent?.id === element?.id);
-        if (child.length > 0) {
-            result.push(...getLoadReadyTreeNodeData(element, loadReadyNodeData));
-        }
-    });
+    const stack: Node[] = [];
+    function pushChildren(key?: Node['id']) {
+        const group = children.get(key);
+        if (!group) return;
+        children.delete(key);
+        group.sort(sortRules);
+        for (let i = group.length - 1; i >= 0; i--) stack.push(group[i]);
+    }
+    pushChildren(parent?.id);
+    while (stack.length) {
+        const node = stack.pop()!;
+        result.push(node);
+        pushChildren(node.id);
+    }
     return result;
 }
 
@@ -268,15 +281,10 @@ export const getTreeNodeDepth = (node: Node): number => {
  * @returns 如果 target 是 parent 的子孙节点，则返回 true，否则返回 false
  */
 export const belongsToNode = (parent: Node, target: Node): boolean => {
-    if (target.parent == null) {
-        return false;
-    } else if (target.parent?.id === parent.id) {
-        return true;
-    } else if(target.parent) {
-        return belongsToNode(parent, target.parent)
-    } else {
-        return false;
+    for (let ancestor = target.parent; ancestor; ancestor = ancestor.parent) {
+        if (ancestor.id === parent.id) return true;
     }
+    return false;
 }
 
 /**
@@ -284,10 +292,18 @@ export const belongsToNode = (parent: Node, target: Node): boolean => {
  */
 export const getDescendantIds = (node: Node, treeData: Node[]): Node["id"][] => {
     const result: Node["id"][] = [];
+    const groups = new Map<Node['id'], Node[]>();
+    for (const child of treeData) {
+        if (!child.parent) continue;
+        const group = groups.get(child.parent.id) ?? [];
+        group.push(child);
+        groups.set(child.parent.id, group);
+    }
     const stack = [node];
     while (stack.length > 0) {
         const current = stack.pop()!;
-        const children = treeData.filter(n => n.parent?.id === current.id);
+        const children = groups.get(current.id) ?? [];
+        groups.delete(current.id);
         children.forEach(child => {
             result.push(child.id);
             stack.push(child);
@@ -301,16 +317,19 @@ export const getDescendantIds = (node: Node, treeData: Node[]): Node["id"][] => 
  * FOLDER 节点中：有后代在 checkedKeys 里但自身不在 → 半选。
  */
 export const getHalfCheckedKeys = (checkedKeys: Node["id"][], treeData: Node[]): Node["id"][] => {
-    const checkedSet = new Set(checkedKeys);
-    const halfChecked: Node["id"][] = [];
-    treeData.filter(n => n.type === NodeType.FOLDER).forEach(folder => {
-        if (checkedSet.has(folder.id)) return;
-        const descendants = getDescendantIds(folder, treeData);
-        if (descendants.some(id => checkedSet.has(id))) {
-            halfChecked.push(folder.id);
+    if (!checkedKeys.length) return [];
+    const checked = new Set(checkedKeys);
+    const index = new Map(treeData.map(node => [node.id, node]));
+    const ancestors = new Set<Node['id']>();
+    for (const id of checked) {
+        let parent = index.get(id)?.parent;
+        while (parent && !ancestors.has(parent.id)) {
+            ancestors.add(parent.id);
+            parent = index.get(parent.id)?.parent;
         }
-    });
-    return halfChecked;
+    }
+    return treeData.filter(node => node.type === NodeType.FOLDER && !checked.has(node.id) && ancestors.has(node.id))
+        .map(node => node.id);
 };
 
 export const loadDataFunc = async ({

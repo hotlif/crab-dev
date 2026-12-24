@@ -1,0 +1,32 @@
+{
+    "id": "rc-tree-pro",
+    "title": "TreePro 高级树",
+    "summary": "按部门查找门店和负责人。",
+    "prerequisite": "安装 TreePro。",
+    "steps": [
+        {
+            "id": "step-1",
+            "title": "展示门店目录",
+            "goal": "通过 parentId 建立区域与门店的层级关系。",
+            "why": "静态记录适合规模较小的目录。",
+            "instruction": "展开华东运营中心。",
+            "expected": "下方显示杭州滨江店。",
+            "changes": ["将静态记录传入 useTreeDataSource。"],
+            "source": "rc-tree-pro/step-1.tsx"
+        },
+        {
+            "id": "step-2",
+            "title": "分层读取与搜索",
+            "goal": "在未加载的目录里查找门店。",
+            "why": "搜索接口返回祖先，用户能直接看到门店所属区域。",
+            "instruction": "输入滨江并等待搜索结果。",
+            "expected": "区域自动展开并显示杭州滨江店。",
+            "changes": ["使用 query 和 search 模拟目录接口。"],
+            "source": "rc-tree-pro/step-2.tsx"
+        }
+    ],
+    "faq": [
+        {"question": "空目录会重复请求吗？", "answer": "成功的空结果也会缓存。调用 dataSource.reload() 可清除缓存。"},
+        {"question": "为什么搜索时不能拖动？", "answer": "搜索结果通常只包含部分兄弟节点。清空搜索后再调整完整顺序。"}
+    ]
+}

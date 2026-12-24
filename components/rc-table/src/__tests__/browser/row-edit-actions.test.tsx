@@ -278,6 +278,9 @@ describe('Table row-edit action states with actual CSS', () => {
                     const grid = required<HTMLElement>(view.container, '[role="grid"]');
                     const actions = required<HTMLElement>(grid, '[data-table-row-edit-actions]');
                     const [confirm, discard] = Array.from(actions.querySelectorAll<HTMLButtonElement>('button'));
+                    const frame = required<HTMLElement>(grid, '[data-table-row-editing] > [aria-hidden]:first-child');
+                    expect(getComputedStyle(frame).borderRadius).toBe('0px');
+                    expect(parseFloat(getComputedStyle(actions).borderBottomLeftRadius)).toBeGreaterThan(0);
                     const initialFixedGeometry = readFixedColumnGeometry(grid);
                     assertEditingRowColumnGeometry(grid);
                     expect(confirm.textContent).toBe('确定');
