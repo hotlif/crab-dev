@@ -20,6 +20,23 @@ async function expectEditorFits(input, mode) {
     }, mode)).toBe(true);
 }
 
+async function replaceWithIme(page, input, text) {
+    // Use real keyboard events: fill() would move focus to a broken editor.
+    await expect(input).toBeFocused();
+    await page.keyboard.press('Control+a');
+    await page.keyboard.press('Backspace');
+    await expect(input).toHaveValue('');
+    const session = await page.context().newCDPSession(page);
+    try {
+        await session.send('Input.imeSetComposition', { text: 'nan', selectionStart: 3, selectionEnd: 3 });
+        await session.send('Input.insertText', { text });
+    } finally {
+        await session.detach();
+    }
+    await expect(input).toHaveValue(text);
+    await expect(input).toBeFocused();
+}
+
 export const core = [
     scenario('rc-tree-pro', 'virtual', '按需定位百万份凭证且只挂载可视行', async root => {
         await root.getByText('定位末份凭证').click();
@@ -485,12 +502,18 @@ export const core = [
         const input = root.getByLabel('配送指引', { exact: true });
         await cell.dblclick();
         await expectEditorFits(input, 'cell');
+        await expect(input).toBeFocused();
         await input.fill('临时修改');
         await input.press('Escape');
         await cell.dblclick();
         await expect(input).toHaveValue('请走北侧货梯');
-        await input.fill('请走南侧货梯');
-        await input.press('Enter');
+        await replaceWithIme(page, input, '请走南侧货梯');
+        await page.keyboard.press('Enter');
+        const next = root.locator('[data-row-index="1"] input');
+        await expect(next).toBeFocused();
+        await page.keyboard.type('abc');
+        await expect(next).toHaveValue('到店前联系值班经理abc');
+        await page.keyboard.press('Escape');
         await expect(root.getByText('请走南侧货梯')).toBeVisible();
     }),
     scenario('rc-table', 'row-edit', '值班交接取消整行草稿后同时提交两列', async (root, page) => {
@@ -520,7 +543,7 @@ export const core = [
         await input.fill('临时改道');
         await input.press('Escape');
         await cell.dblclick();
-        await input.fill('北门卸货');
+        await replaceWithIme(page, input, '北门卸货');
         await input.press('Enter');
         await root.getByRole('button', { name: '保存备注' }).click();
         await expect(root.locator('output')).toHaveText('配送备注已保存');
