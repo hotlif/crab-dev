@@ -2,7 +2,7 @@ import { beforeAll, afterEach, describe, expect, it, mock } from "@crab-dev/wake
 import { render, fireEvent, screen } from "@crab-dev/wake/test/dom";
 import type { HTMLAttributes, Child } from "@crab-dev/aot-dom";
 import { useRef, useState } from "@crab-dev/aot-dom";
-import type { VirtualHandle } from '@crab-dev/rc-virtual';
+import type { VirtualAxis, VirtualHandle } from '@crab-dev/rc-virtual';
 import type { Ref } from '@crab-dev/aot-dom';
 
 // Mock @crab-dev/rc-virtual
@@ -11,7 +11,7 @@ interface MockVirtualProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
     renderRows?: (range: [number, number]) => Child;
     viewportHeight?: number;
     viewportWidth?: number;
-    gridTemplateRows?: number[];
+    gridTemplateRows?: VirtualAxis;
     gridTemplateColumns?: number[];
 }
 let coarsePointer = false;
@@ -25,7 +25,8 @@ mock.module("@crab-dev/rc-virtual", () => ({
             gridTemplateColumns: _columns, onWheel: _wheel, gridRef: _ref, ...rest } = props;
         return <div data-testid="rc-virtual" style={{ height: viewportHeight + 'px', width: viewportWidth + 'px' }} {...rest}>
             {() => {
-                virtualRows = props.gridTemplateRows ?? [];
+                const axis = props.gridTemplateRows ?? [];
+                virtualRows = Array.isArray(axis) ? axis : Array<number>(axis.count).fill(axis.itemSize);
                 return props.renderRows?.([0, virtualRows.length - 1]) ?? [];
             }}
         </div>;

@@ -1,0 +1,36 @@
++++
+title = "TreePro 高级树"
+description = "支持按需加载、服务端搜索与拖拽排序的虚拟树。"
+kind = "component"
+status = "experimental"
++++
+
+# TreePro 高级树
+
+通过 useTreeDataSource 加载数据。需要从外部控制选中、展开和定位时，再传入 useTreePro 创建的 tree 实例。
+
+[打开组件工作台](/components/rc-tree-pro/workbench/)
+
+## 代码演示
+
+<Demos glob="./demos/*.demo.tsx" columns={1} />
+
+## 使用注意事项
+
+凭证示例用 `tree.locate([482, "P-0482-0396"])` 指定从档案箱到凭证的路径。先加载目录，再读取目标箱，观察当前数据集数量。百万份代表可检索总量，虚拟滚动只处理已展开的节点。
+
+- 静态 JSON 数组和异步函数均按完整列表处理。每条记录用 id 和 parentId 描述关系，根节点省略 parentId。id 在整棵树内唯一。
+- 分层加载时传入包含 query 的对象。根层传 null，目录传节点 id。每次只返回一层，未加载的目录标记 hasChildren。请求失败后重新展开可重试。调用 dataSource.reload() 清空缓存重新读取根层。
+- 配置 search 后由服务端搜索全树，返回匹配记录和去重后的所有祖先。请求支持 AbortSignal。省略 search 时仅搜索已载入的记录。清空输入恢复原目录。搜索期间禁用写入，使用 tree.locate(path) 可沿真实路径加载并定位原节点。
+- 拖拽到上沿、下沿或目录内部，对应 before、after、inside。拖入目录时先读取目录，再追加到末尾。服务端应校验操作权限和父子关系，在一次事务中保存父级和同级顺序。保存失败须抛出异常，界面会保留原顺序。
+- 数据源为接口对象时，仅配置了对应方法才会执行写入。写入返回布尔值，使用 dataSource.error 获取异常。勾选联动仅覆盖已加载节点。
+- 所有树均使用虚拟滚动。设置高度限制可见区域，按目录分批请求数据可减少内存占用。编辑器通过 DataType 注册，使用 extensions.tree.render 定制展示，编辑器需支持 defaultValue、onValueChange、onKeyDown 和 onBlur。
+
+## API
+
+<API source="../src/types.ts" symbol="TreeProProps" component="TreePro" />
+<API source="../src/types.ts" symbol="TreeRecord" component="TreeRecord" />
+<API source="../src/types.ts" symbol="TreeDataSourceOptions" component="TreeDataSourceOptions" />
+<API source="../src/types.ts" symbol="TreeMove" component="TreeMove" />
+<API source="../src/types.ts" symbol="TreeDataSourceState" component="TreeDataSource" />
+<API source="../src/types.ts" symbol="TreeState" component="TreeProInstance" />
