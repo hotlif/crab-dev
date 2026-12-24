@@ -9,8 +9,15 @@ const editorStyle = css`
     box-sizing: border-box;
     width: 100%;
     height: 100%;
-    padding: 3px 4px;
     font: inherit;
+
+    /* A single editor replaces its cell. Row editors need separation. */
+    &:not([data-table-cell-editing]) { padding: 3px 4px; }
+
+    &[data-table-cell-editing] > *, &[data-table-cell-editing] > * > [data-appearance] {
+        height: 100%;
+        border-radius: 0;
+    }
 
     & > [data-appearance], & > * > [data-appearance] { height: 100%; }
 
