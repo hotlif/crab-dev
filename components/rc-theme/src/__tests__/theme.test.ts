@@ -354,7 +354,7 @@ describe("theme color contract", () => {
 
     // A boundary can match both a mode-specific rule and a shared selector list.
     function themeDeclarations(source: string, selector: string): string {
-        const normal = source.split('@media (forced-colors: active)')[0].split('globalStyle`')[1];
+        const normal = source.replaceAll('\r\n', '\n').split('@media (forced-colors: active)')[0].split('globalStyle`')[1];
         return normal.split('\n    }').flatMap(block => {
             const [selectors, body] = block.replace(/\/\*[\s\S]*?\*\//g, '').split(' {\n');
             return selectors.split(',').some(item => item.trim() === selector) ? [body] : [];
