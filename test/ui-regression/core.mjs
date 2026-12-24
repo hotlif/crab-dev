@@ -570,15 +570,19 @@ export const core = [
         await expect(root.getByText('0571-88001234', { exact: true })).toBeVisible();
     }),
     scenario('rc-table-pro', 'purchase', '收货仓下拉编辑器贴合单元格且选项可用', async (root, page) => {
-        await page.setViewportSize({ width: 1350, height: 768 });
-        const cell = text => root.getByText(text, { exact: true }).first();
-        await cell('滨江店').dblclick();
+        await page.setViewportSize({ width: 1800, height: 1000 });
+        const row = root.locator('[data-row-index="0"]');
+        const cell = text => row.getByRole('gridcell', { name: text, exact: true });
+        const destination = cell('滨江店');
+        await destination.scrollIntoViewIfNeeded();
+        await expect(destination).toBeInViewport({ ratio: 0.98 });
+        await destination.dblclick();
         const warehouse = root.locator('[data-table-cell-editing] [role="combobox"]');
         await expect(warehouse).toBeFocused();
         const fitsCell = () => warehouse.evaluate(control => {
             const cell = control.closest('[role="gridcell"]').getBoundingClientRect();
             const box = control.getBoundingClientRect();
-            return getComputedStyle(control).borderRadius === '0px'
+            return globalThis.getComputedStyle(control).borderRadius === '0px'
                 && ['left', 'right', 'top', 'bottom'].every(edge => Math.abs(box[edge] - cell[edge]) < 0.5);
         });
         expect(await fitsCell()).toBe(true);
