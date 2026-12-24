@@ -2,4 +2,4 @@
 "@crab-dev/rc-table": patch
 ---
 
-Keep cell and row editors within their cells and reserve a fixed column for row actions so they no longer cover adjacent rows.
+Fit editors to their cells, preserve row editor spacing and focus newly opened cell editors without reserving an action column.
