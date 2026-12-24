@@ -65,3 +65,6 @@ assert.deepEqual(nextDemoAssets([hero], [[hero, next, shared], [later, shared], 
     [shared, next, later]);
 assert.deepEqual(nextDemoAssets([hero], [[hero], [file("large", 400000), next]]), []);
 assert.equal(nextDemoAssets([], [Array.from({ length: 25 }, (_, i) => file(i))]).length, 0);
+
+// One expensive preview must not crowd out several complete follow-up examples.
+assert.deepEqual(nextDemoAssets([hero], [[file("heavy", 327000)], [hero, next], [later]]), [next, later]);

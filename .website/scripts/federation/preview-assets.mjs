@@ -75,13 +75,18 @@ export function createPreviewHints(root) {
     };
 }
 
-// Keep only complete follow-up examples, in reading order. The first preview
-// has already loaded its dependencies. Give files used by several cards priority.
+// Prefer complete examples with fewer additional bytes. Equal costs retain
+// reading order. Shared files count only once against the idle download budget.
 export function nextDemoAssets(hero, examples) {
     const seen = new Set(hero.map(asset => asset.url));
     const selected = new Map();
     let bytes = 0;
-    for (const example of examples) {
+    const candidates = examples.map(example => ({
+        example,
+        cost: example.reduce((sum, asset) => seen.has(asset.url) ? sum : sum + asset.size, 0),
+    }));
+    candidates.sort((a, b) => a.cost - b.cost);
+    for (const { example } of candidates) {
         const extra = example.filter(asset => !seen.has(asset.url));
         const size = extra.reduce((sum, asset) => sum + asset.size, 0);
         if (selected.size + extra.length > 24 || bytes + size > 320 * 1024) continue;
