@@ -25,3 +25,14 @@ describe('Table row selection operations', () => {
         ]);
     });
 });
+
+it('does not scan enabled rows when selection is empty', async () => {
+    let reads = 0;
+    const view = await renderHook(() => useRowSelection({
+        dataRows: Array.from({ length: 1000 }, (_, id) => ({ id, dataRef: {} })),
+        rowSelection: { type: 'checkbox', getDisabled: () => { reads++; return false; } },
+    }));
+    expect(view.result.current.isAllSelected).toBe(false);
+    expect(view.result.current.isIndeterminate).toBe(false);
+    expect(reads).toBe(0);
+});

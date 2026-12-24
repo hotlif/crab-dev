@@ -1,3 +1,4 @@
+import { useRowDrag } from './hooks/useRowDrag.js';
 import { px } from "./geometry.js";
 import { useFilterRowHeight } from "./hooks/useFilterRowHeight.js";
 import { useEditFocus } from "./hooks/useEditFocus.js";
@@ -159,6 +160,7 @@ function TableView<T extends Row>({
         defaultExpandedRowIds,
         defaultTreeExpandAll,
         onExpandedRowIdsChange,
+        manualSort, onRowMove, canMoveRow,
         sortColumns: sortColumnsProp,
         animateSort = true,
         sortMode,
@@ -294,9 +296,19 @@ function TableView<T extends Row>({
         size,
     ]);
 
+    // ====== 列排序 ======
+    const { sortedRows, sortColumns, handleSort, getSortState, isSortable } = useColumnSort<T>({
+        rows, columns, sortColumns: sortColumnsProp, defaultSortColumns, onSortColumnsChange,
+        sortMode: indexedRows ? 'server' : sortMode,
+    });
+
+    const manual = !!manualSort && !!onRowMove && !indexedRows && !treeData && !groupByProp?.length && !expandedRowRender && !mergeCells?.length;
+    const movable = manual && sortColumns.length === 0;
     // ====== 行序号列 ======
     const { numberColumn, syncRowNumbers } = useRowNumber<T>({
-        showRowNumber, rowNumberColumnFixed, rowNumberColumnWidth, indexed: indexedRows !== undefined,
+        showRowNumber: showRowNumber || manual, rowNumberColumnFixed, rowNumberColumnWidth: rowNumberColumnWidth ?? (manual ? 66 : undefined),
+        moveLabel: manual ? messages.tree.dragAbove + ' / ' + messages.tree.dragBelow + ' · Alt + ↑/↓' : undefined,
+        movable, canMoveRow, indexed: indexedRows !== undefined || (!groupByProp?.length && !expandedRowRender),
     });
 
     const prepareRowMotion = useRef<PrepareRowMotion | null>(null);
@@ -356,12 +368,6 @@ function TableView<T extends Row>({
         return cols;
     }, () => [numberColumn, readSelectionColumn(), readExpandColumn(), columns]);
 
-    // ====== 列排序 ======
-    const { sortedRows, sortColumns, handleSort, getSortState, isSortable } = useColumnSort<T>({
-        rows, get columns() { return readEffectiveColumns(); }, sortColumns: sortColumnsProp, defaultSortColumns, onSortColumnsChange,
-        sortMode: indexedRows ? 'server' : sortMode,
-    });
-
     // Before-update exposes the previous controlled inputs. Compare after the
     // commit, before playing, so unchanged inputs never trigger a transition.
     const controlledExpansion = () => [expandedRowKeys, expandedRowIds, expandedGroupIds];
@@ -403,7 +409,7 @@ function TableView<T extends Row>({
     const readDisplayRows = () => targetRows;
 
     // displayRows 确定后同步序号映射（直接写 ref，不触发 re-render）
-    if (!indexedRows) syncRowNumbers(readDisplayRows());
+    if (!indexedRows && (groupByProp?.length || expandedRowRender)) syncRowNumbers(readDisplayRows());
 
     // ====== 列宽与布局（bottomColumnsRef 在 table 层创建并共享给多个 hook） ======
     const bottomColumnsRef = useRef<ColumnType<T>[]>([]);
@@ -422,12 +428,13 @@ function TableView<T extends Row>({
         gridTemplateColumns,
         fixedLeftColumnsIdx, fixedRightColumnsIdx, actualHeight,
         stickyLeftOffsets, stickyRightOffsets, columnByName,
-        gridTemplateRows, skipCellSet, mergeCellMap, mergeCellsByCoveredRow, mergeCellsByCoveredColumn, getCellKey
+        gridTemplateRows, uniformRows, skipCellSet, mergeCellMap, mergeCellsByCoveredRow, mergeCellsByCoveredColumn, getCellKey
     } = useColumnLayout<T>({
         get columns() { return readEffectiveColumns(); }, width, resizedWidths, isGrouped, isTree, isExpansion, groupBy, headerRowHeight,
         get displayRows() { return readDisplayRows(); }, getRowHeight, groupRowHeight, defaultRowHeight, mergeCells, bottomColumnsRef
     });
 
+    const fixedAxis = () => readIndexedAxis() ?? uniformRows;
     useLayoutEffect(() => { syncColumnWidths(bottomColumns); }, () => [bottomColumns]);
 
     // 供 handleResizeMouseDown 读取当前列宽
@@ -557,10 +564,18 @@ function TableView<T extends Row>({
     });
     const tableHandle = useTableHandle({
         ref, rootRef: interactionRootRef, virtualRef, get displayRows() { return readDisplayRows(); }, targetRows, rowHeights: gridTemplateRows,
-        get indexedAxis() { return readIndexedAxis(); }, indexedRows: indexedData,
+        get indexedAxis() { return fixedAxis(); }, indexedRows: indexedData,
         viewportHeight: height, reservedTopHeight: reservedTopPx, reservedBottomHeight: showSummary ? summaryRowHeight : 0,
     });
 
+    useRowDrag<T>(interactionRootRef, () => ({
+        enabled: movable, rows, top: reservedTopPx, bottom: showSummary ? summaryRowHeight : 0, virtual: virtualRef.current,
+        commit(row, position) {
+            if (canMoveRow?.(row) === false) return;
+            if (animateSort) prepareRowMotion.current?.(() => 'sort');
+            onRowMove?.(row, position);
+        },
+    }));
     useColumnDrag(interactionRootRef, () => ({
         enabled: draggableColumns, columns: sColumns, widths: gridTemplateColumns, virtual: virtualRef.current,
         left: readFixedLeftWidth(), right: readFixedRightWidth(),
@@ -582,11 +597,11 @@ function TableView<T extends Row>({
 
     function revealCell(r: number, c: number) {
         const position = tableHandle.position.current;
-        const offsets = readIndexedAxis() ? undefined : offsetsFor(gridTemplateRows);
-        const rowHeight = readIndexedAxis()?.itemSize ?? gridTemplateRows[r];
+        const offsets = fixedAxis() ? undefined : offsetsFor(gridTemplateRows);
+        const rowHeight = fixedAxis()?.itemSize ?? gridTemplateRows[r];
         const rowStart = offsets ? offsets[r] : r * rowHeight;
         const viewport = height - reservedTopPx - (showSummary ? summaryRowHeight : 0);
-        const axis = readIndexedAxis();
+        const axis = fixedAxis();
         const total = axis ? axis.count * rowHeight : offsets?.[gridTemplateRows.length] ?? 0;
         if (viewport <= 0) return;
         const top = getRowScrollTop(rowStart, rowHeight, position.top, viewport, total, 'nearest');
@@ -738,7 +753,7 @@ function TableView<T extends Row>({
             <BodyRow
                 key={`table-group-row-${meta.groupId}`}
                 data-table-group-row=""
-                style={{ height: px(gridTemplateRows[rowIndex]), width: px(actualHeight) }}
+                style={{ height: px(fixedAxis()?.itemSize ?? gridTemplateRows[rowIndex]), width: px(actualHeight) }}
                 role="row"
                 renderVersion={rowVersion}
                 virtualWindowKey={`${columnRange[0]}:${columnRange[1]}`}
@@ -774,7 +789,8 @@ function TableView<T extends Row>({
     type MountedRow = { element: Child; cells: Map<number, Child>; window: object };
     const prepareBodyColumns = (columnRenderStart: number, columnEnd: number) => {
         // Text cells need no component state, edit effects or per-cell data bindings.
-        const plainRows = !mergeCellMap.size && !isTree && !editType && !editedCellKeys.size;
+        // Cell editing is opt-in per column. Only row editing affects its read-only siblings.
+        const plainRows = !mergeCellMap.size && !isTree && editType !== "row" && !editedCellKeys.size;
         const prepareColumn = (columnIndex: number, fixed?: "left" | "right") => {
             const column = bottomColumns[columnIndex];
             const isLastColumn = columnIndex === bottomColumns.length - 1
@@ -786,7 +802,7 @@ function TableView<T extends Row>({
             };
             const align = Array.isArray(column.align) ? column.align[1] : column.align ?? "left";
             const custom = !!column.render;
-            const canRender = !custom || (!highlightKeyword && !rowSelection && !isExpansion && !isGrouped
+            const canRender = !custom || (indexedRows && column.name === SELECTION_COLUMN_NAME) || (!highlightKeyword && !rowSelection && !isExpansion && !isGrouped
                 && column.name !== ROW_NUMBER_COLUMN_NAME);
             const text = plainRows && !column.editRender && align && canRender ? {
                 accessor: getDataValueAccessor(column.name),
@@ -910,7 +926,7 @@ function TableView<T extends Row>({
                         key={`table-expanded-row-${String(currentRow.id)}`}
                         data-table-detail=""
                         className={css`overflow: clip;`}
-                        style={{ height: px(gridTemplateRows[rowIndex]), width: px(actualHeight) }}
+                        style={{ height: px(fixedAxis()?.itemSize ?? gridTemplateRows[rowIndex]), width: px(actualHeight) }}
                         role="row"
                         renderVersion={rowVersion}
                         virtualWindowKey="expanded"
@@ -1028,7 +1044,7 @@ function TableView<T extends Row>({
                 return cell;
             };
 
-            const rowHeight = readIndexedAxis()?.itemSize ?? gridTemplateRows[rowIndex];
+            const rowHeight = fixedAxis()?.itemSize ?? gridTemplateRows[rowIndex];
             // Build once so evaluating row children cannot recreate cells or invoke renderers again.
             const leftCells = pinnedLeft.map(makeCell);
             const centerCells = windowColumns.map(makeCell);
@@ -1427,7 +1443,7 @@ function TableView<T extends Row>({
             ].filter(child => child != null && child !== false);
         };
     }, () => [
-        virtualRenderVersion(), readDisplayRows(), indexedData, indexedRows, gridTemplateColumns, gridTemplateRows, headerRowHeight,
+        virtualRenderVersion(), readDisplayRows(), indexedData, indexedRows, gridTemplateColumns, gridTemplateRows, uniformRows, headerRowHeight,
         filterRowHeight, isFilterEnabled, filterKeywordMap, sortColumns, bottomColumns, showSummary, summaryRowHeight,
         direction, density, locale, selectedRowIds, rowSelection, isAllSelected, isIndeterminate, expandedKeySet,
         currentEditingRowId, editorValues, saving, errors, editingCellPos, undoDataVersion, editedCellKeys,
@@ -1500,7 +1516,7 @@ function TableView<T extends Row>({
                     user-select: none;
                 `}
                 gridTemplateColumns={gridTemplateColumns}
-                gridTemplateRows={readIndexedAxis() ?? gridTemplateRows}
+                gridTemplateRows={fixedAxis() ?? gridTemplateRows}
                 viewportWidth={width}
                 viewportHeight={height}
                 reservedTopHeight={reservedTopPx}

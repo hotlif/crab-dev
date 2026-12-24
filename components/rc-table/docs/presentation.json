@@ -29,6 +29,7 @@
                 "columnResize.demo.tsx",
                 "filter.demo.tsx",
                 "mergeTableHeaders.demo.tsx",
+                "row-order.demo.tsx",
                 "sort.demo.tsx"
             ]
         },

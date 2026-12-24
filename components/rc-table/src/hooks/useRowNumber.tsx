@@ -26,7 +26,18 @@ const rowNumberCellStyle = css`
                 inset 0 -1px 0 ${token.root["border-color"]};
 `;
 
-interface UseRowNumberOptions {
+const handleStyle = css`
+    cursor: grab;
+    touch-action: none;
+    border: none;
+    justify-content: space-between;
+    &:active { cursor: grabbing; }
+`;
+
+interface UseRowNumberOptions<T> {
+    moveLabel?: string
+    movable?: boolean
+    canMoveRow?: (row: T) => boolean
     showRowNumber: boolean
     rowNumberColumnFixed?: boolean
     rowNumberColumnWidth?: number
@@ -42,11 +53,11 @@ interface UseRowNumberOptions {
  * 直接写 ref（不触发 re-render），render 时从 ref 读取最新映射。
  */
 export function useRowNumber<T extends Row>({
-    showRowNumber,
+    moveLabel, movable, canMoveRow, showRowNumber,
     rowNumberColumnFixed,
     rowNumberColumnWidth,
     indexed = false,
-}: UseRowNumberOptions): {
+}: UseRowNumberOptions<T>): {
     numberColumn: ColumnType<T> | null
     syncRowNumbers: (displayRows: (T | InternalGroupRow<T> | InternalExpandedRow<T>)[]) => void
 } {
@@ -64,13 +75,18 @@ export function useRowNumber<T extends Row>({
             sortable: false,
             resizable: false,
             filterable: false,
-            render: ({ rowIndex }) => (
+            render: ({ row, rowIndex }) => movable && canMoveRow?.(row) !== false ? (
+                <button type="button" data-row-handle="" className={rowNumberCellStyle + ' ' + handleStyle}
+                    title={moveLabel} aria-label={moveLabel + " · " + (rowIndex + 1)} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown">
+                    <span aria-hidden="true">⠿</span>{rowIndex + 1}
+                </button>
+            ) : (
                 <div className={rowNumberCellStyle}>
                     {indexed ? rowIndex + 1 : rowNumberMapRef.current.get(rowIndex)}
                 </div>
             ),
         };
-    }, () => [showRowNumber, rowNumberColumnFixed, rowNumberColumnWidth, indexed]);
+    }, () => [moveLabel, movable, canMoveRow, showRowNumber, rowNumberColumnFixed, rowNumberColumnWidth, indexed]);
 
     const syncRowNumbers = (displayRows: (T | InternalGroupRow<T> | InternalExpandedRow<T>)[]) => {
         if (!showRowNumber) {

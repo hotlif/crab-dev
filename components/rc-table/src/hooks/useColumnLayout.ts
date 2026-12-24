@@ -18,6 +18,27 @@ export const buildHeaderCellOrigins = <T extends Row>(
         return origins;
     });
 
+// Delay allocating a height vector until the first differing row. A custom
+// height function can depend on the index, so evaluate it exactly once per row.
+export function rowAxis<T extends Row>(rows: Array<T | InternalGroupRow<T> | InternalExpandedRow<T>>,
+    fallback: number, group: number, measure?: (row: T, index: number) => number | undefined,
+    materialize = false) {
+    let sizes = materialize ? new Array<number>(rows.length) : undefined;
+    let first = fallback;
+    for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const height = isGroupRow(row) ? row.height ?? group
+            : isExpandedContentRow(row) ? row.height ?? fallback
+            : measure?.(row as T, i) ?? row.height ?? fallback;
+        if (i === 0) first = height;
+        if (!sizes && first !== height) sizes = new Array<number>(rows.length).fill(first, 0, i);
+        if (sizes) sizes[i] = height;
+    }
+    return sizes ?? { count: rows.length, itemSize: first };
+}
+
+const noHeights: number[] = [];
+
 export function useColumnLayout<T extends Row>({
         columns, width, resizedWidths, isGrouped, isTree, isExpansion, groupBy, headerRowHeight,
         displayRows, getRowHeight, groupRowHeight, defaultRowHeight, mergeCells, bottomColumnsRef
@@ -54,6 +75,7 @@ export function useColumnLayout<T extends Row>({
     stickyRightOffsets: number[];
     columnByName: Map<string, ColumnType<T>>;
     gridTemplateRows: number[];
+    uniformRows?: { count: number; itemSize: number };
     skipCellSet: Set<string>;
     mergeCellMap: Map<string, MergeCell>;
     mergeCellsByCoveredRow: Map<number, MergeCell[]>;
@@ -193,16 +215,8 @@ export function useColumnLayout<T extends Row>({
         return map;
     }, () => [columns]);
 
-    const readGridTemplateRows = bind(() => {
-        return displayRows.map((row, rowIndex) => {
-            if (isGroupRow(row)) return row.height ?? groupRowHeight;
-            // 展开内容行的高度在构造时已写入 row.height（expandedRowHeight 或逐行覆盖值）
-            if (isExpandedContentRow(row)) return row.height ?? defaultRowHeight;
-            // 上方两个守卫已排除分组 / 展开内容行，此处必为数据行（泛型守卫无法自动收窄联合）
-            const dataRow = row as T;
-            return getRowHeight?.(dataRow, rowIndex) ?? dataRow.height ?? defaultRowHeight;
-        });
-    }, () => [displayRows, getRowHeight, groupRowHeight, defaultRowHeight]);
+    const heights = bind(() => rowAxis<T>(displayRows, defaultRowHeight, groupRowHeight, getRowHeight, mergeCells.length > 0),
+        () => [displayRows, getRowHeight, groupRowHeight, defaultRowHeight, mergeCells.length]);
 
     const readSkipCellSetLayout = bind(() => {
         // 分组 / 树 / 行展开均会插入或移除视图行，使 mergeCells 的 rowIndex 失准，故一并禁用合并
@@ -227,7 +241,8 @@ export function useColumnLayout<T extends Row>({
         get stickyLeftOffsets() { return readStickyLeftOffsets(); },
         get stickyRightOffsets() { return readStickyRightOffsets(); },
         get columnByName() { return readColumnByName(); },
-        get gridTemplateRows() { return readGridTemplateRows(); },
+        get gridTemplateRows() { const axis = heights(); return Array.isArray(axis) ? axis : noHeights; },
+        get uniformRows() { const axis = heights(); return Array.isArray(axis) ? undefined : axis; },
         get skipCellSet() { return readSkipCellSetLayout().skipCellSet; },
         get mergeCellMap() { return readSkipCellSetLayout().mergeCellMap; },
         get mergeCellsByCoveredRow() { return readSkipCellSetLayout().mergeCellsByCoveredRow; },

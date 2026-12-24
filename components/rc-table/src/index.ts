@@ -8,3 +8,5 @@ export type { RowEventHandler } from "./hooks/useRowEvents.js";
 export { highlightText } from "./bodyCell.js";
 export default RcTable;
 export { vars as TokenVars } from './token.js';
+export { getDataValueAccessor, type DataValueAccessor } from './valueAccess.js';
+export { placeRow, rowPositionIndex, type RowPosition } from './rowOrder.js';

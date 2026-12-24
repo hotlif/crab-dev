@@ -1,22 +1,14 @@
-import { bind, useRef, useState } from "@crab-dev/aot-dom";
+import { bind, useCell, useLayoutEffect, useRef, useState } from "@crab-dev/aot-dom";
 import type { ColumnType, Row, SortColumn, SortDirection } from "../types.js";
-import { getDataValueAccessor } from "../valueAccess.js";
 import { useLocale } from '@crab-dev/rc-config-provider';
 
-function defaultCompare(a: unknown, b: unknown, collator: Intl.Collator): number {
-    if (a == null && b == null) return 0;
-    if (a == null) return 1;
-    if (b == null) return -1;
-    if (typeof a === "number" && typeof b === "number") return a - b;
-    if (typeof a === "boolean" && typeof b === "boolean") return Number(a) - Number(b);
-    return collator.compare(String(a), String(b));
-}
+import { createSortIndex } from './sortIndex.js';
 
 export function useColumnSort<T extends Row>({ rows, columns, sortColumns: sortColumnsProp, defaultSortColumns, onSortColumnsChange, sortMode = 'client' }: {
     rows: T[]
     columns: ColumnType<T>[]
     sortColumns?: SortColumn[]
-    sortMode?: 'client' | 'server'
+    sortMode?: 'client' | 'server' | 'worker'
     defaultSortColumns?: SortColumn[]
     onSortColumnsChange?: (columns: SortColumn[]) => void
 }): {
@@ -80,43 +72,28 @@ export function useColumnSort<T extends Row>({ rows, columns, sortColumns: sortC
     };
 
     const readCollator = bind(() => new Intl.Collator(locale, { numeric: true, sensitivity: 'base' }), () => [locale]);
-    const readSortedRows = bind(() => {
-        if (sortColumns.length === 0) return rows;
-        const collator = readCollator();
-
-        // 排序计划只构造一次，避免在 O(n log n) 次 comparator 调用中重复查列和解析路径。
-        const sortPlan = sortColumns.map(sc => ({
-            direction: sc.direction,
-            sorter: readColumnInfoMap().get(sc.columnName)?.sorter,
-            accessor: getDataValueAccessor(sc.columnName),
-        }));
-
-        // Extract each sort key once instead of resolving the same path for every comparison.
-        const first = sortPlan[0];
-        if (sortPlan.length === 1 && !first.sorter && rows.length > 32) {
-            const direction = first.direction === "desc" ? -1 : 1;
-            return rows.map(row => ({ row, value: first.accessor.get(row.dataRef) }))
-                .sort((a, b) => direction * defaultCompare(a.value, b.value, collator))
-                .map(entry => entry.row);
+    const engine = createSortIndex<T>();
+    const lookup = (name: string) => readColumnInfoMap().get(name)?.sorter;
+    const [completed, setCompleted] = useCell<{ input: T[]; result: T[] } | undefined>(undefined);
+    const dependencies = () => [rows, sortColumns, readColumnInfoMap(), locale, sortMode];
+    useLayoutEffect(() => {
+        if (!sortColumns.length || sortMode === 'server') engine.clear();
+        if (sortMode !== 'worker' || !sortColumns.length) {
+            setCompleted(undefined);
+            return;
         }
-        return [...rows].sort((a, b) => {
-            for (const step of sortPlan) {
-                let result: number;
-
-                if (step.sorter) {
-                    result = step.sorter(a, b);
-                } else {
-                    const aVal = step.accessor.get(a.dataRef);
-                    const bVal = step.accessor.get(b.dataRef);
-                    result = defaultCompare(aVal, bVal, collator);
-                }
-
-                if (step.direction === "desc") result = -result;
-                if (result !== 0) return result;
-            }
-            return 0;
-        });
-    }, () => [rows, sortColumns, readColumnInfoMap(), locale]);
+        const input = rows;
+        const cancel = engine.sort(input, sortColumns, readCollator(), lookup, result => setCompleted({ input, result }));
+        if (typeof cancel === 'function') return cancel;
+    }, dependencies);
+    const readSortedRows = bind(() => {
+        if (!sortColumns.length || sortMode === 'server') return rows;
+        if (sortMode === 'worker') {
+            const done = completed();
+            return done?.input === rows ? done.result : rows;
+        }
+        return engine.sort(rows, sortColumns, readCollator(), lookup) as T[];
+    }, () => [...dependencies(), completed()]);
 
     const getSortState = (columnName: string): { direction: SortDirection; priority: number } | null => {
         const idx = sortColumns.findIndex(sc => sc.columnName === columnName);

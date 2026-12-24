@@ -304,9 +304,10 @@ function TableCell<T extends Row>({
 
     // 如果父级在编辑过程中关掉了 editType / 移除了 editRender，
     // isEditing 不会自动复位 —— 必须主动同步，否则该格永远卡在"既看不到编辑器、双击也进不去"的死态
-    const canEdit = column.editRender != null && editType === "cell";
+    const permitted = column.editRender != null && column.canEdit?.(row) !== false;
+    const canEdit = permitted && editType === "cell";
     // 行编辑模式：该列有 editRender 且当前行处于行编辑态
-    const isRowEditActive = isRowEditing === true && column.editRender != null;
+    const isRowEditActive = isRowEditing === true && permitted;
     const plainCell = !isSkipCell && !treeNode && !mergeCell && !column.render && !canEdit && !isRowEditActive;
     useLayoutEffect(() => {
         if (isEditing && !canEdit) {

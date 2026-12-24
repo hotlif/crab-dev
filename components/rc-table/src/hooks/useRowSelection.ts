@@ -33,7 +33,7 @@ export function useRowSelection<T extends Row>({
         : uncontrolledIds;
 
     const readEnabledRows = bind(
-        () => dataRows.filter(row => !(getDisabled?.(row) ?? false)),
+        () => getDisabled ? dataRows.filter(row => !getDisabled(row)) : dataRows,
         () => [dataRows, getDisabled]
     );
 
@@ -48,7 +48,7 @@ export function useRowSelection<T extends Row>({
         }
         return count;
     }, () => [selectedRowIds, readEnabledIdSet()]);
-    const allSelected = () => readEnabledRows().length > 0 && readSelectedEnabledCount() === readEnabledRows().length;
+    const allSelected = () => selectedRowIds.size > 0 && readEnabledRows().length > 0 && readSelectedEnabledCount() === readEnabledRows().length;
 
     const readRowMap = bind(() => {
         const map = new Map<Key, T>();
@@ -89,7 +89,7 @@ export function useRowSelection<T extends Row>({
     return {
         get selectedRowIds() { return selectedRowIds; },
         get isAllSelected() { return allSelected(); },
-        get isIndeterminate() { return readSelectedEnabledCount() > 0 && !allSelected(); },
+        get isIndeterminate() { return selectedRowIds.size > 0 && readSelectedEnabledCount() > 0 && !allSelected(); },
         toggleRow, selectAllRows, clearAllRows,
     };
 }
