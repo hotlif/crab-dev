@@ -36,7 +36,7 @@ export default function RowEditDemo() {
             onClick={() => setEditingRowId(row.id)}>复核</Button>,
     });
     return <DemoFrame title="仓库库存逐行复核" rows={rows.length} columns={columns.length}
-        hint="点击「复核」或双击行，修改库存和备注，再点击「确认」或「取消」。修改库存时填写复核备注；缺少备注会保留草稿供补填。库存空值保留原值，数值限制在已占用量至99,999之间。所有修改仅保存在当前页面。"
+        hint="点击「复核」或双击行，修改库存和备注，再点击「确定」或「取消」。修改库存时填写复核备注；缺少备注会保留草稿供补填。库存空值保留原值，数值限制在已占用量至99,999之间。所有修改仅保存在当前页面。"
         toolbar={<Button disabled={!previous || editingRowId !== null} onClick={() => {
             if (previous) setRows(previous);
             setPrevious(null); setMessage("已撤销最近一次复核。");

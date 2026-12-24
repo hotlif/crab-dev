@@ -13,6 +13,13 @@
             ]
         },
         {
+            "title": "编辑入门",
+            "demos": [
+                "cell-edit.demo.tsx",
+                "row-edit.demo.tsx"
+            ]
+        },
+        {
             "title": "订单台账与大规模数据",
             "demos": [
                 "basis.demo.tsx",
