@@ -12,6 +12,8 @@
         {
             "title": "编辑与保存",
             "demos": [
+                "cell-edit.demo.tsx",
+                "row-edit.demo.tsx",
                 "permissions.demo.tsx",
                 "validation.demo.tsx",
                 "draft.demo.tsx"

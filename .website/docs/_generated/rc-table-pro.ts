@@ -78,6 +78,73 @@ export const demos = [
         "group": "快速上手"
     },
     {
+        "id": "docs/demos/cell-edit.demo.tsx",
+        "title": "单元格编辑 · 配送备注",
+        "description": "双击「南门卸货」修改备注。Enter、Tab 或失焦写入草稿，Esc 放弃当前输入。可连续修改多行，再点「保存备注」批量提交并重新查询。订单号和目的地只读。",
+        "learning": {
+            "components": [
+                "DataType",
+                "Button",
+                "TablePro"
+            ],
+            "props": [
+                "types",
+                "appearance",
+                "disabled",
+                "onClick",
+                "editType",
+                "columns",
+                "table",
+                "dataSource",
+                "sideBar"
+            ],
+            "events": [
+                "onClick"
+            ],
+            "hasState": true
+        },
+        "sourceCode": "import { useCell } from \"@crab-dev/aot-dom\";\nimport Button from \"@crab-dev/rc-button\";\nimport DataType from \"@crab-dev/rc-data-type\";\nimport LineEdit from \"@crab-dev/rc-line-edit\";\nimport TablePro, { useTableDataSource, useTablePro, type ProtocolColumnType, type TableChange } from \"@crab-dev/rc-table-pro\";\n\nconst columns: ProtocolColumnType[] = [\n    { name: 'order', dataType: 'text', title: '配送单', width: 128 },\n    { name: 'store', dataType: 'text', title: '目的地', width: 120 },\n    { name: 'note', title: '配送备注', width: 260, dataType: 'text',\n        edit: { props: { 'aria-label': '配送备注', maxLength: 60 }, rules: [{ required: true, message: '请填写配送备注' }] } },\n];\n\nexport default function Demo() {\n    const orders = [\n        { id: 31, dataRef: { order: 'PS-0631', store: '滨江店', note: '南门卸货' } },\n        { id: 32, dataRef: { order: 'PS-0632', store: '湖滨店', note: '到店前十分钟来电' } },\n    ];\n    const table = useTablePro();\n    const [message, show] = useCell('双击配送备注开始编辑');\n    const source = useTableDataSource({\n        query: async () => structuredClone(orders),\n        async save(changes: TableChange[]) {\n            for (const change of changes) {\n                const order = orders.find(row => row.id === change.rowId);\n                if (order) Object.assign(order.dataRef, change.changes);\n            }\n        },\n    });\n    async function submit() {\n        if (!await table.save()) return;\n        await source.query();\n        show('配送备注已保存');\n    }\n    return \u003cDataType types={[{ name: 'text', editor: LineEdit }]}>\n        \u003csection style={{ width: '100%', minWidth: 0 }}>\n            \u003cButton appearance=\"primary\" disabled={!table.dirty || table.saving} onClick={submit}>保存备注\u003c/Button>\n            \u003coutput>{() => table.dirty ? table.getChanges().length + ' 行待保存' : message()}\u003c/output>\n            \u003cTablePro editType=\"cell\" columns={columns} table={table} dataSource={source}\n                sideBar={false} style={{ width: '100%', height: '190px' }} />\n        \u003c/section>\n    \u003c/DataType>;\n}\n",
+        "previewPath": "/components/rc-table-pro/workbench/?__wake_demo=docs%2Fdemos%2Fcell-edit.demo.tsx",
+        "workbenchPath": "/components/rc-table-pro/workbench/#/components/docs%2Fdemos%2Fcell-edit.demo.tsx",
+        "density": "regular",
+        "group": "编辑与保存"
+    },
+    {
+        "id": "docs/demos/row-edit.demo.tsx",
+        "title": "行编辑 · 门店收货信息",
+        "description": "双击门店所在行，同时修改联系人和电话。点「取消」丢弃本行输入，点「确定」校验并保存。重新查询可核对内存接口中的记录。",
+        "learning": {
+            "components": [
+                "DataType",
+                "Button",
+                "TablePro"
+            ],
+            "props": [
+                "types",
+                "disabled",
+                "onClick",
+                "editType",
+                "columns",
+                "table",
+                "dataSource",
+                "onEditingRowIdChange",
+                "onRowCommit",
+                "sideBar"
+            ],
+            "events": [
+                "onClick",
+                "onEditingRowIdChange",
+                "onRowCommit"
+            ],
+            "hasState": true
+        },
+        "sourceCode": "import { useCell } from \"@crab-dev/aot-dom\";\nimport Button from \"@crab-dev/rc-button\";\nimport DataType from \"@crab-dev/rc-data-type\";\nimport LineEdit from \"@crab-dev/rc-line-edit\";\nimport TablePro, { useTableDataSource, useTablePro, type ProtocolColumnType, type TableChange } from \"@crab-dev/rc-table-pro\";\n\nconst columns: ProtocolColumnType[] = [\n    { name: 'store', dataType: 'text', title: '门店', width: 110 },\n    { name: 'contact', title: '收货联系人', width: 160, dataType: 'text',\n        edit: { props: { 'aria-label': '收货联系人' }, rules: [{ required: true, message: '请填写联系人' }] } },\n    { name: 'phone', title: '收货电话', width: 210, dataType: 'text',\n        edit: { props: { 'aria-label': '收货电话', inputMode: 'tel' }, rules: [{ required: true, message: '请填写电话' }] } },\n];\n\nexport default function Demo() {\n    const stores = [\n        { id: 71, dataRef: { store: '滨江店', contact: '顾宁', phone: '0571-88005136' } },\n        { id: 72, dataRef: { store: '湖滨店', contact: '林青', phone: '0571-88007216' } },\n    ];\n    const table = useTablePro();\n    const [message, show] = useCell('双击一行修改收货信息');\n    const [editing, setEditing] = useCell(false);\n    const source = useTableDataSource({\n        query: async () => structuredClone(stores),\n        async save(changes: TableChange[]) {\n            for (const change of changes) {\n                const store = stores.find(row => row.id === change.rowId);\n                if (store) Object.assign(store.dataRef, change.changes);\n            }\n        },\n    });\n    return \u003cDataType types={[{ name: 'text', editor: LineEdit }]}>\n        \u003csection style={{ width: '100%', minWidth: 0 }}>\n            \u003cButton disabled={editing() || source.loading || table.saving} onClick={async () => {\n                await source.query();\n                show('已读取最新收货信息');\n            }}>重新查询\u003c/Button>\n            \u003coutput>{message()}\u003c/output>\n            \u003cTablePro editType=\"row\" columns={columns} table={table} dataSource={source}\n                onEditingRowIdChange={id => setEditing(id != null)}\n                onRowCommit={async (id, changes) => {\n                    if (!Object.keys(changes).length) return;\n                    if (!await table.save()) return { message: table.error?.message ?? '保存失败，请重试' };\n                    show(stores.find(row => row.id === id)?.dataRef.store + '收货信息已保存');\n                }}\n                sideBar={false} style={{ width: '100%', height: '200px' }} />\n        \u003c/section>\n    \u003c/DataType>;\n}\n",
+        "previewPath": "/components/rc-table-pro/workbench/?__wake_demo=docs%2Fdemos%2Frow-edit.demo.tsx",
+        "workbenchPath": "/components/rc-table-pro/workbench/#/components/docs%2Fdemos%2Frow-edit.demo.tsx",
+        "density": "regular",
+        "group": "编辑与保存"
+    },
+    {
         "id": "docs/demos/permissions.demo.tsx",
         "title": "配送备注 · 行权限、字段权限与条件编辑",
         "description": "双击备注试写。第一单允许修改，第二单已发货，第三单由总部锁定备注，第四单整行归档。按钮演示同一套限制也会检查程序写入。",

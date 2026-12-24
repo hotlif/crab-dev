@@ -467,6 +467,38 @@ export const core = [
         await viewport.evaluate(element => element.scrollTo({ top: 0 }));
         await expect(row(0)).toContainText('PS-68501');
     }),
+    scenario('rc-table-pro', 'cell-edit', '单元格放弃输入后修改并保存配送备注', async (root, page) => {
+        await page.setViewportSize({ width: 960, height: 768 });
+        const cell = root.getByText('南门卸货', { exact: true });
+        await cell.dblclick();
+        const input = root.getByLabel('配送备注', { exact: true });
+        await input.fill('临时改道');
+        await input.press('Escape');
+        await cell.dblclick();
+        await input.fill('北门卸货');
+        await input.press('Enter');
+        await root.getByRole('button', { name: '保存备注' }).click();
+        await expect(root.locator('output')).toHaveText('配送备注已保存');
+        await expect(root.getByText('北门卸货', { exact: true })).toBeVisible();
+    }),
+    scenario('rc-table-pro', 'row-edit', '取消整行修改后同时保存联系人和电话', async (root, page) => {
+        await page.setViewportSize({ width: 960, height: 768 });
+        const cell = root.getByText('滨江店', { exact: true });
+        await cell.dblclick();
+        const contact = root.getByLabel('收货联系人', { exact: true });
+        await contact.fill('临时联系人');
+        await root.getByRole('button', { name: '取消', exact: true }).click();
+        await cell.dblclick();
+        await expect(contact).toHaveValue('顾宁');
+        await contact.fill('周敏');
+        await root.getByLabel('收货电话', { exact: true }).fill('0571-88001234');
+        await root.getByRole('button', { name: '确定', exact: true }).click();
+        await expect(root.locator('output')).toHaveText('滨江店收货信息已保存');
+        await root.getByRole('button', { name: '重新查询' }).click();
+        await expect(root.locator('output')).toHaveText('已读取最新收货信息');
+        await expect(root.getByText('周敏', { exact: true })).toBeVisible();
+        await expect(root.getByText('0571-88001234', { exact: true })).toBeVisible();
+    }),
     scenario('rc-table-pro', 'purchase', '补货单校验库存、联动单价与汇总并整批保存', async (root, page) => {
         const quantity = root.getByLabel('补货数量');
         const cell = text => root.getByText(text, { exact: true }).first();
