@@ -1,12 +1,14 @@
+import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
+import LineEdit from '@crab-dev/rc-line-edit';
 export const meta = {
     title: "自动刷新",
-    description: "autoRefreshInterval 指定轮询间隔（ms），侧边栏同时出现「立即刷新」按钮。此示例每 3 秒自动重新拉取一次数据，模拟实时监控场景。",
+    description: "每 3 秒在后台更新监控指标。刷新时可以继续滚动、选择行或操作侧栏。点击「立即刷新」可手动获取最新数据。",
 };
 
 import { css } from "@crab-dev/css";
 import token from '@crab-dev/rc-token-semantic';
-import TablePro from "../../src/table.js";
-import type { DataTypeLoader, ProtocolColumnType } from "../../src/types.js";
+import TablePro, { useTableDataSource } from "@crab-dev/rc-table-pro";
+import type { ProtocolColumnType } from "@crab-dev/rc-table-pro";
 import type { Row } from "@crab-dev/rc-table";
 
 interface MetricRow extends Row {
@@ -73,51 +75,45 @@ const COLUMNS: ProtocolColumnType[] = [
     { name: "$.updatedAt",title: "更新时间",     dataType: "text",    width: 120 },
 ];
 
-const TYPE_LOADERS: DataTypeLoader<MetricRow>[] = [
-    {
-        name: "text",
-        render: undefined,
-        editRender: undefined,
-        filterEditor: undefined,
-    },
-    {
-        name: "number",
-        render: undefined,
-        editRender: undefined,
-        filterEditor: undefined,
-    },
+function Metric({ value, tone }: { value: string; tone?: string }) {
+    return <span className={tone}>{value}</span>;
+}
+
+const dataTypes: DataTypeItem<MetricRow>[] = [
     {
         name: "percent",
-        render: ({ row, column }) => {
-            const field = String(column.name).replace(/^\$\./, "") as keyof MetricRow["dataRef"];
-            const n = Number((row as MetricRow).dataRef[field] ?? 0);
-            const className = n > 80 ? criticalStyle : n > 60 ? warningStyle : undefined;
-            return <span className={className}>{n}%</span>;
+        editor: LineEdit,
+        extensions: {
+            table: {
+                render: ({ value }) => {
+                    const n = Number(value ?? 0);
+                    const className = n > 80 ? criticalStyle : n > 60 ? warningStyle : undefined;
+                    return <Metric key={n} value={n + "%"} tone={className} />;
+                },
+            },
         },
-        editRender: undefined,
-        filterEditor: undefined,
     },
     {
         name: "status",
-        render: ({ row, column }) => {
-            const field = String(column.name).replace(/^\$\./, "") as keyof MetricRow["dataRef"];
-            const s = String((row as MetricRow).dataRef[field] ?? "");
-            const LABEL: Record<string, string> = { healthy: "正常", warning: "告警", critical: "严重" };
-            return (
-                <span className={STATUS_STYLE[s]}>
-                    {LABEL[s] ?? s}
-                </span>
-            );
+        editor: LineEdit,
+        extensions: {
+            table: {
+                render: ({ value }) => {
+                    const s = String(value ?? "");
+                    const LABEL: Record<string, string> = { healthy: "正常", warning: "告警", critical: "严重" };
+                    return (
+                        <Metric key={s} tone={STATUS_STYLE[s]} value={LABEL[s] ?? s} />
+                    );
+                },
+            },
         },
-        editRender: undefined,
-        filterEditor: undefined,
     },
 ];
 
-const fetchColumns = (): Promise<ProtocolColumnType[]> =>
+const loadColumns = (): Promise<ProtocolColumnType[]> =>
     new Promise((resolve) => setTimeout(() => resolve(COLUMNS), 100));
 
-const fetchData = (): Promise<MetricRow[]> =>
+const loadRows = (): Promise<MetricRow[]> =>
     new Promise((resolve) => setTimeout(() => resolve(generateRows()), 200));
 
 const containerStyle = css`
@@ -125,15 +121,21 @@ const containerStyle = css`
     height: 420px;
 `;
 
-const AutoRefreshDemo = () => (
-    <TablePro<MetricRow>
-        className={containerStyle}
-        fetchColumns={fetchColumns}
-        fetchData={fetchData}
-        typeLoaders={TYPE_LOADERS}
-        sideBar
-        autoRefreshInterval={3000}
-    />
-);
+const AutoRefreshDemo = () => {
+    const dataSource = useTableDataSource(loadRows);
+    return (
+        <DataType types={dataTypes}>
+            <TablePro<MetricRow>
+                className={containerStyle}
+                columns={loadColumns}
+                dataSource={dataSource}
+                showRowNumber={false}
+                rowSelection={{ type: "checkbox" }}
+                sideBar
+                autoRefreshInterval={3000}
+            />
+        </DataType>
+    );
+};
 
 export default AutoRefreshDemo;

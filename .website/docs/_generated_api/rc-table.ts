@@ -20,6 +20,7 @@ type Record<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __doc
 type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type RowCommitHandler = DocsTypePlaceholder;
 type RowEventHandler<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type RowPosition = DocsTypePlaceholder;
 type RowSelection<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type Set<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type SortColumn = DocsTypePlaceholder;
@@ -271,9 +272,19 @@ export interface TableProps {
     "sortColumns"?: SortColumn[];
 
     /**
-     * server 保留排序交互，行顺序由调用者提供。 与 rows 互斥，不能同时提供。
+     * 允许从行号拖动整行，仅在没有字段排序的平铺列表生效。
      */
-    "sortMode"?: ('client' | 'server') & ('server');
+    "manualSort"?: boolean;
+
+    /**
+     * 受控列表按目标行锚点更新顺序。
+     */
+    "onRowMove"?: ((row: T, position: RowPosition) => void);
+
+    /**
+     * 限制可移动的行。
+     */
+    "canMoveRow"?: ((row: T) => boolean);
 
     /**
      * 非受控初始排序 与 sortColumns 互斥，不能同时提供。
@@ -422,4 +433,9 @@ export interface TableProps {
      * 按索引读取行数据，适合按需访问大量行。 与 rows 互斥，不能同时提供。
      */
     "indexedRows"?: TableIndexedRows<T>;
+
+    /**
+     * client 同步排序，worker 后台排序，server 保留服务端顺序。
+     */
+    "sortMode"?: 'client' | 'server' | 'worker' | 'server';
 }

@@ -1,12 +1,14 @@
+import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
+import LineEdit from '@crab-dev/rc-line-edit';
 export const meta = {
     title: "自定义类型渲染",
-    description: "通过 typeLoaders 为不同 dataType 注入自定义渲染器，实现状态标签、金额格式化和日期格式化等效果。",
+    description: "通过 DataType 为不同 dataType 注入自定义渲染器，实现状态标签、金额格式化和日期格式化等效果。",
 };
 
 import { css } from "@crab-dev/css";
 import Tag from '@crab-dev/rc-tag';
-import TablePro from "../../src/table.js";
-import type { DataTypeLoader, ProtocolColumnType } from "../../src/types.js";
+import TablePro, { useTableDataSource } from "@crab-dev/rc-table-pro";
+import type { ProtocolColumnType } from "@crab-dev/rc-table-pro";
 import type { Row } from "@crab-dev/rc-table";
 
 interface OrderRow extends Row {
@@ -45,10 +47,10 @@ const ROWS: OrderRow[] = Array.from({ length: 300 }, (_, index) => ({
     },
 }));
 
-const fetchColumns = (): Promise<ProtocolColumnType[]> =>
+const loadColumns = (): Promise<ProtocolColumnType[]> =>
     new Promise((resolve) => setTimeout(() => resolve(COLUMNS), 200));
 
-const fetchData = (): Promise<OrderRow[]> =>
+const loadRows = (): Promise<OrderRow[]> =>
     new Promise((resolve) => setTimeout(() => resolve(ROWS), 300));
 
 const STATUS_COLOR_MAP: Record<string, string> = {
@@ -58,42 +60,51 @@ const STATUS_COLOR_MAP: Record<string, string> = {
     "已取消": 'error',
 };
 
-const TYPE_LOADERS: DataTypeLoader<OrderRow>[] = [
+const dataTypes: DataTypeItem<OrderRow>[] = [
     {
         name: "status",
-        render: ({ row }) => {
-            const status = (row as OrderRow).dataRef.status;
-            return <Tag size="small" color={STATUS_COLOR_MAP[status] ?? 'default'}>{status}</Tag>;
+        editor: LineEdit,
+        extensions: {
+            table: {
+                render: ({ row }) => {
+                    const status = (row as OrderRow).dataRef.status;
+                    return <Tag size="small" color={STATUS_COLOR_MAP[status] ?? 'default'}>{status}</Tag>;
+                },
+            },
         },
-        filterEditor: undefined,
-        editRender: undefined,
     },
     {
         name: "currency",
-        render: ({ row }) => {
-            const value: number = (row as OrderRow).dataRef.amount;
-            return (
-                <span>
-                    {value.toLocaleString("zh-CN", { style: "currency", currency: "CNY", minimumFractionDigits: 2 })}
-                </span>
-            );
+        editor: LineEdit,
+        extensions: {
+            table: {
+                render: ({ row }) => {
+                    const value: number = (row as OrderRow).dataRef.amount;
+                    return (
+                        <span>
+                            {value.toLocaleString("zh-CN", { style: "currency", currency: "CNY", minimumFractionDigits: 2 })}
+                        </span>
+                    );
+                },
+            },
         },
-        filterEditor: undefined,
-        editRender: undefined,
     },
     {
         name: "date",
-        render: ({ row }) => {
-            const value: string = (row as OrderRow).dataRef.createdAt;
-            const date = new Date(value);
-            return (
-                <span>
-                    {date.toLocaleDateString("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit" })}
-                </span>
-            );
+        editor: LineEdit,
+        extensions: {
+            table: {
+                render: ({ row }) => {
+                    const value: string = (row as OrderRow).dataRef.createdAt;
+                    const date = new Date(value);
+                    return (
+                        <span>
+                            {date.toLocaleDateString("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit" })}
+                        </span>
+                    );
+                },
+            },
         },
-        filterEditor: undefined,
-        editRender: undefined,
     },
 ];
 
@@ -102,15 +113,17 @@ const containerStyle = css`
     height: 360px;
 `;
 
-const TypeLoadersDemo = () => {
+const DataTypeDemo = () => {
+    const dataSource = useTableDataSource(loadRows);
     return (
-        <TablePro<OrderRow>
-            className={containerStyle}
-            fetchColumns={fetchColumns}
-            fetchData={fetchData}
-            typeLoaders={TYPE_LOADERS}
-        />
+        <DataType types={dataTypes}>
+            <TablePro<OrderRow>
+                className={containerStyle}
+                columns={loadColumns}
+                dataSource={dataSource}
+            />
+        </DataType>
     );
 };
 
-export default TypeLoadersDemo;
+export default DataTypeDemo;

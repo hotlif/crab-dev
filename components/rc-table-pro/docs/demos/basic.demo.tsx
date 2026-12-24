@@ -1,11 +1,11 @@
 export const meta = {
     title: "基础用法",
-    description: "通过 fetchData 与 fetchColumns 异步加载数据和列定义，TablePro 会自动适应容器宽高。",
+    description: "通过 useTableDataSource 加载数据，columns 提供静态列定义，TablePro 会自动适应容器宽高。",
 };
 
 import { css } from "@crab-dev/css";
-import TablePro from "../../src/table.js";
-import type { ProtocolColumnType } from "../../src/types.js";
+import TablePro, { useTableDataSource } from "@crab-dev/rc-table-pro";
+import type { ProtocolColumnType } from "@crab-dev/rc-table-pro";
 import type { Row } from "@crab-dev/rc-table";
 
 interface EmployeeRow extends Row {
@@ -51,10 +51,7 @@ const ROWS: EmployeeRow[] = Array.from({ length: 500 }, (_, index) => ({
     },
 }));
 
-const fetchColumns = (): Promise<ProtocolColumnType[]> =>
-    new Promise((resolve) => setTimeout(() => resolve(COLUMNS), 200));
-
-const fetchData = (): Promise<EmployeeRow[]> =>
+const loadRows = (): Promise<EmployeeRow[]> =>
     new Promise((resolve) => setTimeout(() => resolve(ROWS), 400));
 
 const containerStyle = css`
@@ -63,11 +60,12 @@ const containerStyle = css`
 `;
 
 const BasicDemo = () => {
+    const dataSource = useTableDataSource(loadRows);
     return (
         <TablePro<EmployeeRow>
             className={containerStyle}
-            fetchColumns={fetchColumns}
-            fetchData={fetchData}
+            columns={COLUMNS}
+            dataSource={dataSource}
         />
     );
 };

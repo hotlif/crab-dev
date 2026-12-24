@@ -1,4 +1,4 @@
-/** Negative space keeps both eyes visible on the toolbar tile and the Design Lab paper. */
+/** Negative space keeps both eyes visible on the toolbar tile. */
 export default function CrabMark() {
     return <svg className="crab-mark" viewBox="0 0 48 36" fill="currentColor" aria-hidden="true" focusable="false">
         <path d="M4 1 9 7l5-4a8 8 0 1 1-10-2Zm40 0-5 6-5-4A8 8 0 1 0 44 1Z" />

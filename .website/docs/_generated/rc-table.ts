@@ -322,6 +322,38 @@ export const demos = [
         "group": "列与表头"
     },
     {
+        "id": "docs/demos/row-order.demo.tsx",
+        "title": "生产排程 · 手动调序",
+        "description": "拖动行号，或聚焦行号后按 Alt + ↑/↓ 调整工单。点击数量列体验 Worker 排序，清空字段排序后可继续拖动。",
+        "learning": {
+            "components": [
+                "Button",
+                "AutoSizer",
+                "Table"
+            ],
+            "props": [
+                "onClick",
+                "width",
+                "height",
+                "rows",
+                "columns",
+                "manualSort",
+                "sortMode",
+                "onRowMove"
+            ],
+            "events": [
+                "onClick",
+                "onRowMove"
+            ],
+            "hasState": true
+        },
+        "sourceCode": "import { useState } from \"@crab-dev/aot-dom\";\nimport AutoSizer from \"@crab-dev/rc-auto-sizer\";\nimport Button from \"@crab-dev/rc-button\";\nimport Table, { placeRow } from \"@crab-dev/rc-table\";\n\nconst columns = [\n    { name: '$.code', title: '工单', width: 160 },\n    { name: '$.part', title: '零件', width: 180 },\n    { name: '$.units', title: '数量', width: 140, sortable: true },\n];\n\nfunction order(id: number) {\n    return { id, dataRef: { code: 'WO-' + (83000 + id), part: ['安装座', '主轴套', '密封盖'][id % 3], units: 20 + (id * 37) % 180 } };\n}\n\nexport default function Demo() {\n    const [rows, setRows] = useState(Array.from({ length: 500 }, (_, i) => order(i)));\n    return \u003csection style={{ width: '100%', minWidth: 0 }}>\n        \u003cButton onClick={() => setRows(placeRow(rows, order(rows.length), { index: 1 }))}>在第 2 位插入工单\u003c/Button>\n        \u003cdiv style={{ width: '100%', height: '330px' }}>\n            \u003cAutoSizer>{({ width, height }) => \u003cTable width={width} height={height} rows={rows} columns={columns} manualSort sortMode=\"worker\"\n            onRowMove={(row, position) => setRows(placeRow(rows, row, position))} />}\u003c/AutoSizer>\n        \u003c/div>\n    \u003c/section>;\n}\n",
+        "previewPath": "/components/rc-table/workbench/?__wake_demo=docs%2Fdemos%2Frow-order.demo.tsx",
+        "workbenchPath": "/components/rc-table/workbench/#/components/docs%2Fdemos%2Frow-order.demo.tsx",
+        "density": "regular",
+        "group": "列与表头"
+    },
+    {
         "id": "docs/demos/sort.demo.tsx",
         "title": "列排序 · 人员薪酬核对",
         "description": "2,000 名员工、22 列。可切换排序动效或只看 10 人。年度总薪酬＝月基本工资×12＋年度奖金＋年度股权折算。",

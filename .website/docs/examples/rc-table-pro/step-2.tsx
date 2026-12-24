@@ -1,64 +1,24 @@
-import { css } from "@crab-dev/css";
-import token from "@crab-dev/rc-token-semantic";
-import TablePro, { type ProtocolColumnType } from "@crab-dev/rc-table-pro";
+import TablePro, { useTableDataSource, type ProtocolColumnType, type TableQuery } from '@crab-dev/rc-table-pro';
+
 const columns: ProtocolColumnType[] = [
-    {
-        name: "$.name",
-        title: "姓名",
-        dataType: "text",
-        width: 120,
-    },
-    {
-        name: "$.team",
-        title: "团队",
-        dataType: "text",
-        width: 120,
-    },
+    { name: 'product', title: '商品', dataType: 'text', width: 164 },
+    { name: 'unit', title: '单位', dataType: 'text', width: 84 },
+    { name: 'qty', title: '数量', dataType: 'number', width: 120 },
 ];
-// 业务接入位置：将这两个本地加载函数替换为接口请求。
-const fetchColumns = async () => columns;
-const allRows = [
-    {
-        id: "1",
-        dataRef: {
-            name: "林晓",
-            team: "设计",
-        },
-    },
-    {
-        id: "2",
-        dataRef: {
-            name: "周宁",
-            team: "研发",
-        },
-    },
-    {
-        id: "3",
-        dataRef: {
-            name: "陈雨",
-            team: "产品",
-        },
-    },
-];
-const fetchData = async (page: number, pageSize: number) => ({
-    rows: allRows.slice((page - 1) * pageSize, page * pageSize),
-    total: allRows.length,
-});
-const frame = css`
-    height: calc(${token.space["section-gap"]} * 24);
-    min-width: 0;
-`;
+const loadColumns = async () => structuredClone(columns);
+
 export default function Example() {
-    return (
-        <TablePro
-            showRowNumber={false}
-            className={frame}
-            fetchColumns={fetchColumns}
-            fetchData={fetchData}
-            pagination={{
-                defaultPageSize: 2,
-                showTotal: true,
-            }}
-        />
-    );
+    const rows = [
+        { id: 1, dataRef: { product: '云南小粒咖啡', unit: '袋', qty: '12' } },
+        { id: 2, dataRef: { product: '燕麦奶', unit: '箱', qty: '8' } },
+        { id: 3, dataRef: { product: '手冲滤纸', unit: '盒', qty: '6' } },
+    ];
+    async function query({ page, pageSize, signal }: TableQuery) {
+        signal.throwIfAborted();
+        const start = (page - 1) * pageSize;
+        return { rows: structuredClone(rows.slice(start, start + pageSize)), total: rows.length };
+    }
+    const source = useTableDataSource(query);
+    return <TablePro columns={loadColumns} dataSource={source}
+        pagination={{ defaultPageSize: 2, showTotal: true }} style={{ width: '100%', height: '264px' }} />;
 }

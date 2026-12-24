@@ -1,0 +1,38 @@
+{
+    "id": "rc-data-type",
+    "title": "DataType 数据类型",
+    "summary": "注册文本编辑器并在子组件查询。",
+    "prerequisite": "了解组件属性和上下文，安装 DataType 和 LineEdit。",
+    "steps": [
+        {
+            "id": "step-1",
+            "title": "注册类型",
+            "goal": "为文本框指定类型名。",
+            "why": "子组件可按名称查找编辑器。",
+            "instruction": "查看输出的名称。",
+            "expected": "显示 text。",
+            "changes": [
+                "使用 types 数组注册 text。"
+            ],
+            "source": "rc-data-type/step-1.tsx"
+        },
+        {
+            "id": "step-2",
+            "title": "检查编辑器",
+            "goal": "确认取到指定的组件。",
+            "why": "同一名称可以在内层作用域覆盖。",
+            "instruction": "查看注册状态。",
+            "expected": "显示已注册文本框。",
+            "changes": [
+                "比较 editor 与 LineEdit。"
+            ],
+            "source": "rc-data-type/step-2.tsx"
+        }
+    ],
+    "faq": [
+        {
+            "question": "同名类型怎样处理？",
+            "answer": "同一层不能重复，嵌套时采用最近一层的完整定义。"
+        }
+    ]
+}

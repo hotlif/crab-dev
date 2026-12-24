@@ -254,9 +254,11 @@ export function createPage(canonicalSource, slug, demos, api, lesson, referenceT
     const frontmatter = description
         ? pageMetadata.replace(/^description = .+$/m, `description = ${JSON.stringify(description)}`)
         : pageMetadata;
-    const imports = hasDemos || !lesson
-        ? `import ComponentDemos from "../site/componentDemos.js";\nimport { demos } from "../_generated/${slug}.js";`
-        : `import Tutorial from "../site/tutorial.js";\nimport { tutorial } from "../_generated_tutorials/${slug}.js";`;
+    const showTutorial = hasDemos && lesson?.showTutorial;
+    const imports = [
+        (hasDemos || !lesson) && `import ComponentDemos from "../site/componentDemos.js";\nimport { demos } from "../_generated/${slug}.js";`,
+        (showTutorial || (!hasDemos && lesson)) && `import Tutorial from "../site/tutorial.js";\nimport { tutorial } from "../_generated_tutorials/${slug}.js";`,
+    ].filter(Boolean).join("\n");
     const examples = hasDemos || !lesson
         ? `${createDemoSearchMetadata(demos)}\n<ComponentDemos demos={demos} />`
         : '<Tutorial tutorial={tutorial} />';
@@ -293,6 +295,7 @@ export function createPage(canonicalSource, slug, demos, api, lesson, referenceT
         `<div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/${slug}</div>`,
         start && quickStartMarkup(start),
         start && guide && scenarios(guide),
+        showTutorial && `### ${mdxText(lesson.title)}\n\n<Tutorial tutorial={tutorial} />`,
         // Keep existing deep links without reintroducing duplicate headings or previews.
         '<div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />',
         "## 示例",

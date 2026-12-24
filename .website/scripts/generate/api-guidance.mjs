@@ -55,8 +55,8 @@ const fields = {
 
 const table = {
     filters: "当前列筛选条件。", keyword: "查询关键词。", startIndex: "请求范围的起始行索引。", endIndex: "请求范围的结束行索引。",
-    sort: "当前排序条件。", signal: "监听此信号以取消过期请求。", filterBar: "配置筛选栏。", typeLoaders: "按列类型提供按需加载函数。",
-    fetchColumns: "按需获取列定义。", expandedGroupIds: "受控的已展开分组 ID。", onExpandedGroupIdsChange: "分组展开或收起时接收新的 ID 集合。",
+    sort: "当前排序条件。", signal: "监听此信号以取消过期请求。", filterBar: "配置筛选栏。",
+    expandedGroupIds: "受控的已展开分组 ID。", onExpandedGroupIdsChange: "分组展开或收起时接收新的 ID 集合。",
     renderDefaultFilterEditor: "自定义默认筛选编辑器。", empty: "无数据时展示的内容。", mergeCells: "配置单元格合并规则。",
     onCopy: "复制单元格时调用。", getRowHeight: "根据行数据计算行高。", headerRowHeight: "表头行高。", filterRowHeight: "筛选行高。",
     filterCellClassName: "筛选单元格的附加类名。", resizable: "允许手动调整列宽。", onColumnResize: "调整列宽时接收列和宽度信息。",
@@ -76,12 +76,54 @@ const table = {
     onRedo: "重做编辑时调用。", onRowCancel: "取消行编辑时调用。", cellEditRecords: "单元格编辑记录。", onCellEditRecordsChange: "编辑记录变化时调用。",
     onUndo: "撤销编辑时调用。", sideBar: "配置表格侧栏。", defaultSideBarOpen: "初始是否打开侧栏。", initialState: "首次渲染时应用的表格状态。",
     onStateChange: "表格状态变化时接收更新。", autoRefreshInterval: "自动刷新数据的时间间隔。", exportFileName: "导出数据使用的文件名。",
-    showSearchBar: "显示搜索栏。", onError: "处理表格操作中产生的错误。", remoteRows: "配置远程行数据加载。", searchMode: "指定搜索模式。",
-    request: "提供数据请求函数。", fetchData: "根据查询条件加载表格数据。", pagination: "配置分页。", rowSelection: "配置行选择。",
+    showSearchBar: "显示搜索栏。", onError: "处理表格操作中产生的错误。", searchMode: "指定搜索模式。",
+    dataSource: "传入 useTableDataSource 的返回值。", pagination: "配置分页。", rowSelection: "配置行选择。",
     count: "数据源的总行数。", rows: "用于展示的行数据。", indexedRows: "按索引读取行数据，适合按需访问大量行。",
 };
 
 const specific = {
+    ProtocolColumnType: {
+        name: "唯一列名，对应 dataRef 中的字段或点路径。分组列也要命名。", title: "表头展示的文字。",
+        children: "子列数组，用于多级表头。", width: "初始列宽，单位为像素。", minWidth: "允许的最小列宽，单位为像素。",
+        maxWidth: "允许的最大列宽，单位为像素。", align: "表头与单元格的对齐方式，可分别指定。",
+        hidden: "初始隐藏此列，不影响服务端返回的数据。", fixed: "固定在左侧或右侧，省略时随内容滚动。",
+        filterable: "开启列筛选，传对象可配置输入提示。", filterCellClassName: table.filterCellClassName,
+    },
+    ColumnEdit: {
+        defaultValue: "通过 table.getDefaults() 取得的新行初值，不覆盖已有行。", props: "传给已注册编辑器的标量属性。",
+        rules: "按顺序检查当前值，遇到错误显示对应提示。", linkage: "值变化后清空或回填同一行的其他字段。",
+    },
+    ColumnRule: {
+        when: "当前行满足条件时才执行这条规则。", required: "拒绝空值和空白文本，允许数字 0。",
+        min: "含边界的数值下限，也可引用同一行字段。", max: "含边界的数值上限，也可引用同一行字段。",
+        validator: "发送给 validate 接口的校验器名称。", trigger: "远程校验的触发时机，提交时会重新检查。",
+        message: "规则未通过时显示的提示，服务端消息优先。",
+    },
+    DictionaryOption: {
+        value: "存进 dataRef 的选项编码，与行值类型一致。", label: "表格和下拉列表中的显示文本。", disabled: "保留选项展示，禁止选择。",
+    },
+    Linkage: {
+        when: "仅当当前行满足条件时执行。", clear: "先把指定列设为 null。", set: "按目标列名回填常量、其他字段值或字典选项属性。",
+    },
+    ColumnCompute: {
+        op: "四则运算或字符串拼接。", fields: "按运算顺序列出的字段路径。", scale: "数值结果保留的小数位数，范围 0 到 20。",
+    },
+    TablePermissions: {
+        edit: "设为 false 时整行只读。", remove: "设为 false 时阻止数据源删除此行。", select: "设为 false 时禁止勾选此行。",
+        fields: "按列名设置字段编辑限制，不能放宽行级权限。",
+    },
+    TableChange: { rowId: "修改行的稳定主键。", changes: "按列名组织的变更值，包含联动字段，不含计算列。" },
+    TableQuery: { page: "从 1 开始的页码。", pageSize: "每页请求的行数。", sort: "服务端排序条件，客户端排序时传空数组。" },
+    TableDataResult: { total: "筛选后、分页前的总行数。", rows: "本次请求范围内的完整记录。" },
+    TableServices: { validate: "根据校验器名称、行 ID、字段名、值和当前行数据进行异步校验，返回 valid 和可选 message。" },
+    TableController: {
+        dirty: "当前是否有待保存的行。", saving: "正在执行保存前校验或批量提交。", error: "最近一次表格操作异常，字段校验错误通过 getErrors 读取。",
+        getDefaults: "读取列配置中的新行初值。", getValue: "根据行 ID 和列名读取当前值，包含草稿和计算结果。",
+        setValue: "修改一项，返回是否接受写入。校验结果需另行读取。", setValues: "一次写入同一行的多个字段，支持整步撤销。",
+        getChanges: "获取所有已修改行的主键和变更字段。", getErrors: "按行 ID 读取以列名为键的错误消息。",
+        validate: "校验指定行，省略 ID 时校验全部修改行。", save: "校验并批量保存，失败返回 false 并保留草稿。",
+        undo: "撤销上一步，返回是否成功。", redo: "重做上一步，返回是否成功。", reset: "放弃未保存修改并清空错误和历史。",
+    },
     SelectProps: {
         multiple: "开启多选，值使用字符串数组。单选清空时值为 null。",
         onValueChange: "选项变化时接收新值和操作详情。单选返回字符串或 null，多选返回字符串数组。",
@@ -95,6 +137,9 @@ const specific = {
 // Literal fallback values verified in the corresponding component functions.
 // Values supplied by a group, a provider or a controlled prop are not constants.
 const defaults = {
+    ColumnRule: { trigger: "submit" },
+    TableProProps: { sortMode: "client", editType: "cell", animateSort: "true" },
+    TableRemoteRows: { blockSize: "100", maxCachedBlocks: "8", maxConcurrentRequests: "2" },
     ButtonProps: { appearance: "outlined" },
     SelectProps: { appearance: "outlined", multiple: "false" },
     SliderProps: { min: "0", max: "100", step: "1", defaultValue: "0", disabled: "false" },

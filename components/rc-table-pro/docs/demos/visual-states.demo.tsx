@@ -3,7 +3,7 @@ import { css } from '@crab-dev/css';
 import token from '@crab-dev/rc-token-semantic';
 import Button from '@crab-dev/rc-button';
 import type { Row } from '@crab-dev/rc-table';
-import TablePro, { type ProtocolColumnType, type TableDataRequest } from '@crab-dev/rc-table-pro';
+import TablePro, { useTableDataSource, type ProtocolColumnType, type TableDataRequest } from '@crab-dev/rc-table-pro';
 
 export const meta = {
     title: '可重放的数据状态',
@@ -30,7 +30,7 @@ function ScenarioTable({ scenario }: { scenario: Scenario }) {
     const [attempts, setAttempts] = useState({ columns: 0, data: 0 });
     // 模拟传输实例：保持请求函数身份，避免父配置更新重置正在验收的请求。
     const [transport] = useState(() => {
-        const fetchColumns = (): Promise<ProtocolColumnType[]> => {
+        const loadColumns = (): Promise<ProtocolColumnType[]> => {
             setAttempts(current => ({ ...current, columns: current.columns + 1 }));
             return scenario === 'columns-error'
                 ? Promise.reject(new Error('列定义暂时不可用。请使用表格内的重试按钮重新加载。'))
@@ -51,13 +51,14 @@ function ScenarioTable({ scenario }: { scenario: Scenario }) {
             const result = scenario === 'empty' ? [] : rows;
             return Promise.resolve({ rows: result, total: result.length });
         };
-        return { fetchColumns, request };
+        return { loadColumns, request };
     });
+    const dataSource = useTableDataSource(transport.request);
     return <>
         <output className={attemptsStyle} aria-label="传输请求次数" data-column-requests={attempts.columns} data-data-requests={attempts.data}>
             列请求：{attempts.columns}；数据请求：{attempts.data}
         </output>
-        <TablePro<ExampleRow> className={tableStyle} fetchColumns={transport.fetchColumns} request={transport.request} pagination={false} sideBar={false} />
+        <TablePro<ExampleRow> className={tableStyle} columns={transport.loadColumns} dataSource={dataSource} pagination={false} sideBar={false} />
     </>;
 }
 

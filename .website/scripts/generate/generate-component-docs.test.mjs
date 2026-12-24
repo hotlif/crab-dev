@@ -1,3 +1,4 @@
+import { describeProperty } from "./api-guidance.mjs";
 import assert from "node:assert/strict";
 import { access, mkdir, mkdtemp, rm, writeFile, readFile, readdir } from "node:fs/promises";
 import { parse } from "@babel/parser";
@@ -39,6 +40,23 @@ import {
 
 const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "crab-docs-generator-"));
 const tests = [];
+test("开启分步教学后同时提供教程和业务示例", () => {
+    const lesson = { title: "门店补货单", showTutorial: true, faq: [] };
+    const page = createPage('+++\ntitle = "组件"\n+++\n# 组件\n[打开工作台](/components/rc-example/workbench/)\n<Demos />',
+        "rc-example", [{ title: "补货", description: "修改数量", group: null }], null, lesson);
+    assert.match(page, /import Tutorial from/);
+    assert.match(page, /<Tutorial tutorial=\{tutorial\} \/>/);
+    assert.match(page, /<ComponentDemos demos=\{demos\} \/>/);
+    assert.ok(page.indexOf("### 门店补货单") < page.indexOf("## 示例"));
+});
+
+test("TablePro 的草稿错误、默认值和校验时机使用表格语义", () => {
+    const read = (symbol, name) => describeProperty(symbol, { name, description: "暂无说明。" });
+    assert.match(read("TableController", "error").description, /表格/);
+    assert.match(read("ColumnEdit", "defaultValue").description, /getDefaults/);
+    assert.equal(read("ColumnRule", "trigger").defaultValue, "submit");
+});
+
 test("区间选择可从日期组件目录找到，报告交付相关原型均可独立导航", async () => {
     const overview = JSON.parse(await readFile(new URL("../../content/catalog/overview.json", import.meta.url), "utf8"));
     assert.match(overview["rc-date-picker"], /RangePicker/);

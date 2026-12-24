@@ -1,6 +1,6 @@
 +++
 title = "组件目录"
-description = "62 个组件与工具包，按场景查阅用法、示例和 API。"
+description = "65 个组件与工具包，按场景查阅用法、示例和 API。"
 kind = "guide"
 status = "experimental"
 +++
@@ -9,7 +9,7 @@ status = "experimental"
 
 import { CatalogIntro, CatalogItem } from "../site/componentCatalog.js";
 
-<CatalogIntro categories={[{"title":"基础组件","count":32},{"title":"组合组件","count":11},{"title":"专业扩展","count":8},{"title":"基础支撑","count":7},{"title":"可选集成","count":2},{"title":"开发支持","count":2}]} />
+<CatalogIntro categories={[{"title":"基础组件","count":32},{"title":"组合组件","count":11},{"title":"专业扩展","count":10},{"title":"基础支撑","count":8},{"title":"可选集成","count":2},{"title":"开发支持","count":2}]} />
 
 <section className="crab-catalog-section">
 
@@ -135,7 +135,7 @@ import { CatalogIntro, CatalogItem } from "../site/componentCatalog.js";
 
 ## 专业扩展
 
-<div className="crab-catalog-count">8 个</div>
+<div className="crab-catalog-count">10 个</div>
 
 </div>
 
@@ -147,6 +147,8 @@ import { CatalogIntro, CatalogItem } from "../site/componentCatalog.js";
 
 <CatalogItem item={{"href":"/components/rc-flow-diagram","name":"FlowDiagram","label":"流程图","description":"用节点和连线表达流程与关系，适用于流程编排和结构展示。","preview":"rc-flow-diagram","category":"数据展示"}} />
 
+<CatalogItem item={{"href":"/components/rc-form-pro","name":"FormPro","label":"高级表单","description":"按字段配置生成虚拟滚动表单，支持跨行跨列、字段联动和整表校验。","preview":"rc-form-pro","category":"数据录入"}} />
+
 <CatalogItem item={{"href":"/components/rc-line-chart","name":"LineChart","label":"折线图","description":"连接按顺序采集的数据点，查看趋势并比较多组数据在同一时刻的数值。","preview":"rc-line-chart","category":"数据展示"}} />
 
 <CatalogItem item={{"href":"/components/rc-pdf-editor","name":"PdfEditor PDF","label":"编辑器","description":"在浏览器本地修改 PDF 文字、图片与页面，并导出保留对象结构的文档。","preview":"rc-pdf-editor","category":"数据展示"}} />
@@ -155,7 +157,9 @@ import { CatalogIntro, CatalogItem } from "../site/componentCatalog.js";
 
 <CatalogItem item={{"href":"/components/rc-scatter-chart","name":"ScatterChart","label":"散点图","description":"用横纵坐标表示成对的观测值，查看两个变量的关系、聚集区域及离群点。","preview":"rc-scatter-chart","category":"数据展示"}} />
 
-<CatalogItem item={{"href":"/components/rc-table-pro","name":"TablePro","label":"高级表格","description":"围绕数据协议组织查询、分页和表格展示，搭建业务数据工作台。","preview":"rc-table-pro","category":"数据展示"}} />
+<CatalogItem item={{"href":"/components/rc-table-pro","name":"TablePro","label":"高级表格","description":"用 JSON 配置业务表格，接入远程查询、条件编辑、字典联动、校验与批量保存。","preview":"rc-table-pro","category":"数据展示"}} />
+
+<CatalogItem item={{"href":"/components/rc-tree-pro","name":"TreePro","label":"高级树","description":"按需展开大型目录，在服务端查找未加载的节点并保存拖拽顺序。","preview":"rc-tree-pro","category":"数据展示"}} />
 
 </div>
 
@@ -167,13 +171,15 @@ import { CatalogIntro, CatalogItem } from "../site/componentCatalog.js";
 
 ## 基础支撑
 
-<div className="crab-catalog-count">7 个</div>
+<div className="crab-catalog-count">8 个</div>
 
 </div>
 
 <div className="crab-catalog-grid">
 
 <CatalogItem item={{"href":"/components/rc-auto-sizer","name":"AutoSizer","label":"自适应容器","description":"测量容器可用宽高，为图表、表格等提供自适应尺寸。","preview":"rc-auto-sizer","category":"工具"}} />
+
+<CatalogItem item={{"href":"/components/rc-data-type","name":"DataType","label":"数据类型","description":"按名称共享编辑器，按组件配置专有能力。","preview":"rc-data-type","category":"设计基础"}} />
 
 <CatalogItem item={{"href":"/components/rc-config-provider","name":"ConfigProvider","label":"全局配置","description":"统一注入主题、语言和尺寸，支持继承与局部覆盖。","preview":"rc-config-provider","category":"设计基础"}} />
 

@@ -1,9 +1,10 @@
+import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
 import * as dataPrototypeStyles from "./dataPrototype.styles.js";
 import { useEffect, useRef, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import LineEdit from "@crab-dev/rc-line-edit";
 import type { Row } from "@crab-dev/rc-table";
-import TablePro, { type DataTypeLoader, type ProtocolColumnType, type ProtocolTableState, type ResultScope, type ResultSelection, type TableDataRequest, type TableProHandle } from "@crab-dev/rc-table-pro";
+import TablePro, { useTableDataSource, type ProtocolColumnType, type ProtocolTableState, type ResultScope, type ResultSelection, type TableDataRequest, type TableProHandle } from "@crab-dev/rc-table-pro";
 import { DataPrototype } from "./dataPrototype.js";
 
 interface MonitorRow extends Row {
@@ -27,11 +28,17 @@ const initialRows: MonitorRow[] = Array.from({ length: 18 }, (_, index) => ({
         rounds: index % 7,
     },
 }));
-const fetchColumns = async () => columns;
-const loaders: DataTypeLoader<MonitorRow>[] = [{
-    name: "state", render: undefined, editRender: undefined,
-    filterEditor: ({ value, onValueChange }) => <LineEdit size="small" aria-label="筛选巡检状态" value={value} onValueChange={onValueChange} />,
-}];
+const dataTypes: DataTypeItem<MonitorRow>[] = [
+    {
+        name: "state",
+        editor: LineEdit,
+        extensions: {
+            table: {
+                filterEditor: ({ value, onValueChange }) => <LineEdit size="small" aria-label="筛选巡检状态" value={value} onValueChange={onValueChange} />,
+            },
+        },
+    },
+];
 const clearSelection = (): ResultSelection => ({ mode: "ids", ids: new Set() });
 
 function readView(): ProtocolTableState | undefined {
@@ -114,6 +121,7 @@ export default function TableProPrototype() {
         failBatch.current = false;
     }
 
+    const dataSource = useTableDataSource(request);
     return <DataPrototype route="table-pro" title="TablePro 跨页数据工作流" description="搜索全部设备、管理列并核对跨页选择与失败恢复。"
         scene="待复核设备工作台" rules={[
             ["查询与视图", "搜索与状态筛选作用于所有记录。列设置、搜索词、筛选和页码保存在本浏览器，刷新后恢复。"],
@@ -135,14 +143,16 @@ export default function TableProPrototype() {
         </p>
         <p className={dataPrototypeStyles.dataStatus} role="status" data-batch-result>{notice}</p>
         <div className={dataPrototypeStyles.dataViewport}>
-            <TablePro ref={table} className={dataPrototypeStyles.dataTablePro} aria-label="设备复核结果" fetchColumns={fetchColumns} request={request}
-                density={"standard"} showRowNumber={false} showSearchBar searchMode="server"
-                sortMode="server" pagination={{ defaultPageSize: 4, pageSizeOptions: [4, 6, 12], showSizeChanger: false }}
-                typeLoaders={loaders} sideBar resizable initialState={initial} onStateChange={(newState) => {
-                    setView(newState);
-                    try { localStorage.setItem(storageKey, JSON.stringify(newState)); } catch { /* The live view remains usable. */ }
-                }} resultSelection={{ value: selection, onValueChange: setSelection }}
-                empty={<span>没有符合查询的设备。</span>} />
+            <DataType types={dataTypes}>
+                <TablePro ref={table} className={dataPrototypeStyles.dataTablePro} aria-label="设备复核结果" columns={columns} dataSource={dataSource}
+                    density={"standard"} showRowNumber={false} showSearchBar searchMode="server"
+                    sortMode="server" pagination={{ defaultPageSize: 4, pageSizeOptions: [4, 6, 12], showSizeChanger: false }}
+                    sideBar resizable initialState={initial} onStateChange={(newState) => {
+                        setView(newState);
+                        try { localStorage.setItem(storageKey, JSON.stringify(newState)); } catch { /* The live view remains usable. */ }
+                    }} resultSelection={{ value: selection, onValueChange: setSelection }}
+                    empty={<span>没有符合查询的设备。</span>} />
+            </DataType>
         </div>
     </DataPrototype>;
 }

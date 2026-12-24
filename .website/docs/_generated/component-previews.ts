@@ -117,6 +117,13 @@ export const componentPreviews = {
         "workbenchPath": "/components/rc-cron-picker/workbench/#/components/docs%2Fdemos%2Fbasic.demo.tsx",
         "density": "regular"
     },
+    "rc-data-type": {
+        "id": "docs/demos/basic.demo.tsx",
+        "title": "读取注册项",
+        "previewPath": "/components/rc-data-type/workbench/?__wake_demo=docs%2Fdemos%2Fbasic.demo.tsx",
+        "workbenchPath": "/components/rc-data-type/workbench/#/components/docs%2Fdemos%2Fbasic.demo.tsx",
+        "density": "regular"
+    },
     "rc-date-picker": {
         "id": "docs/demos/datePicker.demo.tsx",
         "title": "日期选择器",
@@ -178,6 +185,13 @@ export const componentPreviews = {
         "title": "基础用法",
         "previewPath": "/components/rc-form/workbench/?__wake_demo=docs%2Fdemos%2Fbase.demo.tsx",
         "workbenchPath": "/components/rc-form/workbench/#/components/docs%2Fdemos%2Fbase.demo.tsx",
+        "density": "regular"
+    },
+    "rc-form-pro": {
+        "id": "docs/demos/basic.demo.tsx",
+        "title": "设备维修派工",
+        "previewPath": "/components/rc-form-pro/workbench/?__wake_demo=docs%2Fdemos%2Fbasic.demo.tsx",
+        "workbenchPath": "/components/rc-form-pro/workbench/#/components/docs%2Fdemos%2Fbasic.demo.tsx",
         "density": "regular"
     },
     "rc-hooks": {
@@ -363,10 +377,10 @@ export const componentPreviews = {
         "density": "regular"
     },
     "rc-table-pro": {
-        "id": "docs/demos/order-operations.demo.tsx",
-        "title": "订单履约工作台：跨页查询与拣货",
-        "previewPath": "/components/rc-table-pro/workbench/?__wake_demo=docs%2Fdemos%2Forder-operations.demo.tsx",
-        "workbenchPath": "/components/rc-table-pro/workbench/#/components/docs%2Fdemos%2Forder-operations.demo.tsx",
+        "id": "docs/demos/purchase.demo.tsx",
+        "title": "门店补货 · 后端列配置",
+        "previewPath": "/components/rc-table-pro/workbench/?__wake_demo=docs%2Fdemos%2Fpurchase.demo.tsx",
+        "workbenchPath": "/components/rc-table-pro/workbench/#/components/docs%2Fdemos%2Fpurchase.demo.tsx",
         "density": "regular"
     },
     "rc-tabs": {
@@ -424,6 +438,13 @@ export const componentPreviews = {
         "previewPath": "/components/rc-tree/workbench/?__wake_demo=docs%2Fdemos%2Fbasic.demo.tsx",
         "workbenchPath": "/components/rc-tree/workbench/#/components/docs%2Fdemos%2Fbasic.demo.tsx",
         "density": "spacious"
+    },
+    "rc-tree-pro": {
+        "id": "docs/demos/basic.demo.tsx",
+        "title": "门店通讯录 · 按需加载与远程搜索",
+        "previewPath": "/components/rc-tree-pro/workbench/?__wake_demo=docs%2Fdemos%2Fbasic.demo.tsx",
+        "workbenchPath": "/components/rc-tree-pro/workbench/#/components/docs%2Fdemos%2Fbasic.demo.tsx",
+        "density": "regular"
     },
     "rc-upload": {
         "id": "docs/demos/basic.demo.tsx",

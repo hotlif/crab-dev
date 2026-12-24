@@ -1,3 +1,4 @@
+import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
 import LineEdit from "@crab-dev/rc-line-edit";
 export const meta = {
     title: "侧边栏（列 / 过滤器）",
@@ -6,8 +7,8 @@ export const meta = {
 
 import { useState, useEffect } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
-import TablePro from "../../src/table.js";
-import type { DataTypeLoader, ProtocolColumnType } from "../../src/types.js";
+import TablePro, { useTableDataSource, type TableQuery } from "@crab-dev/rc-table-pro";
+import type { ProtocolColumnType } from "@crab-dev/rc-table-pro";
 import type { Row } from "@crab-dev/rc-table";
 
 interface EmployeeRow extends Row {
@@ -56,18 +57,24 @@ const NumberFilter = ({ value, onValueChange }: { value: string; onValueChange: 
     );
 };
 
-const TYPE_LOADERS: DataTypeLoader<EmployeeRow>[] = [
+const dataTypes: DataTypeItem<EmployeeRow>[] = [
     {
         name: "text",
-        render: undefined,
-        editRender: undefined,
-        filterEditor: ({ value, onValueChange }) => <TextFilter value={value} onValueChange={onValueChange} />,
+        editor: LineEdit,
+        extensions: {
+            table: {
+                filterEditor: ({ value, onValueChange }) => <TextFilter value={value} onValueChange={onValueChange} />,
+            },
+        },
     },
     {
         name: "number",
-        render: undefined,
-        editRender: undefined,
-        filterEditor: ({ value, onValueChange }) => <NumberFilter value={value} onValueChange={onValueChange} />,
+        editor: LineEdit,
+        extensions: {
+            table: {
+                filterEditor: ({ value, onValueChange }) => <NumberFilter value={value} onValueChange={onValueChange} />,
+            },
+        },
     },
 ];
 
@@ -90,10 +97,10 @@ const ALL_ROWS: EmployeeRow[] = Array.from({ length: 200 }, (_, i) => ({
     },
 }));
 
-const fetchColumns = (): Promise<ProtocolColumnType[]> =>
+const loadColumns = (): Promise<ProtocolColumnType[]> =>
     new Promise((resolve) => setTimeout(() => resolve(COLUMNS), 200));
 
-const fetchData = (filters: Record<string, string>): Promise<EmployeeRow[]> =>
+const loadRows = ({ filters }: TableQuery): Promise<EmployeeRow[]> =>
     new Promise((resolve) =>
         setTimeout(() => {
             const result = ALL_ROWS.filter((row) =>
@@ -112,17 +119,21 @@ const containerStyle = css`
     height: 440px;
 `;
 
-const SidebarDemo = () => (
-    <TablePro<EmployeeRow>
-        className={containerStyle}
-        fetchColumns={fetchColumns}
-        fetchData={fetchData}
-        typeLoaders={TYPE_LOADERS}
-        sideBar
-        defaultSideBarOpen
-        filterBar
-        resizable
-    />
-);
+const SidebarDemo = () => {
+    const dataSource = useTableDataSource(loadRows);
+    return (
+        <DataType types={dataTypes}>
+            <TablePro<EmployeeRow>
+                className={containerStyle}
+                columns={loadColumns}
+                dataSource={dataSource}
+                sideBar
+                defaultSideBarOpen
+                filterBar
+                resizable
+            />
+        </DataType>
+    );
+};
 
 export default SidebarDemo;

@@ -1,11 +1,13 @@
+import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
+import LineEdit from '@crab-dev/rc-line-edit';
 export const meta = {
     title: "CSV 导出",
-    description: "设置 exportFileName 后侧边栏出现导出按钮，点击后将当前可见列导出为 UTF-8 CSV 文件。DataTypeLoader.exportValue 可自定义每种数据类型的导出文本——例如将枚举值转换为中文标签，或对数值格式化。",
+    description: "设置 exportFileName 后侧边栏出现导出按钮，点击后将当前可见列导出为 UTF-8 CSV 文件。extensions.table.exportValue 可自定义每种数据类型的导出文本——例如将枚举值转换为中文标签，或对数值格式化。",
 };
 
 import { css } from "@crab-dev/css";
-import TablePro from "../../src/table.js";
-import type { DataTypeLoader, ProtocolColumnType } from "../../src/types.js";
+import TablePro, { useTableDataSource } from "@crab-dev/rc-table-pro";
+import type { ProtocolColumnType } from "@crab-dev/rc-table-pro";
 import type { Row } from "@crab-dev/rc-table";
 
 interface OrderRow extends Row {
@@ -58,50 +60,48 @@ const COLUMNS: ProtocolColumnType[] = [
     { name: "$.orderDate", title: "下单日期",  dataType: "text",   width: 140 },
 ];
 
-const TYPE_LOADERS: DataTypeLoader<OrderRow>[] = [
-    {
-        name: "text",
-        render: undefined,
-        editRender: undefined,
-        filterEditor: undefined,
-    },
+const dataTypes: DataTypeItem<OrderRow>[] = [
     {
         name: "number",
-        render: undefined,
-        editRender: undefined,
-        filterEditor: undefined,
-        exportValue: (raw) => String(raw ?? ""),
+        editor: LineEdit,
+        extensions: {
+            table: {
+                exportValue: ({ value: raw }) => String(raw ?? ""),
+            },
+        },
     },
     {
         name: "currency",
-        render: undefined,
-        editRender: undefined,
-        filterEditor: undefined,
-        // 导出时格式化为带千分位的数字字符串
-        exportValue: (raw) => {
-            const n = Number(raw);
-            return isNaN(n) ? "" : n.toLocaleString("zh-CN");
+        editor: LineEdit,
+        extensions: {
+            table: {
+                exportValue: ({ value: raw }) => {
+                    const n = Number(raw);
+                    return isNaN(n) ? "" : n.toLocaleString("zh-CN");
+                },
+            },
         },
     },
     {
         name: "status",
-        // 渲染时显示中文标签
-        render: ({ row, column }) => {
-            const field = String(column.name).replace(/^\$\./, "") as keyof OrderRow["dataRef"];
-            const s = String((row as OrderRow).dataRef[field] ?? "");
-            return STATUS_LABEL[s] ?? s;
+        editor: LineEdit,
+        extensions: {
+            table: {
+                render: ({ row, column }) => {
+                    const field = String(column.name).replace(/^\$\./, "") as keyof OrderRow["dataRef"];
+                    const s = String((row as OrderRow).dataRef[field] ?? "");
+                    return STATUS_LABEL[s] ?? s;
+                },
+                exportValue: ({ value: raw }) => STATUS_LABEL[raw as string] ?? String(raw ?? ""),
+            },
         },
-        editRender: undefined,
-        filterEditor: undefined,
-        // 导出时同样转换为中文标签
-        exportValue: (raw) => STATUS_LABEL[raw as string] ?? String(raw ?? ""),
     },
 ];
 
-const fetchColumns = (): Promise<ProtocolColumnType[]> =>
+const loadColumns = (): Promise<ProtocolColumnType[]> =>
     new Promise((resolve) => setTimeout(() => resolve(COLUMNS), 150));
 
-const fetchData = (): Promise<OrderRow[]> =>
+const loadRows = (): Promise<OrderRow[]> =>
     new Promise((resolve) => setTimeout(() => resolve(ALL_ROWS), 200));
 
 const containerStyle = css`
@@ -109,15 +109,19 @@ const containerStyle = css`
     height: 420px;
 `;
 
-const ExportDemo = () => (
-    <TablePro<OrderRow>
-        className={containerStyle}
-        fetchColumns={fetchColumns}
-        fetchData={fetchData}
-        typeLoaders={TYPE_LOADERS}
-        sideBar
-        exportFileName="订单数据"
-    />
-);
+const ExportDemo = () => {
+    const dataSource = useTableDataSource(loadRows);
+    return (
+        <DataType types={dataTypes}>
+            <TablePro<OrderRow>
+                className={containerStyle}
+                columns={loadColumns}
+                dataSource={dataSource}
+                sideBar
+                exportFileName="订单数据"
+            />
+        </DataType>
+    );
+};
 
 export default ExportDemo;

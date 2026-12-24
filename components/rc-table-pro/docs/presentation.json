@@ -1,44 +1,65 @@
 {
+    "heroDemo": "purchase.demo.tsx",
     "groups": [
         {
-            "title": "三体系验收",
-            "demos": [
-                "visual-matrix.demo.tsx"
-            ]
-        },
-        {
-            "title": "业务实战",
-            "demos": [
-                "order-operations.demo.tsx",
-                "inventory-planning.demo.tsx",
-                "receivables-review.demo.tsx"
-            ]
-        },
-        {
-            "title": "基础与数据",
+            "title": "快速上手",
             "demos": [
                 "basic.demo.tsx",
-                "visual-states.demo.tsx",
-                "type-loaders.demo.tsx",
-                "date-range.demo.tsx",
+                "schema.demo.tsx",
+                "data-type.demo.tsx"
+            ]
+        },
+        {
+            "title": "编辑与保存",
+            "demos": [
+                "permissions.demo.tsx",
+                "validation.demo.tsx",
+                "draft.demo.tsx"
+            ]
+        },
+        {
+            "title": "字典与计算",
+            "demos": [
+                "cascade.demo.tsx",
+                "totals.demo.tsx"
+            ]
+        },
+        {
+            "title": "数据源与刷新",
+            "demos": [
+                "mutations.demo.tsx",
+                "row-order.demo.tsx",
+                "use-table-data-source.demo.tsx",
                 "auto-refresh.demo.tsx",
                 "refresh.demo.tsx",
                 "remote-blocks.demo.tsx"
             ]
         },
         {
-            "title": "工作区能力",
+            "title": "查询与工作区",
             "demos": [
+                "pagination.demo.tsx",
                 "search-bar.demo.tsx",
+                "date-range.demo.tsx",
                 "sidebar.demo.tsx",
-                "pagination.demo.tsx"
+                "export.demo.tsx",
+                "state-persistence.demo.tsx"
             ]
         },
         {
-            "title": "导出与状态",
+            "title": "业务实战",
             "demos": [
-                "export.demo.tsx",
-                "state-persistence.demo.tsx"
+                "purchase.demo.tsx",
+                "order-operations.demo.tsx",
+                "inventory-planning.demo.tsx",
+                "receivables-review.demo.tsx"
+            ]
+        },
+        {
+            "title": "三体系验收",
+            "demos": [
+                "visual-matrix.demo.tsx",
+                "visual-states.demo.tsx"
             ]
         }
     ]

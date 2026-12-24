@@ -1,0 +1,102 @@
++++
+title = "DataType 数据类型"
+description = "按名称共享编辑器，按组件配置专有能力。"
+kind = "component"
+status = "experimental"
++++
+
+{/* THIS FILE IS AUTO-GENERATED. DO NOT MODIFY MANUALLY. */}
+
+import ComponentDemos from "../site/componentDemos.js";
+import { demos } from "../_generated/rc-data-type.js";
+import ApiPanel from "../site/apiPanel.js";
+
+# DataType 数据类型
+
+<div hidden aria-hidden="true" data-docs-search-index="package">@crab-dev/rc-data-type</div>
+
+## 快速开始
+
+为文本框指定类型名。
+
+```tsx
+import DataType, { useDataTypes } from '@crab-dev/rc-data-type';
+import LineEdit from '@crab-dev/rc-line-edit';
+
+function Field() {
+    const types = useDataTypes();
+    return <output>{types.get('text')?.name}</output>;
+}
+
+export default function Example() {
+    return <DataType types={[{ name: 'text', editor: LineEdit }]}><Field /></DataType>;
+}
+```
+
+### 适用场景
+
+- 多张表需要共用数据类型。
+- 后端只下发类型名，前端选择具体编辑器。
+
+只有一个固定控件时直接使用该控件。
+
+<div id="基础示例" data-docs-example-anchor /><div id="全部示例" data-docs-example-anchor />
+
+## 示例
+
+<div hidden aria-hidden="true" data-docs-search-index="demos">
+
+##### 读取注册项 — 在子组件中按类型名称查找已注册的编辑器。
+
+</div>
+
+<ComponentDemos demos={demos} />
+
+<div id="使用说明" data-docs-example-anchor />
+
+## 使用指南
+
+DataType 在当前组件树中按名称提供编辑器和扩展配置。
+
+### 使用要点
+
+- 在上层注册类型，在子组件中读取。
+- 类型名在同一层中必须唯一。
+- 更新注册项时请传入新的数组。
+
+### 使用注意事项
+
+在子组件初始化时调用 `useDataTypes()`，通过返回值的 `get(name)` 查找注册项。未注册的名称返回 undefined。每层内名称唯一，内层同名项整体替换外层定义，其余项继续继承。更新注册表时传入新数组。
+
+编辑器由消费组件挂载并绑定数据。JSON 中只保存类型名，组件和函数保留在前端。扩展包可通过模块声明合并扩展 `DataTypeExtensions<T>`，泛型 T 表示消费场景的数据模型。
+
+### 无障碍
+
+- 编辑器需要可访问名称和键盘支持。
+- 替换编辑器时应确保焦点回到对应的字段。
+
+<ApiPanel>
+
+## API
+
+[DataTypeProps](#api-DataTypeProps) · [DataTypeItem](#api-DataTypeItem)
+
+<API source="../_generated_api/rc-data-type.ts" symbol="DataTypeProps" component="DataType" />
+
+<API source="../_generated_api/rc-data-type-DataTypeItem.ts" symbol="DataTypeItem" component="DataTypeItem" />
+
+</ApiPanel>
+
+## 常见问题
+
+### 同名类型怎样处理？
+
+同一层不能重复，嵌套时采用最近一层的完整定义。
+
+## 相关组件
+
+<div className="crab-docs-related">
+
+[TablePro 高级表格](/components/rc-table-pro) [LineEdit 单行输入框](/components/rc-line-edit)
+
+</div>

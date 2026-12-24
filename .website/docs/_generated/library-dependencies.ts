@@ -243,6 +243,14 @@ export const libraryDependencies = [
         ]
     },
     {
+        "slug": "rc-data-type",
+        "title": "DataType 数据类型",
+        "family": "foundation",
+        "production": [],
+        "docs": [],
+        "token": []
+    },
+    {
         "slug": "rc-config-provider",
         "title": "ConfigProvider 全局配置",
         "family": "foundation",
@@ -454,6 +462,24 @@ export const libraryDependencies = [
         "token": [
             "rc-token-semantic"
         ]
+    },
+    {
+        "slug": "rc-form-pro",
+        "title": "FormPro 高级表单",
+        "family": "extension",
+        "production": [
+            "rc-config-provider",
+            "rc-data-type",
+            "rc-virtual"
+        ],
+        "docs": [
+            "rc-button",
+            "rc-checkbox",
+            "rc-data-type",
+            "rc-line-edit",
+            "rc-text-edit"
+        ],
+        "token": []
     },
     {
         "slug": "rc-hooks",
@@ -917,18 +943,22 @@ export const libraryDependencies = [
             "rc-button",
             "rc-checkbox",
             "rc-config-provider",
+            "rc-data-type",
             "rc-date-picker",
             "rc-dropdown-container",
             "rc-line-edit",
             "rc-pagination",
+            "rc-select",
             "rc-spin",
             "rc-table",
             "rc-tree"
         ],
         "docs": [
             "rc-button",
+            "rc-data-type",
             "rc-date-picker",
             "rc-line-edit",
+            "rc-select",
             "rc-table",
             "rc-tag",
             "rc-token-semantic"
@@ -1062,6 +1092,22 @@ export const libraryDependencies = [
         "token": [
             "rc-token-semantic"
         ]
+    },
+    {
+        "slug": "rc-tree-pro",
+        "title": "TreePro 高级树",
+        "family": "extension",
+        "production": [
+            "rc-data-type",
+            "rc-line-edit",
+            "rc-tree"
+        ],
+        "docs": [
+            "rc-button",
+            "rc-data-type",
+            "rc-line-edit"
+        ],
+        "token": []
     },
     {
         "slug": "rc-upload",

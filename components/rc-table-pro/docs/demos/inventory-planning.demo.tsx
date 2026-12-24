@@ -1,3 +1,5 @@
+import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
+import LineEdit from '@crab-dev/rc-line-edit';
 export const meta = {
     title: "库存补货决策：仓库分组与汇总",
     description: "模拟 720 条真实库存组合。按仓库分组，查看可用库存、7 日需求及补货建议；展开行看供应商和采购提前期，筛选缺货风险后勾选并生成模拟采购建议。底部汇总随筛选结果变化。",
@@ -6,8 +8,8 @@ export const meta = {
 import { useState, type Key } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";
 import type { Row } from "@crab-dev/rc-table";
-import TablePro from "../../src/table.js";
-import type { DataTypeLoader, ProtocolColumnType, TableQuery } from "../../src/types.js";
+import TablePro, { useTableDataSource } from "@crab-dev/rc-table-pro";
+import type { ProtocolColumnType, TableQuery } from "@crab-dev/rc-table-pro";
 import { KeywordFilter, ScenarioFrame, scenarioTableStyle, StatusPill, waitForScenarioRequest } from "./scenario-shared.js";
 
 type StockHealth = "需补货" | "关注" | "充足";
@@ -70,23 +72,63 @@ const columns: ProtocolColumnType[] = [
     ] },
     { name: "$.health", title: "库存判断", dataType: "health", width: 106, fixed: "right", filterable: true },
 ];
-const fetchColumns = async (): Promise<ProtocolColumnType[]> => columns;
 
-const typeLoaders: DataTypeLoader<InventoryRow>[] = [
-    { name: "sku", render: undefined, filterEditor: undefined, editRender: undefined, summaryRender: () => "筛选后合计" },
-    { name: "text", render: undefined, filterEditor: undefined, editRender: undefined },
-    { name: "number", render: undefined, filterEditor: undefined, editRender: undefined },
-    { name: "group", render: undefined, filterEditor: undefined, editRender: undefined },
-    { name: "warehouse", render: undefined, filterEditor: props => <KeywordFilter label="仓库" {...props} />, editRender: undefined },
-    { name: "available", render: undefined, filterEditor: undefined, editRender: undefined, summaryRender: ({ rows }) => rows.reduce((sum, row) => sum + row.dataRef.available, 0).toLocaleString("zh-CN") },
-    { name: "demand", render: undefined, filterEditor: undefined, editRender: undefined, summaryRender: ({ rows }) => rows.reduce((sum, row) => sum + row.dataRef.demand7d, 0).toLocaleString("zh-CN") },
-    { name: "suggested", render: undefined, filterEditor: undefined, editRender: undefined, summaryRender: ({ rows }) => rows.reduce((sum, row) => sum + row.dataRef.suggestedBuy, 0).toLocaleString("zh-CN") },
+const dataTypes: DataTypeItem<InventoryRow>[] = [
+    {
+        name: "sku",
+        editor: LineEdit,
+        extensions: {
+            table: {
+                summaryRender: () => "筛选后合计",
+            },
+        },
+    },
+    {
+        name: "warehouse",
+        editor: LineEdit,
+        extensions: {
+            table: {
+                filterEditor: props => <KeywordFilter label="仓库" {...props} />,
+            },
+        },
+    },
+    {
+        name: "available",
+        editor: LineEdit,
+        extensions: {
+            table: {
+                summaryRender: ({ rows }) => rows.reduce((sum, row) => sum + row.dataRef.available, 0).toLocaleString("zh-CN"),
+            },
+        },
+    },
+    {
+        name: "demand",
+        editor: LineEdit,
+        extensions: {
+            table: {
+                summaryRender: ({ rows }) => rows.reduce((sum, row) => sum + row.dataRef.demand7d, 0).toLocaleString("zh-CN"),
+            },
+        },
+    },
+    {
+        name: "suggested",
+        editor: LineEdit,
+        extensions: {
+            table: {
+                summaryRender: ({ rows }) => rows.reduce((sum, row) => sum + row.dataRef.suggestedBuy, 0).toLocaleString("zh-CN"),
+            },
+        },
+    },
     {
         name: "health",
-        render: ({ row }) => <StatusPill tone={row.dataRef.health === "需补货" ? "error" : row.dataRef.health === "关注" ? "warning" : "success"}>{row.dataRef.health}</StatusPill>,
-        filterEditor: props => <KeywordFilter label="库存判断" {...props} />,
-        editRender: undefined,
-        getSearchText: row => row.dataRef.health,
+        editor: LineEdit,
+        extensions: {
+            table: {
+                render: ({ row }) => <StatusPill tone={row.dataRef.health === "需补货" ? "error" : row.dataRef.health === "关注" ? "warning" : "success"}>{row.dataRef.health}</StatusPill>,
+                filterEditor: props => <KeywordFilter label="库存判断" {...props} />,
+                getSearchText: row => row.dataRef.health,
+            },
+        },
     },
 ];
 
@@ -106,6 +148,7 @@ export default function InventoryPlanningDemo() {
     const selected = inventory.filter(row => selectedIds.has(row.id));
     const suggestedUnits = selected.reduce((sum, row) => sum + row.dataRef.suggestedBuy, 0);
 
+    const dataSource = useTableDataSource(requestInventory);
     return (
         <ScenarioFrame
             title="供应链 · 补货决策"
@@ -121,25 +164,26 @@ export default function InventoryPlanningDemo() {
             }}>生成采购建议</Button>}
             feedback={feedback}
         >
-            <TablePro<InventoryRow>
-                className={scenarioTableStyle}
-                fetchColumns={fetchColumns}
-                request={requestInventory}
-                pagination={false}
-                typeLoaders={typeLoaders}
-                groupBy={["$.warehouse"]}
-                defaultExpandAll
-                showSummary
-                rowSelection={{ type: "checkbox", selectedRowIds: selectedIds, onSelectedRowIdsChange: ids => setSelectedIds(ids), getDisabled: row => row.dataRef.health !== "需补货" }}
-                expandedRowRender={row => <div>供应商：{row.dataRef.supplier}　·　采购提前期：{row.dataRef.leadDays} 天　·　补货点：{row.dataRef.reorderPoint} 件</div>}
-                expandedRowHeight={72}
-                sideBar
-                filterBar
-                resizable
-                draggableColumns
-                showSearchBar
-                exportFileName="库存补货-筛选结果"
-            />
+            <DataType types={dataTypes}>
+                <TablePro<InventoryRow>
+                    className={scenarioTableStyle}
+                    columns={columns}
+                    dataSource={dataSource}
+                    pagination={false}
+                    groupBy={["$.warehouse"]}
+                    defaultExpandAll
+                    showSummary
+                    rowSelection={{ type: "checkbox", selectedRowIds: selectedIds, onSelectedRowIdsChange: ids => setSelectedIds(ids), getDisabled: row => row.dataRef.health !== "需补货" }}
+                    expandedRowRender={row => <div>供应商：{row.dataRef.supplier}　·　采购提前期：{row.dataRef.leadDays} 天　·　补货点：{row.dataRef.reorderPoint} 件</div>}
+                    expandedRowHeight={72}
+                    sideBar
+                    filterBar
+                    resizable
+                    draggableColumns
+                    showSearchBar
+                    exportFileName="库存补货-筛选结果"
+                />
+            </DataType>
         </ScenarioFrame>
     );
 }

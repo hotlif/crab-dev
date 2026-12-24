@@ -64,5 +64,40 @@ export const demos = [
         "workbenchPath": "/components/rc-virtual/workbench/#/components/docs%2Fdemos%2Fsimple.demo.tsx",
         "density": "spacious",
         "group": null
+    },
+    {
+        "id": "docs/demos/variable.demo.tsx",
+        "title": "配送中心 · 出库复核日志",
+        "description": "30 万条出库记录。复核异常多占一行，直接定位异常单后可上下滚动核对相邻出库单。",
+        "learning": {
+            "components": [
+                "Button",
+                "AutoSizer",
+                "Virtual"
+            ],
+            "props": [
+                "onClick",
+                "gridRef",
+                "role",
+                "aria-label",
+                "tabIndex",
+                "viewportWidth",
+                "viewportHeight",
+                "gridTemplateColumns",
+                "gridTemplateRows",
+                "overscanRowCount",
+                "smoothWheel",
+                "renderRows"
+            ],
+            "events": [
+                "onClick"
+            ],
+            "hasState": false
+        },
+        "sourceCode": "import { useRef } from \"@crab-dev/aot-dom\";\nimport { css } from \"@crab-dev/css\";\nimport AutoSizer from \"@crab-dev/rc-auto-sizer\";\nimport Button from \"@crab-dev/rc-button\";\nimport token from \"@crab-dev/rc-token-semantic\";\nimport Virtual, { type VirtualHandle } from \"@crab-dev/rc-virtual\";\n\nconst viewport = css`position: relative; height: 288px;`;\n\nconst row = css`\n    display: flex;\n    flex-direction: column;\n    justify-content: center;\n    box-sizing: border-box;\n    padding-inline: ${token.space[\"component-gap\"]};\n    border-bottom: 1px solid ${token.color.border.default};\n    white-space: nowrap;\n    overflow: hidden;\n    font-variant-numeric: tabular-nums;\n`;\n\nconst top = css`height: var(--crab-rc-virtual-top-padding-height, 0px);`;\n\nconst bottom = css`height: var(--crab-rc-virtual-bottom-padding-height, 0px);`;\n\nexport default function DispatchLog() {\n    const grid = useRef\u003cVirtualHandle>(null);\n    const heights = Array.from({ length: 300000 }, (_, i) => i % 97 === 0 ? 68 : 40);\n    return \u003csection>\n        \u003cButton onClick={() => grid.current?.scrollToCell({ rowIndex: 0 })}>回到首单\u003c/Button>\n        \u003cButton onClick={() => grid.current?.scrollToCell({ rowIndex: 97 * 2400 })}>复核 CK-232801\u003c/Button>\n        \u003cdiv className={viewport}>\n            \u003cAutoSizer>{({ width, height }) => (\n                \u003cVirtual gridRef={grid} role=\"list\" aria-label=\"出库复核记录\" tabIndex={0}\n                    viewportWidth={width} viewportHeight={height}\n                    gridTemplateColumns={{ count: 1, itemSize: width }}\n                    gridTemplateRows={heights} overscanRowCount={2} smoothWheel\n                    renderRows={([start, end]) => \u003c>\n                        \u003cdiv className={top} aria-hidden=\"true\" />\n                        {Array.from({ length: end - start + 1 }, (_, offset) => {\n                            const i = start + offset;\n                            return \u003cdiv key={i} className={row} role=\"listitem\" aria-posinset={i + 1}\n                                aria-setsize={heights.length} style={{ height: heights[i] + 'px' }}>\n                                \u003cspan>CK-{String(i + 1).padStart(6, '0')}　月台 {i % 8 + 1}　{heights[i] > 40 ? '待复核' : '已放行'}\u003c/span>\n                                {heights[i] > 40 && \u003csmall>少扫 1 箱，请核对装车清单。\u003c/small>}\n                            \u003c/div>;\n                        })}\n                        \u003cdiv className={bottom} aria-hidden=\"true\" />\n                    \u003c/>} />\n            )}\u003c/AutoSizer>\n        \u003c/div>\n    \u003c/section>;\n}\n",
+        "previewPath": "/components/rc-virtual/workbench/?__wake_demo=docs%2Fdemos%2Fvariable.demo.tsx",
+        "workbenchPath": "/components/rc-virtual/workbench/#/components/docs%2Fdemos%2Fvariable.demo.tsx",
+        "density": "spacious",
+        "group": null
     }
 ] as const satisfies readonly ComponentDemoRecord[];

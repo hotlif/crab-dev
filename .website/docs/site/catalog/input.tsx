@@ -14,6 +14,7 @@ export const inputPreviews = {
         <Label x={37} y={130} anchor="start">巡检报告.pdf</Label>
         <circle cx={192} cy={125} r={10} className="cc-brand" /><Check x={186} y={125} />
     </>,
+    "rc-form-pro": <>{[0, 1, 2].map(i => <g key={i}><Line x={32} y={22 + 42 * i} w={43} /><Box x={32} y={29 + 42 * i} w={i === 0 ? 164 : 76} h={22} />{i > 0 && <Box x={120} y={29 + 42 * i} w={76} h={22} />}</g>)}<Line x={205} y={34} w={7} tone="brand" /></>,
     "rc-form": <FormPreview />,
     "rc-line-edit": <><Label x={30} y={53} anchor="start">项目名称</Label><Box x={30} y={65} w={180} h={36} /><Label x={43} y={88} anchor="start">Crab Design</Label><path d="M132 75v16" className="cc-stroke cc-brand" /></>,
     "rc-number-edit": <><Label y={47}>数量</Label><Box x={35} y={61} w={170} h={40} /><path d="M76 61v40m88-40v40" className="cc-stroke cc-border" /><Label x={55} y={87}>−</Label><Label y={87}>24</Label><Label x={184} y={87}>＋</Label></>,

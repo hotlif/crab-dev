@@ -5,7 +5,7 @@ export const meta = {
 
 import { useRef, useState } from '@crab-dev/aot-dom';
 import Button from '@crab-dev/rc-button';
-import TablePro, { type ProtocolColumnType, type TableBlockQuery, type TableProHandle } from '@crab-dev/rc-table-pro';
+import TablePro, { useTableDataSource, type ProtocolColumnType, type TableBlockQuery, type TableProHandle } from '@crab-dev/rc-table-pro';
 
 const totalOrders = 1_000_000;
 const columns: ProtocolColumnType[] = [
@@ -13,7 +13,6 @@ const columns: ProtocolColumnType[] = [
     { name: '$.warehouse', title: '仓库', dataType: 'text' },
     { name: '$.items', title: '商品件数', dataType: 'number', align: 'right', width: 120 },
 ];
-const fetchColumns = async () => columns;
 
 function RemoteBlocksDemo() {
     const table = useRef<TableProHandle>(null);
@@ -56,13 +55,15 @@ function RemoteBlocksDemo() {
         });
     }
 
+    const dataSource = useTableDataSource({ blocks: { request, blockSize: 100, maxCachedBlocks: 6 } });
     return <>
         <Button onClick={() => jump(0)}>回到首行</Button>
+        <Button onClick={() => jump(999_999)}>定位末单</Button>
         <Button onClick={() => jump(900_014)}>跳到第 900,015 行</Button>
         <span>已发出 {requests} 次请求</span>
-        <TablePro ref={table} fetchColumns={fetchColumns} style={{ width: '100%', height: '340px' }}
+        <TablePro ref={table} columns={columns} style={{ width: '100%', height: '340px' }}
             showSearchBar rowSelection={{ type: 'checkbox' }}
-            remoteRows={{ request, blockSize: 100, maxCachedBlocks: 6 }} />
+            dataSource={dataSource} />
     </>;
 }
 

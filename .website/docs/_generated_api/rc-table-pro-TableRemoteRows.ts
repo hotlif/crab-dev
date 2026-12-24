@@ -16,16 +16,19 @@ export interface TableRemoteRows {
 
     /**
      * 每块行数。默认 100。
+     * @default 100
      */
     "blockSize"?: number;
 
     /**
      * 保留的块数。默认 8，至少保留视口当前所需的块。
+     * @default 8
      */
     "maxCachedBlocks"?: number;
 
     /**
      * 同一查询允许的并发请求数。默认 2。
+     * @default 2
      */
     "maxConcurrentRequests"?: number;
 

@@ -6,11 +6,11 @@ type DocsTypePlaceholder = ((...args: never[]) => unknown) & {
     readonly [key: number]: DocsTypePlaceholder;
 };
 type Array<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type BlockSource<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type CellEditRecord = DocsTypePlaceholder;
 type Child = DocsTypePlaceholder;
 type ConfigDensity = DocsTypePlaceholder;
 type ConfigSize = DocsTypePlaceholder;
-type DataTypeLoader<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type Error = DocsTypePlaceholder;
 type FilterEditorParam<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type GroupCellRenderParam<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
@@ -21,7 +21,6 @@ type PaginationConfig = DocsTypePlaceholder;
 type Promise<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type ProtocolColumnType = DocsTypePlaceholder;
 type ProtocolTableState = DocsTypePlaceholder;
-type Record<T0 = unknown, T1 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0, T1] };
 type RefTarget<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type ResultSelectionConfig<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type RowEventHandler<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
@@ -29,18 +28,22 @@ type RowSelection<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArg
 type Set<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type SortColumn = DocsTypePlaceholder;
 type T = DocsTypePlaceholder;
-type TableDataRequest<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
-type TableDataResult<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
+type TableDataSource<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type TableProHandle = DocsTypePlaceholder;
+type TableProInstance = DocsTypePlaceholder;
 type TableProps<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 type TableQuery = DocsTypePlaceholder;
-type TableRemoteRows<T0 = unknown> = DocsTypePlaceholder & { readonly __docsTypeArguments__?: readonly [T0] };
 
 export interface TableProProps {
     /**
      * 刷新当前查询、定位可展示行或恢复表格焦点。
      */
     "ref"?: RefTarget<TableProHandle>;
+
+    /**
+     * 通过 useTablePro 管理后端列的草稿、校验和批量保存。
+     */
+    "table"?: TableProInstance;
 
     /**
      * 设置组件尺寸。
@@ -63,16 +66,6 @@ export interface TableProProps {
     "filterBar"?: boolean;
 
     /**
-     * 按列类型提供按需加载函数。
-     */
-    "typeLoaders"?: DataTypeLoader<T>[];
-
-    /**
-     * 按需获取列定义。
-     */
-    "fetchColumns": () => Promise<ProtocolColumnType[]>;
-
-    /**
      * 受控的已展开分组 ID。 与 defaultExpandedGroupIds、defaultExpandAll 互斥，不能同时提供。
      */
     "expandedGroupIds"?: Set<Key>;
@@ -93,7 +86,7 @@ export interface TableProProps {
     "empty"?: Child;
 
     /**
-     * 配置单元格合并规则。 与 remoteRows、request、fetchData 互斥，不能同时提供。
+     * 配置单元格合并规则。
      */
     "mergeCells"?: (MergeCell[]) & (never);
 
@@ -103,7 +96,7 @@ export interface TableProProps {
     "onCopy"?: (cells: Array<{ rowId: Key; rowIndex: number; columnIndex: number; columnName: string; value: unknown; }>) => void;
 
     /**
-     * 根据行数据计算行高。 与 remoteRows、request、fetchData 互斥，不能同时提供。
+     * 根据行数据计算行高。
      */
     "getRowHeight"?: (((row: T, rowIndex: number) => number | undefined)) & (never);
 
@@ -148,7 +141,7 @@ export interface TableProProps {
     "onGroupColumnOrderChange"?: (groupName: string, orderedChildNames: string[]) => void;
 
     /**
-     * 指定用于行分组的字段。 与 remoteRows、request、fetchData 互斥，不能同时提供。
+     * 指定用于行分组的字段。
      */
     "groupBy"?: (string[]) & (never);
 
@@ -174,8 +167,14 @@ export interface TableProProps {
 
     /**
      * 排序图标和可见行默认启用排序动效，设为 false 可关闭。
+     * @default true
      */
     "animateSort"?: boolean;
+
+    /**
+     * 允许拖动行号更新顺序，远程数据源需提供 move，字段排序期间暂停。
+     */
+    "manualSort"?: boolean;
 
     /**
      * 受控的排序列和方向。 与 defaultSortColumns 互斥，不能同时提供。
@@ -183,10 +182,10 @@ export interface TableProProps {
     "sortColumns"?: SortColumn[];
 
     /**
-     * server 仅维护排序状态，排序结果由 request 返回。默认 client。
+     * client 同步排序，worker 后台排序，server 保留数据源顺序。默认 client。
      * @default ’client’
      */
-    "sortMode"?: ('client' | 'server') & ('client' | 'server' | 'client' | 'server');
+    "sortMode"?: ('client' | 'server' | 'worker') & ('client' | 'server' | 'worker' | 'server');
 
     /**
      * 初始排序列和方向。 与 sortColumns 互斥，不能同时提供。
@@ -239,7 +238,7 @@ export interface TableProProps {
     "onSelectCellsChange"?: (selectCells: Key[]) => void;
 
     /**
-     * 启用树形行展示。 与 request、fetchData 互斥，不能同时提供。
+     * 启用树形行展示。
      */
     "treeData"?: (boolean) & (false);
 
@@ -274,7 +273,7 @@ export interface TableProProps {
     "onExpandedRowIdsChange"?: (ids: Set<Key>) => void;
 
     /**
-     * 渲染行下方的展开内容。 与 remoteRows、request、fetchData 互斥，不能同时提供。
+     * 渲染行下方的展开内容。
      */
     "expandedRowRender"?: (((row: T) => Child)) & (never);
 
@@ -319,7 +318,8 @@ export interface TableProProps {
     "expandColumnFixed"?: boolean;
 
     /**
-     * 选择表格编辑模式。 与 remoteRows、request、fetchData 互斥，不能同时提供。
+     * 选择表格编辑模式。
+     * @default cell
      */
     "editType"?: ("cell" | "row") & (never);
 
@@ -354,7 +354,7 @@ export interface TableProProps {
     "onRowDoubleClick"?: RowEventHandler<T>;
 
     /**
-     * 单元格编辑产生变更时调用。 与 remoteRows、request、fetchData 互斥，不能同时提供。
+     * 单元格编辑产生变更时调用。
      */
     "onCellsChange"?: (TableProps<T>['onCellsChange']) & (never);
 
@@ -404,12 +404,12 @@ export interface TableProProps {
     "onStateChange"?: (state: ProtocolTableState) => void;
 
     /**
-     * 自动刷新数据的时间间隔。
+     * 自动刷新间隔（毫秒）。定时查询保留当前表格，不显示加载遮罩，已有请求时跳过本轮。
      */
     "autoRefreshInterval"?: number;
 
     /**
-     * 导出数据使用的文件名。 与 remoteRows、request、fetchData 互斥，不能同时提供。
+     * 导出数据使用的文件名。
      */
     "exportFileName"?: (string) & (never);
 
@@ -430,29 +430,24 @@ export interface TableProProps {
     "showRowNumber"?: boolean;
 
     /**
-     * 配置远程行数据加载。 与 request、fetchData 互斥，不能同时提供。
+     * 静态列定义或异步列加载函数。
      */
-    "remoteRows"?: TableRemoteRows<T>;
+    "columns": ProtocolColumnType[] | (() => Promise<ProtocolColumnType[]>);
+
+    /**
+     * 传入 useTableDataSource 的返回值。
+     */
+    "dataSource": TableDataSource<T> | BlockSource<T>;
 
     /**
      * 指定搜索模式。
      */
-    "searchMode"?: 'loaded' | 'server' | 'loaded' | 'server';
-
-    /**
-     * 提供数据请求函数。 与 fetchData、remoteRows 互斥，不能同时提供。
-     */
-    "request"?: TableDataRequest<T>;
-
-    /**
-     * 根据查询条件加载表格数据。 与 request、remoteRows 互斥，不能同时提供。
-     */
-    "fetchData"?: ((filters: Record<string, string>) => Promise<T[]>) | ((page: number, pageSize: number, filters: Record<string, string>) => Promise<TableDataResult<T>>);
+    "searchMode"?: 'loaded' | 'server' | 'server';
 
     /**
      * 配置分页。
      */
-    "pagination"?: PaginationConfig | false | false | PaginationConfig | false;
+    "pagination"?: PaginationConfig | false | false;
 
     /**
      * 配置行选择。 与 resultSelection 互斥，不能同时提供。
