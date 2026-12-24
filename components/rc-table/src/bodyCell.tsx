@@ -2,6 +2,18 @@ import { px } from "./geometry.js";
 import { css, cx } from "@crab-dev/css";
 import token, { vars } from "./token.js";
 
+// Native autofocus only runs once per document. Focus each newly mounted
+// cell editor, including keyboard navigation and editors in a shadow root.
+function focusCellEditor(host: HTMLDivElement | null) {
+    if (!host) return;
+    queueMicrotask(() => {
+        if (!host.isConnected || host.matches(':focus-within')) return;
+        host.querySelector<HTMLElement>(
+            'input:not(:disabled):not([type="hidden"]), textarea:not(:disabled), select:not(:disabled), [contenteditable="true"], [role="combobox"][tabindex]',
+        )?.focus({ preventScroll: true });
+    });
+}
+
 // LineEdit can expose its control through a display:contents field wrapper.
 const editorStyle = css`
     display: flex;
@@ -589,7 +601,7 @@ function TableCell<T extends Row>({
                     if (e.key === 'Tab') {
                         e.preventDefault();
                         e.stopPropagation();
-                        (e.currentTarget.ownerDocument.activeElement as HTMLElement | null)?.blur?.();
+                        (e.target as HTMLElement).blur?.();
                         onCellEditNavigate?.(rowIndex, columnIndex, e.shiftKey ? 'tab-backward' : 'tab-forward');
                     } else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey) {
                         const ElementConstructor = e.currentTarget.ownerDocument.defaultView?.Element;
@@ -598,7 +610,7 @@ function TableCell<T extends Row>({
                             && e.target.closest('textarea, button, select, input[type="button"], input[type="submit"], input[type="reset"]')) return;
                         e.preventDefault();
                         e.stopPropagation();
-                        (e.currentTarget.ownerDocument.activeElement as HTMLElement | null)?.blur?.();
+                        (e.target as HTMLElement).blur?.();
                         onCellEditNavigate?.(rowIndex, columnIndex, e.shiftKey ? 'shift-enter' : 'enter');
                     }
                 }
@@ -621,7 +633,7 @@ function TableCell<T extends Row>({
                             width: px(mergedSize.width),
                             height: px(mergedSize.height)
                         }}
-                        key="editor" onKeyDown={handleEditKeyDown}
+                        key="editor" ref={isRowEditActive ? undefined : focusCellEditor} onKeyDown={handleEditKeyDown}
                         data-table-cell-editing={!isRowEditActive || undefined}
                     >
                         {editorElement}
@@ -632,7 +644,7 @@ function TableCell<T extends Row>({
             return (
                 <div
                     className={editorStyle}
-                    key="editor" onKeyDown={handleEditKeyDown}
+                    key="editor" ref={isRowEditActive ? undefined : focusCellEditor} onKeyDown={handleEditKeyDown}
                     data-table-cell-editing={!isRowEditActive || undefined}
                 >
                     {editorElement}
