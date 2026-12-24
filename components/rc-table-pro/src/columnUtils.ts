@@ -1,6 +1,9 @@
+import type { Dictionaries } from './dictionaries.js';
+import type { DataTypeRegistry } from '@crab-dev/rc-data-type';
+import { getDataValueAccessor } from '@crab-dev/rc-table';
 import { OverStateEnum } from "@crab-dev/rc-tree";
 import type { Row } from "@crab-dev/rc-table";
-import type { DataTypeLoader, ProtocolColumnType, ProtocolTableState } from "./types.js";
+import type { ProtocolColumnType, ProtocolTableState } from "./types.js";
 
 // ─── 叶子列收集 ───
 
@@ -10,7 +13,7 @@ export function collectAllLeafColumnNames(columns: ProtocolColumnType[]): (strin
     );
 }
 
-export function collectLeafColumns(columns: ProtocolColumnType[]): ProtocolColumnType[] {
+export function collectLeafColumns<C extends { children?: C[] }>(columns: C[]): C[] {
     return columns.flatMap(col =>
         col.children?.length ? collectLeafColumns(col.children) : [col]
     );
@@ -160,22 +163,23 @@ export function applyInitialState(
 export function exportToCSV<T extends Row>(
     rawCols: ProtocolColumnType[],
     rows: T[],
-    loaders: DataTypeLoader<T>[] | undefined,
-    fileName: string
+    registry: DataTypeRegistry<T>,
+    fileName: string,
+    cache?: Dictionaries,
 ) {
     const visibleLeafs = collectLeafColumns(rawCols).filter(col => !col.hidden);
     const escape = (v: string) => `"${v.replace(/"/g, '""')}"`;
     const header = visibleLeafs.map(col => escape(String(col.title ?? col.name))).join(",");
-    const body = rows.map(row => {
-        const dataRef = row.dataRef && typeof row.dataRef === 'object' ? row.dataRef : {};
-        return visibleLeafs.map(col => {
-            const fieldName = String(col.name).replace(/^\$\./, "");
-            const rawVal = Reflect.get(dataRef, fieldName) ?? "";
-            const loader = loaders?.find(l => l.name === col.dataType);
-            const text = loader?.exportValue ? loader.exportValue(rawVal, row) : String(rawVal);
-            return escape(text);
-        }).join(",");
-    });
+    const fields = visibleLeafs.map(col => ({
+        read: getDataValueAccessor(col.name).get,
+        dict: col.dict,
+        format: registry.get(col.dataType ?? '')?.extensions?.table?.exportValue,
+    }));
+    const body = rows.map(row => fields.map(({ read, format, dict }) => {
+        const value = read(row.dataRef);
+        const label = dict && cache?.read(dict, row.dataRef).options().find(o => o.value === value)?.label;
+        return escape(format ? format({ value, row }) : label ?? String(value ?? ""));
+    }).join(","));
     const csv = "﻿" + [header, ...body].join("\r\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);

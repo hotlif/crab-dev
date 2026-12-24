@@ -1,4 +1,5 @@
-import { beforeAll, describe, it, expect, mock, render, renderComponent, waitFor, fireEvent, screen } from "@crab-dev/wake/test/dom";
+import { useTableDataSource } from '../hooks/useTableDataSource/index.js';
+import { renderHook, beforeAll, describe, it, expect, mock, render, renderComponent, waitFor, fireEvent, screen } from "@crab-dev/wake/test/dom";
 
 import type { ProtocolColumnType, ProtocolTableState, ResultSelection, TableQuery, TableProHandle } from "../types.js";
 import type { Row, RowSelection } from "@crab-dev/rc-table";
@@ -53,8 +54,8 @@ const ROWS: PersonRow[] = [
 ];
 /* ─── tests ─── */
 type FetchColumnsFn = () => Promise<ProtocolColumnType[]>;
-type FetchDataFn = () => Promise<PersonRow[]>;
-type PaginatedFetchFn = (page: number, pageSize: number, filters: Record<string, string>) => Promise<{
+type FetchDataFn = (query: TableQuery) => Promise<PersonRow[]>;
+type PaginatedFetchFn = (query: TableQuery) => Promise<{
     rows: PersonRow[];
     total: number;
 }>;
@@ -71,9 +72,10 @@ function deferred<T>() {
 
 describe("TablePro", () => {
     it("inherits smooth scrolling from Table and forwards the opt-out", async () => {
-        const fetchColumns = async () => COLUMNS;
-        const fetchData = async () => Array.from({ length: 50 }, (_, id) => ({ ...ROWS[0], id }));
-        const view = await renderComponent(TablePro<PersonRow>, { fetchColumns, fetchData });
+        const loadColumns = async () => COLUMNS;
+        const loadRows = async () => Array.from({ length: 50 }, (_, id) => ({ ...ROWS[0], id }));
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        const view = await renderComponent(TablePro<PersonRow>, { columns: loadColumns, dataSource });
         await waitFor(() => expect(screen.queryByTestId("protocol-table-loading")).toBeNull());
         const viewport = screen.getByRole("grid").firstElementChild!.firstElementChild as HTMLElement;
         const frames: FrameRequestCallback[] = [];
@@ -88,7 +90,7 @@ describe("TablePro", () => {
             expect(viewport.scrollTop).toBeLessThan(120);
             await frame(140);
             expect(viewport.scrollTop).toBe(120);
-            await view.updateProps({ fetchColumns, fetchData, smoothWheel: false });
+            await view.updateProps({ columns: loadColumns, dataSource, smoothWheel: false });
             await wheel();
             await frame(16);
             expect(viewport.scrollTop).toBe(240);
@@ -113,8 +115,9 @@ describe("TablePro", () => {
         const single = mock.fn();
         const double = mock.fn();
         const sort = [{ columnName: '$.age', direction: 'desc' as const }];
-        const view = await renderTable(<TablePro<PersonRow> fetchColumns={async () => COLUMNS} sortMode="server"
-            request={async query => { queries.push(query); return { rows: ROWS, total: 90 }; }}
+        const dataSource = (await renderHook(() => useTableDataSource(async (query: TableQuery) => { queries.push(query); return { rows: ROWS, total: 90 }; }))).result.current;
+        const view = await renderTable(<TablePro<PersonRow> columns={async () => COLUMNS} sortMode="server"
+            dataSource={dataSource}
             pagination={{}} searchMode="server" showSearchBar onStateChange={state => views.push(state)}
             initialState={{ columnProps: {}, filters: { '$.name': 'a' }, page: 3, pageSize: 20, sortColumns: sort, keyword: 'one' }}
             onRowClick={single} onRowDoubleClick={double} />);
@@ -134,11 +137,12 @@ describe("TablePro", () => {
         const exported = mock.fn();
         let selection: ResultSelection = { mode: 'ids', ids: new Set() };
         // DOM has no layout viewport. Pin the summary column so virtualization keeps it mounted.
-        const fetchColumns = async () => COLUMNS.map(col => col.name === '$.age' ? { ...col, fixed: 'right' as const } : col);
+        const loadColumns = async () => COLUMNS.map(col => col.name === '$.age' ? { ...col, fixed: 'right' as const } : col);
         function App() {
             const [value, setValue] = useState<ResultSelection>(selection);
-            return <TablePro<PersonRow> fetchColumns={fetchColumns} pagination={{}} searchMode="server" showSearchBar showSummary
-                request={async query => ({ rows: [ROWS[query.page - 1]], total: 20, summary: { '$.age': 'All ages: 55' } })}
+            const dataSource = useTableDataSource(async (query: TableQuery) => ({ rows: [ROWS[query.page - 1]], total: 20, summary: { '$.age': 'All ages: 55' } }));
+            return <TablePro<PersonRow> columns={loadColumns} pagination={{}} searchMode="server" showSearchBar showSummary
+                dataSource={dataSource}
                 resultSelection={{ value, onValueChange: next => { selection = next; setValue(next); } }} onExportAll={exported} />;
         }
         await renderTable(<App />);
@@ -156,10 +160,11 @@ describe("TablePro", () => {
     });
     it('exposes refresh through a stable ref, retains search and selection, and clears the ref on unmount', async () => {
         const ref = ({ current: null as TableProHandle | null });
-        const fetchColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
+        const loadColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
         const request = mock.fn(async () => ({ rows: ROWS.map(row => ({ ...row })), total: 80 }));
         const onError = mock.fn();
-        const view = await renderTable(<><TablePro<PersonRow> ref={ref} fetchColumns={fetchColumns} request={request}
+        const dataSource = (await renderHook(() => useTableDataSource(request))).result.current;
+        const view = await renderTable(<><TablePro<PersonRow> ref={ref} columns={loadColumns} dataSource={dataSource}
             onError={onError} pagination={{}} showSearchBar rowSelection={{ type: 'checkbox' }} style={{ width: '700px', height: '400px' }} /></>);
         const handle = ref.current!;
         expect(typeof handle.refresh).toBe('function');
@@ -167,11 +172,11 @@ describe("TablePro", () => {
         await enterText(search, 'Alice');
         await (async () => { await fireEvent.click(screen.getAllByRole('checkbox', { name: localeMessages['zh-CN'].table.selectRow })[0]); })(); flushSync();
         await (async () => { await fireEvent.click(screen.getByRole('button', { name: '页码 2' })); })(); flushSync();
-        const columnCount = fetchColumns.calls.calls.length;
+        const columnCount = loadColumns.calls.calls.length;
         const requestCount = request.calls.calls.length;
         await (() => handle.refresh())(); flushSync();
         expect(request).toHaveBeenCalledTimes(requestCount + 1);
-        expect(fetchColumns).toHaveBeenCalledTimes(columnCount);
+        expect(loadColumns).toHaveBeenCalledTimes(columnCount);
         expect(ref.current).toBe(handle);
         expect(screen.getByRole('textbox', { name: '搜索表格' })).toBe(search);
         expect(search.value).toBe('Alice');
@@ -182,9 +187,10 @@ describe("TablePro", () => {
         expect(ref.current).toBeNull();
     });
     it.each(['top', 'bottom', 'both'] as const)('keeps search available with %s pagination', async (position) => {
-        const fetchColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
-        const fetchData = mock.fn<PaginatedFetchFn>().resolve({ rows: ROWS, total: ROWS.length });
-        const children = <TablePro<PersonRow> fetchColumns={fetchColumns} fetchData={fetchData} showSearchBar pagination={{ position }} style={{ width: '700px', height: '400px' }} />;
+        const loadColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
+        const loadRows = mock.fn<PaginatedFetchFn>().resolve({ rows: ROWS, total: ROWS.length });
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        const children = <TablePro<PersonRow> columns={loadColumns} dataSource={dataSource} showSearchBar pagination={{ position }} style={{ width: '700px', height: '400px' }} />;
         const view = await renderComponent(ConfigProvider, { designSystem: "crab", colorMode: "light", locale: "zh-CN", children });
         const search = screen.getByRole('textbox', { name: '搜索表格' }) as HTMLInputElement;
         await enterText(search, 'Alice');
@@ -200,17 +206,18 @@ describe("TablePro", () => {
     });
     it.each([false, true])('shows empty content only after a successful empty response (custom=%s)', async (custom) => {
         const result = deferred<PersonRow[]>();
-        const fetchColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
-        const fetchData = mock.fn<FetchDataFn>().return(result.promise);
+        const loadColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
+        const loadRows = mock.fn<FetchDataFn>().return(result.promise);
         const emptyText = custom ? 'Custom empty result' : localeMessages['zh-CN'].empty.default.title;
-        const { container } = await renderTable(<TablePro<PersonRow> fetchColumns={fetchColumns} fetchData={fetchData}
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        const { container } = await renderTable(<TablePro<PersonRow> columns={loadColumns} dataSource={dataSource}
             empty={custom ? <span>{emptyText}</span> : undefined} style={{ width: '400px', height: '300px' }} />);
         expect(container.querySelector('[data-testid="protocol-table-loading"]')).toBeTruthy();
         expect(screen.queryByText(emptyText)).toBeNull();
         await (async () => { result.resolve([]); await result.promise; })(); flushSync();
         await waitFor(() => expect(container.querySelector('[data-testid="protocol-table-loading"]')).toBeNull());
         expect(screen.getByText(emptyText)).toBeTruthy();
-        expect(fetchData).toHaveBeenCalledTimes(1);
+        expect(loadRows).toHaveBeenCalledTimes(1);
     });
 
     it.each(['columns', 'data'] as const)('keeps empty content absent through a %s error and pending retry', async (source) => {
@@ -218,19 +225,20 @@ describe("TablePro", () => {
         const retriedRows = deferred<PersonRow[]>();
         let columnRequests = 0;
         let dataRequests = 0;
-        const fetchColumns = async () => {
+        const loadColumns = async () => {
             columnRequests++;
             if (source !== 'columns') return COLUMNS;
             if (columnRequests === 1) throw new Error('Columns unavailable');
             return retriedColumns.promise;
         };
-        const fetchData = async () => {
+        const loadRows = async () => {
             dataRequests++;
             if (source !== 'data') return [];
             if (dataRequests === 1) throw new Error('Data unavailable');
             return retriedRows.promise;
         };
-        const { container } = await renderTable(<TablePro<PersonRow> fetchColumns={fetchColumns} fetchData={fetchData}
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        const { container } = await renderTable(<TablePro<PersonRow> columns={loadColumns} dataSource={dataSource}
             empty={<span>Custom empty result</span>} style={{ width: '400px', height: '300px' }} />);
         const errorSelector = `[data-testid="protocol-table-${source}-error"]`;
         await waitFor(() => expect(container.querySelector(errorSelector)).toBeTruthy());
@@ -259,8 +267,9 @@ describe("TablePro", () => {
             if (requests === 2) return refresh.promise;
             return { rows: [], total: 0 };
         };
-        const fetchColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
-        const { container } = await renderTable(<TablePro<PersonRow> fetchColumns={fetchColumns} request={request}
+        const loadColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
+        const dataSource = (await renderHook(() => useTableDataSource(request))).result.current;
+        const { container } = await renderTable(<TablePro<PersonRow> columns={loadColumns} dataSource={dataSource}
             pagination={{}} empty={<span>Custom empty result</span>} style={{ width: '400px', height: '300px' }} />);
         await waitFor(() => expect(screen.getByText('Alice')).toBeTruthy());
         await (async () => { await fireEvent.click(screen.getByRole('button', { name: localeMessages['zh-CN'].tablePro.refresh })); })(); flushSync();
@@ -279,10 +288,11 @@ describe("TablePro", () => {
     });
 
     it('preserves the original pagination click event through its request adapter', async () => {
-        const fetchColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
-        const fetchData = mock.fn<PaginatedFetchFn>().resolve({ rows: ROWS, total: 80 });
+        const loadColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
+        const loadRows = mock.fn<PaginatedFetchFn>().resolve({ rows: ROWS, total: 80 });
         const changed = mock.fn<PaginationChangeHandler>();
-        await renderTable(<TablePro<PersonRow> fetchColumns={fetchColumns} fetchData={fetchData}
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        await renderTable(<TablePro<PersonRow> columns={loadColumns} dataSource={dataSource}
             pagination={{ onValueChange: changed }} style={{ width: '700px', height: '400px' }} />);
         await waitFor(() => expect(screen.getByRole('button', { name: '页码 2' })).toBeTruthy());
         const button = screen.getByRole('button', { name: '页码 2' });
@@ -293,13 +303,14 @@ describe("TablePro", () => {
         expect(details).toEqual(expect.objectContaining({ pageSize: 10, reason: 'page' }));
         expect(details.event?.type).toBe('click');
         expect(details.event?.target).toBe(button);
-        expect(fetchData).toHaveBeenCalledWith(2, 10, {});
+        expect(loadRows).toHaveBeenCalledWith(expect.objectContaining({ page: 2, pageSize: 10, filters: {} }), expect.anything());
     });
     it('forwards the original row-selection event with the loaded row model', async () => {
-        const fetchColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
-        const fetchData = mock.fn<FetchDataFn>().resolve(ROWS);
+        const loadColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
+        const loadRows = mock.fn<FetchDataFn>().resolve(ROWS);
         const changed = mock.fn<NonNullable<RowSelection<PersonRow>['onSelectedRowIdsChange']>>();
-        await renderTable(<TablePro<PersonRow> fetchColumns={fetchColumns} fetchData={fetchData}
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        await renderTable(<TablePro<PersonRow> columns={loadColumns} dataSource={dataSource}
             rowSelection={{ type: 'checkbox', onSelectedRowIdsChange: changed }} style={{ width: '700px', height: '400px' }} />);
         await waitFor(() => expect(screen.getAllByRole('checkbox', { name: localeMessages['zh-CN'].table.selectRow })).toHaveLength(2));
         const checkbox = screen.getAllByRole('checkbox', { name: localeMessages['zh-CN'].table.selectRow })[0];
@@ -312,11 +323,12 @@ describe("TablePro", () => {
         expect(details.event?.target).toBe(checkbox);
     });
     it('inherits toolbar and column-panel language while retaining business titles', async () => {
-        const fetchColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
-        const fetchData = mock.fn<FetchDataFn>().resolve(ROWS);
-        const children = <TablePro<PersonRow> fetchColumns={fetchColumns} fetchData={fetchData} sideBar showSearchBar style={{ width: '700px', height: '400px' }} />;
+        const loadColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
+        const loadRows = mock.fn<FetchDataFn>().resolve(ROWS);
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        const children = <TablePro<PersonRow> columns={loadColumns} dataSource={dataSource} sideBar showSearchBar style={{ width: '700px', height: '400px' }} />;
         const view = await renderComponent(ConfigProvider, { locale: "en-US", children });
-        await waitFor(() => expect(fetchColumns).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(loadColumns).toHaveBeenCalledTimes(1));
         expect(screen.getByRole('textbox', { name: localeMessages['en-US'].tablePro.searchTable })).toBeTruthy();
         await (async () => { await fireEvent.click(screen.getByRole('button', { name: localeMessages['en-US'].tablePro.columns })); })(); flushSync();
         expect(screen.getByRole('textbox', { name: localeMessages['en-US'].tablePro.searchColumns })).toBeTruthy();
@@ -324,12 +336,13 @@ describe("TablePro", () => {
         expect(screen.getByRole('textbox', { name: localeMessages['zh-CN'].tablePro.searchColumns })).toBeTruthy();
     });
     it("keeps labeled filter controls usable when opening and closing the sidebar", async () => {
-        const fetchColumns = mock.fn<FetchColumnsFn>().resolve([COLUMNS[0]]);
-        const fetchData = mock.fn<FetchDataFn>().resolve(ROWS);
-        await renderTable(<TablePro<PersonRow> fetchColumns={fetchColumns} fetchData={fetchData} sideBar
+        const loadColumns = mock.fn<FetchColumnsFn>().resolve([COLUMNS[0]]);
+        const loadRows = mock.fn<FetchDataFn>().resolve(ROWS);
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        await renderTable(<TablePro<PersonRow> columns={loadColumns} dataSource={dataSource} sideBar
             renderDefaultFilterEditor={({ value, onValueChange }) => <LineEdit label="筛选值" supportingText="输入名称" value={value} onValueChange={onValueChange} />}
             style={{ width: '700px', height: '400px' }} />);
-        await waitFor(() => expect(fetchColumns).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(loadColumns).toHaveBeenCalledTimes(1));
         const filters = screen.getByRole('button', { name: '筛选' });
         expect(filters.getAttribute('aria-expanded')).toBe('false');
         await (async () => { await fireEvent.click(filters); })(); flushSync();
@@ -337,46 +350,50 @@ describe("TablePro", () => {
         const input = screen.getByRole('textbox', { name: '筛选值' });
         expect(document.getElementById(input.getAttribute('aria-describedby')!)?.textContent).toBe('输入名称');
         await enterText(input as HTMLInputElement, 'Alice');
-        await waitFor(() => expect(fetchData).toHaveBeenCalledWith({ '$.name': 'Alice' }));
+        await waitFor(() => expect(loadRows).toHaveBeenCalledWith(expect.objectContaining({ filters: { '$.name': 'Alice' } }), expect.anything()));
         await (async () => { await fireEvent.click(filters); })(); flushSync();
         expect(filters.getAttribute('aria-expanded')).toBe('false');
         await (async () => { await fireEvent.click(filters); })(); flushSync();
         expect((screen.getByRole('textbox', { name: '筛选值' }) as HTMLInputElement).value).toBe('Alice');
     });
 
-    it("calls fetchColumns and fetchData on mount", async () => {
-        const fetchColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
-        const fetchData = mock.fn<FetchDataFn>().resolve(ROWS);
-        await renderTable(<TablePro<PersonRow> fetchColumns={fetchColumns} fetchData={fetchData} style={{ width: '400px', height: '300px' }}/>);
+    it("calls loadColumns and loadRows on mount", async () => {
+        const loadColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
+        const loadRows = mock.fn<FetchDataFn>().resolve(ROWS);
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        await renderTable(<TablePro<PersonRow> columns={loadColumns} dataSource={dataSource} style={{ width: '400px', height: '300px' }}/>);
         await waitFor(() => {
-            expect(fetchColumns).toHaveBeenCalledTimes(1);
-            expect(fetchData).toHaveBeenCalledTimes(1);
+            expect(loadColumns).toHaveBeenCalledTimes(1);
+            expect(loadRows).toHaveBeenCalledTimes(1);
         });
     });
-    it("re-fetches columns when fetchColumns prop changes", async () => {
-        const fetchColumns1 = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
-        const fetchColumns2 = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
-        const fetchData = mock.fn<FetchDataFn>().resolve(ROWS);
-        const { rerender } = await renderTable(<TablePro<PersonRow> fetchColumns={fetchColumns1} fetchData={fetchData} style={{ width: '400px', height: '300px' }}/>);
-        await waitFor(() => expect(fetchColumns1).toHaveBeenCalledTimes(1));
-        await rerender(<TablePro<PersonRow> fetchColumns={fetchColumns2} fetchData={fetchData} style={{ width: '400px', height: '300px' }}/>);
-        await waitFor(() => expect(fetchColumns2).toHaveBeenCalledTimes(1));
+    it("re-fetches columns when loadColumns prop changes", async () => {
+        const loadColumns1 = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
+        const loadColumns2 = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
+        const loadRows = mock.fn<FetchDataFn>().resolve(ROWS);
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        const { rerender } = await renderTable(<TablePro<PersonRow> columns={loadColumns1} dataSource={dataSource} style={{ width: '400px', height: '300px' }}/>);
+        await waitFor(() => expect(loadColumns1).toHaveBeenCalledTimes(1));
+        await rerender(<TablePro<PersonRow> columns={loadColumns2} dataSource={dataSource} style={{ width: '400px', height: '300px' }}/>);
+        await waitFor(() => expect(loadColumns2).toHaveBeenCalledTimes(1));
     });
-    it("calls fetchData with page / pageSize / filters in pagination mode", async () => {
-        const fetchColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
-        const fetchData = mock.fn<PaginatedFetchFn>()
+    it("calls loadRows with page / pageSize / filters in pagination mode", async () => {
+        const loadColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
+        const loadRows = mock.fn<PaginatedFetchFn>()
             .resolve({ rows: ROWS, total: ROWS.length });
-        await renderTable(<TablePro<PersonRow> fetchColumns={fetchColumns} fetchData={fetchData} pagination={{ defaultPageSize: 20 }} style={{ width: '400px', height: '300px' }}/>);
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        await renderTable(<TablePro<PersonRow> columns={loadColumns} dataSource={dataSource} pagination={{ defaultPageSize: 20 }} style={{ width: '400px', height: '300px' }}/>);
         await waitFor(() => {
-            expect(fetchData).toHaveBeenCalledWith(1, 20, {});
+            expect(loadRows).toHaveBeenCalledWith(expect.objectContaining({ page: 1, pageSize: 20, filters: {} }), expect.anything());
         });
     });
     it("shows loading overlay then removes it after data loads", async () => {
         let resolveData!: (rows: PersonRow[]) => void;
         const dataPromise = new Promise<PersonRow[]>((res) => { resolveData = res; });
-        const fetchColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
-        const fetchData = mock.fn<FetchDataFn>().return(dataPromise);
-        const { container } = await renderTable(<TablePro<PersonRow> fetchColumns={fetchColumns} fetchData={fetchData} style={{ width: '400px', height: '300px' }}/>);
+        const loadColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
+        const loadRows = mock.fn<FetchDataFn>().return(dataPromise);
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        const { container } = await renderTable(<TablePro<PersonRow> columns={loadColumns} dataSource={dataSource} style={{ width: '400px', height: '300px' }}/>);
         // spinner 应在初始渲染后出现
         expect(container.querySelector('[data-testid="protocol-table-loading"]')).toBeTruthy();
         await (async () => {
@@ -387,74 +404,207 @@ describe("TablePro", () => {
             expect(container.querySelector('[data-testid="protocol-table-loading"]')).toBeNull();
         });
     });
-    it("shows columns error overlay when fetchColumns rejects", async () => {
-        const fetchColumns = mock.fn<FetchColumnsFn>().reject(new Error("网络错误"));
-        const fetchData = mock.fn<FetchDataFn>().resolve(ROWS);
-        const { container } = await renderTable(<TablePro<PersonRow> fetchColumns={fetchColumns} fetchData={fetchData} style={{ width: '400px', height: '300px' }}/>);
+    it("shows columns error overlay when loadColumns rejects", async () => {
+        const loadColumns = mock.fn<FetchColumnsFn>().reject(new Error("网络错误"));
+        const loadRows = mock.fn<FetchDataFn>().resolve(ROWS);
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        const { container } = await renderTable(<TablePro<PersonRow> columns={loadColumns} dataSource={dataSource} style={{ width: '400px', height: '300px' }}/>);
         await waitFor(() => {
             expect(container.querySelector('[data-testid="protocol-table-columns-error"]')).toBeTruthy();
         });
         expect(container.querySelector('[data-testid="protocol-table-loading"]')).toBeNull();
         expect(container.querySelector('[role="alert"]')?.textContent).toContain('网络错误');
     });
-    it("shows data error overlay when fetchData rejects", async () => {
-        const fetchColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
-        const fetchData = mock.fn<FetchDataFn>().reject(new Error("服务器错误"));
-        const { container } = await renderTable(<TablePro<PersonRow> fetchColumns={fetchColumns} fetchData={fetchData} style={{ width: '400px', height: '300px' }}/>);
+    it("shows data error overlay when loadRows rejects", async () => {
+        const loadColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
+        const loadRows = mock.fn<FetchDataFn>().reject(new Error("服务器错误"));
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        const { container } = await renderTable(<TablePro<PersonRow> columns={loadColumns} dataSource={dataSource} style={{ width: '400px', height: '300px' }}/>);
         await waitFor(() => {
             expect(container.querySelector('[data-testid="protocol-table-data-error"]')).toBeTruthy();
         });
         expect(container.querySelector('[data-testid="protocol-table-loading"]')).toBeNull();
         expect(container.querySelector('[role="alert"]')?.textContent).toContain('服务器错误');
     });
-    it("calls onError with source='columns' when fetchColumns rejects", async () => {
+    it("calls onError with source='columns' when loadColumns rejects", async () => {
         type OnErrorFn = (error: Error, source: "columns" | "data") => void;
         const onError = mock.fn<OnErrorFn>();
-        const fetchColumns = mock.fn<FetchColumnsFn>().reject(new Error("列加载失败"));
-        const fetchData = mock.fn<FetchDataFn>().resolve(ROWS);
-        await renderTable(<TablePro<PersonRow> fetchColumns={fetchColumns} fetchData={fetchData} onError={onError} style={{ width: '400px', height: '300px' }}/>);
+        const loadColumns = mock.fn<FetchColumnsFn>().reject(new Error("列加载失败"));
+        const loadRows = mock.fn<FetchDataFn>().resolve(ROWS);
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        await renderTable(<TablePro<PersonRow> columns={loadColumns} dataSource={dataSource} onError={onError} style={{ width: '400px', height: '300px' }}/>);
         await waitFor(() => {
             expect(onError).toHaveBeenCalledWith(expect.any(Error), "columns");
         });
     });
-    it("calls onError with source='data' when fetchData rejects", async () => {
+    it("calls onError with source='data' when loadRows rejects", async () => {
         type OnErrorFn = (error: Error, source: "columns" | "data") => void;
         const onError = mock.fn<OnErrorFn>();
-        const fetchColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
-        const fetchData = mock.fn<FetchDataFn>().reject(new Error("数据加载失败"));
-        await renderTable(<TablePro<PersonRow> fetchColumns={fetchColumns} fetchData={fetchData} onError={onError} style={{ width: '400px', height: '300px' }}/>);
+        const loadColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
+        const loadRows = mock.fn<FetchDataFn>().reject(new Error("数据加载失败"));
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        await renderTable(<TablePro<PersonRow> columns={loadColumns} dataSource={dataSource} onError={onError} style={{ width: '400px', height: '300px' }}/>);
         await waitFor(() => {
             expect(onError).toHaveBeenCalledWith(expect.any(Error), "data");
         });
     });
-    it("retries fetchColumns when retry button is clicked after columns error", async () => {
-        const fetchColumns = mock.fn<FetchColumnsFn>()
+    it("retries loadColumns when retry button is clicked after columns error", async () => {
+        const loadColumns = mock.fn<FetchColumnsFn>()
             .rejectOnce(new Error("首次失败"))
             .resolve(COLUMNS);
-        const fetchData = mock.fn<FetchDataFn>().resolve(ROWS);
-        const { container } = await renderTable(<TablePro<PersonRow> fetchColumns={fetchColumns} fetchData={fetchData} style={{ width: '400px', height: '300px' }}/>);
+        const loadRows = mock.fn<FetchDataFn>().resolve(ROWS);
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        const { container } = await renderTable(<TablePro<PersonRow> columns={loadColumns} dataSource={dataSource} style={{ width: '400px', height: '300px' }}/>);
         await waitFor(() => {
             expect(container.querySelector('[data-testid="protocol-table-columns-error"]')).toBeTruthy();
         });
         await (async () => { await fireEvent.click(screen.getByText("重试")); })(); flushSync();
         await waitFor(() => {
             expect(container.querySelector('[data-testid="protocol-table-columns-error"]')).toBeNull();
-            expect(fetchColumns).toHaveBeenCalledTimes(2);
+            expect(loadColumns).toHaveBeenCalledTimes(2);
         });
     });
     it("clears data error overlay and retries when retry button is clicked", async () => {
-        const fetchColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
-        const fetchData = mock.fn<FetchDataFn>()
+        const loadColumns = mock.fn<FetchColumnsFn>().resolve(COLUMNS);
+        const loadRows = mock.fn<FetchDataFn>()
             .rejectOnce(new Error("首次失败"))
             .resolve(ROWS);
-        const { container } = await renderTable(<TablePro<PersonRow> fetchColumns={fetchColumns} fetchData={fetchData} style={{ width: '400px', height: '300px' }}/>);
+        const dataSource = (await renderHook(() => useTableDataSource(loadRows))).result.current;
+        const { container } = await renderTable(<TablePro<PersonRow> columns={loadColumns} dataSource={dataSource} style={{ width: '400px', height: '300px' }}/>);
         await waitFor(() => {
             expect(container.querySelector('[data-testid="protocol-table-data-error"]')).toBeTruthy();
         });
         await (async () => { await fireEvent.click(screen.getByText("重试")); })(); flushSync();
         await waitFor(() => {
             expect(container.querySelector('[data-testid="protocol-table-data-error"]')).toBeNull();
-            expect(fetchData).toHaveBeenCalledTimes(2);
+            expect(loadRows).toHaveBeenCalledTimes(2);
         });
     });
+});
+
+it('uses the parent data type to display a raw cell value', async () => {
+    const { default: DataType } = await import('@crab-dev/rc-data-type');
+    const dataSource = (await renderHook(() => useTableDataSource(async () => ROWS))).result.current;
+    const view = await renderTable(
+        <DataType types={[{ name: 'text', editor: LineEdit, extensions: {
+            table: { render: ({ value }) => 'Registered ' + String(value) },
+        } }]}>
+            <TablePro columns={async () => COLUMNS} dataSource={dataSource} />
+        </DataType>
+    );
+    await waitFor(() => expect(view.container.textContent).toContain('Registered Alice'));
+});
+
+it('binds a registered editor for static editable columns and commits the draft', async () => {
+    const { default: DataType } = await import('@crab-dev/rc-data-type');
+    const changes = mock.fn();
+    const dataSource = (await renderHook(() => useTableDataSource(async () => ROWS))).result.current;
+    const view = await renderTable(
+        <DataType types={[{ name: 'text', editor: LineEdit, extensions: {
+            table: { props: { placeholder: 'default' } },
+        } }]}>
+            <TablePro columns={[{ ...COLUMNS[0], editable: true, props: { placeholder: 'override' } }]}
+                dataSource={dataSource} onCellEditRecordsChange={changes} />
+        </DataType>
+    );
+    await waitFor(() => expect(view.container.textContent).toContain('Alice'));
+    await fireEvent(screen.getByText('Alice'), new MouseEvent('dblclick', { bubbles: true }));
+    const input = view.container.querySelector<HTMLInputElement>('input[placeholder="override"]')!;
+    expect(input?.value).toBe('Alice');
+    await enterText(input, 'Ann');
+    expect(input.isConnected).toBe(true);
+    await fireEvent(input, new Event("blur"));
+    expect(changes).toHaveBeenCalledTimes(1);
+    expect(changes.calls.calls[0][0][0].newValue).toBe("Ann");
+});
+
+it('updates rendered cells from server pushes and local writes without refetching', async () => {
+    let push!: (name: string) => void;
+    let save!: () => Promise<PersonRow>;
+    const query = mock.fn(async () => ROWS);
+    const update = mock.fn(async (id: PersonRow['id'], name: string) => ({ id, dataRef: { name, age: 30 } }));
+    const disconnect = mock.fn();
+    function App() {
+        const source = useTableDataSource({
+            query, update,
+            subscribe(context) {
+                push = name => context.update('1', { dataRef: { name, age: 30 } });
+                return disconnect;
+            },
+        });
+        save = () => source.update('1', 'Saved');
+        return <TablePro columns={COLUMNS} dataSource={source} />;
+    }
+    const view = await renderTable(<App />);
+    await waitFor(() => expect(screen.getByText('Alice')).toBeTruthy());
+    push('Pushed');
+    await waitFor(() => expect(screen.getByText('Pushed')).toBeTruthy());
+    expect(update).not.toHaveBeenCalled();
+    await save();
+    await waitFor(() => expect(screen.getByText('Saved')).toBeTruthy());
+    expect(query).toHaveBeenCalledTimes(1);
+    await view.unmount();
+    expect(disconnect).toHaveBeenCalledTimes(1);
+});
+
+it('binds the server column controller to editor changes, summary and batch save', async () => {
+    const { default: DataType } = await import('@crab-dev/rc-data-type');
+    const { useTablePro } = await import('../useTablePro.js');
+    const table = (await renderHook(() => useTablePro())).result.current;
+    const dataSource = (await renderHook(() => useTableDataSource(ROWS))).result.current;
+    const view = await renderTable(<DataType types={[{ name: 'text', editor: LineEdit }]}>
+        <TablePro table={table} columns={async () => [
+            { name: 'name', title: '姓名', dataType: 'text', edit: { rules: [{ required: true }] } },
+            { name: 'age', title: '年龄', dataType: 'number', summary: 'sum' as const },
+        ]} dataSource={dataSource} showSummary />
+    </DataType>);
+    await waitFor(() => expect(view.container.textContent).toContain('Alice'));
+    expect(table.getValue('1', 'name')).toBe('Alice');
+    await fireEvent(screen.getByText('Alice'), new MouseEvent('dblclick', { bubbles: true }));
+    const input = view.container.querySelector<HTMLInputElement>('input')!;
+    await enterText(input, 'Ann');
+    await fireEvent(input, new Event('blur'));
+    await waitFor(() => expect(view.container.textContent).toContain('Ann'));
+    expect(table.dirty).toBe(true);
+    expect(dataSource.data[0].dataRef.name).toBe('Alice');
+    expect(await table.save()).toBe(true);
+    expect(dataSource.data[0].dataRef.name).toBe('Ann');
+    expect(table.dirty).toBe(false);
+});
+
+it('connects manual row moves to a writable TablePro source', async () => {
+    const { result } = await renderHook(() => useTableDataSource(ROWS));
+    const view = await renderTable(<TablePro columns={COLUMNS} manualSort dataSource={result.current} />);
+    const handle = view.container.querySelector<HTMLElement>('[data-row-handle]');
+    expect(!!handle).toBe(true);
+    await fireEvent.keyDown(handle!, { key: 'ArrowDown', altKey: true });
+    expect(result.current.data[0].id).toBe('2');
+    await view.unmount();
+});
+
+it('translates view ids into custom source keys on both sides of a move', async () => {
+    const { result } = await renderHook(() => useTableDataSource(ROWS, row => row.dataRef.name));
+    const view = await renderTable(<TablePro columns={COLUMNS} manualSort dataSource={result.current} />);
+    const handle = view.container.querySelector<HTMLElement>('[data-row-handle]')!;
+    await fireEvent.keyDown(handle, { key: 'ArrowDown', altKey: true });
+    expect(result.current.data[0].id).toBe('2');
+    await view.unmount();
+});
+
+it("starts the first block before mounting an unmeasured remote grid", async () => {
+    const pending = deferred<{ rows: PersonRow[]; total: number }>();
+    const request = mock.fn(() => pending.promise);
+    const dataSource = (await renderHook(() => useTableDataSource<PersonRow>({ blocks: { request } }))).result.current;
+    const view = await renderTable(<TablePro columns={COLUMNS} dataSource={dataSource} />);
+    try {
+        await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+        expect(screen.getByTestId("protocol-table-loading")).toBeTruthy();
+        expect(view.container.querySelector('[role="grid"]')).toBeNull();
+        pending.resolve({ rows: ROWS, total: ROWS.length });
+        await waitFor(() => expect(screen.queryByTestId("protocol-table-loading")).toBeNull());
+        await waitFor(() => expect(view.container.querySelector('[role="grid"]')).toBeTruthy());
+        expect(request).toHaveBeenCalledTimes(1);
+    } finally {
+        await view.unmount();
+    }
 });

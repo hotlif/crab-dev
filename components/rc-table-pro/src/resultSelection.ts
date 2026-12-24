@@ -1,3 +1,4 @@
+import { permissions } from './protocol.js';
 import type { Row, RowSelection } from '@crab-dev/rc-table';
 import type { ResultScope, ResultSelectionConfig } from './types.js';
 
@@ -10,10 +11,10 @@ export function sameScope(a: ResultScope, b: ResultScope): boolean {
 export function pageSelection<T extends Row>(config: ResultSelectionConfig<T>, scope: ResultScope, rows: T[], blocked: boolean): RowSelection<T> {
     const value = config.value;
     const all = value.mode === 'all' && sameScope(value.scope, scope);
-    const eligible = rows.filter(row => !config.getDisabled?.(row));
+    const eligible = rows.filter(row => permissions(row)?.select !== false && !config.getDisabled?.(row));
     const selectedRowIds = value.mode === 'ids' ? value.ids : new Set(eligible.filter(row => all && !value.excludedIds.has(row.id)).map(row => row.id));
     return {
-        type: 'checkbox', selectedRowIds, getDisabled: row => blocked || !!config.getDisabled?.(row),
+        type: 'checkbox', selectedRowIds, getDisabled: row => blocked || permissions(row)?.select === false || !!config.getDisabled?.(row),
         onSelectedRowIdsChange: ids => {
             if (blocked) return;
             if (all) {

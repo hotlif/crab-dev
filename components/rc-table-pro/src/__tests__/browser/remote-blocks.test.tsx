@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { render, userEvent, waitFor } from "@crab-dev/wake/test/dom";
+import { renderHook, render, userEvent, waitFor } from "@crab-dev/wake/test/dom";
 import { type Ref } from "@crab-dev/aot-dom";
-import TablePro, { type ProtocolColumnType, type TableBlockQuery, type TableProHandle } from '@crab-dev/rc-table-pro';
+import TablePro, { useTableDataSource, type ProtocolColumnType, type TableBlockQuery, type TableProHandle } from '@crab-dev/rc-table-pro';
 import publishedCss from '../../../.cache/browser-css.json';
 import { flushSync } from "@crab-dev/aot-dom";
 
@@ -10,7 +10,7 @@ const columns: ProtocolColumnType[] = [
     { name: 'name', title: '名称', dataType: 'text', fixed: 'left', width: 210, sortable: true },
     { name: 'number', title: '流水号', dataType: 'number', width: 500 },
 ];
-const fetchColumns = async () => columns;
+const loadColumns = async () => columns;
 const result = (query: TableBlockQuery, count = total) => ({
     total: count,
     rows: Array.from({ length: Math.min(query.endIndex, count) - query.startIndex }, (_, offset) => {
@@ -36,15 +36,16 @@ describe('TablePro remote blocks in a real browser', () => {
         const ref = ({ current: null as TableProHandle | null });
         const queries: TableBlockQuery[] = [];
         const farBlock = deferred();
-        const view = await render(<><style>{publishedCss}</style>
-            <TablePro ref={ref} fetchColumns={fetchColumns} style={{ width: '580px', height: '340px' }}
-                rowSelection={{ type: 'checkbox' }}
-                initialState={{ columnProps: {}, sortColumns: [{ columnName: 'name', direction: 'asc' }], filters: { status: 'open' } }}
-                remoteRows={{ rowHeight: 44, maxCachedBlocks: 2, request: async query => {
+        const dataSource = (await renderHook(() => useTableDataSource({ blocks: { rowHeight: 44, maxCachedBlocks: 2, request: async query => {
                     queries.push(query);
                     if (query.startIndex === 900_000) await farBlock.promise;
                     return result(query);
-                } }} />
+                } } }))).result.current;
+        const view = await render(<><style>{publishedCss}</style>
+            <TablePro ref={ref} columns={loadColumns} style={{ width: '580px', height: '340px' }}
+                rowSelection={{ type: 'checkbox' }}
+                initialState={{ columnProps: {}, sortColumns: [{ columnName: 'name', direction: 'asc' }], filters: { status: 'open' } }}
+                dataSource={dataSource} />
         </>);
         const row = (index: number) => view.container.querySelector(`[data-row-index="${index}"]`);
         try {
@@ -86,9 +87,7 @@ describe('TablePro remote blocks in a real browser', () => {
         const queries: TableBlockQuery[] = [];
         const obsolete = deferred();
         let failOnce = true;
-        const view = await render(<><style>{publishedCss}</style>
-            <TablePro ref={ref} fetchColumns={fetchColumns} style={{ width: '580px', height: '340px' }} showSearchBar
-                remoteRows={{ rowHeight: 44, request: async query => {
+        const dataSource = (await renderHook(() => useTableDataSource({ blocks: { rowHeight: 44, request: async query => {
                     queries.push(query);
                     if (query.startIndex === 800_000) await obsolete.promise;
                     if (query.startIndex === 30_000 && failOnce) {
@@ -96,7 +95,10 @@ describe('TablePro remote blocks in a real browser', () => {
                         throw new Error('Temporary block failure');
                     }
                     return result(query, query.keyword ? 200_000 : total);
-                } }} />
+                } } }))).result.current;
+        const view = await render(<><style>{publishedCss}</style>
+            <TablePro ref={ref} columns={loadColumns} style={{ width: '580px', height: '340px' }} showSearchBar
+                dataSource={dataSource} />
         </>);
         const row = (index: number) => view.container.querySelector(`[data-row-index="${index}"]`);
         const user = userEvent.setup();

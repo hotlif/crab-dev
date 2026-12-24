@@ -1,16 +1,18 @@
+import DataType from '@crab-dev/rc-data-type';
+import LineEdit from '@crab-dev/rc-line-edit';
 import { describe, expect, it } from '@crab-dev/wake/test';
-import { render, userEvent, waitFor } from "@crab-dev/wake/test/dom";
+import { renderHook, render, userEvent, waitFor } from "@crab-dev/wake/test/dom";
 
 import ConfigProvider from '@crab-dev/rc-config-provider';
 // 浏览器集成验证使用真实发布产物，确保 Crab CSS 已由 Wake 提取。
-import TablePro, { type ProtocolColumnType, type TableProHandle, type TableQuery } from '@crab-dev/rc-table-pro';
+import TablePro, { useTableDataSource, type ProtocolColumnType, type TableProHandle, type TableQuery } from '@crab-dev/rc-table-pro';
 import type { Row } from '@crab-dev/rc-table';
 import publishedCss from '../../../.cache/browser-css.json';
 import { RefreshDemo } from '../../../.cache/sidebar-demo.mjs';
 import { flushSync } from "@crab-dev/aot-dom";
 
 const columns: ProtocolColumnType[] = [{ name: '$.name', title: '名称', dataType: 'text', width: 260 }];
-const fetchColumns = async () => columns;
+const loadColumns = async () => columns;
 
 describe('TablePro refresh in a real browser', () => {
     it('locates newly loaded rows immediately after awaiting refresh without issuing another query', async () => {
@@ -24,8 +26,9 @@ describe('TablePro refresh in a real browser', () => {
             }));
             return { rows, total: rows.length };
         };
+        const dataSource = (await renderHook(() => useTableDataSource(request))).result.current;
         const view = await render(<><style>{publishedCss}</style><button>Outside</button>
-            <TablePro ref={ref} style={{ width: '600px', height: '300px' }} request={request} fetchColumns={fetchColumns} />
+            <TablePro ref={ref} style={{ width: '600px', height: '300px' }} dataSource={dataSource} columns={loadColumns} />
         </>);
         try {
             await waitFor(() => expect(view.container.textContent).toContain('Version 0 row 0'));
@@ -104,10 +107,14 @@ describe('TablePro refresh in a real browser', () => {
                     }));
                     return { rows, total: 30 };
                 };
+                function App() {
+                    const dataSource = useTableDataSource(request);
+                    return <TablePro ref={ref} style={{ width: '700px', height: '420px' }} columns={loadColumns} dataSource={dataSource}
+                        pagination={{}} showSearchBar rowSelection={{ type: 'checkbox' }} />;
+                }
                 const view = await render(<><style>{publishedCss}</style>
                     <ConfigProvider designSystem={designSystem} colorMode={colorMode}>
-                        <TablePro ref={ref} style={{ width: '700px', height: '420px' }} fetchColumns={fetchColumns} request={request}
-                            pagination={{}} showSearchBar rowSelection={{ type: 'checkbox' }} />
+                        <App />
                     </ConfigProvider>
                 </>);
                 try {
@@ -142,14 +149,90 @@ describe('TablePro refresh in a real browser', () => {
 });
 
 it('keeps the pagination refresh button at its declared size on desktop', async () => {
+    const dataSource = (await renderHook(() => useTableDataSource(async () => ({ rows: [], total: 0 })))).result.current;
     const view = await render(<>
         <style>{publishedCss}</style>
         <TablePro style={{ width: '700px', height: '320px' }} pagination={{}}
-            request={async () => ({ rows: [], total: 0 })} fetchColumns={fetchColumns} />
+            dataSource={dataSource} columns={loadColumns} />
     </>);
     await waitFor(() => expect(view.container.querySelector('button[aria-label="刷新"]')).toBeTruthy());
     const button = view.container.querySelector<HTMLButtonElement>('button[aria-label="刷新"]')!;
     const target = matchMedia('(pointer: coarse)').matches ? 48 : 40;
     expect(button.offsetHeight).toBe(target);
     expect(button.offsetWidth).toBe(target);
+});
+
+it('keeps the registered editor focused until commit and discards Escape', async () => {
+    const values: unknown[] = [];
+    const dataSource = (await renderHook(() => useTableDataSource(async () => [{ id: 1, dataRef: { name: 'A' } }]))).result.current;
+    const view = await render(<><style>{publishedCss}</style>
+        <DataType types={[{ name: 'text', editor: LineEdit }]}>
+            <TablePro style={{ width: '600px', height: '300px' }}
+                columns={[{ ...columns[0], editable: true, props: { 'aria-label': 'Edit name' } }]}
+                dataSource={dataSource}
+                onCellEditRecordsChange={records => values.push(records.at(-1)?.newValue)} />
+        </DataType>
+    </>);
+    const user = userEvent.setup();
+    const open = async () => {
+        const cell = await waitFor(() => {
+            const target = Array.from(view.container.querySelectorAll('[role="gridcell"]')).find(node => node.textContent === 'A');
+            expect(target).toBeTruthy();
+            return target!;
+        });
+        cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+        flushSync();
+        const input = view.container.querySelector<HTMLInputElement>('input[aria-label="Edit name"]')!;
+        await waitFor(() => expect(document.activeElement).toBe(input));
+        input.select();
+        await user.keyboard('ABC');
+        expect(document.activeElement).toBe(input);
+        expect(input.value).toBe('ABC');
+    };
+    await open();
+    await user.keyboard('{Escape}');
+    expect(values).toEqual([]);
+    await open();
+    await user.keyboard('{Enter}');
+    expect(values).toEqual(['ABC']);
+});
+
+it('keeps the grid interactive during a slow polling request and preserves scroll and selection', async () => {
+    const initial = Promise.withResolvers<Row[]>();
+    const poll = Promise.withResolvers<Row[]>();
+    let requests = 0;
+    const rows = (value: string) => Array.from({ length: 80 }, (_, id) => ({
+        id, dataRef: { name: id === 4 ? value : 'server-' + id },
+    }));
+    function Monitor() {
+        const source = useTableDataSource(() => ++requests === 1 ? initial.promise : poll.promise);
+        return <TablePro columns={columns} dataSource={source} autoRefreshInterval={250}
+            rowSelection={{ type: 'checkbox' }} style={{ width: '600px', height: '340px' }} />;
+    }
+    const view = await render(<><style>{publishedCss}</style><Monitor /></>);
+    const loading = () => view.container.querySelector('[data-testid="protocol-table-loading"]');
+    try {
+        await waitFor(() => expect(loading()).toBeTruthy());
+        initial.resolve(rows('before'));
+        await waitFor(() => expect(view.container.textContent).toContain('before'));
+        const grid = view.container.querySelector('[role="grid"]')!;
+        const viewport = grid.firstElementChild!.firstElementChild as HTMLElement;
+        await waitFor(() => expect(requests).toBe(2));
+        expect(loading()).toBeNull();
+        viewport.scrollTop = 88;
+        const field = grid.querySelectorAll<HTMLInputElement>('input[aria-label="选择行"]')[4];
+        await userEvent.setup().click(field);
+        expect(field.checked).toBe(true);
+        const top = viewport.scrollTop;
+        expect(top).toBeGreaterThan(0);
+        expect(view.container.textContent).toContain('before');
+        poll.resolve(rows('after'));
+        await waitFor(() => expect(view.container.textContent).toContain('after'));
+        expect(view.container.querySelector('[role="grid"]')).toBe(grid);
+        expect(viewport.scrollTop).toBe(top);
+        expect(field.isConnected && field.checked).toBe(true);
+        expect(loading()).toBeNull();
+    } finally {
+        await view.unmount();
+    }
 });

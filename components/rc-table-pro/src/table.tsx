@@ -1,5 +1,9 @@
+import { useDataTypes } from '@crab-dev/rc-data-type';
 import { useComponentSize, useConfig, useLocale, type ConfigSize, type ConfigDensity } from '@crab-dev/rc-config-provider';
-import { bind, mergeProps, useLayoutEffect, type HTMLAttributes, type Child, type Key, type RefTarget, useEffect, useState, useRef, useImperativeHandle } from "@crab-dev/aot-dom";
+import { createDictionaries } from './dictionaries.js';
+import { permissions } from './protocol.js';
+import { useTablePro, connect, internal, type TableProInstance } from './useTablePro.js';
+import { useCell, bind, mergeProps, useLayoutEffect, type HTMLAttributes, type Child, type Key, type RefTarget, useEffect, useState, useRef, useImperativeHandle } from "@crab-dev/aot-dom";
 import Table, { type Row, type TableProps, type FilterEditorParam, type MergeCell, type GroupCellRenderParam, type SortColumn, type RowSelection, type CellEditRecord, type TableStateProps, type TableHandle, type TableRowRange } from "@crab-dev/rc-table";
 import Tree, { NodeType, OverStateEnum } from "@crab-dev/rc-tree";
 import Checkbox from "@crab-dev/rc-checkbox";
@@ -9,7 +13,8 @@ import Pagination from "@crab-dev/rc-pagination";
 import Spin from "@crab-dev/rc-spin";
 import Button from "@crab-dev/rc-button";
 import { cx } from "@crab-dev/css";
-import type { ProtocolColumnType, DataTypeLoader, ProtocolTableState, TablePagedDataSource, TableRemoteDataSource, TableProHandle } from "./types.js";
+import { tableBinding } from './hooks/useTableDataSource/types.js';
+import type { ProtocolColumnType, ProtocolTableState, TablePagedDataSource, TableRemoteDataSource, TableProHandle } from "./types.js";
 import { collectAllLeafColumnNames, collectLeafColumns, exportToCSV, buildCurrentState } from "./columnUtils.js";
 import { useColumnManagement } from "./hooks/useColumnManagement.js";
 import { useTableData, type UseTableDataOptions, type UseTableDataReturn } from "./hooks/useTableData.js";
@@ -25,14 +30,14 @@ import { flexColumnStyle, tableFlexStyle, tableFillStyle, loadingOverlayStyle, p
 interface BaseProps<T extends Row> extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "onCopy" | "onError"> {
     /** 刷新当前查询、定位可展示行或恢复表格焦点。 */
     ref?: RefTarget<TableProHandle>;
+    /** 通过 useTablePro 管理后端列的草稿、校验和批量保存。 */
+    table?: TableProInstance;
     size?: ConfigSize;
     /** 数据与导航密度，独立于控件尺寸。 */
     density?: ConfigDensity;
     /** 表格的大步滚轮输入默认平滑滚动，设为 false 可关闭。 */
     smoothWheel?: boolean;
     filterBar?: boolean;
-    typeLoaders?: DataTypeLoader<T>[];
-    fetchColumns: () => Promise<ProtocolColumnType[]>;
     expandedGroupIds?: Set<Key>;
     onExpandedGroupIdsChange?: (ids: Set<Key>) => void;
     renderDefaultFilterEditor?: (param: FilterEditorParam<T>) => Child;
@@ -55,9 +60,11 @@ interface BaseProps<T extends Row> extends Omit<HTMLAttributes<HTMLDivElement>, 
     renderGroupCell?: (param: GroupCellRenderParam<T>) => Child;
     /** 排序图标和可见行默认启用排序动效，设为 false 可关闭。 */
     animateSort?: boolean;
+    /** 允许拖动行号更新顺序，远程数据源需提供 move，字段排序期间暂停。 */
+    manualSort?: boolean;
     sortColumns?: SortColumn[];
-    /** server 仅维护排序状态，排序结果由 request 返回。默认 client。 */
-    sortMode?: 'client' | 'server';
+    /** client 同步排序，worker 后台排序，server 保留数据源顺序。默认 client。 */
+    sortMode?: 'client' | 'server' | 'worker';
     defaultSortColumns?: SortColumn[];
     onSortColumnsChange?: (columns: SortColumn[]) => void;
     /** 由服务端导出当前筛选的所有行。 */
@@ -104,6 +111,7 @@ interface BaseProps<T extends Row> extends Omit<HTMLAttributes<HTMLDivElement>, 
     defaultSideBarOpen?: boolean;
     initialState?: ProtocolTableState;
     onStateChange?: (state: ProtocolTableState) => void;
+    /** 自动刷新间隔（毫秒）。定时查询保留当前表格，不显示加载遮罩，已有请求时跳过本轮。 */
     autoRefreshInterval?: number;
     exportFileName?: string;
     showSearchBar?: boolean;
@@ -123,7 +131,12 @@ type RemoteTableProps<T extends Row> = TableRemoteDataSource<T> & {
     exportFileName?: never;
 };
 
-export type TableProProps<T extends Row> = BaseProps<T> & (TablePagedDataSource<T> | RemoteTableProps<T>) & TableStateProps & (
+type ColumnSource = {
+    /** 静态列定义或异步列加载函数。 */
+    columns: ProtocolColumnType[] | (() => Promise<ProtocolColumnType[]>);
+};
+
+export type TableProProps<T extends Row> = BaseProps<T> & ColumnSource & (TablePagedDataSource<T> | RemoteTableProps<T>) & TableStateProps & (
     | { rowSelection?: RowSelection<T>; resultSelection?: never }
     | {
         /** 按查询条件和排除项跨页选择全部符合条件的记录。 */
@@ -134,16 +147,27 @@ export type TableProProps<T extends Row> = BaseProps<T> & (TablePagedDataSource<
 
 /** 根据列协议展示分页或远程分块数据，支持排序、筛选和刷新。 */
 function TablePro<T extends Row>(props: TableProProps<T>): Child {
-    if (props.remoteRows !== undefined) return <RemoteTablePro props={props} />;
+    if (!props.dataSource?.[tableBinding]) throw new TypeError('TablePro requires dataSource from useTableDataSource');
+    if (isRemote(props)) return <RemoteTablePro props={props} />;
     return <PagedTablePro props={props} />;
 }
 
-function RemoteTablePro<T extends Row>({ props }: { props: TableProProps<T> & RemoteTableProps<T> }): Child {
+function isRemote<T extends Row>(props: TableProProps<T>): props is TableProProps<T> & RemoteTableProps<T> {
+    return props.dataSource[tableBinding] === 'blocks';
+}
+
+// Public state unions are checked at the boundary. Internal views only read their values.
+type ViewProps<T extends Row> = BaseProps<T> & ColumnSource & {
+    rowSelection?: RowSelection<T>;
+    resultSelection?: ResultSelectionConfig<T>;
+};
+
+function RemoteTablePro<T extends Row>({ props }: { props: ViewProps<T> & RemoteTableProps<T> }): Child {
     const data = useRemoteTableData<T>(props);
     return <TableProView<T> {...props} tableData={data} />;
 }
 
-function PagedTablePro<T extends Row>({ props }: { props: TableProProps<T> & TablePagedDataSource<T> }): Child {
+function PagedTablePro<T extends Row>({ props }: { props: ViewProps<T> & TablePagedDataSource<T> }): Child {
     const data = useTableData<T>(mergeProps(props, {
         onError: (error: Error) => props.onError?.(error, 'data'),
     }) as UseTableDataOptions<T>);
@@ -152,12 +176,12 @@ function PagedTablePro<T extends Row>({ props }: { props: TableProProps<T> & Tab
 
 function TableProView<T extends Row>({
         tableData,
+        table,
         ref,
         size: _size,
         density: _density,
         smoothWheel,
-        fetchColumns,
-        typeLoaders,
+        columns: columnSource,
         expandedGroupIds,
         onExpandedGroupIdsChange,
         renderDefaultFilterEditor,
@@ -182,6 +206,7 @@ function TableProView<T extends Row>({
         defaultExpandAll,
         renderGroupCell,
         animateSort,
+        manualSort,
         sortColumns: _sortColumns,
         sortMode = 'client',
         defaultSortColumns: _defaultSortColumns,
@@ -235,11 +260,9 @@ function TableProView<T extends Row>({
         showSearchBar,
         onError,
         showRowNumber = true,
-        fetchData: _fetchData,
-        request: _request,
-        remoteRows: _remoteRows,
+        dataSource: _dataSource,
         ...cleanRest
-    }: TableProProps<T> & { tableData: UseTableDataReturn<T> | RemoteTableData<T> }): Child {
+    }: ViewProps<T> & (TablePagedDataSource<T> | RemoteTableProps<T>) & { tableData: UseTableDataReturn<T> | RemoteTableData<T> }): Child {
     const tableSize = useComponentSize(_size);
     const config = useConfig();
     const density = _density ?? config.density;
@@ -247,9 +270,21 @@ function TableProView<T extends Row>({
     const remoteData = 'indexedRows' in tableData ? tableData : undefined;
     const pageData = 'rows' in tableData ? tableData : undefined;
 
+    const registry = useDataTypes<T>();
+    const [dictRevision, invalidate] = useCell(0);
+    const cache = bind(() => {
+        const binding = _dataSource[tableBinding];
+        return createDictionaries(binding === 'blocks' ? {} : binding.services ?? {}, dictRevision, () => invalidate(n => n + 1));
+    }, () => [_dataSource]);
+    useEffect(() => {
+        const dictionaries = cache();
+        return () => dictionaries.dispose();
+    });
     const colMgmt = useColumnManagement<T>({
-        fetchColumns,
-        typeLoaders,
+        dictionaries: cache,
+        columnSource,
+        registry,
+        readOnly: !!remoteData,
         initialState,
         sideBar,
         defaultSideBarOpen,
@@ -257,6 +292,76 @@ function TableProView<T extends Row>({
         onError: onError ? (e) => onError(e, "columns") : undefined,
     });
 
+    const ownTable = useTablePro();
+    const controller = () => table ?? ownTable;
+    const managed = () => !remoteData && colMgmt.schema.managed;
+    const readRows = bind(() => controller()[internal].project(pageData?.rows ?? []));
+    useLayoutEffect(() => {
+        const source = _dataSource;
+        const schema = colMgmt.schema;
+        const types = registry.entries;
+        const dictionaries = cache();
+        const instance = controller();
+        if (source[tableBinding] === 'blocks' || !('data' in source)) return;
+        const binding = source[tableBinding];
+        return instance[connect]({
+            schema, cache: dictionaries, services: binding.services ?? {}, local: binding.local,
+            writable: name => types.has(schema.fields.get(name)?.dataType ?? ''),
+            rows: () => binding.rows,
+            apply: rows => {
+                const summary = binding.summary;
+                source.replace({ data: rows as T[], total: source.total, summary });
+                if (summary && !binding.local) void tableData.refresh().catch(() => {});
+            },
+        });
+    }, () => [_dataSource, colMgmt.schema, registry.entries, cache(), controller()]);
+    let previousEdits = cellEditRecords?.length ?? 0;
+    let replaying = false;
+    function recordEdits(records: CellEditRecord[]) {
+        if (managed() && !replaying && records.length > previousEdits) {
+            const last = records[records.length - 1];
+            controller()[internal].change([{ rowId: last.rowId, changes: { [last.columnName]: last.newValue } }], 'blur');
+        }
+        previousEdits = records.length;
+        replaying = false;
+        onCellEditRecordsChange?.(records);
+    }
+    const writeCells: NonNullable<TableProps<T>['onCellsChange']> = (records, details) => {
+        replaying = true;
+        if (details.reason === 'paste') {
+            const batch = new Map<Key, Record<string, unknown>>();
+            for (const item of records) {
+                const changes = batch.get(item.rowId) ?? {};
+                changes[item.columnName] = item.newValue;
+                batch.set(item.rowId, changes);
+            }
+            if (!controller()[internal].change(Array.from(batch, ([rowId, changes]) => ({ rowId, changes })), 'change')) return;
+        } else if (details.reason === 'undo') controller().undo();
+        else controller().redo();
+        onCellsChange?.(records, details);
+    };
+    async function commitRow(id: Key, values: Record<string, unknown>) {
+        if (managed() && Object.keys(values).length) {
+            const current = controller();
+            if (!current[internal].change([{ rowId: id, changes: values }], 'blur')) {
+                return { message: current[internal].feedback(), fieldErrors: current.getErrors(id) };
+            }
+            if (!await current.validate(id)) {
+                const failure = { message: current[internal].feedback(), fieldErrors: current.getErrors(id) };
+                current.undo();
+                return failure;
+            }
+            try {
+                const result = await onRowCommit?.(id, values);
+                if (result) current.undo();
+                return result;
+            } catch (reason) {
+                current.undo();
+                throw reason;
+            }
+        }
+        return onRowCommit?.(id, values);
+    }
     const { refresh } = tableData;
     const tableRef = useRef<TableHandle>(null);
     useImperativeHandle(ref, () => ({
@@ -336,8 +441,18 @@ function TableProView<T extends Row>({
     const projectedSelection = () => resultSelection
         ? pageSelection(resultSelection, readScope(),
             pageData?.rows ?? Array.from(remoteData?.indexedRows.rows.values() ?? []), requestHasFeedback)
-        : rowSelection;
+        : rowSelection ? { ...rowSelection, getDisabled: (row: T) => permissions(row)?.select === false || !!rowSelection.getDisabled?.(row) } : undefined;
     const readRetryRows = bind(() => new Map<number, number>(), () => [remoteData?.blockErrors]);
+    const canMoveRow = (row: T) => permissions(row)?.move !== false;
+    const moveBinding = () => {
+        const binding = _dataSource[tableBinding];
+        return binding === 'blocks' ? undefined : binding;
+    };
+    const moveRow: NonNullable<TableProps<T>['onRowMove']> = (row, position) => {
+        void moveBinding()?.move?.(row.id, position).catch(reason => {
+            onError?.(reason instanceof Error ? reason : new Error(String(reason)), 'data');
+        });
+    };
     const rowProps = () => 'indexedRows' in tableData ? {
         sortMode: 'server' as const,
         indexedRows: {
@@ -370,12 +485,19 @@ function TableProView<T extends Row>({
             },
         },
     } : {
-        rows: tableData.rows, sortMode, mergeCells, getRowHeight, groupBy, treeData, expandedRowRender, editType, onCellsChange,
+        manualSort: !!manualSort && !!moveBinding()?.move && !moveBinding()?.moving && !tableData.dataLoading,
+        onRowMove: moveRow,
+        canMoveRow: manualSort ? canMoveRow : undefined,
+        rows: readRows(), sortMode, mergeCells, getRowHeight, groupBy, treeData, expandedRowRender, editType: editType ?? "cell", onCellsChange: managed() ? writeCells : onCellsChange,
     };
+    // AutoSizer starts at 0 × 0. Let the first request overlap measurement,
+    // then keep the mounted grid (including focus and selection) across resizes.
+    const waitingForSize = (width: number, height: number) =>
+        !width && !height && !tableRef.current && remoteData?.dataLoading;
     const tableContent = (
         <>
             <AutoSizer>
-                {({ width, height }) => (
+                {({ width, height }) => waitingForSize(width, height) ? null : (
                     <Table
                         key="data-grid"
                         ref={tableRef}
@@ -428,18 +550,19 @@ function TableProView<T extends Row>({
                         expandColumnWidth={expandColumnWidth}
                         expandColumnFixed={expandColumnFixed}
                         onEditingRowIdChange={onEditingRowIdChange}
-                        onRowCommit={onRowCommit}
+                        onRowCommit={commitRow}
                         onRowClick={onRowClick}
                         onRowDoubleClick={onRowDoubleClick}
                         onRedo={onRedo}
                         onRowCancel={onRowCancel}
                         cellEditRecords={cellEditRecords}
-                        onCellEditRecordsChange={onCellEditRecordsChange}
+                        onCellEditRecordsChange={recordEdits}
                         onUndo={onUndo}
                         showRowNumber={showRowNumber}
                     />
                 )}
             </AutoSizer>
+            {() => controller()[internal].feedback() && <span role="alert">{controller()[internal].feedback()}</span>}
             {colMgmt.columnsError && (
                 <div className={errorOverlayStyle} role="alert" data-testid="protocol-table-columns-error">
                     <ErrorIcon />
@@ -583,17 +706,13 @@ function TableProView<T extends Row>({
         );
     }, []);
 
-    type FilterEditorFn = (param: { value: string; onValueChange: (v: string) => void }) => Child;
-
     const filtersPanelContent = bind(() => {
-        const leafCols = collectLeafColumns(colMgmt.rawColumnsRef.current);
-        const allFilterable = leafCols.filter(col => {
-            const loader = typeLoaders?.find(l => l.name === col.dataType);
-            return loader?.filterEditor != null || renderDefaultFilterEditor != null;
-        });
+        const leafCols = collectLeafColumns(colMgmt.columns);
+        const allFilterable = leafCols.flatMap((col, columnIndex) =>
+            col.filterable !== false && (col.filterEditor || renderDefaultFilterEditor) ? [{ col, columnIndex }] : []);
         const keyword = () => filterPanelSearch.trim().toLowerCase();
         const filterableCols = () => keyword()
-            ? allFilterable.filter(col => String(col.title ?? col.name).toLowerCase().includes(keyword()))
+            ? allFilterable.filter(({ col }) => String(col.title ?? col.name).toLowerCase().includes(keyword()))
             : allFilterable;
         const hasActiveFilter = () => Object.values(tableData.filters).some(v => v !== "");
 
@@ -627,9 +746,8 @@ function TableProView<T extends Row>({
                         <div className={filterPanelEmptyStyle}>
                             {allFilterable.length === 0 ? messages.tablePro.noFilterableColumns : messages.tablePro.noMatchingColumns}
                         </div>
-                    ) : filterableCols().map(col => {
-                        const loader = typeLoaders?.find(l => l.name === col.dataType);
-                        const editorFn = (loader?.filterEditor ?? typedRenderDefaultFilterEditor) as FilterEditorFn | undefined;
+                    ) : filterableCols().map(({ col, columnIndex }) => {
+                        const editorFn = col.filterEditor ?? typedRenderDefaultFilterEditor;
                         if (!editorFn) return null;
                         const colName = col.name as string;
                         return (
@@ -639,6 +757,8 @@ function TableProView<T extends Row>({
                                 </div>
                                 <div className={filterPanelEditorWrapStyle}>
                                     {editorFn({
+                                        column: col,
+                                        columnIndex,
                                         value: tableData.filters[colName] ?? "",
                                         onValueChange: (v) => {
                                             const next = { ...tableData.filters, [colName]: v };
@@ -653,7 +773,7 @@ function TableProView<T extends Row>({
                 </div>
             </div>
         );
-    }, () => [colMgmt.columns, typeLoaders, renderDefaultFilterEditor]);
+    }, () => [colMgmt.columns, renderDefaultFilterEditor]);
 
     const searchBarEl = bind(() => showSearchBar ? (
         <div className={searchBarStyle}>
@@ -761,7 +881,7 @@ function TableProView<T extends Row>({
                         type="button"
                         appearance="text" size="xs" aria-label={messages.tablePro.exportCsv} icon={<ExportIcon />}
                         title={messages.tablePro.exportCsv}
-                        onClick={() => exportToCSV(colMgmt.rawColumnsRef.current, pageData.rows, typeLoaders, exportFileName)}
+                        onClick={() => exportToCSV(colMgmt.rawColumnsRef.current, readRows(), registry, exportFileName, cache())}
                     />
                 )}
             </div>

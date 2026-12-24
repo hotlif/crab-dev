@@ -1,12 +1,11 @@
 import { bind, useLayoutEffect, useRef, useState, useCell } from '@crab-dev/aot-dom';
 import type { Row, SortColumn, TableIndexedRows } from '@crab-dev/rc-table';
 import { createBlockCache, type BlockCache } from '../blockCache.js';
-import type { ProtocolTableState, TableRemoteRows } from '../types.js';
+import type { ProtocolTableState, TableRemoteDataSource } from '../types.js';
 import { positiveInteger } from '../util.js';
 import type { UseTableDataReturn } from './useTableData.js';
 
-interface RemoteTableDataOptions<T extends Row> {
-    remoteRows: TableRemoteRows<T>;
+interface RemoteTableDataOptions<T extends Row> extends TableRemoteDataSource<T> {
     initialState?: ProtocolTableState;
     autoRefreshInterval?: number;
     sortColumns?: SortColumn[];
@@ -30,15 +29,15 @@ export function useRemoteTableData<T extends Row>(options: RemoteTableDataOption
     const [innerSort, setInnerSort] = useState(() => initialState?.sortColumns ?? options.defaultSortColumns ?? []);
     const sortColumns = options.sortColumns ?? innerSort;
     const readCache = bind(() => createBlockCache<T>({
-        blockSize: positiveInteger(options.remoteRows.blockSize, 100),
-        maxCachedBlocks: positiveInteger(options.remoteRows.maxCachedBlocks, 8),
-        maxConcurrentRequests: positiveInteger(options.remoteRows.maxConcurrentRequests, 2),
+        blockSize: positiveInteger(options.dataSource.blocks.blockSize, 100),
+        maxCachedBlocks: positiveInteger(options.dataSource.blocks.maxCachedBlocks, 8),
+        maxConcurrentRequests: positiveInteger(options.dataSource.blocks.maxConcurrentRequests, 2),
         query: { filters: { ...filters }, keyword, sort: sortColumns.map(column => ({ ...column })) },
-        request: query => options.remoteRows.request(query),
+        request: query => options.dataSource.blocks.request(query),
         onError: error => options.onError?.(error, 'data'),
     }), () => [
-        options.remoteRows.blockSize, options.remoteRows.maxCachedBlocks, options.remoteRows.maxConcurrentRequests,
-        JSON.stringify(filters, Object.keys(filters).sort()), keyword, JSON.stringify(sortColumns), options.remoteRows.cacheKey,
+        options.dataSource.blocks.blockSize, options.dataSource.blocks.maxCachedBlocks, options.dataSource.blocks.maxConcurrentRequests,
+        JSON.stringify(filters, Object.keys(filters).sort()), keyword, JSON.stringify(sortColumns), options.dataSource.blocks.cacheKey,
     ]);
     const activeCache = useRef<BlockCache<T> | null>(null);
     const [snapshot, setSnapshot] = useCell(() => readCache().getSnapshot());
@@ -57,7 +56,12 @@ export function useRemoteTableData<T extends Row>(options: RemoteTableDataOption
             cache.stop();
         };
     }, () => [readCache()]);
-    const readSnapshot = () => activeCache.current === readCache() ? snapshot() : readCache().getSnapshot();
+    const readSnapshot = () => {
+        // Subscribe even during the first render, before the layout effect owns the cache.
+        const current = snapshot();
+        const cache = readCache();
+        return activeCache.current === cache ? current : cache.getSnapshot();
+    };
     // A saved handle always refreshes the active query.
     const refresh = () => activeCache.current?.refresh()
         ?? Promise.reject(new globalThis.DOMException('The table is unmounted', 'AbortError'));
@@ -67,7 +71,7 @@ export function useRemoteTableData<T extends Row>(options: RemoteTableDataOption
         const timer = setInterval(() => {
             const current = readCache().getSnapshot();
             if (current.refreshing || (current.total === undefined && !current.error)) return;
-            void refresh().catch(() => {});
+            void readCache().refresh('background').catch(() => {});
         }, autoRefreshInterval);
         return () => clearInterval(timer);
     }, () => [autoRefreshInterval, readCache(), refresh]);
@@ -75,11 +79,11 @@ export function useRemoteTableData<T extends Row>(options: RemoteTableDataOption
     return {
         get indexedRows() { return {
             count: readSnapshot().total ?? 0,
-            rowHeight: options.remoteRows.rowHeight,
+            rowHeight: options.dataSource.blocks.rowHeight,
             rows: readSnapshot().rows,
             onRangeChange: readCache().setRange,
         }; },
-        get blockSize() { return positiveInteger(options.remoteRows.blockSize, 100); },
+        get blockSize() { return positiveInteger(options.dataSource.blocks.blockSize, 100); },
         get blockErrors() { return readSnapshot().errors; },
         get retryBlock() { return readCache().retry; },
         get total() { return readSnapshot().total ?? 0; },
