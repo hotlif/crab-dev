@@ -1,0 +1,25 @@
+[docs]
+source_dir = "docs"
+title = "DataType 数据类型"
+description = "按名称注册编辑器和组件扩展，供子组件共享。"
+locale = "zh-CN"
+
+[test]
+setup = ["../../test/wake-css.setup.ts"]
+environment = "dom"
+include = ["src/**/*.{test,spec}.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"]
+exclude = ["**/node_modules/**", "**/coverage/**", "**/esm/**", "**/cjs/**", "**/declarations/**", "src/__tests__/browser/**"]
+timeout_ms = 5000
+leaks = "error"
+
+[test.dom]
+cleanup = true
+test_id_attribute = "data-testid"
+
+[test.network]
+mode = "deny"
+allow_hosts = []
+
+[test.coverage]
+enabled = true
+reporters = ["text", "lcov"]

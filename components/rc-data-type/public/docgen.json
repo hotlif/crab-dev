@@ -1,0 +1,1 @@
+{"./src/data-type.tsx":[{"description":"","methods":[],"displayName":"DataType","props":{"children":{"required":true,"tsType":{"name":"Child"},"description":""},"types":{"required":true,"tsType":{"name":"readonly DataTypeItem<T>[]","raw":"readonly DataTypeItem<T>[]"},"description":"注册到当前组件树的类型列表。同名项覆盖父级定义，更新时请替换数组。"}}}]}
