@@ -1,5 +1,15 @@
 # @crab-dev/rc-form
 
+## 4.0.0-experimental.2
+
+### Patch Changes
+
+- Updated dependencies [[`60fe7b7`](https://github.com/hotlif/crab-dev/commit/60fe7b73cf4ea487d0525d0248ecb1cba3a43158)]:
+  - @crab-dev/rc-token-semantic@4.0.0-experimental.2
+  - @crab-dev/rc-tooltip@4.0.0-experimental.2
+  - @crab-dev/rc-config-provider@4.0.0-experimental.2
+  - @crab-dev/rc-spin@4.0.0-experimental.2
+
 ## 4.0.0-experimental.1
 
 ### Major Changes

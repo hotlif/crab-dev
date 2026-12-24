@@ -1,5 +1,27 @@
 # @crab-dev/rc-pdf-editor
 
+## 4.0.0-experimental.2
+
+### Patch Changes
+
+- Updated dependencies [[`0433946`](https://github.com/hotlif/crab-dev/commit/0433946022d428df1dfce98881f51036d227a506), [`5e7a19f`](https://github.com/hotlif/crab-dev/commit/5e7a19f8698f4f3f024af517f398e70baa653374), [`c6f73e7`](https://github.com/hotlif/crab-dev/commit/c6f73e75e9973408691b7e33a6a326852117c65e), [`60fe7b7`](https://github.com/hotlif/crab-dev/commit/60fe7b73cf4ea487d0525d0248ecb1cba3a43158), [`7d9db47`](https://github.com/hotlif/crab-dev/commit/7d9db47dc8256ade224f5c6e7436717ea4022d09)]:
+  - @crab-dev/rc-tree@4.0.0-experimental.2
+  - @crab-dev/rc-button@4.0.0-experimental.2
+  - @crab-dev/rc-line-edit@4.0.0-experimental.2
+  - @crab-dev/rc-text-edit@4.0.0-experimental.2
+  - @crab-dev/rc-theme@4.0.0-experimental.2
+  - @crab-dev/rc-virtual@4.0.0-experimental.2
+  - @crab-dev/rc-token-semantic@4.0.0-experimental.2
+  - @crab-dev/rc-select@4.0.0-experimental.2
+  - @crab-dev/rc-color-picker@4.0.0-experimental.2
+  - @crab-dev/rc-dialog@4.0.0-experimental.2
+  - @crab-dev/rc-number-edit@4.0.0-experimental.2
+  - @crab-dev/rc-tooltip@4.0.0-experimental.2
+  - @crab-dev/rc-config-provider@4.0.0-experimental.2
+  - @crab-dev/rc-canvas@4.0.0-experimental.2
+  - @crab-dev/rc-checkbox@4.0.0-experimental.2
+  - @crab-dev/rc-spin@4.0.0-experimental.2
+
 ## 4.0.0-experimental.1
 
 ### Major Changes

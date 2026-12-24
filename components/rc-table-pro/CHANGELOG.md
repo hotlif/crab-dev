@@ -1,5 +1,44 @@
 # @crab-dev/rc-table-pro
 
+## 4.0.0-experimental.2
+
+### Major Changes
+
+- [#159](https://github.com/hotlif/crab-dev/pull/159) [`608d714`](https://github.com/hotlif/crab-dev/commit/608d7148bf8ea71a7ba93cd0eec950bcf100f49e) Thanks [@hotlif](https://github.com/hotlif)! - 新增 DataType，子组件可按名称共享编辑器。Table 新增 getDataValueAccessor，供渲染、编辑和导出统一读取列路径。
+  
+  TablePro 已移除旧的类型加载器接口。请使用上层 DataType 的 types 数组注册 name 和 editor，把原先的表格回调移至 extensions.table。导出回调改为接收 { value, row }。需要编辑的叶子列须设置 editable 为 true，单元格编辑结果通过 onCellEditRecordsChange 写回。静态列数组和异步加载函数均传给 columns。
+
+- [#159](https://github.com/hotlif/crab-dev/pull/159) [`507bd79`](https://github.com/hotlif/crab-dev/commit/507bd7992258153540466abb6e2bf3600a2f6cc1) Thanks [@hotlif](https://github.com/hotlif)! - TablePro 统一使用 columns 接受静态数组或异步函数，移除 fetchColumns、request、fetchData 和 remoteRows 属性。dataSource 必须由 useTableDataSource 创建，分块配置改传给 Hook 的 blocks。新增 useTableDataSource，支持本地数组、可取消查询和业务接口对象。按主键合并增量数据，自动批量通知，并在组件卸载时释放订阅。
+
+### Minor Changes
+
+- [#159](https://github.com/hotlif/crab-dev/pull/159) [`507bd79`](https://github.com/hotlif/crab-dev/commit/507bd7992258153540466abb6e2bf3600a2f6cc1) Thanks [@hotlif](https://github.com/hotlif)! - TablePro 支持后端列配置、条件编辑、校验、字典、联动、计算与批量保存。Table 在编辑、键盘导航和跨行粘贴时统一检查列的 canEdit。
+
+- [#159](https://github.com/hotlif/crab-dev/pull/159) [`3081e46`](https://github.com/hotlif/crab-dev/commit/3081e466dd6734cfad494de113c16afc39e67acc) Thanks [@hotlif](https://github.com/hotlif)! - 新增手动行排序、虚拟窗口边缘滚动、指定位置插入和可回滚的远程调序。客户端按索引排序，支持增量更新和可选 Worker 模式。已有表格无需改动。更新行时请同时替换变更行对象与数组引用。
+
+### Patch Changes
+
+- [#159](https://github.com/hotlif/crab-dev/pull/159) [`c6f73e7`](https://github.com/hotlif/crab-dev/commit/c6f73e75e9973408691b7e33a6a326852117c65e) Thanks [@hotlif](https://github.com/hotlif)! - 表格按选区建立行索引，复用未修改的计算行。表单按字段通知已挂载的编辑器。树按需渲染自定义标题，滚动时复用窗口内重叠的节点。公共 API 不变。
+
+- [#159](https://github.com/hotlif/crab-dev/pull/159) [`c6f73e7`](https://github.com/hotlif/crab-dev/commit/c6f73e75e9973408691b7e33a6a326852117c65e) Thanks [@hotlif](https://github.com/hotlif)! - TablePro 在单元格编辑模式下对只读列使用轻量渲染，让远程首块请求与视口测量并行并简化行选择列。FormPro 按依赖字段更新显示和禁用条件，减少输入时的重复布局计算。
+
+- [#159](https://github.com/hotlif/crab-dev/pull/159) [`507bd79`](https://github.com/hotlif/crab-dev/commit/507bd7992258153540466abb6e2bf3600a2f6cc1) Thanks [@hotlif](https://github.com/hotlif)! - TablePro 定时刷新保留当前数据和交互，不显示加载遮罩，已有请求时跳过本轮。首次加载和手动刷新仍显示加载提示。
+
+- [#159](https://github.com/hotlif/crab-dev/pull/159) [`7d9db47`](https://github.com/hotlif/crab-dev/commit/7d9db47dc8256ade224f5c6e7436717ea4022d09) Thanks [@hotlif](https://github.com/hotlif)! - 虚拟滚动按尺寸分布自动选择固定、连续或分块索引，密集跳转时根据缓存命中、计算和通信耗时自动判断是否使用 Worker 预计算。优化表格、表单与树的虚拟布局和重复数据处理，保留原有调用方式。
+- Updated dependencies [[`0433946`](https://github.com/hotlif/crab-dev/commit/0433946022d428df1dfce98881f51036d227a506), [`5e7a19f`](https://github.com/hotlif/crab-dev/commit/5e7a19f8698f4f3f024af517f398e70baa653374), [`c6f73e7`](https://github.com/hotlif/crab-dev/commit/c6f73e75e9973408691b7e33a6a326852117c65e), [`c6f73e7`](https://github.com/hotlif/crab-dev/commit/c6f73e75e9973408691b7e33a6a326852117c65e), [`60fe7b7`](https://github.com/hotlif/crab-dev/commit/60fe7b73cf4ea487d0525d0248ecb1cba3a43158), [`608d714`](https://github.com/hotlif/crab-dev/commit/608d7148bf8ea71a7ba93cd0eec950bcf100f49e), [`507bd79`](https://github.com/hotlif/crab-dev/commit/507bd7992258153540466abb6e2bf3600a2f6cc1), [`50d1c52`](https://github.com/hotlif/crab-dev/commit/50d1c52a92d2a88b5abad00da21668ab9ab7bf2a), [`3081e46`](https://github.com/hotlif/crab-dev/commit/3081e466dd6734cfad494de113c16afc39e67acc), [`7d9db47`](https://github.com/hotlif/crab-dev/commit/7d9db47dc8256ade224f5c6e7436717ea4022d09)]:
+  - @crab-dev/rc-tree@4.0.0-experimental.2
+  - @crab-dev/rc-button@4.0.0-experimental.2
+  - @crab-dev/rc-line-edit@4.0.0-experimental.2
+  - @crab-dev/rc-table@4.0.0-experimental.2
+  - @crab-dev/rc-select@4.0.0-experimental.2
+  - @crab-dev/rc-date-picker@4.0.0-experimental.2
+  - @crab-dev/rc-data-type@4.0.0-experimental.2
+  - @crab-dev/rc-dropdown-container@4.0.0-experimental.2
+  - @crab-dev/rc-pagination@4.0.0-experimental.2
+  - @crab-dev/rc-config-provider@4.0.0-experimental.2
+  - @crab-dev/rc-checkbox@4.0.0-experimental.2
+  - @crab-dev/rc-spin@4.0.0-experimental.2
+
 ## 4.0.0-experimental.1
 
 ### Major Changes

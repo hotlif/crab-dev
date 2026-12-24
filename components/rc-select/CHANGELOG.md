@@ -1,5 +1,22 @@
 # @crab-dev/rc-select
 
+## 4.0.0-experimental.2
+
+### Patch Changes
+
+- [#159](https://github.com/hotlif/crab-dev/pull/159) [`60fe7b7`](https://github.com/hotlif/crab-dev/commit/60fe7b73cf4ea487d0525d0248ecb1cba3a43158) Thanks [@hotlif](https://github.com/hotlif)! - 新增 @crab-dev/rc-token-semantic/token 轻量入口。文本输入、下拉选择和日期选择的样式直接引用语义令牌，避免加载完整主题契约及全局色板。
+- Updated dependencies [[`5e7a19f`](https://github.com/hotlif/crab-dev/commit/5e7a19f8698f4f3f024af517f398e70baa653374), [`60fe7b7`](https://github.com/hotlif/crab-dev/commit/60fe7b73cf4ea487d0525d0248ecb1cba3a43158), [`7d9db47`](https://github.com/hotlif/crab-dev/commit/7d9db47dc8256ade224f5c6e7436717ea4022d09)]:
+  - @crab-dev/rc-button@4.0.0-experimental.2
+  - @crab-dev/rc-line-edit@4.0.0-experimental.2
+  - @crab-dev/rc-virtual@4.0.0-experimental.2
+  - @crab-dev/rc-token-semantic@4.0.0-experimental.2
+  - @crab-dev/rc-dropdown-container@4.0.0-experimental.2
+  - @crab-dev/rc-hooks@4.0.0-experimental.1
+  - @crab-dev/rc-tag@4.0.0-experimental.2
+  - @crab-dev/rc-config-provider@4.0.0-experimental.2
+  - @crab-dev/rc-checkbox@4.0.0-experimental.2
+  - @crab-dev/rc-spin@4.0.0-experimental.2
+
 ## 4.0.0-experimental.1
 
 ### Major Changes

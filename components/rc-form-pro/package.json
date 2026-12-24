@@ -1,7 +1,7 @@
 {
     "name": "@crab-dev/rc-form-pro",
     "description": "通过字段配置和独立数据源构建虚拟滚动表单。",
-    "version": "4.0.0-experimental.1",
+    "version": "4.0.0-experimental.2",
     "repository": {
         "type": "git",
         "url": "https://github.com/hotlif/crab-dev.git",

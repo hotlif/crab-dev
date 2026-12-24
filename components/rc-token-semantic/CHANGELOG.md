@@ -1,5 +1,11 @@
 # @crab-dev/rc-token-semantic
 
+## 4.0.0-experimental.2
+
+### Minor Changes
+
+- [#159](https://github.com/hotlif/crab-dev/pull/159) [`60fe7b7`](https://github.com/hotlif/crab-dev/commit/60fe7b73cf4ea487d0525d0248ecb1cba3a43158) Thanks [@hotlif](https://github.com/hotlif)! - 新增 @crab-dev/rc-token-semantic/token 轻量入口。文本输入、下拉选择和日期选择的样式直接引用语义令牌，避免加载完整主题契约及全局色板。
+
 ## 4.0.0-experimental.1
 
 ### Major Changes
