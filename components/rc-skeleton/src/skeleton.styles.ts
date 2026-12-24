@@ -4,14 +4,6 @@ import token from "./token.js";
 export const baseStyle = css`
     display: block;
     background-color: ${token.root['background-color']};
-    background-image: linear-gradient(
-        90deg,
-        ${token.root['background-color']} 0%,
-        ${token.wave['background-color']} 50%,
-        ${token.root['background-color']} 100%
-    );
-    background-size: 200% 100%;
-    background-position: 0% 0%;
     border-radius: ${token.item['border-radius']};
     width: var(--rc-skeleton-w, 100%);
     height: var(--rc-skeleton-h, auto);
@@ -101,20 +93,32 @@ export const pulseStyle = css`
 `;
 
 export const waveStyle = css`
-    animation: rc-skeleton-wave ${token.animation.wave['animation-duration']} ${token.animation.wave['animation-timing-function']} infinite;
+    position: relative;
+    overflow: clip;
 
-    @keyframes rc-skeleton-wave {
-        0% {
-            background-position: 200% 0%;
-        }
-        100% {
-            background-position: -200% 0%;
+    /* The original sweep travels two full gradient periods. The extra four
+       widths keep the clipped viewport filled throughout the translation. */
+    @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 500%;
+            pointer-events: none;
+            background-image: linear-gradient(
+                90deg,
+                ${token.root['background-color']} 0%,
+                ${token.wave['background-color']} 50%,
+                ${token.root['background-color']} 100%
+            );
+            background-size: 40% 100%;
+            animation: rc-skeleton-wave ${token.animation.wave['animation-duration']} ${token.animation.wave['animation-timing-function']} infinite;
         }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        animation: none;
-        background-image: none;
+    @keyframes rc-skeleton-wave {
+        from { transform: translateX(-80%); }
+        to { transform: translateX(0); }
     }
 `;
 

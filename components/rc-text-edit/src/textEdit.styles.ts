@@ -49,23 +49,19 @@ export const containerBaseStyle = css`
 `
 
 export const errorStyle = css`
-    border-color: ${token.status['border-color-error']};
-    &:hover:not(:focus-within):not([aria-disabled="true"]) {
+    &, &:hover:not(:focus-within):not([aria-disabled="true"]), &:focus-within {
         border-color: ${token.status['border-color-error']};
     }
     &:focus-within {
-        border-color: ${token.status['border-color-error']};
         box-shadow: ${token.status['box-shadow-error']};
     }
 `
 
 export const warningStyle = css`
-    border-color: ${token.status['border-color-warning']};
-    &:hover:not(:focus-within):not([aria-disabled="true"]) {
+    &, &:hover:not(:focus-within):not([aria-disabled="true"]), &:focus-within {
         border-color: ${token.status['border-color-warning']};
     }
     &:focus-within {
-        border-color: ${token.status['border-color-warning']};
         box-shadow: ${token.status['box-shadow-warning']};
     }
 `

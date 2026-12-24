@@ -75,3 +75,33 @@ describe('ordinary Skeleton scoped fill stays independent of forced-color adapta
         }
     }
 });
+
+it('moves the wave without repainting the placeholder background', async () => {
+    const view = await render(<>
+        <style>{compiledCss}</style>
+        <Skeleton variant="rect" animation="wave" width={120} height={48} data-wave="" />
+    </>);
+    await settle();
+    const node = view.container.querySelector<HTMLElement>('[data-wave]');
+    if (!node) throw new Error('Missing wave placeholder');
+    expect(getComputedStyle(node).backgroundImage).toBe('none');
+    const wave = getComputedStyle(node, '::before');
+    if (matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches) {
+        expect(wave.animationName).toBe('none');
+    } else {
+        expect(wave.backgroundImage).toContain('linear-gradient');
+        expect(wave.transform).not.toBe('none');
+    }
+    expect(node.getBoundingClientRect().width).toBe(120);
+});
+
+it('animates only transform in the published wave keyframes', () => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(compiledCss);
+    const wave = Array.from(sheet.cssRules).find(rule =>
+        rule instanceof globalThis.CSSKeyframesRule && rule.name.startsWith('rc-skeleton-wave-'));
+    if (!(wave instanceof globalThis.CSSKeyframesRule)) throw new Error('Missing wave animation');
+    for (const frame of Array.from(wave.cssRules)) {
+        expect(Array.from((frame as CSSKeyframeRule).style)).toEqual(['transform']);
+    }
+});
