@@ -50,7 +50,7 @@ import { getRowScrollTop, offsetsFor, useTableHandle } from "./hooks/useTableHan
 import { ROW_BG_VAR } from "./rowBg.js";
 import type { InternalExpandedRow, InternalGroupRow } from "./util.js";
 import { EXPAND_COLUMN_NAME, isExpandedContentRow, isGroupRow } from "./util.js";
-import { tableRootStyle, tableFocusRingStyle, filterSizeProbeStyle, selectionCellStyle, expandChevronStyle, selectedRowStyle, clickableRowStyle, fixedCellBgWithRowVar, filterCellBorderShadow, emptyContainerStyle, emptyBodyStyle, rowEditingRowStyle, rowEditBorderOverlayStyle, rowEditActionsWrapperStyle, rowEditActionsInnerStyle, fixedCellRowEditBgStyle, filterCellBottomOnlyShadow } from "./table.styles.js";
+import { tableRootStyle, tableFocusRingStyle, filterSizeProbeStyle, selectionCellStyle, expandChevronStyle, selectedRowStyle, clickableRowStyle, fixedCellBgWithRowVar, filterCellBorderShadow, emptyContainerStyle, emptyBodyStyle, rowEditActionsInnerStyle, fixedCellRowEditBgStyle, filterCellBottomOnlyShadow } from "./table.styles.js";
 
 const feedbackStyle = css`
     position: absolute;
@@ -95,7 +95,7 @@ function ReportRowRange({ startIndex, endIndex, onChange }: TableRowRange & { on
 
 // Table owns the action-bar placement; Button owns appearance, state layers,
 // typography, shape, focus and touch targets in each design system.
-const rowEditActionSizes = { small: 'xs', medium: 's', large: 'm' } as const;
+const rowEditActionSizes = { small: 'xs', medium: 'xs', large: 's' } as const;
 
 /** 虚拟化表格，可展示本地数据行或按索引分块加载的远程行。 */
 function Table<T extends Row>(props: TableProps<T>): Child {
@@ -356,6 +356,19 @@ function TableView<T extends Row>({
         };
     }, () => [expandedRowRender, expandColumnFixed, expandColumnWidth, readCoarsePointer(), locale, direction]);
 
+    // Reserve space before editing so focus and horizontal scroll never shift the data columns.
+    const editActions: ColumnType<T> = {
+        name: "__rc_table_row_actions__",
+        title: "",
+        width: 144,
+        fixed: "right",
+        selectable: false,
+        sortable: false,
+        resizable: false,
+        filterable: false,
+        render: () => null,
+    };
+
     const readEffectiveColumns = bind(() => {
         const cols: ColumnType<T>[] = [];
         // 列顺序：序号 → 展开 → 选中 → 数据
@@ -365,8 +378,9 @@ function TableView<T extends Row>({
         if (expandColumn) cols.push(expandColumn);
         if (selectionColumn) cols.push(selectionColumn);
         cols.push(...columns);
+        if (editType === "row") cols.push(editActions);
         return cols;
-    }, () => [numberColumn, readSelectionColumn(), readExpandColumn(), columns]);
+    }, () => [numberColumn, readSelectionColumn(), readExpandColumn(), columns, editType]);
 
     // Before-update exposes the previous controlled inputs. Compare after the
     // commit, before playing, so unchanged inputs never trigger a transition.
@@ -888,6 +902,39 @@ function TableView<T extends Row>({
         for (const index of rowElements.keys()) {
             if (index < renderStart || index > rowRange[1]) rowElements.delete(index);
         }
+        const renderActions = () => (
+            <div
+                key="controls"
+                className={rowEditActionsInnerStyle}
+                data-table-row-edit-actions=""
+                onMouseDown={e => e.stopPropagation()}
+                onKeyDown={event => {
+                    // Native button activation still runs; its
+                    // Enter/Space must not trigger grid shortcuts.
+                    if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
+                }}
+            >
+                <Button key="commit"
+                    type="button"
+                    appearance="primary"
+                    size={rowEditActionSizes[size]}
+                    disabled={saving}
+                    onClick={commitRowEdit}
+                >
+                    {saving ? messages.common.loading : messages.common.confirm}
+                </Button>
+                <Button key="cancel"
+                    type="button"
+                    appearance="outlined"
+                    size={rowEditActionSizes[size]}
+                    disabled={saving}
+                    onClick={cancelRowEdit}
+                >
+                    {messages.common.cancel}
+                </Button>
+            </div>
+        );
+
         for (let rowIndex = renderStart; rowIndex <= rowRange[1]; rowIndex += 1) {
             const retained = rowElements.get(rowIndex);
             if (retained?.window === columnWindow && !hasMergeCells) {
@@ -1016,7 +1063,7 @@ function TableView<T extends Row>({
                         row={currentRow as T}
                         rowIndex={rowIndex}
                         columnIndex={columnIndex}
-                        column={column}
+                        column={isEditingThisRow && columnIndex === bottomColumns.length - 1 ? { ...column, render: renderActions } : column}
                         isSkipCell={isSkipCell}
                         mergeCell={mergeCell}
                         gridTemplateColumns={gridTemplateColumns}
@@ -1059,7 +1106,7 @@ function TableView<T extends Row>({
                     data-table-row-editing={isEditingThisRow || undefined}
                     role="row"
                     aria-selected={rowSelection ? isRowSelected : undefined}
-                    className={cx.call(undefined, isEditingThisRow ? rowEditingRowStyle : undefined,
+                    className={cx.call(undefined,
                         // 可点击示能只给真正可点的数据行：编辑态的行此时不响应行点击
                         hasRowEvents && !isEditingThisRow ? clickableRowStyle : undefined,
                         isRowSelected ? selectedRowStyle : undefined,
@@ -1074,57 +1121,11 @@ function TableView<T extends Row>({
                     renderVersion={rowVersion}
                     virtualWindowKey={`${columnRenderStart}:${columnRange[0]}:${columnRange[1]}`}
                 >
-                    {isEditingThisRow && <div key="edit-border" className={rowEditBorderOverlayStyle} aria-hidden />}
                     {leftCells}
                     {bodyLeftSpacer}
                     {centerCells}
                     {spacers.rightSpacer}
                     {rightCells}
-                    {isEditingThisRow && (
-                        <div
-                            key="edit-actions"
-                            dir={direction}
-                            className={rowEditActionsWrapperStyle}
-                            // Keep controls after the editors in DOM/Tab order.
-                            // actualHeight is the resolved sum of column widths
-                            // (the legacy name for row inline width, not viewport
-                            // width or block height). The zero-width RTL anchor
-                            // starts at physical left without altering cell widths;
-                            // its inline-end sticky constraint then tracks that edge.
-                            style={direction === 'rtl' ? { marginLeft: px(-actualHeight) } : undefined}
-                        >
-                            <div
-                                key="controls"
-                                className={rowEditActionsInnerStyle}
-                                data-table-row-edit-actions=""
-                                onMouseDown={e => e.stopPropagation()}
-                                onKeyDown={event => {
-                                    // Native button activation still runs; its
-                                    // Enter/Space must not trigger grid shortcuts.
-                                    if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
-                                }}
-                            >
-                                <Button key="commit"
-                                    type="button"
-                                    appearance="primary"
-                                    size={rowEditActionSizes[size]}
-                                    disabled={saving}
-                                    onClick={commitRowEdit}
-                                >
-                                    {saving ? messages.common.loading : messages.common.confirm}
-                                </Button>
-                                <Button key="cancel"
-                                    type="button"
-                                    appearance="outlined"
-                                    size={rowEditActionSizes[size]}
-                                    disabled={saving}
-                                    onClick={cancelRowEdit}
-                                >
-                                    {messages.common.cancel}
-                                </Button>
-                            </div>
-                        </div>
-                    )}
                 </BodyRow>
             );
             rowElements.set(rowIndex, { element: rowElement, cells, window: columnWindow });

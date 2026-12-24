@@ -2,6 +2,30 @@ import { px } from "./geometry.js";
 import { css, cx } from "@crab-dev/css";
 import token, { vars } from "./token.js";
 
+// LineEdit can expose its control through a display:contents field wrapper.
+const editorStyle = css`
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    font: inherit;
+
+    & > *, & > * > [data-appearance] {
+        box-sizing: border-box;
+        min-width: 0;
+        width: 100%;
+        min-height: 0;
+        height: 100%;
+        border-radius: 0;
+    }
+
+    & input, & textarea, & select {
+        font-size: inherit;
+        font-family: inherit;
+    }
+`;
+
 const rowEditingCellStyle = css`
     background-color: ${token['row-edit'].row["background-color"]};
 `;
@@ -576,19 +600,13 @@ function TableCell<T extends Row>({
             if (mergedSize) {
                 return (
                     <div
-                        className={cx(css`
+                        className={cx(editorStyle, css`
                             position: absolute;
                             z-index: 3;
                             top: 0;
                             left: 0;
                             box-sizing: border-box;
                             background-color: ${token.cell['background-color']};
-                            font-size: inherit;
-                            font-family: inherit;
-                            & input, & textarea, & select {
-                                font-size: inherit;
-                                font-family: inherit;
-                            }
                         `, getBorderStyle(fixed, isLastColumn))}
                         style={{
                             width: px(mergedSize.width),
@@ -604,16 +622,7 @@ function TableCell<T extends Row>({
             // 普通单元格：用 wrapper 把字体属性透传给内部表单元素
             return (
                 <div
-                    className={css`
-                        width: 100%;
-                        height: 100%;
-                        font-size: inherit;
-                        font-family: inherit;
-                        & input, & textarea, & select {
-                            font-size: inherit;
-                            font-family: inherit;
-                        }
-                    `}
+                    className={editorStyle}
                     key="editor" onKeyDown={handleEditKeyDown}
                     data-table-cell-editing={!isRowEditActive || undefined}
                 >

@@ -173,62 +173,18 @@ async function assertObservedHover(button: HTMLButtonElement, actions: HTMLEleme
     }
 }
 
-function readFixedColumnGeometry(grid: HTMLElement) {
-    const describe = (element: HTMLElement) => {
-        const style = getComputedStyle(element);
-        return { tag: element.tagName, role: element.getAttribute('role'),
-            column: element.getAttribute('aria-colindex'), row: element.getAttribute('data-row-index'),
-            direction: style.direction, position: style.position, zIndex: style.zIndex,
-            left: style.left, right: style.right, rect: element.getBoundingClientRect().toJSON() };
-    };
-    const scroll = Array.from(grid.querySelectorAll<HTMLElement>('div')).find(element => getComputedStyle(element).overflowX === 'hidden' && element.scrollWidth > element.clientWidth && element.clientWidth === 600);
-    return {
-        grid: describe(grid),
-        scroll: scroll ? { ...describe(scroll), scrollLeft: scroll.scrollLeft, scrollTop: scroll.scrollTop,
-            scrollWidth: scroll.scrollWidth, clientWidth: scroll.clientWidth,
-            leftPadding: scroll.querySelector('[data-row-index] > [data-rc-table-virtual-spacer="left"]')?.getBoundingClientRect().width,
-            rightPadding: scroll.querySelector('[data-row-index] > [data-rc-table-virtual-spacer="right"]')?.getBoundingClientRect().width } : null,
-        headerCells: [...grid.querySelectorAll<HTMLElement>('[role="columnheader"]')].map(describe),
-        bodyRows: [0, 1].map(index => {
-            const row = required<HTMLElement>(grid, `[role="row"][data-row-index="${index}"]`);
-            return { ...describe(row), cells: [...row.querySelectorAll<HTMLElement>('[role="gridcell"]')].map(describe) };
-        }),
-        scrollbars: scroll?.parentElement ? [...scroll.parentElement.children]
-            .filter((element): element is HTMLElement => element instanceof HTMLElement && element !== scroll)
-            .map(element => ({ ...describe(element), children: [...element.children]
-                .filter((child): child is HTMLElement => child instanceof HTMLElement).map(describe) })) : [],
-    };
-}
-
-function assertActionAboveAdjacentFixedCells(button: HTMLButtonElement, grid: HTMLElement, beforeInput?: ReturnType<typeof readFixedColumnGeometry>) {
+function assertActionInsideRow(button: HTMLButtonElement, grid: HTMLElement) {
     const bounds = button.getBoundingClientRect();
-    const viewport = grid.getBoundingClientRect();
-    const nextRow = required<HTMLElement>(grid, '[role="row"][data-row-index="1"]');
-    const fixedCells = [...nextRow.querySelectorAll<HTMLElement>('[role="gridcell"]')]
-        .filter(cell => getComputedStyle(cell).position === 'sticky');
-    const overlap = fixedCells.map(cell => {
-        const rect = cell.getBoundingClientRect();
-        return {
-            left: Math.max(bounds.left, rect.left, viewport.left),
-            right: Math.min(bounds.right, rect.right, viewport.right),
-            top: Math.max(bounds.top, rect.top, viewport.top),
-            bottom: Math.min(bounds.bottom, rect.bottom, viewport.bottom),
-        };
-    }).find(rect => rect.right > rect.left && rect.bottom > rect.top);
-    // Prove this fixture exercises the original overlap, not just an isolated
-    // button. Its center can be outside a real partial overlap, so choose an
-    // interior point shared by the visible button and competing fixed cell.
-    if (!overlap) throw new Error(`Table fixed-column overlap diagnostic: ${JSON.stringify({
-        point: null, button: bounds.toJSON(), beforeInput, afterInput: readFixedColumnGeometry(grid),
-        fixture: { left: { index: 0, width: 160 }, right: { index: 8, width: 100 }, fixedContract: 'physical left/right' },
-    })}`);
-    const point = { x: (overlap.left + overlap.right) / 2, y: (overlap.top + overlap.bottom) / 2 };
-    expect(point.x > bounds.left && point.x < bounds.right && point.y > bounds.top && point.y < bounds.bottom).toBe(true);
-    const coveredFixedCells = fixedCells.filter(cell => {
-        const rect = cell.getBoundingClientRect();
-        return point.x > rect.left && point.x < rect.right && point.y > rect.top && point.y < rect.bottom;
-    });
-    expect(coveredFixedCells.length).toBeGreaterThan(0);
+    const row = required<HTMLElement>(grid, '[data-table-row-editing]');
+    const next = required<HTMLElement>(grid, '[data-row-index="1"]');
+    expect(bounds.top).toBeGreaterThanOrEqual(row.getBoundingClientRect().top);
+    expect(bounds.bottom).toBeLessThanOrEqual(next.getBoundingClientRect().top);
+    const cells = row.querySelectorAll<HTMLElement>('[role="gridcell"]');
+    const actions = cells[cells.length - 1].getBoundingClientRect();
+    expect(bounds.left).toBeGreaterThanOrEqual(actions.left);
+    expect(bounds.right).toBeLessThanOrEqual(actions.right);
+    expect(cells[cells.length - 2].getBoundingClientRect().right).toBeLessThanOrEqual(actions.left);
+    const point = { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
     const hit = button.ownerDocument.elementFromPoint(point.x, point.y);
     expect(hit === button || (hit !== null && button.contains(hit))).toBe(true);
 }
@@ -236,9 +192,7 @@ function assertActionAboveAdjacentFixedCells(button: HTMLButtonElement, grid: HT
 function assertEditingRowColumnGeometry(grid: HTMLElement) {
     const header = required<HTMLElement>(grid, '[role="row"]:has(> [role="columnheader"])');
     const row = required<HTMLElement>(grid, '[data-table-row-editing]');
-    const expectedWidth = columns.reduce((total, column) => total + (column.width ?? 0), 0);
-    // The RTL anchor's negative margin must not shrink the explicit row or its
-    // physical cells/spacers. All visible cells still share header coordinates.
+    const expectedWidth = 144 + columns.reduce((total, column) => total + (column.width ?? 0), 0);
     expect(row.getBoundingClientRect().width).toBe(expectedWidth);
     expect(header.getBoundingClientRect().width).toBe(expectedWidth);
     expect(row.scrollWidth).toBe(expectedWidth);
@@ -278,7 +232,6 @@ describe('Table row-edit action states with actual CSS', () => {
                     const grid = required<HTMLElement>(view.container, '[role="grid"]');
                     const actions = required<HTMLElement>(grid, '[data-table-row-edit-actions]');
                     const [confirm, discard] = Array.from(actions.querySelectorAll<HTMLButtonElement>('button'));
-                    const initialFixedGeometry = readFixedColumnGeometry(grid);
                     assertEditingRowColumnGeometry(grid);
                     expect(confirm.textContent).toBe('确定');
                     expect(discard.textContent).toBe('取消');
@@ -299,11 +252,10 @@ describe('Table row-edit action states with actual CSS', () => {
 
                     expect(getComputedStyle(grid).direction).toBe(direction);
                     expect(getComputedStyle(required(grid, 'input[aria-label="Edit record name"]')).direction).toBe(direction);
-                    // Both directions must overlap the adjacent physical fixed
-                    // column and remain the real pointer hit target above it.
+                    // Actions stay clickable in their own column in either direction.
                     for (const button of [confirm, discard]) {
                         await assertObservedHover(button, actions, grid, user);
-                        assertActionAboveAdjacentFixedCells(button, grid, initialFixedGeometry);
+                        assertActionInsideRow(button, grid);
                         assertEditingRowColumnGeometry(grid);
                         await (() => user.unhover(view.container))(); flushSync();
                         await settleVisual();
@@ -337,7 +289,7 @@ describe('Table row-edit action states with actual CSS', () => {
                     expect(gridKeyDown).not.toHaveBeenCalled();
 
                     // The Table scroller uses physical coordinates in both
-                    // content directions, while the action bar follows inline-end.
+                    // content directions, including the fixed action column.
                     {
                         const scroll = Array.from(grid.querySelectorAll<HTMLElement>('div')).find(element => getComputedStyle(element).overflowX === 'hidden' && element.scrollWidth > element.clientWidth && element.clientWidth === 600);
                         if (!scroll) throw new Error('Missing actual horizontal Table viewport');
@@ -350,8 +302,8 @@ describe('Table row-edit action states with actual CSS', () => {
                         const bounds = actions.getBoundingClientRect();
                         expect(bounds.left).toBeGreaterThanOrEqual(grid.getBoundingClientRect().left);
                         expect(bounds.right).toBeLessThanOrEqual(grid.getBoundingClientRect().right + 1);
-                        assertActionAboveAdjacentFixedCells(confirm, grid);
-                        assertActionAboveAdjacentFixedCells(discard, grid);
+                        assertActionInsideRow(confirm, grid);
+                        assertActionInsideRow(discard, grid);
                         assertEditingRowColumnGeometry(grid);
                     }
                 });

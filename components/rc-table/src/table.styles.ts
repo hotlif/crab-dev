@@ -176,54 +176,22 @@ export const emptyBodyStyle = css`
     justify-content: center;
 `;
 
-export const rowEditingRowStyle = css`
-    position: relative;
-    /* The action strip extends over the next row. Its row stacking context must
-       clear ordinary sticky cells (9); child z-index alone cannot escape it.
-       The later summary row stays above at the same level, and headers/filter
-       cells retain their higher local layers (11/30). */
-    z-index: 10;
-`;
-
-export const rowEditBorderOverlayStyle = css`
-    position: absolute;
-    box-sizing: border-box;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border: 1px solid ${token['row-edit']['border-color']};
-    border-radius: ${token['row-edit'].card["border-radius"]} ${token['row-edit'].card["border-radius"]} 0 0;
-    box-shadow: ${token['row-edit'].card["box-shadow"]};
-    pointer-events: none;
-    z-index: 10;
-`;
-
-export const rowEditActionsWrapperStyle = css`
-    display: inline-block;
-    position: sticky;
-    inset-inline-end: 0;
-    width: 0;
-    height: 100%;
-    vertical-align: top;
-    z-index: 25;
-    overflow: visible;
-`;
-
 export const rowEditActionsInnerStyle = css`
-    position: absolute;
-    top: 100%;
-    inset-inline-end: 0;
-    box-sizing: border-box;
+    width: 100%;
     display: flex;
+    box-sizing: border-box;
     align-items: center;
+    justify-content: center;
+    height: 100%;
     gap: ${token['row-edit'].actions.gap};
-    padding: ${token['row-edit'].actions.padding};
-    background-color: ${token['row-edit'].actions["background-color"]};
-    border: 1px solid ${token['row-edit'].actions["border-color"]};
-    border-top: none;
-    border-radius: 0 0 ${token['row-edit'].actions["border-radius"]} ${token['row-edit'].actions["border-radius"]};
-    box-shadow: ${token['row-edit'].actions["box-shadow"]};
+    padding: 3px 4px;
+
+    & > button {
+        min-width: 0;
+        min-height: 0;
+        max-height: 100%;
+        padding-inline: 6px;
+    }
 `;
 
 export const fixedCellRowEditBgStyle = css`
