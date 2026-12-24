@@ -1,3 +1,4 @@
+import { createPrefetch } from './hooks/prefetch.js';
 import { bind, useBeforeUpdate, useCell, useRef, useLayoutEffect, useImperativeHandle } from "@crab-dev/aot-dom";
 import type { HTMLAttributes, Child, Ref } from "@crab-dev/aot-dom";
 import { cx } from "@crab-dev/css";
@@ -164,7 +165,9 @@ const Virtual = ({
     // The last committed window is safe to move within until the new range is mounted.
     const scrollLayoutRef = useRef<ScrollLayout | null>(null);
 
-    const range = useVirtualRangeReader({
+    const prefetch = createPrefetch();
+    useLayoutEffect(() => prefetch.cancel, []);
+    const readRange = useVirtualRangeReader({
         get viewportHeight() { return viewportHeight; },
         get viewportWidth() { return viewportWidth; },
         get currentScrollPositionTop() { return currentScrollPositionTop(); },
@@ -177,7 +180,12 @@ const Virtual = ({
         get overscanColumnCount() { return overscanColumnCount; },
         get rowWindowAnchor() { return renderWindow && overscanRowCount >= 2 ? rowWindowAnchor() : undefined; },
         get columnWindowAnchor() { return retainColumns() ? columnWindowAnchor() : undefined; },
-    });
+    }, prefetch);
+    const range = bind(() => readRange(), () => [
+        viewportWidth, viewportHeight, currentScrollPositionTop(), currentScrollPositionLeft(),
+        gridTemplateRows, gridTemplateColumns, reservedTopHeight, reservedBottomHeight,
+        overscanRowCount, overscanColumnCount, renderWindow, rowWindowAnchor(), columnWindowAnchor(),
+    ]);
 
     const geometry = bind(() => {
         const current = range();
@@ -255,14 +263,23 @@ const Virtual = ({
     useLayoutEffect(() => {
         const container = containerRef.current;
         if (!container || renderWindow) return;
-        const { rowWindow, columnWindow } = geometry();
+        const { rowWindow } = geometry();
         container.style.setProperty("--crab-rc-virtual-top-padding-height", `${rowWindow.paddingStart}px`);
         container.style.setProperty("--crab-rc-virtual-bottom-padding-height", `${rowWindow.paddingEnd}px`);
+    }, () => {
+        const { rowWindow } = geometry();
+        return [rowWindow.paddingStart, rowWindow.paddingEnd, renderWindow, style];
+    });
+
+    useLayoutEffect(() => {
+        const container = containerRef.current;
+        if (!container || renderWindow) return;
+        const { columnWindow } = geometry();
         container.style.setProperty("--crab-rc-virtual-left-padding-width", `${columnWindow.paddingStart}px`);
         container.style.setProperty("--crab-rc-virtual-right-padding-width", `${columnWindow.paddingEnd}px`);
     }, () => {
-        const { rowWindow, columnWindow } = geometry();
-        return [rowWindow.paddingStart, rowWindow.paddingEnd, columnWindow.paddingStart, columnWindow.paddingEnd, renderWindow, style];
+        const { columnWindow } = geometry();
+        return [columnWindow.paddingStart, columnWindow.paddingEnd, renderWindow, style];
     });
 
     useLayoutEffect(() => {

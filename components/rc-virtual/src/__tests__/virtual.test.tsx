@@ -285,6 +285,25 @@ describe("Virtual", () => {
             expect(rightPadding).toMatch(/^\d+px$/);
         });
 
+        it("leaves horizontal CSS padding untouched on a vertical jump", async () => {
+            const gridRef = { current: null as VirtualHandle | null };
+            const props = createProps({ gridTemplateRows: Array(20).fill(50), viewportHeight: 150 });
+            const { container } = await render(<Virtual {...props} gridRef={gridRef} />);
+            const outer = container.firstElementChild as HTMLDivElement;
+            const setProperty = outer.style.setProperty;
+            const paddings: string[] = [];
+            outer.style.setProperty = (name, value, priority) => {
+                if (name.startsWith("--crab-rc-virtual-")) paddings.push(name);
+                setProperty.call(outer.style, name, value, priority);
+            };
+            try {
+                flushSync(() => gridRef.current!.scrollToCell({ rowIndex: 10 }));
+                expect(paddings).toEqual(["--crab-rc-virtual-top-padding-height", "--crab-rc-virtual-bottom-padding-height"]);
+            } finally {
+                outer.style.setProperty = setProperty;
+            }
+        });
+
         it("should update top padding after scrolling down", async () => {
             const gridRef = ({ current: null as VirtualHandle | null });
             const props = createProps({

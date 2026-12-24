@@ -416,3 +416,121 @@ describe('useVirtualItemRange', () => {
         expect(result.columnRange).toEqual([1, 2]);
     });
 });
+
+it('uses a compact typed directory for large irregular axes and keeps exact boundaries after a patch', () => {
+    const sizes: number[] = Array.from({ length: 100000 }, (_, i) => i % 3 ? 40 : 0);
+    const options = { gridTemplateRows: sizes, gridTemplateColumns: [100], viewportWidth: 100, viewportHeight: 80,
+        currentScrollPositionLeft: 0, currentScrollPositionTop: 0 };
+    const view = useVirtualItemRange(options);
+    const first = view.rowMetrics;
+    expect(first.cumulativeEnds instanceof Float64Array).toBe(true);
+    expect(first.cumulativeEnds.length).toBeLessThan(1000);
+    expect(view.rowRange).toEqual([1, 2]);
+    const changed: number[] = sizes.slice();
+    changed[511] = 68;
+    options.gridTemplateRows = changed;
+    expect(view.rowMetrics.totalSize).toBe(first.totalSize + 28);
+    expect(getVirtualItemSize(first, 511)).toBe(40);
+    expect(getVirtualItemSize(view.rowMetrics, 511)).toBe(68);
+    expect(getVirtualItemStart(view.rowMetrics, 90000)).toBe(2400028);
+    expect(getVirtualItemIndex(view.rowMetrics, 2400028)).toBe(90001);
+});
+
+it('matches a linear scan across block seams, zero runs, resizing and nonfinite heights', () => {
+    let sizes = Array.from({ length: 19031 }, (_, i) => (i % 11) * 0.375);
+    sizes.fill(0, 480, 1055);
+    sizes[4096] = Infinity;
+    sizes[4097] = NaN;
+    sizes[4098] = -12;
+    let previous = createVirtualAxisMetrics(sizes);
+    for (const length of [19031, 20001, 17408, 50]) {
+        sizes = Array.from({ length }, (_, i) => i % 113 === 1 ? 3.3 : (sizes[i] ?? 42));
+        const current = createVirtualAxisMetrics(sizes, previous);
+        let total = 0;
+        const ends = sizes.map(size => total += Number.isFinite(size) && size > 0 ? size : 0);
+        expect(current.totalSize).toBe(total);
+        for (let i = 0; i < length; i += 137) {
+            expect(getVirtualItemEnd(current, i)).toBe(ends[i]);
+            const index = ends.findIndex(value => value > ends[i]);
+            expect(getVirtualItemIndex(current, ends[i])).toBe(index < 0 ? 0 : index);
+        }
+        previous = current;
+    }
+});
+
+it('keeps sequential scans bounded and adapts to repeated cross-region seeks', () => {
+    const sizes = Array.from({ length: 300000 }, (_, i) => 30 + i % 3);
+    const axis = createVirtualAxisMetrics(sizes);
+    for (let b = 0; b < 100; b++) getVirtualItemStart(axis, b * 512 + 1);
+    expect(axis.blocks!.cache.size).toBeLessThan(17);
+    for (let b = 0; b < 100; b++) getVirtualItemStart(axis, (b * 139 % 580) * 512 + 1);
+    expect(axis.blocks!.cache.size).toBeGreaterThan(32);
+});
+
+it('skips speculative work for cheap jumps and learns from expensive worker round trips', () => {
+    const sizes = Array.from({ length: 400000 }, (_, i) => 30 + i % 3);
+    let clock = 0;
+    let cost = 0.002;
+    let requests = 0;
+    const service = {
+        cancel() {},
+        now: () => clock += cost,
+        request(_sizes: number[], _start: number, _base: number, done: (ends: Float64Array) => void) {
+            requests++;
+            clock += 150;
+            done(new Float64Array(0));
+        },
+    };
+    const axis = createVirtualAxisMetrics(sizes, undefined, service);
+    function burst(region: number) {
+        for (let b = 0; b < 24; b++) getVirtualItemStart(axis, region * 65536 + b * 2048 + 1);
+    }
+    burst(0);
+    expect(requests).toBe(0);
+    cost = 1;
+    burst(1);
+    expect(requests).toBe(1);
+    clock += 3000;
+    burst(2);
+    expect(requests).toBe(1);
+});
+
+it('ignores hot-cache reads, isolated pauses and slowly spaced jumps', () => {
+    const sizes = Array.from({ length: 300000 }, (_, i) => 30 + i % 3);
+    for (const scenario of ['cached', 'pause', 'slow']) {
+        let clock = 0;
+        let cost = 1;
+        let requests = 0;
+        const axis = createVirtualAxisMetrics(sizes, undefined, {
+            now: () => clock += cost,
+            cancel() {},
+            request() { requests++; },
+        });
+        for (let b = 0; b < 24; b++) {
+            if (scenario === 'pause') cost = b === 5 ? 90 : 0.005;
+            if (scenario === 'slow') clock += 90;
+            const index = b * 2048 + 1;
+            getVirtualItemStart(axis, index);
+            if (scenario === 'cached') for (let i = 0; i < 20; i++) getVirtualItemStart(axis, index);
+        }
+        expect(requests).toBe(0);
+    }
+});
+
+it('uses frame pressure as a margin and prevents immediate restarts', () => {
+    const sizes = Array.from({ length: 300000 }, (_, i) => 30 + i % 3);
+    for (const interval of [16, 33]) {
+        let clock = 0;
+        let requests = 0;
+        const axis = createVirtualAxisMetrics(sizes, undefined, {
+            now: () => ++clock,
+            frameInterval: () => interval,
+            cancel() {},
+            request(_sizes, _start, _base, done) { requests++; done(new Float64Array(0)); },
+        });
+        for (let i = 0; i < 11; i++) getVirtualItemStart(axis, i * 2048 + 1);
+        expect(requests).toBe(interval === 16 ? 0 : 1);
+        for (let i = 0; i < 24; i++) getVirtualItemStart(axis, 65537 + i * 2048);
+        expect(requests).toBe(1);
+    }
+});
