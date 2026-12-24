@@ -1,0 +1,44 @@
+{
+    "heroDemo": "basic.demo.tsx",
+    "groups": [
+        {
+            "title": "基础与字段操作",
+            "demos": [
+                "values.demo.tsx",
+                "async-fields.demo.tsx",
+                "editor.demo.tsx",
+                "patch.demo.tsx"
+            ]
+        },
+        {
+            "title": "校验与反馈",
+            "demos": [
+                "validation.demo.tsx",
+                "async-validation.demo.tsx",
+                "errors.demo.tsx"
+            ]
+        },
+        {
+            "title": "布局与业务规则",
+            "demos": [
+                "layout.demo.tsx",
+                "linkage.demo.tsx",
+                "data-type.demo.tsx"
+            ]
+        },
+        {
+            "title": "数据源与虚拟滚动",
+            "demos": [
+                "data-source.demo.tsx",
+                "offscreen.demo.tsx"
+            ]
+        },
+        {
+            "title": "业务实战",
+            "demos": [
+                "basic.demo.tsx",
+                "virtual.demo.tsx"
+            ]
+        }
+    ]
+}
