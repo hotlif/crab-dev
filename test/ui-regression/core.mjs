@@ -569,6 +569,26 @@ export const core = [
         await expect(root.getByText('周敏', { exact: true })).toBeVisible();
         await expect(root.getByText('0571-88001234', { exact: true })).toBeVisible();
     }),
+    scenario('rc-table-pro', 'purchase', '收货仓下拉编辑器贴合单元格且选项可用', async (root, page) => {
+        await page.setViewportSize({ width: 1350, height: 768 });
+        const cell = text => root.getByText(text, { exact: true }).first();
+        await cell('滨江店').dblclick();
+        const warehouse = root.locator('[data-table-cell-editing] [role="combobox"]');
+        await expect(warehouse).toBeFocused();
+        const fitsCell = () => warehouse.evaluate(control => {
+            const cell = control.closest('[role="gridcell"]').getBoundingClientRect();
+            const box = control.getBoundingClientRect();
+            return getComputedStyle(control).borderRadius === '0px'
+                && ['left', 'right', 'top', 'bottom'].every(edge => Math.abs(box[edge] - cell[edge]) < 0.5);
+        });
+        expect(await fitsCell()).toBe(true);
+        await warehouse.click();
+        const option = page.getByRole('option', { name: '西湖店' });
+        await expect(option).toBeVisible();
+        expect(await fitsCell()).toBe(true);
+        await option.click();
+        await expect(cell('西湖店')).toBeVisible();
+    }),
     scenario('rc-table-pro', 'purchase', '补货单校验库存、联动单价与汇总并整批保存', async (root, page) => {
         const quantity = root.getByLabel('补货数量');
         const cell = text => root.getByText(text, { exact: true }).first();
