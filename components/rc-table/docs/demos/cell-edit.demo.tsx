@@ -18,10 +18,10 @@ export default function Demo() {
     const columns: ColumnType<typeof deliveries[number]>[] = [
         { name: '$.destination', title: '收货地点', width: 150 },
         { name: '$.note', title: '配送指引（双击编辑）', width: 280,
-            editRender: ({ row, editorValue, onEditorValueChange, onCommit, onCancel }) => <LineEdit
-                autoFocus aria-label="配送指引" maxLength={48}
+            editRender: ({ row, editorValue, onEditorValueChange, onCommit, onCancel }) => <LineEdit key="note"
+                aria-label="配送指引" maxLength={48}
                 value={typeof editorValue === 'string' ? editorValue : row.dataRef.note}
-                onChange={event => onEditorValueChange(event.currentTarget.value)}
+                onValueChange={onEditorValueChange}
                 onKeyDown={event => {
                     if (event.key !== 'Escape' || event.isComposing) return;
                     event.preventDefault();

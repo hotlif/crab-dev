@@ -16,10 +16,10 @@ const shifts = [
 function editable(field: 'owner' | 'extension', title: string): ColumnType<typeof shifts[number]> {
     return {
         name: '$.' + field, title, width: 140,
-        editRender: ({ row, editorValue, onEditorValueChange }) => <LineEdit
+        editRender: ({ row, editorValue, onEditorValueChange }) => <LineEdit key={field}
             aria-label={title} autoFocus={field === 'owner'}
             value={typeof editorValue === 'string' ? editorValue : row.dataRef[field]}
-            onChange={event => onEditorValueChange(event.currentTarget.value)} />,
+            onValueChange={onEditorValueChange} />,
     };
 }
 

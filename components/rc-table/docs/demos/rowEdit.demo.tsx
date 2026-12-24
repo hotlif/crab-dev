@@ -18,16 +18,16 @@ export default function RowEditDemo() {
     const [message, setMessage] = useState("");
     const columns: ColumnType<InventoryRow>[] = inventoryColumns().map(column => {
         if (column.name === "$.onHand") return { ...column, title: "复核库存", width: 170,
-            editRender: ({ row, editorValue, onEditorValueChange }) => <NumberEdit className={fieldStyle} size="small"
+            editRender: ({ row, editorValue, onEditorValueChange }) => <NumberEdit key="onHand" className={fieldStyle} size="small"
                 aria-label={row.dataRef.recordNo + " 复核库存，最少 " + row.dataRef.reserved}
                 min={row.dataRef.reserved} max={99999} precision={0} controls={false}
                 value={typeof editorValue === "number" ? editorValue : row.dataRef.onHand} onValueChange={onEditorValueChange} />,
         };
         if (column.name === "$.note") return { ...column, title: "复核备注",
-            editRender: ({ row, editorValue, onEditorValueChange }) => <LineEdit className={fieldStyle} size="small"
+            editRender: ({ row, editorValue, onEditorValueChange }) => <LineEdit key="note" className={fieldStyle} size="small"
                 aria-label={row.dataRef.recordNo + " 复核备注，最多120字"} maxLength={120}
                 value={typeof editorValue === "string" ? editorValue : row.dataRef.note}
-                onChange={event => onEditorValueChange(event.currentTarget.value)} />,
+                onValueChange={onEditorValueChange} />,
         };
         return column;
     });
