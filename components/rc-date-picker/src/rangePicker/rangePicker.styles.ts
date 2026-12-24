@@ -1,6 +1,6 @@
 import { css } from '@crab-dev/css';
 import { TokenVars as buttonVars } from '@crab-dev/rc-button';
-import semantic from '@crab-dev/rc-token-semantic';
+import semantic from '@crab-dev/rc-token-semantic/token';
 import token from '../token.js';
 
 export const frame = css`

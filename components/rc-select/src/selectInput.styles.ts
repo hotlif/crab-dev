@@ -1,7 +1,7 @@
 import { TokenVars as buttonVars } from "@crab-dev/rc-button";
 import { TokenVars as spinVars } from '@crab-dev/rc-spin';
 import { css } from "@crab-dev/css";
-import semanticToken from "@crab-dev/rc-token-semantic";
+import semanticToken from "@crab-dev/rc-token-semantic/token";
 import token, { vars } from "./token.js";
 
 export const controlStyle = css`

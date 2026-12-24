@@ -1,5 +1,5 @@
 import { css } from "@crab-dev/css";
-import semantic from '@crab-dev/rc-token-semantic';
+import semantic from '@crab-dev/rc-token-semantic/token';
 import token from '../token.js';
 
 import DatePickerPanel, { type DatePickerPanelProps } from "./datePickerPanel.js";

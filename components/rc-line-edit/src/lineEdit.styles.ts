@@ -1,5 +1,5 @@
 import { css } from "@crab-dev/css";
-import semanticToken from "@crab-dev/rc-token-semantic";
+import semanticToken from "@crab-dev/rc-token-semantic/token";
 import token from "./token.js";
 
 export const containerBaseStyle = css`

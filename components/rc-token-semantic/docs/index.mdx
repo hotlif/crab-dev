@@ -25,9 +25,11 @@ status = "alpha"
 | 键盘位置 | color.focus.ring | 与所在表面比较 | 焦点独立于选中和错误 |
 | 独立源码 | color.code.light / dark.background | 同组 foreground、gutter、comment、keyword、control、string、number、function、variable、type、tag、attribute | 代码配色独立于页面明暗，覆盖时成对检查文字对比度 |
 
+只在样式中使用语义令牌时，可从 `@crab-dev/rc-token-semantic/token` 导入默认令牌对象或具名的 `vars`，避免引入主题契约和全局色板。原有包入口继续可用。
+
 ```tsx
 import { css } from "@crab-dev/css";
-import token from "@crab-dev/rc-token-semantic";
+import token from "@crab-dev/rc-token-semantic/token";
 
 const panel = css`
     background: ${token.color.background.surface};

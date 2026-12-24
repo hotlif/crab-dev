@@ -528,6 +528,7 @@ export const componentInfo: Record<string, { title: string; description: string;
         "version": "4.0.0-experimental.1",
         "status": "alpha",
         "tag": "experimental",
+        "planned": "4.0.0-experimental.2",
         "category": "设计基础",
         "description": "将基础值映射为背景、文本和交互等语义，统一界面的设计规则。"
     },

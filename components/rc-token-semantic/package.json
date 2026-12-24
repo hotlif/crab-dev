@@ -42,6 +42,11 @@
             "import": "./esm/_wake/src/provider.mjs",
             "require": "./cjs/_wake/src/provider.cjs"
         },
+        "./token": {
+            "types": "./declarations/_wake/src/token.d.ts",
+            "import": "./esm/_wake/src/token.mjs",
+            "require": "./cjs/_wake/src/token.cjs"
+        },
         "./package.json": "./package.json"
     },
     "dependencies": {
