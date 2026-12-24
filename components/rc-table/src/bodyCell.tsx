@@ -9,15 +9,17 @@ const editorStyle = css`
     box-sizing: border-box;
     width: 100%;
     height: 100%;
+    padding: 3px 4px;
     font: inherit;
+
+    & > [data-appearance], & > * > [data-appearance] { height: 100%; }
 
     & > *, & > * > [data-appearance] {
         box-sizing: border-box;
         min-width: 0;
         width: 100%;
         min-height: 0;
-        height: 100%;
-        border-radius: 0;
+        max-height: 100%;
     }
 
     & input, & textarea, & select {
