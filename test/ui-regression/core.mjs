@@ -9,6 +9,76 @@ async function checkContrast(surface) {
 }
 
 export const core = [
+    scenario('rc-tree-pro', 'virtual', '按需定位百万份凭证且只挂载可视行', async root => {
+        await root.getByText('定位末份凭证').click();
+        await expect(root.locator('[role=treeitem][aria-selected=true]')).toContainText('P-1000-1000');
+        await expect(root.locator('output')).toHaveText('当前数据集 2000 条');
+        expect(await root.locator('[role=treeitem]').count()).toBeLessThan(60);
+        await root.getByRole('textbox').fill('P-0482-0396');
+        await expect(root.getByText('记账凭证 P-0482-0396')).toBeVisible();
+        await root.getByRole('textbox').fill('');
+        await expect(root.locator('[role=treeitem][aria-selected=true]')).toContainText('P-1000-1000');
+        await root.getByText('返回首箱').click();
+        await expect(root.locator('[role=treeitem][aria-selected=true]')).toContainText('财务档案箱 0001');
+    }),
+    scenario('rc-tree-pro', 'sort', '指针拖入尚未读取的目录', async (root, page) => {
+        const handle = root.locator('[data-grip]').last();
+        await expect(handle).toBeVisible();
+        const start = await handle.boundingBox();
+        const end = await root.locator('[role=treeitem]').first().boundingBox();
+        await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2, { steps: 12 });
+        await page.mouse.up();
+        await expect(root.locator('output')).toContainText('已保存「临期折扣」');
+        await expect(root.locator('[data-node-title]')).toHaveText(['当季鲜果', '阳山水蜜桃', '阳光玫瑰', '临期折扣', '烘焙早餐', '咖啡与茶饮']);
+    }),
+    scenario('rc-tree-pro', 'basic', '从远端搜索未展开的员工并沿路径定位', async root => {
+        const search = root.getByRole('textbox');
+        await expect(root.getByText('华东运营中心')).toBeVisible();
+        await search.fill('6218');
+        await expect(root.getByText('沈清 · 值班经理 · 6218')).toBeVisible();
+        await expect(root.locator('output')).toContainText('目录请求 1 次 · 搜索 1 次');
+        await search.fill('');
+        await expect(root.getByText('杭州滨江店')).toHaveCount(0);
+        await root.getByText('定位值班经理').click();
+        await expect(root.locator('[role=treeitem][aria-selected=true]')).toContainText('沈清');
+        await root.getByText('定位值班经理').click();
+        await expect(root.locator('output')).toContainText('目录请求 3 次');
+    }),
+    scenario('rc-tree-pro', 'sort', '键盘排序、重新读取与拒绝保存', async root => {
+        const moveDown = async () => {
+            const grip = root.locator('[data-grip]').first();
+            await grip.press('Space');
+            await grip.press('ArrowDown');
+            await grip.press('Enter');
+        };
+        await moveDown();
+        await expect(root.locator('output')).toContainText('已保存');
+        await root.getByText('重新读取').click();
+        await expect(root.locator('[data-node-title]').first()).toHaveText('烘焙早餐');
+        await root.getByText('模拟保存失败').click();
+        await moveDown();
+        await expect(root.getByRole('alert')).toContainText('排序未保存');
+        await expect(root.locator('[data-node-title]').first()).toHaveText('烘焙早餐');
+    }),
+    scenario('rc-tree-pro', 'editor', '用共享编辑器修改草稿并删除新记录', async root => {
+        await root.getByText('夜间施工安排 · 草稿').dblclick();
+        await root.locator('input').fill('照明验收');
+        await root.locator('input').press('Enter');
+        await expect(root.getByText('照明验收 · 草稿')).toBeVisible();
+        await root.getByText('新增交接记录').click();
+        await expect(root.getByText('交接记录 3 · 草稿')).toBeVisible();
+        await root.getByText('删除草稿').click();
+        await expect(root.getByText('交接记录 3 · 草稿')).toHaveCount(0);
+    }),
+    scenario('rc-tree-pro', 'permissions', '回填并清空岗位权限', async root => {
+        await root.getByText('套用收货员权限').click();
+        await expect(root.locator('output')).toHaveText('核对送货单、登记实收数量');
+        await expect(root.locator('input[type=checkbox]:checked')).toHaveCount(2);
+        await root.getByText('清空').click();
+        await expect(root.locator('output')).toHaveText('暂未分配权限');
+    }),
     scenario('rc-button', 'selected', '键盘和指针切换视图时选中项互斥', async root => {
         const list = root.getByRole('button', { name: '列表视图' });
         const card = root.getByRole('button', { name: '卡片视图' });
@@ -52,6 +122,147 @@ export const core = [
         await press('重置');
         await expect(output).toHaveText('待开始');
         await expect(root.getByRole('button', { name: '开始' })).toBeEnabled();
+    }),
+    scenario('rc-form-pro', 'values', '获取单项和当前整单快照', async root => {
+        await root.locator('input[name=contact]').fill('李晨');
+        await root.getByText('读取联系人').click();
+        await expect(root.locator('output')).toContainText('李晨');
+        await root.getByText('读取整单').click();
+        expect(JSON.parse(await root.locator('output').innerText())).toMatchObject({ contact: '李晨', dock: '卸货口 06' });
+    }),
+    scenario('rc-form-pro', 'async-fields', '异步切换配送模板保留客户资料', async root => {
+        await root.locator('input[name=customer]').fill('周安');
+        await root.getByText('切换配送模板').click();
+        await expect(root.locator('input[name=store]')).toHaveValue('宁波东部新城店');
+        await expect(root.locator('input[name=customer]')).toHaveValue('周安');
+        await root.getByText('检查资料').click();
+        await expect(root.locator('output')).toContainText('资料齐全');
+    }),
+    scenario('rc-form-pro', 'editor', '选中运单并聚焦包裹重量', async root => {
+        await root.getByText('选中运单号').click();
+        const code = root.locator('input[name=tracking]');
+        await expect(code).toBeFocused();
+        expect(await code.evaluate(input => input.selectionEnd - input.selectionStart)).toBe(15);
+        await root.getByText('定位重量').click();
+        await expect(root.locator('input[name=weight]')).toBeFocused();
+    }),
+    scenario('rc-form-pro', 'patch', '修改签收人、批量改送并清空备注', async root => {
+        await root.getByText('更换签收人').click();
+        await expect(root.locator('input[name=receiver]')).toHaveValue('赵晨');
+        await root.getByText('改送滨江店').click();
+        await expect(root.locator('input[name=receiver]')).toHaveValue('丁岚');
+        await root.getByText('清空备注').click();
+        await expect(root.locator('input[name=note]')).toHaveValue('');
+        await root.getByText('重置', { exact: true }).click();
+        await expect(root.locator('input[name=receiver]')).toHaveValue('吴桐');
+    }),
+    scenario('rc-form-pro', 'validation', '单项校验和整单校验分开反馈', async root => {
+        const invalid = root.locator('input[aria-invalid=true]');
+        await root.getByText('检查邮编').click();
+        await expect(invalid).toHaveCount(1);
+        await root.getByText('校验整单').click();
+        await expect(invalid).toHaveCount(2);
+        await root.getByText('填入正确资料').click();
+        await expect(invalid).toHaveCount(0);
+        await expect(root.locator('output')).toHaveText('整单校验通过');
+    }),
+    scenario('rc-form-pro', 'async-validation', '异步校验占用后更换库位', async root => {
+        await root.getByText('查询占用').click();
+        await expect(root.locator('output')).toContainText('已分配');
+        await root.getByText('换到相邻库位').click();
+        await root.getByText('查询占用').click();
+        await expect(root.locator('output')).toHaveText('库位可用');
+    }),
+    scenario('rc-form-pro', 'errors', '合并审核错误后单项清除和整单清除', async root => {
+        await root.getByText('模拟审核').click();
+        await expect(root.locator('output')).toContainText('2 项');
+        await root.getByText('清除账户错误').click();
+        await expect(root.locator('output')).toContainText('1 项');
+        await root.getByText('清除全部错误').click();
+        await expect(root.locator('output')).toContainText('0 项');
+    }),
+    scenario('rc-form-pro', 'linkage', '配送方式联动输入状态与费用', async root => {
+        const distance = root.locator('input[name=distance]');
+        await distance.fill('20');
+        await expect(root.locator('output')).toContainText('50.00');
+        await root.getByText('切换配送方式').click();
+        await expect(distance).toBeDisabled();
+        await expect(root.locator('input[name=address]')).toHaveCount(0);
+        await expect(root.locator('output')).toContainText('免运费');
+    }),
+    scenario('rc-form-pro', 'layout', '切换交接单布局保留跨行备注', async root => {
+        const notes = root.locator('textarea');
+        await notes.fill('复查冷柜');
+        await root.getByText('切换单列').click();
+        await expect(notes).toHaveValue('复查冷柜');
+        await root.getByText('切换双列').click();
+        await expect(notes).toHaveValue('复查冷柜');
+    }),
+    scenario('rc-form-pro', 'data-source', '提交补货策略后重新加载已保存的值', async root => {
+        const stock = root.locator('input[name=stock]');
+        await expect(stock).toHaveValue('60');
+        await stock.fill('80');
+        await root.getByText('提交策略').click();
+        await expect(root.locator('output')).toContainText('已保存');
+        await stock.fill('99');
+        await root.getByText('重新加载').click();
+        await expect(stock).toHaveValue('80');
+    }),
+    scenario('rc-form-pro', 'data-type', '自定义资产编码输入自动转换大写', async root => {
+        await root.locator('input[name=laptop]').fill('nb29');
+        await expect(root.locator('output')).toContainText('PC-NB29');
+        await expect(root.locator('input[name=laptop]')).toHaveValue('NB29');
+    }),
+    scenario('rc-form-pro', 'offscreen', '离屏更新后滚动校验、修正与返回', async root => {
+        const end = root.locator('input[name=F20]');
+        await root.getByText('模拟超温').click();
+        await expect(end).toHaveCount(0);
+        await root.getByText('校验 F20').click();
+        await expect(end).toBeFocused();
+        await expect(end).toHaveValue('9.6');
+        await root.getByText('录入复测值').click();
+        await expect(end).toHaveValue('4.2');
+        await root.getByText('返回首区').click();
+        await expect(root.locator('input[name=A01]')).toBeVisible();
+    }),
+    scenario('rc-form-pro', 'basic', '维修工单按需借机，校验资产编号并恢复已保存的派工信息', async root => {
+        await expect(root.locator('input[name="asset"]')).toBeDisabled();
+        const loan = root.getByRole('checkbox');
+        await loan.focus();
+        await loan.press('Space');
+        const code = root.locator('input[name="loanCode"]');
+        await code.fill('PR-0286');
+        const save = root.getByRole('button', { name: '保存派工单' });
+        await save.click();
+        await expect(code).toHaveAttribute('aria-invalid', 'true');
+        await code.fill('PR-0312');
+        await save.click();
+        await expect(root.locator('output')).toContainText('已保存');
+        await code.fill('PR-0301');
+        await root.getByRole('button', { name: '撤销修改' }).click();
+        await expect(code).toHaveValue('PR-0312');
+    }),
+    scenario('rc-form-pro', 'virtual', '输入保留焦点，离屏校验定位末项，返回首屏恢复草稿', async root => {
+        const first = root.locator('input[name="A01-01-01"]');
+        const last = root.locator('input[name="J25-04-10"]');
+        await expect(first).toHaveValue('48');
+        expect(await root.locator('input').count()).toBeLessThan(40);
+        await first.fill('');
+        await first.pressSequentially('46');
+        await expect(first).toBeFocused();
+        await expect(first).toHaveValue('46');
+        await root.getByRole('button', { name: '提交盘点' }).click();
+        await expect(last).toBeFocused();
+        await expect(last).toHaveAttribute('aria-invalid', 'true');
+        await expect(first).toHaveCount(0);
+        await last.fill('12');
+        await root.getByRole('button', { name: '提交盘点' }).click();
+        await expect(root.locator('output')).toHaveText('已提交 · 盘盈 1 件，盘亏 4 件');
+        await root.locator('[data-crab-native-vertical-scroll]').evaluate(node => { node.scrollTop = 0; });
+        await expect(first).toHaveValue('46');
+    }),
+    scenario('rc-data-type', 'basic', '子组件按名称解析编辑器并识别未注册的类型', async root => {
+        await expect(root.locator('output')).toHaveText(['已注册文本编辑器', '未注册日期编辑器']);
     }),
     scenario('rc-config-provider', 'nested', '局部明暗与尺寸覆盖不污染相邻配置', async root => {
         const panels = root.locator('[data-resolved-config]');
@@ -220,6 +431,67 @@ export const core = [
         await submit.click();
         await expect(root.getByRole('alert').filter({ hasText: '报销附件' })).toBeVisible();
         await expect(feedback).toBeEmpty();
+    }),
+    scenario('rc-table-pro', 'row-order', '配送插单、字段排序互斥、拖动回滚与跨屏保存', async (root, page) => {
+        await page.setViewportSize({ width: 1100, height: 820 });
+        const handle = root.locator('[data-row-handle]').first();
+        const output = root.locator('output');
+        const row = index => root.locator('[data-row-index="' + index + '"]');
+        const sort = root.locator('[title="件数"]').first();
+        await root.getByText('第 2 位加急插单').click();
+        await expect(row(1)).toContainText('PS-68501');
+        await sort.click();
+        await expect(handle).toHaveCount(0);
+        await sort.click();
+        await expect(handle).toHaveCount(0);
+        await sort.click();
+        await expect(handle).toBeVisible();
+        await root.getByText('模拟保存冲突').click();
+        await handle.press('Alt+ArrowDown');
+        await expect(output).toContainText('已恢复原顺序');
+        await expect(row(0)).toContainText('PS-68001');
+        const viewport = root.locator('[data-table-viewport]');
+        await viewport.scrollIntoViewIfNeeded();
+        const box = await viewport.boundingBox();
+        const start = await handle.boundingBox();
+        await page.mouse.move(start.x + 12, start.y + 15);
+        await page.mouse.down();
+        await page.mouse.move(start.x + 12, box.y + box.height - 10, { steps: 5 });
+        await expect(root.locator('[data-row-drop]')).toBeVisible();
+        await expect(row(0)).toHaveCount(0);
+        await page.mouse.up();
+        await expect(output).toContainText('PS-68001 已保存');
+        await expect(root.locator('[data-row-index]').filter({ hasText: 'PS-68001' })).toHaveCount(1);
+        await root.getByText('重新查询', { exact: true }).click();
+        await expect(output).toContainText('已重新读取');
+        await viewport.evaluate(element => element.scrollTo({ top: 0 }));
+        await expect(row(0)).toContainText('PS-68501');
+    }),
+    scenario('rc-table-pro', 'purchase', '补货单校验库存、联动单价与汇总并整批保存', async (root, page) => {
+        const quantity = root.getByLabel('补货数量');
+        const cell = text => root.getByText(text, { exact: true }).first();
+        await cell('云南小粒咖啡 1kg').waitFor();
+        await cell('6').dblclick();
+        await expect(quantity).toHaveCount(0);
+        await cell('12').dblclick();
+        await quantity.fill('81');
+        await quantity.press('Tab');
+        await expect(root.getByRole('alert')).toContainText('最多可订 80 件');
+        await cell('81').dblclick();
+        await quantity.fill('14');
+        await quantity.press('Tab');
+        await expect(root.getByRole('alert')).toHaveCount(0);
+        await expect(cell('28')).toBeAttached();
+        // Reveal the amount column outside the narrow virtual window.
+        if (page.viewportSize().width < 960) await page.setViewportSize({ width: 1080, height: 768 });
+        await expect(cell('1885')).toBeAttached();
+        await cell('云南小粒咖啡 1kg').dblclick();
+        await root.getByRole('combobox').first().click();
+        await page.getByRole('option', { name: '燕麦奶 1L×6' }).click();
+        await expect(cell('940.80')).toBeAttached();
+        await expect(cell('1474.8')).toBeAttached();
+        await root.getByText('保存补货单').click();
+        await expect(root.locator('output')).toHaveText('补货单已保存');
     }),
     scenario('rc-table-pro', 'date-range', '日期筛选仅在确认后请求，清除后恢复完整数据', async (root, page) => {
         const field = root.getByRole('textbox', { name: '筛选结算日' });

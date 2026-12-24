@@ -56,6 +56,8 @@ const entry = (slug, demo, name, run, metric = 'interaction', stress = false) =>
     slug: 'rc-' + slug, id: demo, demo, name, run, stress, metrics: [metric, 'heap'],
 });
 export const catalog = [
+    entry('form-pro', 'values', '读取当前收货人', feedback('读取联系人', '收货人　沈清')),
+    entry('tree-pro', 'permissions', '展开入库作业并回填权限', feedback('套用收货员权限', '核对送货单、登记实收数量')),
     entry('alert', 'closable', '关闭提示并更新计数', feedback('关闭', '已关闭 1 / 4')),
     entry('app-main-layout', 'base', '折叠工作台侧栏', toggle('[aria-label="切换侧边栏"]', '[aria-label="切换侧边栏"][aria-expanded=false]')),
     entry('auto-sizer', 'with-virtual', '缩小视口并重新测量', async p => {
@@ -103,6 +105,7 @@ export const catalog = [
         await button.press('Enter');
         await visible(p, '[aria-expanded=false]');
     }),
+    entry('data-type', 'basic', '编辑器注册与查找重挂载 5 次', remount('已注册文本编辑器'), 'batch', true),
     entry('config-provider', 'nested', '嵌套配置重挂载 5 次', remount('crab / dark'), 'batch', true),
     entry('cron-picker', 'basic', '展开定时计划设置', expand, 'draw'),
     entry('date-picker', 'datePicker', '展开日历面板', toggle('[aria-label="打开日历"]', '[aria-expanded=true]'), 'draw'),
