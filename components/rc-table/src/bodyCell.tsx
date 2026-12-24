@@ -26,12 +26,21 @@ const editorStyle = css`
     /* A single editor replaces its cell. Row editors need separation. */
     &:not([data-table-cell-editing]) { padding: 3px 4px; }
 
-    &[data-table-cell-editing] > *, &[data-table-cell-editing] > * > [data-appearance] {
+    &[data-table-cell-editing] > *,
+    &[data-table-cell-editing] > * > [data-appearance],
+    &[data-table-cell-editing] [role="combobox"][data-appearance] {
         height: 100%;
         border-radius: 0;
     }
 
-    & > [data-appearance], & > * > [data-appearance] { height: 100%; }
+    /* Carry the editor height through Select's field and layout grids.
+       The separate listbox keeps its own intrinsic dimensions. */
+    & > [data-appearance], & > * > [data-appearance],
+    & > * :has([role="combobox"][data-appearance]),
+    & [role="combobox"][data-appearance] {
+        min-height: 0;
+        height: 100%;
+    }
 
     & > *, & > * > [data-appearance] {
         box-sizing: border-box;
