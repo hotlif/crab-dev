@@ -1,5 +1,13 @@
 # @crab-dev/rc-breadcrumbs
 
+## 4.0.0-experimental.2
+
+### Patch Changes
+
+- Updated dependencies [[`5e7a19f`](https://github.com/hotlif/crab-dev/commit/5e7a19f8698f4f3f024af517f398e70baa653374)]:
+  - @crab-dev/rc-button@4.0.0-experimental.2
+  - @crab-dev/rc-config-provider@4.0.0-experimental.2
+
 ## 4.0.0-experimental.1
 
 ### Major Changes

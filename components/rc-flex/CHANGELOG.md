@@ -1,5 +1,12 @@
 # @crab-dev/rc-flex
 
+## 4.0.0-experimental.2
+
+### Patch Changes
+
+- Updated dependencies [[`5e7a19f`](https://github.com/hotlif/crab-dev/commit/5e7a19f8698f4f3f024af517f398e70baa653374), [`7d9db47`](https://github.com/hotlif/crab-dev/commit/7d9db47dc8256ade224f5c6e7436717ea4022d09)]:
+  - @crab-dev/rc-virtual@4.0.0-experimental.2
+
 ## 4.0.0-experimental.1
 
 ### Major Changes

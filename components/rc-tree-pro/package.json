@@ -1,7 +1,7 @@
 {
     "name": "@crab-dev/rc-tree-pro",
     "description": "支持按需加载、服务端搜索与拖拽排序的虚拟树。",
-    "version": "4.0.0-experimental.1",
+    "version": "4.0.0-experimental.2",
     "repository": {
         "type": "git",
         "url": "https://github.com/hotlif/crab-dev.git",

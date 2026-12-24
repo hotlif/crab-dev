@@ -1,7 +1,7 @@
 {
     "name": "@crab-dev/rc-data-type",
     "description": "按名称注册编辑器和组件扩展，供子组件共享。",
-    "version": "4.0.0-experimental.1",
+    "version": "4.0.0-experimental.2",
     "repository": {
         "type": "git",
         "url": "https://github.com/hotlif/crab-dev.git",

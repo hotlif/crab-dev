@@ -1,5 +1,15 @@
 # @crab-dev/rc-message
 
+## 4.0.0-experimental.2
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @crab-dev/rc-hooks@4.0.0-experimental.1
+  - @crab-dev/rc-icon@4.0.0-experimental.1
+  - @crab-dev/rc-config-provider@4.0.0-experimental.2
+  - @crab-dev/rc-spin@4.0.0-experimental.2
+
 ## 4.0.0-experimental.1
 
 ### Major Changes

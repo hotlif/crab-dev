@@ -1,5 +1,35 @@
 # @crab-dev/rc-table
 
+## 4.0.0-experimental.2
+
+### Minor Changes
+
+- [#159](https://github.com/hotlif/crab-dev/pull/159) [`608d714`](https://github.com/hotlif/crab-dev/commit/608d7148bf8ea71a7ba93cd0eec950bcf100f49e) Thanks [@hotlif](https://github.com/hotlif)! - 新增 DataType，子组件可按名称共享编辑器。Table 新增 getDataValueAccessor，供渲染、编辑和导出统一读取列路径。
+  
+  TablePro 已移除旧的类型加载器接口。请使用上层 DataType 的 types 数组注册 name 和 editor，把原先的表格回调移至 extensions.table。导出回调改为接收 { value, row }。需要编辑的叶子列须设置 editable 为 true，单元格编辑结果通过 onCellEditRecordsChange 写回。静态列数组和异步加载函数均传给 columns。
+
+- [#159](https://github.com/hotlif/crab-dev/pull/159) [`507bd79`](https://github.com/hotlif/crab-dev/commit/507bd7992258153540466abb6e2bf3600a2f6cc1) Thanks [@hotlif](https://github.com/hotlif)! - TablePro 支持后端列配置、条件编辑、校验、字典、联动、计算与批量保存。Table 在编辑、键盘导航和跨行粘贴时统一检查列的 canEdit。
+
+- [#159](https://github.com/hotlif/crab-dev/pull/159) [`3081e46`](https://github.com/hotlif/crab-dev/commit/3081e466dd6734cfad494de113c16afc39e67acc) Thanks [@hotlif](https://github.com/hotlif)! - 新增手动行排序、虚拟窗口边缘滚动、指定位置插入和可回滚的远程调序。客户端按索引排序，支持增量更新和可选 Worker 模式。已有表格无需改动。更新行时请同时替换变更行对象与数组引用。
+
+### Patch Changes
+
+- [#159](https://github.com/hotlif/crab-dev/pull/159) [`c6f73e7`](https://github.com/hotlif/crab-dev/commit/c6f73e75e9973408691b7e33a6a326852117c65e) Thanks [@hotlif](https://github.com/hotlif)! - 表格按选区建立行索引，复用未修改的计算行。表单按字段通知已挂载的编辑器。树按需渲染自定义标题，滚动时复用窗口内重叠的节点。公共 API 不变。
+
+- [#159](https://github.com/hotlif/crab-dev/pull/159) [`c6f73e7`](https://github.com/hotlif/crab-dev/commit/c6f73e75e9973408691b7e33a6a326852117c65e) Thanks [@hotlif](https://github.com/hotlif)! - TablePro 在单元格编辑模式下对只读列使用轻量渲染，让远程首块请求与视口测量并行并简化行选择列。FormPro 按依赖字段更新显示和禁用条件，减少输入时的重复布局计算。
+
+- [#159](https://github.com/hotlif/crab-dev/pull/159) [`50d1c52`](https://github.com/hotlif/crab-dev/commit/50d1c52a92d2a88b5abad00da21668ab9ab7bf2a) Thanks [@hotlif](https://github.com/hotlif)! - Fit editors to their cells, preserve row editor spacing and focus newly opened cell editors without reserving an action column.
+
+- [#159](https://github.com/hotlif/crab-dev/pull/159) [`7d9db47`](https://github.com/hotlif/crab-dev/commit/7d9db47dc8256ade224f5c6e7436717ea4022d09) Thanks [@hotlif](https://github.com/hotlif)! - 虚拟滚动按尺寸分布自动选择固定、连续或分块索引，密集跳转时根据缓存命中、计算和通信耗时自动判断是否使用 Worker 预计算。优化表格、表单与树的虚拟布局和重复数据处理，保留原有调用方式。
+- Updated dependencies [[`5e7a19f`](https://github.com/hotlif/crab-dev/commit/5e7a19f8698f4f3f024af517f398e70baa653374), [`7d9db47`](https://github.com/hotlif/crab-dev/commit/7d9db47dc8256ade224f5c6e7436717ea4022d09)]:
+  - @crab-dev/rc-button@4.0.0-experimental.2
+  - @crab-dev/rc-virtual@4.0.0-experimental.2
+  - @crab-dev/rc-empty@4.0.0-experimental.2
+  - @crab-dev/rc-hooks@4.0.0-experimental.1
+  - @crab-dev/rc-config-provider@4.0.0-experimental.2
+  - @crab-dev/rc-checkbox@4.0.0-experimental.2
+  - @crab-dev/rc-radio@4.0.0-experimental.2
+
 ## 4.0.0-experimental.1
 
 ### Major Changes
