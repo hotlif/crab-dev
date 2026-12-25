@@ -461,6 +461,27 @@ export const core = [
         await expect(root.getByRole('alert').filter({ hasText: '报销附件' })).toBeVisible();
         await expect(feedback).toBeEmpty();
     }),
+    scenario('rc-table', 'indexed-log', '百万行日志按视口补齐并往返定位', async root => {
+        await expect(root.getByText('LOG-0000001', { exact: true })).toBeVisible();
+        await root.getByText('最早记录', { exact: true }).click();
+        await expect(root.getByText('LOG-1000000', { exact: true })).toBeVisible();
+        await root.getByText('最新记录', { exact: true }).click();
+        await expect(root.getByText('LOG-0000001', { exact: true })).toBeVisible();
+    }),
+    scenario('rc-table-pro', 'remote-blocks', '千万订单跨块定位并返回首单', async root => {
+        await expect(root.getByText('ORD-1', { exact: true })).toBeVisible();
+        await root.getByText('定位末单', { exact: true }).click();
+        await expect(root.getByText('ORD-10000000', { exact: true })).toBeVisible();
+        await root.getByText('回到首行', { exact: true }).click();
+        await expect(root.getByText('ORD-1', { exact: true })).toBeVisible();
+    }),
+    scenario('rc-table-pro', 'audit', '亿行审计日志在中部和末尾按序号寻址', async root => {
+        await expect(root.getByText('AU-000000001', { exact: true })).toBeVisible();
+        await root.getByText('第 5,000 万行', { exact: true }).click();
+        await expect(root.getByText('AU-050000000', { exact: true })).toBeVisible();
+        await root.getByText('第 1 亿行', { exact: true }).click();
+        await expect(root.getByText('AU-100000000', { exact: true })).toBeVisible();
+    }),
     scenario('rc-table-pro', 'row-order', '配送插单、字段排序互斥、拖动回滚与跨屏保存', async (root, page) => {
         await page.setViewportSize({ width: 1100, height: 820 });
         const handle = root.locator('[data-row-handle]').first();
@@ -468,7 +489,7 @@ export const core = [
         const row = index => root.locator('[data-row-index="' + index + '"]');
         const sort = root.locator('[title="件数"]').first();
         await root.getByText('第 2 位加急插单').click();
-        await expect(row(1)).toContainText('PS-68501');
+        await expect(row(1)).toContainText('PS-78001');
         await sort.click();
         await expect(handle).toHaveCount(0);
         await sort.click();
@@ -494,7 +515,7 @@ export const core = [
         await root.getByText('重新查询', { exact: true }).click();
         await expect(output).toContainText('已重新读取');
         await viewport.evaluate(element => element.scrollTo({ top: 0 }));
-        await expect(row(0)).toContainText('PS-68501');
+        await expect(row(0)).toContainText('PS-78001');
     }),
     scenario('rc-table', 'cell-edit', '配送指引取消和提交单元格修改', async (root, page) => {
         await page.setViewportSize({ width: 960, height: 768 });
