@@ -101,6 +101,7 @@ export const componentInfo: Record<string, { title: string; description: string;
         "version": "4.0.0-experimental.2",
         "status": "experimental",
         "tag": "experimental",
+        "planned": "4.0.0-experimental.3",
         "category": "数据录入",
         "description": "通过色板和颜色值选择颜色，适用于主题与样式配置。"
     },
@@ -125,6 +126,7 @@ export const componentInfo: Record<string, { title: string; description: string;
         "version": "4.0.0-experimental.2",
         "status": "experimental",
         "tag": "experimental",
+        "planned": "4.0.0-experimental.3",
         "category": "数据录入",
         "description": "配置周期和执行时间，将定时任务规则转换为 Cron 表达式。"
     },
@@ -189,6 +191,7 @@ export const componentInfo: Record<string, { title: string; description: string;
         "version": "4.0.0-experimental.2",
         "status": "experimental",
         "tag": "experimental",
+        "planned": "4.0.0-experimental.3",
         "category": "布局",
         "description": "沿主轴排列和对齐子元素，为大量等高记录或卡片按可见行渲染。"
     },
@@ -213,6 +216,7 @@ export const componentInfo: Record<string, { title: string; description: string;
         "version": "4.0.0-experimental.2",
         "status": "experimental",
         "tag": "experimental",
+        "planned": "4.0.0-experimental.3",
         "category": "数据录入",
         "description": "按字段配置生成虚拟滚动表单，支持跨行跨列、字段联动和整表校验。"
     },
@@ -293,6 +297,7 @@ export const componentInfo: Record<string, { title: string; description: string;
         "version": "4.0.0-experimental.2",
         "status": "experimental",
         "tag": "experimental",
+        "planned": "4.0.0-experimental.3",
         "category": "导航",
         "description": "将较多结果分为多页，支持切换页码和调整每页数量。"
     },
@@ -301,6 +306,7 @@ export const componentInfo: Record<string, { title: string; description: string;
         "version": "4.0.0-experimental.2",
         "status": "experimental",
         "tag": "experimental",
+        "planned": "4.0.0-experimental.3",
         "category": "数据展示",
         "description": "在浏览器本地修改 PDF 文字、图片与页面，并导出保留对象结构的文档。"
     },
@@ -373,6 +379,7 @@ export const componentInfo: Record<string, { title: string; description: string;
         "version": "4.0.0-experimental.2",
         "status": "experimental",
         "tag": "experimental",
+        "planned": "4.0.0-experimental.3",
         "category": "数据录入",
         "description": "从下拉列表中选择值，通过搜索快速定位较多选项。"
     },
@@ -421,6 +428,7 @@ export const componentInfo: Record<string, { title: string; description: string;
         "version": "4.0.0-experimental.2",
         "status": "experimental",
         "tag": "experimental",
+        "planned": "4.0.0-experimental.3",
         "category": "数据展示",
         "description": "按行列展示结构化数据，支持列配置、行选择与固定区域。"
     },
@@ -429,6 +437,7 @@ export const componentInfo: Record<string, { title: string; description: string;
         "version": "4.0.0-experimental.2",
         "status": "experimental",
         "tag": "experimental",
+        "planned": "4.0.0-experimental.3",
         "category": "数据展示",
         "description": "用 JSON 配置业务表格，接入远程查询、条件编辑、字典联动、校验与批量保存。"
     },
@@ -493,6 +502,7 @@ export const componentInfo: Record<string, { title: string; description: string;
         "version": "4.0.0-experimental.2",
         "status": "experimental",
         "tag": "experimental",
+        "planned": "4.0.0-experimental.3",
         "category": "导航",
         "description": "以可展开的层级结构展示数据，适用于目录、组织与资源列表。"
     },
@@ -501,6 +511,7 @@ export const componentInfo: Record<string, { title: string; description: string;
         "version": "4.0.0-experimental.2",
         "status": "experimental",
         "tag": "experimental",
+        "planned": "4.0.0-experimental.3",
         "category": "数据展示",
         "description": "按需展开大型目录，在服务端查找未加载的节点并保存拖拽顺序。"
     },
@@ -517,6 +528,7 @@ export const componentInfo: Record<string, { title: string; description: string;
         "version": "4.0.0-experimental.2",
         "status": "alpha",
         "tag": "experimental",
+        "planned": "4.0.0-experimental.3",
         "category": "数据展示",
         "description": "只渲染可见区域附近的列表或网格内容，降低长列表渲染开销。"
     }
