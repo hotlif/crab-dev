@@ -5,7 +5,7 @@ import TablePro, { useTableDataSource, type ProtocolColumnType, type RowPosition
 
 export const meta = {
     title: '配送调度 · 跨屏拖动与保存',
-    description: '拖动行号到表格下边缘，停留后跨屏调整配送顺序。点击「模拟保存冲突」再拖动，观察失败回滚。点击件数排序后暂停拖动。示例使用内存模拟调度服务。',
+    description: '在 10,000 条排程中拖动行号到表格下边缘，停留后跨屏调整配送顺序。点击「模拟保存冲突」再拖动，观察失败回滚。点击件数排序后暂停拖动。示例使用内存模拟调度服务。',
 };
 const columns: ProtocolColumnType[] = [
     { name: 'code', title: '配送单', dataType: 'text', width: 142 },
@@ -22,7 +22,7 @@ function shipment(id: number) {
 }
 export default function Demo() {
     const [message, show] = useCell('待发车 · 早班配送');
-    let records = Array.from({ length: 500 }, (_, i) => shipment(i + 1));
+    let records = Array.from({ length: 10_000 }, (_, i) => shipment(i + 1));
     let conflict = false;
     const source = useTableDataSource({
         query: async () => records,

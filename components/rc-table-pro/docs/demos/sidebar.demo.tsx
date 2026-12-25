@@ -1,8 +1,9 @@
+import { employeeAt } from "./employees.js";
 import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
 import LineEdit from "@crab-dev/rc-line-edit";
 export const meta = {
-    title: "侧边栏（列 / 过滤器）",
-    description: "sideBar 在右侧展示工具栏：点击「列」图标可切换列的显隐、拖拽改变顺序、固定到左/右侧、开关排序；点击「过滤器」图标进入过滤条件面板。",
+    title: "列管理与筛选 · 人员调配",
+    description: "在城市列输入杭州并按 Enter，从 10,000 份档案中筛选。打开侧栏隐藏月薪列，再拖动部门列调整顺序。",
 };
 
 import { useState, useEffect } from "@crab-dev/aot-dom";
@@ -27,9 +28,9 @@ interface EmployeeRow extends Row {
 const COLUMNS: ProtocolColumnType[] = [
     { name: "$.employeeNo", title: "工号",       dataType: "text",   width: 140, fixed: "left" },
     { name: "$.name",       title: "姓名",       dataType: "text",   width: 120 },
-    { name: "$.department", title: "部门",       dataType: "text",   width: 140 },
+    { name: "$.department", title: "部门", filterable: true,       dataType: "text",   width: 140 },
     { name: "$.jobTitle",   title: "职位",       dataType: "text",   width: 180 },
-    { name: "$.city",       title: "城市",       dataType: "text",   width: 120 },
+    { name: "$.city",       title: "城市", filterable: true,       dataType: "text",   width: 120 },
     { name: "$.age",        title: "年龄",       dataType: "number", width: 80,  align: "right" },
     { name: "$.salary",     title: "月薪（元）",  dataType: "number", width: 140, align: "right" },
     { name: "$.hireDate",   title: "入职日期",    dataType: "text",   width: 140 },
@@ -78,27 +79,10 @@ const dataTypes: DataTypeItem<EmployeeRow>[] = [
     },
 ];
 
-const DEPARTMENTS = ["前端", "后端", "产品", "设计", "测试", "运维"];
-const JOB_TITLES  = ["工程师", "高级工程师", "技术专家", "架构师", "经理", "总监"];
-const CITIES      = ["北京", "上海", "广州", "深圳", "杭州", "成都"];
-const NAMES       = ["王明", "李婷", "赵阳", "陈晨", "孙浩", "周楠", "吴迪", "郑宁", "冯雪", "蒋凡"];
-
-const ALL_ROWS: EmployeeRow[] = Array.from({ length: 200 }, (_, i) => ({
-    id: String(i + 1),
-    dataRef: {
-        employeeNo: `EMP-${String(i + 1).padStart(4, "0")}`,
-        name:       `${NAMES[i % NAMES.length]}${String(i + 1).padStart(2, "0")}`,
-        department: DEPARTMENTS[i % DEPARTMENTS.length],
-        jobTitle:   JOB_TITLES[i % JOB_TITLES.length],
-        city:       CITIES[i % CITIES.length],
-        age:        22 + (i % 20),
-        salary:     10000 + (i % 40) * 1000,
-        hireDate:   `202${i % 4}-${String((i % 12) + 1).padStart(2, "0")}-${String((i % 28) + 1).padStart(2, "0")}`,
-    },
-}));
-
 const loadColumns = (): Promise<ProtocolColumnType[]> =>
     new Promise((resolve) => setTimeout(() => resolve(COLUMNS), 200));
+
+const ALL_ROWS: EmployeeRow[] = Array.from({ length: 10_000 }, (_, i) => employeeAt(i));
 
 const loadRows = ({ filters }: TableQuery): Promise<EmployeeRow[]> =>
     new Promise((resolve) =>

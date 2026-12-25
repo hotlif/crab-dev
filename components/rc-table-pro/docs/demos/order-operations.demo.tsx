@@ -2,7 +2,7 @@ import DataType, { useDataTypes, type DataTypeItem } from '@crab-dev/rc-data-typ
 import LineEdit from '@crab-dev/rc-line-edit';
 export const meta = {
     title: "订单履约工作台：跨页查询与拣货",
-    description: "模拟 960 笔多区域订单。尝试在右侧筛选「待发货」、按承诺日期排序、跨页选择订单并生成拣货单；搜索、金额汇总和全量导出覆盖全部匹配订单。request 真正处理分页、筛选、排序及 AbortSignal。",
+    description: "模拟 10,000 笔多区域订单。尝试在右侧筛选「待发货」、按承诺日期排序、跨页选择订单并生成拣货单；搜索、金额汇总和全量导出覆盖全部匹配订单。request 真正处理分页、筛选、排序及 AbortSignal。",
 };
 
 import { useState } from "@crab-dev/aot-dom";
@@ -31,7 +31,7 @@ const merchants = ["青禾数码", "远山家居", "星舟生活", "拾光电器
 const regions = ["华北", "华东", "华南", "西南"];
 const channels = ["官网", "门店", "企业采购"];
 const statuses: OrderStatus[] = ["待发货", "待审核", "运输中", "已完成", "待发货", "待发货", "异常"];
-const orders: OrderRow[] = Array.from({ length: 960 }, (_, index) => {
+const orders: OrderRow[] = Array.from({ length: 10_000 }, (_, index) => {
     const itemCount = index % 8 + 1;
     return {
         id: `ORD-26-${String(index + 1).padStart(5, "0")}`,

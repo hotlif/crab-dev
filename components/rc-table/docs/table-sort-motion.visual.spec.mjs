@@ -124,7 +124,7 @@ test('slides replacement records up by one to two row heights in the full employ
         }
     });
 
-test('staggers visible rows from top to bottom when sorting 2,000 people',
+test('staggers visible rows from top to bottom when sorting 10,000 people',
     { tag: ['@motion', '@rc-table'] }, async ({ page, previewOrigin }) => {
         await openDemo(page, previewOrigin, 'rc-table', 'sort.demo.tsx', configurations[0]);
         const grid = page.getByRole('grid', { name: '年度人员薪酬核对' });
@@ -170,6 +170,6 @@ test('keeps rows that are still on screen when a second sort interrupts the stag
         });
         expect(result).toEqual({ before: true, after: true });
         await settleFiniteAnimations(page);
-        await expect(grid.locator('[data-row-index="0"]')).toContainText('EMP-02000');
+        await expect(grid.locator('[data-row-index="0"]')).toContainText('EMP-10000');
         await expect(grid.locator('[inert] > *')).toHaveCount(0);
     });

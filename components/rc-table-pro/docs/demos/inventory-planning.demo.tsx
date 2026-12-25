@@ -2,7 +2,7 @@ import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
 import LineEdit from '@crab-dev/rc-line-edit';
 export const meta = {
     title: "库存补货决策：仓库分组与汇总",
-    description: "模拟 720 条真实库存组合。按仓库分组，查看可用库存、7 日需求及补货建议；展开行看供应商和采购提前期，筛选缺货风险后勾选并生成模拟采购建议。底部汇总随筛选结果变化。",
+    description: "模拟 10,000 条真实库存组合。按仓库分组，查看可用库存、7 日需求及补货建议；展开行看供应商和采购提前期，筛选缺货风险后勾选并生成模拟采购建议。底部汇总随筛选结果变化。",
 };
 
 import { useState, type Key } from "@crab-dev/aot-dom";
@@ -33,11 +33,11 @@ interface InventoryRow extends Row {
 const warehouses = ["上海一号仓", "北京中心仓", "广州南区仓", "成都西区仓"];
 const suppliers = ["晨光供应链", "景行制造", "北辰工厂", "远航贸易"];
 const products = ["便携显示器", "机械键盘", "无线耳机", "升降桌", "智能台灯", "视频会议摄像头", "笔记本支架", "扩展坞"];
-const inventory: InventoryRow[] = Array.from({ length: 720 }, (_, index) => {
+const inventory: InventoryRow[] = Array.from({ length: 10_000 }, (_, index) => {
     const skuIndex = Math.floor(index / warehouses.length);
     const warehouseIndex = index % warehouses.length;
     const onHand = 12 + (index * 19) % 180;
-    const reserved = (index * 7) % 45;
+    const reserved = Math.min(onHand, (index * 7) % 45);
     const available = Math.max(0, onHand - reserved);
     const demand7d = 24 + (index * 11) % 94;
     const reorderPoint = Math.ceil(demand7d * 1.25);

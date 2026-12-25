@@ -1,6 +1,6 @@
 export const meta = {
     title: "关键字高亮 · 员工资料查找",
-    description: "2,000 名员工、22 列，定位姓名、部门、项目、邮箱及格式化金额，支持上一个/下一个匹配。",
+    description: "10,000 名员工、22 列，定位姓名、部门、项目、邮箱及格式化金额，支持上一个/下一个匹配。",
 };
 import { useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";

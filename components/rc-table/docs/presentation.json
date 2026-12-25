@@ -1,66 +1,77 @@
 {
     "groups": [
         {
-            "title": "三体系验收",
+            "title": "基础展示与固定列",
             "demos": [
-                "visual-matrix.demo.tsx"
+                "theme-states.demo.tsx",
+                "basis.demo.tsx",
+                "empty.demo.tsx"
             ]
         },
         {
-            "title": "基础用法",
+            "title": "虚拟滚动与动态行高",
             "demos": [
-                "theme-states.demo.tsx"
+                "indexed-log.demo.tsx",
+                "largeScale.demo.tsx",
+                "dynamicRowHeight.demo.tsx"
             ]
         },
         {
-            "title": "编辑入门",
+            "title": "列宽、列顺序与多级表头",
+            "demos": [
+                "columnResize.demo.tsx",
+                "columnDrag.demo.tsx",
+                "mergeTableHeaders.demo.tsx"
+            ]
+        },
+        {
+            "title": "排序、筛选与汇总",
+            "demos": [
+                "sort.demo.tsx",
+                "filter.demo.tsx",
+                "highlight.demo.tsx",
+                "summary.demo.tsx"
+            ]
+        },
+        {
+            "title": "行选择、单元格选区与复制",
+            "demos": [
+                "rowSelection.demo.tsx",
+                "selectCells.demo.tsx",
+                "copy.demo.tsx",
+                "rowEvent.demo.tsx"
+            ]
+        },
+        {
+            "title": "单元格编辑、行编辑与批量录入",
             "demos": [
                 "cell-edit.demo.tsx",
-                "row-edit.demo.tsx"
+                "row-edit.demo.tsx",
+                "edit.demo.tsx",
+                "rowEdit.demo.tsx",
+                "rowState.demo.tsx"
             ]
         },
         {
-            "title": "订单台账与大规模数据",
+            "title": "拖拽排序与指定位置插入",
             "demos": [
-                "basis.demo.tsx",
-                "empty.demo.tsx",
-                "highlight.demo.tsx",
-                "summary.demo.tsx",
-                "largeScale.demo.tsx"
+                "row-order.demo.tsx"
             ]
         },
         {
-            "title": "列与表头",
+            "title": "分组、展开与树形结构",
             "demos": [
-                "columnDrag.demo.tsx",
-                "columnResize.demo.tsx",
-                "filter.demo.tsx",
-                "mergeTableHeaders.demo.tsx",
-                "row-order.demo.tsx",
-                "sort.demo.tsx"
-            ]
-        },
-        {
-            "title": "行与结构",
-            "demos": [
-                "dynamicRowHeight.demo.tsx",
-                "mergeCells.demo.tsx",
-                "rowExpansion.demo.tsx",
-                "rowGrouping.demo.tsx",
                 "rowNumber.demo.tsx",
-                "rowSelection.demo.tsx",
-                "rowState.demo.tsx",
+                "mergeCells.demo.tsx",
+                "rowGrouping.demo.tsx",
+                "rowExpansion.demo.tsx",
                 "tree.demo.tsx"
             ]
         },
         {
-            "title": "编辑与交互",
+            "title": "三体系验收",
             "demos": [
-                "copy.demo.tsx",
-                "edit.demo.tsx",
-                "rowEdit.demo.tsx",
-                "rowEvent.demo.tsx",
-                "selectCells.demo.tsx"
+                "visual-matrix.demo.tsx"
             ]
         }
     ]

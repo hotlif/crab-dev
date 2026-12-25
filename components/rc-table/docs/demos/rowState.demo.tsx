@@ -1,6 +1,6 @@
 export const meta = {
     title: "行变更状态 · 盘点差异暂存",
-    description: "2,000 条库存、25 列，标记新增批次、待复核和移除记录；每条变更均可还原。",
+    description: "10,000 条库存、25 列，标记新增批次、待复核和移除记录；每条变更均可还原。",
 };
 import { useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";

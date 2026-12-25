@@ -2,7 +2,7 @@
     "heroDemo": "purchase.demo.tsx",
     "groups": [
         {
-            "title": "快速上手",
+            "title": "数据加载与后端列配置",
             "demos": [
                 "basic.demo.tsx",
                 "schema.demo.tsx",
@@ -10,51 +10,62 @@
             ]
         },
         {
-            "title": "编辑与保存",
-            "demos": [
-                "cell-edit.demo.tsx",
-                "row-edit.demo.tsx",
-                "permissions.demo.tsx",
-                "validation.demo.tsx",
-                "draft.demo.tsx"
-            ]
-        },
-        {
-            "title": "字典与计算",
-            "demos": [
-                "cascade.demo.tsx",
-                "totals.demo.tsx"
-            ]
-        },
-        {
-            "title": "数据源与刷新",
-            "demos": [
-                "mutations.demo.tsx",
-                "row-order.demo.tsx",
-                "use-table-data-source.demo.tsx",
-                "auto-refresh.demo.tsx",
-                "refresh.demo.tsx",
-                "remote-blocks.demo.tsx"
-            ]
-        },
-        {
-            "title": "查询与工作区",
+            "title": "服务端分页、分块与定位",
             "demos": [
                 "pagination.demo.tsx",
+                "remote-blocks.demo.tsx",
+                "audit.demo.tsx"
+            ]
+        },
+        {
+            "title": "搜索、筛选与列管理",
+            "demos": [
                 "search-bar.demo.tsx",
                 "date-range.demo.tsx",
                 "sidebar.demo.tsx",
-                "export.demo.tsx",
                 "state-persistence.demo.tsx"
             ]
         },
         {
-            "title": "业务实战",
+            "title": "单元格编辑、行编辑与权限",
             "demos": [
-                "purchase.demo.tsx",
+                "cell-edit.demo.tsx",
+                "row-edit.demo.tsx",
+                "permissions.demo.tsx"
+            ]
+        },
+        {
+            "title": "字典联动、校验与草稿",
+            "demos": [
+                "cascade.demo.tsx",
+                "validation.demo.tsx",
+                "totals.demo.tsx",
+                "draft.demo.tsx"
+            ]
+        },
+        {
+            "title": "增删改、插入与拖拽保存",
+            "demos": [
+                "mutations.demo.tsx",
+                "row-order.demo.tsx"
+            ]
+        },
+        {
+            "title": "增量推送与刷新",
+            "demos": [
+                "use-table-data-source.demo.tsx",
+                "auto-refresh.demo.tsx",
+                "refresh.demo.tsx"
+            ]
+        },
+        {
+            "title": "数据导出与业务流程",
+            "demos": [
+                "export.demo.tsx",
                 "order-operations.demo.tsx",
                 "inventory-planning.demo.tsx",
-                "receivables-review.demo.tsx"
+                "receivables-review.demo.tsx",
+                "purchase.demo.tsx"
             ]
         },
         {

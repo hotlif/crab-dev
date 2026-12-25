@@ -1,6 +1,6 @@
 export const meta = {
-    title: "基础表格 · 企业采购订单",
-    description: "3,000 笔采购订单、24 列，覆盖客户、商品、折扣、收款、仓储和交付信息，订单金额与收款状态相互关联。",
+    title: "固定列 · 企业采购订单",
+    description: "10,000 笔采购订单、24 列，覆盖客户、商品、折扣、收款、仓储和交付信息，订单金额与收款状态相互关联。",
 };
 import { useState } from "@crab-dev/aot-dom";
 import Checkbox from "@crab-dev/rc-checkbox";

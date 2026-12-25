@@ -1,6 +1,6 @@
 export const meta = {
     title: "行分组 · 区域人员配置",
-    description: "2,000 名员工、22 列，按大区和部门逐级分组，展开查看岗位、项目和薪酬构成。",
+    description: "10,000 名员工、22 列，按大区和部门逐级分组，展开查看岗位、项目和薪酬构成。",
 };
 import { useState, type Key } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";

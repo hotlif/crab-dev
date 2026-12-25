@@ -1,6 +1,6 @@
 export const meta = {
     title: "单元格选择 · 月度预算核对",
-    description: "1,200 条预算、23 列；跨行、跨月框选数据，支持 Shift 扩选与 Ctrl/⌘ 多选。",
+    description: "10,000 条预算、23 列；跨行、跨月框选数据，支持 Shift 扩选与 Ctrl/⌘ 多选。",
 };
 import { useState, type Key } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";

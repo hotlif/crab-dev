@@ -1,7 +1,7 @@
 import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
 import LineEdit from '@crab-dev/rc-line-edit';
 export const meta = {
-    title: "自定义类型渲染",
+    title: "DataType 自定义渲染 · 万笔订阅订单",
     description: "通过 DataType 为不同 dataType 注入自定义渲染器，实现状态标签、金额格式化和日期格式化等效果。",
 };
 
@@ -35,13 +35,13 @@ const STATUSES = ["待确认", "处理中", "已完成", "已取消"];
 const PRODUCTS = ["企业版 SaaS", "数据分析平台", "云存储套餐", "API 调用包", "技术支持服务"];
 const CUSTOMERS = ["北京科技有限公司", "上海信息系统公司", "广州数字科技", "深圳创新集团", "杭州互联网有限公司"];
 
-const ROWS: OrderRow[] = Array.from({ length: 300 }, (_, index) => ({
+const ROWS: OrderRow[] = Array.from({ length: 10_000 }, (_, index) => ({
     id: String(index + 1),
     dataRef: {
         orderNo:   `ORD-2024-${String(index + 1).padStart(5, "0")}`,
-        customer:  CUSTOMERS[index % CUSTOMERS.length],
+        customer:  CUSTOMERS[Math.floor(index / 7) % CUSTOMERS.length],
         product:   PRODUCTS[index % PRODUCTS.length],
-        amount:    5000 + (index % 50) * 2000,
+        amount:    [3600, 12500, 680, 1200, 2600][index % PRODUCTS.length] * (1 + index % 12),
         status:    STATUSES[index % STATUSES.length],
         createdAt: `2024-${String((index % 12) + 1).padStart(2, "0")}-${String((index % 28) + 1).padStart(2, "0")}`,
     },

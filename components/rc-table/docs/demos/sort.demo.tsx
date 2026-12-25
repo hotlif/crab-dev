@@ -1,6 +1,6 @@
 export const meta = {
-    title: "列排序 · 人员薪酬核对",
-    description: "2,000 名员工、22 列。可切换排序动效或只看 10 人。年度总薪酬＝月基本工资×12＋年度奖金＋年度股权折算。",
+    title: "单列与多列排序 · 年度薪酬",
+    description: "10,000 名员工、22 列。可切换排序动效或只看 10 人。年度总薪酬＝月基本工资×12＋年度奖金＋年度股权折算。",
 };
 import { useState } from "@crab-dev/aot-dom";
 import Checkbox from "@crab-dev/rc-checkbox";

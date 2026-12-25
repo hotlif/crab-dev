@@ -1,6 +1,6 @@
 export const meta = {
     title: "合并单元格 · 区域销售台账",
-    description: "3,000 笔订单、24 列，按大区、城市和客户经理排序后合并连续归属信息。",
+    description: "10,000 笔订单、24 列，按大区、城市和客户经理排序后合并连续归属信息。",
 };
 import Table from "../../src/index.js";
 import type { MergeCell } from "../../src/types.js";
