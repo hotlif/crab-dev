@@ -48,7 +48,7 @@ export interface TicketRow extends Row {
         status: string; created: string; due: string; resolved: string; elapsed: number; satisfaction: string;
     };
 }
-export function makeTickets(count = 1500): TicketRow[] {
+export function makeTickets(count = 10_000): TicketRow[] {
     const orders = makeOrders(count * 3).filter(row => row.dataRef.status === "已完成").slice(0, count);
     const next = random(1226);
     const issues = [

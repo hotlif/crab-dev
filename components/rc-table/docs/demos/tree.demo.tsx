@@ -1,6 +1,6 @@
 export const meta = {
     title: "树形数据 · 组织与人员编制",
-    description: "公司 → 部门 → 员工三级组织，超过 1,900 个节点、18 列；人数和薪酬逐层汇总。",
+    description: "公司 → 部门 → 员工三级组织，超过 9,000 个节点、18 列；人数和薪酬逐层汇总。",
 };
 import { useState, type Key } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";

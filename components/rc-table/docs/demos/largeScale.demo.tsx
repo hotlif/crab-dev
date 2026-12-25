@@ -1,5 +1,5 @@
 export const meta = {
-    title: "大规模数据 · 连锁门店日经营报表",
+    title: "横向虚拟滚动 · 千列门店日报",
     description: "1,000 家门店 × 1,000 列：4 个门店字段与 249 天的订单数、件数、销售额、退款单数，共 100 万单元格。",
 };
 import { useRef } from "@crab-dev/aot-dom";

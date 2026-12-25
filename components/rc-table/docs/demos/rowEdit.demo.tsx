@@ -1,6 +1,6 @@
 export const meta = {
     title: "整行编辑 · 库存复核",
-    description: "2,000 条库存、24 列，一次复核库存与备注，保存后更新关联数值，取消保持原始记录。",
+    description: "10,000 条库存、24 列，一次复核库存与备注，保存后更新关联数值，取消保持原始记录。",
 };
 import { useState, type Key } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";

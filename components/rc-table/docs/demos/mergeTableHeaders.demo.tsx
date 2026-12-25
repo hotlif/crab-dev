@@ -1,6 +1,6 @@
 export const meta = {
     title: "多级表头 · 年度项目预算",
-    description: "1,200 条预算明细、23 个叶子列；按季度组织 12 个月的预算，并核对全年预算与实际支出。",
+    description: "10,000 条预算明细、23 个叶子列；按季度组织 12 个月的预算，并核对全年预算与实际支出。",
 };
 import type { ColumnType } from "../../src/types.js";
 import Table from "../../src/index.js";

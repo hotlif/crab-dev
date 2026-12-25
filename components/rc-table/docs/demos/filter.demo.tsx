@@ -1,6 +1,6 @@
 export const meta = {
     title: "过滤栏 · 销售订单查询",
-    description: "3,000 笔订单、24 列；文本、枚举与金额条件组合筛选，支持清空条件和无结果反馈。",
+    description: "10,000 笔订单、24 列；文本、枚举与金额条件组合筛选，支持清空条件和无结果反馈。",
 };
 import { bind, useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";

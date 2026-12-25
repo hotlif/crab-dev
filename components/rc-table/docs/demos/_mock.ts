@@ -110,7 +110,7 @@ export function makeEmployees(count: number, seed = 912): Employee[] {
         };
     });
 }
-export const employeeRows = (count = 2000): EmployeeRow[] =>
+export const employeeRows = (count = 10_000): EmployeeRow[] =>
     makeEmployees(count).map(dataRef => ({ id: dataRef.employeeNo, dataRef }));
 
 export const products = [
@@ -141,7 +141,7 @@ export interface Order {
     channel: string; warehouse: string; trackingNo: string; remark: string;
 }
 export interface OrderRow extends Row { dataRef: Order }
-export function makeOrders(count = 3000): OrderRow[] {
+export function makeOrders(count = 10_000): OrderRow[] {
     const next = random(20260912);
     return Array.from({ length: count }, (_, index) => {
         const office = offices[next(0, offices.length - 1)];
@@ -183,7 +183,7 @@ export interface Budget {
     remaining: number; execution: number; status: string;
 }
 export interface BudgetRow extends Row { dataRef: Budget }
-export function makeBudgets(count = 1200): BudgetRow[] {
+export function makeBudgets(count = 10_000): BudgetRow[] {
     const next = random(9122026);
     return Array.from({ length: count }, (_, index) => {
         const department = departments[index % departments.length];
@@ -209,7 +209,7 @@ export interface Inventory {
     status: string; note: string;
 }
 export interface InventoryRow extends Row { dataRef: Inventory }
-export function makeInventory(count = 2000): InventoryRow[] {
+export function makeInventory(count = 10_000): InventoryRow[] {
     const next = random(918);
     return Array.from({ length: count }, (_, index) => {
         const product = products[index % products.length];

@@ -1,6 +1,6 @@
 export const meta = {
     title: "动态行高 · 售后工单台账",
-    description: "1,500 张工单、18 列，长短不同的处理记录对应不同行高，同时展示客户、SLA 和处理结果。",
+    description: "10,000 张工单、18 列，长短不同的处理记录对应不同行高，同时展示客户、SLA 和处理结果。",
 };
 import Table from "../../src/index.js";
 import type { ColumnType } from "../../src/types.js";

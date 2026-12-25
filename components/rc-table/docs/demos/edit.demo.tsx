@@ -1,6 +1,6 @@
 export const meta = {
-    title: "单元格编辑 · 库存盘点修正",
-    description: "2,000 条库存、23 列，编辑账面库存和盘点备注，可从 Excel 批量粘贴库存或备注，支持整批撤销和重做。",
+    title: "批量粘贴与撤销 · 库存盘点",
+    description: "10,000 条库存、23 列，编辑账面库存和盘点备注，可从 Excel 批量粘贴库存或备注，支持整批撤销和重做。",
 };
 import { useState } from "@crab-dev/aot-dom";
 import LineEdit from "@crab-dev/rc-line-edit";

@@ -1,6 +1,6 @@
 export const meta = {
     title: "行选中 · 采购订单审核",
-    description: "3,000 笔订单、24 列，选择待审核订单后批量通过；其他状态禁止选择，操作结果可撤销。",
+    description: "10,000 笔订单、24 列，选择待审核订单后批量通过；其他状态禁止选择，操作结果可撤销。",
 };
 import { useState, type Key } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";

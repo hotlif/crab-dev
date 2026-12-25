@@ -1,6 +1,6 @@
 export const meta = {
     title: "行展开 · 订单履约详情",
-    description: "3,000 笔订单、24 列。完整台账和 20 行小批次均仅对可见行执行展开过渡。",
+    description: "10,000 笔订单、24 列。完整台账和 20 行小批次均仅对可见行执行展开过渡。",
 };
 import { useState } from "@crab-dev/aot-dom";
 import Button from "@crab-dev/rc-button";

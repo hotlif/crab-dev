@@ -1,6 +1,6 @@
 export const meta = {
     title: "底部汇总 · 项目预算执行",
-    description: "1,200 条预算、23 列，部门筛选后合计 12 个月预算、全年预算、实支与剩余额度，使用率按汇总金额计算。",
+    description: "10,000 条预算、23 列，部门筛选后合计 12 个月预算、全年预算、实支与剩余额度，使用率按汇总金额计算。",
 };
 import { useState } from "@crab-dev/aot-dom";
 import Select from "@crab-dev/rc-select";
