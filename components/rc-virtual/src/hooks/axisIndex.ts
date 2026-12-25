@@ -19,7 +19,7 @@ export interface AxisIndex {
 export interface Prefetch {
     now?(): number;
     frameInterval?(): number;
-    request(sizes: number[], start: number, base: number, done: (ends: Float64Array) => void): void;
+    request(sizes: number[], start: number, base: number, done: (ends: Float64Array) => void, count?: number): void;
     cancel(): void;
 }
 
@@ -74,21 +74,36 @@ class Blocks {
         if (scheduler && !this.pending) {
             const region = Math.floor(start / REGION) * REGION;
             const length = Math.ceil(Math.min(REGION, this.sizes.length - region) / BLOCK);
-            if (scheduler.shouldPrefetch(block, region, length, started)) this.warm(region, scheduler);
+            if (scheduler.shouldPrefetch(block, region, length, started)) this.warm(block, region, scheduler);
         }
         return ends;
     }
 
-    private warm(region: number, scheduler: AdaptiveScheduler) {
+    private warm(block: number, region: number, scheduler: AdaptiveScheduler) {
+        // Predict a bounded run of future blocks. Mixed seeks keep the regional fallback.
+        const step = scheduler.predictedStep;
+        let start = region;
+        let end = Math.min(region + REGION, this.sizes.length);
+        if (step) {
+            const span = Math.min(32, Math.abs(step) * 8) * BLOCK;
+            if (step > 0) {
+                start = (block + step) * BLOCK;
+                end = Math.min(this.sizes.length, start + span);
+            } else {
+                end = (block + step + 1) * BLOCK;
+                start = Math.max(0, end - span);
+            }
+            if (start >= end) return;
+        }
         this.pending = true;
         const started = scheduler.now();
-        this.prefetch!.request(this.sizes, region, this.directory[region / BLOCK - 1] ?? 0, ends => {
+        this.prefetch!.request(this.sizes, start, this.directory[start / BLOCK - 1] ?? 0, ends => {
             const blocks = Array.from({ length: Math.ceil(ends.length / BLOCK) }, (_, i) =>
                 ends.subarray(i * BLOCK, (i + 1) * BLOCK));
-            this.ready = { start: region / BLOCK, blocks };
+            this.ready = { start: start / BLOCK, blocks };
             scheduler.completed(started);
             this.pending = false;
-        });
+        }, end - start);
     }
 }
 

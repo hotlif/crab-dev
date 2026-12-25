@@ -4,6 +4,8 @@ export class AdaptiveScheduler {
     private region = -1;
     private since = 0;
     private previous = -1;
+    private step = 0;
+    private repeats = 0;
     private misses = 0;
     private jumps = 0;
     private work = 0;
@@ -20,6 +22,10 @@ export class AdaptiveScheduler {
         return this.monitor.now?.() ?? performance.now();
     }
 
+    get predictedStep() {
+        return this.repeats >= 3 ? this.step : 0;
+    }
+
     shouldPrefetch(block: number, region: number, length: number, started: number) {
         const now = this.now();
         if (now < this.cooldown) return false;
@@ -33,7 +39,10 @@ export class AdaptiveScheduler {
         const elapsed = Math.min(4, now - started);
         this.work += elapsed;
         if (elapsed >= 0.1) this.costly++;
-        if (Math.abs(block - this.previous) > 1) this.jumps++;
+        const delta = block - this.previous;
+        if (Math.abs(delta) > 1) this.jumps++;
+        this.repeats = delta && delta === this.step ? this.repeats + 1 : 1;
+        this.step = delta;
         this.previous = block;
 
         // A single GC pause or a busy frame is insufficient evidence.

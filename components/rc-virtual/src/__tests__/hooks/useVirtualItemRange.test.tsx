@@ -534,3 +534,27 @@ it('uses frame pressure as a margin and prevents immediate restarts', () => {
         expect(requests).toBe(1);
     }
 });
+
+it('bounds worker reads ahead of sustained expensive seeks in either direction', () => {
+    for (const step of [4, -4]) {
+        const sizes = Array.from({ length: 65536 }, (_, i) => i % 2 ? 10.25 : 10);
+        let clock = 0;
+        const requests: number[][] = [];
+        const axis = createVirtualAxisMetrics(sizes, undefined, {
+            now: () => ++clock,
+            cancel() {},
+            request(_values, start, base, _done, count = sizes.length) {
+                requests.push([start, count, base]);
+            },
+        });
+        const first = step > 0 ? 0 : 127;
+        for (let i = 0; i < 20; i++) getVirtualItemStart(axis, (first + i * step) * 512 + 1);
+        expect(requests.length).toBe(1);
+        const [start, count, base] = requests[0];
+        expect(count).toBeGreaterThan(0);
+        expect(count).toBeLessThanOrEqual(32 * 512);
+        expect(base).toBe(start * 10.125);
+        if (step > 0) expect(start).toBeGreaterThan(32 * 512);
+        else expect(start + count).toBeLessThan(96 * 512);
+    }
+});
