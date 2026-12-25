@@ -146,7 +146,7 @@ const Virtual = ({
 }: VirtualRenderProps) => {
     const [currentScrollPositionTop, setCurrentScrollPositionTop] = useCell<number>(0);
     const [currentScrollPositionLeft, setCurrentScrollPositionLeft] = useCell<number>(0);
-    const [rowWindowAnchor, setRowWindowAnchor] = useCell(0);
+    const [rowWindowAnchor, setRowWindowAnchor] = useCell<number | undefined>(renderWindow ? 0 : undefined);
     const [columnWindowAnchor, setColumnWindowAnchor] = useCell(0);
     const retainColumns = () => renderWindow != null && Number.isFinite(overscanColumnCount) && overscanColumnCount >= 1;
 
@@ -178,7 +178,7 @@ const Virtual = ({
         get reservedBottomHeight() { return reservedBottomHeight; },
         get overscanRowCount() { return overscanRowCount; },
         get overscanColumnCount() { return overscanColumnCount; },
-        get rowWindowAnchor() { return renderWindow && overscanRowCount >= 2 ? rowWindowAnchor() : undefined; },
+        get rowWindowAnchor() { return overscanRowCount >= 2 ? rowWindowAnchor() : undefined; },
         get columnWindowAnchor() { return retainColumns() ? columnWindowAnchor() : undefined; },
     }, prefetch);
     const range = bind(() => readRange(), () => [
@@ -374,10 +374,20 @@ const Virtual = ({
         const grid = divGridRef.current;
         logical.prepared = false;
         logical.horizontalInput = fromInput && left !== logical.left && top === logical.top;
-        // Keep a covered row window for wheel frames. Imperative jumps still center the buffer.
-        if (renderWindow && overscanRowCount >= 2 && top !== logical.top
-            && (!fromInput || !layout || top < layout.minTop || top > layout.maxTop)) {
-            setRowWindowAnchor(top);
+        if (overscanRowCount >= 2 && top !== logical.top) {
+            const delta = top - logical.top;
+            // Full viewport jumps cannot reuse nearby rows. Avoid updating a second
+            // reactive coordinate on every frame of a fast scroll.
+            if (!fromInput || !layout || Math.abs(delta) >= viewportHeight) {
+                if (rowWindowAnchor() !== undefined) setRowWindowAnchor(undefined);
+            } else if (rowWindowAnchor() === undefined || top < layout.minTop || top > layout.maxTop) {
+                // Shift at most half the buffer. The range reader checks actual
+                // variable-height coverage before accepting the predicted window.
+                const rows = Array.isArray(gridTemplateRows) ? gridTemplateRows.length : gridTemplateRows.count;
+                const average = (layout.totalHeight - reservedTopHeight - reservedBottomHeight) / Math.max(1, rows);
+                const lead = Math.min(Math.abs(delta), Math.floor(overscanRowCount / 2) * average);
+                setRowWindowAnchor(Math.max(0, Math.min(logical.maxTop, top + Math.sign(delta) * lead)));
+            }
         }
         // Reuse the mounted cells while horizontal input is still covered by the buffer.
         if (layout?.retainColumns && left !== logical.left

@@ -451,3 +451,31 @@ describe("Million-row browser layout", () => {
         expect(gridRef.current?.getScrollCellPosition().rowIndex).toBe(Math.floor((COUNT * 40 + 96 - HEIGHT - 40) / 40));
     });
 });
+
+it("keeps a covered renderRows window stable across small wheel steps and reversal", async () => {
+    const { grid } = await mountGrid(40, 0, 0, { count: COUNT, itemSize: 40 });
+    await wheel(grid, 240);
+    const mounted = () => Array.from(grid.querySelectorAll('[data-row]'), el => el.getAttribute('data-row'));
+    const initial = mounted();
+    await wheel(grid, 40);
+    await wheel(grid, 40);
+    await wheel(grid, -40);
+    expect(grid.scrollTop).toBe(280);
+    expect(mounted()).toEqual(initial);
+    expect(grid.querySelector('[data-row="7"]')?.getBoundingClientRect().top).toBeCloseTo(grid.getBoundingClientRect().top, 1);
+    await wheel(grid, -280);
+    expect(grid.scrollTop).toBe(0);
+    expect(mounted()[0]).toBe("0");
+});
+
+it("resumes buffered scrolling after consecutive full viewport jumps", async () => {
+    const { grid, gridRef } = await mountGrid(40, 0, 0, { count: COUNT, itemSize: 40 });
+    for (const delta of [800, 800, -400]) await wheel(grid, delta);
+    expect(gridRef.current?.getScrollCellPosition().rowIndex).toBe(30);
+    expect(grid.querySelector('[data-row="30"]')?.getBoundingClientRect().top).toBeCloseTo(grid.getBoundingClientRect().top, 1);
+    await wheel(grid, 40);
+    const first = grid.querySelector('[data-row]');
+    await wheel(grid, 40);
+    expect(grid.querySelector('[data-row]')).toBe(first);
+    expect(grid.scrollTop).toBe(1280);
+});
