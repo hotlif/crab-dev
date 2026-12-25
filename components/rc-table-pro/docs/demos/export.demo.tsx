@@ -1,7 +1,7 @@
 import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
 import LineEdit from '@crab-dev/rc-line-edit';
 export const meta = {
-    title: "CSV 导出",
+    title: "CSV 导出 · 万笔设备采购单",
     description: "设置 exportFileName 后侧边栏出现导出按钮，点击后将当前可见列导出为 UTF-8 CSV 文件。extensions.table.exportValue 可自定义每种数据类型的导出文本——例如将枚举值转换为中文标签，或对数值格式化。",
 };
 
@@ -31,10 +31,10 @@ const STATUS_LABEL: Record<string, string> = {
 
 const STATUSES = ["pending", "shipped", "completed", "cancelled"] as const;
 const PRODUCTS = ["笔记本电脑", "无线鼠标", "机械键盘", "显示器", "耳机", "摄像头"];
-const CUSTOMERS = ["张三", "李四", "王五", "赵六", "陈七", "刘八"];
+const CUSTOMERS = ["陈嘉言", "叶安", "钟宁", "林诗涵", "何晓云", "季明", "顾文远"];
 
-const ALL_ROWS: OrderRow[] = Array.from({ length: 80 }, (_, i) => {
-    const unitPrice = 299 + (i % 30) * 100;
+const ALL_ROWS: OrderRow[] = Array.from({ length: 10_000 }, (_, i) => {
+    const unitPrice = [6599, 129, 459, 1899, 329, 259][i % PRODUCTS.length];
     const quantity = 1 + (i % 5);
     return {
         id: String(i + 1),

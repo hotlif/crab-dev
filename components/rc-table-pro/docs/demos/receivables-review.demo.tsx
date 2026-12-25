@@ -2,7 +2,7 @@ import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
 import LineEdit from '@crab-dev/rc-line-edit';
 export const meta = {
     title: "应收账款复核：持久化视图与催收清单",
-    description: "模拟 840 张企业发票（固定快照日 2026-09-24）。筛选客户、负责人或风险等级；拖拽和固定列会写入 localStorage，刷新页面仍保留视图。底部汇总和 CSV 涵盖全部筛选结果，选择逾期发票生成模拟催收计划。",
+    description: "模拟 10,000 张企业发票（固定快照日 2026-09-24）。筛选客户、负责人或风险等级；拖拽和固定列会写入 localStorage，刷新页面仍保留视图。底部汇总和 CSV 涵盖全部筛选结果，选择逾期发票生成模拟催收计划。",
 };
 
 import { useEffect, useState, type Key } from "@crab-dev/aot-dom";
@@ -32,7 +32,7 @@ interface InvoiceRow extends Row {
 const customers = ["上海启明科技", "北京云翎制造", "深圳泛舟物流", "杭州柏川软件", "广州微澜医疗", "成都万象能源"];
 const owners = ["王倩", "张宁", "李扬", "陈璐", "赵敏"];
 const snapshotDay = Date.UTC(2026, 8, 24);
-const invoices: InvoiceRow[] = Array.from({ length: 840 }, (_, index) => {
+const invoices: InvoiceRow[] = Array.from({ length: 10_000 }, (_, index) => {
     const invoiceAmount = 4800 + index % 37 * 1560;
     const receivedAmount = index % 9 === 0 ? invoiceAmount : index % 4 === 0 ? Math.round(invoiceAmount * 0.6) : 0;
     const outstanding = invoiceAmount - receivedAmount;

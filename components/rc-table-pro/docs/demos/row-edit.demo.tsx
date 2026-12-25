@@ -6,7 +6,7 @@ import TablePro, { useTableDataSource, useTablePro, type ProtocolColumnType, typ
 
 export const meta = {
     title: '行编辑 · 门店收货信息',
-    description: '双击门店所在行，同时修改联系人和电话。点「取消」丢弃本行输入，点「确定」校验并保存。重新查询可核对内存接口中的记录。',
+    description: '10,000 家收货门店。双击门店所在行，同时修改联系人和电话。点「取消」丢弃本行输入，点「确定」校验并保存。重新查询可核对内存接口中的记录。',
 };
 
 const columns: ProtocolColumnType[] = [
@@ -21,6 +21,11 @@ export default function Demo() {
     const stores = [
         { id: 71, dataRef: { store: '滨江店', contact: '顾宁', phone: '0571-88005136' } },
         { id: 72, dataRef: { store: '湖滨店', contact: '林青', phone: '0571-88007216' } },
+        ...Array.from({ length: 9_998 }, (_, i) => ({ id: 73 + i, dataRef: {
+            store: ['拱墅', '西湖', '钱塘', '萧山'][i % 4] + (1 + Math.floor(i / 4)) + '店',
+            contact: ['何苗', '范青', '李欣', '周彤', '严谨'][i % 5],
+            phone: '0571-' + (88100000 + i),
+        } })),
     ];
     const table = useTablePro();
     const [message, show] = useCell('双击一行修改收货信息');
@@ -29,7 +34,7 @@ export default function Demo() {
         query: async () => structuredClone(stores),
         async save(changes: TableChange[]) {
             for (const change of changes) {
-                const store = stores.find(row => row.id === change.rowId);
+                const store = stores[Number(change.rowId) - 71];
                 if (store) Object.assign(store.dataRef, change.changes);
             }
         },
@@ -48,7 +53,7 @@ export default function Demo() {
                     if (!await table.save()) return { message: table.error?.message ?? '保存失败，请重试' };
                     show(stores.find(row => row.id === id)?.dataRef.store + '收货信息已保存');
                 }}
-                sideBar={false} style={{ width: '100%', height: '200px' }} />
+                sideBar={false} style={{ width: '100%', height: '340px' }} />
         </section>
     </DataType>;
 }

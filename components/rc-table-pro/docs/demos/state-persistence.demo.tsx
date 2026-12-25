@@ -1,6 +1,7 @@
+import { employeeAt } from "./employees.js";
 export const meta = {
-    title: "状态持久化",
-    description: "调整列宽、多列排序、页码或每页条数，刷新后恢复上次浏览的视图。旧快照可继续使用。",
+    title: "视图持久化 · 人事档案",
+    description: "按姓名或城市排序，调整列宽、页码或每页条数，刷新后恢复上次浏览的视图。旧快照可继续使用。",
 };
 
 import { useRef, useState } from "@crab-dev/aot-dom";
@@ -54,31 +55,23 @@ const COLUMNS: ProtocolColumnType[] = [
 
 
 
-const DEPARTMENTS = ["前端", "后端", "产品", "设计", "测试", "运维"];
-const JOB_TITLES  = ["工程师", "高级工程师", "技术专家", "架构师", "经理", "总监"];
-const CITIES      = ["北京", "上海", "广州", "深圳", "杭州", "成都"];
-const NAMES       = ["王明", "李婷", "赵阳", "陈晨", "孙浩", "周楠", "吴迪", "郑宁", "冯雪", "蒋凡"];
-
-const ALL_ROWS: EmployeeRow[] = Array.from({ length: 100 }, (_, i) => ({
-    id: String(i + 1),
-    dataRef: {
-        employeeNo: `EMP-${String(i + 1).padStart(4, "0")}`,
-        name:       `${NAMES[i % NAMES.length]}${String(i + 1).padStart(2, "0")}`,
-        department: DEPARTMENTS[i % DEPARTMENTS.length],
-        jobTitle:   JOB_TITLES[i % JOB_TITLES.length],
-        city:       CITIES[i % CITIES.length],
-        age:        22 + (i % 20),
-        salary:     10000 + (i % 40) * 1000,
-        hireDate:   `202${i % 4}-${String((i % 12) + 1).padStart(2, "0")}-${String((i % 28) + 1).padStart(2, "0")}`,
-    },
-}));
-
 const loadColumns = (): Promise<ProtocolColumnType[]> =>
     new Promise((resolve) => setTimeout(() => resolve(COLUMNS), 200));
 
-const loadRows = async ({ page, pageSize }: TableQuery) => ({
-    rows: ALL_ROWS.slice((page - 1) * pageSize, page * pageSize), total: ALL_ROWS.length,
-});
+const ALL_ROWS: EmployeeRow[] = Array.from({ length: 10_000 }, (_, i) => employeeAt(i));
+
+const collator = new Intl.Collator("zh-CN");
+const loadRows = async ({ page, pageSize, sort }: TableQuery) => {
+    const rows = sort.length ? ALL_ROWS.slice().sort((a, b) => {
+        for (const { columnName, direction } of sort) {
+            const key = columnName === "$.city" ? "city" : "name";
+            const delta = collator.compare(a.dataRef[key], b.dataRef[key]);
+            if (delta) return direction === "asc" ? delta : -delta;
+        }
+        return 0;
+    }) : ALL_ROWS;
+    return { rows: rows.slice((page - 1) * pageSize, page * pageSize), total: rows.length };
+};
 
 const containerStyle = css`
     width: 100%;
@@ -123,7 +116,7 @@ const StatePersistenceDemo = () => {
             </div>
             <TablePro<EmployeeRow>
                 className={containerStyle}
-                columns={loadColumns}
+                columns={loadColumns} sortMode="server"
                 dataSource={dataSource}
                 showSearchBar
                 pagination={{ defaultPageSize: 10, showSizeChanger: true }}

@@ -1,11 +1,9 @@
-import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
-import LineEdit from "@crab-dev/rc-line-edit";
+import { employeeAt } from "./employees.js";
 export const meta = {
-    title: "服务端分页",
-    description: "设置 pagination 属性后，数据源会接收 page 与 pageSize 参数，由服务端完成数据切片并返回 { rows, total }，组件根据 total 渲染分页器。分页栏末尾始终显示刷新按钮；若设置 autoRefreshInterval，还会按指定间隔自动重拉当前页数据。",
+    title: "服务端分页 · 百万人事档案",
+    description: "跳至第 50,000 页，核对最后一位员工的工号。切换每页条数时，接口根据 page 和 pageSize 只生成当前页，total 保持 100 万。",
 };
 
-import { useState, useEffect } from "@crab-dev/aot-dom";
 import { css } from "@crab-dev/css";
 import TablePro, { useTableDataSource, type TableQuery } from "@crab-dev/rc-table-pro";
 import type { ProtocolColumnType } from "@crab-dev/rc-table-pro";
@@ -35,102 +33,18 @@ const COLUMNS: ProtocolColumnType[] = [
     { name: "$.hireDate",   title: "入职日期",    dataType: "text",   width: 140, align: ["center", "left"] },
 ];
 
-const TextFilterEditor = ({ value, onValueChange }: { value: string; onValueChange: (v: string) => void }) => {
-    const [local, setLocal] = useState(value);
-    useEffect(() => { setLocal(value); });
-    return (
-        <LineEdit size="small" aria-label="筛选列值"
-
-            type="text"
-            value={local}
-            onValueChange={setLocal}
-            onKeyDown={(e) => { if (e.key === "Enter") onValueChange(local); }}
-            placeholder="搜索…"
-        />
-    );
-};
-
-const NumberFilterEditor = ({ value, onValueChange }: { value: string; onValueChange: (v: string) => void }) => {
-    const [local, setLocal] = useState(value);
-    useEffect(() => { setLocal(value); });
-    return (
-        <LineEdit size="small" aria-label="筛选列值"
-
-            type="number"
-            value={local}
-            onValueChange={setLocal}
-            onKeyDown={(e) => { if (e.key === "Enter") onValueChange(local); }}
-            placeholder="筛选…"
-        />
-    );
-};
-
-const dataTypes: DataTypeItem<EmployeeRow>[] = [
-    {
-        name: "text",
-        editor: LineEdit,
-        extensions: {
-            table: {
-                filterEditor: ({ value, onValueChange }) => (
-                    <TextFilterEditor value={value} onValueChange={onValueChange} />
-                ),
-            },
-        },
-    },
-    {
-        name: "number",
-        editor: LineEdit,
-        extensions: {
-            table: {
-                filterEditor: ({ value, onValueChange }) => (
-                    <NumberFilterEditor value={value} onValueChange={onValueChange} />
-                ),
-            },
-        },
-    },
-];
-
-const DEPARTMENTS = ["前端", "后端", "产品", "设计", "测试", "运维"];
-const JOB_TITLES  = ["工程师", "高级工程师", "技术专家", "架构师", "经理", "总监"];
-const CITIES      = ["北京", "上海", "广州", "深圳", "杭州", "成都"];
-const NAMES       = ["王明", "李婷", "赵阳", "陈晨", "孙浩", "周楠", "吴迪", "郑宁", "冯雪", "蒋凡"];
-
-const ALL_ROWS: EmployeeRow[] = Array.from({ length: 500 }, (_, index) => ({
-    id: String(index + 1),
-    dataRef: {
-        employeeNo: `EMP-${String(index + 1).padStart(4, "0")}`,
-        name:       `${NAMES[index % NAMES.length]}${String(index + 1).padStart(2, "0")}`,
-        department: DEPARTMENTS[index % DEPARTMENTS.length],
-        jobTitle:   JOB_TITLES[index % JOB_TITLES.length],
-        city:       CITIES[index % CITIES.length],
-        age:        22 + (index % 20),
-        salary:     10000 + (index % 40) * 1000,
-        hireDate:   `202${index % 4}-${String((index % 12) + 1).padStart(2, "0")}-${String((index % 28) + 1).padStart(2, "0")}`,
-    },
-}));
-
 const loadColumns = (): Promise<ProtocolColumnType[]> =>
     new Promise((resolve) => setTimeout(() => resolve(COLUMNS), 200));
 
-/** 模拟服务端分页接口：接收 page/pageSize/filters，返回对应切片与总条数 */
-const loadRows = ({ page, pageSize, filters }: TableQuery): Promise<{ rows: EmployeeRow[]; total: number }> =>
-    new Promise((resolve) =>
-        setTimeout(() => {
-            const filtered = ALL_ROWS.filter((row) =>
-                Object.entries(filters).every(([colName, keyword]) => {
-                    if (!keyword) return true;
-                    const key = colName.replace(/^\$\./, "") as keyof EmployeeRow["dataRef"];
-                    const val = String(row.dataRef[key] ?? "");
-                    return val.toLowerCase().includes(keyword.toLowerCase());
-                })
-            );
-            const start = (page - 1) * pageSize;
-            resolve({
-                rows: filtered.slice(start, start + pageSize),
-                total: filtered.length,
-            });
-        }, 300)
-    );
+const total = 1_000_000;
+async function loadRows({ page, pageSize, signal }: TableQuery) {
+    const start = (page - 1) * pageSize;
+    await new Promise(resolve => setTimeout(resolve, 180));
+    signal.throwIfAborted();
+    const rows = [];
+    for (let i = start; i < Math.min(start + pageSize, total); i++) rows.push(employeeAt(i));
+    return { rows, total };
+}
 
 const containerStyle = css`
     width: 100%;
@@ -140,21 +54,19 @@ const containerStyle = css`
 const PaginationDemo = () => {
     const dataSource = useTableDataSource(loadRows);
     return (
-        <DataType types={dataTypes}>
-            <TablePro<EmployeeRow>
-                className={containerStyle}
-                columns={loadColumns}
-                dataSource={dataSource}
-                sideBar
-                pagination={{
-                    defaultPageSize: 20,
-                    showSizeChanger: true,
-                    showQuickJumper: true,
-                    showTotal: true,
-                    size: "small",
-                }}
-            />
-        </DataType>
+        <TablePro<EmployeeRow>
+            className={containerStyle}
+            columns={loadColumns}
+            dataSource={dataSource}
+            sideBar={false}
+            pagination={{
+                defaultPageSize: 20,
+                showSizeChanger: true,
+                showQuickJumper: true,
+                showTotal: true,
+                size: "small",
+            }}
+        />
     );
 };
 

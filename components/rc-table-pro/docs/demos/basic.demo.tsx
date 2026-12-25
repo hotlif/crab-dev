@@ -1,6 +1,7 @@
+import { employeeAt } from "./employees.js";
 export const meta = {
-    title: "基础用法",
-    description: "通过 useTableDataSource 加载数据，columns 提供静态列定义，TablePro 会自动适应容器宽高。",
+    title: "静态列与异步加载 · 员工花名册",
+    description: "用 columns 声明固定工号列，useTableDataSource 异步加载 10,000 份员工档案。横向滚动核对部门、职位和入职日期。",
 };
 
 import { css } from "@crab-dev/css";
@@ -32,24 +33,7 @@ const COLUMNS: ProtocolColumnType[] = [
     { name: "$.hireDate",   title: "入职日期", dataType: "text",   width: 140 },
 ];
 
-const DEPARTMENTS = ["前端", "后端", "产品", "设计", "测试", "运维"];
-const JOB_TITLES  = ["工程师", "高级工程师", "技术专家", "架构师", "经理", "总监"];
-const CITIES      = ["北京", "上海", "广州", "深圳", "杭州", "成都"];
-const NAMES       = ["王明", "李婷", "赵阳", "陈晨", "孙浩", "周楠", "吴迪", "郑宁", "冯雪", "蒋凡"];
-
-const ROWS: EmployeeRow[] = Array.from({ length: 500 }, (_, index) => ({
-    id: String(index + 1),
-    dataRef: {
-        employeeNo: `EMP-${String(index + 1).padStart(4, "0")}`,
-        name:       `${NAMES[index % NAMES.length]}${String(index + 1).padStart(2, "0")}`,
-        department: DEPARTMENTS[index % DEPARTMENTS.length],
-        jobTitle:   JOB_TITLES[index % JOB_TITLES.length],
-        city:       CITIES[index % CITIES.length],
-        age:        22 + (index % 20),
-        salary:     10000 + (index % 40) * 1000,
-        hireDate:   `202${index % 4}-${String((index % 12) + 1).padStart(2, "0")}-${String((index % 28) + 1).padStart(2, "0")}`,
-    },
-}));
+const ROWS: EmployeeRow[] = Array.from({ length: 10_000 }, (_, i) => employeeAt(i));
 
 const loadRows = (): Promise<EmployeeRow[]> =>
     new Promise((resolve) => setTimeout(() => resolve(ROWS), 400));

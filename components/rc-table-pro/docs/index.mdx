@@ -193,7 +193,11 @@ try {
 
 ## 使用注意事项
 
-远程分块示例中，`scrollToRowIndex(999999)` 按当前排序定位第百万行。保持行高一致即可直接按索引换算偏移，不需要提前下载所有订单。切换查询后应按新的结果集定位。
+**按接口选择加载方式**。已分页的订单接口用 [服务端分页](#demo-pagination)。连续浏览大量等高记录用 [远程分块](#demo-remote-blocks)，查看 [审计日志](#demo-audit) 可验证跨区定位。示例在浏览器中模拟接口，记录总数与实际下载量不同。
+
+**按保存时机选择编辑方式**。[单元格编辑](#demo-cell-edit) 适合跨行修改后一起提交，[行编辑](#demo-row-edit) 适合一次确认一条完整记录。[库存推送](#demo-use-table-data-source) 演示已有行的增量更新。刷新整个页面会重置模拟服务。
+
+远程分块示例中，`scrollToRowIndex(9_999_999)` 按当前排序定位第千万行。保持行高一致即可直接按索引换算偏移，不需要提前下载所有订单。切换查询后应按新的结果集定位。
 
 #### 手动调序与插单
 
@@ -454,7 +458,7 @@ export default function Replenishment() {
 | `useTableDataSource({ query, insert, update, remove })` | [到货台账](#demo-mutations)逐笔入账 | 只暴露实际提供的写入方法。调用返回 Promise，失败时捕获异常。 |
 | `useTableDataSource({ query, dict, validate, save })` | [安装改约](#demo-draft)或补货单批量保存 | 服务按需配置。远程草稿提交需要 `save`，不会逐行调用 `update`。 |
 | `useTableDataSource({ query, subscribe })` | [库存推送](#demo-use-table-data-source) | 查询成功后订阅。只有 `subscribe` 时，挂载即订阅。 |
-| `useTableDataSource({ blocks: { request } })` | [百万行定位](#demo-remote-blocks) | 只读远程分块，使用 ref 刷新及定位。 |
+| `useTableDataSource({ blocks: { request } })` | [千万行定位](#demo-remote-blocks) | 只读远程分块，使用 ref 刷新及定位。 |
 
 普通数据源通过 `source.data`、`total`、`loading`、`error` 读取状态。`insert(data)` 和 `update(id, changes)` 的业务接口返回保存后的完整行，`remove(id)` 成功后无需返回数据。`replace(snapshot)` 替换整个本地快照。同一轮的增量修改合并通知。更新对象采用浅合并，修改 `dataRef` 时保留同一行的其他字段。
 

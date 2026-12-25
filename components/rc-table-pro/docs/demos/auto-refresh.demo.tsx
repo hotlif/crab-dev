@@ -1,8 +1,9 @@
+import { useCell, useEffect, useRef } from "@crab-dev/aot-dom";
 import DataType, { type DataTypeItem } from '@crab-dev/rc-data-type';
 import LineEdit from '@crab-dev/rc-line-edit';
 export const meta = {
-    title: "自动刷新",
-    description: "每 3 秒在后台更新监控指标。刷新时可以继续滚动、选择行或操作侧栏。点击「立即刷新」可手动获取最新数据。",
+    title: "静默刷新 · 服务实例监控",
+    description: "示例可见时，每 3 秒在后台更新 1,000 个实例的监控指标。刷新时可以继续滚动、选择行或操作侧栏。点击「立即刷新」可手动获取最新数据。",
 };
 
 import { css } from "@crab-dev/css";
@@ -25,7 +26,7 @@ interface MetricRow extends Row {
 }
 
 const SERVICES  = ["auth-service", "user-service", "order-service", "payment-service", "notify-service"];
-const INSTANCES = ["inst-01", "inst-02", "inst-03"];
+const INSTANCES = Array.from({ length: 200 }, (_, i) => "inst-" + String(i + 1).padStart(3, "0"));
 const STATUSES: MetricRow["dataRef"]["status"][] = ["healthy", "warning", "critical"];
 
 const warningStyle = css`color: ${token.color.feedback.warning.text};`;
@@ -40,7 +41,7 @@ function generateRows(): MetricRow[] {
     const now = new Date().toLocaleTimeString("zh-CN");
     return SERVICES.flatMap((svc, si) =>
         INSTANCES.map((inst, ii) => {
-            const idx = si * INSTANCES.length + ii;
+            const idx = (si * 3 + ii * 7) % 12;
             // 每次调用时引入随机抖动，模拟实时监控数据波动
             const cpu  = Math.min(99, 15 + idx * 7 + Math.round(Math.random() * 20));
             const mem  = Math.min(99, 30 + idx * 5 + Math.round(Math.random() * 15));
@@ -122,19 +123,40 @@ const containerStyle = css`
 `;
 
 const AutoRefreshDemo = () => {
+    const container = useRef<HTMLDivElement>(null);
+    const [visible, setVisible] = useCell(false);
+    useEffect(() => {
+        const element = container.current;
+        if (!element) return;
+        let inView = typeof IntersectionObserver === "undefined";
+        const sync = () => setVisible(inView && !document.hidden);
+        const observer = inView ? null : new IntersectionObserver(([entry]) => {
+            inView = entry.isIntersecting;
+            sync();
+        });
+        observer?.observe(element);
+        document.addEventListener("visibilitychange", sync);
+        sync();
+        return () => {
+            observer?.disconnect();
+            document.removeEventListener("visibilitychange", sync);
+        };
+    }, []);
     const dataSource = useTableDataSource(loadRows);
     return (
-        <DataType types={dataTypes}>
-            <TablePro<MetricRow>
-                className={containerStyle}
-                columns={loadColumns}
-                dataSource={dataSource}
-                showRowNumber={false}
-                rowSelection={{ type: "checkbox" }}
-                sideBar
-                autoRefreshInterval={3000}
-            />
-        </DataType>
+        <div ref={container} className={containerStyle}>
+            <DataType types={dataTypes}>
+                <TablePro<MetricRow>
+                    className={containerStyle}
+                    columns={loadColumns}
+                    dataSource={dataSource}
+                    showRowNumber={false}
+                    rowSelection={{ type: "checkbox" }}
+                    sideBar
+                    autoRefreshInterval={visible() ? 3000 : 0}
+                />
+            </DataType>
+        </div>
     );
 };
 
