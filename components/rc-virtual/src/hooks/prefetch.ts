@@ -50,12 +50,12 @@ export function createPrefetch(now = () => performance.now()): Prefetch {
             }
             return now - lastSample < 1000 ? interval : 0;
         },
-        request(sizes, start, base, done) {
+        request(sizes, start, base, done, count = REGION) {
             if (disabled || typeof globalThis.Worker !== 'function') return;
             clearTimeout(timer);
             // Reading size getters can itself be expensive. Yield between blocks
             // and keep a single cancellable timer until the transfer is ready.
-            const values = new Float64Array(Math.min(REGION, sizes.length - start));
+            const values = new Float64Array(Math.min(count, REGION, sizes.length - start));
             let offset = 0;
             function stage() {
                 let url: string | undefined;

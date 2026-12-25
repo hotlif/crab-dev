@@ -11,9 +11,9 @@ it('warms only scattered seeks and never changes fractional coordinates', async 
     const axis = createVirtualAxisMetrics(sizes, undefined, {
         cancel: service.cancel,
         now: () => ++clock,
-        request(values, from, base, done) {
+        request(values, from, base, done, count) {
             calls++;
-            service.request(values, from, base, ends => { done(ends); completed = true; });
+            service.request(values, from, base, ends => { done(ends); completed = true; }, count);
         },
     });
     try {
